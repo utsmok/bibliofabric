@@ -1,17 +1,32 @@
 """Settings: defaults, environment prefix, cached loader."""
 
+import pytest
 from seriatim import SeriatimSettings, get_settings
 
+#: Every ``SERIATIM_`` variable the settings read, so the suite never
+#: depends on the shell.
 PREFIX_VARS = [
+    "SERIATIM_TIMEOUT",
+    "SERIATIM_CONNECT_TIMEOUT",
+    "SERIATIM_FOLLOW_REDIRECTS",
+    "SERIATIM_MAX_RETRIES",
+    "SERIATIM_MAX_RETRY_WAIT",
     "SERIATIM_MAX_REQUESTS_PER_SECOND",
     "SERIATIM_MAX_CONCURRENCY",
-    "SERIATIM_TIMEOUT",
+    "SERIATIM_RATE_LIMITS",
+    "SERIATIM_USER_AGENT",
+    "SERIATIM_MAILTO",
 ]
 
 
-def test_defaults(monkeypatch, tmp_path):
+@pytest.fixture(autouse=True)
+def _clear_prefix_env(monkeypatch):
+    """Remove every ``SERIATIM_`` variable for the duration of one test."""
     for name in PREFIX_VARS:
         monkeypatch.delenv(name, raising=False)
+
+
+def test_defaults(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     settings = SeriatimSettings(_env_file=None)
     assert settings.max_requests_per_second == 1.0

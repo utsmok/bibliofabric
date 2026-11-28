@@ -29,9 +29,10 @@ def is_valid_issn(value: str) -> bool:
     computation of the stem.
     """
     compact = normalize_issn(value).replace("-", "")
-    if len(compact) != ISSN_LENGTH or not compact[:7].isdigit():
+    stem = compact[:7]
+    if len(compact) != ISSN_LENGTH or not stem.isascii() or not stem.isdigit():
         return False
-    stem, check = compact[:7], compact[7]
+    check = compact[7]
     if check not in "0123456789X":
         return False
     total = sum(
@@ -45,13 +46,15 @@ def is_valid_issn(value: str) -> bool:
 def require_issn(value: str) -> str:
     """Return the hyphenated uppercase ISSN, or raise.
 
-    The value must be a syntactically valid ISSN; a URL form such as
-    ``https://portal.issn.org/resource/ISSN/0028-0836`` also works. Raises
+    The value must be a syntactically valid ISSN. URL forms work too: the
+    plain Portal URL, the JSON-LD node form with the ``#ISSN`` fragment, and
+    the ``?format=json`` spelling. Raises
     :class:`bibliofabric.exceptions.ConfigurationError` for anything else,
     because the Portal answers those with HTTP 400.
     """
     trimmed = value.strip()
     if "/" in trimmed:
+        trimmed = trimmed.partition("#")[0].partition("?")[0]
         trimmed = trimmed.rstrip("/").rsplit("/", 1)[-1]
     normalized = normalize_issn(trimmed)
     if not is_valid_issn(normalized):

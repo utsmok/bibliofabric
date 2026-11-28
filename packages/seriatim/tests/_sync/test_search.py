@@ -72,6 +72,49 @@ def test_search_requires_a_criterion(client, httpx_mock):
     assert not httpx_mock.get_requests()
 
 
+def test_search_sort_flags_alone_are_no_criterion(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="query or at least one filter"):
+        client.search.page(sort_field="title", sort_order="desc", fuzzy=True)
+    assert not httpx_mock.get_requests()
+
+
+def test_search_rejects_unknown_sort_values(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="sort_field"):
+        client.search.page("nature", sort_field="date")
+    with pytest.raises(ConfigurationError, match="sort_order"):
+        client.search.page("nature", sort_field="title", sort_order="up")
+    assert not httpx_mock.get_requests()
+
+
+@pytest.mark.parametrize("page_size", [0, 101])
+def test_search_rejects_page_sizes_outside_the_form(client, page_size):
+    with pytest.raises(ConfigurationError, match="page_size must be"):
+        client.search.page("nature", page_size=page_size)
+
+
+def test_search_wraps_a_bare_string_filter(client, httpx_mock):
+    httpx_mock.add_response(text=SEARCH_HTML)
+    client.search.page("nature", iso_country="GBR", category="reg")
+    assert last_params(httpx_mock) == [
+        ("search", "nature"),
+        ("iso_country", "GBR"),
+        ("category", "reg"),
+        ("page", "1"),
+        ("page_size", "20"),
+    ]
+
+
+def test_search_iterate_limit_zero_sends_no_request(client, httpx_mock):
+    hits = [hit for hit in client.search.iterate("nature", limit=0)]
+    assert hits == []
+    assert not httpx_mock.get_requests()
+
+
+def test_search_iterate_rejects_negative_limit(client):
+    with pytest.raises(ConfigurationError, match="non-negative"):
+        client.search.iterate("nature", limit=-1)
+
+
 def test_search_count_reads_total(client, httpx_mock):
     httpx_mock.add_response(text=SEARCH_HTML)
     assert client.search.count("0028-0836") == 6
@@ -132,6 +175,43 @@ def test_ltwa_page_rejects_page_below_one(client, httpx_mock):
     with pytest.raises(ConfigurationError, match="page must be >= 1"):
         client.ltwa.page(page=0)
     assert not httpx_mock.get_requests()
+
+
+def test_ltwa_rejects_page_size_above_the_cap(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="page_size must be"):
+        client.ltwa.page(page_size=101)
+    assert not httpx_mock.get_requests()
+
+
+def test_ltwa_rejects_unknown_sort_values(client):
+    with pytest.raises(ConfigurationError, match="sort accepts"):
+        client.ltwa.page(sort="relevance")
+    with pytest.raises(ConfigurationError, match="order accepts"):
+        client.ltwa.page(order="up")
+
+
+def test_ltwa_wraps_a_bare_languages_string(client, httpx_mock):
+    httpx_mock.add_response(text=LTWA_HTML)
+    client.ltwa.page(search="aachen", languages="ger")
+    assert last_params(httpx_mock) == [
+        ("page", "1"),
+        ("page_size", "20"),
+        ("order", "asc"),
+        ("sort", "word"),
+        ("search", "aachen"),
+        ("languages", "ger"),
+    ]
+
+
+def test_ltwa_iterate_limit_zero_sends_no_request(client, httpx_mock):
+    entries = [entry for entry in client.ltwa.iterate(limit=0)]
+    assert entries == []
+    assert not httpx_mock.get_requests()
+
+
+def test_ltwa_iterate_rejects_negative_limit(client):
+    with pytest.raises(ConfigurationError, match="non-negative"):
+        client.ltwa.iterate(limit=-1)
 
 
 def test_ltwa_iterate_stops_on_empty_page(client, httpx_mock):

@@ -28,12 +28,20 @@ Both share the same shape; the model differs.
 | `raw(id)` | `dict` | The untouched JSON-LD node |
 | `exists(id)` | `bool` | `GET` based; `False` on 404 |
 
+The Portal has no list routes for these resources, so the inherited
+`search`, `iterate`, `collect`, `first`, `count`, and `batch_get` methods
+raise `ConfigurationError` naming the client and method before any HTTP
+call.
+
 `IssnLClient.download_table(dest)` streams the public ISSN-L table zip to
-`dest` and returns the path.
+`dest` and returns the path. It writes a temporary file next to `dest` and
+moves it into place at the end, so an interrupted download leaves no
+partial file, and it follows a client `base_url` override.
 
 Identifiers normalize through `require_issn`; invalid values raise
 `ConfigurationError` without a request, unregistered values raise
-`NotFoundError`.
+`NotFoundError`. A node the models cannot read raises `ValidationError`
+with the request and response attached.
 
 ## SearchClient
 
@@ -74,12 +82,12 @@ Identifiers normalize through `require_issn`; invalid values raise
 
 | Name | Purpose |
 |---|---|
-| `is_valid_issn(value)` | Modulo 11 check digit validation |
+| `is_valid_issn(value)` | Modulo 11 check digit validation (ASCII digits only) |
 | `require_issn(value)` | Normalize to the hyphenated form or raise `ConfigurationError` |
-| `parse_issn_record(node)` | Validate one record node, setting `raw` |
-| `parse_issn_l(node)` | Validate one ISSN-L node, setting `raw` |
-| `record_issn(record)` | Normalized ISSN of a record |
-| `parse_search_page(html, page=, page_size=)` | Parse one search result page |
+| `parse_issn_record(node, response=)` | Validate one record node, setting `raw`; errors carry the response |
+| `parse_issn_l(node, response=)` | Validate one ISSN-L node, setting `raw`; errors carry the response |
+| `record_issn(record)` | Normalized ISSN of a record, or raise `ValidationError` |
+| `parse_search_page(html, page=, page_size=, response=)` | Parse one search result page; a missing container raises `APIError` |
 | `parse_ltwa_page(html)` | Parse one LTWA table page |
 | `SeriatimSettings`, `get_settings()` | Settings with the `SERIATIM_` prefix |
 | `iter_issn_to_issn_l(zip_path)` | Stream `IssnLink(issn, issn_l, medium)` rows from the ISSN-L table |

@@ -18,7 +18,9 @@ for hit in page.hits:
 ## Parameters
 
 The parameters mirror the public search form. Every criterion is optional,
-but at least one is required.
+but at least one is required: `query` or one of the repeatable filters
+(`partner_repositories`, `media`, `category`, `iso_country`). Sort fields,
+sort order, and the flags only shape a search; they are not criteria.
 
 | Parameter | Values | Notes |
 |---|---|---|
@@ -32,8 +34,12 @@ but at least one is required.
 | `page`, `page_size` | `page_size` 20, 30, 50, 100 | Defaults 1 and 20 |
 | `sort_field`, `sort_order` | `search score`, `title`, `country`, `issn`; `asc`, `desc` | |
 
-Unknown values travel to the Portal untouched, and the Portal decides
-whether to accept them.
+Unknown `partner_repositories`, `media`, `category`, or `iso_country`
+values raise `ConfigurationError` before a request leaves the process; the
+Portal answers unknown values with an HTML page that carries no result
+list, so the client rejects them up front. `page_size` must be one of the
+form values 20, 30, 50, or 100, and `sort_field` and `sort_order` must be
+Portal values. The same checks run in `iterate` and `count`.
 
 ## Result rows
 
@@ -55,8 +61,9 @@ Each `SearchHit` carries what the row displays.
 
 `client.search.iterate(...)` accepts the same criteria and walks the pages
 one paced request at a time. It stops at `limit`, on an empty page, or when
-the `data-hits` total has been reached. `client.search.count(...)` returns
-the total of one request.
+the `data-hits` total has been reached; `limit=0` yields nothing without a
+request and a negative limit raises `ConfigurationError`.
+`client.search.count(...)` returns the total of one request.
 
 ```python
 async for hit in client.search.iterate("nature", limit=50):

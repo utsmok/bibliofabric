@@ -12,9 +12,52 @@ import httpx
 from bibliofabric import BaseApiClient
 from bibliofabric.exceptions import ConfigurationError
 
-from ..dialect import DEFAULT_SEARCH_PAGE_SIZE, PARTNER_REPOSITORIES
+from ..dialect import (
+    DEFAULT_SEARCH_PAGE_SIZE,
+    PARTNER_REPOSITORIES,
+    SEARCH_PAGE_SIZES,
+    SEARCH_SORT_FIELDS,
+    SEARCH_SORT_ORDERS,
+)
 from ..models import SearchHit, SearchPage
 from ..search_parser import parse_search_page
+
+#: Form parameters that count as a search criterion; ``sort_field``,
+#: ``sort_order``, ``fuzzy`` and ``chinese_script`` are not criteria.
+_CRITERION_KEYS = frozenset(
+    {"search", "partner_repositories", "iso_country", "media", "category"}
+)
+
+
+def _sequence(values: Sequence[str] | None) -> Sequence[str]:
+    """Return ``values`` as a sequence; a bare string counts as one value."""
+    if values is None:
+        return ()
+    if isinstance(values, str):
+        return (values,)
+    return values
+
+
+def _validate_search_options(
+    *,
+    page_size: int,
+    sort_field: str | None,
+    sort_order: str | None,
+) -> None:
+    """Enforce the limits the Portal search form documents."""
+    largest = max(SEARCH_PAGE_SIZES)
+    if page_size < 1 or page_size > largest:
+        raise ConfigurationError(
+            f"page_size must be between 1 and {largest}, got {page_size}."
+        )
+    if sort_field is not None and sort_field not in SEARCH_SORT_FIELDS:
+        raise ConfigurationError(
+            f"sort_field accepts {' / '.join(SEARCH_SORT_FIELDS)}, got {sort_field!r}."
+        )
+    if sort_order is not None and sort_order not in SEARCH_SORT_ORDERS:
+        raise ConfigurationError(
+            f"sort_order accepts {' / '.join(SEARCH_SORT_ORDERS)}, got {sort_order!r}."
+        )
 
 
 class SearchClient:
@@ -56,8 +99,16 @@ class SearchClient:
         print, ``cr`` for online); ``category`` takes ``reg`` for confirmed
         records; ``sort_field`` accepts ``search score``, ``title``,
         ``country`` or ``issn`` with ``sort_order`` ``asc`` or ``desc``.
-        At least one criterion is required.
+        At least one criterion is required: ``query`` or one of the
+        ``partner_repositories``, ``iso_country``, ``media`` and
+        ``category`` filters; sorting flags alone do not search. A bare
+        string for a sequence parameter counts as one value. ``page_size``
+        is capped at the largest size the form offers (100) and ``sort_field``
+        and ``sort_order`` must be one of the documented values.
         """
+        _validate_search_options(
+            page_size=page_size, sort_field=sort_field, sort_order=sort_order
+        )
         params = self._build_params(
             query,
             fuzzy=fuzzy,
@@ -71,14 +122,16 @@ class SearchClient:
             sort_field=sort_field,
             sort_order=sort_order,
         )
-        if not any(key not in {"page", "page_size"} for key, _ in params):
+        if not any(key in _CRITERION_KEYS for key, _ in params):
             raise ConfigurationError("Search requires a query or at least one filter.")
         if page < 1:
             raise ConfigurationError(f"page must be >= 1, got {page}.")
         response = await self._client.request(
             "GET", "search", params=httpx.QueryParams(params)
         )
-        return parse_search_page(response.text, page=page, page_size=page_size)
+        return parse_search_page(
+            response.text, page=page, page_size=page_size, response=response
+        )
 
     def iterate(
         self,
@@ -98,8 +151,12 @@ class SearchClient:
         """Iterate over all hits of the search, page by page.
 
         Stops at ``limit`` hits, on an empty page, or when ``total`` results
-        were seen. Each page costs one paced request.
+        were seen. Each page costs one paced request. ``limit=0`` yields
+        nothing and sends no request; a negative ``limit`` raises
+        :class:`ConfigurationError` before any request.
         """
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be non-negative, got {limit}.")
         return self._iterate(
             query,
             fuzzy=fuzzy,
@@ -160,7 +217,7 @@ class SearchClient:
             pairs.append(("fuzzy", "True"))
         if chinese_script:
             pairs.append(("chinese_script", "True"))
-        for value in partner_repositories or ():
+        for value in _sequence(partner_repositories):
             if value not in PARTNER_REPOSITORIES:
                 raise ConfigurationError(
                     f"partner_repositories accepts {' / '.join(sorted(PARTNER_REPOSITORIES))}, "
@@ -172,7 +229,7 @@ class SearchClient:
             ("media", media),
             ("category", category),
         ):
-            for value in values or ():
+            for value in _sequence(values):
                 if not value or not value.strip():
                     raise ConfigurationError(f"{key} values must be non-empty.")
                 pairs.append((key, value))
@@ -200,6 +257,8 @@ class SearchClient:
         limit: int | None,
     ) -> AsyncIterator[SearchHit]:
         """Fetch page after page until a stop condition holds."""
+        if limit == 0:
+            return
         seen = 0
         page_number = 1
         while True:

@@ -23,8 +23,11 @@ for entry in page.entries:
 | `sort` | `word`, `abbreviation` | Default `word` |
 | `order` | `asc`, `desc` | Default `asc` |
 
-A `page_size` above 100 makes the Portal answer a page with an error alert
-and no table; the parser returns an empty list for it.
+The client validates the options before a request: `page_size` must be 1 to
+100 (the Portal serves at most 100 rows per page), and `sort` and `order`
+must be Portal values. A `page_size` above the cap used to make the Portal
+answer a page with an error alert and no table; the client now rejects it
+with `ConfigurationError` instead.
 
 ## Rows
 
@@ -35,7 +38,8 @@ maps that cell to `None`.
 ## Iterating the table
 
 The page carries no total, so `client.ltwa.iterate(...)` stops on the first
-page without rows. Each page costs one paced request.
+page without rows. Each page costs one paced request; `limit=0` yields
+nothing without a request and a negative limit raises `ConfigurationError`.
 
 ```python
 async for entry in client.ltwa.iterate(sort="abbreviation"):

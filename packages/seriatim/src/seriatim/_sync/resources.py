@@ -4,7 +4,8 @@
 ``/resource/ISSN/{issn}`` and ``/resource/ISSN-L/{issn}`` answer one JSON-LD
 node each (content negotiation with ``Accept: application/ld+json``). The
 routes have no listing, so the clients below expose ``get``, ``raw`` and
-``exists`` only.
+``exists`` only; every inherited entry point that needs a list route is
+blocked at the class level.
 """
 
 from collections.abc import Mapping
@@ -12,11 +13,15 @@ from pathlib import Path
 from typing import Any, override
 
 import httpx
-from bibliofabric import SyncResourceClient
+from bibliofabric import SyncResourceClient, unsupported_operation
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from pydantic import BaseModel
 
-from ..dialect import ISSN_ITEM_DIALECT, ISSN_L_TABLE_URL
+from ..dialect import (
+    ISSN_ITEM_DIALECT,
+    ISSN_L_TABLE_PATH,
+    ISSN_PORTAL_BASE_URL,
+)
 from ..filters import require_issn
 from ..models import IssnLRecord, SeriatimRecord
 from ..parser import parse_issn_l, parse_issn_record
@@ -26,11 +31,19 @@ class SeriatimResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
     """Base client for the Portal record routes: id normalization and raw reads."""
 
     dialect = ISSN_ITEM_DIALECT
+    batch_size = 0
 
     @override
     def normalize_id(self, value: str) -> str:
         """Return the hyphenated uppercase ISSN (``00280836`` to ``0028-0836``)."""
         return require_issn(value)
+
+    def _fetch_node(
+        self, id: str | int, params: Mapping[str, Any] | None = None
+    ) -> tuple[dict[str, Any], httpx.Response]:
+        """Return the JSON-LD node of ``id`` together with the response."""
+        response = self._client.request("GET", self.item_path(id), params=params)
+        return self._client.parse_json(response), response
 
     def raw(
         self, id: str | int, params: Mapping[str, Any] | None = None
@@ -39,8 +52,8 @@ class SeriatimResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
 
         Use this when a new Portal field is not in the typed model yet.
         """
-        response = self._client.request("GET", self.item_path(id), params=params)
-        return self._client.parse_json(response)
+        node, _ = self._fetch_node(id, params)
+        return node
 
     @override
     def exists(self, id: str | int) -> bool:
@@ -56,6 +69,12 @@ class SeriatimResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
             return False
         return True
 
+    search = unsupported_operation("search")
+    iterate = unsupported_operation("iterate")
+    collect = unsupported_operation("collect")
+    first = unsupported_operation("first")
+    count = unsupported_operation("count")
+
     @staticmethod
     def _reject_select(select: Any) -> None:
         """Raise when ``select`` is requested; the Portal has no field selection."""
@@ -70,7 +89,6 @@ class RecordsSyncClient(SeriatimResourceSyncClient[SeriatimRecord]):
 
     path = "resource/ISSN"
     model = SeriatimRecord
-    batch_size = 0
 
     @override
     def get(
@@ -84,11 +102,12 @@ class RecordsSyncClient(SeriatimResourceSyncClient[SeriatimRecord]):
 
         ``record.raw`` holds the untouched JSON-LD node, so fields the model
         does not know stay reachable. Raises :class:`NotFoundError` when the
-        ISSN is valid but unregistered.
+        ISSN is valid but unregistered, and :class:`ValidationError` with the
+        response attached when the body is not one JSON-LD object.
         """
         self._reject_select(select)
-        node = self.raw(id, params=params)
-        return parse_issn_record(node)
+        node, response = self._fetch_node(id, params=params)
+        return parse_issn_record(node, response=response)
 
 
 class IssnLSyncClient(SeriatimResourceSyncClient[IssnLRecord]):
@@ -100,7 +119,6 @@ class IssnLSyncClient(SeriatimResourceSyncClient[IssnLRecord]):
 
     path = "resource/ISSN-L"
     model = IssnLRecord
-    batch_size = 0
 
     @override
     def get(
@@ -113,32 +131,33 @@ class IssnLSyncClient(SeriatimResourceSyncClient[IssnLRecord]):
         """Fetch one ISSN-L node as a typed :class:`IssnLRecord`.
 
         ``record.raw`` holds the untouched JSON-LD node. Raises
-        :class:`NotFoundError` when the ISSN is valid but unregistered.
+        :class:`NotFoundError` when the ISSN is valid but unregistered, and
+        :class:`ValidationError` with the response attached when the body is
+        not one JSON-LD object.
         """
         self._reject_select(select)
-        node = self.raw(id, params=params)
-        return parse_issn_l(node)
+        node, response = self._fetch_node(id, params=params)
+        return parse_issn_l(node, response=response)
 
     def download_table(self, dest: Path | str) -> Path:
         """Stream the public ISSN-L table zip to ``dest`` and return the path.
 
         The table maps every assigned ISSN to its ISSN-L (about 27 MB zipped
         on 2026-11-28). Read it with :func:`seriatim.iter_issn_to_issn_l` or
-        :func:`seriatim.iter_issn_l_clusters`. Creates parent directories and
-        overwrites an existing file.
+        :func:`seriatim.iter_issn_l_clusters`. The URL follows the client
+        ``base_url``, the download sends ``Accept: application/zip``, and the
+        body lands in a temporary file that replaces ``dest`` only once it is
+        complete, so an interrupted download leaves no partial file. Creates
+        parent directories and overwrites an existing file.
         """
-        target = Path(dest)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with self._client.stream("GET", ISSN_L_TABLE_URL) as response:
-            _write_body(response, target)
-        return target
-
-
-def _write_body(response: httpx.Response, target: Path) -> None:
-    """Write a streamed response body to ``target`` chunk by chunk."""
-    with target.open("wb") as handle:
-        for chunk in response.iter_bytes():
-            handle.write(chunk)
+        base = self._client.base_url.rstrip("/")
+        if base == ISSN_PORTAL_BASE_URL:
+            url: str = ISSN_L_TABLE_PATH
+        else:
+            url = f"{base}/{ISSN_L_TABLE_PATH}"
+        return self._client.download(
+            url, dest, headers={"Accept": "application/zip, */*"}
+        )
 
 
 __all__ = ["IssnLSyncClient", "RecordsSyncClient", "SeriatimResourceSyncClient"]

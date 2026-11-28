@@ -9,6 +9,8 @@ parses is real server output (fixture ``search_results.html``, trimmed,
 
 from html.parser import HTMLParser
 
+import httpx
+from bibliofabric import attached_request
 from bibliofabric.exceptions import APIError
 
 from .models import OtherMedium, SearchHit, SearchPage
@@ -77,6 +79,7 @@ class _SearchPageParser(HTMLParser):
             self._open_title(attrs)
             return
         if tag == "dt":
+            self._label = None
             self._start_capture(tag, "label")
 
     def handle_data(self, data: str) -> None:
@@ -86,6 +89,8 @@ class _SearchPageParser(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if self._capture is not None and self._capture[0] == tag:
             self._flush()
+        if tag == "dd":
+            self._label = None
         if tag == "article" and self._hit is not None:
             self.hits.append(self._hit)
             self._hit = None
@@ -194,26 +199,30 @@ class _SearchPageParser(HTMLParser):
             self._label = text.rstrip(":").lower()
         elif sink == "medium_label":
             hit.medium_label = text
-            self._label = None
         elif sink == "country_label":
             hit.country_label = text
-            self._label = None
         elif sink == "category_label":
             hit.category_label = text
         elif sink == "other_label":
             if self._other_href and text:
                 hit.other_media.append(OtherMedium(label=text, href=self._other_href))
             self._other_href = None
-            self._label = None
 
 
-def parse_search_page(html: str, *, page: int, page_size: int) -> SearchPage:
+def parse_search_page(
+    html: str,
+    *,
+    page: int,
+    page_size: int,
+    response: httpx.Response | None = None,
+) -> SearchPage:
     """Parse one search result page into a typed :class:`SearchPage`.
 
     ``total`` is the ``data-hits`` value of the hits container and ``hits``
     are the record rows in display order. Raises
     :class:`bibliofabric.exceptions.APIError` when the page holds no hits
-    container at all, which means the Portal markup changed.
+    container at all, which means the Portal markup changed; pass the
+    ``response`` to attach it to the error.
     """
     parser = _SearchPageParser()
     parser.feed(html)
@@ -223,6 +232,8 @@ def parse_search_page(html: str, *, page: int, page_size: int) -> SearchPage:
             "The search result page held no search-results__hits-items "
             "container; the Portal markup may have changed.",
             body=_excerpt(html),
+            request=attached_request(response),
+            response=response,
         )
     return SearchPage(
         total=parser.total,

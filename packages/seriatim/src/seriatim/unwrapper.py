@@ -8,6 +8,8 @@ body as the item and report no totals or metadata.
 
 from typing import Any
 
+from bibliofabric.exceptions import ValidationError
+
 
 class SeriatimUnwrapper:
     """Treats the JSON body as the item; there is no envelope to unwrap."""
@@ -17,8 +19,20 @@ class SeriatimUnwrapper:
         return []
 
     def item(self, body: Any) -> dict[str, Any]:
-        """Return the body itself when it is a JSON object."""
-        return body if isinstance(body, dict) else {}
+        """Return the body itself when it is a JSON object.
+
+        Anything else is a wrong-shaped payload and raises
+        :class:`~bibliofabric.exceptions.ValidationError` (the protocol
+        passes the body only, so the HTTP context is attached by the caller
+        that holds the response).
+        """
+        if not isinstance(body, dict):
+            raise ValidationError(
+                f"Expected one JSON-LD object, got {type(body).__name__}.",
+                raw=body,
+                error=ValueError("not a JSON object"),
+            )
+        return body
 
     def total(self, body: Any) -> int | None:
         """Return ``None``; record routes carry no total."""

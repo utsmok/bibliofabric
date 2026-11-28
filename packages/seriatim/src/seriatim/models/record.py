@@ -26,7 +26,7 @@ class LangString(BaseModel):
 class TitleValue(BaseModel):
     """One title object of the ``title`` array (a ``bf:Title`` node)."""
 
-    main_title: LangString | None = Field(default=None, alias="mainTitle")
+    main_title: LangString | str | None = Field(default=None, alias="mainTitle")
     type: str | list[str] | None = None
 
     model_config = _CONFIG
@@ -50,7 +50,7 @@ class IdentifiedBy(BaseModel):
     cancelled_in_favor_of: list[str] = Field(
         default_factory=list, alias="cancelledInFavorOf"
     )
-    main_title: LangString | None = Field(default=None, alias="mainTitle")
+    main_title: LangString | str | None = Field(default=None, alias="mainTitle")
 
     model_config = _CONFIG
 
@@ -167,9 +167,8 @@ class SeriatimRecord(BaseModel):
         flat = self.identified_by
         if node_type is None and flat.value is not None:
             return None  # the flat cancelled shape carries no key title
-        if flat.type == node_type:
-            return flat.value
-        return None
+        types = flat.type if isinstance(flat.type, list) else [flat.type]
+        return flat.value if node_type in types else None
 
 
 class HasPart(BaseModel):

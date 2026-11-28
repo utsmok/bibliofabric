@@ -67,6 +67,21 @@ them with the standard library, one page per paced request. See the
 [LTWA page](https://utsmok.github.io/bibliofabric/seriatim/ltwa/) for the
 parameter reference and the known limits.
 
+Both resources validate their options before a request: `page_size` stays
+within the form cap of 100, and sort values must be Portal values, so a
+typo raises `ConfigurationError` instead of producing a page without a
+result table.
+
+## Behaviour notes
+
+- `records` and `issn_l` wrap item routes only; the inherited list entry
+  points (`search`, `iterate`, `collect`, `first`, `count`) raise
+  `ConfigurationError` before any HTTP call.
+- Malformed nodes raise `ValidationError` with the request and response
+  attached, not `ConfigurationError`.
+- `client.issn_l.download_table()` writes atomically: an interrupted
+  download leaves no partial file.
+
 ## Settings
 
 Settings come from environment variables prefixed with `SERIATIM_` or a

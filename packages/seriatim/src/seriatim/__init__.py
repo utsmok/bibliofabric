@@ -29,6 +29,7 @@ from ._sync.ltwa import LtwaSyncClient
 from ._sync.resources import IssnLSyncClient, RecordsSyncClient
 from ._sync.search import SearchSyncClient
 from .config import SeriatimSettings, get_settings
+from .dialect import ISSN_L_TABLE_URL
 from .filters import is_valid_issn, require_issn
 from .issn_l_table import IssnLink, iter_issn_l_clusters, iter_issn_to_issn_l
 from .ltwa_parser import parse_ltwa_page
@@ -51,6 +52,7 @@ from .models import (
 )
 from .parser import parse_issn_l, parse_issn_record, record_issn
 from .search_parser import parse_search_page
+from .unwrapper import SeriatimUnwrapper
 
 __all__ = [
     "__version__",
@@ -66,6 +68,7 @@ __all__ = [
     "IssnLRecord",
     "IssnLSyncClient",
     "IssnLink",
+    "ISSN_L_TABLE_URL",
     "iter_issn_l_clusters",
     "iter_issn_to_issn_l",
     "is_valid_issn",
@@ -99,6 +102,7 @@ __all__ = [
     "SeriatimRecord",
     "SeriatimSettings",
     "SeriatimSyncClient",
+    "SeriatimUnwrapper",
     "ValidationError",
     "get_settings",
 ]

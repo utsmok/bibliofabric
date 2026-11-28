@@ -11,9 +11,43 @@ import httpx
 from bibliofabric import SyncBaseApiClient
 from bibliofabric.exceptions import ConfigurationError
 
-from ..dialect import DEFAULT_LTWA_PAGE_SIZE
+from ..dialect import (
+    DEFAULT_LTWA_PAGE_SIZE,
+    LTWA_SORT_FIELDS,
+    LTWA_SORT_ORDERS,
+    MAX_LTWA_PAGE_SIZE,
+)
 from ..ltwa_parser import parse_ltwa_page
 from ..models import LtwaEntry, LtwaPage
+
+
+def _validate_ltwa_options(*, page_size: int, sort: str, order: str) -> None:
+    """Enforce the limits the LTWA table documents.
+
+    A ``page_size`` above the cap makes the Portal answer a page with an
+    error alert and no rows, which would look like an empty table.
+    """
+    if page_size < 1 or page_size > MAX_LTWA_PAGE_SIZE:
+        raise ConfigurationError(
+            f"page_size must be between 1 and {MAX_LTWA_PAGE_SIZE}, got {page_size}."
+        )
+    if sort not in LTWA_SORT_FIELDS:
+        raise ConfigurationError(
+            f"sort accepts {' / '.join(LTWA_SORT_FIELDS)}, got {sort!r}."
+        )
+    if order not in LTWA_SORT_ORDERS:
+        raise ConfigurationError(
+            f"order accepts {' / '.join(LTWA_SORT_ORDERS)}, got {order!r}."
+        )
+
+
+def _sequence(values: Sequence[str] | None) -> Sequence[str]:
+    """Return ``values`` as a sequence; a bare string counts as one value."""
+    if values is None:
+        return ()
+    if isinstance(values, str):
+        return (values,)
+    return values
 
 
 class LtwaSyncClient:
@@ -46,8 +80,9 @@ class LtwaSyncClient:
         (for example ``ger`` or ``fra``), ``sort`` is ``word`` or
         ``abbreviation`` and ``order`` is ``asc`` or ``desc``. The Portal
         serves at most 100 rows per page; a larger ``page_size`` answers an
-        empty page.
+        empty page, so the client rejects it up front.
         """
+        _validate_ltwa_options(page_size=page_size, sort=sort, order=order)
         if page < 1:
             raise ConfigurationError(f"page must be >= 1, got {page}.")
         pairs: list[tuple[str, str | float | None]] = [
@@ -58,7 +93,7 @@ class LtwaSyncClient:
         ]
         if search:
             pairs.append(("search", search))
-        for value in languages or ():
+        for value in _sequence(languages):
             if not value or not value.strip():
                 raise ConfigurationError("languages values must be non-empty.")
             pairs.append(("languages", value))
@@ -87,8 +122,12 @@ class LtwaSyncClient:
         """Iterate over the whole table (or the filtered rows), page by page.
 
         The page carries no total, so iteration stops on the first page
-        without rows. Each page costs one paced request.
+        without rows. Each page costs one paced request. ``limit=0`` yields
+        nothing and sends no request; a negative ``limit`` raises
+        :class:`ConfigurationError` before any request.
         """
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be non-negative, got {limit}.")
         return self._iterate(
             search=search,
             languages=languages,
@@ -109,6 +148,8 @@ class LtwaSyncClient:
         limit: int | None,
     ) -> Iterator[LtwaEntry]:
         """Fetch page after page until a page has no rows."""
+        if limit == 0:
+            return
         seen = 0
         page_number = 1
         while True:
