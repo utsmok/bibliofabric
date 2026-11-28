@@ -41,8 +41,9 @@ class StavrophoraSettings(BaseApiSettings):
     #: in the Crossref polite pool.
     mailto: str | None = None
 
-    #: Metadata Plus key, sent as ``crossref-api-key: Bearer <token>``.
-    plus_token: str | None = None
+    #: Metadata Plus key, sent as ``crossref-api-key: Bearer <token>``;
+    #: hidden from ``repr()`` so logs and tracebacks do not carry the key.
+    plus_token: str | None = Field(default=None, repr=False)
 
     @model_validator(mode="after")
     def _apply_uniform_rate_limit(self) -> Self:

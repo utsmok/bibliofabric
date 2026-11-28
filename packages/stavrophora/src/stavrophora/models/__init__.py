@@ -5,12 +5,16 @@ from .base import (
     Contributor,
     CrossRefDate,
     FunderRef,
+    IdSafeStr,
     IssnType,
     LicenseRef,
+    SafeInt,
+    SafeList,
+    SafeStr,
+    UpdateTo,
 )
 from .datacitation import DataCitation, DataCitationEnd
 from .entities import CrossRefType, Funder, Journal, License, Member, Prefix
-from .safe_types import SafeInt, SafeList, SafeStr, SafeStrList
 from .work import Work
 
 __all__ = [
@@ -22,6 +26,7 @@ __all__ = [
     "DataCitationEnd",
     "Funder",
     "FunderRef",
+    "IdSafeStr",
     "IssnType",
     "Journal",
     "License",
@@ -31,7 +36,7 @@ __all__ = [
     "SafeInt",
     "SafeList",
     "SafeStr",
-    "SafeStrList",
+    "UpdateTo",
     "Work",
     "WorkAgency",
 ]

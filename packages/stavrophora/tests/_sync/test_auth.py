@@ -10,10 +10,18 @@ EMPTY = works_envelope([])
 
 
 def settings(**overrides) -> StavrophoraSettings:
-    # `_env_file=None` keeps a developer's `.env` out of the offline suite.
-    return StavrophoraSettings(
-        _env_file=None, max_requests_per_second=None, **overrides
-    )
+    # `_env_file=None` keeps a developer's `.env` out of the offline suite;
+    # explicit optional fields keep exported `STAVROPHORA_*` variables out too.
+    explicit: dict = {
+        "_env_file": None,
+        "plus_token": None,
+        "user_agent": None,
+        "connect_timeout": None,
+        "max_requests_per_second": None,
+        "rate_limits": {},
+    }
+    explicit.update(overrides)
+    return StavrophoraSettings(**explicit)
 
 
 def single_request(httpx_mock, client):
@@ -64,9 +72,15 @@ def test_no_credentials_sends_no_auth(httpx_mock, monkeypatch):
 def test_env_mapping(monkeypatch):
     monkeypatch.setenv("STAVROPHORA_MAILTO", "env@example.org")
     monkeypatch.setenv("STAVROPHORA_PLUS_TOKEN", "env-token")
-    loaded = StavrophoraSettings()
+    loaded = StavrophoraSettings(_env_file=None)
     assert loaded.mailto == "env@example.org"
     assert loaded.plus_token == "env-token"
+
+
+def test_plus_token_stays_readable_but_hidden_in_repr():
+    loaded = settings(plus_token="plus-key-1")
+    assert "plus-key-1" not in repr(loaded)
+    assert loaded.plus_token == "plus-key-1"
 
 
 def test_mailto_kwarg_rides_user_agent(httpx_mock):
@@ -88,16 +102,30 @@ def test_plus_token_keeps_kwarg_mailto_in_user_agent(httpx_mock):
     assert "mailto:kwarg@example.org" in request.headers["user-agent"]
 
 
-def test_max_requests_per_second_overrides_default_rate_limits():
-    assert StavrophoraSettings().rate_limits == {
+def test_max_requests_per_second_overrides_default_rate_limits(monkeypatch):
+    for var in (
+        "STAVROPHORA_MAILTO",
+        "STAVROPHORA_PLUS_TOKEN",
+        "STAVROPHORA_RATE_LIMITS",
+    ):
+        monkeypatch.delenv(var, raising=False)
+    assert StavrophoraSettings(_env_file=None).rate_limits == {
         "single": 10.0,
         "list": 3.0,
         "datacitations": 3.0,
     }
-    assert StavrophoraSettings(max_requests_per_second=None).rate_limits == {}
-    assert StavrophoraSettings(max_requests_per_second=5.0).rate_limits == {}
+    assert (
+        StavrophoraSettings(_env_file=None, max_requests_per_second=None).rate_limits
+        == {}
+    )
+    assert (
+        StavrophoraSettings(_env_file=None, max_requests_per_second=5.0).rate_limits
+        == {}
+    )
     custom = StavrophoraSettings(
-        max_requests_per_second=5.0, rate_limits={"single": 20.0, "list": None}
+        _env_file=None,
+        max_requests_per_second=5.0,
+        rate_limits={"single": 20.0, "list": None},
     )
     assert custom.rate_limits == {"single": 20.0, "list": None}
 
@@ -185,6 +213,7 @@ def test_on_response_tracks_crossref_rate_limit_headers(httpx_mock):
             "x-rate-limit-limit": "3",
             "x-rate-limit-interval": "1s",
             "x-concurrency-limit": "3",
+            "x-rate-limit": "3",
             "x-unrelated-header": "ignored",
         },
     )
@@ -203,6 +232,7 @@ def test_on_response_tracks_crossref_rate_limit_headers(httpx_mock):
             "x-rate-limit-limit": "3",
             "x-rate-limit-interval": "1s",
             "x-concurrency-limit": "3",
+            "x-rate-limit": "3",
         }
 
         snapshot = client.last_rate_limit_headers
@@ -212,3 +242,27 @@ def test_on_response_tracks_crossref_rate_limit_headers(httpx_mock):
         client.works.search()
         assert client.last_pool is None
         assert client.last_rate_limit_headers == {}
+
+
+def test_request_forwards_follow_redirects(httpx_mock):
+    redirect = {
+        "status_code": 301,
+        "headers": {"Location": "https://api.crossref.org/v1/journals"},
+    }
+    httpx_mock.add_response(json=EMPTY, **redirect)
+    httpx_mock.add_response(json=EMPTY, **redirect)
+    httpx_mock.add_response(json=EMPTY)
+
+    with StavrophoraSyncClient(
+        settings=settings(mailto="tester@example.org")
+    ) as client:
+        # Default: the 3xx response comes back untouched.
+        stopped = client.request("GET", "/works")
+        assert stopped.status_code == 301
+        assert len(httpx_mock.get_requests()) == 1
+
+        # `follow_redirects=True` is forwarded to httpx for this request only.
+        followed = client.request("GET", "/works", follow_redirects=True)
+        assert followed.status_code == 200
+        assert httpx_mock.get_requests()[2].url.path == "/v1/journals"
+        assert len(httpx_mock.get_requests()) == 3

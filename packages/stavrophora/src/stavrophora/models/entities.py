@@ -4,8 +4,16 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import Breakdowns, Counts, EntityModel, IssnType
-from .safe_types import IdSafeStr, SafeInt, SafeList, SafeStr, SafeStrList
+from .base import (
+    Breakdowns,
+    Counts,
+    EntityModel,
+    IdSafeStr,
+    IssnType,
+    SafeInt,
+    SafeList,
+    SafeStr,
+)
 
 
 class MemberPrefix(EntityModel):
@@ -18,8 +26,8 @@ class MemberPrefix(EntityModel):
 class Journal(EntityModel):
     """A Crossref journal (list item and ``/journals/{issn}`` record)."""
 
-    #: bare string on ``/journals/{issn}``, list on ``/journals`` — SafeStrList handles both
-    title: SafeStrList = Field(default_factory=list)
+    #: bare string on ``/journals/{issn}``, list on ``/journals`` — SafeList handles both
+    title: SafeList[str] = Field(default_factory=list)
     publisher: SafeStr | None = None
     issn: SafeList[str] = Field(default_factory=list, alias="ISSN")
     issn_type: SafeList[IssnType] = Field(default_factory=list, alias="issn-type")

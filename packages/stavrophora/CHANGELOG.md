@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `client.data_citations.iterate()` now accepts `limit=`, `cursor=` (the 0-based page number to resume from; `Page.next_cursor` holds it as a string), `on_error=` / `failures=` for skipping invalid records, and `on_page(page_number, next_page)` for checkpoints (async callbacks are awaited), plus `collect()` and `first()` on the resource.
+- `on_response()` also captures the beta route's singular `x-rate-limit` header into `last_rate_limit_headers`.
+- `UpdateTo` is exported from `stavrophora` and listed in `__all__`.
+
+### Changed
+
+- `data_citations.search()` and `data_citations.iterate()` take `page_size=` instead of `rows=`; the wire parameter stays `rows`.
+- A malformed beta data citations envelope (no `message` object, or `total-results` / `next-page` that is neither an integer nor a digit string) raises `APIError` with the request and response attached instead of `ConfigurationError` or a raw `ValueError`.
+- `Work.retractions` matches `updated-by` entries case-insensitively, and `Work.is_retracted` returns `False` when a `reinstatement` entry is dated after the newest retraction.
+- `StavrophoraSettings.plus_token` is hidden from `repr()`; the value stays readable on the attribute.
+- Removed the stavrophora-local `SafeStrList`; models use `bibliofabric.SafeList[str]`, which behaves the same. `SafeInt` and `IdSafeStr` moved to `stavrophora.models.base`.
+
+### Fixed
+
+- `client.data_citations` resolves `/beta/datacitations` against the base URL's parent directory, so a custom `base_url` path prefix (for example `https://mirror.example.org/crossref/v1`) is preserved instead of stripped.
+- `data_citations.iterate()` validates `page_size`, `limit`, `on_error`, and `cursor` before the first request, stops on an empty page, and stops when `next-page` repeats or moves back instead of looping forever.
+
 ## [0.5.0] - 2026-11-28
 
 ### Added

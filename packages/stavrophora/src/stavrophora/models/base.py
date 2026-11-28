@@ -1,8 +1,31 @@
 """Base Pydantic models for the Crossref API response envelope and shared nested types."""
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from typing import Annotated
 
-from .safe_types import SafeInt, SafeList, SafeStr, SafeStrList
+from bibliofabric import SafeList, SafeStr
+from pydantic import AliasChoices, BaseModel, BeforeValidator, ConfigDict, Field
+
+#: Coerces ``None`` → ``0`` (Crossref occasionally nulls numeric fields).
+SafeInt = Annotated[int, BeforeValidator(lambda v: 0 if v is None else v)]
+
+#: ``SafeStr`` that also accepts a bare int/float (``member: 297`` on works)
+#: and strips the ``https://id.crossref.org/{kind}/`` stem. ``/prefixes/{prefix}``
+#: and work records return ``member``/``prefix`` as full URIs
+#: (``https://id.crossref.org/prefix/10.1038``); models normalize to bare values.
+IdSafeStr = Annotated[
+    str,
+    BeforeValidator(
+        lambda v: (
+            ""
+            if v is None
+            else str(v)
+            if isinstance(v, (int, float)) and not isinstance(v, bool)
+            else v.rsplit("/", 1)[-1]
+            if isinstance(v, str) and v.startswith("https://id.crossref.org/")
+            else v
+        )
+    ),
+]
 
 
 class EntityModel(BaseModel):
@@ -211,8 +234,8 @@ class Event(EntityModel):
     number: str | None = None
     location: str | None = None
     #: a bare string for one sponsor, a list for several (the deposit schema allows ten)
-    sponsor: SafeStrList = Field(default_factory=list)
-    theme: SafeStrList = Field(default_factory=list)
+    sponsor: SafeList[str] = Field(default_factory=list)
+    theme: SafeList[str] = Field(default_factory=list)
     start: CrossRefDate | None = None
     end: CrossRefDate | None = None
 

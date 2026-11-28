@@ -57,6 +57,9 @@ _RATE_LIMIT_HEADERS = (
     "x-rate-limit-limit",
     "x-rate-limit-interval",
     "x-concurrency-limit",
+    # The beta data citations route reports its own pool through this
+    # singular header instead of the ``x-rate-limit-*`` pair.
+    "x-rate-limit",
 )
 
 

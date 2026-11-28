@@ -13,6 +13,7 @@ from .base import (
     EntityModel,
     Event,
     FunderRef,
+    IdSafeStr,
     Institution,
     IssnType,
     JournalIssue,
@@ -21,10 +22,32 @@ from .base import (
     Reference,
     RelationObject,
     Resource,
+    SafeInt,
+    SafeList,
+    SafeStr,
     StandardsBody,
     UpdateTo,
 )
-from .safe_types import IdSafeStr, SafeInt, SafeList, SafeStr, SafeStrList
+
+
+def _update_type(entry: UpdateTo) -> str:
+    """Return an entry's lowercased Crossmark update type (``""`` when absent)."""
+    return (entry.type or "").lower()
+
+
+def _update_order(entry: UpdateTo) -> tuple[int, ...]:
+    """Return a sortable key for the entry's ``updated`` date.
+
+    Entries carry a millisecond ``timestamp``, ``date-parts``, or neither;
+    missing dates sort before dated ones.
+    """
+    if entry.updated is None:
+        return ()
+    if entry.updated.timestamp is not None:
+        return (entry.updated.timestamp,)
+    return tuple(
+        part for parts in entry.updated.date_parts for part in parts if part is not None
+    )
 
 
 class Work(EntityModel):
@@ -129,12 +152,12 @@ class Work(EntityModel):
         default_factory=list, alias="clinical-trial-number"
     )
     #: Live API returns bare archive names (``["CLOCKSS", "LOCKSS", "Portico"]``).
-    archive: SafeStrList = Field(default_factory=list)
+    archive: SafeList[str] = Field(default_factory=list)
     assertion: SafeList[Assertion] = Field(default_factory=list)
     event: Event | None = None
     agent: SafeStr | None = None
     institution: SafeList[Institution] = Field(default_factory=list)
-    degree: SafeStrList = Field(default_factory=list)
+    degree: SafeList[str] = Field(default_factory=list)
     project: SafeList[dict[str, Any]] = Field(default_factory=list)
     standards_body: StandardsBody | None = Field(None, alias="standards-body")
     #: documented in the swagger spec, not yet seen on live probes
@@ -153,9 +176,26 @@ class Work(EntityModel):
         publisher's notice and the Retraction Watch record separately, so one
         retraction can appear twice with different ``source`` values.
         """
-        return [entry for entry in self.updated_by if entry.type == "retraction"]
+        return [
+            entry for entry in self.updated_by if _update_type(entry) == "retraction"
+        ]
 
     @property
     def is_retracted(self) -> bool:
-        """Whether a publisher or Retraction Watch reports a retraction."""
-        return bool(self.retractions)
+        """Whether a publisher or Retraction Watch reports a retraction.
+
+        A ``reinstatement`` entry dated after the newest retraction cancels
+        it, so a work that was retracted and later reinstated is not
+        reported as retracted.
+        """
+        retractions = self.retractions
+        if not retractions:
+            return False
+        reinstatements = [
+            _update_order(entry)
+            for entry in self.updated_by
+            if _update_type(entry) == "reinstatement"
+        ]
+        if not reinstatements:
+            return True
+        return max(_update_order(entry) for entry in retractions) > max(reinstatements)

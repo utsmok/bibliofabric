@@ -14,6 +14,8 @@ Stavrophora is a Python client for the [Crossref REST API](https://www.crossref.
 - **Polite pool by default** -- one `mailto=` line triples your rate limit
 - **Batch DOI lookup** -- comma-separated repeated `filter=doi:` keys (Crossref's supported OR form)
 - **Scoped works** -- `client.journals.works(issn)`, `client.funders.works(id)`, `client.members.works(id)`, `client.prefixes.works(prefix)`, `client.types.works(type)`
+- **Beta Data Citations API** -- `client.data_citations.search(...)`, `iterate(...)`, `count(...)` in the route's own rate class
+- **Retraction helpers** -- `Work.retractions` lists the `updated-by` retraction notices; `Work.is_retracted` reports them, and a later `reinstatement` entry cancels the retraction
 - **Facets and sampling** -- `client.works.facets(...)` returns `{facet: {value: count}}`; `client.works.sample(n)` draws up to 100 random works
 - **Sync twin** -- `StavrophoraSyncClient` and the `Sync*` resource classes are generated from the async source; same parameters, same errors, same pacing, no event loop required
 - **Route-aware parameters** -- works-only parameters (`sort`, `select`, filters) are rejected client-side on routes that would answer 400
@@ -83,7 +85,7 @@ The sync client never starts or touches an event loop, so it also works when cal
 
 `search()` returns a `bibliofabric.Page`: `.results` (typed models), `.total`, `.next_cursor`, and `.meta` (the raw envelope minus results, e.g. facets). 
 
-No authentication required. When rate limits are not explicitly configured, `StavrophoraClient` applies pool-aware defaults: Public Pool (no credentials) runs at 5 req/s single / 1 req/s list with concurrency 1; Polite Pool (`mailto` or `STAVROPHORA_MAILTO`) runs at 10 req/s single / 3 req/s list with concurrency 3; Metadata Plus (`plus_token` or `STAVROPHORA_PLUS_TOKEN`, sent as `crossref-api-key: Bearer <key>`) runs at 50 req/s for both classes with concurrency 10. When both are set, `plus_token` replaces the query-parameter `mailto` while `mailto` still rides the `User-Agent`. `client.last_pool` and `client.last_rate_limit_headers` expose Crossref's `x-api-pool` / `x-rate-limit-*` headers from the latest response.
+No authentication required. When rate limits are not explicitly configured, `StavrophoraClient` applies pool-aware defaults: Public Pool (no credentials) runs at 5 req/s single / 1 req/s list with concurrency 1; Polite Pool (`mailto` or `STAVROPHORA_MAILTO`) runs at 10 req/s single / 3 req/s list with concurrency 3; Metadata Plus (`plus_token` or `STAVROPHORA_PLUS_TOKEN`, sent as `crossref-api-key: Bearer <key>`) runs at 50 req/s for both classes with concurrency 10; the beta data citations route runs in its own `datacitations` class at 3 req/s in every pool. When both are set, `plus_token` replaces the query-parameter `mailto` while `mailto` still rides the `User-Agent`. `client.last_pool` and `client.last_rate_limit_headers` expose Crossref's `x-api-pool` / `x-rate-limit-*` / `x-rate-limit` headers from the latest response.
 
 ## Basic Usage
 
@@ -176,7 +178,7 @@ Generic settings are inherited under the same prefix: `STAVROPHORA_TIMEOUT`, `ST
 - **Rate limits changed 2025-12-01, split by request type 2026-07-21**: polite pool 3 req/s for top-level `/works` lists (`x-api-pool: polite-array`), 10 req/s for single records and scoped works routes (`polite-single`), 3 concurrent; limits apply per `mailto` address. Metadata Plus: 150/s via the `crossref-api-key` header. On 429 back off (the client retries with `Retry-After`/exponential backoff); 403 means blocked.
 - **API is served at both `https://api.crossref.org` and `.../v1`** with identical payloads (verified 2026-09); stavrophora pins `/v1`, the versioned form.
 - **The Crossref spec is incomplete** -- several returned fields are missing from the official schema. All models use `extra="allow"`, same defense as aletheca.
-- **Schemas differ between list and single-item routes** (verified live): `/journals/{issn}` returns `title` as a bare string while `/journals` returns a list; member `prefix` entries are `{name, value}` objects. The models normalize both shapes (`SafeStrList`, dict-typed prefix entries).
+- **Schemas differ between list and single-item routes** (verified live): `/journals/{issn}` returns `title` as a bare string while `/journals` returns a list; member `prefix` entries are `{name, value}` objects. The models normalize both shapes (`SafeList[str]`, dict-typed prefix entries).
 - **`/types` ignores `rows`/`offset`** (verified live 2026-09): the route always returns the complete list (~30 types) regardless of paging parameters.
 - **`/prefixes/{prefix}` returns `member` and `prefix` as full `https://id.crossref.org/member/297`-style URIs** (verified live 2026-09). The `Prefix` model normalizes both the URI and bare forms to bare values (`"297"`, `"10.1038"`).
 

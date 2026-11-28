@@ -2,8 +2,7 @@
 
 from pydantic import Field
 
-from .base import EntityModel
-from .safe_types import SafeStr
+from .base import EntityModel, SafeStr
 
 
 class Agency(EntityModel):

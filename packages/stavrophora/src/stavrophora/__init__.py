@@ -60,6 +60,7 @@ from .models import (
     LicenseRef,
     Member,
     Prefix,
+    UpdateTo,
     Work,
     WorkAgency,
 )
@@ -116,6 +117,7 @@ __all__ = [
     "SyncWorksResource",
     "TimeoutError",
     "TypesResource",
+    "UpdateTo",
     "ValidationError",
     "Work",
     "WorkAgency",

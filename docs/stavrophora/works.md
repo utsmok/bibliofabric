@@ -87,7 +87,7 @@ all_updates = await client.works.latest_version(
 
 ## Retractions
 
-Crossref carries the Retraction Watch database since 2023. A retracted work lists its retraction notices in `updated-by`, once with `source="publisher"` when the publisher deposited the notice and once with `source="retraction-watch"` and the Retraction Watch `record_id`.
+Crossref carries the Retraction Watch database since 2023. A retracted work lists its retraction notices in `updated-by`, once with `source="publisher"` when the publisher deposited the notice and once with `source="retraction-watch"` and the Retraction Watch `record_id`. The entries are matched case-insensitively, so `type="Retraction"` counts too.
 
 ```python
 work = await client.works.get("10.1177/1758835919874651")
@@ -96,6 +96,8 @@ work.is_retracted  # True
 # [("10.1177/17588359211061903", "retraction-watch", "34999"),
 #  ("10.1177/17588359211061903", "publisher", None)]
 ```
+
+A Crossmark update chain can also carry a `reinstatement` entry: the publisher withdrew the retraction and reinstated the work. A reinstatement dated after the newest retraction cancels it, so `is_retracted` returns `False` for a work that was retracted and later reinstated; the notices stay listed in `retractions`. With no reinstatement entry, any retraction reports the work as retracted.
 
 The retraction notices themselves are works with `update-to` entries. Search them with the `update-type` filter, and find the notices of one work with `updates`:
 
