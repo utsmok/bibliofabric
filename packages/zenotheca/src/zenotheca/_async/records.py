@@ -6,8 +6,8 @@ from typing import Any, override
 from urllib.parse import quote
 
 import httpx
-from bibliofabric import OnError, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import OnError, attached_request, validate_model
+from bibliofabric.exceptions import APIError, ConfigurationError
 from bibliofabric.paging import Page
 from pydantic import BaseModel
 
@@ -57,9 +57,16 @@ class ZenothecaRecordsClient(ZenothecaResourceClient[ZenothecaRecord]):
             follow_redirects=True,
         )
         body = self._client.parse_json(response)
+        if not isinstance(body, dict):
+            raise APIError(
+                f"The record route answered {type(body).__name__} instead "
+                "of a JSON object.",
+                request=attached_request(response),
+                response=response,
+            )
         data = self._client.unwrapper.item(body)
         return self._validate(
-            data, request=getattr(response, "request", None), response=response
+            data, request=attached_request(response), response=response
         )
 
     @override
@@ -141,6 +148,72 @@ class ZenothecaRecordsClient(ZenothecaResourceClient[ZenothecaRecord]):
         )
 
     @override
+    async def collect(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        limit: int | None = None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Mapping[str, Any] | None = None,
+        all_versions: bool = False,
+    ) -> list[ZenothecaRecord]:
+        """Collect ``iterate()`` output into a list, optionally bounded.
+
+        Accepts ``all_versions`` like :meth:`search`.
+        """
+        return await super().collect(
+            filters,
+            limit=limit,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=self.with_params(params, all_versions=all_versions),
+        )
+
+    @override
+    async def first(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = 1,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        params: Mapping[str, Any] | None = None,
+        all_versions: bool = False,
+    ) -> ZenothecaRecord | None:
+        """Return the first matching record, or ``None`` when there is none.
+
+        Accepts ``all_versions`` like :meth:`search`.
+        """
+        return await super().first(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=self.with_params(params, all_versions=all_versions),
+        )
+
+    @override
     async def count(
         self,
         filters: BaseModel | Mapping[str, Any] | None = None,
@@ -188,7 +261,7 @@ class ZenothecaRecordsClient(ZenothecaResourceClient[ZenothecaRecord]):
             unwrapper.results(body),
             on_error=on_error,
             failures=failures,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
         effective_page = page if page is not None else self.dialect.page_start
@@ -212,9 +285,16 @@ class ZenothecaRecordsClient(ZenothecaResourceClient[ZenothecaRecord]):
             follow_redirects=True,
         )
         body = self._client.parse_json(response)
+        if not isinstance(body, dict):
+            raise APIError(
+                f"The record route answered {type(body).__name__} instead "
+                "of a JSON object.",
+                request=attached_request(response),
+                response=response,
+            )
         data = self._client.unwrapper.item(body)
         return self._validate(
-            data, request=getattr(response, "request", None), response=response
+            data, request=attached_request(response), response=response
         )
 
     async def files(self, id: str | int) -> ZenothecaFiles:
@@ -230,7 +310,7 @@ class ZenothecaRecordsClient(ZenothecaResourceClient[ZenothecaRecord]):
         return validate_model(
             ZenothecaFiles,
             body,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
 
@@ -256,7 +336,7 @@ class ZenothecaRecordsClient(ZenothecaResourceClient[ZenothecaRecord]):
         )
         body = self._client.parse_json(response)
         unwrapper = self._client.unwrapper
-        request = getattr(response, "request", None)
+        request = attached_request(response)
         return Page(
             results=[
                 validate_model(
@@ -298,27 +378,20 @@ class ZenothecaRecordsClient(ZenothecaResourceClient[ZenothecaRecord]):
 
         ``key`` is the file name from the record's ``files`` list or from
         :meth:`files`. Creates parent directories and overwrites an
-        existing file.
+        existing file. The body goes to a temporary file next to ``dest``
+        and replaces it only when complete, so an interrupted download
+        leaves no partial file behind.
         """
         wanted = key.strip()
         if not wanted:
             raise ConfigurationError("key must be a non-empty file name.")
-        target = Path(dest)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        async with self._client.stream(
-            "GET",
+        url = (
             f"{self.path.rstrip('/')}/{self.normalize_id(str(id))}"
-            f"/files/{quote(wanted, safe='')}/content",
-        ) as response:
-            await self._copy_to(response, target)
-        return target
-
-    @staticmethod
-    async def _copy_to(response: httpx.Response, target: Path) -> None:
-        """Write a streamed response body to ``target`` chunk by chunk."""
-        with target.open("wb") as handle:
-            async for chunk in response.aiter_bytes():
-                handle.write(chunk)
+            f"/files/{quote(wanted, safe='')}/content"
+        )
+        return await self._client.download(
+            url, dest, headers={"Accept": "application/octet-stream"}
+        )
 
 
 def _check_on_error(on_error: OnError) -> None:

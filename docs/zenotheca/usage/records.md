@@ -54,10 +54,10 @@ print(page.total)  # 99 instead of 3
 ```
 
 `iterate()`, `collect()`, `first()`, and `count()` accept the same
-arguments. Iteration stops at `limit`, when `hits.total` records were seen,
-or when the next page would cross the Elasticsearch window of 10,000
-results (the client checks this before sending and raises
-`ConfigurationError`).
+arguments, `all_versions` included. Iteration stops at `limit`, when
+`hits.total` records were seen, or when the next page would cross the
+Elasticsearch window of 10,000 results (the client checks this before
+sending and raises `ConfigurationError`).
 
 ## Versions and the latest version
 
@@ -89,7 +89,11 @@ print(files.entries[0].mimetype)
 
 `download_file()` streams one file to disk without loading it into memory.
 It creates parent directories, overwrites an existing file, and
-URL-quotes the key, so file names with spaces or punctuation work.
+URL-quotes the key, so file names with spaces or punctuation work. The
+body lands in a temporary file next to `dest` and replaces it only when
+complete, so an interrupted download leaves no partial file and no
+truncated `dest` behind. The request asks for `application/octet-stream`
+instead of the JSON `Accept` of the API routes.
 
 ```python
 target = await client.records.download_file(

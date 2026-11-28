@@ -2,7 +2,13 @@
 """Outgoing request shape, fixture parsing, and error mapping for OAI-PMH."""
 
 import pytest
-from zenotheca import ConfigurationError, NotFoundError
+from zenotheca import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+    RateLimitError,
+    ZenothecaSyncClient,
+)
 
 from ..conftest import load_text
 
@@ -182,3 +188,92 @@ def test_no_set_hierarchy_answers_empty_sets(client, httpx_mock):
     )
     page = client.oai.list_sets()
     assert page.sets == []
+
+
+def test_record_resumption_token_sends_only_verb_and_token(client, httpx_mock):
+    """OAI-PMH 2.0 forbids metadataPrefix/from/until/set next to a token."""
+    httpx_mock.add_response(text=load_text("oai_records_page1.xml"))
+    client.oai.list_records(
+        "oai_datacite4",
+        from_="2026-11-20",
+        until="2026-11-26",
+        set="user-ror-data",
+        resumption_token="tok-2",
+    )
+    params = dict(httpx_mock.get_requests()[-1].url.params)
+    assert params == {"verb": "ListRecords", "resumptionToken": "tok-2"}
+
+
+def test_identifier_resumption_token_sends_only_verb_and_token(client, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_identifiers_page1.xml"))
+    page = client.oai.list_identifiers(
+        "oai_dc", from_="2026-11-20", resumption_token="tok-2"
+    )
+    params = dict(httpx_mock.get_requests()[-1].url.params)
+    assert params == {"verb": "ListIdentifiers", "resumptionToken": "tok-2"}
+    assert page.headers
+
+
+def test_other_error_statuses_raise_instead_of_parsing(client, httpx_mock):
+    """Only HTTP 422 carries an OAI-PMH body; other statuses raise unchanged."""
+    httpx_mock.add_response(status_code=500, json={"status": 500, "message": "boom"})
+    with pytest.raises(APIError, match="boom"):
+        client.oai.list_records("oai_dc")
+    httpx_mock.add_response(status_code=429, json={"message": "30 per 1 minute"})
+    with pytest.raises(RateLimitError):
+        client.oai.list_sets()
+
+
+def test_non_xml_body_on_http_200_raises_api_error(client, httpx_mock):
+    httpx_mock.add_response(text='{"message": "maintenance page"}')
+    with pytest.raises(APIError, match="not valid XML"):
+        client.oai.identify()
+
+
+def test_unnamespaced_metadata_has_no_namespace(client, httpx_mock):
+    """A metadata payload outside any XML namespace is reported, not misread."""
+    httpx_mock.add_response(
+        text=(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+            '<request verb="GetRecord">https://zenodo.org/oai2d</request>'
+            "<GetRecord><record>"
+            "<header><identifier>oai:zenodo.org:1</identifier>"
+            "<datestamp>2026-01-01</datestamp></header>"
+            '<metadata><dc xmlns=""><title>Plain</title></dc></metadata>'
+            "</record></GetRecord>"
+            "</OAI-PMH>"
+        )
+    )
+    answer = client.oai.get_record("oai:zenodo.org:1", "oai_dc")
+    record = answer.record
+    assert record is not None
+    assert record.metadata_namespace is None
+    assert record.metadata is not None and "<title>Plain</title>" in record.metadata
+
+
+def test_oai_url_follows_the_base_url(httpx_mock, settings):
+    """The OAI endpoint sits on the host of ``base_url``, not a constant."""
+    httpx_mock.add_response(
+        text=(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+            "<responseDate>2026-11-27T22:44:00Z</responseDate>"
+            '<request verb="Identify">https://example.org/oai2d</request>'
+            "<Identify><repositoryName>Example</repositoryName></Identify>"
+            "</OAI-PMH>"
+        )
+    )
+    with ZenothecaSyncClient(
+        settings=settings, base_url="https://example.org/api"
+    ) as client:
+        client.oai.identify()
+    request = httpx_mock.get_requests()[-1]
+    assert str(request.url) == "https://example.org/oai2d?verb=Identify"
+
+
+def test_empty_metadata_prefix_raises_without_request(client, httpx_mock):
+    """The prefix stays a required argument, also when only a token is sent."""
+    with pytest.raises(ConfigurationError):
+        client.oai.list_records("  ", resumption_token="tok")
+    assert httpx_mock.get_requests() == []

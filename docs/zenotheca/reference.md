@@ -56,6 +56,8 @@ Only the members that Zenodo changes or adds are shown here.
         - get
         - search
         - iterate
+        - collect
+        - first
         - count
         - versions
         - latest

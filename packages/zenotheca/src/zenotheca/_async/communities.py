@@ -2,8 +2,9 @@
 
 from collections.abc import Mapping, Sequence
 from typing import Any, override
+from urllib.parse import quote
 
-from bibliofabric import OnError, ValidationError, validate_model
+from bibliofabric import OnError, attached_request
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 from pydantic import BaseModel
@@ -11,6 +12,7 @@ from pydantic import BaseModel
 from ..ids import normalize_community_slug
 from ..models import ZenothecaCommunity, ZenothecaRecord
 from .dialect import ZenothecaResourceClient
+from .records import ZenothecaRecordsClient
 
 
 class ZenothecaCommunitiesClient(ZenothecaResourceClient[ZenothecaCommunity]):
@@ -52,6 +54,7 @@ class ZenothecaCommunitiesClient(ZenothecaResourceClient[ZenothecaCommunity]):
         counts.
         """
         _check_on_error(on_error)
+        slug = quote(self.normalize_id(str(id)), safe="")
         query_params = self._search_params(
             filters=filters,
             query=query,
@@ -62,26 +65,22 @@ class ZenothecaCommunitiesClient(ZenothecaResourceClient[ZenothecaCommunity]):
         )
         response = await self._client.request(
             "GET",
-            f"{self.path.rstrip('/')}/{self.normalize_id(str(id))}/records",
+            f"{self.path.rstrip('/')}/{slug}/records",
             params=query_params,
         )
         body = self._client.parse_json(response)
         unwrapper = self._client.unwrapper
-        request = getattr(response, "request", None)
-        results: list[ZenothecaRecord] = []
-        for record in unwrapper.results(body):
-            try:
-                results.append(
-                    validate_model(
-                        ZenothecaRecord, record, request=request, response=response
-                    )
-                )
-            except ValidationError as error:
-                if on_error == "skip":
-                    if failures is not None:
-                        failures.append((record, error))
-                    continue
-                raise
+        # Community records are ZenothecaRecords, not communities, so the
+        # page validates through the records resource client; this keeps the
+        # ``on_error`` handling identical to ResourceClient.search().
+        record_validator = ZenothecaRecordsClient(self._client, dialect=self.dialect)
+        results = record_validator._validate_records(
+            unwrapper.results(body),
+            on_error=on_error,
+            failures=failures,
+            request=attached_request(response),
+            response=response,
+        )
         effective_page = page if page is not None else self.dialect.page_start
         return Page(
             results=results,
@@ -111,6 +110,7 @@ class ZenothecaCommunitiesClient(ZenothecaResourceClient[ZenothecaCommunity]):
         communities carry no children, so ``total`` is usually 0.
         """
         _check_on_error(on_error)
+        slug = quote(self.normalize_id(str(id)), safe="")
         query_params = self._search_params(
             filters=filters,
             query=query,
@@ -121,7 +121,7 @@ class ZenothecaCommunitiesClient(ZenothecaResourceClient[ZenothecaCommunity]):
         )
         response = await self._client.request(
             "GET",
-            f"{self.path.rstrip('/')}/{self.normalize_id(str(id))}/subcommunities",
+            f"{self.path.rstrip('/')}/{slug}/subcommunities",
             params=query_params,
         )
         body = self._client.parse_json(response)
@@ -130,7 +130,7 @@ class ZenothecaCommunitiesClient(ZenothecaResourceClient[ZenothecaCommunity]):
             unwrapper.results(body),
             on_error=on_error,
             failures=failures,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
         effective_page = page if page is not None else self.dialect.page_start

@@ -8,6 +8,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Package-root exports for `ZenothecaVocabulary` and the OAI-PMH answer
+  models (`OaiRecord`, `OaiHeader`, `OaiRecords`, `OaiSet`, `OaiSets`,
+  `OaiIdentifiers`, `OaiIdentifyResponse`, `OaiFormats`, `OaiError`,
+  `OaiRequest`, `OaiResumptionToken`, `OaiIdentify`, and
+  `OaiMetadataFormat`).
 - Vocabularies resource (`VocabulariesClient`): `search()`, `iterate()`,
   and `get()` for the `/vocabularies/{name}` lists (`resourcetypes`,
   `licenses`, `languages`, `communitytypes`) and for the top-level
@@ -49,3 +54,48 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   per second, because they allow 30 requests per minute without a token.
   The overall default is 2 requests per second for the other routes, which
   allow 133 per minute.
+
+### Changed
+
+- `records.collect()` and `records.first()` accept `all_versions` like
+  `search()`, `iterate()`, and `count()`.
+- `records.download_file()` streams through the bibliofabric atomic
+  download helper: the body lands in a temporary file next to `dest` and
+  replaces it only when complete, and the request sends
+  `Accept: application/octet-stream` instead of the JSON `Accept`.
+- `communities.records(on_error="skip")` logs a warning per skipped record
+  and records the pydantic error in `failures`, like
+  `ResourceClient.search()`; validation errors carry the HTTP context.
+- Vocabulary entry validation raises `bibliofabric.ValidationError` with
+  the request and response attached.
+- Every `links` model field accepts arbitrary JSON values, not only URL
+  strings.
+
+### Fixed
+
+- OAI-PMH continuation pages send only `verb` and `resumptionToken`;
+  previously `metadataPrefix`, `from`, `until`, and `set` travelled
+  alongside the token, which OAI-PMH 2.0 answers with `badArgument`.
+- The OAI client reads only HTTP 422 answers as OAI-PMH bodies. Other
+  error statuses (429, 5xx) raise their own bibliofabric exceptions, and a
+  non-XML HTTP 200 body raises `APIError` instead of an `ElementTree`
+  traceback.
+- OAI metadata whose payload sits outside any XML namespace no longer
+  reports the OAI schema URI as `metadata_namespace`.
+- The OAI endpoint URL follows the client's `base_url` host; the
+  `ZENODO_OAI_BASE_URL` constant stays as the documented default.
+- `normalize_record_id()` accepts `https://doi.org/10.5281/zenodo.<id>`
+  URLs, rejects DOI spellings whose suffix is not all digits
+  (`10.5281/zenodo.bogus.123`), and reports trailing-slash URLs as
+  `ConfigurationError` instead of raising `IndexError`.
+- `normalize_community_slug()` reports a community URL without a slug as
+  `ConfigurationError` instead of raising `IndexError`.
+- Community slugs are URL-quoted in `communities.records()` and
+  `communities.subcommunities()`.
+- `vocabularies.search()` clamps `page_size` to 25 and rejects pages whose
+  offset crosses the 10,000-entry window before sending.
+  `vocabularies.iterate()` rejects a negative `limit` before any request
+  and answers `limit=0` without one.
+- Single-entity routes that answer a JSON body that is not an object raise
+  `APIError` with the response attached instead of validating an
+  all-`None` model.

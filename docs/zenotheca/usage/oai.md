@@ -53,6 +53,12 @@ async for header in client.oai.iterate_identifiers("oai_dc", set="user-ror-data"
     print(header.identifier, header.datestamp)
 ```
 
+A page request that carries a `resumption_token` sends only `verb` and
+`resumptionToken`, as OAI-PMH 2.0 requires; `from_`, `until`, and `set`
+select the first page. The client builds the endpoint URL from the
+client's `base_url` host, so a `base_url` override moves the OAI endpoint
+with the API.
+
 `get_record()` fetches one record by its OAI identifier. An unknown
 identifier raises `NotFoundError`; a bad date or prefix raises
 `ConfigurationError`.
@@ -64,11 +70,14 @@ print(answer.record.metadata)
 
 ## Errors
 
-OAI errors arrive as HTTP 200 (success) or HTTP 422 (error) with an
-`error` element. The client maps `noRecordsMatch` and `noSetHierarchy` to
-empty pages, `idDoesNotExist` to `NotFoundError`, and the remaining codes
+OAI errors arrive as HTTP 422 with an `error` element; only that status is
+read as an OAI answer. `noRecordsMatch` and `noSetHierarchy` map to empty
+pages, `idDoesNotExist` to `NotFoundError`, and the remaining codes
 (`badArgument`, `badVerb`, `badResumptionToken`, `cannotDisseminateFormat`,
-`noMetadataFormats`) to `ConfigurationError`.
+`noMetadataFormats`) to `ConfigurationError`. Every other error status
+(a rate limit, a 5xx) raises its own bibliofabric exception instead of
+being parsed as XML, and an HTTP 200 body that is not XML raises
+`APIError`.
 
 ## Sync usage
 

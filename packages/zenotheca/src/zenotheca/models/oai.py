@@ -182,5 +182,6 @@ __all__ = [
     "OaiRecords",
     "OaiRequest",
     "OaiResumptionToken",
+    "OaiSet",
     "OaiSets",
 ]

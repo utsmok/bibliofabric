@@ -24,7 +24,7 @@ class ZenothecaVocabulary(BaseModel):
     icon: str | None = None
     tags: SafeList[str] = []
     props: dict[str, Any] | None = None
-    links: dict[str, str] = {}
+    links: dict[str, Any] = {}
 
     model_config = ConfigDict(extra="allow")
 

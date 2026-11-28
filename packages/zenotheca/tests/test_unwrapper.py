@@ -1,5 +1,7 @@
 """The ``ZenothecaUnwrapper`` reads the ``hits`` envelope."""
 
+import pytest
+from bibliofabric.exceptions import APIError
 from zenotheca.unwrapper import ZenothecaUnwrapper
 
 
@@ -25,7 +27,14 @@ def test_results_of_shapes_without_hits_is_empty():
 def test_item_returns_the_record_itself():
     body = {"id": 24378467}
     assert ZenothecaUnwrapper().item(body) is body
-    assert ZenothecaUnwrapper().item([1]) == {}
+
+
+def test_item_rejects_non_object_bodies():
+    unwrapper = ZenothecaUnwrapper()
+    with pytest.raises(APIError, match="list instead of a JSON object"):
+        unwrapper.item([1])
+    with pytest.raises(APIError, match="str instead of a JSON object"):
+        unwrapper.item("no")
 
 
 def test_total_reads_hits_total():

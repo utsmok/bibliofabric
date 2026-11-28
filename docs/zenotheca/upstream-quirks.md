@@ -71,9 +71,9 @@ A pace of 2 requests per second therefore fails on a long iteration over a searc
 ## Records, files, and links
 
 - `id` is an integer while `recid` and `conceptrecid` are numeric strings.
-- The `links` map mostly carries URL strings, but `links.thumbnails` is a
-  nested object keyed by size. `ZenothecaRecord.links` therefore accepts
-  arbitrary JSON values.
+- The `links` maps mostly carry URL strings, but `links.thumbnails` is a
+  nested object keyed by size, and the file, community, and vocabulary
+  models type `links` as arbitrary JSON values for the same reason.
 - `GET /api/records/{id}/files` answers an object (`enabled`,
   `default_preview`, `order`, `entries`, `links`), not a bare array. Each
   entry carries `key`, `size`, `checksum`, `mimetype`, `bucket_id`, and
@@ -82,7 +82,8 @@ A pace of 2 requests per second therefore fails on a long iteration over a searc
   `206 Partial Content` with `accept-ranges: bytes` for a `Range` request,
   and serves `application/octet-stream`. File names with spaces,
   parentheses, percent signs, and dashes work when URL-quoted; zenotheca
-  quotes the key.
+  quotes the key and downloads through the atomic core helper, so an
+  interrupted download leaves no partial file.
 - Some `metadata` fields moved into typed blocks: `resource_type` is
   `{"id": ..., "title": ..., "type": "dataset"}` and `license` is
   `{"id": "cc-zero"}`. `creators[].affiliation` is `null` on newer records.
@@ -137,8 +138,13 @@ A pace of 2 requests per second therefore fails on a long iteration over a searc
 - Successful answers use HTTP 200; error answers use HTTP 422 with an
   `<error code="..."/>` element. `noRecordsMatch` (a date or set window
   with no records, including single-day windows on recent dates) and
-  `noSetHierarchy` answer 422, not 200 with an empty list; zenotheca
-  maps both to empty pages and `idDoesNotExist` to `NotFoundError`.
+  `noSetHierarchy` answer 422, not 200 with an empty list; zenotheca maps
+  both to empty pages and `idDoesNotExist` to `NotFoundError`. Only 422 is
+  read as an OAI answer; every other error status raises its own
+  bibliofabric exception, and a non-XML HTTP 200 body raises `APIError`.
+- Per OAI-PMH 2.0, a request that carries a `resumptionToken` must send no
+  other list arguments; mixing them answers `badArgument`. zenotheca sends
+  only `verb` and `resumptionToken` on continuation pages.
 - `ListSets` returns 50 sets per page; the resumption token carries
   `expirationDate`, `cursor`, and `completeListSize` (48,294 sets on
   2026-11-27, token page 2 verified with `cursor` 50).

@@ -5,7 +5,12 @@ from typing import Any
 
 import httpx
 import pytest
-from zenotheca import ConfigurationError, NotFoundError, ZenothecaSyncClient
+from zenotheca import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+    ZenothecaSyncClient,
+)
 
 from ..conftest import (
     COMMUNITY_SLUG,
@@ -161,6 +166,17 @@ def test_iterate_limit_stops_early(client, httpx_mock):
     assert len(httpx_mock.get_requests()) == 1
 
 
+def test_collect_and_first_send_all_versions(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([record()], total=1))
+    collected = client.records.collect(query="zenodo", all_versions=True)
+    assert [item.id for item in collected] == [RECORD_ID]
+    assert last_params(httpx_mock)["all_versions"] == "true"
+    httpx_mock.add_response(json=envelope([record()], total=1))
+    first = client.records.first(query="zenodo", all_versions=True)
+    assert first is not None and first.id == RECORD_ID
+    assert last_params(httpx_mock)["all_versions"] == "true"
+
+
 def test_versions_requests_the_versions_route(client, httpx_mock):
     httpx_mock.add_response(json=VERSIONS_PAGE)
     page = client.records.versions(RECORD_ID, page=1, page_size=2)
@@ -208,6 +224,40 @@ def test_download_file_streams_to_disk(client, httpx_mock, tmp_path):
     )
 
 
+def test_download_file_requests_file_content(client, httpx_mock, tmp_path):
+    """The download follows redirects and asks for bytes, not JSON."""
+    payload = b"%PDF-1.4 tiny"
+    httpx_mock.add_response(
+        status_code=302,
+        headers={"Location": f"https://zenodo.org/api/records/{RECORD_ID}/files/x"},
+    )
+    httpx_mock.add_response(content=payload)
+    target = client.records.download_file(RECORD_ID, "x", tmp_path / "x.pdf")
+    assert target.read_bytes() == payload
+    request = last_request(httpx_mock)
+    assert request.headers["accept"] == "application/octet-stream"
+    assert [r.url.path for r in httpx_mock.get_requests()] == [
+        f"/api/records/{RECORD_ID}/files/x/content",
+        f"/api/records/{RECORD_ID}/files/x",
+    ]
+
+
+def test_get_rejects_non_object_bodies(client, httpx_mock):
+    """A JSON array instead of a record is an upstream error, not an empty model."""
+    httpx_mock.add_response(json=[1, 2])
+    with pytest.raises(APIError, match="list instead of a JSON object") as error:
+        client.records.get(RECORD_ID)
+    assert error.value.response is not None
+    assert error.value.response.status_code == 200
+
+
+def test_latest_rejects_non_object_bodies(client, httpx_mock):
+    httpx_mock.add_response(json=["nope"])
+    with pytest.raises(APIError, match="list instead of a JSON object") as error:
+        client.records.latest(5534443)
+    assert error.value.response is not None
+
+
 def test_download_file_rejects_blank_key(client, httpx_mock, tmp_path):
     with pytest.raises(ConfigurationError, match="non-empty"):
         client.records.download_file(RECORD_ID, "  ", tmp_path / "x")
@@ -227,6 +277,18 @@ def test_communities_get_accepts_url_spelling(client, httpx_mock):
     got = client.communities.get("https://zenodo.org/communities/ror-data")
     assert got.slug == COMMUNITY_SLUG
     assert last_request(httpx_mock).url.path == "/api/communities/ror-data"
+
+
+def test_community_slug_is_url_quoted(client, httpx_mock):
+    """Slugs are path segments; spaces and slashes must not break the route."""
+    httpx_mock.add_response(json=envelope([], total=0))
+    client.communities.records("my community", page_size=1)
+    path = last_request(httpx_mock).url.raw_path.decode().split("?", 1)[0]
+    assert path == "/api/communities/my%20community/records"
+    httpx_mock.add_response(json=envelope([], total=0))
+    client.communities.subcommunities("my community")
+    path = last_request(httpx_mock).url.raw_path.decode().split("?", 1)[0]
+    assert path == "/api/communities/my%20community/subcommunities"
 
 
 def test_community_records_sends_search_params(client, httpx_mock):

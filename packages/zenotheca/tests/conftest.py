@@ -63,10 +63,12 @@ def vocab_envelope(entries: list, *, total: int | None = None, **extra) -> dict:
 
 @pytest.fixture
 def settings():
-    """Fast, deterministic settings: no throttle, no retries."""
+    """Fast, deterministic settings: no throttle, no retries, no credentials."""
     return ZenothecaSettings(
         _env_file=None,
         api_token=None,
+        mailto=None,
+        user_agent=None,
         max_requests_per_second=1_000_000.0,
         max_concurrency=5,
         max_retries=0,

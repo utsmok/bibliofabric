@@ -1,6 +1,9 @@
 """Record communities, record exports, top-level vocabularies, and skip handling."""
 
+import logging
+
 import pytest
+from pydantic import ValidationError as PydanticValidationError
 from zenotheca import RECORD_EXPORT_FORMATS, ConfigurationError
 
 from ..conftest import (
@@ -49,12 +52,30 @@ async def test_large_vocabularies_use_their_top_level_route(client, httpx_mock, 
     assert page.results[0].id == "00k4n6c32"
 
 
-async def test_community_records_skip_collects_invalid_records(client, httpx_mock):
+async def test_community_records_skip_collects_invalid_records(
+    client, httpx_mock, caplog
+):
+    """``on_error="skip"`` behaves like ResourceClient.search(): it logs a
+    warning and records the pydantic error, not a wrapped one."""
     broken = record(metadata="not-an-object")
     httpx_mock.add_response(json=envelope([record(), broken], total=2))
     failures: list = []
-    page = await client.communities.records(
-        COMMUNITY_SLUG, on_error="skip", failures=failures
-    )
+    with caplog.at_level(logging.WARNING):
+        page = await client.communities.records(
+            COMMUNITY_SLUG, on_error="skip", failures=failures
+        )
     assert len(page.results) == 1
     assert [raw for raw, _ in failures] == [broken]
+    assert isinstance(failures[0][1], PydanticValidationError)
+    assert any(
+        "Skipping record" in entry.message and entry.levelno == logging.WARNING
+        for entry in caplog.records
+    )
+
+
+async def test_community_records_skip_raises_when_asked(client, httpx_mock):
+    broken = record(metadata="not-an-object")
+    httpx_mock.add_response(json=envelope([record(), broken], total=2))
+    with pytest.raises(Exception, match="Failed to validate ZenothecaRecord"):
+        await client.communities.records(COMMUNITY_SLUG)
+    assert len(httpx_mock.get_requests()) == 1

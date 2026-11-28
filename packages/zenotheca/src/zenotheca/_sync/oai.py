@@ -19,7 +19,6 @@ from bibliofabric.exceptions import (
     NotFoundError,
 )
 
-from ..dialect import ZENODO_OAI_BASE_URL
 from ..models import (
     OaiFormats,
     OaiHeader,
@@ -39,8 +38,17 @@ from ..models import (
 #: ElementTree namespace prefix of the OAI-PMH 2.0 schema.
 OAI_NAMESPACE = "{http://www.openarchives.org/OAI/2.0/}"
 
+#: Path of the OAI-PMH endpoint below the repository host. The client joins
+#: it onto the origin of ``client.base_url``, so the default REST base
+#: ``https://zenodo.org/api`` answers ``ZENODO_OAI_BASE_URL``.
+OAI_PATH = "/oai2d"
+
 #: Error codes that mean "no results"; the list methods answer empty pages.
 EMPTY_ERROR_CODES = frozenset({"noRecordsMatch", "noSetHierarchy"})
+
+#: HTTP status Zenodo answers with when the body carries an OAI-PMH
+#: ``error`` element (verified 2026-11-27).
+OAI_ERROR_STATUS = 422
 
 #: Error codes that mean "this identifier does not exist".
 NOT_FOUND_ERROR_CODES = frozenset({"idDoesNotExist"})
@@ -135,10 +143,18 @@ class OaiSyncClient:
         set: str | None = None,
         resumption_token: str | None = None,
     ) -> OaiIdentifiers:
-        """Return one page of record headers."""
-        params = self._list_params(
-            metadata_prefix, from_=from_, until=until, set=set
-        ) | _without_nones(resumptionToken=resumption_token)
+        """Return one page of record headers.
+
+        With ``resumption_token`` the request sends only ``verb`` and
+        ``resumptionToken``, as OAI-PMH 2.0 requires; ``from_``, ``until``,
+        and ``set`` select the first page.
+        """
+        prefix = self._prefix(metadata_prefix)
+        params = (
+            _without_nones(resumptionToken=resumption_token)
+            if resumption_token is not None
+            else self._list_params(prefix, from_=from_, until=until, set=set)
+        )
         root = self._parse(self._fetch("ListIdentifiers", params))
         error = self._error(root)
         if error is not None and error.code in EMPTY_ERROR_CODES:
@@ -165,10 +181,18 @@ class OaiSyncClient:
         set: str | None = None,
         resumption_token: str | None = None,
     ) -> OaiRecords:
-        """Return one page of records with raw metadata payloads."""
-        params = self._list_params(
-            metadata_prefix, from_=from_, until=until, set=set
-        ) | _without_nones(resumptionToken=resumption_token)
+        """Return one page of records with raw metadata payloads.
+
+        With ``resumption_token`` the request sends only ``verb`` and
+        ``resumptionToken``, as OAI-PMH 2.0 requires; ``from_``, ``until``,
+        and ``set`` select the first page.
+        """
+        prefix = self._prefix(metadata_prefix)
+        params = (
+            _without_nones(resumptionToken=resumption_token)
+            if resumption_token is not None
+            else self._list_params(prefix, from_=from_, until=until, set=set)
+        )
         root = self._parse(self._fetch("ListRecords", params))
         error = self._error(root)
         if error is not None and error.code in EMPTY_ERROR_CODES:
@@ -176,7 +200,7 @@ class OaiSyncClient:
         self._raise_for_error(root, error)
         element = self._container(root, "ListRecords")
         records = [
-            self._record(item, params["metadataPrefix"])
+            self._record(item, prefix)
             for item in element.findall(f"{OAI_NAMESPACE}record")
         ]
         return self._wrap(
@@ -289,14 +313,27 @@ class OaiSyncClient:
         return wanted
 
     def _fetch(self, verb: str, params: dict[str, str]) -> httpx.Response:
-        """Send one OAI request; error answers (422) come back for parsing."""
+        """Send one OAI request.
+
+        Zenodo answers OAI-PMH error codes with HTTP 422 and an XML body, so
+        that response comes back for parsing. Every other ``APIError`` (a
+        rate limit, a 5xx, a network mapped error) raises unchanged; the
+        caller must not parse an error status as OAI-PMH.
+        """
         query: dict[str, str] = {"verb": verb, **params}
         try:
-            return self._client.request("GET", ZENODO_OAI_BASE_URL, params=query)
+            return self._client.request("GET", self._oai_url(), params=query)
         except APIError as error:
-            if error.response is not None:
+            if error.response is not None and error.response.status_code == (
+                OAI_ERROR_STATUS
+            ):
                 return error.response
             raise
+
+    def _oai_url(self) -> str:
+        """Return the OAI-PMH endpoint on the host of ``base_url``."""
+        origin = httpx.URL(self._client.base_url).copy_with(path="/")
+        return str(origin.copy_with(path=OAI_PATH))
 
     @staticmethod
     def _parse(response: httpx.Response) -> ElementTree.Element:
@@ -377,7 +414,9 @@ class OaiSyncClient:
         metadata_el = element.find(f"{OAI_NAMESPACE}metadata")
         namespace = None
         if metadata_el is not None and len(metadata_el):
-            namespace = metadata_el[0].tag.split("}", 1)[0].lstrip("{") or None
+            tag = metadata_el[0].tag
+            if tag.startswith("{"):
+                namespace = tag.split("}", 1)[0].lstrip("{") or None
         about = [
             ElementTree.tostring(item, encoding="unicode")
             for item in element.findall(f"{OAI_NAMESPACE}about")
@@ -420,4 +459,4 @@ def _without_nones(**params: str | None) -> dict[str, str]:
     return {name: value for name, value in params.items() if value is not None}
 
 
-__all__ = ["OAI_NAMESPACE", "OaiSyncClient", "SyncOaiErrorInfo"]
+__all__ = ["OAI_NAMESPACE", "OAI_PATH", "OaiSyncClient", "SyncOaiErrorInfo"]

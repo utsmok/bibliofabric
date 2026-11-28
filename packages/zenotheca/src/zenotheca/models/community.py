@@ -64,7 +64,7 @@ class ZenothecaCommunity(BaseModel):
     custom_fields: dict[str, Any] | None = None
     deletion_status: ZenothecaDeletionStatus | None = None
     revision_id: int | None = None
-    links: dict[str, str] = {}
+    links: dict[str, Any] = {}
 
     model_config = ConfigDict(extra="allow")
 

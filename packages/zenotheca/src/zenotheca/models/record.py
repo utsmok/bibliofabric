@@ -139,7 +139,7 @@ class ZenothecaFile(BaseModel):
     key: SafeStr | None = None
     size: int | None = None
     checksum: SafeStr | None = None
-    links: dict[str, str] = {}
+    links: dict[str, Any] = {}
 
     model_config = ConfigDict(extra="allow")
 
@@ -227,7 +227,7 @@ class ZenothecaFileEntry(BaseModel):
     metadata: dict[str, Any] | None = None
     access: dict[str, Any] | None = None
     transfer: dict[str, Any] | None = None
-    links: dict[str, str] = {}
+    links: dict[str, Any] = {}
 
     model_config = ConfigDict(extra="allow")
 
@@ -239,7 +239,7 @@ class ZenothecaFiles(BaseModel):
     default_preview: str | None = None
     order: SafeList[str] = []
     entries: SafeList[ZenothecaFileEntry] = []
-    links: dict[str, str] = {}
+    links: dict[str, Any] = {}
 
     model_config = ConfigDict(extra="allow")
 

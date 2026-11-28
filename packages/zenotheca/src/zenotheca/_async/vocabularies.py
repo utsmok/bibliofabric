@@ -4,11 +4,15 @@ from collections.abc import AsyncIterator, Mapping
 from typing import Any
 from urllib.parse import quote
 
-from bibliofabric import BaseApiClient, Page, ValidationError
-from bibliofabric.exceptions import ConfigurationError
-from pydantic import ValidationError as PydanticValidationError
+import httpx
+from bibliofabric import BaseApiClient, Page, attached_request, validate_model
+from bibliofabric.exceptions import APIError, ConfigurationError
 
-from ..dialect import TOP_LEVEL_VOCABULARIES
+from ..dialect import (
+    TOP_LEVEL_VOCABULARIES,
+    ZENODO_MAX_PAGE_SIZE,
+    ZENODO_MAX_RESULT_WINDOW,
+)
 from ..models import ZenothecaVocabulary
 
 
@@ -44,8 +48,11 @@ class VocabulariesClient:
         )
         body = self._client.parse_json(response)
         unwrapper = self._client.unwrapper
+        request = attached_request(response)
         return Page(
-            results=self._entries(unwrapper.results(body), name),
+            results=self._entries(
+                unwrapper.results(body), request=request, response=response
+            ),
             total=unwrapper.total(body),
             next_cursor=None,
             page=page if page is not None else 1,
@@ -61,7 +68,14 @@ class VocabulariesClient:
         limit: int | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> AsyncIterator[ZenothecaVocabulary]:
-        """Iterate over every entry of vocabulary ``name``; ``limit`` stops early."""
+        """Iterate over every entry of vocabulary ``name``.
+
+        ``limit`` stops early; a negative ``limit`` raises
+        :class:`ConfigurationError` before any request, and ``limit=0``
+        yields nothing without a request.
+        """
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be non-negative, got {limit}.")
         return self._iterate(
             name,
             query=query,
@@ -80,17 +94,20 @@ class VocabulariesClient:
             f"{self._vocab_path(name)}/{quote(wanted, safe='')}",
         )
         body = self._client.parse_json(response)
+        if not isinstance(body, dict):
+            raise APIError(
+                f"The vocabulary route answered {type(body).__name__} instead "
+                "of a JSON object.",
+                request=attached_request(response),
+                response=response,
+            )
         entry = self._client.unwrapper.item(body)
-        try:
-            return ZenothecaVocabulary.model_validate(entry)
-        except PydanticValidationError as error:
-            raise ValidationError(
-                f"The vocabulary entry of {name!r} does not match the "
-                f"expected schema: {error}",
-                raw=entry,
-                error=error,
-                model_name="ZenothecaVocabulary",
-            ) from error
+        return validate_model(
+            ZenothecaVocabulary,
+            entry,
+            request=attached_request(response),
+            response=response,
+        )
 
     async def _iterate(
         self,
@@ -104,6 +121,8 @@ class VocabulariesClient:
         """Walk the pages of one vocabulary."""
         page = 1
         fetched = 0
+        if limit == 0:
+            return
         while True:
             got = await self.search(
                 name,
@@ -123,21 +142,23 @@ class VocabulariesClient:
                 return
             page += 1
 
-    def _entries(self, records: list[Any], name: str) -> list[ZenothecaVocabulary]:
+    def _entries(
+        self,
+        records: list[Any],
+        *,
+        request: httpx.Request | None = None,
+        response: httpx.Response | None = None,
+    ) -> list[ZenothecaVocabulary]:
         """Validate the entries of one page against the vocabulary model."""
-        entries: list[ZenothecaVocabulary] = []
-        for record in records:
-            try:
-                entries.append(ZenothecaVocabulary.model_validate(record))
-            except PydanticValidationError as error:
-                raise ValidationError(
-                    f"The vocabulary {name!r} returned an entry that does "
-                    f"not match the expected schema: {error}",
-                    raw=record,
-                    error=error,
-                    model_name="ZenothecaVocabulary",
-                ) from error
-        return entries
+        return [
+            validate_model(
+                ZenothecaVocabulary,
+                record,
+                request=request,
+                response=response,
+            )
+            for record in records
+        ]
 
     @staticmethod
     def _query_params(
@@ -147,14 +168,31 @@ class VocabulariesClient:
         page_size: int | None,
         params: Mapping[str, Any] | None,
     ) -> dict[str, Any]:
-        """Collect the query string of one vocabulary page request."""
+        """Collect the query string of one vocabulary page request.
+
+        ``size`` clamps to ``ZENODO_MAX_PAGE_SIZE`` like on the record
+        search, and a ``page`` whose offset crosses the search window
+        (``ZENODO_MAX_RESULT_WINDOW``) raises :class:`ConfigurationError`
+        before any request.
+        """
         collected: dict[str, Any] = dict(params) if params else {}
         if query is not None:
             collected["q"] = query
+        size = (
+            ZENODO_MAX_PAGE_SIZE
+            if page_size is None
+            else min(page_size, ZENODO_MAX_PAGE_SIZE)
+        )
+        collected["size"] = size
+        effective_page = 1 if page is None else page
+        max_offset = ZENODO_MAX_RESULT_WINDOW - 1
+        offset = (effective_page - 1) * size
+        if offset > max_offset:
+            raise ConfigurationError(
+                f"Requested offset {offset} exceeds the maximum offset ({max_offset})."
+            )
         if page is not None:
             collected["page"] = page
-        if page_size is not None:
-            collected["size"] = page_size
         return collected
 
     @staticmethod

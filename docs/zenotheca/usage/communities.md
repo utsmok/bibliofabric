@@ -25,10 +25,11 @@ print(community.id, community.metadata.title)
 
 ## Records of a community
 
-`records()` searches the records accepted into one community. It sends the
-same parameters as the records search and answers the same envelope, so the
-results are `ZenothecaRecord` objects and `Page.meta` carries the record
-facet counts.
+`records()` searches the records accepted into one community. The community
+can be given as a slug or URL; the slug is URL-quoted into the route, so
+unusual spellings cannot break it. It sends the same parameters as the
+records search and answers the same envelope, so the results are
+`ZenothecaRecord` objects and `Page.meta` carries the record facet counts.
 
 ```python
 page = await client.communities.records(
@@ -38,7 +39,9 @@ print(page.total, [record.id for record in page.results])
 ```
 
 Passing `all_versions=True` counts every version of each concept in the
-community instead of only the newest.
+community instead of only the newest. With `on_error="skip"`, records that
+fail validation are logged as warnings and recorded in `failures`, exactly
+like on the record search.
 
 ## Subcommunities
 

@@ -19,8 +19,10 @@ languages). The model uses `extra="allow"`, so nothing is dropped.
 ## Search one vocabulary
 
 `search()` fetches one page of entries. Entries page like a search
-(`page` from 1, `size` up to 25 without a token) and the repository sorts
-them by title. `query` becomes the `q` parameter.
+(`page` from 1, `size` up to 25 without a token; larger sizes are clamped
+to 25 by the client) and the repository sorts them by title. `query`
+becomes the `q` parameter. A `page` whose offset crosses the search window
+of 10,000 entries raises `ConfigurationError` before anything is sent.
 
 ```python
 page = await client.vocabularies.search("resourcetypes", page_size=10)
@@ -35,7 +37,9 @@ print(page.results[0].english_title)
 ## Iterate every entry
 
 `iterate()` walks the pages until the repository reports the end of the
-list. `limit` stops early.
+list. `limit` stops early; a negative `limit` raises
+`ConfigurationError` before any request, and `limit=0` yields nothing
+without a request.
 
 ```python
 types = [

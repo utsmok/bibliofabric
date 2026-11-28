@@ -21,8 +21,11 @@ from zenotheca import (
         (24378467, "24378467"),
         (" 24378467 ", "24378467"),
         ("10.5281/zenodo.24378467", "24378467"),
+        ("https://doi.org/10.5281/zenodo.24378467", "24378467"),
+        ("https://doi.org/10.5281/zenodo.24378467/", "24378467"),
         ("https://zenodo.org/records/24378467", "24378467"),
         ("https://zenodo.org/records/24378467?v=1", "24378467"),
+        ("https://zenodo.org/records/24378467/", "24378467"),
         ("https://zenodo.org/api/records/24378467", "24378467"),
         ("https://zenodo.org/record/24378467", "24378467"),
         ("6347574", "6347574"),
@@ -34,7 +37,19 @@ def test_normalize_record_id(value, expected):
 
 @pytest.mark.parametrize(
     "value",
-    ["", "ror-data", "not-an-id", "https://example.org/records/1", "10.1234/abc"],
+    [
+        "",
+        "ror-data",
+        "not-an-id",
+        "https://example.org/records/1",
+        "10.1234/abc",
+        "10.5281/zenodo.bogus.123",
+        "10.5281/zenodo.",
+        "https://doi.org/10.5281/zenodo.bogus.123",
+        "https://doi.org/10.1234/abc",
+        "https://zenodo.org/records/",
+        "https://zenodo.org/record/",
+    ],
 )
 def test_normalize_record_id_rejects_other_values(value):
     with pytest.raises(ConfigurationError):
@@ -46,13 +61,23 @@ def test_normalize_record_id_rejects_other_values(value):
     [
         ("ror-data", "ror-data"),
         ("https://zenodo.org/communities/ror-data", "ror-data"),
+        ("https://zenodo.org/communities/ror-data/", "ror-data"),
     ],
 )
 def test_normalize_community_slug(value, expected):
     assert normalize_community_slug(value) == expected
 
 
-@pytest.mark.parametrize("value", ["", "https://example.org/communities/x", "a/b"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "",
+        "https://example.org/communities/x",
+        "a/b",
+        "https://zenodo.org/communities/",
+        "https://zenodo.org/communities",
+    ],
+)
 def test_normalize_community_slug_rejects_other_values(value):
     with pytest.raises(ConfigurationError):
         normalize_community_slug(value)

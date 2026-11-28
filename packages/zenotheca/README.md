@@ -26,11 +26,13 @@ same API without an event loop. Public reads need no credentials.
   window checked client-side
 - **Versions**: list every version of a concept and resolve the newest one
 - **Files and downloads**: list the files of a record and stream one file to
-  disk through Zenodo's `content` route
+  disk through Zenodo's `content` route, atomically (an interrupted
+  download leaves no partial file)
 - **Vocabularies**: the reference lists (`resourcetypes`, `licenses`,
   `languages`, `communitytypes`) with search, iteration, and entry fetch
 - **OAI-PMH**: the six verbs of `https://zenodo.org/oai2d`, with typed
-  envelopes and iteration over resumption tokens
+  envelopes (exported from the package root) and iteration over resumption
+  tokens
 - **Subcommunities**: list the children of one community
 - **Optional token**: `ZENOTHECA_API_TOKEN` sends `Authorization: Bearer`
   and raises the page size cap from 25 to 100

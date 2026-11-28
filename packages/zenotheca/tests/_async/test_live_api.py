@@ -31,7 +31,8 @@ SMALL_KEY = (
 
 @pytest.fixture
 async def live_client():
-    settings = ZenothecaSettings(_env_file=None)
+    """Explicit fields, so exported credentials never leak into the smoke tests."""
+    settings = ZenothecaSettings(_env_file=None, api_token=None)
     async with ZenothecaClient(settings=settings) as client:
         yield client
 

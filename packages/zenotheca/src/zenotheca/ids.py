@@ -12,34 +12,68 @@ from urllib.parse import urlsplit
 from bibliofabric.exceptions import ConfigurationError
 
 _ZENODO_HOSTS = frozenset({"zenodo.org", "www.zenodo.org"})
+_DOI_HOSTS = frozenset({"doi.org", "www.doi.org"})
+_DOI_PREFIX = "10.5281/zenodo."
+
+
+def _zenodo_doi_id(text: str, value: str | int) -> str:
+    """Return the numeric id of a ``10.5281/zenodo.<id>`` DOI spelling.
+
+    The prefix match is case-insensitive, as DOIs are; everything after
+    ``zenodo.`` must be digits, so ``10.5281/zenodo.bogus.123`` raises
+    instead of answering ``123``.
+    """
+    candidate = text.strip()[len(_DOI_PREFIX) :]
+    if not candidate.isdigit():
+        raise ConfigurationError(
+            f"{value!r} is not a Zenodo DOI (expected {_DOI_PREFIX}<digits>)."
+        )
+    return candidate
 
 
 def normalize_record_id(value: str | int) -> str:
     """Return the bare numeric record or concept id behind ``value``.
 
-    Accepts the bare id (``24378467``), a DOI
-    (``10.5281/zenodo.24378467``), and Zenodo record URLs
-    (``https://zenodo.org/records/24378467`` and the ``/api/records/`` and
-    ``/record/`` variants). A value that does not resolve to a numeric id
-    raises :class:`ConfigurationError`.
+    Accepts the bare id (``24378467``), a DOI (``10.5281/zenodo.24378467``),
+    a ``doi.org`` URL of such a DOI (``https://doi.org/10.5281/zenodo.
+    24378467``), and Zenodo record URLs (``https://zenodo.org/records/
+    24378467`` and the ``/api/records/`` and ``/record/`` variants). A value
+    that does not resolve to a numeric id raises
+    :class:`ConfigurationError`.
     """
     text = str(value).strip()
-    if text.lower().startswith("10.5281/zenodo."):
-        text = text.rsplit(".", 1)[-1]
+    if text.lower().startswith(_DOI_PREFIX):
+        text = _zenodo_doi_id(text, value)
     elif "://" in text:
         parts = urlsplit(text)
-        if parts.hostname not in _ZENODO_HOSTS:
+        if parts.hostname in _DOI_HOSTS:
+            path = parts.path.strip("/")
+            if not path.lower().startswith(_DOI_PREFIX):
+                raise ConfigurationError(
+                    f"Cannot read a Zenodo record id from the path "
+                    f"{parts.path!r}; expected {_DOI_PREFIX}<digits>."
+                )
+            text = _zenodo_doi_id(path, value)
+        elif parts.hostname in _ZENODO_HOSTS:
+            segments = [segment for segment in parts.path.split("/") if segment]
+            if "records" not in segments and "record" not in segments:
+                raise ConfigurationError(
+                    f"Cannot read a Zenodo record id from the path {parts.path!r}."
+                )
+            marker = "records" if "records" in segments else "record"
+            after = segments[segments.index(marker) + 1 :]
+            if not after:
+                raise ConfigurationError(
+                    f"Cannot read a Zenodo record id from the path "
+                    f"{parts.path!r}; no id follows {marker!r}."
+                )
+            text = after[0]
+        else:
             raise ConfigurationError(
                 f"Cannot read a Zenodo record id from {value!r}; pass the "
-                "numeric id, a 10.5281/zenodo DOI, or a zenodo.org URL."
+                "numeric id, a 10.5281/zenodo DOI, a doi.org URL of one, or "
+                "a zenodo.org URL."
             )
-        segments = [segment for segment in parts.path.split("/") if segment]
-        if "records" not in segments and "record" not in segments:
-            raise ConfigurationError(
-                f"Cannot read a Zenodo record id from the path {parts.path!r}."
-            )
-        marker = "records" if "records" in segments else "record"
-        text = segments[segments.index(marker) + 1]
     if not text.isdigit():
         raise ConfigurationError(
             f"{value!r} is not a Zenodo record or concept id (expected digits)."
@@ -65,7 +99,13 @@ def normalize_community_slug(value: str) -> str:
             raise ConfigurationError(
                 f"Cannot read a Zenodo community slug from the path {parts.path!r}."
             )
-        text = segments[segments.index("communities") + 1]
+        after = segments[segments.index("communities") + 1 :]
+        if not after:
+            raise ConfigurationError(
+                f"Cannot read a Zenodo community slug from the path "
+                f"{parts.path!r}; no slug follows 'communities'."
+            )
+        text = after[0]
     if not text or "/" in text:
         raise ConfigurationError(f"{value!r} is not a Zenodo community slug.")
     return text

@@ -8,6 +8,8 @@ always ``None``.
 
 from typing import Any
 
+from bibliofabric.exceptions import APIError
+
 
 class ZenothecaUnwrapper:
     """Extracts results, totals, and metadata from Zenodo JSON."""
@@ -21,8 +23,18 @@ class ZenothecaUnwrapper:
         return [record for record in records if isinstance(record, dict)]
 
     def item(self, body: Any) -> dict[str, Any]:
-        """Return the record itself; Zenodo single routes are unwrapped."""
-        return body if isinstance(body, dict) else {}
+        """Return the record itself; Zenodo single routes are unwrapped.
+
+        A body that is not a JSON object is an upstream error, so this
+        raises :class:`APIError` instead of returning an empty record that
+        would validate into an all-``None`` model. Resource clients check
+        the body themselves first, so their errors carry the response.
+        """
+        if not isinstance(body, dict):
+            raise APIError(
+                f"The route answered {type(body).__name__} instead of a JSON object."
+            )
+        return body
 
     def total(self, body: Any) -> int | None:
         """Return ``hits.total``, or ``None`` when absent."""

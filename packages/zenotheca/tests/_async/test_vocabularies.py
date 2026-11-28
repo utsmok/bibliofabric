@@ -1,7 +1,7 @@
 """Outgoing request shape and parsing for the vocabularies client."""
 
 import pytest
-from zenotheca import ConfigurationError, NotFoundError
+from zenotheca import APIError, ConfigurationError, NotFoundError
 
 from ..conftest import (
     VOCAB_NAME,
@@ -51,6 +51,46 @@ async def test_get_returns_validated_entry(client, httpx_mock):
     request = httpx_mock.get_requests()[-1]
     assert request.url.path == f"/api/vocabularies/{VOCAB_NAME}/dataset"
     assert entry.revision_id == 1
+
+
+async def test_get_rejects_non_object_bodies(client, httpx_mock):
+    httpx_mock.add_response(json=["nope"])
+    with pytest.raises(APIError, match="list instead of a JSON object") as error:
+        await client.vocabularies.get(VOCAB_NAME, "dataset")
+    assert error.value.response is not None
+
+
+async def test_search_clamps_page_size_to_25(client, httpx_mock):
+    httpx_mock.add_response(json=vocab_envelope([], total=0))
+    await client.vocabularies.search(VOCAB_NAME, page_size=100)
+    assert httpx_mock.get_requests()[-1].url.params["size"] == "25"
+
+
+async def test_search_sends_the_default_size(client, httpx_mock):
+    httpx_mock.add_response(json=vocab_envelope([], total=0))
+    await client.vocabularies.search(VOCAB_NAME)
+    params = dict(httpx_mock.get_requests()[-1].url.params)
+    assert params == {"size": "25"}
+
+
+async def test_search_rejects_deep_pages_without_request(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="offset"):
+        await client.vocabularies.search(VOCAB_NAME, page=401)
+    assert httpx_mock.get_requests() == []
+
+
+async def test_iterate_rejects_negative_limit_without_request(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="non-negative"):
+        client.vocabularies.iterate(VOCAB_NAME, limit=-1)
+    assert httpx_mock.get_requests() == []
+
+
+async def test_iterate_with_limit_zero_returns_without_request(client, httpx_mock):
+    entries = [
+        entry async for entry in client.vocabularies.iterate(VOCAB_NAME, limit=0)
+    ]
+    assert entries == []
+    assert httpx_mock.get_requests() == []
 
 
 async def test_get_unknown_name_is_not_found(client, httpx_mock):
