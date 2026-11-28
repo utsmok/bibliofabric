@@ -1,18 +1,31 @@
 """Settings: defaults, environment prefix, cached loader."""
 
+import pytest
 from hodoi import HodoiSettings, get_settings
 
+#: Every variable of the ``HODOI_`` prefix; the suite must not depend on
+#: any of them being set or unset in the developer's shell.
 PREFIX_VARS = [
     "HODOI_MAX_REQUESTS_PER_SECOND",
     "HODOI_MAX_CONCURRENCY",
     "HODOI_TIMEOUT",
+    "HODOI_CONNECT_TIMEOUT",
     "HODOI_FOLLOW_REDIRECTS",
+    "HODOI_MAX_RETRIES",
+    "HODOI_MAX_RETRY_WAIT",
+    "HODOI_RATE_LIMITS",
+    "HODOI_USER_AGENT",
+    "HODOI_MAILTO",
 ]
 
 
-def test_defaults(monkeypatch, tmp_path):
+@pytest.fixture(autouse=True)
+def _clear_prefix(monkeypatch):
     for name in PREFIX_VARS:
         monkeypatch.delenv(name, raising=False)
+
+
+def test_defaults(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     settings = HodoiSettings()
     assert settings.max_requests_per_second == 2.0

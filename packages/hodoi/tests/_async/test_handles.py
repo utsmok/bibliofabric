@@ -1,7 +1,7 @@
 """Handle records, landing URLs, and the ``/api/handles/`` parameters."""
 
 import pytest
-from hodoi import ConfigurationError, NotFoundError
+from hodoi import APIError, ConfigurationError, NotFoundError, ValidationError
 
 from ..conftest import load_fixture, load_json
 
@@ -89,6 +89,35 @@ async def test_handle_rejects_blank_filter_values(client, httpx_mock, keyword):
     assert not httpx_mock.get_requests()
 
 
+async def test_handle_rejects_a_boolean_filter_value(client, httpx_mock):
+    """``True`` is not an index; the old code sent the string ``"True"``."""
+    with pytest.raises(ConfigurationError, match="got True"):
+        await client.handle("10.1038/nature12373", index=True)
+    assert not httpx_mock.get_requests()
+
+
+async def test_handle_raises_on_a_failure_response_code(client, httpx_mock):
+    """An HTTP 200 body with a failure ``responseCode`` is an upstream error."""
+    httpx_mock.add_response(
+        json={"responseCode": 2, "message": "Service temporary down"}
+    )
+    with pytest.raises(APIError, match="responseCode 2") as exc_info:
+        await client.handle("10.1038/nature12373")
+    assert exc_info.value.response is not None
+    assert exc_info.value.status_code == 200
+
+
+async def test_handle_wraps_a_foreign_body_in_validation_error_with_the_http_context(
+    client, httpx_mock
+):
+    httpx_mock.add_response(json=["not", "a", "record"])
+    with pytest.raises(ValidationError, match="HandleRecord") as exc_info:
+        await client.handle("10.1038/nature12373")
+    assert exc_info.value.response is not None
+    assert exc_info.value.request is not None
+    assert exc_info.value.status_code == 200
+
+
 async def test_handle_of_a_type_the_record_lacks_is_an_empty_record(client, httpx_mock):
     """The proxy answers 200 with ``responseCode`` 200 and no values."""
     httpx_mock.add_response(json=load_fixture("handle_values_not_found.json"))
@@ -144,5 +173,6 @@ async def test_landing_url_raises_without_url_entry(client, httpx_mock):
             ],
         }
     )
-    with pytest.raises(ConfigurationError, match="no URL value"):
+    with pytest.raises(APIError, match="no URL value") as exc_info:
         await client.landing_url("10.1234/abc")
+    assert exc_info.value.response is not None

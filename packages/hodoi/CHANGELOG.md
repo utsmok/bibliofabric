@@ -33,10 +33,50 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `/ra/` lookups split long DOI lists so that no request path passes 4000
   characters.
 - Every entry of a `/ra/` answer is validated. A body that is not a list
-  raises `ConfigurationError`, and a malformed entry raises
-  `ValidationError`.
+  raises `APIError` with the request and response attached, and a
+  malformed entry raises `ValidationError`.
 - `content()` returns `None` for an HTTP 204 answer and accepts a media
   type with parameters, such as `application/vnd.citationstyles.csl+json;
   charset=utf-8`.
 - `AGENCY_SUPPORT` matches the live answers of 2026-11-28: RIS for mEDRA,
   and no RDF XML or Turtle for DataCite.
+
+### Changed
+
+- `parse_locations()` takes the `httpx.Response` instead of the body text,
+  so its errors carry the request and response.
+- `content()` compares the answered `Content-Type` with the requested
+  media type (parameters excluded) and raises `APIError` on a mismatch, so
+  a DOI without a metadata server no longer returns publisher HTML as
+  metadata.
+- `resolve()` forces `follow_redirects=False`, so it returns the resolver's
+  302 even when `HODOI_FOLLOW_REDIRECTS=true`.
+- `handle()` raises `ConfigurationError` for a boolean filter value such as
+  `index=True`, which the old code sent as the string `"True"`.
+- Upstream problems raise `APIError` or `ValidationError` with the request
+  and response attached instead of `ConfigurationError`: a `/ra/` body
+  that is not a list, a `/ra/` answer with no entry, a handle record
+  without a `URL` value, and a showurls body that is not the listing.
+
+### Fixed
+
+- `ra_chunks()` counts the `/ra/` prefix in the 4000-character budget, so a
+  chunked request path stays within `RA_MAX_PATH_CHARS`.
+- `strip_doi_form()` strips whitespace after removing the wrapper, so
+  `doi: 10.1038/nature12373` normalizes.
+- `handle()` raises `APIError` when an HTTP 200 body carries a
+  `responseCode` other than 1 (success) or 200 (values not found).
+- `HandleValueData.value` accepts the `HS_SITE` JSON object and the
+  `HS_VLIST` list of entries.
+- `SchemaOrgThing` accepts the JSON-LD collection forms of `@context` (an
+  object or list) and `@type` (a list).
+- `DataciteRecord.publisher` and its `titles` entries accept values of any
+  JSON type; the old `dict[str, str]` fields rejected non-string values.
+- The unwrapper's `item()` raises `ValidationError` for a body that is not
+  a JSON object instead of returning an empty mapping, and its readers
+  raise `APIError` for an `errors` envelope instead of
+  `ConfigurationError`.
+- Every `validate_model()` call attaches the request and response, so a
+  `ValidationError` names the HTTP call that produced the payload.
+- Tests build settings with every field explicit and clear every `HODOI_`
+  variable, so the suite ignores credentials exported in the shell.

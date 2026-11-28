@@ -2,7 +2,7 @@
 """The ``/ra/`` registration agency lookup: request shape and parsing."""
 
 import pytest
-from hodoi import ConfigurationError, ValidationError
+from hodoi import APIError, ConfigurationError, ValidationError
 
 from ..conftest import load_fixture
 
@@ -124,13 +124,15 @@ def test_agencies_rejects_empty_input(client, httpx_mock, value):
 
 def test_agencies_raises_on_non_list_body(client, httpx_mock):
     httpx_mock.add_response(json={"unexpected": True})
-    with pytest.raises(ConfigurationError, match="non-list"):
+    with pytest.raises(APIError, match="non-list") as exc_info:
         client.agency("10.1038/nature12373")
+    assert exc_info.value.response is not None
+    assert exc_info.value.status_code == 200
 
 
 def test_agency_raises_on_an_empty_answer(client, httpx_mock):
     httpx_mock.add_response(json=[])
-    with pytest.raises(ConfigurationError, match="no entry"):
+    with pytest.raises(APIError, match="no entry"):
         client.agency("10.1038/nature12373")
 
 

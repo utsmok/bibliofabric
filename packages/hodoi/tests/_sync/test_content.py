@@ -9,6 +9,7 @@ from hodoi import (
     RIS,
     SCHEMAORG_JSONLD,
     UNIXREF_XML,
+    APIError,
     ConfigurationError,
     CslItem,
     DataciteRecord,
@@ -27,7 +28,7 @@ def last_request(httpx_mock):
 
 
 def test_content_parses_csl_json(client, httpx_mock):
-    httpx_mock.add_response(json=CSL)
+    httpx_mock.add_response(json=CSL, headers={"content-type": CSL_JSON})
     item = client.content("10.1038/nature12373", CSL_JSON)
     assert isinstance(item, CslItem)
     assert item.DOI == "10.1038/nature12373"
@@ -39,7 +40,9 @@ def test_content_parses_csl_json(client, httpx_mock):
 
 
 def test_content_parses_the_csl_json_of_medra(client, httpx_mock):
-    httpx_mock.add_response(json=load_fixture("cn_medra_csl.json"))
+    httpx_mock.add_response(
+        json=load_fixture("cn_medra_csl.json"), headers={"content-type": CSL_JSON}
+    )
     item = client.content("10.1400/56174", CSL_JSON)
     assert isinstance(item, CslItem)
     assert item.type == "article-journal"
@@ -48,7 +51,7 @@ def test_content_parses_the_csl_json_of_medra(client, httpx_mock):
 
 
 def test_content_parses_datacite_json(client, httpx_mock):
-    httpx_mock.add_response(json=DATACITE)
+    httpx_mock.add_response(json=DATACITE, headers={"content-type": DATACITE_JSON})
     record = client.content("10.5281/zenodo.1238808", DATACITE_JSON)
     assert isinstance(record, DataciteRecord)
     assert record.doi == "10.5281/ZENODO.1238808"
@@ -57,7 +60,10 @@ def test_content_parses_datacite_json(client, httpx_mock):
 
 
 def test_content_parses_schemaorg_jsonld(client, httpx_mock):
-    httpx_mock.add_response(json=load_fixture("cn_datacite_schemaorg.json"))
+    httpx_mock.add_response(
+        json=load_fixture("cn_datacite_schemaorg.json"),
+        headers={"content-type": SCHEMAORG_JSONLD},
+    )
     thing = client.content("10.5281/zenodo.1238808", SCHEMAORG_JSONLD)
     assert isinstance(thing, SchemaOrgThing)
     assert thing.type == "SoftwareSourceCode"
@@ -65,20 +71,34 @@ def test_content_parses_schemaorg_jsonld(client, httpx_mock):
 
 
 def test_content_parses_a_media_type_with_parameters(client, httpx_mock):
-    httpx_mock.add_response(json=CSL)
+    httpx_mock.add_response(json=CSL, headers={"content-type": CSL_JSON})
     item = client.content("10.1038/nature12373", f"{CSL_JSON}; charset=utf-8")
     assert isinstance(item, CslItem)
     assert last_request(httpx_mock).headers["accept"] == f"{CSL_JSON}; charset=utf-8"
 
 
+def test_content_compares_the_media_type_without_its_parameters(client, httpx_mock):
+    """``; q=`` weights on the request and ``; charset=`` on the answer do not count."""
+    httpx_mock.add_response(json=CSL, headers={"content-type": CSL_JSON})
+    item = client.content("10.1038/nature12373", f"{CSL_JSON}; q=0.8")
+    assert isinstance(item, CslItem)
+    bib = load_fixture("cn_crossref_bibtex.bib")
+    httpx_mock.add_response(
+        text=bib, headers={"content-type": f"{BIBTEX}; charset=utf-8"}
+    )
+    assert (
+        (client.content("10.1038/nature12373", BIBTEX)).strip().startswith("@article")
+    )
+
+
 def test_content_returns_bibtex_and_ris_as_text(client, httpx_mock):
     bib = load_fixture("cn_crossref_bibtex.bib")
-    httpx_mock.add_response(text=bib)
+    httpx_mock.add_response(text=bib, headers={"content-type": BIBTEX})
     text = client.content("10.1038/nature12373", BIBTEX)
     assert isinstance(text, str)
     assert text.strip().startswith("@article")
     ris = load_fixture("cn_crossref_ris.txt")
-    httpx_mock.add_response(text=ris)
+    httpx_mock.add_response(text=ris, headers={"content-type": RIS})
     assert (client.content("10.1038/nature12373", RIS)).startswith("TY  - JOUR")
     requests = httpx_mock.get_requests()
     assert requests[0].headers["accept"] == BIBTEX
@@ -98,7 +118,7 @@ def test_content_returns_the_text_of_every_agency(
     client, httpx_mock, fixture, doi, media_type, start
 ):
     body = load_fixture(fixture)
-    httpx_mock.add_response(text=body)
+    httpx_mock.add_response(text=body, headers={"content-type": media_type})
     assert (client.content(doi, media_type)).strip().startswith(start)
     assert last_request(httpx_mock).headers["accept"] == media_type
 
@@ -110,10 +130,27 @@ def test_content_follows_redirects(client, httpx_mock):
         headers={"Location": "https://api.crossref.org/v1/works/x/transform"},
         text=load_fixture("redirect_crossref.html"),
     )
-    httpx_mock.add_response(json=CSL)
+    httpx_mock.add_response(json=CSL, headers={"content-type": CSL_JSON})
     item = client.content("10.1038/nature12373", CSL_JSON)
     assert isinstance(item, CslItem)
     assert len(httpx_mock.get_requests()) == 2
+
+
+def test_content_rejects_an_html_answer(client, httpx_mock):
+    """A DOI without a metadata server redirects to the publisher's HTML page."""
+    httpx_mock.add_response(
+        status_code=302,
+        headers={"Location": "https://www.nature.com/articles/nature12373"},
+        text=load_fixture("redirect_datacite.html"),
+    )
+    httpx_mock.add_response(
+        text="<!DOCTYPE html><html><body>Landing page</body></html>",
+        headers={"content-type": "text/html; charset=utf-8"},
+    )
+    with pytest.raises(APIError, match="answered 'text/html'") as exc_info:
+        client.content("10.1038/nature12373", BIBTEX)
+    assert exc_info.value.response is not None
+    assert exc_info.value.response.status_code == 200
 
 
 def test_content_of_no_metadata_is_none(client, httpx_mock):
@@ -137,15 +174,20 @@ def test_content_rejects_a_malformed_doi_before_sending(client, httpx_mock):
 
 
 def test_content_percent_encodes_the_doi(client, httpx_mock):
-    httpx_mock.add_response(text="@article{x}")
+    httpx_mock.add_response(text="@article{x}", headers={"content-type": BIBTEX})
     client.content("https://doi.org/10.1000/res%23test", BIBTEX)
     assert last_request(httpx_mock).url.raw_path == b"/10.1000/res%23test"
 
 
 def test_content_raises_on_a_body_that_fails_its_model(client, httpx_mock):
-    httpx_mock.add_response(json=["not", "an", "item"])
-    with pytest.raises(ValidationError, match="CslItem"):
+    httpx_mock.add_response(
+        json=["not", "an", "item"], headers={"content-type": CSL_JSON}
+    )
+    with pytest.raises(ValidationError, match="CslItem") as exc_info:
         client.content("10.1038/nature12373", CSL_JSON)
+    assert exc_info.value.response is not None
+    assert exc_info.value.status_code == 200
+    assert exc_info.value.request is not None
 
 
 def test_raw_returns_bytes_without_parsing(client, httpx_mock):

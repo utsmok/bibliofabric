@@ -45,7 +45,7 @@ with HodoiSyncClient() as client:
 
 ## Settings
 
-`HodoiSettings` loads from environment variables prefixed with `HODOI_` and from a `.env` file in the working directory. `HODOI_MAX_REQUESTS_PER_SECOND` (default 2) and `HODOI_MAX_CONCURRENCY` (default 2) set the request pace, `HODOI_TIMEOUT` (default 60) sets the timeout, and `HODOI_FOLLOW_REDIRECTS` (default off) decides whether a request follows the resolver's 302. doi.org publishes no rate limit, so the pace is a courtesy. The other shared fields of `bibliofabric.config.BaseApiSettings` also apply, such as `HODOI_MAX_RETRIES`, `HODOI_MAX_RETRY_WAIT`, and `HODOI_USER_AGENT`.
+`HodoiSettings` loads from environment variables prefixed with `HODOI_` and from a `.env` file in the working directory. `HODOI_MAX_REQUESTS_PER_SECOND` (default 2) and `HODOI_MAX_CONCURRENCY` (default 2) set the request pace, `HODOI_TIMEOUT` (default 60) sets the timeout, and `HODOI_FOLLOW_REDIRECTS` (default off) decides whether a request follows the resolver's 302. `content()` always follows it, `resolve()` never does. doi.org publishes no rate limit, so the pace is a courtesy. The other shared fields of `bibliofabric.config.BaseApiSettings` also apply, such as `HODOI_MAX_RETRIES`, `HODOI_MAX_RETRY_WAIT`, and `HODOI_USER_AGENT`.
 
 ## Where to go next
 

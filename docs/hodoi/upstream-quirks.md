@@ -13,7 +13,7 @@ Reference pages used:
 - The answer is a JSON list with one `{DOI, RA}` object per requested DOI, even for a single DOI. The factsheet documents the route as `https://doi.org/doiRA/`; `/ra/` answers identically, and both were verified. hodoi uses `/ra/`.
 - Every answer has HTTP 200. A known DOI carries `RA`; an unknown DOI carries `status: "DOI does not exist"`, a malformed string `status: "Invalid DOI"`, and an unknown prefix `status: "Unknown"` (the last one from the factsheet; not exercised live). hodoi models both shapes in `AgencyAnswer` and raises nothing.
 - Prefix-only strings work. `/ra/10.7334` answers `RA: "Crossref"`, and `/ra/10.3205` answers `RA: "DataCite"`.
-- Comma-separated DOIs go into one path segment. Lists of 100, 150, and 200 short DOIs were accepted (entries echoed in request order, mixed known and unknown). A 500-DOI URL answered HTTP 414 with an HTML error page. The proxy decodes each DOI after it splits the path, so a literal comma separates two DOIs and `%2C` inside one DOI does not. hodoi chunks at 100 DOIs and at 4000 path characters; the path limit of the proxy is not documented.
+- Comma-separated DOIs go into one path segment. Lists of 100, 150, and 200 short DOIs were accepted (entries echoed in request order, mixed known and unknown). A 500-DOI URL answered HTTP 414 with an HTML error page. The proxy decodes each DOI after it splits the path, so a literal comma separates two DOIs and `%2C` inside one DOI does not. hodoi chunks at 100 DOIs and at 4000 path characters counting the `/ra/` prefix; the path limit of the proxy is not documented.
 - `?pretty=true` answers the same JSON indented (verified 2026-11-28). hodoi does not send it.
 - Agency names observed live: `Crossref`, `DataCite`, `mEDRA` (the mEDRA DOI 10.1400/56174 was found by probing known mEDRA prefixes).
 
@@ -34,7 +34,7 @@ Reference pages used:
 | DataCite (10.5281/zenodo.1238808) | CSL JSON, DataCite JSON, DataCite XML, schema.org JSON-LD, BibTeX, RIS, `text/x-bibliography` | 406 with an `application/json` body for Unixref XML, Unixsd XML, ONIX for DOI, and Turtle; 422 with a `text/plain` body (`The request could not be processed.`) for RDF XML |
 | mEDRA (10.1400/56174) | CSL JSON, ONIX for DOI, BibTeX, RIS, `text/x-bibliography`, RDF XML, Turtle | 406 with an HTML error page from the mEDRA server for every other type |
 
-- The content types carry parameters (`; charset=utf-8` or `charset=UTF-8`). hodoi reads the media type from the `Accept` header it sent, not from the content type of the answer.
+- The content types carry parameters (`; charset=utf-8` or `charset=UTF-8`). hodoi compares the media type of the answer with the `Accept` header it sent, without parameters, and raises `APIError` on a mismatch, such as the publisher HTML page a DOI without a metadata server redirects to.
 - Crossref BibTeX answers start with a leading space (` @article{...}`). hodoi returns the text unchanged; strip before parsing.
 - Content negotiation returns one record at a time; there is no batch form.
 - An HTTP 204 answer was not observed live on either day. hodoi returns `None` for it.
@@ -45,7 +45,7 @@ Reference pages used:
 - `HS_ADMIN` data is `{"format": "admin", "value": {"handle": "0.na/10.1038", "index": 200, "permissions": "111111110010"}}` on Crossref and `{"handle": "10.admin/codata", "index": 300}` on the DataCite record. hodoi parses it into `HandleAdminValue`.
 - `?type=URL` and `?index=1` each restrict the values (verified; both returned only the URL entry). Repeated parameters work (verified 2026-11-28: `type=URL&type=HS_ADMIN` returned both entries). `?cert=true` answered the same record with HTTP 200 (verified 2026-11-28). `?recursive=true` was accepted and returned the full record; the factsheet does not list it. The factsheet also documents `auth` and a `callback` JSONP parameter. hodoi sends `type`, `index`, `auth`, and `cert`.
 - Unknown prefix: HTTP 404 with `{"responseCode": 100, "message": "HandleException (SERVICE_NOT_FOUND) ...", "handle": ...}`. A malformed handle string (`/api/handles/nonsense`): HTTP 404 with `{"responseCode": 100, "handle": "nonsense"}` and no message. hodoi raises `NotFoundError` on both; `normalize_doi()` rejects malformed strings client-side for `handle()`.
-- Response code 200 (values not found) answers HTTP 200 with `{"responseCode": 200, "handle": ..., "values": []}` (verified 2026-11-28 with `?type=NOPE`). hodoi returns the record with an empty `values` list.
+- The proxy answers HTTP 200 for every record it fetched. `responseCode` 1 means success and 200 means values not found (verified 2026-11-28 with `?type=NOPE`), which hodoi returns as a record with an empty `values` list. Any other `responseCode` with HTTP 200 raises `APIError`.
 - `?pretty=true` answers the same JSON indented (verified 2026-11-28). hodoi does not send it.
 
 ## The redirect of a DOI

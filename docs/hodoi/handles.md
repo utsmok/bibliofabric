@@ -24,7 +24,7 @@ print(
 )  # https://onlinelibrary.wiley.com/doi/10.1002/(SICI)...
 ```
 
-An unknown DOI answers HTTP 404 (`responseCode` 100), which raises `NotFoundError`. A record that exists but has no values answers `responseCode` 200 with an empty `values` list. A filter that matches no value answers the same way.
+An unknown DOI answers HTTP 404 (`responseCode` 100), which raises `NotFoundError`. A record that exists but has no values answers `responseCode` 200 with an empty `values` list. A filter that matches no value answers the same way. An HTTP 200 body whose `responseCode` is neither 1 nor 200 is an upstream failure and raises `APIError` with the response attached.
 
 ## Filters
 
@@ -35,7 +35,7 @@ record = await client.handle("10.1038/nature12373", type=["URL", "HS_ADMIN"])
 record = await client.handle("10.1038/nature12373", auth=True, cert=True)
 ```
 
-`type` and `index` restrict the returned values. Each takes one value or a list. A list is sent as repeated parameters, and the proxy returns the values that match any of them. A blank entry raises `ConfigurationError` before a request is sent.
+`type` and `index` restrict the returned values. Each takes one value or a list. A list is sent as repeated parameters, and the proxy returns the values that match any of them. A blank entry raises `ConfigurationError` before a request is sent, and so does a boolean such as `index=True`, because the proxy would receive the string `"True"`.
 
 `auth=True` bypasses the proxy cache and asks the primary handle server. The proxy caches values for up to 24 hours, so a freshly changed URL can be stale without it. `cert=True` asks the primary server for an authenticated answer.
 
@@ -48,7 +48,7 @@ record = await client.handle("10.1038/nature12373", auth=True, cert=True)
 | `values` | List of `HandleValue` entries |
 | `message` | Error explanation, on failures |
 
-Each `HandleValue` has `index`, `type`, `data` (a `HandleValueData` with `format` and `value`), `ttl` in seconds, and an ISO 8601 `timestamp`. The `format` is `string` for the common text values, `admin` for `HS_ADMIN` (the value parses into a `HandleAdminValue`), and `base64`, `hex`, `vlist`, or `site` for the rarer shapes. Anything the client does not type passes through as extra fields.
+Each `HandleValue` has `index`, `type`, `data` (a `HandleValueData` with `format` and `value`), `ttl` in seconds, and an ISO 8601 `timestamp`. The `format` is `string` for the common text values, `admin` for `HS_ADMIN` (the value parses into a `HandleAdminValue`), and `base64` or `hex` for other strings. An `HS_SITE` value parses as its JSON object and an `HS_VLIST` value as its list of entries. Anything else the client does not type passes through as extra fields.
 
 ## Landing URLs
 
@@ -57,7 +57,7 @@ url = await client.landing_url("10.1038/nature12373")
 # https://www.nature.com/articles/nature12373
 ```
 
-`landing_url()` reads the `URL` entry of the record and returns it without fetching the landing page. It raises `ConfigurationError` when the record has no `URL` value.
+`landing_url()` reads the `URL` entry of the record and returns it without fetching the landing page. It raises `APIError` when the record has no `URL` value.
 
 ## The redirect of a DOI
 
@@ -67,7 +67,7 @@ print(response.status_code, response.headers["location"])
 # 302 https://www.nature.com/articles/nature12373
 ```
 
-`resolve()` sends `GET https://doi.org/{doi}` for `text/html` and returns the proxy's 302 as an `httpx.Response`. The `Location` header holds the landing page URL, and the body is a small HTML page titled "Handle Redirect". Redirects stay off unless the `HODOI_FOLLOW_REDIRECTS` setting is on, so the response is the 302 itself. An unknown DOI answers 404, which raises `NotFoundError`.
+`resolve()` sends `GET https://doi.org/{doi}` for `text/html` and returns the proxy's 302 as an `httpx.Response`. The `Location` header holds the landing page URL, and the body is a small HTML page titled "Handle Redirect". The request forces redirects off, so the response is the 302 itself even when the `HODOI_FOLLOW_REDIRECTS` setting is on. An unknown DOI answers 404, which raises `NotFoundError`.
 
 ## The redirect targets of a DOI
 

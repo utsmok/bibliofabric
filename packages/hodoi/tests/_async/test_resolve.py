@@ -50,3 +50,20 @@ async def test_resolve_rejects_a_malformed_doi_before_sending(client, httpx_mock
     with pytest.raises(ConfigurationError, match="Not a DOI name"):
         await client.resolve("nonsense")
     assert not httpx_mock.get_requests()
+
+
+async def test_resolve_ignores_the_follow_redirects_setting(
+    redirecting_client, httpx_mock
+):
+    """``resolve()`` returns the 302 itself even with ``HODOI_FOLLOW_REDIRECTS=true``."""
+    httpx_mock.add_response(
+        status_code=302,
+        headers={"Location": "https://www.nature.com/articles/nature12373"},
+        text="<html>Handle Redirect</html>",
+    )
+    response = await redirecting_client.resolve("10.1038/nature12373")
+    assert response.status_code == 302
+    assert response.headers["location"] == (
+        "https://www.nature.com/articles/nature12373"
+    )
+    assert len(httpx_mock.get_requests()) == 1

@@ -1,5 +1,7 @@
 """The Handle.net record behind a DOI, as served by ``/api/handles/``."""
 
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -18,12 +20,13 @@ class HandleValueData(BaseModel):
 
     ``format`` is one of ``string``, ``base64``, ``hex``, ``admin``,
     ``vlist``, or ``site``. ``value`` is the decoded string for the first
-    three formats, an :class:`HandleAdminValue` for ``admin``, and the raw
-    extra fields carry the rarer ``vlist`` and ``site`` shapes.
+    three formats, an :class:`HandleAdminValue` for ``admin``, the JSON
+    object of a ``site`` value, and the list of entries of a ``vlist``
+    value.
     """
 
     format: str
-    value: str | HandleAdminValue | None = None
+    value: str | HandleAdminValue | dict[str, Any] | list[Any] | None = None
 
     model_config = ConfigDict(extra="allow")
 

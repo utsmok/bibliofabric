@@ -2,7 +2,12 @@
 """The proxy's redirect listing (``?action=showurls``): request shape and parsing."""
 
 import pytest
-from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
+from bibliofabric.exceptions import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+)
 
 from ..conftest import load_fixture
 
@@ -87,21 +92,26 @@ def test_locations_rejects_a_malformed_doi_before_sending(client, httpx_mock):
 
 def test_locations_of_a_body_that_is_not_the_listing_raise(client, httpx_mock):
     httpx_mock.add_response(text="<html><body>nope</body></html>", headers=XML_HEADERS)
-    with pytest.raises(ConfigurationError, match="root 'html'"):
+    with pytest.raises(APIError, match="root 'html'") as exc_info:
         client.locations("10.1038/nature12373")
+    assert exc_info.value.response is not None
+    assert exc_info.value.status_code == 200
 
 
 def test_locations_of_malformed_xml_raise(client, httpx_mock):
     httpx_mock.add_response(
         text="<locations><location></locations>", headers=XML_HEADERS
     )
-    with pytest.raises(ConfigurationError, match="well-formed"):
+    with pytest.raises(APIError, match="well-formed") as exc_info:
         client.locations("10.1038/nature12373")
+    assert exc_info.value.response is not None
 
 
 def test_locations_of_a_location_without_href_raise(client, httpx_mock):
     httpx_mock.add_response(
         text='<locations><location weight="1.0"/></locations>', headers=XML_HEADERS
     )
-    with pytest.raises(ValidationError, match="RedirectLocation"):
+    with pytest.raises(ValidationError, match="RedirectLocation") as exc_info:
         client.locations("10.1038/nature12373")
+    assert exc_info.value.response is not None
+    assert exc_info.value.request is not None

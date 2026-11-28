@@ -42,6 +42,8 @@ Requesting a type the agency does not serve raises `APIError` with the agency's 
 
 A media type may carry parameters. The client reads the type before the semicolon, so `f"{CSL_JSON}; charset=utf-8"` parses like `CSL_JSON`.
 
+`content()` also compares the answered `Content-Type` with the requested media type, again without parameters. A DOI without a metadata server redirects to the publisher's HTML page; answering that page for a BibTeX request raises `APIError` instead of returning HTML as metadata.
+
 When the agency answers HTTP 204, `content()` returns `None`.
 
 ## The un-parsed bytes

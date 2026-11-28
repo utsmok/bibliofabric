@@ -72,12 +72,12 @@ with HodoiSyncClient() as client:
 
 | Method | Request | Result |
 |---|---|---|
-| `agencies(dois)` | `GET /ra/{doi}` for one DOI or a comma list, in requests of at most 100 DOIs and 4000 path characters | A list of `AgencyAnswer`. Unknown or malformed DOIs carry a `status` string instead of raising. |
-| `handle(doi)` | `GET /api/handles/{doi}`, with optional `index`, `type`, `auth`, and `cert` filters (`index` and `type` take one value or a list) | A `HandleRecord`. |
+| `agencies(dois)` | `GET /ra/{doi}` for one DOI or a comma list, in requests of at most 100 DOIs and 4000 path characters counting the `ra/` prefix | A list of `AgencyAnswer`. Unknown or malformed DOIs carry a `status` string instead of raising. |
+| `handle(doi)` | `GET /api/handles/{doi}`, with optional `index`, `type`, `auth`, and `cert` filters (`index` and `type` take one value or a list) | A `HandleRecord`. An HTTP 200 body with a failure `responseCode` raises `APIError`. |
 | `landing_url(doi)` | The handle record, without fetching the landing page | The `URL` entry of the record. |
-| `resolve(doi)` | `GET https://doi.org/{doi}` for `text/html`, redirects off | The 302 as an `httpx.Response`; its `Location` header holds the landing page. |
+| `resolve(doi)` | `GET https://doi.org/{doi}` for `text/html`, redirects off | The 302 as an `httpx.Response`; its `Location` header holds the landing page. The request forces redirects off, whatever the setting says. |
 | `locations(doi)` | `GET https://doi.org/{doi}?action=showurls` | A list of `RedirectLocation`, one per URL the proxy could redirect to. |
-| `content(doi, media_type)` | `GET https://doi.org/{doi}` with an `Accept` header, redirects followed | A `CslItem`, `DataciteRecord`, or `SchemaOrgThing` for the three JSON media types, text for every other type, and `None` for an HTTP 204 answer. |
+| `content(doi, media_type)` | `GET https://doi.org/{doi}` with an `Accept` header, redirects followed | A `CslItem`, `DataciteRecord`, or `SchemaOrgThing` for the three JSON media types, text for every other type, and `None` for an HTTP 204 answer. An answer of another media type, such as a publisher HTML page, raises `APIError`. |
 | `raw(doi, media_type)` | The same request, redirects off by default | The un-parsed bytes, which are the resolver's 302 body unless you pass `follow_redirects=True`. |
 
 ## Media types

@@ -51,19 +51,21 @@ def strip_doi_form(value: str) -> str:
     URL a raw ``?`` starts the query string and a raw ``#`` the fragment,
     so both are cut, as in ``https://doi.org/10.1038/nature12373?from=x``.
     A bare DOI keeps them, because both are legal characters of a DOI
-    name. The ``/ra/`` route answers malformed strings itself (``Invalid
-    DOI``), so the lookup sends whatever it gets after the wrapper is
-    removed.
+    name. Whitespace around the DOI name is stripped after the wrapper is
+    removed, so ``doi: 10.1038/nature12373`` and
+    ``https://doi.org/ 10.1038/nature12373`` normalize. The ``/ra/`` route
+    answers malformed strings itself (``Invalid DOI``), so the lookup sends
+    whatever it gets after the wrapper is removed.
     """
     text = value.strip()
     lowered = text.lower()
     for prefix in _DOI_URL_PREFIXES:
         if lowered.startswith(prefix):
             rest = text[len(prefix) :]
-            return unquote(rest.partition("#")[0].partition("?")[0])
+            return unquote(rest.partition("#")[0].partition("?")[0]).strip()
     for prefix in _DOI_NAME_PREFIXES:
         if lowered.startswith(prefix):
-            return text[len(prefix) :]
+            return text[len(prefix) :].strip()
     return text
 
 
@@ -95,18 +97,18 @@ def doi_path(doi: str) -> str:
 def ra_chunks(dois: Sequence[str]) -> list[str]:
     """Group percent-encoded DOIs into the comma-separated bodies of ``/ra/`` paths.
 
-    A chunk holds at most :data:`RA_BATCH_SIZE` DOIs and stays under
-    :data:`RA_MAX_PATH_CHARS` characters, so long DOIs form more, smaller
+    A chunk holds at most :data:`RA_BATCH_SIZE` DOIs, and its characters
+    stay under :data:`RA_MAX_PATH_CHARS` including the ``/ra/`` prefix the
+    client puts in front of the chunk, so long DOIs form more, smaller
     requests. A single DOI that is longer than the budget travels alone.
     """
+    budget = RA_MAX_PATH_CHARS - len("/ra/")
     chunks: list[str] = []
     current: list[str] = []
     length = 0
     for doi in dois:
         size = len(doi) + 1
-        if current and (
-            len(current) >= RA_BATCH_SIZE or length + size > RA_MAX_PATH_CHARS
-        ):
+        if current and (len(current) >= RA_BATCH_SIZE or length + size > budget):
             chunks.append(",".join(current))
             current, length = [], 0
         current.append(doi)

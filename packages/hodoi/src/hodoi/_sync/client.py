@@ -6,8 +6,8 @@ from collections.abc import Sequence
 from urllib.parse import urlencode
 
 import httpx
-from bibliofabric import SyncBaseApiClient, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..config import HodoiSettings, get_settings
 from ..dialect import (
@@ -97,9 +97,15 @@ class HodoiSyncClient(SyncBaseApiClient):
 
     def agency(self, doi: str) -> AgencyAnswer:
         """Return the registration agency answer for one DOI."""
-        answers = self.agencies(doi)
+        path = f"ra/{doi_path(strip_doi_form(doi))}"
+        response = self.request("GET", path)
+        answers = self._agency_answers(response, f"/{path}")
         if not answers:
-            raise ConfigurationError(f"/ra/ answered no entry for {doi!r}.")
+            raise APIError(
+                f"/ra/ answered no entry for {doi!r}.",
+                request=attached_request(response),
+                response=response,
+            )
         return answers[0]
 
     def _agency_answers(
@@ -108,12 +114,17 @@ class HodoiSyncClient(SyncBaseApiClient):
         """Validate every entry of one ``/ra/`` answer."""
         body = self.parse_json(response)
         if not isinstance(body, list):
-            raise ConfigurationError(f"{path} answered a non-list body: {body!r}.")
+            raise APIError(
+                f"{path} answered a non-list body.",
+                body=body,
+                request=attached_request(response),
+                response=response,
+            )
         return [
             validate_model(
                 AgencyAnswer,
                 entry,
-                request=getattr(response, "request", None),
+                request=attached_request(response),
                 response=response,
             )
             for entry in body
@@ -137,65 +148,102 @@ class HodoiSyncClient(SyncBaseApiClient):
         bypasses the proxy cache and asks the primary handle server;
         ``cert=True`` asks for an authenticated answer from it. An unknown
         DOI answers HTTP 404, which raises
-        :class:`bibliofabric.exceptions.NotFoundError`.
+        :class:`bibliofabric.exceptions.NotFoundError`. An HTTP 200 answer
+        whose ``responseCode`` is neither 1 nor 200 raises
+        :class:`bibliofabric.exceptions.APIError`.
         """
         params: list[tuple[str, str]] = []
         for key, values in (("index", index), ("type", type)):
             if values is None:
                 continue
-            for value in [values] if isinstance(values, int | str) else values:
-                text = str(value).strip()
-                if not text:
+            entries = [values] if isinstance(values, int | str) else values
+            for value in entries:
+                if isinstance(value, bool) or not str(value).strip():
                     raise ConfigurationError(
-                        f"handle() {key} entries must be non-empty, got {value!r}."
+                        f"handle() {key} entries must be non-empty strings "
+                        f"or integer indexes, got {value!r}."
                     )
-                params.append((key, text))
+                params.append((key, str(value).strip()))
         if auth:
             params.append(("auth", "true"))
         if cert:
             params.append(("cert", "true"))
+        response = self._handle_request(doi, params)
+        return self._handle_record(response)
+
+    def _handle_request(
+        self, doi: str, params: list[tuple[str, str]]
+    ) -> httpx.Response:
+        """Send one ``GET /api/handles/{doi}`` request with optional filters."""
         path = f"api/handles/{doi_path(normalize_doi(doi))}"
         if params:
             # The query string travels in the path: ``index`` and ``type``
             # may repeat, which the framework's mapping of parameters
             # cannot express.
             path = f"{path}?{urlencode(params)}"
-        response = self.request("GET", path)
-        return validate_model(
+        return self.request("GET", path)
+
+    def _handle_record(self, response: httpx.Response) -> HandleRecord:
+        """Validate one handle record and reject failure response codes.
+
+        The proxy answers HTTP 200 for every record it fetched; a
+        ``responseCode`` other than 1 (success) or 200 (values not found)
+        is an upstream failure, raised as
+        :class:`bibliofabric.exceptions.APIError`.
+        """
+        body = self.parse_json(response)
+        record = validate_model(
             HandleRecord,
-            self.parse_json(response),
-            request=getattr(response, "request", None),
+            body,
+            request=attached_request(response),
             response=response,
         )
+        if record.responseCode not in (1, 200):
+            message = f"responseCode {record.responseCode}"
+            if record.message:
+                message = f"{message}: {record.message}"
+            raise APIError(
+                f"The proxy answered HTTP 200 with {message}.",
+                body=body,
+                request=attached_request(response),
+                response=response,
+            )
+        return record
 
     def landing_url(self, doi: str) -> str:
         """Return the landing page URL stored in the DOI's handle record.
 
         Reads the ``URL`` entry of the record without fetching the landing
         page itself. A DOI whose record has no ``URL`` value raises
-        :class:`bibliofabric.exceptions.ConfigurationError`;
+        :class:`bibliofabric.exceptions.APIError`;
         :meth:`locations` lists the URLs of a multiple-resolution DOI.
         """
-        record = self.handle(doi)
+        response = self._handle_request(doi, [])
+        record = self._handle_record(response)
         for value in record.values:
             if value.type == "URL" and isinstance(value.data.value, str):
                 return value.data.value
-        raise ConfigurationError(f"The handle record of {doi} has no URL value.")
+        raise APIError(
+            f"The handle record of {doi} has no URL value.",
+            request=attached_request(response),
+            response=response,
+        )
 
     def resolve(self, doi: str) -> httpx.Response:
         """Return the proxy's answer to ``GET https://doi.org/{doi}``.
 
         The request asks for ``text/html``, so the proxy answers 302 with
         the landing page URL in the ``Location`` header and a small HTML
-        body titled "Handle Redirect". Redirects follow the
-        ``follow_redirects`` setting (off by default), so the response is
-        the 302 itself unless the setting is on. An unknown DOI answers
-        404, which raises :class:`bibliofabric.exceptions.NotFoundError`.
+        body titled "Handle Redirect". The request forces
+        ``follow_redirects=False``, so the response is the 302 itself even
+        when ``HODOI_FOLLOW_REDIRECTS=true``. An unknown DOI answers 404,
+        which raises :class:`bibliofabric.exceptions.NotFoundError`.
         """
         return self.request(
             "GET",
             doi_path(normalize_doi(doi)),
             headers={"Accept": "text/html"},
+            follow_redirects=False,
         )
 
     def locations(self, doi: str) -> list[RedirectLocation]:
@@ -212,7 +260,7 @@ class HodoiSyncClient(SyncBaseApiClient):
         response = self.request(
             "GET", f"{doi_path(normalize_doi(doi))}?{_SHOWURLS_QUERY}"
         )
-        return parse_locations(response.text)
+        return parse_locations(response)
 
     def content(
         self, doi: str, media_type: str
@@ -232,25 +280,38 @@ class HodoiSyncClient(SyncBaseApiClient):
         as text. The answer is ``None`` when the agency reports 204, which
         means that no metadata is available. A media type the agency does
         not answer raises :class:`bibliofabric.exceptions.APIError` with
-        its HTTP 406.
+        its HTTP 406. The client compares the answered ``Content-Type``
+        with the requested media type; a server that answers another type,
+        such as a publisher HTML page, raises
+        :class:`bibliofabric.exceptions.APIError` instead of returning
+        foreign content. Media type parameters (``; charset=utf-8``, a
+        ``; q=`` weight) do not take part in the comparison.
         """
         response = self._negotiated(doi, media_type, follow_redirects=True)
         if response.status_code == httpx.codes.NO_CONTENT:
             return None
-        base_type = _base_media_type(media_type)
-        request = getattr(response, "request", None)
-        if base_type == CSL_JSON:
+        requested = _base_media_type(media_type)
+        answered = _base_media_type(response.headers.get("content-type", ""))
+        if answered and answered != requested:
+            raise APIError(
+                f"The metadata server answered {answered!r} for the requested "
+                f"{requested!r}.",
+                request=attached_request(response),
+                response=response,
+            )
+        request = attached_request(response)
+        if requested == CSL_JSON:
             return validate_model(
                 CslItem, self.parse_json(response), request=request, response=response
             )
-        if base_type == DATACITE_JSON:
+        if requested == DATACITE_JSON:
             return validate_model(
                 DataciteRecord,
                 self.parse_json(response),
                 request=request,
                 response=response,
             )
-        if base_type == SCHEMAORG_JSONLD:
+        if requested == SCHEMAORG_JSONLD:
             return validate_model(
                 SchemaOrgThing,
                 self.parse_json(response),

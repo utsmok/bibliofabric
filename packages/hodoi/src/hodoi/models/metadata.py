@@ -6,6 +6,8 @@ fields that identify the record and allow every other field through
 so only its identity fields are pinned too.
 """
 
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -23,23 +25,35 @@ class CslItem(BaseModel):
 
 
 class DataciteRecord(BaseModel):
-    """One DataCite JSON record (``application/vnd.datacite.datacite+json``)."""
+    """One DataCite JSON record (``application/vnd.datacite.datacite+json``).
+
+    ``publisher`` is a string or an object such as
+    ``{"name": "Springer", "publisherIdentifier": "..."}``; the entries of
+    the ``titles`` dicts carry names and other values of any JSON type,
+    because the DataCite schema does not pin them.
+    """
 
     id: str | None = None
     doi: str | None = None
     url: str | None = None
-    publisher: str | dict[str, str] | None = None
+    publisher: str | dict[str, Any] | None = None
     publication_year: int | None = Field(default=None, alias="publicationYear")
-    titles: list[dict[str, str]] | None = None
+    titles: list[dict[str, Any]] | None = None
 
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class SchemaOrgThing(BaseModel):
-    """One schema.org JSON-LD document (``application/vnd.schemaorg.ld+json``)."""
+    """One schema.org JSON-LD document (``application/vnd.schemaorg.ld+json``).
 
-    context: str | None = Field(default=None, alias="@context")
-    type: str | None = Field(default=None, alias="@type")
+    ``context`` and ``type`` also accept the JSON-LD collection forms: a
+    ``@context`` object or list, and a ``@type`` list.
+    """
+
+    context: str | dict[str, Any] | list[Any] | None = Field(
+        default=None, alias="@context"
+    )
+    type: str | list[str] | None = Field(default=None, alias="@type")
     id: str | None = Field(default=None, alias="@id")
     name: str | None = None
 
