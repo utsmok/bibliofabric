@@ -19,7 +19,7 @@ from aletheca import (
     WorksFilters,
 )
 
-from ..conftest import entity, envelope, load_fixture
+from ..conftest import BASE_URL, entity, envelope, load_fixture
 
 WORK = load_fixture("work.json")
 
@@ -340,6 +340,28 @@ async def test_client_request_forwards_data_content_timeout(client, httpx_mock):
     assert response.json() == {"ok": True}
     request = httpx_mock.get_requests()[-1]
     assert request.content == b"payload"
+
+
+async def test_client_request_forwards_follow_redirects(client, httpx_mock):
+    redirect = {
+        "status_code": 301,
+        "headers": {"Location": f"{BASE_URL}/works/W2"},
+    }
+    httpx_mock.add_response(json=entity("W1"), **redirect)
+    httpx_mock.add_response(json=entity("W1"), **redirect)
+    httpx_mock.add_response(json=entity("W2"))
+
+    # Default: the 3xx response comes back untouched.
+    stopped = await client.request("GET", "works/W1")
+    assert stopped.status_code == 301
+    assert len(httpx_mock.get_requests()) == 1
+
+    # `follow_redirects=True` is forwarded to httpx for this request only.
+    followed = await client.request("GET", "works/W1", follow_redirects=True)
+    assert followed.status_code == 200
+    assert followed.json() == entity("W2")
+    assert httpx_mock.get_requests()[2].url.path == "/works/W2"
+    assert len(httpx_mock.get_requests()) == 3
 
 
 async def test_client_request_forwards_retry_policy(settings, httpx_mock):

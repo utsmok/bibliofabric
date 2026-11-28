@@ -23,15 +23,25 @@ def load_fixture(name: str) -> dict:
 
 @pytest.fixture
 def settings():
-    """Fast, deterministic settings: no throttle, no retries."""
+    """Fast, deterministic settings: no throttle, no retries.
+
+    Every env-readable field is explicit, so exported ``ALETHECA_*``
+    variables cannot change what a test observes.
+    """
     return AlethecaSettings(
         _env_file=None,
         api_key="test-key",
+        auth_scheme="query",
+        connect_timeout=None,
+        follow_redirects=False,
         max_requests_per_second=1_000_000.0,
         max_concurrency=5,
         max_retries=0,
         max_retry_wait=0.05,
+        rate_limits={"semantic": 1.0},
         timeout=5.0,
+        user_agent=None,
+        mailto=None,
     )
 
 

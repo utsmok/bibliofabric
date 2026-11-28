@@ -1,5 +1,6 @@
 """Credential wiring, settings defaults, and rate-class routing."""
 
+import os
 from typing import Any
 
 import httpx
@@ -120,7 +121,11 @@ async def test_http_client_injection_forwarded(settings, httpx_mock):
         assert not injected.is_closed
 
 
-def test_settings_defaults_and_overrides():
+def test_settings_defaults_and_overrides(monkeypatch):
+    # The defaults are read from the environment too, so clear it first.
+    for name in list(os.environ):
+        if name.startswith("ALETHECA_"):
+            monkeypatch.delenv(name)
     defaults = AlethecaSettings(_env_file=None)
     assert defaults.max_requests_per_second == 10.0
     assert defaults.max_concurrency == 5
