@@ -3,8 +3,9 @@
 import re
 from collections.abc import Mapping
 from typing import Any, override
+from urllib.parse import quote
 
-from bibliofabric import validate_model
+from bibliofabric import attached_request, unsupported_operation, validate_model
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.paging import Page
 from pydantic import BaseModel
@@ -46,24 +47,41 @@ def split_article_id(id: str) -> tuple[str, str]:
     return source, bare.strip()
 
 
+def _bare_id(id: str) -> str:
+    """Return a non-empty bare article id for the XML and file routes."""
+    text = str(id).strip()
+    if not text:
+        raise ConfigurationError(
+            "Europe PMC article ids must be non-empty, got an empty id."
+        )
+    return text
+
+
 class ArticlesClient(EuropepmcResourceClient[SearchResult]):
     """Client for the article routes: ``/article/{source}/{id}`` and friends.
 
     ``get("MED:23903748")`` returns the ``resultType=core`` record. The
     sibling routes (references, citations, database links, XML full text,
     and more) hang off the same resource as named methods; the list routes
-    reuse the framework paging support.
+    reuse the framework paging support. The ``/article`` path itself serves
+    no query route, so the framework search entry points are disabled.
     """
 
     path = "article"
     model = SearchResult
     batch_size = 0
 
+    search = unsupported_operation("search")
+    iterate = unsupported_operation("iterate")
+    collect = unsupported_operation("collect")
+    first = unsupported_operation("first")
+    count = unsupported_operation("count")
+
     @override
     def item_path(self, id: str | int) -> str:
         """Return ``article/{source}/{id}`` for a combined article id."""
         source, bare = split_article_id(str(id))
-        return f"{self.path}/{source}/{bare}"
+        return f"{self.path}/{quote(source, safe='')}/{quote(bare, safe='')}"
 
     @override
     async def get(
@@ -86,18 +104,17 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
         a PMID, or an NBK accession. The route answers 404 for articles
         without open access full text.
         """
-        return await self._fetch_xml(f"{id}/fullTextXML")
+        return await self._fetch_xml(f"{quote(_bare_id(id), safe='')}/fullTextXML")
 
     async def book_xml(self, id: str) -> XmlDocument:
         """Return the book XML of an open access bookshelf entry.
 
         ``id`` is the Europe PMC NBK accession (for example ``NBK32884``) or
         the book's metadata PMID. For a valid id without open access XML the
-        API answers HTTP 200 with a wrapper document that carries a message;
-        the wrapper fields land on :attr:`XmlDocument.message` and
-        :attr:`XmlDocument.is_open_access`.
+        API answers HTTP 200 with a wrapper document; the client raises
+        :class:`NotFoundError` for that answer.
         """
-        return await self._fetch_xml(f"{id}/bookXML")
+        return await self._fetch_xml(f"{quote(_bare_id(id), safe='')}/bookXML")
 
     async def supplementary_files(
         self, id: str, *, include_inline_image: bool = False
@@ -113,7 +130,7 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
         )
         response = await self._client.request(
             "GET",
-            f"{id}/supplementaryFiles",
+            f"{quote(_bare_id(id), safe='')}/supplementaryFiles",
             params=params or None,
             headers={"Accept": "application/octet-stream"},
         )
@@ -162,16 +179,25 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
             params["category"] = category
         if obtained_by:
             params["obtainedBy"] = obtained_by
-        body = await self._client.get_json(f"{source}/{bare}/datalinks", params=params)
-        return validate_model(DataLinksResponse, body)
+        response = await self._client.request(
+            "GET",
+            f"{quote(source, safe='')}/{quote(bare, safe='')}/datalinks",
+            params=params,
+        )
+        body = self._client.parse_json(response)
+        return validate_model(
+            DataLinksResponse,
+            body,
+            request=attached_request(response),
+            response=response,
+        )
 
     async def labs_links(
         self, id: str, *, page: int | None = None, page_size: int | None = None
     ) -> LabsLinksResponse:
         """Return the per-provider link counts of an article.
 
-        Paging applies to the provider list; ``providerIds`` accepts a list
-        of provider identifiers when callers need a subset.
+        Paging applies to the provider list.
         """
         source, bare = split_article_id(str(id))
         params: dict[str, str] = {"format": "json"}
@@ -179,8 +205,18 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
             params["page"] = str(page)
         if page_size is not None:
             params["pageSize"] = str(page_size)
-        body = await self._client.get_json(f"{source}/{bare}/labsLinks", params=params)
-        return validate_model(LabsLinksResponse, body)
+        response = await self._client.request(
+            "GET",
+            f"{quote(source, safe='')}/{quote(bare, safe='')}/labsLinks",
+            params=params,
+        )
+        body = self._client.parse_json(response)
+        return validate_model(
+            LabsLinksResponse,
+            body,
+            request=attached_request(response),
+            response=response,
+        )
 
     async def status_updates(
         self, ids: str | list[str], *, source: str | None = None
@@ -202,6 +238,10 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
         inputs: list[dict[str, str]] = []
         for entry in [ids] if isinstance(ids, str) else list(ids):
             text = str(entry)
+            if not text.strip():
+                raise ConfigurationError(
+                    "Europe PMC article ids must be non-empty, got an empty id."
+                )
             if ":" in text or "/" in text:
                 source_code, bare = split_article_id(text)
                 inputs.append({"src": source_code, "extId": bare})
@@ -220,16 +260,29 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
             headers={"Content-Type": "application/json"},
             retry=True,
         )
-        parsed = self._client.parse_json(response)
-        return validate_model(StatusUpdateResponse, parsed)
+        body = self._client.parse_json(response)
+        return validate_model(
+            StatusUpdateResponse,
+            body,
+            request=attached_request(response),
+            response=response,
+        )
 
     async def evaluations(self, id: str) -> EvaluationsResponse:
         """Return the community evaluations (peer reviews) of an article."""
         source, bare = split_article_id(str(id))
-        body = await self._client.get_json(
-            f"evaluations/{source}/{bare}", params={"format": "json"}
+        response = await self._client.request(
+            "GET",
+            f"evaluations/{quote(source, safe='')}/{quote(bare, safe='')}",
+            params={"format": "json"},
         )
-        return validate_model(EvaluationsResponse, body)
+        body = self._client.parse_json(response)
+        return validate_model(
+            EvaluationsResponse,
+            body,
+            request=attached_request(response),
+            response=response,
+        )
 
     async def exists(self, id: str | int) -> bool:
         """Return ``True`` when the article exists; 404 returns ``False``.
@@ -248,14 +301,13 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
             "GET", path, headers={"Accept": "application/xml"}
         )
         text = response.text
-        if "<message>" in text:
+        if _WRAPPER_ROOT_RE.match(text):
             document = _parse_xml_wrapper(text)
-            if document.message and "not" in document.message:
-                raise NotFoundError(
-                    f"Europe PMC answered no document for {path}: {document.message}",
-                    response=response,
-                )
-            return document
+            raise NotFoundError(
+                f"Europe PMC answered no document for {path}: {document.message}",
+                request=attached_request(response),
+                response=response,
+            )
         return XmlDocument(xml=text)
 
 
@@ -278,6 +330,13 @@ def _parse_xml_wrapper(text: str) -> XmlDocument:
     return document
 
 
+# The error wrapper the XML routes answer for misses is rooted in an
+# (optionally prefixed) ``fullTextXMLBean`` element. JATS article and book
+# XML never use that element name, so a ``<message>`` inside a real document
+# is content, not a miss.
+_WRAPPER_ROOT_RE = re.compile(
+    r"^(?:\s|<\?[^>]*\?>)*<(?:[A-Za-z_][\w.-]*:)?fullTextXMLBean(?=[\s>/])"
+)
 _MESSAGE_RE = re.compile(r"<message>(.*?)</message>", re.DOTALL)
 _OPEN_ACCESS_RE = re.compile(r"<isOpenAccess>(.*?)</isOpenAccess>", re.DOTALL)
 
@@ -296,7 +355,7 @@ class _ArticleListClient(EuropepmcResourceClient[Any]):
         source, bare = split_article_id(str(id))
         super().__init__(
             owner._client,
-            path=f"{source}/{bare}/{sub_path}",
+            path=f"{quote(source, safe='')}/{quote(bare, safe='')}/{sub_path}",
             dialect=EUROPEPMC_LIST_DIALECT,
         )
         self.model = model

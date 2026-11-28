@@ -16,14 +16,17 @@ print(page.results[0].title)
 
 - `query` is a Europe PMC query string: free text, field queries
   (`DOI:`, `PMCID:`, `AUTH:`, `SRC:PMC`), boolean operators, and parentheses.
-- `result_type` is `"lite"` (scalar metadata), `"core"` (adds abstract,
-  keywords, MeSH headings, grants, chemicals, full text URLs, and more), or
-  `"idlist"`, `"json"`, `"xml"`, `"dc"`. The model accepts all shapes; unknown
-  fields are kept on the model.
+- `result_type` is `"idlist"` (ids only), `"lite"` (scalar metadata), or
+  `"core"` (adds abstract, keywords, MeSH headings, grants, chemicals, full
+  text URLs, and more). `format=json` is a separate parameter the client
+  always sends. The route answers an invalid `resultType` with HTTP 200 and
+  an XML `errorBean` body; the client raises that answer as `APIError`
+  instead of returning an empty page.
 - `synonym=True` expands query terms with MeSH synonyms.
 - `sort` is an expression such as `"CITED desc"`, `"P_PDATE_D asc"`, or
-  `"PDATE desc"`. The client rejects expressions whose field is not one of
-  `CITED`, `P_PDATE_D`, `PDATE`, `AUTHOR_ID`, or `RELEVANCE`.
+  `"PDATE desc"`; a sequence such as `["CITED", "desc"]` is joined with a
+  space. The client rejects expressions whose field is not one of `CITED`,
+  `P_PDATE_D`, `PDATE`, `AUTHOR_ID`, or `RELEVANCE`.
 - `page_size` is capped at 1000, the maximum the API accepts.
 
 ## Iterate everything
@@ -54,7 +57,15 @@ total = await client.search.count(query="SRC:PPR AND TITLE:nanodiamond")
 
 `POST /searchPOST` is the same search with the parameters in a form-encoded
 body. `search_post()` mirrors `search()`, and cursor paging works on the
-route, so `iterate_post()` mirrors `iterate()`.
+route, so `iterate_post()` mirrors `iterate()` with the same `limit`,
+`cursor`, `on_error`, `on_page`, and `failures` parameters. `limit=0`
+sends no request, and a negative `limit` raises `ConfigurationError`.
+
+Europe PMC serves no single-record route under `/search`, so
+`client.search.get()` and `client.search.exists()` raise
+`ConfigurationError`; fetch one record through `client.articles.get()`
+instead, which serves `GET /article/{source}/{id}` for preprints too
+(`PPR:PPR324115`).
 
 ```python
 page = await client.search.search_post(query="cancer", result_type="core")

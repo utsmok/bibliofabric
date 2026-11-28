@@ -2,6 +2,9 @@
 
 `client.articles` covers the article record and its sibling routes. Combined
 ids use the `SOURCE:ID` form (`MED:23903748`, `PMC:PMC4221854`, `PPR:...`).
+The `/article` path itself serves no query route, so the inherited list
+entry points (`articles.search()`, `articles.iterate()`, `articles.count()`,
+and friends) raise `ConfigurationError` instead of sending a broken request.
 
 ## One record
 
@@ -24,20 +27,21 @@ document = await client.articles.full_text_xml("PMC13810549")
 print(document.xml[:200])  # JATS article XML as text
 
 book = await client.articles.book_xml("NBK32884")
-if book.message:
-    print(book.message, book.is_open_access)
+print(book.xml[:200])
 
 bundle = await client.articles.supplementary_files("PMC13810549")
 # bytes of a ZIP archive
 ```
 
 `full_text_xml` and `book_xml` return an `XmlDocument` wrapper around the
-answer text; typed JATS parsing is out of scope. Both routes answer 404 for
-articles without open access full text, and the book route answers HTTP 200
-with a wrapper document (its `message` and `isOpenAccess` land on the model)
-when the id is valid but not open access. `supplementary_files` returns the
-raw ZIP archive bytes; pass `include_inline_image=True` to add the inline
-images.
+answer text; typed JATS parsing is out of scope. Both routes raise
+`NotFoundError` when the id carries no open access document: a miss answers
+HTTP 404, or HTTP 200 with a small `fullTextXMLBean` wrapper document, which
+the client detects and turns into the same error. A `message` element inside
+a real JATS document is content and never triggers the error. Blank ids
+raise `ConfigurationError`, and id segments are percent-encoded into the
+path. `supplementary_files` returns the raw ZIP archive bytes; pass
+`include_inline_image=True` to add the inline images.
 
 ## References and citations
 

@@ -25,7 +25,11 @@ def load_fixture(name: str) -> dict:
 
 @pytest.fixture
 def settings():
-    """Fast, deterministic settings: no throttle, no retries."""
+    """Fast, deterministic settings: no throttle, no retries.
+
+    Every optional field is explicit (and ``_env_file=None``) so exported
+    ``EUROPAEA_`` variables cannot change the behaviour under test.
+    """
     return EuropaeaSettings(
         _env_file=None,
         max_requests_per_second=1_000_000.0,
@@ -33,6 +37,11 @@ def settings():
         max_retries=0,
         max_retry_wait=0.05,
         timeout=5.0,
+        connect_timeout=None,
+        follow_redirects=False,
+        rate_limits={},
+        user_agent=None,
+        mailto=None,
     )
 
 
@@ -207,4 +216,12 @@ def grist_envelope(records: list | None = None, *, hit_count: str = "1739") -> d
         "HitCount": hit_count,
         "Request": {"Query": "malaria", "ResultType": "Lite", "Page": "1"},
         "RecordList": {"Record": records},
+    }
+
+
+def grist_record(grant_id: str = "329783") -> dict:
+    """Build one Grist record that validates against ``GrantRecord``."""
+    return {
+        "Person": {"FamilyName": "Asante", "GivenName": "Kwaku"},
+        "Grant": {"Id": grant_id, "Funder": {"Name": "Wellcome Trust"}},
     }

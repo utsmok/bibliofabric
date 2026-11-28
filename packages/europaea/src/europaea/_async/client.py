@@ -7,6 +7,7 @@ import httpx
 from bibliofabric import BaseApiClient
 
 from ..config import EuropaeaSettings, get_settings
+from ..unwrapper import EuropaeaUnwrapper
 from .annotations import AnnotationsClient
 from .articles import ArticlesClient
 from .grants import GrantsClient
@@ -14,7 +15,6 @@ from .preprints import PreprintsClient
 from .profiles import ProfilesClient
 from .resources import EUROPEPMC_API_BASE_URL
 from .search import SearchClient
-from .unwrapper import EuropaeaUnwrapper
 
 logger = logging.getLogger(__name__)
 

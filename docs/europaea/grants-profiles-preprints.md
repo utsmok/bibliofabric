@@ -10,14 +10,18 @@ print(response.hit_count)  # the API reports it as a string
 for record in response.record_list.record:
     print(record.grant.id, record.grant.funder.name, record.person.family_name)
 
-records = await client.grants.iterate("ga:Wellcome Trust", limit=10)  # 10 pages
+async for record in client.grants.iterate("ga:Wellcome Trust", limit=10):
+    print(record.grant.id, record.person.family_name)  # limit counts records
 ```
 
 `search` returns the typed `GrantsResponse` envelope; the route pages with
 `page` and has no page-size parameter. `iterate` walks pages until the
-record list empties, bounded by `limit` pages when given. Grist wants the
-parameters glued to the query path (`get/query=malaria&format=json&page=1`);
-the client builds that URL.
+record list empties and yields `GrantRecord`s one by one; `limit` bounds the
+number of records (it counted pages in earlier builds), `limit=0` sends no
+request, and a negative `limit` raises `ConfigurationError`. Grist wants
+the parameters glued to the query path
+(`get/query=malaria&format=json&page=1`); the client builds that URL and
+never sends a `?` query string, which the route answers with 406.
 
 ## Profiles
 
@@ -36,7 +40,10 @@ expands MeSH synonyms.
 
 Europe PMC indexes preprints under the `PPR` source. `client.preprints` is
 the search resource scoped to that source: it wraps every query in
-`SRC:PPR AND (...)`.
+`SRC:PPR AND (...)`, with the caller query parenthesized so its `OR`
+branches stay inside the scope. Every entry point applies the scope,
+including `count()`, `search_post()`, and `iterate_post()`. A single
+preprint record comes from `client.articles.get("PPR:PPR324115")`.
 
 ```python
 page = await client.preprints.search(query="nanodiamond", page_size=25)

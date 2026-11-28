@@ -3,21 +3,33 @@
 import pytest
 from bibliofabric.exceptions import ConfigurationError
 from europaea import (
+    AnnotationPage,
+    ArticleAnnotations,
     Citation,
+    CitationsResponse,
+    EuropaeaUnwrapper,
     GrantRecord,
+    GrantsResponse,
     ProfileResponse,
+    ReferencesResponse,
     SearchRequest,
+    SearchResponse,
     SearchResult,
+    XmlDocument,
     split_article_id,
 )
+from europaea._async.articles import _WRAPPER_ROOT_RE
 
 from .conftest import (
+    FIXTURES,
     citation_record,
     core_record,
     grist_envelope,
     lite_record,
     load_fixture,
 )
+
+_UNWRAPPER = EuropaeaUnwrapper()
 
 
 def test_split_article_id_colon_and_slash():
@@ -102,3 +114,133 @@ def test_profile_response_parses():
     assert profile.profile_list.source is not None
     counts = {source.name: source.count for source in profile.profile_list.source}
     assert counts["MED"] == 701
+
+
+def load_fixture_text(name: str) -> str:
+    return (FIXTURES / name).read_text()
+
+
+def records_of(body: dict) -> list[SearchResult]:
+    return [SearchResult.model_validate(record) for record in _UNWRAPPER.results(body)]
+
+
+def test_search_core_fixture_parses():
+    body = load_fixture("search_core.json")
+    envelope = SearchResponse.model_validate(body)
+    assert envelope.hit_count == 1
+    records = records_of(body)
+    assert len(records) == 1
+    record = records[0]
+    assert record.id == "23903748"
+    assert record.author_id_list is not None
+    orcid = (record.author_id_list.author_id or [])[0]
+    assert orcid.value == "0000-0001-5255-1718"
+
+
+def test_search_core_single_fixture_parses_as_a_record():
+    record = SearchResult.model_validate(load_fixture("search_core_single.json"))
+    assert record.id == "23903748"
+    assert record.affiliation
+    assert record.cited_by_count == 720
+    assert record.author_id_list is not None
+    orcid_values = {author.value for author in record.author_id_list.author_id or []}
+    assert "0000-0002-4189-3154" in orcid_values
+
+
+def test_search_lite_fixture_parses():
+    body = load_fixture("search_lite.json")
+    assert _UNWRAPPER.total(body) == 5_670_999
+    cursor = _UNWRAPPER.next_cursor(body)
+    assert cursor is not None and cursor.startswith("AoIIP")
+    records = records_of(body)
+    assert records
+    lite = records[0]
+    assert lite.title
+    assert lite.author_list is None  # lite records carry no nested structures
+
+
+def test_search_post_page2_fixture_parses():
+    body = load_fixture("search_post_page2.json")
+    envelope = SearchResponse.model_validate(body)
+    assert envelope.hit_count == 5_670_999
+    records = records_of(body)
+    assert records
+    assert records[0].pub_year
+
+
+def test_search_cursor_page2_fixture_parses():
+    body = load_fixture("search_cursor_page2.json")
+    assert _UNWRAPPER.total(body) == 5_670_999
+    assert _UNWRAPPER.next_cursor(body)
+    assert records_of(body)
+
+
+def test_annotations_by_article_fixture_parses():
+    records = [
+        ArticleAnnotations.model_validate(record)
+        for record in load_fixture("annotations_by_article.json")
+    ]
+    assert len(records) == 1
+    record = records[0]
+    assert record.ext_id == "23903748"
+    assert len(record.annotations or []) == 18
+    assert (record.annotations or [])[0].exact == "nitrogen"
+
+
+def test_annotations_by_entity_fixture_parses():
+    page = AnnotationPage.model_validate(load_fixture("annotations_by_entity.json"))
+    assert page.next_cursor_mark == 265.731278071
+    assert page.articles
+    first = (page.articles or [None])[0]
+    assert first is not None
+    assert first.ext_id == "31653027"
+    assert len(first.annotations or []) == 280
+
+
+def test_annotations_by_provider_fixture_parses():
+    page = AnnotationPage.model_validate(load_fixture("annotations_by_provider.json"))
+    assert page.next_cursor_mark == 26335.741026912
+    assert page.articles
+
+
+def test_citations_fixture_parses():
+    response = CitationsResponse.model_validate(load_fixture("citations.json"))
+    assert response.hit_count == 712
+    citations = response.citation_list.citation if response.citation_list else None
+    assert citations is not None and len(citations) == 2
+    assert citations[0].id
+
+
+def test_references_fixture_parses():
+    response = ReferencesResponse.model_validate(load_fixture("references.json"))
+    assert response.hit_count == 22
+    references = response.reference_list.reference if response.reference_list else None
+    assert references is not None and len(references) == 2
+    assert references[0].id
+
+
+def test_grants_fixture_parses():
+    response = GrantsResponse.model_validate(load_fixture("grants.json"))
+    assert response.hit_count == "1739"
+    records = response.record_list.record if response.record_list else None
+    assert records is not None
+    record = records[0]
+    assert record.grant is not None
+    assert record.grant.id == "329783"
+    assert record.grant.funder is not None
+    assert record.grant.funder.name == "Wellcome Trust"
+
+
+def test_book_snippet_fixture_is_not_an_error_wrapper():
+    text = load_fixture_text("book_snippet.xml")
+    assert _WRAPPER_ROOT_RE.match(text) is None
+    assert XmlDocument(xml=text).xml.startswith("<?book-my-filename")
+
+
+def test_meta_excludes_database_link_list():
+    body = {
+        "hitCount": 1,
+        "databaseLinkList": {"databaseLink": [{"accessionId": "Q9Y6K9"}]},
+    }
+    meta = _UNWRAPPER.meta(body)
+    assert meta == {}

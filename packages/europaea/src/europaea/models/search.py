@@ -57,6 +57,14 @@ class AuthorList(BaseModel):
     author: list[Author] | None = None
 
 
+class AuthorIdList(BaseModel):
+    """The author identifier list of a search record (``authorIdList``)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    author_id: list[AuthorId] | None = Field(None, alias="authorId")
+
+
 class FullTextIdList(BaseModel):
     """The full text identifiers of an article (``fullTextIdList``)."""
 
@@ -324,7 +332,7 @@ class SearchResult(BaseModel):
     )
     subset_list: SubsetList | None = Field(None, alias="subsetList")
     manuscript_id: str | None = Field(None, alias="manuscriptId")
-    author_id_list: AuthorList | None = Field(None, alias="authorIdList")
+    author_id_list: AuthorIdList | None = Field(None, alias="authorIdList")
     epmc_auth_man: bool | None = Field(None, alias="epmcAuthMan")
     auth_man: bool | None = Field(None, alias="authMan")
     nih_auth_man: bool | None = Field(None, alias="nihAuthMan")
@@ -379,6 +387,7 @@ __all__ = [
     "AuthorAffiliation",
     "AuthorAffiliationDetailsList",
     "AuthorId",
+    "AuthorIdList",
     "AuthorList",
     "Chemical",
     "ChemicalList",

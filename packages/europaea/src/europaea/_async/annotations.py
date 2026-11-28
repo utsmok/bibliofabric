@@ -3,8 +3,9 @@
 from collections.abc import Mapping
 from typing import Any
 
-from bibliofabric import BaseApiClient, validate_model
-from bibliofabric.exceptions import ConfigurationError
+import httpx
+from bibliofabric import BaseApiClient, attached_request, validate_model
+from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..models import AnnotationPage, ArticleAnnotations
 from .resources import ANNOTATIONS_API_BASE_URL
@@ -21,9 +22,10 @@ _JSON_FORMAT = "JSON"
 class AnnotationsClient:
     """Client for the ``annotations_api`` endpoints.
 
-    The annotations API is a separate service from the REST web services
-    (base URL ``https://www.ebi.ac.uk/europepmc/annotations_api``). It has
-    five query routes; all answer JSON.
+    The annotations API lives on the same host as the REST web services but
+    under its own base URL (``https://www.ebi.ac.uk/europepmc/annotations_api``);
+    requests reuse the HTTP pool, rate limiter, and retry policy of the
+    owning client.
     """
 
     def __init__(self, client: BaseApiClient) -> None:
@@ -65,9 +67,24 @@ class AnnotationsClient:
             params["section"] = section
         if provider:
             params["provider"] = provider
-        body = await self._get("/annotationsByArticleIds", params)
-        records = body if isinstance(body, list) else []
-        return [validate_model(ArticleAnnotations, record) for record in records]
+        response = await self._get("/annotationsByArticleIds", params)
+        body = self._client.parse_json(response)
+        if not isinstance(body, list):
+            raise APIError(
+                "Europe PMC annotations API answered no annotation list for "
+                f"/annotationsByArticleIds (got {body.__class__.__name__}).",
+                request=attached_request(response),
+                response=response,
+            )
+        return [
+            validate_model(
+                ArticleAnnotations,
+                record,
+                request=attached_request(response),
+                response=response,
+            )
+            for record in body
+        ]
 
     async def by_entity(
         self,
@@ -144,9 +161,9 @@ class AnnotationsClient:
         """Return annotations filtered by type, subtype, and article section.
 
         This route is large: without filters it covers the whole annotation
-        store. Always pass at least ``section`` or ``type``.
+        store. Always pass at least ``type``, ``sub_type``, or ``section``.
         """
-        if type is None and section is None:
+        if type is None and sub_type is None and section is None:
             raise ConfigurationError(
                 "annotations by section needs a type, sub_type, or section filter."
             )
@@ -157,9 +174,10 @@ class AnnotationsClient:
             page_size,
         )
 
-    async def _get(self, path: str, params: Mapping[str, Any]) -> Any:
+    async def _get(self, path: str, params: Mapping[str, Any]) -> httpx.Response:
         """Send one GET against the annotations API base URL."""
-        return await self._client.get_json(
+        return await self._client.request(
+            "GET",
             f"{ANNOTATIONS_API_BASE_URL}{path}",
             params={key: value for key, value in params.items() if value is not None},
         )
@@ -177,8 +195,14 @@ class AnnotationsClient:
             params["cursorMark"] = str(cursor)
         if page_size is not None:
             params["pageSize"] = page_size
-        body = await self._get(path, params)
-        page = validate_model(AnnotationPage, body)
+        response = await self._get(path, params)
+        body = self._client.parse_json(response)
+        page = validate_model(
+            AnnotationPage,
+            body,
+            request=attached_request(response),
+            response=response,
+        )
         if page.next_cursor_mark is not None and page.next_cursor_mark < 0:
             page.next_cursor_mark = None
         return page

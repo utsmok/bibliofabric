@@ -4,16 +4,26 @@
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any, Literal, override
 
-from bibliofabric import OnError, validate_model
+from bibliofabric import (
+    OnError,
+    attached_request,
+    unsupported_operation,
+    validate_model,
+)
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 from pydantic import BaseModel
 
 from ..models import FieldsResponse, SearchResult
+from ._concurrency import maybe_await
 from .resources import EUROPEPMC_DIALECT, EuropepmcResourceSyncClient
 
-ResultType = Literal["idlist", "lite", "core", "json", "xml", "dc"]
-"""The ``resultType`` values of the search route."""
+ResultType = Literal["idlist", "lite", "core"]
+"""The ``resultType`` values of the search route.
+
+``format=json`` (the default parameter of every JSON route here) is a
+separate parameter from ``resultType``.
+"""
 
 _SORT_FIELDS = (
     "CITED",
@@ -24,10 +34,17 @@ _SORT_FIELDS = (
 )
 
 
+def _check_on_error(on_error: OnError) -> None:
+    if on_error not in ("raise", "skip"):
+        raise ConfigurationError(
+            f"on_error must be 'raise' or 'skip', got {on_error!r}."
+        )
+
+
 class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
     """Client for the ``/search`` endpoint.
 
-    The route pages with ``cursorMark`` tokens (``ResourceClient.iterate``
+    Europe PMC pages searches with ``cursorMark`` tokens (the framework
     walks them); ``nextCursorMark`` repeats unchanged once the result list is
     exhausted. Records come back in ``resultType=lite`` shape unless the
     caller asks for ``result_type="core"``; the model accepts both.
@@ -37,6 +54,9 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
     model = SearchResult
     batch_size = 0
     dialect = EUROPEPMC_DIALECT
+    # Europe PMC serves no HEAD /search/{id} route and no /search/{id} route.
+    exists = unsupported_operation("exists")
+    get = unsupported_operation("get")
 
     @override
     def search(
@@ -60,17 +80,18 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
         Args:
             query: Europe PMC query string (for example
                 ``"DOI:10.1038/nature12373"`` or ``"cancer AND OPEN_ACCESS:Y"``).
-            result_type: ``"lite"`` (metadata scalars) or ``"core"`` (adds
-                abstracts, MeSH headings, grants, full text URLs, and more).
+            result_type: ``"idlist"``, ``"lite"`` (metadata scalars), or
+                ``"core"`` (adds abstracts, MeSH headings, grants, full text
+                URLs, and more).
             synonym: Expand query terms with MeSH synonyms.
-            sort: Sort expression such as ``"CITED desc"`` or
-                ``"P_PDATE_D asc"``.
+            sort: Sort expression such as ``"CITED desc"``,
+                ``["CITED", "desc"]``, or ``"P_PDATE_D asc"``.
 
         Returns:
             One page with ``total`` set to ``hitCount`` and ``next_cursor``
             set to ``nextCursorMark``.
         """
-        self._check_sort(sort)
+        sort = self._normalize_sort(sort)
         return super().search(
             filters,
             query=query,
@@ -107,7 +128,7 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
         The framework stops when ``nextCursorMark`` repeats, which the API
         does once the result list is exhausted.
         """
-        self._check_sort(sort)
+        sort = self._normalize_sort(sort)
         return super().iterate(
             filters,
             query=query,
@@ -145,7 +166,8 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
         and the ``cursorMark`` paging are identical. It is a read-only POST,
         so the request is retried.
         """
-        self._check_sort(sort)
+        _check_on_error(on_error)
+        sort = self._normalize_sort(sort)
         query_params = self._search_params(
             filters=filters,
             query=query,
@@ -169,7 +191,7 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
             unwrapper.results(body),
             on_error=on_error,
             failures=failures,
-            request=SearchSyncClient._response_request(response),
+            request=attached_request(response),
             response=response,
         )
         return Page(
@@ -180,7 +202,7 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
             meta=unwrapper.meta(body),
         )
 
-    def iterate_post(
+    def iterate_post(  # noqa: PLR0913 (mirrors search_post plus iterate() paging)
         self,
         filters: BaseModel | Mapping[str, Any] | None = None,
         *,
@@ -194,18 +216,29 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
         cursor: str | None = None,
         on_error: OnError = "raise",
         failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Iterator[SearchResult]:
         """Iterate over all matching records over ``POST /searchPOST``.
 
         The route pages with ``cursorMark`` tokens exactly like the GET
-        search; iteration stops when ``nextCursorMark`` repeats.
+        search; iteration stops when ``nextCursorMark`` repeats. ``limit``
+        bounds the number of records; ``on_page(page_number, next_cursor)``
+        checkpoints progress after every fetched page. ``limit=0`` sends no
+        request.
         """
+        _check_on_error(on_error)
+        sort = self._normalize_sort(sort)
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be non-negative, got {limit}.")
 
         def _generator() -> Iterator[SearchResult]:
             current = cursor if cursor is not None else "*"
+            page_number = 0
             fetched = 0
             while True:
+                if limit is not None and fetched >= limit:
+                    return
                 page = self.search_post(
                     filters,
                     query=query,
@@ -219,23 +252,33 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
                     failures=failures,
                     params=params,
                 )
+                page_number += 1
+                next_cursor = page.next_cursor
                 for record in page.results:
                     yield record
                     fetched += 1
                     if limit is not None and fetched >= limit:
-                        return
-                if not page.results or page.next_cursor is None:
+                        break
+                if on_page is not None:
+                    maybe_await(on_page(page_number, next_cursor))
+                if limit is not None and fetched >= limit:
                     return
-                if page.next_cursor == current:
+                if not page.results or next_cursor is None or next_cursor == current:
                     return
-                current = page.next_cursor
+                current = next_cursor
 
         return _generator()
 
     def fields(self) -> list[str]:
         """Return the searchable index terms of the ``/fields`` endpoint."""
-        body = self._client.get_json("fields", params={"format": "json"})
-        document = validate_model(FieldsResponse, body)
+        response = self._client.request("GET", "fields", params={"format": "json"})
+        body = self._client.parse_json(response)
+        document = validate_model(
+            FieldsResponse,
+            body,
+            request=attached_request(response),
+            response=response,
+        )
         entries = (
             document.search_term_list.search_terms
             if document.search_term_list is not None
@@ -258,18 +301,15 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
         return extra
 
     @staticmethod
-    def _response_request(response: Any) -> Any:
-        """Return the request of a response when the API attaches it."""
-        try:
-            return response.request
-        except RuntimeError:
-            return None
+    def _normalize_sort(sort: str | Sequence[str] | None) -> str | None:
+        """Validate a sort expression and return it as the API's string form.
 
-    @staticmethod
-    def _check_sort(sort: str | Sequence[str] | None) -> None:
-        """Reject sort expressions the API would answer with an error page."""
+        Sequences such as ``["CITED", "desc"]`` are joined with a space, the
+        separator the API expects. Rejects expressions whose field is one
+        the API would answer with an error page.
+        """
         if sort is None:
-            return
+            return None
         expression = (
             " ".join(sort)
             if isinstance(sort, Sequence) and not isinstance(sort, str)
@@ -282,6 +322,7 @@ class SearchSyncClient(EuropepmcResourceSyncClient[SearchResult]):
                 f"Europe PMC sort must start with one of {_SORT_FIELDS}, "
                 f"got {expression!r}."
             )
+        return expression
 
 
 __all__ = ["ResultType", "SearchSyncClient"]

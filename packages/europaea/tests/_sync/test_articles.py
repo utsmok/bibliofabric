@@ -4,7 +4,7 @@
 import json
 
 import pytest
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 
 from ..conftest import (
     FIXTURES,
@@ -98,6 +98,8 @@ def test_data_links_returns_the_envelope(httpx_mock, client):
     ]
     link = links[0]
     assert link.target.title == "Nanometre-scale thermometry in a living cell"
+    assert link.target.publisher is not None
+    assert link.target.publisher.name == "Altmetric"
     assert link.relationship_type.name == "IsReferencedBy"
 
 
@@ -176,3 +178,59 @@ def test_status_updates_sends_json_body(httpx_mock, client):
 def test_status_updates_bare_id_needs_source(client):
     with pytest.raises(ConfigurationError):
         client.articles.status_updates("PPR324115")
+
+
+def test_labs_links_bad_record_raises_validation_error_with_context(httpx_mock, client):
+    httpx_mock.add_response(
+        json={"linksCountList": {"provider": [{"linksCount": "many"}]}}
+    )
+
+    with pytest.raises(ValidationError) as error:
+        client.articles.labs_links("MED:23903748")
+
+    assert error.value.response is not None
+    assert error.value.response.status_code == 200
+    assert error.value.request is not None
+
+
+def test_article_methods_reject_blank_ids(client):
+    with pytest.raises(ConfigurationError):
+        client.articles.get("   ")
+    with pytest.raises(ConfigurationError):
+        client.articles.full_text_xml("   ")
+    with pytest.raises(ConfigurationError):
+        client.articles.book_xml("")
+    with pytest.raises(ConfigurationError):
+        client.articles.supplementary_files(" ")
+    with pytest.raises(ConfigurationError):
+        client.articles.data_links("MED:")
+    with pytest.raises(ConfigurationError):
+        client.articles.labs_links(" ")
+    with pytest.raises(ConfigurationError):
+        client.articles.evaluations("")
+    with pytest.raises(ConfigurationError):
+        client.articles.status_updates(["MED:23903748", "  "])
+
+
+def test_article_paths_are_percent_encoded(httpx_mock, client):
+    httpx_mock.add_response(json=lite_record())
+
+    client.articles.get("MED:10.1038/nature 12373")
+
+    request = httpx_mock.get_requests()[0]
+    encoded_path = request.url.raw_path.decode().split("?")[0]
+    assert encoded_path == (
+        "/europepmc/webservices/rest/article/MED/10.1038%2Fnature%2012373"
+    )
+
+
+def test_full_text_xml_jats_with_message_element_is_content(httpx_mock, client):
+    httpx_mock.add_response(
+        content=load_fixture_text("fulltext_message.xml"),
+        headers={"content-type": "application/xml"},
+    )
+
+    document = client.articles.full_text_xml("PMC13810549")
+
+    assert "<article" in document.xml
+    assert document.message is None  # content, not the miss wrapper

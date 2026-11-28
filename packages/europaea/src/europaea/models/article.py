@@ -157,7 +157,7 @@ class LinkTarget(BaseModel):
     identifier: LinkIdentifier | None = Field(None, alias="Identifier")
     type: LinkType | None = Field(None, alias="Type")
     title: str | None = Field(None, alias="Title")
-    publisher: LinkPublisher | None = None
+    publisher: LinkPublisher | None = Field(None, alias="Publisher")
     image_url: str | None = Field(None, alias="ImageURL")
 
 
@@ -193,7 +193,7 @@ class DataLinkRecord(BaseModel):
 class DataLinkList(BaseModel):
     """The link list of one data link section (``Linklist``)."""
 
-    model_config = ConfigDict(populate_by_name=True)
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
 
     link: list[DataLinkRecord] | None = Field(None, alias="Link")
 

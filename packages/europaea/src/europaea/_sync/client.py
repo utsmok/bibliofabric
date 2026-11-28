@@ -8,6 +8,7 @@ import httpx
 from bibliofabric import SyncBaseApiClient
 
 from ..config import EuropaeaSettings, get_settings
+from ..unwrapper import EuropaeaUnwrapper
 from .annotations import AnnotationsSyncClient
 from .articles import ArticlesSyncClient
 from .grants import GrantsSyncClient
@@ -15,7 +16,6 @@ from .preprints import PreprintsSyncClient
 from .profiles import ProfilesSyncClient
 from .resources import EUROPEPMC_API_BASE_URL
 from .search import SearchSyncClient
-from .unwrapper import SyncEuropaeaUnwrapper
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +47,7 @@ class EuropaeaSyncClient(SyncBaseApiClient):
         super().__init__(
             base_url=base_url or EUROPEPMC_API_BASE_URL,
             settings=settings or get_settings(),
-            unwrapper=SyncEuropaeaUnwrapper(),
+            unwrapper=EuropaeaUnwrapper(),
             http_client=http_client,
         )
         logger.debug("%s initialized.", type(self).__name__)

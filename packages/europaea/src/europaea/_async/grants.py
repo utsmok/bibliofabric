@@ -1,10 +1,11 @@
 """Client for the Europe PMC grants (Grist) API."""
 
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Mapping
 from typing import Any
 from urllib.parse import quote
 
-from bibliofabric import BaseApiClient, validate_model
+from bibliofabric import BaseApiClient, attached_request, validate_model
+from bibliofabric.exceptions import ConfigurationError
 
 from ..models import GrantRecord, GrantsResponse
 from .resources import GRIST_API_BASE_URL
@@ -33,6 +34,9 @@ class GrantsClient:
             query: Grist query string (free text or a field query such as
                 ``"ga:Wellcome Trust"`` for a grant agency).
             page: 1-based page number; each page carries a fixed record set.
+            params: Extra Grist parameters, glued into the query path the
+                way the route needs them (never sent as a ``?`` query
+                string, which breaks Grist).
 
         Returns:
             The typed envelope with ``hit_count`` (as the API reports it,
@@ -40,26 +44,39 @@ class GrantsClient:
         """
         return await self._get(query, page, params)
 
-    async def iterate(
+    def iterate(
         self, query: str, *, limit: int | None = None
-    ) -> list[GrantRecord]:
-        """Collect grant records page by page until the record list empties.
+    ) -> AsyncIterator[GrantRecord]:
+        """Yield grant records page by page until the record list empties.
 
-        This is a plain helper (the Grist route has no cursor), bounded by
-        ``limit`` pages when given.
+        The Grist route has no cursor, so the client walks ``page=1, 2, ...``
+        and stops on the first page without records. ``limit`` bounds the
+        number of records (like the other iterators of this package);
+        ``limit=0`` sends no request.
         """
-        records: list[GrantRecord] = []
-        page = 1
-        while True:
-            response = await self._get(query, page, None)
-            batch = (response.record_list.record if response.record_list else []) or []
-            records.extend(batch)
-            if limit is not None and page >= limit:
-                break
-            if not batch:
-                break
-            page += 1
-        return records
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be non-negative, got {limit}.")
+
+        async def _generator() -> AsyncIterator[GrantRecord]:
+            page = 1
+            fetched = 0
+            while True:
+                if limit is not None and fetched >= limit:
+                    return
+                response = await self._get(query, page, None)
+                batch = (
+                    response.record_list.record if response.record_list else []
+                ) or []
+                for record in batch:
+                    yield record
+                    fetched += 1
+                    if limit is not None and fetched >= limit:
+                        return
+                if not batch:
+                    return
+                page += 1
+
+        return _generator()
 
     async def _get(
         self, query: str, page: int, params: Mapping[str, Any] | None
@@ -70,14 +87,21 @@ class GrantsClient:
         # With '?' the route content-negotiates instead and answers 406 for
         # Accept: application/json, and answers XML regardless of the format
         # parameter when the negotiation succeeds.
-        path = (
-            f"{GRIST_API_BASE_URL}/query={quote(query, safe='')}"
-            f"&format=json&page={page}"
+        segments = [f"query={quote(query, safe='')}", "format=json", f"page={page}"]
+        for key, value in (params or {}).items():
+            segments.append(f"{quote(str(key), safe='')}={quote(str(value), safe='')}")
+        response = await self._client.request(
+            "GET",
+            f"{GRIST_API_BASE_URL}/" + "&".join(segments),
+            headers={"Accept": "*/*"},
         )
-        body = await self._client.get_json(
-            path, params=params, headers={"Accept": "*/*"}
+        body = self._client.parse_json(response)
+        return validate_model(
+            GrantsResponse,
+            body,
+            request=attached_request(response),
+            response=response,
         )
-        return validate_model(GrantsResponse, body)
 
 
 __all__ = ["GrantsClient"]

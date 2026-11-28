@@ -1,7 +1,9 @@
 """Request shape and response parsing for the search resource (mocked)."""
 
+from typing import Any
+
 import pytest
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 from europaea import SearchResult
 
 from ..conftest import lite_record, load_fixture, search_envelope
@@ -68,7 +70,12 @@ async def test_search_sort_is_sent_verbatim(httpx_mock, client):
 
 async def test_search_rejects_unknown_sort_field(client):
     with pytest.raises(ConfigurationError):
-        client.search._check_sort("banana desc")
+        client.search._normalize_sort("banana desc")
+
+
+async def test_search_normalize_sort_joins_sequences_with_a_space(client):
+    assert client.search._normalize_sort(["CITED", "desc"]) == "CITED desc"
+    assert client.search._normalize_sort("PDATE asc") == "PDATE asc"
 
 
 async def test_fields_endpoint(httpx_mock, client):
@@ -130,3 +137,156 @@ async def test_search_post_iterate_stops_on_repeated_cursor(httpx_mock, client):
     assert len(requests) == 2
     assert requests[0].url.path == "/europepmc/webservices/rest/searchPOST"
     assert len(records) == 1
+
+
+async def test_search_sends_result_type_idlist(httpx_mock, client):
+    httpx_mock.add_response(
+        json=search_envelope([{"id": "23903748", "source": "MED"}], hit_count=5_670_999)
+    )
+
+    page = await client.search.search(query="cancer", result_type="idlist")
+
+    request = httpx_mock.get_requests()[0]
+    assert request.url.params["resultType"] == "idlist"
+    assert request.url.params["format"] == "json"
+    assert page.results[0].id == "23903748"
+
+
+async def test_search_sort_list_is_joined_with_a_space(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([lite_record()]))
+
+    await client.search.search(query="cancer", sort=["CITED", "desc"])
+
+    assert httpx_mock.get_requests()[0].url.params["sort"] == "CITED desc"
+
+
+async def test_search_error_bean_body_raises_api_error(httpx_mock, client):
+    # An invalid resultType answers HTTP 200 with an XML errorBean body;
+    # the client must raise, never return an empty page.
+    httpx_mock.add_response(
+        content=(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            "<errorBean><message>Invalid resultType provided. "
+            'Please enter either "lite" or "core".</message></errorBean>'
+        ),
+        headers={"content-type": "application/xml"},
+    )
+    with pytest.raises(APIError):
+        await client.search.search(query="cancer", result_type="lite")
+
+
+async def test_search_bad_record_raises_validation_error_with_context(
+    httpx_mock, client
+):
+    httpx_mock.add_response(json=search_envelope([lite_record(citedByCount="many")]))
+
+    with pytest.raises(ValidationError) as error:
+        await client.search.search(query="cancer", result_type="core")
+
+    assert error.value.response is not None
+    assert error.value.response.status_code == 200
+    assert error.value.request is not None
+
+
+async def test_search_post_rejects_unknown_on_error(client):
+    bad: Any = "ignore"
+    with pytest.raises(ConfigurationError, match="on_error"):
+        await client.search.search_post(query="cancer", on_error=bad)
+
+
+async def test_iterate_post_rejects_unknown_on_error(client):
+    bad: Any = "ignore"
+    with pytest.raises(ConfigurationError, match="on_error"):
+        [
+            record
+            async for record in client.search.iterate_post(query="cancer", on_error=bad)
+        ]
+
+
+async def test_iterate_post_limit_zero_sends_no_request(httpx_mock, client):
+    records = [
+        record async for record in client.search.iterate_post(query="cancer", limit=0)
+    ]
+    assert records == []
+    assert httpx_mock.get_requests() == []
+
+
+def test_search_exists_is_unsupported(httpx_mock, client):
+    with pytest.raises(ConfigurationError, match="does not support exists"):
+        client.search.exists("PMC13810549")
+    assert httpx_mock.get_requests() == []
+
+
+def test_search_get_is_unsupported(httpx_mock, client):
+    with pytest.raises(ConfigurationError, match="does not support get"):
+        client.search.get("PMC13810549")
+    assert httpx_mock.get_requests() == []
+
+
+def test_preprints_inherits_unsupported_exists_and_get(client):
+    with pytest.raises(ConfigurationError, match="does not support exists"):
+        client.preprints.exists("PPR324115")
+    with pytest.raises(ConfigurationError, match="does not support get"):
+        client.preprints.get("PPR324115")
+
+
+async def test_iterate_post_negative_limit_raises(client):
+    with pytest.raises(ConfigurationError):
+        [
+            record
+            async for record in client.search.iterate_post(query="cancer", limit=-1)
+        ]
+
+
+async def test_iterate_post_calls_on_page(httpx_mock, client):
+    httpx_mock.add_response(
+        json=search_envelope([lite_record()], next_cursor_mark="AoIIPnext")
+    )
+    httpx_mock.add_response(json=search_envelope([]))
+
+    pages: list[tuple[int, str | None]] = []
+
+    def checkpoint(number: int, cursor: str | None) -> None:
+        pages.append((number, cursor))
+
+    async for _ in client.search.iterate_post(
+        query="cancer", page_size=1, on_page=checkpoint
+    ):
+        pass
+
+    assert pages == [(1, "AoIIPnext"), (2, None)]
+
+
+async def test_preprints_count_scopes_the_query(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([], hit_count=0))
+    await client.preprints.count(query="nanodiamond OR graphene")
+    assert (
+        httpx_mock.get_requests()[0].url.params["query"]
+        == "SRC:PPR AND (nanodiamond OR graphene)"
+    )
+
+
+async def test_preprints_search_post_scopes_the_query(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([lite_record(source="PPR")]))
+    await client.preprints.search_post(query="nanodiamond OR graphene")
+    body = httpx_mock.get_requests()[0].content.decode()
+    assert "query=SRC%3APPR+AND+%28nanodiamond+OR+graphene%29" in body
+
+
+async def test_preprints_iterate_post_scopes_the_query(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([]))
+    records = [
+        record async for record in client.preprints.iterate_post(query="nanodiamond")
+    ]
+    body = httpx_mock.get_requests()[0].content.decode()
+    assert "query=SRC%3APPR+AND+%28nanodiamond%29" in body
+    assert records == []
+
+
+async def test_preprints_wrap_or_queries_in_parentheses(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([lite_record(source="PPR")]))
+    await client.preprints.search(query="nanodiamond OR graphene")
+    assert (
+        httpx_mock.get_requests()[0].url.params["query"]
+        == "SRC:PPR AND (nanodiamond OR graphene)"
+    )

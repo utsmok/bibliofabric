@@ -43,5 +43,5 @@ await client.annotations.by_section(type="Diseases", page_size=100)
 
 `by_provider` takes a provider name such as `Europe PMC`, `OpenTargets`, or
 `HES-SO_SIB`; an unknown name answers 400. `by_section` covers the whole
-annotation store without a filter, so it requires at least `type` or
-`section` and raises `ConfigurationError` otherwise.
+annotation store without a filter, so it requires at least `type`,
+`sub_type`, or `section` and raises `ConfigurationError` otherwise.

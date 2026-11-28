@@ -1,6 +1,6 @@
 """Client for the Europe PMC profile endpoint."""
 
-from bibliofabric import BaseApiClient, validate_model
+from bibliofabric import BaseApiClient, attached_request, validate_model
 
 from ..models import FieldsResponse, ProfileResponse
 
@@ -23,11 +23,12 @@ class ProfilesClient:
 
         Args:
             query: Europe PMC query string, usually an author query such as
-                ``"AUTH:%22Mok S%22"`` or a grant query.
+                ``'AUTH:"Mok S"'`` or a grant query.
             profile_type: ``"all"``, ``"lite"``, or ``"core"``.
             synonym: Expand query terms with MeSH synonyms.
         """
-        body = await self._client.get_json(
+        response = await self._client.request(
+            "GET",
             "profile",
             params={
                 "query": query,
@@ -36,12 +37,26 @@ class ProfilesClient:
                 "format": "json",
             },
         )
-        return validate_model(ProfileResponse, body)
+        body = self._client.parse_json(response)
+        return validate_model(
+            ProfileResponse,
+            body,
+            request=attached_request(response),
+            response=response,
+        )
 
     async def fields(self) -> FieldsResponse:
         """Return the searchable index terms of the REST search."""
-        body = await self._client.get_json("fields", params={"format": "json"})
-        return validate_model(FieldsResponse, body)
+        response = await self._client.request(
+            "GET", "fields", params={"format": "json"}
+        )
+        body = self._client.parse_json(response)
+        return validate_model(
+            FieldsResponse,
+            body,
+            request=attached_request(response),
+            response=response,
+        )
 
 
 __all__ = ["ProfilesClient"]

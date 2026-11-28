@@ -1,17 +1,29 @@
 """Settings: defaults, environment prefix, cached loader (both variants)."""
 
+import pytest
 from europaea import EuropaeaSettings, get_settings
 
 PREFIX_VARS = [
+    "EUROPAEA_TIMEOUT",
+    "EUROPAEA_CONNECT_TIMEOUT",
+    "EUROPAEA_FOLLOW_REDIRECTS",
+    "EUROPAEA_MAX_RETRIES",
+    "EUROPAEA_MAX_RETRY_WAIT",
     "EUROPAEA_MAX_REQUESTS_PER_SECOND",
     "EUROPAEA_MAX_CONCURRENCY",
-    "EUROPAEA_TIMEOUT",
+    "EUROPAEA_RATE_LIMITS",
+    "EUROPAEA_USER_AGENT",
+    "EUROPAEA_MAILTO",
 ]
 
 
-def test_defaults(monkeypatch, tmp_path):
+@pytest.fixture(autouse=True)
+def _clear_environment(monkeypatch):
     for name in PREFIX_VARS:
         monkeypatch.delenv(name, raising=False)
+
+
+def test_defaults(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     settings = EuropaeaSettings()
     assert settings.max_requests_per_second == 3.0

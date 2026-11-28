@@ -1,7 +1,7 @@
 """Request shape and response parsing for the annotations, grants, profiles."""
 
 import pytest
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 
 from ..conftest import (
     ANNOTATIONS_BASE_URL,
@@ -9,6 +9,7 @@ from ..conftest import (
     annotation_page,
     article_annotation,
     grist_envelope,
+    grist_record,
     load_fixture,
 )
 
@@ -101,14 +102,6 @@ async def test_grants_search(httpx_mock, client):
     assert record.grant.funder.name == "Wellcome Trust"
 
 
-async def test_grants_iterate_stops_on_empty_page(httpx_mock, client):
-    httpx_mock.add_response(json=grist_envelope())
-    httpx_mock.add_response(json=grist_envelope(records=[]))
-    records = await client.grants.iterate("malaria")
-    assert len(records) == 1
-    assert len(httpx_mock.get_requests()) == 2
-
-
 async def test_profile_returns_counts(httpx_mock, client):
     httpx_mock.add_response(json=load_fixture("profile.json"))
     response = await client.profiles.profile('AUTH:"Mok S"')
@@ -117,3 +110,79 @@ async def test_profile_returns_counts(httpx_mock, client):
     assert request.url.params["profiletype"] == "all"
     assert request.url.params["format"] == "json"
     assert response.profile_list.pub_type[0].name == "ALL"
+
+
+async def test_annotations_by_section_accepts_sub_type_only(httpx_mock, client):
+    httpx_mock.add_response(json=annotation_page())
+
+    await client.annotations.by_section(sub_type="Diseases")
+
+    request = httpx_mock.get_requests()[0]
+    assert request.url.params["subType"] == "Diseases"
+    assert "type" not in request.url.params
+
+
+async def test_annotations_by_article_ids_reject_a_non_list_body(httpx_mock, client):
+    httpx_mock.add_response(json={"error": "no annotations for this provider"})
+
+    with pytest.raises(APIError) as error:
+        await client.annotations.by_article_ids("MED:23903748")
+
+    assert error.value.response is not None
+    assert error.value.response.status_code == 200
+    assert error.value.request is not None
+
+
+async def test_annotations_by_article_ids_bad_record_raises_validation_error(
+    httpx_mock, client
+):
+    httpx_mock.add_response(json=[article_annotation(annotations="many")])
+
+    with pytest.raises(ValidationError):
+        await client.annotations.by_article_ids("MED:23903748")
+
+
+async def test_grants_iterate_yields_records(httpx_mock, client):
+    httpx_mock.add_response(json=grist_envelope())
+    httpx_mock.add_response(json=grist_envelope(records=[]))
+
+    records = [record async for record in client.grants.iterate("malaria")]
+
+    assert len(records) == 1
+    assert records[0].grant is not None
+    assert records[0].grant.id == "329783"
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_grants_iterate_limit_counts_records(httpx_mock, client):
+    httpx_mock.add_response(
+        json=grist_envelope(records=[grist_record("1"), grist_record("2")])
+    )
+
+    records = [record async for record in client.grants.iterate("malaria", limit=1)]
+
+    assert len(records) == 1
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_grants_iterate_limit_zero_sends_no_request(httpx_mock, client):
+    records = [record async for record in client.grants.iterate("malaria", limit=0)]
+    assert records == []
+    assert httpx_mock.get_requests() == []
+
+
+async def test_grants_iterate_negative_limit_raises(client):
+    with pytest.raises(ConfigurationError):
+        [record async for record in client.grants.iterate("malaria", limit=-1)]
+
+
+async def test_grants_search_glues_params_into_the_path(httpx_mock, client):
+    httpx_mock.add_response(json=grist_envelope())
+
+    await client.grants.search("malaria", page=2, params={"desc": "1"})
+
+    request = httpx_mock.get_requests()[0]
+    assert request.url.path == (
+        "/europepmc/GristAPI/rest/get/query=malaria&format=json&page=2&desc=1"
+    )
+    assert str(request.url).count("?") == 0
