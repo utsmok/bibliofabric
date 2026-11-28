@@ -2,6 +2,15 @@
 
 All notable changes to AIREloom are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/); versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The package imports with pydantic 2.9.0, the declared floor of
+  `bibliofabric`. The three filter type aliases are plain `TypeAlias`
+  assignments again: pydantic builds a schema from a `type` statement (PEP
+  695) only from 2.10 on, so `import aireloom` failed with 2.9.
+
 ## [0.9.1] - 2026-11-28
 
 ### Changed

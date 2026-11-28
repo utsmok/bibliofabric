@@ -25,15 +25,27 @@ def load(name: str) -> Any:
 
 
 def make_settings(**overrides: Any) -> AireloomSettings:
-    """Settings for tests: no throttling, no credentials unless passed in."""
+    """Settings for tests: no throttling, no credentials, and no reads from
+    the environment or a ``.env`` file, so the suite passes with any
+    ``AIRELOOM_`` variables exported."""
     defaults: dict[str, Any] = {
+        "_env_file": None,
         "base_url": GRAPH_URL,
         "scholix_base_url": SCHOLIX_URL,
         "token_url": TOKEN_URL,
+        "timeout": 30.0,
+        "connect_timeout": None,
+        "follow_redirects": False,
+        "max_retries": 3,
+        "max_retry_wait": 60.0,
+        "max_requests_per_second": None,
+        "max_concurrency": 4,
+        "rate_limits": {},
+        "user_agent": None,
         "mailto": None,
         "openaire_client_id": None,
         "openaire_client_secret": None,
-        "max_requests_per_second": None,
+        "openaire_refresh_token": None,
         "scholix_max_requests_per_second": None,
     }
     defaults.update(overrides)

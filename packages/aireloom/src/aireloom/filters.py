@@ -11,7 +11,7 @@ one query parameter, as those routes accept individual parameters.
 
 from collections.abc import Mapping, Sequence
 from datetime import date
-from typing import Any, Literal
+from typing import Any, Literal, TypeAlias
 
 from bibliofabric.exceptions import ConfigurationError
 from pydantic import BaseModel, ConfigDict, Field
@@ -21,9 +21,11 @@ from .dialect import MAX_OR_VALUES
 V4_ENTITY_TYPES = Literal["publication", "dataset", "software", "other"]
 V4_PROJECT_STATUS = Literal["completed", "ongoing", "planned"]
 
-type StrFilter = str | Sequence[str]
-type DateFilter = date | str
-type NumericFilter = int | str | Sequence[int | str]
+# Plain ``TypeAlias`` assignments, not ``type`` statements: pydantic builds a
+# schema from a PEP 695 alias only from 2.10 on, and the declared floor is 2.9.
+StrFilter: TypeAlias = str | Sequence[str]
+DateFilter: TypeAlias = date | str
+NumericFilter: TypeAlias = int | str | Sequence[int | str]
 
 
 def encode_filter_value(value: Any, *, field: str | None = None) -> str:

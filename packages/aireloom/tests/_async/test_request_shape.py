@@ -12,7 +12,7 @@ from aireloom import (
     ResearchProductsFilters,
 )
 
-from .conftest import json_response, load, make_settings, params_of
+from .conftest import GRAPH_URL, json_response, load, make_settings, params_of
 
 
 async def test_filter_expression_from_model(httpx_mock, client):
@@ -234,4 +234,27 @@ async def test_request_forwards_retry_flag(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("rp_page.json")))
     response = await client.request("POST", "v4/research-products", retry=True)
     assert response.status_code == 200
+    assert len(httpx_mock.get_requests()) == 3
+
+
+async def test_request_forwards_follow_redirects(httpx_mock, client):
+    redirect = {
+        "status_code": 301,
+        "headers": {"Location": f"{GRAPH_URL}/v4/research-products"},
+    }
+    httpx_mock.add_response(**redirect)
+    httpx_mock.add_response(**redirect)
+    httpx_mock.add_response(**json_response(load("rp_page.json")))
+
+    # Default: the 3xx response comes back untouched.
+    stopped = await client.request("GET", "v4/research-products")
+    assert stopped.status_code == 301
+    assert len(httpx_mock.get_requests()) == 1
+
+    # `follow_redirects=True` is forwarded to httpx for this request only.
+    followed = await client.request(
+        "GET", "v4/research-products", follow_redirects=True
+    )
+    assert followed.status_code == 200
+    assert httpx_mock.get_requests()[2].url.path == "/v4/research-products"
     assert len(httpx_mock.get_requests()) == 3
