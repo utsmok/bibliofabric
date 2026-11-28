@@ -14,8 +14,8 @@ from typing import Any, Literal
 from urllib.parse import urlencode
 
 import httpx
-from bibliofabric import SyncBaseApiClient, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric.exceptions import APIError, ConfigurationError
 from pydantic import BaseModel
 
 from ..csvparse import parse_csv_rows
@@ -90,8 +90,12 @@ def _row_params(
     if sort is not None:
         text = sort.strip()
         order, separator, field = text.partition("(")
-        field = field.removesuffix(")")
-        if separator != "(" or order not in _SORT_ORDERS or not field.isidentifier():
+        if (
+            separator != "("
+            or not field.endswith(")")
+            or order not in _SORT_ORDERS
+            or not field[:-1].isidentifier()
+        ):
             raise ConfigurationError(
                 f"OpenCitations sort must look like 'asc(creation)' or "
                 f"'desc(creation)', got {sort!r}."
@@ -99,11 +103,6 @@ def _row_params(
         pairs.append(("sort", text))
     pairs.append(("format", format))
     return pairs
-
-
-def _attached_request(response: httpx.Response) -> httpx.Request | None:
-    """Return the request of ``response``, or ``None`` when none is attached."""
-    return getattr(response, "request", None)
 
 
 def _fetch_rows[E: BaseModel](
@@ -118,24 +117,27 @@ def _fetch_rows[E: BaseModel](
     the only way to send ``require=a&require=b``. JSON answers are read
     from the top-level list; CSV answers are parsed row by row into the
     same model. A JSON body that is not a list raises
-    :class:`ConfigurationError`, because both APIs always answer lists.
+    :class:`APIError`, because both APIs always answer lists.
     """
     if params:
         path = f"{path}?{urlencode(params)}"
     response = client.request("GET", path)
-    if response.headers.get("content-type", "").startswith("text/csv"):
+    if response.headers.get("content-type", "").lower().startswith("text/csv"):
         rows: list[Any] = parse_csv_rows(response.text)
     else:
         body = client.parse_json(response)
         if not isinstance(body, list):
-            raise ConfigurationError(
+            raise APIError(
                 f"OpenCitations answered {type(body).__name__} instead of a list "
-                f"for {path}."
+                f"for {path}.",
+                body=body,
+                request=attached_request(response),
+                response=response,
             )
         rows = body
     return [
         validate_model(
-            model, row, request=_attached_request(response), response=response
+            model, row, request=attached_request(response), response=response
         )
         for row in rows
     ]
@@ -145,20 +147,23 @@ def _fetch_count(client: SyncBaseApiClient, path: str) -> int | None:
     """Send one count request and return the count, or ``None`` for ``[]``.
 
     An empty list is read as "no count reported". Any other body that is
-    not a list raises :class:`ConfigurationError`, because the count
-    operations always answer a list.
+    not a list raises :class:`APIError`, because the count operations
+    always answer a list.
     """
     response = client.request("GET", path)
     body = client.parse_json(response)
     if not isinstance(body, list):
-        raise ConfigurationError(
+        raise APIError(
             f"OpenCitations answered {type(body).__name__} instead of a list "
-            f"for {path}."
+            f"for {path}.",
+            body=body,
+            request=attached_request(response),
+            response=response,
         )
     if not body:
         return None
     return validate_model(
-        Count, body[0], request=_attached_request(response), response=response
+        Count, body[0], request=attached_request(response), response=response
     ).count
 
 
@@ -175,12 +180,19 @@ def _send_sparql(
 
     The endpoints answer XML unless asked otherwise, so ``accept`` always
     travels. ``POST`` carries the query in a form body, which has no length
-    limit; the request only reads, so it passes ``retry=True``.
+    limit; the request only reads, so it passes ``retry=True``. The method
+    is uppercased and must be ``GET`` or ``POST``; anything else raises
+    :class:`ConfigurationError`.
     """
     if not query.strip():
         raise ConfigurationError("The SPARQL query must be non-empty.")
+    sent_method = method.upper()
+    if sent_method not in ("GET", "POST"):
+        raise ConfigurationError(
+            f"The SPARQL method must be 'GET' or 'POST', got {sent_method!r}."
+        )
     headers = {"Accept": accept}
-    if method == "POST":
+    if sent_method == "POST":
         return client.request(
             "POST",
             endpoint,
@@ -214,7 +226,7 @@ def _run_sparql(
     return validate_model(
         SparqlResult,
         client.parse_json(response),
-        request=_attached_request(response),
+        request=attached_request(response),
         response=response,
     )
 

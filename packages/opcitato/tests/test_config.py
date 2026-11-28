@@ -1,17 +1,31 @@
 """Settings: defaults, environment prefix, cached loader."""
 
+import pytest
 from opcitato import OpcitatoSettings, get_settings
 
+#: Every variable of the ``OPCITATO_`` prefix; the suite must not depend on
+#: any of them being set or unset in the developer's shell.
 PREFIX_VARS = [
     "OPCITATO_MAX_REQUESTS_PER_SECOND",
     "OPCITATO_MAX_CONCURRENCY",
     "OPCITATO_TIMEOUT",
+    "OPCITATO_CONNECT_TIMEOUT",
+    "OPCITATO_FOLLOW_REDIRECTS",
+    "OPCITATO_MAX_RETRIES",
+    "OPCITATO_MAX_RETRY_WAIT",
+    "OPCITATO_RATE_LIMITS",
+    "OPCITATO_USER_AGENT",
+    "OPCITATO_MAILTO",
 ]
 
 
-def test_defaults(monkeypatch, tmp_path):
+@pytest.fixture(autouse=True)
+def _clear_prefix(monkeypatch):
     for name in PREFIX_VARS:
         monkeypatch.delenv(name, raising=False)
+
+
+def test_defaults(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     settings = OpcitatoSettings()
     assert settings.max_requests_per_second == 3.0

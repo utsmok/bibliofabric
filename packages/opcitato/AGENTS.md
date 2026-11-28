@@ -16,14 +16,14 @@ OpcitatoClient / OpcitatoSyncClient   # _async/client.py -> _sync/client.py
 | File(s) | Role |
 |---|---|
 | `_async/client.py` | `OpcitatoClient(BaseApiClient)`. No credentials. `default_headers` sends `Accept: application/json`. Exposes `index` and `meta` as cached properties. |
-| `_async/resources.py` | `IndexClient` and `MetaClient`: one async method per API operation, shared `_row_params()` (require/filter/sort/format validation, repeated parameters URL-encoded into the path), the `_fetch_rows()`/`_fetch_count()` helpers, and `sparql()`/`sparql_text()` through `_send_sparql()`. |
+| `_async/resources.py` | `IndexClient` and `MetaClient`: one async method per API operation, shared `_row_params()` (require/filter/sort/format validation with matching `sort` parentheses, repeated parameters URL-encoded into the path), the `_fetch_rows()`/`_fetch_count()` helpers (a JSON body that is not a list raises `APIError` with the request and response attached; the CSV check compares the content type case-insensitively), and `sparql()`/`sparql_text()` through `_send_sparql()` (the method is uppercased and must be `GET` or `POST`). |
 | `dialect.py` | Constants: the API base URL, the `index/v2` and `meta/v1` path prefixes, the two SPARQL endpoint URLs, the `__` multi-id separator, the accepted formats, and the identifier scheme sets per API. |
-| `ids.py` | `ParsedIdentifier(scheme, value)`, `parse_identifiers()` for the space-separated `citing`/`cited`/`id` strings, and the `normalize_*` validators that raise `ConfigurationError` for bare ids, whitespace, and unsupported schemes and return the identifier percent-encoded for the URL path. |
+| `ids.py` | `ParsedIdentifier(scheme, value)`, `parse_identifiers()` for the space-separated `citing`/`cited`/`id` strings, and the `normalize_*` validators that raise `ConfigurationError` for bare ids, whitespace, and unsupported schemes and return the identifier percent-encoded for the URL path. `normalize_meta_ids()` splits a packed string only between `scheme:value` pairs, so one identifier whose value carries `__` stays whole. |
 | `csvparse.py` | `parse_csv_rows()` reads the `format=csv` tables; the CSV header repeats the JSON field names, so rows validate into the same models. |
 | `unwrapper.py` | `OpcitatoUnwrapper`: top-level JSON list envelopes, `total` = list length, no cursor, no meta. The resource clients read responses directly; the unwrapper satisfies the `BaseApiClient` constructor. |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
 | `config.py` | `OpcitatoSettings(BaseApiSettings)`, env prefix `OPCITATO_`, `.env` support, `get_settings()` cached. Defaults: 3 requests per second (documented 180/min), concurrency 3. |
-| `models/` | `Citation` (with `citing_identifiers`/`cited_identifiers` properties), `Count` (coerces the returned string to `int`), `MetadataRecord` (with `identifiers`, `authors`, `editors` properties), `SparqlResult` (with `rows()`), all `extra="allow"`, SafeStr fields where the API answers strings. |
+| `models/` | `Citation` (with `citing_identifiers`/`cited_identifiers` properties), `Count` (coerces the returned string to `int`), `MetadataRecord` (with `identifiers`, `authors`, `editors` properties), `SparqlResult` (with `rows()`), `SparqlHead`, `SparqlResults`, `SparqlBinding`, all `extra="allow"`, SafeStr fields where the API answers strings. |
 
 ## Conventions
 
@@ -42,8 +42,9 @@ OpcitatoClient / OpcitatoSyncClient   # _async/client.py -> _sync/client.py
   zero row (`[{"count": "0"}]`) on 2026-11-28 and `[]` on 2026-11-27, so
   `citation_count()` and friends return `0` or `None`.
 - Counts arrive as strings (`{"count": "57"}`) and are coerced by `Count`.
-- A JSON body that is not a list raises `ConfigurationError`; a row that
-  fails its model raises `bibliofabric.ValidationError`.
+- A JSON body that is not a list raises `APIError` with the request and
+  response attached; a row that fails its model raises
+  `bibliofabric.ValidationError`.
 - `creation` dates can be partial (`2013`, `2013-07`); `timespan` can be
   negative (`-P1Y1M16D`); `journal_sc`/`author_sc` are `"yes"`/`"no"`
   strings. All stay strings in the models.

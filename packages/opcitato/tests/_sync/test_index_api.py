@@ -162,20 +162,43 @@ def test_reference_count_and_venue_count_paths(client, httpx_mock):
 
 def test_count_of_a_body_that_is_not_a_list_raises(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture_json("citation_count.json")[0])
-    with pytest.raises(ConfigurationError, match="instead of a list"):
+    with pytest.raises(APIError, match="instead of a list") as exc_info:
         client.index.citation_count("doi:10.1108/jd-12-2013-0166")
+    assert exc_info.value.response is not None
+    assert exc_info.value.status_code == 200
 
 
 def test_rows_of_a_body_that_is_not_a_list_raise(client, httpx_mock):
     httpx_mock.add_response(json={"rows": load_fixture_json("citations.json")})
-    with pytest.raises(ConfigurationError, match="instead of a list"):
+    with pytest.raises(APIError, match="instead of a list") as exc_info:
         client.index.citations("doi:10.1108/jd-12-2013-0166")
+    assert exc_info.value.response is not None
+    assert exc_info.value.status_code == 200
 
 
 def test_a_row_that_fails_validation_raises_validation_error(client, httpx_mock):
     httpx_mock.add_response(json=["not a row"])
-    with pytest.raises(ValidationError, match="Failed to validate Citation"):
+    with pytest.raises(ValidationError, match="Failed to validate Citation") as info:
         client.index.citations("doi:10.1108/jd-12-2013-0166")
+    assert info.value.response is not None
+    assert info.value.request is not None
+
+
+def test_a_text_csv_content_type_answers_csv_rows(client, httpx_mock):
+    """The content type check is case-insensitive, as upstream headers vary."""
+    httpx_mock.add_response(
+        text=load_fixture("citations.csv"),
+        headers={"content-type": "Text/CSV"},
+    )
+    rows = client.index.citations("doi:10.1108/jd-12-2013-0166", format="csv")
+    assert rows[0].oci == "06012708740-06180334099"
+
+
+def test_a_json_content_type_of_a_csv_request_is_json(client, httpx_mock):
+    """Without the CSV content type, the body parses as JSON rows."""
+    httpx_mock.add_response(json=[])
+    rows = client.index.citations("doi:10.1108/jd-12-2013-0166", format="csv")
+    assert rows == []
 
 
 @pytest.mark.parametrize(
@@ -184,6 +207,7 @@ def test_a_row_that_fails_validation_raises_validation_error(client, httpx_mock)
         ({"format": "xml"}, "format"),
         ({"sort": "creation"}, "sort"),
         ({"sort": "sideways(creation)"}, "sort"),
+        ({"sort": "asc(creation"}, "sort"),
         ({"filter": [""]}, "non-empty"),
         ({"require": "  "}, "non-empty"),
     ],

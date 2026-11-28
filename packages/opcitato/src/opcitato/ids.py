@@ -111,14 +111,20 @@ def normalize_index_id(value: str) -> str:
 def normalize_meta_ids(value: str | Sequence[str]) -> str:
     """Validate Meta identifiers and join them with the ``__`` separator.
 
-    Accepts one identifier or a list of them (a single string may already
-    carry the ``__`` separator). Each identifier must use a scheme the Meta
-    ``/metadata`` operation documents, and comes back percent-encoded.
-    Raises :class:`ConfigurationError` otherwise.
+    Accepts one identifier or a list of them. A string is split on the
+    ``__`` separator only where every part is a ``scheme:value`` pair, so a
+    single DOI whose suffix carries ``__`` stays one identifier (the API
+    packs several ids into one request; ``doi:10.1234/a__b`` is one DOI,
+    while ``doi:10.1234/a__doi:10.2/b`` is a request of two). Each
+    identifier must use a scheme the Meta ``/metadata`` operation
+    documents, and comes back percent-encoded. Raises
+    :class:`ConfigurationError` otherwise.
     """
     parts = value.split(MULTI_ID_SEPARATOR) if isinstance(value, str) else list(value)
     if not parts:
         raise ConfigurationError("OpenCitations meta ids must be non-empty.")
+    if isinstance(value, str) and any(":" not in part for part in parts):
+        parts = [value]
     validated = [
         _require_prefixed(part, schemes=META_ID_SCHEMES, usage="meta id")
         for part in parts

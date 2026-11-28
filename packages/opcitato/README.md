@@ -69,7 +69,9 @@ Identifiers must carry their scheme prefix (`doi:`, `omid:`, `pmid:`,
 request is sent, because the API would answer 400. The client percent-encodes
 the identifier for the URL path, so a DOI with `#` or `?` arrives whole. The
 Meta `metadata()` operation accepts a list of identifiers and packs them
-into one request with the documented `__` separator.
+into one request with the documented `__` separator; a string is split only
+between `scheme:value` pairs, so one DOI whose suffix carries `__` stays
+one identifier.
 
 ## Row shaping
 

@@ -16,7 +16,7 @@ print(record.identifiers)  # parsed from record.id
 print(record.authors, record.editors)  # split from the semicolon lists
 ```
 
-The accepted schemes are `doi`, `issn`, `isbn`, `omid`, `openalex`, `pmid`, and `pmcid` (wider than the Index API, which rejects `openalex:`). Several entities travel in one request: pass a list of identifiers, or a single string with the `__` separator the API documents. One row comes back per entity found; an unknown identifier contributes no row, so an unknown single id answers with `[]`.
+The accepted schemes are `doi`, `issn`, `isbn`, `omid`, `openalex`, `pmid`, and `pmcid` (wider than the Index API, which rejects `openalex:`). Several entities travel in one request: pass a list of identifiers, or a single string with the `__` separator the API documents. A string is split only where every part is a `scheme:value` pair, so one DOI whose suffix carries `__` stays one identifier, while `doi:10.1/a__doi:10.2/b` is a request of two. One row comes back per entity found; an unknown identifier contributes no row, so an unknown single id answers with `[]`.
 
 | Field | Meaning |
 |---|---|

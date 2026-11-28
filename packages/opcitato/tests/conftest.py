@@ -28,14 +28,23 @@ def load_fixture_json(name: str) -> list:
 
 @pytest.fixture
 def settings():
-    """Fast, deterministic settings: no throttle, no retries."""
+    """Fast, deterministic settings: no throttle, no retries.
+
+    Every optional field is explicit, so the suite ignores ``OPCITATO_``
+    variables exported in the shell.
+    """
     return OpcitatoSettings(
         _env_file=None,
-        max_requests_per_second=1_000_000.0,
-        max_concurrency=5,
+        timeout=5.0,
+        connect_timeout=None,
+        follow_redirects=False,
         max_retries=0,
         max_retry_wait=0.05,
-        timeout=5.0,
+        max_requests_per_second=1_000_000.0,
+        max_concurrency=5,
+        rate_limits={},
+        user_agent=None,
+        mailto=None,
     )
 
 

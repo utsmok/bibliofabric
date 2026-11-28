@@ -72,6 +72,21 @@ def test_normalize_meta_ids_accepts_packed_string():
     assert normalize_meta_ids("doi:a__omid:br/1") == "doi:a__omid:br/1"
 
 
+def test_normalize_meta_ids_keeps_one_identifier_with_a_double_underscore():
+    """A DOI suffix may carry ``__``; only ``scheme:value`` pairs are split."""
+    assert normalize_meta_ids("doi:10.1234/foo__bar") == "doi:10.1234/foo__bar"
+    assert (
+        normalize_meta_ids("doi:10.1234/foo__omid:br/1") == "doi:10.1234/foo__omid:br/1"
+    )
+
+
+def test_normalize_meta_ids_still_splits_scheme_pairs():
+    assert (
+        normalize_meta_ids("doi:10.1234/foo__doi:10.2/bar")
+        == "doi:10.1234/foo__doi:10.2/bar"
+    )
+
+
 def test_normalize_meta_ids_accepts_meta_only_schemes():
     assert normalize_meta_ids("openalex:W2159974629") == "openalex:W2159974629"
 

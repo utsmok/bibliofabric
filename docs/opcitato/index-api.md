@@ -58,7 +58,7 @@ The JSON body carries the count as a string (`{"count": "57"}`) even though the 
 
 1. `require`: drop rows whose field is empty. A string or a list of field names; the parameter repeats.
 2. `filter`: keep rows matching a regular expression, or `=`, `<`, `>` with a value, as in `creation:>2019-12`. The parameter repeats.
-3. `sort`: `asc(field)` or `desc(field)`, for example `desc(creation)`.
+3. `sort`: `asc(field)` or `desc(field)`, for example `desc(creation)`. The parentheses must match; anything else raises `ConfigurationError` before a request is sent.
 4. `format`: `"json"` (default) or `"csv"`.
 
 ```python
@@ -70,7 +70,7 @@ rows = await client.index.citations(
 )
 ```
 
-With `format="csv"` the server returns its CSV table; the client parses it into the same models, because the CSV header repeats the JSON field names. The `format` parameter overrides the `Accept` header server-side, so the header alone never changes the representation.
+With `format="csv"` the server returns its CSV table; the client parses it into the same models, because the CSV header repeats the JSON field names. The client decides by the content type of the answer, compared without regard to case (`Text/CSV` counts too). The `format` parameter overrides the `Accept` header server-side, so the header alone never changes the representation.
 
 ## SPARQL
 
@@ -98,6 +98,6 @@ turtle = await client.index.sparql_text(
 )
 ```
 
-Both methods send the query in the URL of a GET request by default. Pass `method="POST"` to send it in the body of a form request instead, which suits long queries. The `timeout` argument sets a per-request timeout in seconds.
+Both methods send the query in the URL of a GET request by default. Pass `method="POST"` to send it in the body of a form request instead, which suits long queries; lowercase `"post"` works too. Any method other than `GET` or `POST` raises `ConfigurationError` before a request is sent. The `timeout` argument sets a per-request timeout in seconds.
 
 An empty query or an unknown `format` raises `ConfigurationError` before a request is sent. A malformed query makes the server answer 400, which raises `APIError`. An answer that is not a SPARQL result document raises `ValidationError`.

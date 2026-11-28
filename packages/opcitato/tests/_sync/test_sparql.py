@@ -103,6 +103,25 @@ def test_post_sends_the_query_in_a_form_body(client, httpx_mock):
     assert parse_qs(request.read().decode()) == {"query": [SELECT_QUERY]}
 
 
+def test_a_lowercase_post_is_uppercased_and_sent(client, httpx_mock):
+    """``"post"`` selects the form body instead of silently becoming a GET."""
+    httpx_mock.add_response(
+        json=load_fixture_json("sparql_index.json"), headers=JSON_HEADERS
+    )
+    result = client.meta.sparql(SELECT_QUERY, method="post")
+    request = last_request(httpx_mock)
+    assert request.method == "POST"
+    assert str(request.url) == "https://sparql.opencitations.net/meta"
+    assert parse_qs(request.read().decode()) == {"query": [SELECT_QUERY]}
+    assert result.results is not None
+
+
+def test_an_unsupported_method_raises_without_request(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="must be 'GET' or 'POST'"):
+        client.index.sparql(SELECT_QUERY, method="PUT")
+    assert not httpx_mock.get_requests()
+
+
 def test_ask_answer_reads_boolean(client, httpx_mock):
     httpx_mock.add_response(
         json=load_fixture_json("sparql_ask.json"), headers=JSON_HEADERS

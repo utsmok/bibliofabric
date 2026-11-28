@@ -34,7 +34,16 @@ from .ids import (
     normalize_person_id,
     parse_identifiers,
 )
-from .models import Citation, Count, MetadataRecord, SparqlResult, SparqlTerm
+from .models import (
+    Citation,
+    Count,
+    MetadataRecord,
+    SparqlBinding,
+    SparqlHead,
+    SparqlResult,
+    SparqlResults,
+    SparqlTerm,
+)
 
 __all__ = [
     "__version__",
@@ -56,7 +65,10 @@ __all__ = [
     "OpcitatoSyncClient",
     "ParsedIdentifier",
     "RateLimitError",
+    "SparqlBinding",
+    "SparqlHead",
     "SparqlResult",
+    "SparqlResults",
     "SparqlTerm",
     "TimeoutError",
     "ValidationError",
