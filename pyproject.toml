@@ -71,6 +71,7 @@ combine-as-imports = true
 consider_namespace_packages = true
 pythonpath = ["."]
 testpaths = [
+    "tests",
     "packages/bibliofabric/tests",
     "packages/aireloom/tests",
     "packages/aletheca/tests",
