@@ -51,6 +51,6 @@ Three details of Zenodo matter for the dump helper (checked on 2026-11-28):
 
 ## Rate limits and health check
 
-The [REST API documentation](https://ror.readme.io/docs/rest-api) gives a limit of 2,000 requests per 5 minutes per IP address, about 6.7 requests per second. The API sends no rate-limit headers. Registration for a client id is paused, and ROR enforces no client-id-based limit until it reopens ([client id page](https://ror.readme.io/docs/client-id)). rorifer defaults to 6 requests per second.
+The client id page (updated 2026-09-03) documents 2,000 requests per 5 minutes for callers that send a `Client-Id` header and 50 requests per 5 minutes for callers without one. While client id registration is paused, ROR enforces neither limit ([client id page](https://ror.readme.io/docs/client-id)). rorifer sends no `Client-Id` header and defaults to 6 requests per second. The API sends no rate-limit headers.
 
 `GET https://api.ror.org/heartbeat` answers the text `OK` with content type `text/html`. The route lies outside `/v2`. `RoriferClient.heartbeat()` calls it and returns `True` for that answer.

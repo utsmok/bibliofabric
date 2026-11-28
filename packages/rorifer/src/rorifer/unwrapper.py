@@ -72,7 +72,12 @@ class RoriferUnwrapper:
             )
         errors = body.get("errors")
         if errors:
-            messages = "; ".join(str(error) for error in errors)
+            if isinstance(errors, str):
+                messages = errors
+            elif isinstance(errors, list):
+                messages = "; ".join(str(error) for error in errors)
+            else:
+                messages = str(errors)
             raise ConfigurationError(f"ROR rejected the request: {messages}")
         return body
 

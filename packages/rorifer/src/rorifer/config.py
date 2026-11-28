@@ -13,8 +13,11 @@ from pydantic_settings import SettingsConfigDict
 
 from .dialect import ZENODO_SEARCH_REQUESTS_PER_SECOND
 
-#: ROR documents a limit of 2,000 requests per 5 minutes per IP address,
-#: about 6.7 requests per second. The default stays below it.
+#: ROR's client-id page documents 2,000 requests per 5 minutes with a
+#: ``Client-Id`` header and 50 per 5 minutes without one, but ROR enforces
+#: neither limit while client-id registration is paused; this client sends
+#: no ``Client-Id`` header. The default stays below the documented header
+#: tier of about 6.7 requests per second.
 DEFAULT_MAX_REQUESTS_PER_SECOND = 6.0
 DEFAULT_MAX_CONCURRENCY = 5
 

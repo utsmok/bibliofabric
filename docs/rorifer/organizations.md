@@ -112,6 +112,6 @@ nsf = await client.organizations.find_by_funder_doi("10.13039/100000001")
 fundref_id_from_doi("10.13039/100000001")  # "100000001"
 ```
 
-`find_by_external_id()` searches the stored spelling exactly, so it tries every spelling ROR may keep. An ISNI is searched in its grouped and its compact form, and a Wikidata id in lower and upper case. `id_type` restricts the result to one scheme (`fundref`, `grid`, `isni`, `wikidata`). The lookup includes inactive and withdrawn records. ROR cannot search a value that contains a double quote, a backslash, or a colon, so pass the bare id; anything else raises `ConfigurationError`.
+`find_by_external_id()` searches the stored spelling exactly, so it tries every spelling ROR may keep. An ISNI is searched in its grouped, its compact, and its hyphenated form, and a Wikidata id in lower and upper case. `id_type` restricts the result to one scheme (`fundref`, `grid`, `isni`, `wikidata`). The lookup includes inactive and withdrawn records. ROR cannot search a value that contains a double quote, a backslash, or a colon, so pass the bare id; anything else raises `ConfigurationError`.
 
 `find_by_funder_doi()` runs the same lookup for a Crossref Funder Registry DOI. `fundref_id_from_doi()` and `fundref_doi_from_id()` convert between the DOI and the FundRef id.

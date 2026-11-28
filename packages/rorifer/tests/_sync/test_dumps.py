@@ -55,7 +55,8 @@ def test_list_follows_pages_of_25(client, httpx_mock):
     assert [request.url.params["size"] for request in requests] == ["25", "25"]
 
 
-def test_list_stops_at_limit_between_pages(client, httpx_mock):
+def test_list_keeps_the_page_size_across_pages(client, httpx_mock):
+    """A constant ``size`` keeps the offsets aligned, also on the final page."""
     httpx_mock.add_response(
         json=hits_page([dump_record(number) for number in range(25)], total=99)
     )
@@ -64,10 +65,9 @@ def test_list_stops_at_limit_between_pages(client, httpx_mock):
     )
     dumps = client.dumps.list(limit=27)
     assert [dump.record_id for dump in dumps] == list(range(27))
-    assert [request.url.params["size"] for request in httpx_mock.get_requests()] == [
-        "25",
-        "2",
-    ]
+    requests = httpx_mock.get_requests()
+    assert [request.url.params["page"] for request in requests] == ["1", "2"]
+    assert [request.url.params["size"] for request in requests] == ["25", "25"]
 
 
 def test_list_stops_on_a_short_last_page(client, httpx_mock):

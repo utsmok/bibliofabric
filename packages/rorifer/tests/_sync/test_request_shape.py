@@ -156,6 +156,21 @@ def test_page_errors_body_reads_ror_message(client, httpx_mock):
         client.organizations.search(query="university", params={"page": 9000})
 
 
+@pytest.mark.parametrize(
+    ("errors", "fragment"),
+    [
+        ("a; b; c", "a; b; c"),
+        (["first", "second"], "first; second"),
+        (7, "7"),
+    ],
+)
+def test_errors_of_another_shape_stays_whole(client, httpx_mock, errors, fragment):
+    """An ``errors`` string is one message, not one character each."""
+    httpx_mock.add_response(json={"errors": errors})
+    with pytest.raises(ConfigurationError, match=fragment):
+        client.organizations.get("006hf6230")
+
+
 def test_filter_value_with_comma_is_rejected(client):
     with pytest.raises(ConfigurationError, match="no ',' or ':'"):
         client.organizations.search({"types": "education,nonprofit"})
@@ -354,6 +369,30 @@ def test_find_by_external_id_searches_every_spelling(client, httpx_mock):
     }
     assert [match.id for match in matches] == ["https://ror.org/006hf6230"]
     assert client.organizations.find_by_external_id("9999 9999 9999 9999") == []
+
+
+def test_find_by_external_id_matches_hyphenated_isni(client, httpx_mock):
+    """A hyphenated ISNI matches records that store the grouped spelling."""
+    payload = envelope(
+        [
+            organization(
+                "006hf6230",
+                external_ids=[
+                    {"type": "isni", "all": ["0000 0004 0399 8953"], "preferred": None}
+                ],
+            )
+        ]
+    )
+    httpx_mock.add_response(json=payload)
+    matches = client.organizations.find_by_external_id(
+        "0000-0004-0399-8953", id_type="isni"
+    )
+    assert last_params(httpx_mock)["query.advanced"] == (
+        'external_ids.all:"0000-0004-0399-8953" '
+        'OR external_ids.all:"0000 0004 0399 8953" '
+        'OR external_ids.all:"0000000403998953"'
+    )
+    assert [match.id for match in matches] == ["https://ror.org/006hf6230"]
 
 
 def test_find_by_external_id_respects_id_type(client, httpx_mock):

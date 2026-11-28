@@ -17,7 +17,7 @@ path = await client.dumps.download(latest, "ror-data.zip")
 
 `latest()` reads the Zenodo concept record of the dumps (6347574). Zenodo redirects that record to the newest release, so the answer is the newest release and not the record that was last updated.
 
-`download()` streams the zip to disk, creates missing parent directories, and returns the path. A dump record also exposes `record_id`, `concept_id`, `doi`, `metadata`, `files`, and `links`.
+`download()` streams the zip to disk, creates missing parent directories, and returns the path. The zip lands in a temporary file next to the destination and replaces it only when complete, so an interrupted download leaves no partial file. A dump record also exposes `record_id`, `concept_id`, `doi`, `metadata`, `files`, and `links`.
 
 The anonymous Zenodo search accepts 30 requests per minute. The client paces its Zenodo requests to one every 2 seconds (see `RORIFER_RATE_LIMITS`), so `list()` with a large `limit` takes a while.
 
@@ -30,7 +30,7 @@ for org in iter_dump_records(path):
     print(org.id, org.display_name)
 ```
 
-`iter_dump_records()` reads the JSON member of the zip one record at a time and yields `Organization` models, the same models as `client.organizations.get()`. It never loads the whole file. On a 2026 test machine, parsing and validating the full dump took 14 seconds. The function raises `ConfigurationError` when the zip has no `.json` member, when the member is not a JSON array, or when the member is truncated.
+`iter_dump_records()` reads the JSON member of the zip one record at a time (the `*_schema_v2.json` member when the zip holds several, as the ROR v1 zips do) and yields `Organization` models, the same models as `client.organizations.get()`. It never loads the whole file. On a 2026 test machine, parsing and validating the full dump took 14 seconds. The function raises `ConfigurationError` when the zip has no `.json` member, when the member is not a JSON array, when a record lacks the comma before the next one, or when the member ends before the closing `]` of the array.
 
 `iter_dump_records()` is a plain function, so the same call works with the sync client and without a client at all.
 
@@ -44,7 +44,7 @@ fundref = index_external_ids(records, "fundref")
 nsf = fundref["100000001"][0]
 ```
 
-`index_external_ids()` groups records by every `external_ids.all` value of one scheme. Keys drop whitespace and lower case, so an ISNI matches in both spellings. The full dump yields about 30,000 FundRef ids. `compact_external_id()` returns one id in that key form.
+`index_external_ids()` groups records by every `external_ids.all` value of one scheme. Keys drop whitespace, hyphens, and lower case, so an ISNI matches in the grouped (`0000 0004 0399 8953`), compact, and hyphenated (`0000-0004-0399-8953`) spellings. The full dump yields about 30,000 FundRef ids. `compact_external_id()` returns one id in that key form.
 
 ## Crosswalk to Crossref funder DOIs
 

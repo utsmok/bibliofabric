@@ -94,7 +94,7 @@ nsf = await client.organizations.find_by_funder_doi("10.13039/100000001")
 fundref_id_from_doi("https://doi.org/10.13039/100000001")  # "100000001"
 fundref_doi_from_id("100000001")  # "10.13039/100000001"
 
-# Any spelling: the ISNI also matches in its grouped form "0000 0004 0399 8953"
+# Any spelling: grouped "0000 0004 0399 8953" or hyphenated "0000-0004-0399-8953"
 await client.organizations.find_by_external_id("0000000403998953", id_type="isni")
 ```
 

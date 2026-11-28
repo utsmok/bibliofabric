@@ -4,10 +4,16 @@ import pytest
 from rorifer import RoriferSettings, get_settings
 
 PREFIX_VARS = [
+    "RORIFER_TIMEOUT",
+    "RORIFER_CONNECT_TIMEOUT",
+    "RORIFER_FOLLOW_REDIRECTS",
+    "RORIFER_MAX_RETRIES",
+    "RORIFER_MAX_RETRY_WAIT",
     "RORIFER_MAX_REQUESTS_PER_SECOND",
     "RORIFER_MAX_CONCURRENCY",
     "RORIFER_RATE_LIMITS",
-    "RORIFER_TIMEOUT",
+    "RORIFER_USER_AGENT",
+    "RORIFER_MAILTO",
 ]
 
 
@@ -54,6 +60,16 @@ def test_environment_can_set_the_rate_classes(monkeypatch):
     monkeypatch.setenv("RORIFER_MAX_REQUESTS_PER_SECOND", "2.5")
     monkeypatch.setenv("RORIFER_RATE_LIMITS", '{"zenodo": 0.25}')
     assert RoriferSettings().rate_limits == {"zenodo": 0.25}
+
+
+def test_environment_sets_the_shared_fields(monkeypatch):
+    monkeypatch.setenv("RORIFER_MAX_RETRIES", "0")
+    monkeypatch.setenv("RORIFER_USER_AGENT", "custom/9")
+    monkeypatch.setenv("RORIFER_MAILTO", "team@example.org")
+    settings = RoriferSettings()
+    assert settings.max_retries == 0
+    assert settings.effective_user_agent() == "custom/9"
+    assert settings.mailto == "team@example.org"
 
 
 def test_unrelated_prefix_is_ignored(monkeypatch):

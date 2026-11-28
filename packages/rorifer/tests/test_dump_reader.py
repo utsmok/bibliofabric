@@ -8,6 +8,7 @@ import rorifer.dump as dump_module
 from rorifer import (
     ConfigurationError,
     Organization,
+    compact_external_id,
     index_external_ids,
     iter_dump_records,
 )
@@ -123,3 +124,85 @@ def test_index_external_ids_ignores_other_schemes_and_compacts():
     )
     assert list(index_external_ids([record], "isni")) == ["0000000403998953"]
     assert index_external_ids([record], "fundref") == {}
+
+
+def test_compact_external_id_strips_hyphens():
+    assert compact_external_id("0000-0004-0399-8953") == "0000000403998953"
+    assert compact_external_id("0000 0004 0399 8953") == "0000000403998953"
+    assert compact_external_id("0000000403998953") == "0000000403998953"
+
+
+def test_index_external_ids_matches_hyphenated_isni():
+    record = Organization.model_validate(
+        organization(
+            "006hf6230",
+            external_ids=[{"type": "isni", "all": ["0000 0004 0399 8953"]}],
+        )
+    )
+    index = index_external_ids([record], "isni")
+    assert index[compact_external_id("0000-0004-0399-8953")] == [record]
+
+
+def test_iter_dump_records_rejects_member_that_ends_after_a_record(tmp_path):
+    """A complete last record without the closing ``]`` is a truncated dump."""
+    write_dump(
+        tmp_path / "ror.zip", b"[" + json.dumps(organization("006hf6230")).encode()
+    )
+    with pytest.raises(ConfigurationError, match="ends before the closing ']'"):
+        list(iter_dump_records(tmp_path / "ror.zip"))
+
+
+def test_iter_dump_records_rejects_bracket_only_member(tmp_path):
+    write_dump(tmp_path / "ror.zip", b"[")
+    with pytest.raises(ConfigurationError, match="ends before the closing ']'"):
+        list(iter_dump_records(tmp_path / "ror.zip"))
+
+
+def test_iter_dump_records_rejects_missing_comma_between_records(tmp_path):
+    first = json.dumps(organization("006hf6230"))
+    second = json.dumps(organization("021nxhr62"))
+    write_dump(tmp_path / "ror.zip", f"[{first} {second}]".encode())
+    with pytest.raises(ConfigurationError, match="Expected ',' or '\\]'"):
+        list(iter_dump_records(tmp_path / "ror.zip"))
+
+
+def test_iter_dump_records_rejects_stray_bracket_between_records(tmp_path):
+    first = json.dumps(organization("006hf6230"))
+    second = json.dumps(organization("021nxhr62"))
+    write_dump(tmp_path / "ror.zip", f"[{first}[{second}]]".encode())
+    with pytest.raises(ConfigurationError, match="Expected ',' or '\\]'"):
+        list(iter_dump_records(tmp_path / "ror.zip"))
+
+
+def write_dump_members(path, members: dict[str, bytes | str]) -> None:
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, payload in members.items():
+            archive.writestr(name, payload)
+
+
+def test_iter_dump_records_prefers_the_schema_v2_member(tmp_path):
+    """ROR v1 zips hold a schema v1 JSON member beside the ``*_schema_v2.json`` one."""
+    write_dump_members(
+        tmp_path / "ror.zip",
+        {
+            "v1.60-2025-08-14-ror-data_schema_v1.json": b'[{"schema": 1}]',
+            "v1.60-2025-08-14-ror-data_schema_v2.json": json.dumps(
+                [organization("006hf6230")]
+            ).encode(),
+            "v1.60-2025-08-14-ror-data.csv": "id\n",
+        },
+    )
+    loaded = list(iter_dump_records(tmp_path / "ror.zip"))
+    assert [record.id for record in loaded] == ["https://ror.org/006hf6230"]
+
+
+def test_iter_dump_records_rejects_several_plain_json_members(tmp_path):
+    write_dump_members(
+        tmp_path / "ror.zip",
+        {
+            "first.json": b"[]",
+            "second.json": b"[]",
+        },
+    )
+    with pytest.raises(ConfigurationError, match="none ends in _schema_v2.json"):
+        list(iter_dump_records(tmp_path / "ror.zip"))

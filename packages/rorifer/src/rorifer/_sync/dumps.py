@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from bibliofabric import SyncBaseApiClient, validate_model
+from bibliofabric import SyncBaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import (
@@ -51,7 +51,7 @@ class DumpsSyncClient:
                     "q": f"communities:{ROR_ZENODO_COMMUNITY}",
                     "all_versions": "true",
                     "sort": "mostrecent",
-                    "size": min(ZENODO_SEARCH_PAGE_SIZE, limit - len(dumps)),
+                    "size": min(ZENODO_SEARCH_PAGE_SIZE, limit),
                     "type": "dataset",
                     "page": page,
                 },
@@ -63,7 +63,7 @@ class DumpsSyncClient:
                 validate_model(
                     RorDump,
                     record,
-                    request=getattr(response, "request", None),
+                    request=attached_request(response),
                     response=response,
                 )
                 for record in records
@@ -87,32 +87,24 @@ class DumpsSyncClient:
         return validate_model(
             RorDump,
             self._client.parse_json(response),
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
 
     def download(self, dump: RorDump, dest: Path | str) -> Path:
         """Stream the dump zip to ``dest`` and return the path.
 
-        Creates parent directories and overwrites an existing file.
+        Creates parent directories, overwrites an existing file, and writes
+        to a temporary file next to ``dest`` that replaces it only after the
+        last chunk arrived, so an interrupted download leaves no partial
+        file.
         """
         url = dump.zip_url
         if not url:
             raise ConfigurationError(
                 f"ROR dump {dump.record_id} has no downloadable zip file."
             )
-        target = Path(dest)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with self._client.stream("GET", url, follow_redirects=True) as response:
-            self._copy_to(response, target)
-        return target
-
-    @staticmethod
-    def _copy_to(response: httpx.Response, target: Path) -> None:
-        """Write a streamed response body to ``target`` chunk by chunk."""
-        with target.open("wb") as handle:
-            for chunk in response.iter_bytes():
-                handle.write(chunk)
+        return self._client.download(url, dest, follow_redirects=True)
 
 
 def _hits(body: object, response: httpx.Response) -> tuple[list[Any], int | None]:

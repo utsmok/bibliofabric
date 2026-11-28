@@ -18,12 +18,12 @@ RoriferClient / RoriferSyncClient     # _async/client.py -> _sync/client.py
 | `dialect.py` | Constants. `ROR_API_BASE_URL`, `ROR_HEARTBEAT_PATH`, the Zenodo base URL, host, community, and concept record id of the dumps, `ZENODO_SEARCH_PAGE_SIZE` (25), `ROR_PAGE_SIZE` (20), `ROR_MAX_PAGE` (500), the organization types, the record statuses, the eight filter keys, and `ROR_DIALECT` (no page-size parameter, no sort, no select, `page` from 1, `max_offset` 9980). |
 | `_async/dialect.py` | `RoriferResourceClient[E]`: one `filter=key:value` parameter (`serialize_filter_params`), bare-id normalization (accepts the bare id, `https://ror.org/<id>`, and `ror.org/<id>`), and `exists()` through `GET` because `HEAD` answers 403. `with_query_options()` merges `query.advanced` and `all_status`. |
 | `_async/organizations.py` | `OrganizationsClient`. `search`, `iterate`, `count`, `collect`, and `first` gain `advanced=` and `all_status=` and raise `ConfigurationError` for `page_size=`. Adds `match_affiliation`, `find_by_external_id` (exact `external_ids.all` phrase through `query.advanced`, `id_type` applied client-side), and `find_by_funder_doi`. |
-| `_async/dumps.py` | `DumpsClient`: `list(limit=)` reads the Zenodo search with `all_versions=true` and pages by 25; `latest()` reads the concept record and follows its redirect to the newest release; `download(dump, dest)` streams the zip to disk. |
+| `_async/dumps.py` | `DumpsClient`: `list(limit=)` reads the Zenodo search with `all_versions=true` and pages by 25, keeping the page size constant across pages; `latest()` reads the concept record and follows its redirect to the newest release; `download(dump, dest)` streams the zip through the core `download()` helper (temporary file next to `dest`, then move, so an interrupted download leaves no partial file). |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
 | `filters.py` | `OrganizationFilters` with dot-notation aliases and `extra="allow"`; `external_id_query()` builds the `query.advanced` clause for one external id. |
-| `unwrapper.py` | `RoriferUnwrapper`: `items`, `number_of_results`, facets into `Page.meta`, `ConfigurationError` on an `errors` envelope, and `APIError` on a body of another shape. |
+| `unwrapper.py` | `RoriferUnwrapper`: `items`, `number_of_results`, facets into `Page.meta`, `ConfigurationError` on an `errors` envelope (a list or a string), and `APIError` on a body of another shape. |
 | `config.py` | `RoriferSettings(BaseApiSettings)`, env prefix `RORIFER_`, `.env` support, `get_settings()` cached. Defaults: 6 requests per second, concurrency 5, and the rate class `zenodo` at 0.5 requests per second. |
-| `dump.py` | Pure functions. `iter_dump_records(path)` reads the JSON member of a dump zip one record at a time; `index_external_ids(records, id_type)`; `compact_external_id(value)`. |
+| `dump.py` | Pure functions. `iter_dump_records(path)` reads the JSON member of a dump zip one record at a time (it prefers a `*_schema_v2.json` member and raises when the member is not a closed, comma-separated array); `index_external_ids(records, id_type)`; `compact_external_id(value)`. The v1 zips hold two JSON members, a schema v1 file listed first and the `*_schema_v2.json` file (v1.58 and v1.74 checked on Zenodo on 2026-11-28); v2 zips hold one `.json` file. |
 | `crosswalk.py` | `fundref_id_from_doi` and `fundref_doi_from_id` for the Crossref Funder Registry prefix `10.13039/`. |
 | `models/` | Pydantic v2 models (`Organization`, `AffiliationMatch`, `RorDump`, and their parts), `extra="allow"`, SafeList/SafeStr from bibliofabric. |
 
@@ -35,7 +35,7 @@ RoriferClient / RoriferSyncClient     # _async/client.py -> _sync/client.py
 - `query` and `query.advanced` cannot be combined.
 - Filters: one `filter=key:value` parameter; a list value repeats the key (OR); keys are joined with commas (AND).
 - Only active records answer a search unless `all_status=True`.
-- Rate limits: ROR documents 2,000 requests per 5 minutes per IP address. The anonymous Zenodo search accepts 30 requests per minute and 25 records per page.
+- Rate limits: ROR documents 2,000 requests per 5 minutes with a `Client-Id` header and 50 per 5 minutes without one, but enforces neither while client id registration is paused; rorifer sends no `Client-Id` header. The anonymous Zenodo search accepts 30 requests per minute and 25 records per page.
 - No sessions, no loguru: stdlib logging throughout.
 
 ## Development

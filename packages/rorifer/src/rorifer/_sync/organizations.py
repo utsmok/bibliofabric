@@ -4,7 +4,7 @@
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any, override
 
-from bibliofabric import OnError, validate_model
+from bibliofabric import OnError, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 from pydantic import BaseModel
@@ -253,7 +253,7 @@ class OrganizationsSyncClient(RoriferResourceSyncClient[Organization]):
             validate_model(
                 AffiliationMatch,
                 record,
-                request=getattr(response, "request", None),
+                request=attached_request(response),
                 response=response,
             )
             for record in self._client.unwrapper.results(body)
@@ -269,10 +269,10 @@ class OrganizationsSyncClient(RoriferResourceSyncClient[Organization]):
 
         ``id_type`` restricts the match to one scheme (``fundref``, ``grid``,
         ``isni``, ``wikidata``); ``None`` checks every scheme. ROR matches
-        the stored spelling exactly, so an ISNI is searched in its grouped
-        and its compact form and a Wikidata id in either case. Inactive and
-        withdrawn records are included, because a withdrawn record can
-        still be the target of a crosswalk.
+        the stored spelling exactly, so an ISNI is searched in its grouped,
+        its compact, and its hyphenated form and a Wikidata id in either
+        case. Inactive and withdrawn records are included, because a
+        withdrawn record can still be the target of a crosswalk.
         """
         query = external_id_query(value, id_type=id_type)
         matches: list[Organization] = []
