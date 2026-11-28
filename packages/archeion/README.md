@@ -49,16 +49,18 @@ asyncio.run(main())
 | `search(query, ids=, sort_by=, sort_order=, start=, page_size=)` | One page of results, `page.total` from `opensearch:totalResults` |
 | `iterate(query, ids=, page_size=, limit=)` | Every result up to `limit` or the documented reach of 30,000 |
 | `get(id)` | One paper by id, newest version unless the id has one |
-| `batch_get(ids)` | Many papers in `id_list` requests of 100, keyed by the requested id |
+| `batch_get(ids, on_error="raise", failures=None)` | Many papers in `id_list` requests of 100, keyed by the requested id; blank ids are dropped |
 | `count(query)` | The total of a query |
 
 Each result is an `ArxivEntry` with `title`, `summary`, `authors` (names and affiliations), `published` (version 1), `updated` (this version), `categories`, `primary_category`, `comment`, `journal_ref`, `doi`, and `links`, plus the properties `arxiv_id`, `versioned_id`, `version`, `pdf_url`, and `author_names`.
+
+The helpers `clause()`, `date_range()`, and `combine()` build `search_query` values for `search()` and `iterate()`; see [the query guide](../../docs/archeion/query.md).
 
 The arXiv OAI-PMH interface and the bulk data on Amazon S3 are not wrapped yet; see the [deferred list](../../docs/roadmap/deferred.md).
 
 ## Settings
 
-Settings load from the environment with the `ARCHEION_` prefix. The defaults follow the arXiv terms of use: `ARCHEION_MAX_REQUESTS_PER_SECOND=0.333` and `ARCHEION_MAX_CONCURRENCY=1`.
+Settings load from the environment with the `ARCHEION_` prefix. The defaults follow the arXiv terms of use: `ARCHEION_MAX_REQUESTS_PER_SECOND` is one request every three seconds (a rate of 1/3) and `ARCHEION_MAX_CONCURRENCY` is 1.
 
 ## License
 

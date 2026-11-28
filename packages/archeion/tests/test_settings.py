@@ -3,9 +3,14 @@
 from archeion import ArcheionSettings, get_settings
 
 PREFIX_VARS = [
-    "ARCHEION_MAX_REQUESTS_PER_SECOND",
+    "ARCHEION_FOLLOW_REDIRECTS",
+    "ARCHEION_MAILTO",
     "ARCHEION_MAX_CONCURRENCY",
+    "ARCHEION_MAX_REQUESTS_PER_SECOND",
+    "ARCHEION_MAX_RETRIES",
+    "ARCHEION_MAX_RETRY_WAIT",
     "ARCHEION_TIMEOUT",
+    "ARCHEION_USER_AGENT",
 ]
 
 
@@ -19,6 +24,8 @@ def test_defaults_follow_the_arxiv_terms_of_use(monkeypatch, tmp_path):
 
 
 def test_environment_prefix(monkeypatch, tmp_path):
+    for name in PREFIX_VARS:
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("ARCHEION_MAX_REQUESTS_PER_SECOND", "0.2")
     monkeypatch.setenv("ARCHEION_TIMEOUT", "12")

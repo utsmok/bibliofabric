@@ -1,7 +1,7 @@
 """Atom parsing and the entry model, against real feeds of 2026-11-28."""
 
 import pytest
-from archeion import ArxivEntry, ConfigurationError, parse_feed
+from archeion import APIError, ArxivEntry, ConfigurationError, parse_feed
 
 from .conftest import load_fixture
 
@@ -51,6 +51,33 @@ def test_error_feed_raises():
         parse_feed(load_fixture("error_bad_id.xml"))
 
 
+def test_error_feed_with_http_prefix_raises():
+    body = load_fixture("error_bad_id.xml").replace(
+        "https://arxiv.org/api/errors", "http://arxiv.org/api/errors"
+    )
+    with pytest.raises(ConfigurationError, match="incorrect id format"):
+        parse_feed(body)
+
+
 def test_non_xml_body_raises():
-    with pytest.raises(ConfigurationError, match="not XML"):
+    with pytest.raises(APIError, match="not XML"):
         parse_feed("<html>")
+
+
+def test_non_feed_root_raises():
+    with pytest.raises(APIError, match="not an Atom feed.*<html>"):
+        parse_feed("<html><body>maintenance</body></html>")
+
+
+def test_author_affiliations_are_parsed():
+    body = parse_feed(
+        load_fixture("empty.xml").replace(
+            "</feed>",
+            "<entry><id>http://arxiv.org/abs/1v1</id><title>t</title>"
+            "<author><name>A. Author</name>"
+            "<arxiv:affiliation>CERN</arxiv:affiliation>"
+            "<arxiv:affiliation>INRIA</arxiv:affiliation></author></entry></feed>",
+        )
+    )
+    record = ArxivEntry.model_validate(body["entries"][0])
+    assert record.authors[0].affiliations == ["CERN", "INRIA"]

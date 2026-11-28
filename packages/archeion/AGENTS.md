@@ -7,8 +7,9 @@ archeion is an async + generated-sync Python client for the arXiv API, built on 
 | Path | Contents |
 |---|---|
 | `_async/client.py` | `ArcheionClient(BaseApiClient)`: base URL, `Accept: application/atom+xml`, the `query` resource |
-| `_async/query.py` | `QueryClient`: `search`, `iterate`, `get`, `batch_get`, `count` on `/api/query` |
-| `atom.py` | `parse_feed()`: Atom XML to plain dicts with the stdlib `xml.etree` parser; error feeds raise `ConfigurationError` |
+| `_async/query.py` | `QueryClient`: `search`, `iterate`, `get`, `batch_get`, `count` on `/api/query`; eager argument checks; HTTP 400 bodies are parsed as Atom error feeds |
+| `atom.py` | `parse_feed()`: Atom XML to plain dicts with the stdlib `xml.etree` parser; non-XML and non-feed bodies raise `APIError`, error feeds raise `ConfigurationError` |
+| `queries.py` | `clause()`, `date_range()`, `combine()`: pure `search_query` builders |
 | `unwrapper.py` | `ArcheionUnwrapper` over the parsed feed dict |
 | `models.py` | `ArxivEntry`, `ArxivAuthor`, `ArxivLink` (`extra="allow"`) |
 | `dialect.py` | Base URL, page size limits, sort values |
@@ -19,7 +20,7 @@ archeion is an async + generated-sync Python client for the arXiv API, built on 
 ## Upstream facts (verified 2026-11-28)
 
 - `/api/query` takes `search_query`, `id_list` (comma-separated), `start`, `max_results`, `sortBy` (`relevance`, `lastUpdatedDate`, `submittedDate`), and `sortOrder` (`ascending`, `descending`).
-- A malformed id answers HTTP 400 with an Atom error feed whose entry `id` starts with `https://arxiv.org/api/errors`; an unknown well-formed id answers 200 with `totalResults` 0.
+- A malformed id answers HTTP 400 with an Atom error feed whose entry `id` starts with `https://arxiv.org/api/errors` (or `http://`); an unknown well-formed id answers 200 with `totalResults` 0. `QueryClient._fetch` catches the framework `APIError` for HTTP 400 only and parses the error feed, so a malformed query raises `ConfigurationError` with the 400 response attached; every other error status re-raises untouched.
 - `id_list` results do not come back in request order, so `batch_get()` maps them by versioned and base id.
 - `max_results=3000` was accepted, but the documentation caps one slice at 2000 and one query at 30,000 results; the client keeps the documented caps.
 - `max_results=0` answers one entry, not a bare total, so `count()` asks for one result.

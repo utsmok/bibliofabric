@@ -3,6 +3,7 @@
 
 import re
 from collections.abc import Iterator, Sequence
+from http import HTTPStatus
 from typing import Any
 
 import httpx
@@ -11,9 +12,10 @@ from bibliofabric import (
     Page,
     SyncBaseApiClient,
     ValidationError,
+    attached_request,
     validate_model,
 )
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_arxiv
 
 from ..atom import parse_feed
@@ -32,6 +34,9 @@ BATCH_SIZE = 100
 
 #: A trailing version such as ``v2``.
 _VERSION_SUFFIX = re.compile(r"v\d+$")
+
+#: Supported ``on_error`` policies.
+_VALID_ON_ERROR = frozenset({"raise", "skip"})
 
 
 class QuerySyncClient:
@@ -64,8 +69,16 @@ class QuerySyncClient:
         ``max_results`` value (at most 2000). ``start + page_size`` may not
         pass 30,000, the documented reach of one query. ``page.total`` is
         ``opensearch:totalResults``; ``page.meta`` holds the feed ``id``,
-        ``updated``, ``start``, and ``per_page``.
+        ``updated``, ``start``, and ``per_page``. ``ids`` takes at most
+        100 ids; blank values are dropped.
         """
+        _check_on_error(on_error)
+        _check_page_size(page_size)
+        if ids is not None and len(ids) > BATCH_SIZE:
+            raise ConfigurationError(
+                f"search() takes at most {BATCH_SIZE} ids per call, got "
+                f"{len(ids)}; use batch_get() or iterate() to look up more ids."
+            )
         params = _params(
             query=query,
             ids=ids,
@@ -105,35 +118,56 @@ class QuerySyncClient:
         """Yield every result, page by page, up to ``limit`` or 30,000.
 
         Each page is one request, paced by the client settings (one request
-        every three seconds by default).
+        every three seconds by default). ``limit=0`` yields nothing without
+        a request; a negative ``limit`` raises ``ConfigurationError``.
+        ``ids`` go out in chunks of ``BATCH_SIZE`` ids, each chunk paged
+        from ``start`` 0, and ``limit`` counts across all chunks.
         """
-        if limit is not None and limit <= 0:
-            raise ConfigurationError(f"limit must be positive, got {limit}.")
-        reach = min(limit or MAX_TOTAL_RESULTS, MAX_TOTAL_RESULTS)
-        start = 0
-        while start < reach:
-            size = min(page_size, reach - start)
-            body, response = self._fetch(
-                _params(
-                    query=query,
-                    ids=ids,
-                    sort_by=sort_by,
-                    sort_order=sort_order,
-                    start=start,
-                    page_size=size,
+        _check_on_error(on_error)
+        _check_page_size(page_size)
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must not be negative, got {limit}.")
+        if limit == 0:
+            return
+        wanted = MAX_TOTAL_RESULTS if limit is None else min(limit, MAX_TOTAL_RESULTS)
+        chunks: list[Sequence[str] | None] = (
+            [
+                ids[begin : begin + BATCH_SIZE]
+                for begin in range(0, len(ids), BATCH_SIZE)
+            ]
+            if ids is not None
+            else [None]
+        )
+        for chunk in chunks:
+            start = 0
+            while wanted > 0 and start < MAX_TOTAL_RESULTS:
+                size = min(page_size, wanted, MAX_TOTAL_RESULTS - start)
+                body, response = self._fetch(
+                    _params(
+                        query=query,
+                        ids=chunk,
+                        sort_by=sort_by,
+                        sort_order=sort_order,
+                        start=start,
+                        page_size=size,
+                    )
                 )
-            )
-            records = self._client.unwrapper.results(body)
-            for record in records:
-                entry = _validate_one(
-                    record, response=response, on_error=on_error, failures=failures
-                )
-                if entry is not None:
-                    yield entry
-            start += size
-            total = self._client.unwrapper.total(body)
-            if not records or (total is not None and start >= total):
-                break
+                records = self._client.unwrapper.results(body)
+                for record in records:
+                    entry = _validate_one(
+                        record, response=response, on_error=on_error, failures=failures
+                    )
+                    if entry is not None:
+                        yield entry
+                start += len(records)
+                wanted -= len(records)
+                total = self._client.unwrapper.total(body)
+                if (
+                    not records
+                    or len(records) < size
+                    or (total is not None and start >= total)
+                ):
+                    break
 
     def get(self, id: str) -> ArxivEntry:
         """Return one paper by arXiv id, with or without a version.
@@ -151,20 +185,40 @@ class QuerySyncClient:
             raise NotFoundError(f"No arXiv paper with id {id!r}.")
         return page.results[0]
 
-    def batch_get(self, ids: Sequence[str]) -> dict[str, ArxivEntry]:
+    def batch_get(
+        self,
+        ids: Sequence[str],
+        *,
+        on_error: OnError = "raise",
+        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+    ) -> dict[str, ArxivEntry]:
         """Return the papers for many ids, keyed by the normalized input id.
 
-        Sends ``id_list`` requests of up to 100 ids. An id without a version
-        maps to the newest version; an id with one maps to that version.
-        Unknown ids are absent from the result.
+        Sends ``id_list`` requests of up to 100 ids and drops blank ids.
+        An id without a version maps to the newest version of the paper; an
+        id with one maps to that version. Unknown ids are absent from the
+        result. With ``on_error="skip"``, entries that fail validation are
+        dropped and recorded in ``failures``.
         """
-        wanted = list(dict.fromkeys(normalize_arxiv(id) for id in ids if id))
+        _check_on_error(on_error)
+        wanted = list(
+            dict.fromkeys(normal for id in ids if (normal := normalize_arxiv(id)))
+        )
         found: dict[str, ArxivEntry] = {}
         for begin in range(0, len(wanted), BATCH_SIZE):
             chunk = wanted[begin : begin + BATCH_SIZE]
-            page = self.search(ids=chunk, page_size=len(chunk))
+            page = self.search(
+                ids=chunk, page_size=len(chunk), on_error=on_error, failures=failures
+            )
             by_version = {entry.versioned_id: entry for entry in page.results}
-            by_base = {entry.arxiv_id: entry for entry in page.results}
+            by_base: dict[str, ArxivEntry] = {}
+            for entry in page.results:
+                base = entry.arxiv_id
+                if base is None:
+                    continue
+                kept = by_base.get(base)
+                if kept is None or (entry.version or 0) > (kept.version or 0):
+                    by_base[base] = entry
             for id in chunk:
                 entry = by_version.get(id) or by_base.get(id)
                 if entry is not None:
@@ -179,9 +233,50 @@ class QuerySyncClient:
         return page.total or 0
 
     def _fetch(self, params: dict[str, Any]) -> tuple[dict[str, Any], httpx.Response]:
-        """Send one query request and parse the Atom feed."""
-        response = self._client.request("GET", "query", params=params)
-        return parse_feed(response.text), response
+        """Send one query request and parse the Atom feed.
+
+        arXiv answers a malformed query with HTTP 400 and an Atom error
+        feed, so the feed inside a 400 body is parsed instead of stopping
+        at the status; every other error status re-raises.
+        """
+        try:
+            response = self._client.request("GET", "query", params=params)
+        except APIError as error:
+            if (
+                error.response is None
+                or error.response.status_code != HTTPStatus.BAD_REQUEST
+            ):
+                raise
+            response = error.response
+        return _parse_feed(response), response
+
+
+def _check_on_error(on_error: OnError) -> None:
+    """Raise unless ``on_error`` is a supported policy."""
+    if on_error not in _VALID_ON_ERROR:
+        raise ConfigurationError(
+            f"on_error must be 'raise' or 'skip', got {on_error!r}."
+        )
+
+
+def _check_page_size(page_size: int) -> None:
+    """Raise unless ``page_size`` fits one documented request."""
+    if not 1 <= page_size <= MAX_RESULTS_PER_PAGE:
+        raise ConfigurationError(
+            f"page_size must be between 1 and {MAX_RESULTS_PER_PAGE}, got {page_size}."
+        )
+
+
+def _parse_feed(response: httpx.Response) -> dict[str, Any]:
+    """Parse ``response`` as an Atom feed and attach the response to errors."""
+    try:
+        return parse_feed(response.text)
+    except ConfigurationError as error:
+        raise ConfigurationError(
+            error.message, request=attached_request(response), response=response
+        ) from error
+    except APIError as error:
+        raise APIError(error.message, response=response) from error
 
 
 def _params(
@@ -196,10 +291,7 @@ def _params(
     """Build and check the query parameters of one request."""
     if not query and not ids:
         raise ConfigurationError("Pass a search query, ids, or both.")
-    if not 1 <= page_size <= MAX_RESULTS_PER_PAGE:
-        raise ConfigurationError(
-            f"page_size must be between 1 and {MAX_RESULTS_PER_PAGE}, got {page_size}."
-        )
+    _check_page_size(page_size)
     if start < 0 or start + page_size > MAX_TOTAL_RESULTS:
         raise ConfigurationError(
             f"start + page_size must stay within {MAX_TOTAL_RESULTS} "
@@ -212,8 +304,13 @@ def _params(
     params: dict[str, Any] = {"start": start, "max_results": page_size}
     if query:
         params["search_query"] = query
-    if ids:
-        normalized = [normalize_arxiv(id) for id in ids]
+    if ids is not None:
+        normalized = [normal for id in ids if (normal := normalize_arxiv(id))]
+        if not normalized:
+            raise ConfigurationError(
+                "ids normalize to nothing; pass arXiv ids such as "
+                "'1706.03762' or 'hep-th/9711200'."
+            )
         versioned_old_style = [
             id for id in normalized if "/" in id and _VERSION_SUFFIX.search(id)
         ]
@@ -254,13 +351,9 @@ def _validate_one(
     failures: list[tuple[dict[str, Any], Exception]] | None,
 ) -> ArxivEntry | None:
     """Validate one entry dict; ``None`` when skipped under ``on_error="skip"``."""
-    if on_error not in ("raise", "skip"):
-        raise ConfigurationError(
-            f"on_error must be 'raise' or 'skip', got {on_error!r}."
-        )
     try:
         return validate_model(
-            ArxivEntry, record, request=response.request, response=response
+            ArxivEntry, record, request=attached_request(response), response=response
         )
     except ValidationError as error:
         if on_error == "raise":

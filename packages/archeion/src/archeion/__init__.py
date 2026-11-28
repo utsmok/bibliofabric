@@ -21,7 +21,7 @@ from bibliofabric.exceptions import (
 )
 
 from ._async.client import ArcheionClient
-from ._async.query import QueryClient
+from ._async.query import BATCH_SIZE, QueryClient
 from ._sync.client import ArcheionSyncClient
 from ._sync.query import QuerySyncClient
 from .atom import parse_feed
@@ -35,6 +35,7 @@ from .dialect import (
     SORT_ORDER,
 )
 from .models import ArxivAuthor, ArxivEntry, ArxivLink
+from .queries import clause, combine, date_range
 from .unwrapper import ArcheionUnwrapper
 
 __all__ = [
@@ -48,6 +49,7 @@ __all__ = [
     "ArxivEntry",
     "ArxivLink",
     "AuthError",
+    "BATCH_SIZE",
     "BibliofabricError",
     "ConfigurationError",
     "DEFAULT_PAGE_SIZE",
@@ -64,6 +66,9 @@ __all__ = [
     "TimeoutError",
     "ValidationError",
     "__version__",
+    "clause",
+    "combine",
+    "date_range",
     "get_settings",
     "parse_feed",
 ]

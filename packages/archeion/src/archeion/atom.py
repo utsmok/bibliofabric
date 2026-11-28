@@ -10,33 +10,41 @@ validates, so the models never see XML.
 from typing import Any
 from xml.etree.ElementTree import Element, ParseError, fromstring
 
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError
 
 ATOM = "{http://www.w3.org/2005/Atom}"
 OPENSEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV = "{http://arxiv.org/schemas/atom}"
 
-#: Entries whose ``id`` starts with this URL report a query error.
-ERROR_ID_PREFIX = "https://arxiv.org/api/errors"
+#: Entries whose ``id`` starts with one of these URLs report a query error.
+ERROR_ID_PREFIXES = (
+    "http://arxiv.org/api/errors",
+    "https://arxiv.org/api/errors",
+)
 
 
 def parse_feed(text: str) -> dict[str, Any]:
     """Return the feed as ``{"id", "updated", "total", "start", "per_page",
     "entries"}``.
 
-    Raises :class:`ConfigurationError` when the feed is an error feed (an
-    entry whose ``id`` points at ``https://arxiv.org/api/errors``), because
-    the API answers that for malformed ids and queries.
+    Raises :class:`APIError` when the body is not XML or its root element is
+    not an Atom ``feed`` (an HTML maintenance page, for example). Raises
+    :class:`ConfigurationError` when the feed is an error feed (an entry
+    whose ``id`` starts with an arXiv API error URL), because the API
+    answers that for malformed ids and queries.
     """
     try:
         root = fromstring(text)
     except ParseError as error:
-        raise ConfigurationError(
-            f"arXiv answered a body that is not XML: {error}"
-        ) from error
+        raise APIError(f"arXiv answered a body that is not XML: {error}") from error
+    if root.tag != f"{ATOM}feed":
+        raise APIError(
+            f"arXiv answered a body that is not an Atom feed "
+            f"(root element <{root.tag}>)"
+        )
     entries = [_entry(node) for node in root.findall(f"{ATOM}entry")]
     for entry in entries:
-        if str(entry.get("id") or "").startswith(ERROR_ID_PREFIX):
+        if str(entry.get("id") or "").startswith(ERROR_ID_PREFIXES):
             raise ConfigurationError(
                 f"arXiv rejected the query: {entry.get('summary')}"
             )
@@ -105,4 +113,4 @@ def _squash(value: str | None) -> str | None:
     return " ".join(value.split()) if value is not None else None
 
 
-__all__ = ["ERROR_ID_PREFIX", "parse_feed"]
+__all__ = ["ERROR_ID_PREFIXES", "parse_feed"]
