@@ -5,8 +5,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, override
 
-import httpx
-from bibliofabric.exceptions import NotFoundError
+from bibliofabric.exceptions import ConfigurationError, NotFoundError
 
 from ..dialect import DOAJ_JOURNAL_CSV_URL
 from ..filters import issn_query
@@ -41,9 +40,15 @@ class JournalsSyncClient(DiurnaliaResourceSyncClient[Journal]):
         Accepts the grouped (``1932-6203``) and the compact (``19326203``)
         spelling and an ISSN URL. The search matches the print and the
         electronic ISSN, because DOAJ indexes both in one field. Raises
-        ``NotFoundError`` when no journal carries the ISSN.
+        ``NotFoundError`` when no journal carries the ISSN and
+        ``ConfigurationError`` when ``select=`` is passed, because DOAJ has
+        no field selection.
         """
-        del select  # the API has no field selection
+        if select is not None:
+            raise ConfigurationError(
+                f"{type(self).__name__} does not support select=: DOAJ has no "
+                "field selection parameter."
+            )
         query = issn_query(str(id))
         page = self.search(query=query, page_size=1, params=params)
         if not page.results:
@@ -55,23 +60,14 @@ class JournalsSyncClient(DiurnaliaResourceSyncClient[Journal]):
 
         The export holds one row per journal with 52 columns (2026-11-28)
         and is about 26 MB. Read it with :func:`diurnalia.iter_journal_csv`.
-        Creates parent directories, overwrites an existing file, and returns
-        the path.
+        The download goes to a temporary file next to ``dest`` that replaces
+        ``dest`` only after the last chunk arrived, so an interrupted
+        download leaves no partial file. Parent directories are created, an
+        existing file is overwritten, and the path is returned.
         """
-        target = Path(dest)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with self._client.stream(
-            "GET", DOAJ_JOURNAL_CSV_URL, follow_redirects=True
-        ) as response:
-            _write_body(response, target)
-        return target
-
-
-def _write_body(response: httpx.Response, target: Path) -> None:
-    """Write a streamed response body to ``target`` chunk by chunk."""
-    with target.open("wb") as handle:
-        for chunk in response.iter_bytes():
-            handle.write(chunk)
+        return self._client.download(
+            DOAJ_JOURNAL_CSV_URL, dest, headers={"Accept": "text/csv, */*"}
+        )
 
 
 __all__ = ["JournalsSyncClient"]

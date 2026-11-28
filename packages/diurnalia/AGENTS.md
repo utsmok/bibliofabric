@@ -15,12 +15,13 @@ DiurnaliaClient / DiurnaliaSyncClient   # _async/client.py -> _sync/client.py
 | File(s) | Role |
 |---|---|
 | `_async/client.py` | `DiurnaliaClient(BaseApiClient)`. No credentials. Base URL `https://doaj.org/api/v4`. `default_headers` sends `Accept: application/json`. Exposes `journals` and `articles` as cached properties. |
-| `dialect.py` | Constants and `DOAJ_DIALECT`: `page` from 1, `pageSize` clamped to 50 (default 10), `max_offset` 999, `sort` supported, no query parameter (the query lives in the path), no cursor, no select. |
-| `_async/base.py` | `DiurnaliaResourceClient[E]`: `search_path()` encodes the query into the path (`/search/journals/{query}`, match-all `*` when absent) and `exists()` runs the search route because there is no id route. |
-| `_async/journals.py` | `JournalsClient[Journal]`. `get(issn)` searches `issn:<normalized>` and raises `NotFoundError` on zero results. |
-| `_async/articles.py` | `ArticlesClient[Article]`. `get(doi)` searches `doi:<normalized>` and raises `NotFoundError` on zero results. |
+| `dialect.py` | Constants and `DOAJ_DIALECT`: `page` from 1, `pageSize` clamped to 50 (default 10), `max_offset` 999, the window rule `(page - 1) * pageSize + pageSize <= 1000` (`DOAJ_MAX_RECORDS`), `sort` supported, no query parameter (the query lives in the path), no cursor, no select, plus `DOAJ_JOURNAL_CSV_URL` for the public journal CSV. |
+| `_async/base.py` | `DiurnaliaResourceClient[E]`: `search_path()` encodes the query into the path (`/search/journals/{query}`, match-all `*` when absent, blank after strip raises `ConfigurationError`), `get_by_id()` wraps the record routes and rejects a non-object body, `exists()` runs the search route because there is no id route, and `batch_size = 0` disables `batch_get()` because DOAJ has no multi-id route. |
+| `_async/journals.py` | `JournalsClient[Journal]`. `get(issn)` searches `issn:<normalized>` and raises `NotFoundError` on zero results; `select=` raises `ConfigurationError` (DOAJ has none). `download_csv()` streams the public CSV export through `BaseApiClient.download()`. |
+| `_async/articles.py` | `ArticlesClient[Article]`. `get(doi)` searches `doi:<quoted>` and raises `NotFoundError` on zero results; `select=` raises `ConfigurationError`. |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
-| `filters.py` | `issn_query()` and `doi_query()` build the fielded clauses; both normalize through `bibliofabric.ids`. |
+| `filters.py` | `issn_query()` and `doi_query()` build the fielded clauses; both normalize through `bibliofabric.ids`, accept ISSN/DOI URLs, reject values without the identifier shape, and `doi_query()` quotes Lucene special characters. |
+| `journal_csv.py` | `iter_journal_csv()` reads the downloaded CSV row by row into dicts keyed by the header; short rows are padded and cells past the header are dropped. |
 | `unwrapper.py` | `DiurnaliaUnwrapper`: `results`, `total`, and the envelope rest into `Page.meta`. Pages carry `next`/`prev` as URLs, so there is no cursor. |
 | `config.py` | `DiurnaliaSettings(BaseApiSettings)`, env prefix `DIURNALIA_`, `.env` support, `get_settings()` cached. Defaults: 1 request per second, concurrency 2 (DOAJ documents a limit of 2 per second with bursts of 5). |
 | `models/` | Pydantic v2 models (`Journal`, `Article`, and their `bibjson` parts), `extra="allow"`, SafeList/SafeStr from bibliofabric. |
@@ -39,7 +40,7 @@ Commands live at the workspace root (see the root `AGENTS.md`). Package-specific
 
 ## Testing
 
-`tests/_async/` is the source of truth (sync twin generated in `tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`). Tests without I/O live directly under `tests/` and run once (`test_models.py`, `test_queries.py`, `test_settings.py`). Tests use pytest-httpx: responses are registered with `add_response(json=...)` without URLs, and the outgoing path (query in the path, decoded by `last_path()`) and params are asserted through `httpx_mock.get_requests()`. Real payload fixtures live in `tests/fixtures/`. `tests/_async/test_live_api.py` (and `_sync`) carries the `live_api` marker and hits the real search routes.
+`tests/_async/` is the source of truth (sync twin generated in `tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`). Tests without I/O live directly under `tests/` and run once (`test_models.py`, `test_queries.py`, `test_settings.py`). Tests use pytest-httpx: responses are registered with `add_response(json=...)` without URLs, and the outgoing path (query in the path, asserted percent-encoded through `last_path()`) and params are asserted through `httpx_mock.get_requests()`. Real payload fixtures live in `tests/fixtures/`. `tests/_async/test_live_api.py` (and `_sync`) carries the `live_api` marker and hits the real search routes.
 
 ## Known gaps
 

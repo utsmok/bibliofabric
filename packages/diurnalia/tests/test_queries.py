@@ -16,12 +16,40 @@ def test_issn_query_normalizes_and_groups():
     assert issn_query("19326203") == "issn:1932-6203"
 
 
+def test_issn_query_accepts_issn_urls():
+    assert (
+        issn_query("https://portal.issn.org/resource/ISSN/1932-6203")
+        == "issn:1932-6203"
+    )
+    assert issn_query("http://issn.org/issn/19326203") == "issn:1932-6203"
+
+
 def test_doi_query_accepts_urls_and_strips_prefixes():
     assert doi_query("10.3389/fpubh.2020.00115") == "doi:10.3389/fpubh.2020.00115"
     assert (
         doi_query("https://doi.org/10.3389/fpubh.2020.00115")
         == "doi:10.3389/fpubh.2020.00115"
     )
+
+
+def test_doi_query_quotes_lucene_specials():
+    assert doi_query(
+        "10.1002/(sici)1097-4628(19970321)63:12<1591::aid-app4>3.0.co;2-x"
+    ) == (
+        "doi:10.1002/\\(sici\\)1097\\-4628\\(19970321\\)63\\:12\\<1591\\:"
+        "\\:aid\\-app4\\>3.0.co;2\\-x"
+    )
+
+
+def test_identifiers_that_are_not_issn_or_doi_are_rejected():
+    with pytest.raises(ConfigurationError, match="not a recognizable ISSN"):
+        issn_query("not-an-issn")
+    with pytest.raises(ConfigurationError, match="not a recognizable ISSN"):
+        issn_query("10.3389/fpubh.2020.00115")
+    with pytest.raises(ConfigurationError, match="not a recognizable DOI"):
+        doi_query("1932-6203")
+    with pytest.raises(ConfigurationError, match="not a recognizable DOI"):
+        doi_query("not-a-doi")
 
 
 @pytest.mark.parametrize("blank", ["", "   "])

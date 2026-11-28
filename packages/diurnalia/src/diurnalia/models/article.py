@@ -110,8 +110,24 @@ class Article(BaseModel):
 
     @property
     def issns(self) -> list[str]:
-        """The ISSNs of the journal that published the article."""
-        return list(self.bibjson.journal.issns) if self.bibjson.journal else []
+        """The ISSNs of the journal that published the article.
+
+        Reads ``bibjson.journal.issns`` first. The article search omits
+        that field while it always carries the ISSNs as ``identifier``
+        entries, so the property falls back to the identifiers with
+        ``type`` ``pissn``, ``eissn``, or ``issn``, keeping the record
+        order and dropping duplicates.
+        """
+        journal = self.bibjson.journal
+        if journal is not None and journal.issns:
+            return list(journal.issns)
+        found: list[str] = []
+        for identifier in self.bibjson.identifier:
+            if (identifier.type or "").lower() not in {"pissn", "eissn", "issn"}:
+                continue
+            if identifier.id and identifier.id not in found:
+                found.append(identifier.id)
+        return found
 
 
 __all__ = [

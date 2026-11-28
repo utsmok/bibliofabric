@@ -52,7 +52,8 @@ async def test_search_journals_smoke(live_client):
 
 
 async def test_count_journals_smoke(live_client):
-    assert await live_client.journals.count() == 23831
+    """The DOAJ registry grows and shrinks; only the order of magnitude is stable."""
+    assert await live_client.journals.count() > 20_000
 
 
 async def test_iterate_journals_smoke(live_client):

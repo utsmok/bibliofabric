@@ -1,6 +1,6 @@
 # Articles
 
-`client.articles` talks to `/api/v4/search/articles/{query}` and `/api/v4/articles/{id}` and returns `Article` models. The index holds about 14 million articles, but like every DOAJ route the search serves at most 1000 records per query. Harvest everything through the [DOAJ public data dump](https://doaj.org/docs/public-data-dump/).
+`client.articles` talks to `/api/v4/search/articles/{query}` and `/api/v4/articles/{id}` and returns `Article` models. The index holds about 14 million articles, but like every DOAJ route the search serves at most 1000 records per query. There is no public way to harvest every article: the full data dumps are given out case by case after a request to DOAJ, and only the journal CSV on the [public data dump](https://doaj.org/docs/public-data-dump/) page is open.
 
 ## Get one article by DOI
 

@@ -4,7 +4,7 @@
 from collections.abc import Mapping
 from typing import Any, override
 
-from bibliofabric.exceptions import NotFoundError
+from bibliofabric.exceptions import ConfigurationError, NotFoundError
 
 from ..filters import doi_query
 from ..models import Article
@@ -15,8 +15,8 @@ class ArticlesSyncClient(DiurnaliaResourceSyncClient[Article]):
     """Client for the ``/search/articles`` route.
 
     The route indexes about 14 million articles, but like the journals
-    route it serves at most 1000 records per query. Harvest everything
-    through the DOAJ public data dump instead.
+    route it serves at most 1000 records per query, and the full article
+    data dump needs an access grant from DOAJ.
     """
 
     path = "search/articles"
@@ -35,10 +35,16 @@ class ArticlesSyncClient(DiurnaliaResourceSyncClient[Article]):
         """Return the article with a given DOI.
 
         Accepts a bare DOI (``10.3389/fpubh.2020.00115``) and a DOI URL.
-        Raises ``NotFoundError`` when no article carries the DOI; DOAJ
-        answers such a search with a 200 envelope of zero results.
+        Raises ``NotFoundError`` when no article carries the DOI, and
+        ``ConfigurationError`` when ``select=`` is passed, because DOAJ has
+        no field selection. DOAJ answers an unknown DOI with a 200 envelope
+        of zero results.
         """
-        del select  # the API has no field selection
+        if select is not None:
+            raise ConfigurationError(
+                f"{type(self).__name__} does not support select=: DOAJ has no "
+                "field selection parameter."
+            )
         query = doi_query(str(id))
         page = self.search(query=query, page_size=1, params=params)
         if not page.results:

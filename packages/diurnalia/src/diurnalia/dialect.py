@@ -22,14 +22,20 @@ DOAJ_MAX_PAGE_SIZE = 50
 #: ``pageSize`` default of the API when the parameter is missing.
 DOAJ_DEFAULT_PAGE_SIZE = 10
 
-#: Largest ``pageSize`` one iteration requests. The API clamps larger values
+#: Largest ``pageSize`` ``iterate()`` requests. The API clamps larger values
 #: to :data:`DOAJ_MAX_PAGE_SIZE`, so asking for more only wastes bytes.
 DOAJ_ITERATE_PAGE_SIZE = 50
 
-#: Largest offset of a query. The API answers
+#: Last record one query can reach. The API answers
 #: ``(page - 1) * pageSize + pageSize <= 1000`` and rejects anything beyond
-#: with HTTP 400 ("You cannot access results beyond 1000 records"), so the
-#: last record a query can reach is number 1000 (verified 2026-11-27).
+#: with HTTP 400 ("You cannot access results beyond 1000 records"), so
+#: :data:`DOAJ_MAX_OFFSET` (999) caps the start offset of the last full page
+#: and the resource clients keep the whole window inside this record count
+#: (verified 2026-11-27).
+DOAJ_MAX_RECORDS = 1000
+
+#: Largest start offset of a query, one window short of
+#: :data:`DOAJ_MAX_RECORDS`.
 DOAJ_MAX_OFFSET = 999
 
 DOAJ_DIALECT = QueryDialect(
@@ -51,6 +57,8 @@ __all__ = [
     "DOAJ_DEFAULT_PAGE_SIZE",
     "DOAJ_DIALECT",
     "DOAJ_ITERATE_PAGE_SIZE",
+    "DOAJ_JOURNAL_CSV_URL",
     "DOAJ_MAX_OFFSET",
     "DOAJ_MAX_PAGE_SIZE",
+    "DOAJ_MAX_RECORDS",
 ]

@@ -7,6 +7,7 @@ from .conftest import load_fixture
 JOURNAL_PAGE = load_fixture("journal_by_issn.json")
 JOURNAL_BY_ID = load_fixture("journal_get_by_id.json")
 ARTICLE_PAGE = load_fixture("article_by_doi.json")
+ARTICLE_BY_ID = load_fixture("article_get_by_id.json")
 
 
 def test_journal_fields_from_real_payload():
@@ -77,3 +78,34 @@ def test_article_without_doi_reports_none():
     record = Article.model_validate({"id": "x", "bibjson": {"title": "No DOI"}})
     assert record.doi is None
     assert record.issns == []
+
+
+def test_article_issns_fall_back_to_the_identifiers():
+    """The article search leaves journal.issns empty; the identifiers carry them."""
+    record = Article.model_validate(ARTICLE_BY_ID)
+    assert record.bibjson.journal is not None
+    assert record.bibjson.journal.issns == []
+    assert record.issns == ["2296-2565"]
+    duplicated = Article.model_validate(
+        {
+            "id": "x",
+            "bibjson": {
+                "identifier": [
+                    {"type": "eissn", "id": "2296-2565"},
+                    {"type": "pissn", "id": "2296-2565"},
+                    {"type": "doi", "id": "10.1/abc"},
+                ]
+            },
+        }
+    )
+    assert duplicated.issns == ["2296-2565"]
+    with_journal_issns = Article.model_validate(
+        {
+            "id": "x",
+            "bibjson": {
+                "journal": {"issns": ["1111-2222"]},
+                "identifier": [{"type": "eissn", "id": "2296-2565"}],
+            },
+        }
+    )
+    assert with_journal_issns.issns == ["1111-2222"]
