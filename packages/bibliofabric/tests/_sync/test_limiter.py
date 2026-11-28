@@ -6,7 +6,7 @@ import pytest
 from bibliofabric._sync import _concurrency
 from bibliofabric.exceptions import NetworkError
 
-from .conftest import SyncFakeSettings
+from .conftest import FakeSettings
 
 
 def test_per_class_intervals_are_independent(monkeypatch):
@@ -129,7 +129,7 @@ def test_run_bounded_preserves_order_and_raises_first_error():
 def test_limiter_release_on_send_failure(httpx_mock, make_client):
     """A failing send must give its concurrency slot back."""
     httpx_mock.add_exception(httpx.ConnectError("boom"), url="https://fake.test/api/x")
-    client = make_client(settings=SyncFakeSettings(max_retries=0, max_concurrency=1))
+    client = make_client(settings=FakeSettings(max_retries=0, max_concurrency=1))
     with pytest.raises(NetworkError):
         client.request("GET", "x")
     # The slot was released: a follow-up request does not deadlock.

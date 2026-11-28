@@ -86,12 +86,23 @@ def test_normalize_ror():
     assert normalize_ror("ror:0524B2X58") == "0524b2x58"
     assert normalize_ror("ror.org/0524b2x58") == "0524b2x58"
     assert normalize_ror("https://www.ror.org/0524b2x58") == "0524b2x58"
+    assert normalize_ror("http://www.ror.org/0524b2x58") == "0524b2x58"
+    assert normalize_ror("www.ror.org/0524b2x58") == "0524b2x58"
 
 
 def test_normalize_issn():
     assert normalize_issn("20493630") == "2049-3630"
     assert normalize_issn("2049-3630") == "2049-3630"
     assert normalize_issn("2049363x") == "2049-363X"
+    # ISSN resolver URLs (promised by the diurnalia docs).
+    assert (
+        normalize_issn("https://portal.issn.org/resource/ISSN/2049-3630") == "2049-3630"
+    )
+    assert normalize_issn("https://issn.org/issn/20493630") == "2049-3630"
+    assert normalize_issn("https://portal.issn.org/resource/ISSN/2049-3630#feed") == (
+        "2049-3630"
+    )
+    assert normalize_issn("urn:issn:2049-3630") == "2049-3630"
 
 
 def test_strip_url_prefix():
@@ -112,8 +123,16 @@ def test_strip_url_prefix():
         ),
         (normalize_isbn, "978-0-306-40615-7", "9780306406157"),
         (normalize_isbn, "isbn:0306406152", "9780306406157"),
+        # A trailing slash on the resolver URL must not survive into the id.
+        (
+            normalize_isbn,
+            "https://www.worldcat.org/isbn/0-306-40615-2/",
+            "9780306406157",
+        ),
         # A broken ISBN-10 check digit is not converted.
         (normalize_isbn, "0-306-40615-9", "0306406159"),
+        # Unicode superscript digits neither crash nor count as digits.
+        (normalize_isbn, "03064061²2", "03064061²2"),
         (
             normalize_isni,
             "https://isni.org/isni/0000000121097254",
@@ -121,8 +140,16 @@ def test_strip_url_prefix():
         ),
         (normalize_isni, "ISNI:0000 0001 2109 725x", "0000 0001 2109 725X"),
         (normalize_isni, "0000000121", "0000000121"),
+        (
+            normalize_isni,
+            "https://isni.org/isni/0000000121097254/",
+            "0000 0001 2109 7254",
+        ),
         (normalize_arxiv, "https://arxiv.org/abs/1706.03762v7", "1706.03762v7"),
         (normalize_arxiv, "arXiv:HEP-TH/9901001", "hep-th/9901001"),
+        # The version suffix is lowercased like the rest of the id.
+        (normalize_arxiv, "1706.03762V1", "1706.03762v1"),
+        (normalize_arxiv, "https://arxiv.org/abs/1706.03762V7/", "1706.03762v7"),
         (normalize_pmid, "https://pubmed.ncbi.nlm.nih.gov/12345678/", "12345678"),
         (normalize_pmid, "PMID:12345678", "12345678"),
         (
@@ -132,19 +159,40 @@ def test_strip_url_prefix():
         ),
         (normalize_pmcid, "pmc:1234567", "PMC1234567"),
         (normalize_pmcid, "pmcid:pmc1234567", "PMC1234567"),
+        (normalize_pmcid, "pmc:1²", "1²"),
         (normalize_wikidata_qid, "https://www.wikidata.org/wiki/Q42#P3153", "Q42"),
         (normalize_wikidata_qid, "http://www.wikidata.org/entity/Q42", "Q42"),
         (normalize_wikidata_qid, "wd:p3153", "P3153"),
+        # A fragment after the trailing slash must not leave the slash behind.
+        (normalize_wikidata_qid, "https://www.wikidata.org/wiki/Q42/#P3153", "Q42"),
+        # Bare (non-www) host.
+        (normalize_wikidata_qid, "https://wikidata.org/wiki/Q42", "Q42"),
+        # Property namespace URLs return the bare property id.
+        (
+            normalize_wikidata_qid,
+            "https://www.wikidata.org/wiki/Property:P3153",
+            "P3153",
+        ),
+        (normalize_wikidata_qid, "https://wikidata.org/wiki/Property:P31", "P31"),
+        # Query strings are stripped like fragments.
+        (normalize_wikidata_qid, "https://www.wikidata.org/wiki/Q42?uselang=de", "Q42"),
         (normalize_gnd, "https://d-nb.info/gnd/4003233-9", "4003233-9"),
         (normalize_gnd, "gnd:118540258", "118540258"),
         (normalize_gnd, "118723860-x", "118723860-X"),
         (normalize_viaf, "https://viaf.org/viaf/54153165/", "54153165"),
         (normalize_viaf, "viaf:0054153165", "54153165"),
         (normalize_viaf, "VIAF/unknown", "VIAF/unknown"),
+        # Unicode superscripts pass through instead of raising ValueError.
+        (normalize_viaf, "²", "²"),
     ],
 )
 def test_normalize_identifiers(function, value, expected):
     assert function(value) == expected
+
+
+def test_normalize_doi_strips_url_fragments_and_queries():
+    assert normalize_doi("https://doi.org/10.1234/abc?utm_source=n") == "10.1234/abc"
+    assert normalize_doi("https://doi.org/10.1234/abc#tab-summary") == "10.1234/abc"
 
 
 def test_sanitize_url_and_headers():
@@ -178,7 +226,22 @@ def test_sanitize_url_and_headers():
     }
 
 
-def test_settings_constraints_and_user_agent():
+def test_settings_constraints_and_user_agent(monkeypatch: pytest.MonkeyPatch):
+    # BaseApiSettings has no env prefix, so any exported field name leaks in;
+    # drop them all before reading defaults.
+    for name in (
+        "TIMEOUT",
+        "CONNECT_TIMEOUT",
+        "FOLLOW_REDIRECTS",
+        "MAX_RETRIES",
+        "MAX_RETRY_WAIT",
+        "MAX_REQUESTS_PER_SECOND",
+        "MAX_CONCURRENCY",
+        "RATE_LIMITS",
+        "USER_AGENT",
+        "MAILTO",
+    ):
+        monkeypatch.delenv(name, raising=False)
     defaults = BaseApiSettings()
     assert defaults.follow_redirects is False
     assert defaults.connect_timeout is None

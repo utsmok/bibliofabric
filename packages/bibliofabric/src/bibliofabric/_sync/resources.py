@@ -8,15 +8,30 @@ parameters, list route, id handling).
 """
 
 import logging
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from types import GenericAlias
 from typing import Any, ClassVar, Literal, cast
 from urllib.parse import quote
 
 import httpx
-from pydantic import BaseModel, TypeAdapter, ValidationError as PydanticValidationError
+from pydantic import (
+    AliasChoices,
+    AliasPath,
+    BaseModel,
+    TypeAdapter,
+    ValidationError as PydanticValidationError,
+)
 
-from ..exceptions import ConfigurationError, NotFoundError, validate_model
+from ..exceptions import (
+    BibliofabricError,
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+    _attach_response,
+    attached_request,
+    validate_model,
+)
 from ..paging import Page, QueryDialect
 from ._concurrency import maybe_await, run_bounded
 from .client import SyncBaseApiClient
@@ -34,11 +49,22 @@ def _check_on_error(on_error: OnError) -> None:
         )
 
 
-def _response_request(response: httpx.Response) -> httpx.Request | None:
-    try:
-        return response.request
-    except RuntimeError:
-        return None
+def _alias_keys(alias: object) -> tuple[str, ...]:
+    """Field-name keys a pydantic alias can match in a raw record.
+
+    Covers plain string aliases and ``AliasChoices``/``AliasPath`` (by their
+    first path component, the key a flat record actually carries).
+    """
+    if isinstance(alias, str):
+        return (alias,)
+    if isinstance(alias, AliasChoices):
+        return tuple(
+            str(choice.path[0]) if isinstance(choice, AliasPath) else choice
+            for choice in alias.choices
+        )
+    if isinstance(alias, AliasPath):
+        return (str(alias.path[0]),)
+    return ()
 
 
 def _fire_on_page(
@@ -50,6 +76,24 @@ def _fire_on_page(
     if on_page is None:
         return
     maybe_await(on_page(page_number, next_cursor))
+
+
+def unsupported_operation(name: str) -> Callable[..., Any]:
+    """Build a method that raises :class:`ConfigurationError` when called.
+
+    Assign it in a :class:`ResourceClient` subclass for an inherited entry
+    point the upstream route cannot serve, for example
+    ``search = unsupported_operation("search")``. The message names the class
+    and the method.
+    """
+
+    def _unsupported(self: Any, *args: Any, **kwargs: Any) -> Any:
+        raise ConfigurationError(
+            f"{type(self).__name__} does not support {name}(): "
+            "the upstream API has no route for it."
+        )
+
+    return _unsupported
 
 
 class SyncResourceClient[E: BaseModel]:
@@ -65,6 +109,8 @@ class SyncResourceClient[E: BaseModel]:
       also be overridden per instance via ``dialect=``.
     - ``filters_model``: optional declaration of the accepted filter model.
     - ``batch_size``: ids per ``batch_get`` chunk; ``0`` disables ``batch_get``.
+      Assign ``unsupported_operation("search")`` (or another inherited name)
+      for entry points the route cannot serve.
     """
 
     path: str
@@ -74,6 +120,8 @@ class SyncResourceClient[E: BaseModel]:
     batch_size: ClassVar[int] = 50
     _list_adapter: ClassVar[TypeAdapter[Any] | None] = None
     _list_adapter_model: ClassVar[type[BaseModel] | None] = None
+    _declared_keys: ClassVar[frozenset[str] | None] = None
+    _declared_keys_model: ClassVar[type[BaseModel] | None] = None
 
     def __init__(
         self,
@@ -150,9 +198,11 @@ class SyncResourceClient[E: BaseModel]:
 
         The default is :attr:`path`. Override for APIs that carry the query in
         the path instead of a query parameter (for example DOAJ's
-        ``/search/journals/{query}``). Such an override makes ``query=``
-        valid on a dialect whose ``query_param`` is ``None``. ``query`` is
-        ``None`` for ``count()`` without one and for batch chunks.
+        ``/search/journals/{query}``). Overriding this method makes ``query=``
+        valid on a dialect whose ``query_param`` is ``None``: the guard checks
+        for an override, never ``search_path(None)``, so a subclass may map
+        ``None`` or ``""`` to a wildcard and may reject ``None`` itself.
+        ``query`` is ``None`` for ``count()`` without one and for batch chunks.
         """
         return self.path
 
@@ -188,7 +238,8 @@ class SyncResourceClient[E: BaseModel]:
         response = self._client.request(
             "GET", self.search_path(None), params=query_params
         )
-        records = self._client.unwrapper.results(self._client.parse_json(response))
+        with self._unwrap_context(response):
+            records = self._client.unwrapper.results(self._client.parse_json(response))
         return records, response
 
     def normalize_id(self, value: str) -> str:
@@ -227,7 +278,13 @@ class SyncResourceClient[E: BaseModel]:
         select: Sequence[str] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> E:
-        """Fetch one entity by id; 404 raises :class:`NotFoundError`."""
+        """Fetch one entity by id; 404 raises :class:`NotFoundError`.
+
+        A payload whose unwrapped item carries none of the keys the model
+        declares (by name or alias) raises :class:`ValidationError` with the
+        request and response attached, instead of validating into a model
+        whose every field holds its default.
+        """
         query_params: dict[str, Any] = {}
         if select is not None:
             if self.dialect.select_param is None:
@@ -245,9 +302,10 @@ class SyncResourceClient[E: BaseModel]:
             params=query_params or None,
         )
         body = self._client.parse_json(response)
-        data = self._client.unwrapper.item(body)
+        with self._unwrap_context(response):
+            data = self._client.unwrapper.item(body)
         return self._validate(
-            data, request=_response_request(response), response=response
+            data, request=attached_request(response), response=response
         )
 
     def exists(self, id: str | int) -> bool:
@@ -295,13 +353,17 @@ class SyncResourceClient[E: BaseModel]:
         )
         body = self._client.parse_json(response)
         unwrapper = self._client.unwrapper
-        results = self._validate_records(
-            unwrapper.results(body),
-            on_error=on_error,
-            failures=failures,
-            request=_response_request(response),
-            response=response,
-        )
+        with self._unwrap_context(response):
+            results = self._validate_records(
+                unwrapper.results(body),
+                on_error=on_error,
+                failures=failures,
+                request=attached_request(response),
+                response=response,
+            )
+            total = unwrapper.total(body)
+            next_cursor = unwrapper.next_cursor(body)
+            meta = unwrapper.meta(body)
         effective_page = page
         if (
             effective_page is None
@@ -314,10 +376,10 @@ class SyncResourceClient[E: BaseModel]:
             effective_page = self.dialect.page_start
         return Page(
             results=results,
-            total=unwrapper.total(body),
-            next_cursor=unwrapper.next_cursor(body),
+            total=total,
+            next_cursor=next_cursor,
             page=effective_page,
-            meta=unwrapper.meta(body),
+            meta=meta,
         )
 
     def iterate(
@@ -468,7 +530,9 @@ class SyncResourceClient[E: BaseModel]:
         response = self._client.request(
             "GET", self.search_path(query), params=query_params
         )
-        return self._client.unwrapper.total(self._client.parse_json(response)) or 0
+        with self._unwrap_context(response):
+            total = self._client.unwrapper.total(self._client.parse_json(response))
+        return total or 0
 
     def batch_get(
         self,
@@ -528,7 +592,7 @@ class SyncResourceClient[E: BaseModel]:
                 records,
                 on_error=on_error,
                 failures=chunk_failures if failures is not None else None,
-                request=_response_request(response),
+                request=attached_request(response),
                 response=response,
             )
             for entity in entities:
@@ -582,11 +646,11 @@ class SyncResourceClient[E: BaseModel]:
         if (
             query is not None
             and dialect.query_param is None
-            and self.search_path(query) == self.search_path(None)
+            and type(self).search_path is SyncResourceClient.search_path
         ):
             raise ConfigurationError(
                 f"{type(self).__name__} does not support free-text query "
-                "(dialect.query_param is None and search_path ignores it)."
+                "(dialect.query_param is None and search_path is not overridden)."
             )
         if select is not None and dialect.select_param is None:
             raise ConfigurationError(
@@ -649,6 +713,66 @@ class SyncResourceClient[E: BaseModel]:
             cls._list_adapter_model = self.model
         return cast(TypeAdapter[list[E]], adapter)
 
+    def _model_keys(self) -> frozenset[str]:
+        """Field names and validation aliases the model can match in a record.
+
+        Cached per subclass, like the list adapter. Empty for models that
+        declare no fields, which exempts them from the foreign-record guard.
+        """
+        cls = type(self)
+        cached = cls.__dict__.get("_declared_keys")
+        if cached is None or cls.__dict__.get("_declared_keys_model") is not self.model:
+            keys: set[str] = set()
+            for name, field in self.model.model_fields.items():
+                keys.add(name)
+                keys.update(_alias_keys(field.validation_alias or field.alias))
+            cls._declared_keys = frozenset(keys)
+            cls._declared_keys_model = self.model
+        return cast(frozenset[str], cls._declared_keys)
+
+    def _require_declared_key(
+        self,
+        record: object,
+        *,
+        request: httpx.Request | None = None,
+        response: httpx.Response | None = None,
+    ) -> None:
+        """Raise ``ValidationError`` when ``record`` has no key the model declares.
+
+        Without the guard, a record of foreign shape validates into a model
+        whose every field holds its default. Request and response are attached
+        so the error names the HTTP call that produced the payload.
+        """
+        declared = self._model_keys()
+        if not declared or not isinstance(record, dict) or record.keys() & declared:
+            return
+        present = ", ".join(sorted(str(key) for key in record)) or "none"
+        raise ValidationError(
+            f"Record contains none of the fields declared by "
+            f"{self.model.__name__} (got keys: {present}).",
+            raw=record,
+            error=ValueError(f"no key matches the fields of {self.model.__name__}"),
+            model_name=self.model.__name__,
+            request=request,
+            response=response,
+        )
+
+    @contextmanager
+    def _unwrap_context(self, response: httpx.Response) -> Generator[None]:
+        """Give an unwrapper error the request and response of its call.
+
+        An unwrapper reads only the parsed body, so the error it raises for a
+        wrong envelope (``APIError``, ``NotFoundError``, ``RateLimitError``)
+        carries no HTTP context. An error raised inside the ``with`` block
+        without a response gets ``response`` and its request attached.
+        """
+        try:
+            yield
+        except BibliofabricError as error:
+            if error.response is None:
+                _attach_response(error, response, self._client._redacted_query_params)
+            raise
+
     def _validate(
         self,
         data: dict[str, Any],
@@ -656,6 +780,7 @@ class SyncResourceClient[E: BaseModel]:
         request: httpx.Request | None = None,
         response: httpx.Response | None = None,
     ) -> E:
+        self._require_declared_key(data, request=request, response=response)
         return validate_model(self.model, data, request=request, response=response)
 
     def _validate_records(
@@ -677,6 +802,8 @@ class SyncResourceClient[E: BaseModel]:
         if not records:
             return []
         if on_error == "raise":
+            for record in records:
+                self._require_declared_key(record, request=request, response=response)
             try:
                 return self._get_list_adapter().validate_python(records)
             except PydanticValidationError:
@@ -705,7 +832,23 @@ class SyncResourceClient[E: BaseModel]:
         request: httpx.Request | None = None,
         response: httpx.Response | None = None,
     ) -> E | None:
-        """Validate a record; on failure raise, or skip and record it."""
+        """Validate a record; on failure raise, or skip and record it.
+
+        A record of foreign shape (no key the model declares) is handled like
+        any other validation failure: raised, or skipped into ``failures``.
+        """
+        try:
+            self._require_declared_key(record, request=request, response=response)
+        except ValidationError as error:
+            if on_error == "skip":
+                if failures is not None:
+                    failures.append((record, error))
+                logger.warning(
+                    "Skipping record that matches no field of %s",
+                    self.model.__name__,
+                )
+                return None
+            raise
         try:
             return self.model.model_validate(record)
         except PydanticValidationError as error:
@@ -761,13 +904,14 @@ class SyncResourceClient[E: BaseModel]:
             )
             body = self._client.parse_json(response)
             unwrapper = self._client.unwrapper
-            results = unwrapper.results(body)
-            next_cursor = unwrapper.next_cursor(body)
+            with self._unwrap_context(response):
+                results = unwrapper.results(body)
+                next_cursor = unwrapper.next_cursor(body)
             if next_cursor == current:  # Solr-style APIs echo the cursor when exhausted
                 next_cursor = None
             page_number += 1
             stopped = False
-            req = _response_request(response)
+            req = attached_request(response)
             if on_error == "raise":
                 batch = results[: limit - fetched] if limit is not None else results
                 entities = self._validate_records(
@@ -843,11 +987,12 @@ class SyncResourceClient[E: BaseModel]:
             )
             body = self._client.parse_json(response)
             unwrapper = self._client.unwrapper
-            results = unwrapper.results(body)
-            total = unwrapper.total(body)
+            with self._unwrap_context(response):
+                results = unwrapper.results(body)
+                total = unwrapper.total(body)
             seen += len(results)
             stopped = False
-            req = _response_request(response)
+            req = attached_request(response)
             if on_error == "raise":
                 batch = results[: limit - fetched] if limit is not None else results
                 entities = self._validate_records(

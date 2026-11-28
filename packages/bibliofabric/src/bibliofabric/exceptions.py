@@ -26,8 +26,13 @@ _ERROR_BODY_KEYS = (
 _MAX_BODY_SUMMARY_CHARS = 250
 
 
-def _extract_request(response: httpx.Response | None) -> httpx.Request | None:
-    """Return ``response.request`` when attached, else ``None``."""
+def attached_request(response: httpx.Response | None) -> httpx.Request | None:
+    """Return the request that produced ``response``, or ``None`` when detached.
+
+    A response built by hand, or a mock response, has no request, and reading
+    ``response.request`` on it raises ``RuntimeError``. Pass the result as
+    ``request=`` to :func:`validate_model` or to an exception constructor.
+    """
     if response is None:
         return None
     try:
@@ -116,7 +121,7 @@ class BibliofabricError(Exception):
         super().__init__(message)
         self.message = message
         self.response = response
-        self.request = request if request is not None else _extract_request(response)
+        self.request = request if request is not None else attached_request(response)
         self._redacted_query_params: frozenset[str] = frozenset(redacted_query_params)
 
     @property
@@ -127,7 +132,7 @@ class BibliofabricError(Exception):
     def __str__(self) -> str:
         extra = self._redacted_query_params
         message = sanitize_url(self.message, extra_params=extra)
-        request = _extract_request(self.response) or self.request
+        request = attached_request(self.response) or self.request
         if self.response is not None:
             if request is not None:
                 return (
@@ -268,6 +273,23 @@ class ValidationError(BibliofabricError):
         self.model_name = model_name
 
 
+def _attach_response(
+    error: BibliofabricError,
+    response: httpx.Response,
+    redacted_query_params: Collection[str],
+) -> None:
+    """Give ``error`` the request and response of the call that produced its body.
+
+    An unwrapper reads only the parsed body, so the error it raises for a
+    wrong envelope carries no HTTP context. The resource client that made the
+    call adds it here. ``redacted_query_params`` are the client's secret query
+    parameter names, so a credential stays out of the error text.
+    """
+    error.response = response
+    error.request = error.request or attached_request(response)
+    error._redacted_query_params = frozenset(redacted_query_params)
+
+
 def validate_model[M: BaseModel](
     model: type[M],
     data: Any,
@@ -292,6 +314,7 @@ def validate_model[M: BaseModel](
 __all__ = [
     "APIError",
     "AuthError",
+    "attached_request",
     "BibliofabricError",
     "ConfigurationError",
     "NetworkError",

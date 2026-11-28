@@ -22,7 +22,9 @@ _ROR_PREFIXES = (
     "https://ror.org/",
     "http://ror.org/",
     "https://www.ror.org/",
+    "http://www.ror.org/",
     "ror.org/",
+    "www.ror.org/",
     "ror:",
 )
 _ISBN_PREFIXES = (
@@ -36,6 +38,16 @@ _ISNI_PREFIXES = (
     "https://isni.org/",
     "http://isni.org/",
     "isni:",
+)
+_ISSN_PREFIXES = (
+    "https://portal.issn.org/resource/issn/",
+    "http://portal.issn.org/resource/issn/",
+    "https://issn.org/issn/",
+    "http://issn.org/issn/",
+    "https://www.issn.org/issn/",
+    "http://www.issn.org/issn/",
+    "urn:issn:",
+    "issn:",
 )
 _ARXIV_PREFIXES = (
     "https://arxiv.org/abs/",
@@ -59,14 +71,23 @@ _PMCID_PREFIXES = (
     "pmc:",
 )
 _WIKIDATA_PREFIXES = (
+    "https://www.wikidata.org/wiki/Property:",
+    "http://www.wikidata.org/wiki/Property:",
+    "https://wikidata.org/wiki/Property:",
+    "http://wikidata.org/wiki/Property:",
     "https://www.wikidata.org/wiki/",
     "http://www.wikidata.org/wiki/",
+    "https://wikidata.org/wiki/",
+    "http://wikidata.org/wiki/",
     "https://www.wikidata.org/entity/",
     "http://www.wikidata.org/entity/",
+    "https://wikidata.org/entity/",
+    "http://wikidata.org/entity/",
     "wikidata:",
     "wd:",
+    "property:",
 )
-_GND_PREFIXES = ("https://d-nb.info/gnd/", "http://d-nb.info/gnd/", "gnd:", "gdz:")
+_GND_PREFIXES = ("https://d-nb.info/gnd/", "http://d-nb.info/gnd/", "gnd:")
 _VIAF_PREFIXES = ("https://viaf.org/viaf/", "http://viaf.org/viaf/", "viaf:")
 
 _ORCID_LENGTH = 16
@@ -83,6 +104,24 @@ def _compact(value: str) -> str:
     return value.replace("-", "").replace(" ", "").upper()
 
 
+def _is_ascii_digits(value: str) -> bool:
+    """Whether ``value`` is one or more ASCII digits.
+
+    Unicode digits such as ``²`` pass ``str.isdigit()`` but crash ``int()``,
+    so the digit checks below must reject them.
+    """
+    return bool(value) and value.isascii() and value.isdigit()
+
+
+def _tidy(value: str) -> str:
+    """Drop a trailing ``#fragment`` or ``?query``, then any trailing slashes.
+
+    Applied after URL prefixes are stripped, so ``https://.../id#frag`` and
+    ``https://.../id/`` tidy to the bare identifier.
+    """
+    return value.partition("#")[0].partition("?")[0].rstrip("/")
+
+
 def _isbn_13_check_digit(stem: str) -> str:
     """Return the ISBN-13 check digit of a 12-digit stem."""
     total = sum(
@@ -94,7 +133,7 @@ def _isbn_13_check_digit(stem: str) -> str:
 def _is_valid_isbn_10(isbn10: str) -> bool:
     if (
         len(isbn10) != _ISBN_10_LENGTH
-        or not isbn10[:-1].isdigit()
+        or not _is_ascii_digits(isbn10[:-1])
         or isbn10[-1] not in _DIGITS_X
     ):
         return False
@@ -115,8 +154,11 @@ def strip_url_prefix(value: str, prefixes: Iterable[str]) -> str:
 
 
 def normalize_doi(value: str) -> str:
-    """Return the bare DOI, lowercased: DOI names are case-insensitive."""
-    return strip_url_prefix(value, _DOI_PREFIXES).lower()
+    """Return the bare DOI, lowercased: DOI names are case-insensitive.
+
+    Resolver URLs lose their ``#fragment`` and ``?query`` parts.
+    """
+    return _tidy(strip_url_prefix(value, _DOI_PREFIXES)).lower()
 
 
 def is_doi(value: str) -> bool:
@@ -126,11 +168,11 @@ def is_doi(value: str) -> bool:
 
 def normalize_orcid(value: str) -> str:
     """Return the ORCID iD in hyphenated form (``0000-0002-1825-0097``)."""
-    stripped = strip_url_prefix(value, _ORCID_PREFIXES).rstrip("/")
+    stripped = _tidy(strip_url_prefix(value, _ORCID_PREFIXES))
     compact = _compact(stripped)
     if (
         len(compact) == _ORCID_LENGTH
-        and compact[:-1].isdigit()
+        and _is_ascii_digits(compact[:-1])
         and compact[-1] in "0123456789X"
     ):
         return "-".join(compact[index : index + 4] for index in range(0, 16, 4))
@@ -138,18 +180,26 @@ def normalize_orcid(value: str) -> str:
 
 
 def normalize_ror(value: str) -> str:
-    """Return the bare ROR id, lowercased."""
-    return strip_url_prefix(value, _ROR_PREFIXES).rstrip("/").lower()
+    """Return the bare ROR id, lowercased.
+
+    Accepts ``ror.org/``, ``www.ror.org/``, and ``ror:`` prefixes in either
+    scheme.
+    """
+    return _tidy(strip_url_prefix(value, _ROR_PREFIXES)).lower()
 
 
 def normalize_issn(value: str) -> str:
-    """Return the ISSN in hyphenated uppercase form (``2049-3630``)."""
-    stripped = value.strip().upper()
+    """Return the ISSN in hyphenated uppercase form (``2049-3630``).
+
+    ISSN Portal URLs are accepted too, for example
+    ``https://portal.issn.org/resource/ISSN/2049-3630``.
+    """
+    stripped = _tidy(strip_url_prefix(value, _ISSN_PREFIXES)).upper()
     compact = _compact(stripped)
     if (
         len(compact) == _ISSN_LENGTH
-        and compact[:4].isdigit()
-        and compact[4:-1].isdigit()
+        and _is_ascii_digits(compact[:4])
+        and _is_ascii_digits(compact[4:-1])
         and compact[-1] in "0123456789X"
     ):
         return f"{compact[:4]}-{compact[4:]}"
@@ -163,7 +213,7 @@ def normalize_isbn(value: str) -> str:
     check digit. Any other value comes back compacted: hyphens and spaces
     removed, uppercased.
     """
-    compact = _compact(strip_url_prefix(value, _ISBN_PREFIXES))
+    compact = _compact(_tidy(strip_url_prefix(value, _ISBN_PREFIXES)))
     if not _is_valid_isbn_10(compact):
         return compact
     stem = f"978{compact[:-1]}"
@@ -172,10 +222,10 @@ def normalize_isbn(value: str) -> str:
 
 def normalize_isni(value: str) -> str:
     """Return the ISNI as four groups of four characters (``0000 0001 2109 7254``)."""
-    compact = _compact(strip_url_prefix(value, _ISNI_PREFIXES))
+    compact = _compact(_tidy(strip_url_prefix(value, _ISNI_PREFIXES)))
     if (
         len(compact) == _ISNI_LENGTH
-        and compact[:-1].isdigit()
+        and _is_ascii_digits(compact[:-1])
         and compact[-1] in _DIGITS_X
     ):
         return " ".join(
@@ -185,44 +235,48 @@ def normalize_isni(value: str) -> str:
 
 
 def normalize_arxiv(value: str) -> str:
-    """Return the bare arXiv id (``1706.03762`` or ``hep-th/9901001``).
+    """Return the bare arXiv id, lowercased (``1706.03762v1``).
 
-    Version suffixes are kept as given; old-style ids are lowercased.
+    The version suffix is lowercased too, so ``1706.03762V1`` becomes
+    ``1706.03762v1``; old-style ids are lowercased as before.
     """
-    stripped = strip_url_prefix(value, _ARXIV_PREFIXES).rstrip("/")
-    category, slash, tail = stripped.partition("/")
-    return f"{category.lower()}/{tail.lower()}" if slash else stripped
+    return _tidy(strip_url_prefix(value, _ARXIV_PREFIXES)).lower()
 
 
 def normalize_pmid(value: str) -> str:
     """Return the bare PubMed id (``12345678``)."""
-    return strip_url_prefix(value, _PMID_PREFIXES).rstrip("/")
+    return _tidy(strip_url_prefix(value, _PMID_PREFIXES))
 
 
 def normalize_pmcid(value: str) -> str:
     """Return the PubMed Central id as ``PMC1234567``; bare digits get the prefix."""
-    stripped = strip_url_prefix(value, _PMCID_PREFIXES).rstrip("/")
-    if stripped.isdigit():
+    stripped = _tidy(strip_url_prefix(value, _PMCID_PREFIXES))
+    if _is_ascii_digits(stripped):
         return f"PMC{stripped}"
     return stripped.upper()
 
 
 def normalize_wikidata_qid(value: str) -> str:
-    """Return the Wikidata entity id as ``Q42`` (or a property id such as ``P3153``)."""
-    stripped = strip_url_prefix(value, _WIKIDATA_PREFIXES)
-    return stripped.rstrip("/").partition("#")[0].upper()
+    """Return the Wikidata entity id as ``Q42`` (or a property id such as ``P3153``).
+
+    Accepts ``www.wikidata.org`` and bare ``wikidata.org`` URLs, the
+    ``Property:`` namespace (``https://www.wikidata.org/wiki/Property:P31``),
+    and ``#fragment`` or ``?query`` suffixes on those URLs.
+    """
+    stripped = _tidy(strip_url_prefix(value, _WIKIDATA_PREFIXES))
+    return stripped.upper()
 
 
 def normalize_gnd(value: str) -> str:
     """Return the bare GND id (``118540258`` or ``4003233-9``), ``X`` check digits kept."""
-    stripped = strip_url_prefix(value, _GND_PREFIXES).rstrip("/")
+    stripped = _tidy(strip_url_prefix(value, _GND_PREFIXES))
     return f"{stripped[:-1]}X" if stripped.endswith("x") else stripped
 
 
 def normalize_viaf(value: str) -> str:
     """Return the bare VIAF cluster number without leading zeros (``54153165``)."""
-    stripped = strip_url_prefix(value, _VIAF_PREFIXES).rstrip("/")
-    return str(int(stripped)) if stripped.isdigit() else stripped
+    stripped = _tidy(strip_url_prefix(value, _VIAF_PREFIXES))
+    return str(int(stripped)) if _is_ascii_digits(stripped) else stripped
 
 
 __all__ = [

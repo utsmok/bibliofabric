@@ -33,11 +33,25 @@ never parses response models; resource clients do that through a
   property to pin one representation for a whole API, for example
   `{"Accept": "application/vnd.orcid+json"}` for ORCID or
   `{"Accept": "application/ld+json"}` for the ISSN Portal. Per-call
-  `headers=` entries win, matched case-insensitively.
+  `headers=` entries win, matched case-insensitively. A `User-Agent` pinned
+  in `default_headers` also wins over the fallback User-Agent that is
+  injected for a caller-owned `http_client`.
 - Pass `follow_redirects=True | False | None` on `request()` and `stream()`.
   The default `None` keeps `settings.follow_redirects`. `False` returns the 3xx
   response itself so the caller can read its `Location` header. `True` follows
   redirects, including to another host (content negotiation through doi.org).
+  A redirect that changes the origin (scheme, host, or port) never carries
+  headers or query parameters that the auth strategy added, so credentials do
+  not cross to another host; caller-supplied `Authorization` and `Cookie`
+  headers are dropped on origin changes as httpx does. Redirects are followed
+  hop by hop, up to the http client's `max_redirects`, and the http client's
+  cookie jar fills the `Cookie` header of each hop with the cookies stored for
+  that host, as httpx's own redirect handling does.
+- `download(path, dest, *, headers=None, follow_redirects=True)` streams a
+  response body into a temporary file next to `dest` and moves it over `dest`
+  after the last chunk arrived, so an interrupted download leaves no partial
+  file and an existing file stays untouched. Parent directories are created
+  when missing. The sync twin is `SyncBaseApiClient.download`.
 - Throttling is configured with `settings.max_requests_per_second`,
   `settings.rate_limits`, and `settings.max_concurrency`. Owned `httpx` clients
   also auto-size `httpx.Limits` from `max_concurrency` and honor

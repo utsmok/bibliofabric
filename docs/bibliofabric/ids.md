@@ -8,17 +8,22 @@ clients. They never URL-encode; clients add API-specific encoding on top.
 | `normalize_doi` | Strips `https://doi.org/`, `dx.doi.org`, and `doi:` prefixes, trims, lowercases |
 | `is_doi` | Whether the value looks like a bare DOI |
 | `normalize_orcid` | Strips prefixes, returns the hyphenated 16-character form |
-| `normalize_ror` | Strips prefixes, lowercases |
-| `normalize_issn` | Returns the hyphenated uppercase form (`2049-3630`) |
+| `normalize_ror` | Strips `https://ror.org/`, `https://www.ror.org/`, `http://www.ror.org/`, and `ror:` prefixes, lowercases |
+| `normalize_issn` | Returns the hyphenated uppercase form (`2049-3630`); accepts ISSN Portal URLs such as `https://portal.issn.org/resource/ISSN/2049-3630` |
 | `normalize_isbn` | A valid ISBN-10 converts to its 978-prefixed ISBN-13 with a recomputed check digit; anything else comes back with hyphens and spaces removed and uppercased |
 | `normalize_isni` | Four groups of four characters (`0000 0001 2109 7254`) |
-| `normalize_arxiv` | Bare id; old-style ids lowercased; version suffix kept |
+| `normalize_arxiv` | Bare id, lowercased, so the version suffix normalizes too (`1706.03762V1` to `1706.03762v1`) |
 | `normalize_pmid` | Bare digits; strips `https://pubmed.ncbi.nlm.nih.gov/`, `pubmed:`, `pmid:` |
 | `normalize_pmcid` | `PMC1234567`; bare digits get the `PMC` prefix |
-| `normalize_wikidata_qid` | `Q42` or a property id such as `P3153`; strips `wikidata:`, `wd:`, wikidata.org URLs, and a `#fragment` |
+| `normalize_wikidata_qid` | `Q42` or a property id such as `P3153`; strips `wikidata:`, `wd:`, wikidata.org URLs (with or without `www`), `Property:` URLs, a `#fragment`, and a `?query` |
 | `normalize_gnd` | Bare id; a trailing `x` check digit becomes `X` |
 | `normalize_viaf` | Bare cluster number without leading zeros |
 | `strip_url_prefix` | Removes the first matching prefix, case-insensitively |
+
+The normalizers that strip URL prefixes also remove a `#fragment` and a
+`?query` before trailing slashes, so a resolver URL with trailing slash
+normalizes like the bare id (`normalize_isbn`, `normalize_isni`). Digit checks
+reject non-ASCII digits such as `²` instead of raising `ValueError`.
 
 ## API reference
 

@@ -19,13 +19,13 @@ from pydantic import BaseModel
 BASE_URL = "https://fake.test/api"
 
 
-class SyncWidget(BaseModel):
+class Widget(BaseModel):
     id: str = ""
     title: str = ""
     doi: str | None = None
 
 
-class SyncFakeUnwrapper:
+class FakeUnwrapper:
     """Unwraps the fake flat envelope; single-item bodies are the record itself."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
@@ -84,36 +84,58 @@ CURSOR_DIALECT = QueryDialect(
 )
 
 
-class SyncWidgets(SyncResourceClient[SyncWidget]):
+class Widgets(SyncResourceClient[Widget]):
     path = "works"
-    model = SyncWidget
+    model = Widget
     dialect: ClassVar[QueryDialect]
 
 
-class SyncPageWidgets(SyncWidgets):
+class PageWidgets(Widgets):
     dialect = PAGE_DIALECT
 
 
-class SyncOffsetWidgets(SyncWidgets):
+class OffsetWidgets(Widgets):
     dialect = OFFSET_DIALECT
 
 
-class SyncZeroStartWidgets(SyncWidgets):
+class ZeroStartWidgets(Widgets):
     dialect = ZERO_START_DIALECT
 
 
-class SyncCursorWidgets(SyncWidgets):
+class CursorWidgets(Widgets):
     dialect = CURSOR_DIALECT
     batch_size = 2
 
 
-class SyncDoiWidgets(SyncCursorWidgets):
+class DoiWidgets(CursorWidgets):
     def normalize_id(self, value: str) -> str:
         return normalize_doi(value)
 
 
-class SyncFakeSettings(BaseApiSettings):
-    pass
+class FakeSettings(BaseApiSettings):
+    """Test settings that never read the process environment or ``.env``.
+
+    Every field ``BaseApiSettings`` could pick up from the environment is
+    pinned explicitly, so exporting ``USER_AGENT``, ``FOLLOW_REDIRECTS``, or
+    ``MAX_RETRIES`` cannot change test behavior; tests override through
+    keyword arguments as usual.
+    """
+
+    def __init__(self, **kwargs: Any) -> None:
+        defaults: dict[str, Any] = {
+            "timeout": 30.0,
+            "connect_timeout": None,
+            "follow_redirects": False,
+            "max_retries": 3,
+            "max_retry_wait": 60.0,
+            "max_requests_per_second": None,
+            "max_concurrency": 10,
+            "rate_limits": {},
+            "user_agent": None,
+            "mailto": None,
+        }
+        defaults.update(kwargs)
+        super().__init__(_env_file=None, **defaults)
 
 
 @pytest.fixture
@@ -122,10 +144,10 @@ def make_client(httpx_mock: Any):
 
     def _make(**kwargs: Any) -> SyncBaseApiClient:
         http = httpx.Client(base_url=BASE_URL)
-        kwargs.setdefault("settings", SyncFakeSettings())
+        kwargs.setdefault("settings", FakeSettings())
         return SyncBaseApiClient(
             base_url=BASE_URL,
-            unwrapper=SyncFakeUnwrapper(),
+            unwrapper=FakeUnwrapper(),
             http_client=http,
             **kwargs,
         )

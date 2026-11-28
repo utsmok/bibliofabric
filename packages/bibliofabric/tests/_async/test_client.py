@@ -862,7 +862,7 @@ async def test_default_headers_sent_and_overridden_per_call(httpx_mock, make_cli
     try:
         await client.request("GET", "record")
         await client.request("GET", "xml", headers={"accept": "application/xml"})
-        async with client.stream("GET", "file") as response:
+        async with client.stream("GET", "file", follow_redirects=True) as response:
             await response.aread()
     finally:
         await client.aclose()
@@ -913,3 +913,157 @@ async def test_follow_redirects_overrides_the_setting_per_call(httpx_mock, make_
         assert response.status_code == 302
     finally:
         await following.aclose()
+
+
+class _UAPinnedClient(BaseApiClient):
+    @property
+    def default_headers(self) -> Mapping[str, str]:
+        return {"User-Agent": "family-client/1.0"}
+
+
+async def test_default_user_agent_wins_over_injected_fallback(httpx_mock):
+    httpx_mock.add_response(url=f"{BASE_URL}/ping", json={"ok": True})
+    shared = httpx.AsyncClient()  # caller-owned; default UA is python-httpx/...
+    client = _UAPinnedClient(
+        base_url=BASE_URL,
+        settings=FakeSettings(),
+        unwrapper=FakeUnwrapper(),
+        http_client=shared,
+    )
+    try:
+        await client.get_json("ping")
+    finally:
+        await client.aclose()
+        await shared.aclose()
+    sent = httpx_mock.get_requests()[0]
+    assert sent.headers["User-Agent"] == "family-client/1.0"
+
+
+async def test_get_json_forwards_follow_redirects_and_retry(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/resolve",
+        status_code=302,
+        headers={"Location": f"{BASE_URL}/landing"},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/landing", json={"ok": True})
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/flaky", status_code=500, json={"error": "boom"}
+    )
+    client = make_client(settings=FakeSettings(max_retries=0))
+    assert await client.get_json("resolve", follow_redirects=True) == {"ok": True}
+    # retry=False must reach request(): exactly one request, no retries.
+    with pytest.raises(APIError):
+        await client.get_json("flaky", retry=False)
+    assert len(httpx_mock.get_requests()) == 3
+
+
+async def test_cross_origin_redirect_drops_auth_headers_and_params(
+    httpx_mock, make_client
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start",
+        status_code=302,
+        headers={"Location": "https://other.example/landing?next=1"},
+    )
+    httpx_mock.add_response(url="https://other.example/landing?next=1", json={"ok": 1})
+    client = make_client(
+        auth=HeaderAuth("X-Api-Key", "secret"),
+        settings=FakeSettings(max_retries=0, follow_redirects=True),
+    )
+    try:
+        response = await client.request(
+            "GET",
+            "start",
+            headers={"Authorization": "Bearer caller"},
+            follow_redirects=True,
+        )
+    finally:
+        await client.aclose()
+    assert response.json() == {"ok": 1}
+    first, second = httpx_mock.get_requests()
+    assert first.headers["X-Api-Key"] == "secret"
+    assert "x-api-key" not in second.headers
+    # The caller-supplied Authorization header follows the httpx rule: dropped.
+    assert "authorization" not in second.headers
+
+
+async def test_same_origin_redirect_keeps_auth_headers(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start",
+        status_code=302,
+        headers={"Location": f"{BASE_URL}/landing"},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/landing", json={"ok": 1})
+    client = make_client(
+        auth=HeaderAuth("X-Api-Key", "secret"),
+        settings=FakeSettings(max_retries=0, follow_redirects=True),
+    )
+    try:
+        response = await client.request("GET", "start", follow_redirects=True)
+    finally:
+        await client.aclose()
+    assert response.json() == {"ok": 1}
+    _, second = httpx_mock.get_requests()
+    assert second.headers["X-Api-Key"] == "secret"
+
+
+async def test_redirect_hops_carry_the_client_cookie_jar(httpx_mock, make_client):
+    # Following hop by hop must keep what httpx does on a redirect: the cookie
+    # jar fills the Cookie header with the cookies stored for the next host.
+    cookie = {"Set-Cookie": "session=abc; Path=/"}
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start",
+        status_code=302,
+        headers={"Location": f"{BASE_URL}/landing#top", **cookie},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/landing", json={"ok": 1})
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/away",
+        status_code=302,
+        headers={"Location": "https://other.example/landing", **cookie},
+    )
+    httpx_mock.add_response(url="https://other.example/landing", json={"ok": 2})
+    client = make_client(settings=FakeSettings(max_retries=0, follow_redirects=True))
+    try:
+        await client.request("GET", "start", follow_redirects=True)
+        await client.request("GET", "away", follow_redirects=True)
+    finally:
+        await client.aclose()
+    same_origin, cross_origin = httpx_mock.get_requests()[1::2]
+    assert same_origin.headers["Cookie"] == "session=abc"
+    assert "cookie" not in cross_origin.headers
+
+
+async def test_stream_cross_origin_redirect_drops_auth_headers(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/file",
+        status_code=302,
+        headers={"Location": "https://other.example/file"},
+    )
+    httpx_mock.add_response(url="https://other.example/file", content=b"payload")
+    client = make_client(
+        auth=HeaderAuth("X-Api-Key", "secret"),
+        settings=FakeSettings(max_retries=0, follow_redirects=True),
+    )
+    try:
+        async with client.stream("GET", "file", follow_redirects=True) as response:
+            body = await response.aread()
+    finally:
+        await client.aclose()
+    assert body == b"payload"
+    _, second = httpx_mock.get_requests()
+    assert "x-api-key" not in second.headers
+
+
+def test_invalidate_token_only_clears_the_failed_token():
+    auth = ClientCredentialsAuth("id", "sec", "https://auth.test/token")
+    auth._access_token = "fresh"
+    # A concurrent 401 for the previous token must not discard the fresh one.
+    auth.invalidate_token("stale")
+    assert auth._access_token == "fresh"
+    auth.invalidate_token("fresh")
+    assert auth._access_token is None
+    # Without a failed token the cache always clears.
+    auth._access_token = "tok"
+    auth.invalidate_token()
+    assert auth._access_token is None

@@ -48,8 +48,11 @@ class AuthStrategy(Protocol):
     ``redacted_headers`` (``frozenset[str]``) naming custom query parameters
     or headers whose values should be scrubbed from logs and error messages;
     when omitted, both default to empty sets. Token-caching strategies may
-    also expose ``invalidate_token() -> None`` so ``BaseApiClient`` can
-    refresh the token and retry once on HTTP 401.
+    also expose ``invalidate_token(failed_token=None) -> None`` so
+    ``BaseApiClient`` can refresh the token and retry once on HTTP 401.
+    ``failed_token`` is the credential the API rejected (the ``Authorization``
+    value without the ``Bearer `` scheme); the cache is cleared only when it
+    still holds that token, so concurrent 401s never drop a fresh token.
     """
 
     async def async_authenticate(self, request: httpx.Request) -> None:
@@ -224,8 +227,17 @@ class _OAuth2TokenAuth:
         self._async_lock: asyncio.Lock | None = None
         self._sync_lock = threading.Lock()
 
-    def invalidate_token(self) -> None:
-        """Drop any cached access token so the next request fetches a fresh one."""
+    def invalidate_token(self, failed_token: str | None = None) -> None:
+        """Drop the cached access token so the next request fetches a fresh one.
+
+        With ``failed_token`` given (the token a 401 rejected, as passed by
+        ``BaseApiClient._invalidate_auth_token``), the cache is cleared only
+        when it still holds that exact token: a stale 401 arriving after
+        another request already refreshed the token must not discard the new
+        one. Without an argument the cache is always cleared.
+        """
+        if failed_token is not None and self._access_token != failed_token:
+            return
         self._access_token = None
         self._token_expires_at = None
 

@@ -13,7 +13,11 @@
 
 Network failures raise `NetworkError`; timeouts raise `TimeoutError` (also a
 builtin `TimeoutError`). Every exception exposes `.status_code`, `.request`,
-and `.response` when available. `APIError` and `AuthError` expose `.body` with
+and `.response` when available. `bibliofabric.attached_request(response)`
+gives you the request that produced a response for your own
+`validate_model()` calls, returning `None` instead of raising when the
+response is detached (hand-built or mocked). `APIError` and `AuthError` expose
+`.body` with
 the parsed JSON error payload and include a concise, sanitized summary of the
 upstream body in `str(err)`, so callers see details like OpenAlex's
 `reason=daily_budget` immediately. Custom credential query parameters declared
@@ -75,7 +79,9 @@ raises `ConfigurationError` immediately before any HTTP request is sent.
 
 Records that fail pydantic validation raise `ValidationError` carrying the
 rejected payload in `raw` (use `bibliofabric.validate_model()` on custom
-endpoints for the same wrapping). `search()`, `batch_get()`, `iterate()`, and
-`collect()` can tolerate bad records with `on_error="skip", failures=my_list`;
-each skipped record is appended to `failures` as a `(raw_record, exception)`
-pair.
+endpoints for the same wrapping). `get()` raises the same `ValidationError`
+with the request and response attached when the unwrapped item contains none
+of the keys the model declares. `search()`, `batch_get()`, `iterate()`,
+`collect()`, and `first()` can tolerate bad records with
+`on_error="skip", failures=my_list`; each skipped record is appended to
+`failures` as a `(raw_record, exception)` pair.

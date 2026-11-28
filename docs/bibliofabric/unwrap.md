@@ -42,7 +42,8 @@ unwrapper = JsonApiUnwrapper(cursor_param="page[cursor]")
 - `item()` returns the single `data` object, or `{}` when there is none.
 - `total()` returns `meta.total` when it is an integer.
 - `next_cursor()` reads the `cursor_param` query parameter from the
-  `links.next` URL.
+  `links.next` URL. `links.next` may be a URL string or a JSON:API link
+  object such as `{"href": "https://api.test/dois?page[cursor]=abc"}`.
 - `meta()` returns the envelope minus `data`.
 
 ## API reference

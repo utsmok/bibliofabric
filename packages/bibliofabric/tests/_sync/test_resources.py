@@ -6,25 +6,30 @@ from typing import Any, cast
 
 import httpx
 import pytest
-from bibliofabric import SyncResourceClient
-from bibliofabric.exceptions import ConfigurationError, ValidationError
+from bibliofabric import QueryParameterAuth, SyncBaseApiClient, SyncResourceClient
+from bibliofabric.exceptions import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+)
 from bibliofabric.paging import Page, QueryDialect
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from .conftest import (
     BASE_URL,
-    SyncCursorWidgets,
-    SyncDoiWidgets,
-    SyncFakeSettings,
-    SyncOffsetWidgets,
-    SyncPageWidgets,
-    SyncWidget,
-    SyncWidgets,
-    SyncZeroStartWidgets,
+    CursorWidgets,
+    DoiWidgets,
+    FakeSettings,
+    OffsetWidgets,
+    PageWidgets,
+    Widget,
+    Widgets,
+    ZeroStartWidgets,
 )
 
 
-class SyncTagFilters(BaseModel):
+class TagFilters(BaseModel):
     tag: str
     active: bool | None = None
 
@@ -47,9 +52,9 @@ def test_search_page_dialect_params(httpx_mock, make_client):
     )
 
     client = make_client()
-    works = SyncPageWidgets(client)
+    works = PageWidgets(client)
     page = works.search(
-        SyncTagFilters(tag="x", active=True),
+        TagFilters(tag="x", active=True),
         query="foo",
         sort="title",
         select=["id", "title"],
@@ -57,7 +62,7 @@ def test_search_page_dialect_params(httpx_mock, make_client):
         params={"extra": 1},
     )
     assert isinstance(page, Page)
-    assert page.results == [SyncWidget(id="w1", title="T")]
+    assert page.results == [Widget(id="w1", title="T")]
     assert page.total == 1
     assert page.next_cursor is None
     assert page.page == 1
@@ -69,7 +74,7 @@ def test_search_offset_dialect_params(httpx_mock, make_client):
         url=f"{BASE_URL}/works?rows=3&offset=3", json=_json_page([], total=0)
     )
     client = make_client()
-    works = SyncOffsetWidgets(client)
+    works = OffsetWidgets(client)
     page = works.search(page=2, page_size=3)
     assert page.page == 2
 
@@ -79,7 +84,7 @@ def test_search_cursor_dialect_params(httpx_mock, make_client):
         url=f"{BASE_URL}/works?pageSize=5&cursor=abc", json=_json_page([], total=0)
     )
     client = make_client()
-    works = SyncCursorWidgets(client)
+    works = CursorWidgets(client)
     page = works.search(cursor="abc", page_size=5)
     assert page.page is None
 
@@ -90,14 +95,14 @@ def test_search_dict_filters_skip_none_and_format_bools(httpx_mock, make_client)
         json=_json_page([], total=0),
     )
     client = make_client()
-    page = SyncPageWidgets(client).search({"tag": "x", "empty": None, "active": False})
+    page = PageWidgets(client).search({"tag": "x", "empty": None, "active": False})
     assert page.results == []
 
 
 def test_search_rejects_positional_search_text(httpx_mock, make_client):
     client = make_client()
     with pytest.raises(ConfigurationError, match="query='water'"):
-        SyncPageWidgets(client).search(cast(Any, "water"))
+        PageWidgets(client).search(cast(Any, "water"))
     assert httpx_mock.get_requests() == []
 
 
@@ -108,13 +113,13 @@ def test_search_on_error_skip_and_raise(httpx_mock, make_client):
     )
     client = make_client()
     failures: list[tuple[dict[str, Any], Exception]] = []
-    page = SyncPageWidgets(client).search(on_error="skip", failures=failures)
+    page = PageWidgets(client).search(on_error="skip", failures=failures)
     assert [widget.id for widget in page.results] == ["w1"]
     assert len(failures) == 1
     assert failures[0][0] == {"title": 123}
 
     with pytest.raises(ConfigurationError, match="on_error"):
-        SyncPageWidgets(client).search(on_error=cast(Any, "ignore"))
+        PageWidgets(client).search(on_error=cast(Any, "ignore"))
 
 
 def test_get_supports_int_id_select_params_and_rejects_empty(httpx_mock, make_client):
@@ -123,7 +128,7 @@ def test_get_supports_int_id_select_params_and_rejects_empty(httpx_mock, make_cl
         json={"id": "42", "title": "Answer"},
     )
     client = make_client()
-    works = SyncPageWidgets(client)
+    works = PageWidgets(client)
     widget = works.get(42, select=["id", "title"], params={"extra": 1})
     assert widget.id == "42"
     with pytest.raises(ConfigurationError, match="non-empty"):
@@ -133,8 +138,8 @@ def test_get_supports_int_id_select_params_and_rejects_empty(httpx_mock, make_cl
 def test_exists_head_200_and_404(httpx_mock, make_client):
     httpx_mock.add_response(url=f"{BASE_URL}/works/42", method="HEAD", status_code=200)
     httpx_mock.add_response(url=f"{BASE_URL}/works/99", method="HEAD", status_code=404)
-    client = make_client(settings=SyncFakeSettings(max_retries=0))
-    works = SyncPageWidgets(client)
+    client = make_client(settings=FakeSettings(max_retries=0))
+    works = PageWidgets(client)
     assert works.exists(42) is True
     assert works.exists("99") is False
 
@@ -144,7 +149,7 @@ def test_per_instance_path_override(httpx_mock, make_client):
         url=f"{BASE_URL}/members/297/works/w1", json={"id": "w1", "title": "Scoped"}
     )
     client = make_client()
-    scoped = SyncPageWidgets(client, path="members/297/works")
+    scoped = PageWidgets(client, path="members/297/works")
     widget = scoped.get("w1")
     assert widget.title == "Scoped"
 
@@ -162,7 +167,7 @@ def test_iterate_cursor_two_pages(httpx_mock, make_client):
     checkpoints: list[tuple[int, str | None]] = []
     collected = [
         widget
-        for widget in SyncCursorWidgets(client).iterate(
+        for widget in CursorWidgets(client).iterate(
             page_size=2, on_page=lambda n, c: checkpoints.append((n, c))
         )
     ]
@@ -181,7 +186,7 @@ def test_iterate_cursor_with_none_start_omits_initial_cursor(httpx_mock, make_cl
         cursor_start=None,
     )
 
-    class TokenWidgets(SyncWidgets):
+    class TokenWidgets(Widgets):
         dialect = token_dialect
 
     httpx_mock.add_response(
@@ -204,7 +209,7 @@ def test_iterate_cursor_resume(httpx_mock, make_client):
     )
     client = make_client()
     collected = [
-        widget for widget in SyncCursorWidgets(client).iterate(page_size=2, cursor="c2")
+        widget for widget in CursorWidgets(client).iterate(page_size=2, cursor="c2")
     ]
     assert [widget.id for widget in collected] == ["w3"]
 
@@ -219,7 +224,7 @@ def test_iterate_cursor_stops_when_api_echoes_cursor(httpx_mock, make_client):
     checkpoints: list[tuple[int, str | None]] = []
     collected = [
         widget
-        for widget in SyncCursorWidgets(client).iterate(
+        for widget in CursorWidgets(client).iterate(
             page_size=2, cursor="c2", on_page=lambda n, c: checkpoints.append((n, c))
         )
     ]
@@ -229,11 +234,11 @@ def test_iterate_cursor_stops_when_api_echoes_cursor(httpx_mock, make_client):
 
 def test_iterate_cursor_limit_and_zero_limit(httpx_mock, make_client):
     client = make_client()
-    assert SyncCursorWidgets(client).collect(limit=0) == []
-    assert SyncPageWidgets(client).collect(limit=0) == []
+    assert CursorWidgets(client).collect(limit=0) == []
+    assert PageWidgets(client).collect(limit=0) == []
     assert httpx_mock.get_requests() == []
     with pytest.raises(ConfigurationError, match="non-negative"):
-        SyncCursorWidgets(client).iterate(limit=-1)
+        CursorWidgets(client).iterate(limit=-1)
 
     httpx_mock.add_response(
         url=f"{BASE_URL}/works?pageSize=2&cursor=*",
@@ -242,7 +247,7 @@ def test_iterate_cursor_limit_and_zero_limit(httpx_mock, make_client):
     checkpoints: list[tuple[int, str | None]] = []
     collected = [
         widget
-        for widget in SyncCursorWidgets(client).iterate(
+        for widget in CursorWidgets(client).iterate(
             page_size=2, limit=1, on_page=lambda n, c: checkpoints.append((n, c))
         )
     ]
@@ -259,7 +264,7 @@ def test_iterate_cursor_on_error_skip_and_raise(httpx_mock, make_client):
     failures: list[tuple[dict, Exception]] = []
     collected = [
         widget
-        for widget in SyncCursorWidgets(client).iterate(
+        for widget in CursorWidgets(client).iterate(
             page_size=2, on_error="skip", failures=failures
         )
     ]
@@ -272,9 +277,9 @@ def test_iterate_cursor_on_error_skip_and_raise(httpx_mock, make_client):
         json=_json_page([{"title": 123}], total=1),
     )
     with pytest.raises(ValidationError) as excinfo:
-        _ = [widget for widget in SyncCursorWidgets(client).iterate(page_size=2)]
+        _ = [widget for widget in CursorWidgets(client).iterate(page_size=2)]
     assert excinfo.value.raw == {"title": 123}
-    assert excinfo.value.model_name == "SyncWidget"
+    assert excinfo.value.model_name == "Widget"
     assert excinfo.value.request is not None
     assert excinfo.value.response is not None
 
@@ -291,7 +296,7 @@ def test_iterate_pages_from_one(httpx_mock, make_client):
     checkpoints: list[tuple[int, str | None]] = []
     collected = [
         widget
-        for widget in SyncPageWidgets(client).iterate(
+        for widget in PageWidgets(client).iterate(
             page_size=2, on_page=lambda n, c: checkpoints.append((n, c))
         )
     ]
@@ -308,7 +313,7 @@ def test_iterate_pages_on_error_skip_stops_at_total(httpx_mock, make_client):
     )
     client = make_client()
     failures: list[tuple[dict[str, Any], Exception]] = []
-    collected = SyncPageWidgets(client).collect(
+    collected = PageWidgets(client).collect(
         page_size=2, on_error="skip", failures=failures
     )
     assert [widget.id for widget in collected] == ["w1"]
@@ -324,7 +329,7 @@ def test_iterate_pages_from_zero(httpx_mock, make_client):
         url=f"{BASE_URL}/works?pageSize=2&page=1", json=_json_page([])
     )
     client = make_client()
-    collected = [widget for widget in SyncZeroStartWidgets(client).iterate(page_size=2)]
+    collected = [widget for widget in ZeroStartWidgets(client).iterate(page_size=2)]
     assert [widget.id for widget in collected] == ["w1"]
 
 
@@ -338,7 +343,7 @@ def test_iterate_offset_stops_at_total(httpx_mock, make_client):
         json=_json_page([{"id": "w3"}], total=3),
     )
     client = make_client()
-    collected = [widget for widget in SyncOffsetWidgets(client).iterate(page_size=2)]
+    collected = [widget for widget in OffsetWidgets(client).iterate(page_size=2)]
     assert [widget.id for widget in collected] == ["w1", "w2", "w3"]
 
 
@@ -351,7 +356,7 @@ def test_iterate_pages_limit_fires_on_page(httpx_mock, make_client):
     checkpoints: list[tuple[int, str | None]] = []
     collected = [
         widget
-        for widget in SyncPageWidgets(client).iterate(
+        for widget in PageWidgets(client).iterate(
             page_size=2, limit=1, on_page=lambda n, c: checkpoints.append((n, c))
         )
     ]
@@ -365,7 +370,7 @@ def test_count(httpx_mock, make_client):
         url=f"{BASE_URL}/works?pageSize=1&page=1", json=_json_page([], total=42)
     )
     client = make_client()
-    assert SyncPageWidgets(client).count() == 42
+    assert PageWidgets(client).count() == 42
 
 
 def test_count_cursor_only_vs_hybrid_and_count_page_size(httpx_mock, make_client):
@@ -373,7 +378,7 @@ def test_count_cursor_only_vs_hybrid_and_count_page_size(httpx_mock, make_client
         url=f"{BASE_URL}/works?pageSize=1&cursor=*", json=_json_page([], total=7)
     )
     client = make_client()
-    assert SyncCursorWidgets(client).count() == 7
+    assert CursorWidgets(client).count() == 7
 
     hybrid_dialect = QueryDialect(
         page_size_param="rows",
@@ -384,7 +389,7 @@ def test_count_cursor_only_vs_hybrid_and_count_page_size(httpx_mock, make_client
         cursor_param="cursor",
     )
 
-    class HybridWidgets(SyncWidgets):
+    class HybridWidgets(Widgets):
         dialect = hybrid_dialect
 
     httpx_mock.add_response(
@@ -403,7 +408,7 @@ _PATH_QUERY_DIALECT = QueryDialect(
 )
 
 
-class _PathQueryWidgets(SyncWidgets):
+class _PathQueryWidgets(Widgets):
     """Carries the query in the path and a constant parameter, like DOAJ."""
 
     dialect = _PATH_QUERY_DIALECT
@@ -460,11 +465,11 @@ def test_default_params_and_search_path_hooks(httpx_mock, make_client):
     ]
 
     # The defaults are no-ops, and a query is still rejected when nothing sends it.
-    plain = SyncPageWidgets(client)
+    plain = PageWidgets(client)
     assert plain.search_path("foo") == "works"
     assert dict(plain.default_params()) == {}
 
-    class _NoQueryWidgets(SyncWidgets):
+    class _NoQueryWidgets(Widgets):
         dialect = _PATH_QUERY_DIALECT
 
     with pytest.raises(ConfigurationError, match="free-text query"):
@@ -481,7 +486,7 @@ def test_batch_get_chunking_and_concurrency(httpx_mock, make_client):
         json=_json_page([{"id": "w3"}]),
     )
     client = make_client()
-    result = SyncCursorWidgets(client).batch_get(["w1", "w2", "w3"], select=["id"])
+    result = CursorWidgets(client).batch_get(["w1", "w2", "w3"], select=["id"])
     assert set(result) == {"w1", "w2", "w3"}
     assert result["w1"].id == "w1"
     assert len(httpx_mock.get_requests()) == 2
@@ -489,20 +494,20 @@ def test_batch_get_chunking_and_concurrency(httpx_mock, make_client):
 
 def test_batch_get_empty_on_error_skip_and_caps_chunk_size(httpx_mock, make_client):
     client = make_client()
-    assert SyncCursorWidgets(client).batch_get([]) == {}
+    assert CursorWidgets(client).batch_get([]) == {}
     assert httpx_mock.get_requests() == []
 
     with pytest.raises(ConfigurationError, match="concurrency"):
-        SyncCursorWidgets(client).batch_get(["w1"], concurrency=0)
+        CursorWidgets(client).batch_get(["w1"], concurrency=0)
     with pytest.raises(ConfigurationError, match="batch_size"):
-        SyncCursorWidgets(client).batch_get(["w1"], batch_size=-1)
+        CursorWidgets(client).batch_get(["w1"], batch_size=-1)
 
     httpx_mock.add_response(
         url=f"{BASE_URL}/works?id=w1&id=w2&pageSize=2",
         json=_json_page([{"id": "w1"}, {"title": 123}]),
     )
     failures: list[tuple[dict[str, Any], Exception]] = []
-    result = SyncCursorWidgets(client).batch_get(
+    result = CursorWidgets(client).batch_get(
         ["w1", "w2"], on_error="skip", failures=failures
     )
     assert set(result) == {"w1"}
@@ -516,7 +521,7 @@ def test_batch_get_empty_on_error_skip_and_caps_chunk_size(httpx_mock, make_clie
         default_page_size=2,
     )
 
-    class SmallPageWidgets(SyncWidgets):
+    class SmallPageWidgets(Widgets):
         dialect = small_dialect
         batch_size = 10
 
@@ -538,7 +543,7 @@ def test_batch_get_missing_ids_absent(httpx_mock, make_client):
         json=_json_page([{"id": "w1"}]),
     )
     client = make_client()
-    result = SyncCursorWidgets(client).batch_get(["w1", "w2"])
+    result = CursorWidgets(client).batch_get(["w1", "w2"])
     assert set(result) == {"w1"}
 
 
@@ -548,9 +553,7 @@ def test_batch_get_normalizes_keys(httpx_mock, make_client):
         json=_json_page([{"id": "w9", "doi": "10.1234/ABC"}]),
     )
     client = make_client()
-    result = SyncDoiWidgets(client).batch_get(
-        ["https://doi.org/10.1234/ABC"], field="doi"
-    )
+    result = DoiWidgets(client).batch_get(["https://doi.org/10.1234/ABC"], field="doi")
     assert set(result) == {"10.1234/abc"}
     assert result["10.1234/abc"].id == "w9"
 
@@ -562,8 +565,8 @@ def test_batch_get_keys_multi_valued_records_by_requested_id(httpx_mock, make_cl
         json=_json_page([{"id": "w1", "doi": "10.1/a"}]),
     )
 
-    class MultiDoiWidgets(SyncDoiWidgets):
-        def record_keys(self, entity: SyncWidget, field: str) -> list[str]:
+    class MultiDoiWidgets(DoiWidgets):
+        def record_keys(self, entity: Widget, field: str) -> list[str]:
             return [self.normalize_id(doi) for doi in ("10.1/a", "10.1/B")]
 
     client = make_client()
@@ -574,7 +577,7 @@ def test_batch_get_keys_multi_valued_records_by_requested_id(httpx_mock, make_cl
 def test_batch_get_disabled(httpx_mock, make_client):
     client = make_client()
 
-    class Disabled(SyncPageWidgets):
+    class Disabled(PageWidgets):
         batch_size = 0
 
     with pytest.raises(ConfigurationError):
@@ -589,19 +592,19 @@ def test_first_defaults_page_size_one_and_empty_returns_none(httpx_mock, make_cl
         url=f"{BASE_URL}/works?pageSize=1&page=1", json=_json_page([])
     )
     client = make_client()
-    widget = SyncPageWidgets(client).first()
+    widget = PageWidgets(client).first()
     assert widget is not None
     assert widget.id == "w1"
-    assert SyncPageWidgets(client).first() is None
+    assert PageWidgets(client).first() is None
 
 
 def test_validation_error_carries_raw_payload_and_request(httpx_mock, make_client):
     httpx_mock.add_response(url=f"{BASE_URL}/works/bad", json={"title": 123})
     client = make_client()
     with pytest.raises(ValidationError) as excinfo:
-        SyncPageWidgets(client).get("bad")
+        PageWidgets(client).get("bad")
     assert excinfo.value.raw == {"title": 123}
-    assert excinfo.value.model_name == "SyncWidget"
+    assert excinfo.value.model_name == "Widget"
     assert excinfo.value.request is not None
     assert excinfo.value.response is not None
 
@@ -617,7 +620,7 @@ def test_fail_fast_unsupported_search_kwargs(httpx_mock, make_client):
         select_param=None,
     )
 
-    class MinimalWidgets(SyncWidgets):
+    class MinimalWidgets(Widgets):
         dialect = minimal_dialect
 
     client = make_client()
@@ -652,10 +655,10 @@ def test_unpaged_dialect_skips_page_size_and_iterates_once(httpx_mock, make_clie
     )
     client = make_client()
     # Also verifies per-instance dialect override does not mutate class dialect.
-    original_dialect = SyncPageWidgets.dialect
-    works = SyncPageWidgets(client, dialect=unpaged_dialect)
+    original_dialect = PageWidgets.dialect
+    works = PageWidgets(client, dialect=unpaged_dialect)
     assert works.dialect is unpaged_dialect
-    assert SyncPageWidgets.dialect is original_dialect
+    assert PageWidgets.dialect is original_dialect
 
     httpx_mock.add_response(
         url=f"{BASE_URL}/works",
@@ -703,8 +706,8 @@ def test_max_offset_enforced_for_page_and_offset_but_not_cursor(
         max_offset=20,
     )
     client = make_client()
-    page_works = SyncPageWidgets(client, dialect=capped_page)
-    offset_works = SyncOffsetWidgets(client, dialect=capped_offset)
+    page_works = PageWidgets(client, dialect=capped_page)
+    offset_works = OffsetWidgets(client, dialect=capped_offset)
 
     # page=3 with size=10 -> offset=20 (allowed); page=4 -> offset=30 (rejected).
     httpx_mock.add_response(
@@ -730,7 +733,7 @@ def test_max_offset_enforced_for_page_and_offset_but_not_cursor(
 
 
 def test_fetch_batch_chunk_override_for_post_batch(httpx_mock, make_client):
-    class PostBatchWidgets(SyncCursorWidgets):
+    class PostBatchWidgets(CursorWidgets):
         def _fetch_batch_chunk(
             self,
             field: str,
@@ -784,10 +787,10 @@ def test_bulk_list_adapter_cached_per_subclass_and_preserves_raw_error(
     class OtherWidgets(SyncResourceClient[OtherWidget]):
         path = "others"
         model = OtherWidget
-        dialect = SyncPageWidgets.dialect
+        dialect = PageWidgets.dialect
 
     client = make_client()
-    page_works = SyncPageWidgets(client)
+    page_works = PageWidgets(client)
     other_works = OtherWidgets(client)
 
     httpx_mock.add_response(
@@ -796,7 +799,7 @@ def test_bulk_list_adapter_cached_per_subclass_and_preserves_raw_error(
     )
     page = page_works.search()
     assert [w.id for w in page.results] == ["w1", "w2"]
-    first_adapter = SyncPageWidgets._list_adapter
+    first_adapter = PageWidgets._list_adapter
     assert first_adapter is not None
 
     # Second call reuses the cached adapter.
@@ -805,7 +808,7 @@ def test_bulk_list_adapter_cached_per_subclass_and_preserves_raw_error(
         json=_json_page([{"id": "w3"}]),
     )
     page_works.search()
-    assert SyncPageWidgets._list_adapter is first_adapter
+    assert PageWidgets._list_adapter is first_adapter
 
     # Subclass with a different model gets its own adapter.
     httpx_mock.add_response(
@@ -826,7 +829,7 @@ def test_bulk_list_adapter_cached_per_subclass_and_preserves_raw_error(
     with pytest.raises(ValidationError) as excinfo:
         page_works.search()
     assert excinfo.value.raw == {"title": 999}
-    assert excinfo.value.model_name == "SyncWidget"
+    assert excinfo.value.model_name == "Widget"
     assert excinfo.value.request is not None
     assert excinfo.value.response is not None
 
@@ -838,3 +841,191 @@ def test_bulk_list_adapter_cached_per_subclass_and_preserves_raw_error(
     )
     limited = page_works.collect(page_size=2, limit=1)
     assert [w.id for w in limited] == ["good"]
+
+
+class _WildcardPathWidgets(Widgets):
+    """Carries the query in the path, mapping ``None`` and ``""`` to a wildcard."""
+
+    dialect = _PATH_QUERY_DIALECT
+
+    def search_path(self, query: str | None) -> str:
+        return f"works/search/{query or '*'}"
+
+
+class _StrictPathWidgets(Widgets):
+    """Carries the query in the path and rejects the wildcard form."""
+
+    dialect = _PATH_QUERY_DIALECT
+
+    def search_path(self, query: str | None) -> str:
+        if query is None:
+            raise ConfigurationError("this route has no wildcard form")
+        return f"works/search/{query}"
+
+
+def test_search_path_override_accepts_empty_query(httpx_mock, make_client):
+    # The override check must not call search_path(None) or compare paths, so
+    # a subclass that maps the empty query to a wildcard stays usable.
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works/search/*?pageSize=25&page=1",
+        json=_json_page([], total=7),
+    )
+    client = make_client()
+    page = _WildcardPathWidgets(client).search(query="")
+    assert page.total == 7
+
+
+def test_search_path_override_tolerates_search_path_none_raising(
+    httpx_mock, make_client
+):
+    # A subclass whose search_path(None) raises must not break valid queries.
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works/search/foo?pageSize=25&page=1",
+        json=_json_page([{"id": "w1"}], total=1),
+    )
+    client = make_client()
+    page = _StrictPathWidgets(client).search(query="foo")
+    assert [widget.id for widget in page.results] == ["w1"]
+
+
+class _Aliased(BaseModel):
+    """A record whose only key is the validation alias of one field."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    pub_year: str | None = Field(default=None, validation_alias="pubYear")
+
+
+class _AliasedWidgets(SyncResourceClient[_Aliased]):
+    path = "works"
+    model = _Aliased
+
+
+class _Opaque(BaseModel):
+    """Declares no fields; the foreign-record guard must not apply."""
+
+    model_config = ConfigDict(extra="allow")
+
+
+class _OpaqueWidgets(SyncResourceClient[_Opaque]):
+    path = "works"
+    model = _Opaque
+
+
+def test_get_raises_validation_error_for_foreign_payload(httpx_mock, make_client):
+    httpx_mock.add_response(url=f"{BASE_URL}/works/w1", json={"foo": "bar"})
+    client = make_client()
+    with pytest.raises(ValidationError) as excinfo:
+        PageWidgets(client).get("w1")
+    error = excinfo.value
+    assert error.raw == {"foo": "bar"}
+    assert error.model_name == "Widget"
+    assert error.request is not None
+    assert error.response is not None
+    assert "foo" in str(error)
+
+
+def test_get_accepts_alias_only_records(httpx_mock, make_client):
+    httpx_mock.add_response(url=f"{BASE_URL}/works/w1", json={"pubYear": "2020"})
+    client = make_client()
+    entity = _AliasedWidgets(client).get("w1")
+    assert entity.pub_year == "2020"
+
+
+def test_get_with_fieldless_model_keeps_working(httpx_mock, make_client):
+    httpx_mock.add_response(url=f"{BASE_URL}/works/w1", json={"anything": {"a": 1}})
+    client = make_client()
+    entity = _OpaqueWidgets(client).get("w1")
+    assert entity.model_extra == {"anything": {"a": 1}}
+
+
+def test_search_treats_foreign_records_as_validation_failures(httpx_mock, make_client):
+    body = _json_page([{"id": "w1"}, {"foo": "bar"}], total=2)
+    httpx_mock.add_response(url=f"{BASE_URL}/works?pageSize=25&page=1", json=body)
+    client = make_client()
+    with pytest.raises(ValidationError) as excinfo:
+        PageWidgets(client).search()
+    assert excinfo.value.raw == {"foo": "bar"}
+
+    httpx_mock.add_response(url=f"{BASE_URL}/works?pageSize=25&page=1", json=body)
+    failures: list[tuple[dict, Exception]] = []
+    page = PageWidgets(client).search(on_error="skip", failures=failures)
+    assert [widget.id for widget in page.results] == ["w1"]
+    assert len(failures) == 1
+    assert failures[0][0] == {"foo": "bar"}
+
+
+class _StrictUnwrapper:
+    """Rejects an unexpected envelope, seeing only the parsed body."""
+
+    def results(self, body: Any) -> list[dict[str, Any]]:
+        raise APIError("Upstream answer has no results", body=body)
+
+    def item(self, body: Any) -> dict[str, Any]:
+        raise NotFoundError("Upstream answered no record", body=body)
+
+    def total(self, body: Any) -> int | None:
+        raise APIError("Upstream answer has no total", body=body)
+
+    def next_cursor(self, body: Any) -> str | None:
+        return None
+
+    def meta(self, body: Any) -> dict[str, Any]:
+        return {}
+
+
+def _assert_names_the_call(
+    error: APIError, body: dict, path: str = "/api/works"
+) -> None:
+    assert error.response is not None and error.response.status_code == 200
+    assert error.request is not None and error.request.url.path == path
+    assert error.body == body
+    text = str(error)
+    assert "status: 200" in text
+    assert "custom_cred=***" in text
+    assert "ultra_secret_val" not in text
+
+
+def test_unwrapper_errors_carry_the_call_that_produced_the_body(
+    httpx_mock,
+):
+    # An unwrapper sees only the JSON body, so the resource adds the HTTP call
+    # to the error it raises, with the credential redacted.
+    body = {"unexpected": "envelope"}
+    secret = "custom_cred=ultra_secret_val"
+    list_url = f"{BASE_URL}/works?pageSize=25&page=1&{secret}"
+    httpx_mock.add_response(url=list_url, json=body)
+    httpx_mock.add_response(url=list_url, json=body)
+    httpx_mock.add_response(url=f"{BASE_URL}/works/w1?{secret}", json=body)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=1&page=1&{secret}", json=body
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?id=w1&id=w2&pageSize=2&{secret}", json=body
+    )
+    client = SyncBaseApiClient(
+        base_url=BASE_URL,
+        settings=FakeSettings(),
+        unwrapper=_StrictUnwrapper(),
+        auth=QueryParameterAuth("custom_cred", "ultra_secret_val"),
+        http_client=httpx.Client(base_url=BASE_URL),
+    )
+    works = PageWidgets(client)
+
+    with pytest.raises(APIError) as excinfo:
+        works.search()
+    _assert_names_the_call(excinfo.value, body)
+    with pytest.raises(NotFoundError) as excinfo:
+        works.get("w1")
+    _assert_names_the_call(excinfo.value, body, "/api/works/w1")
+    with pytest.raises(APIError) as excinfo:
+        works.count()
+    _assert_names_the_call(excinfo.value, body)
+    with pytest.raises(APIError) as excinfo:
+        for _widget in works.iterate():
+            pass
+    _assert_names_the_call(excinfo.value, body)
+    with pytest.raises(APIError) as excinfo:
+        works.batch_get(["w1", "w2"])
+    _assert_names_the_call(excinfo.value, body)
+    assert len(httpx_mock.get_requests()) == 5

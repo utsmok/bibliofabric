@@ -32,13 +32,7 @@ from bibliofabric.exceptions import (
     ValidationError,
 )
 
-from .conftest import (
-    BASE_URL,
-    SyncFakeSettings,
-    SyncFakeUnwrapper,
-    SyncWidget,
-    SyncWidgets,
-)
+from .conftest import BASE_URL, FakeSettings, FakeUnwrapper, Widget, Widgets
 
 
 class _Veto429Client(SyncBaseApiClient):
@@ -56,7 +50,7 @@ def test_error_status_mapping(httpx_mock, make_client):
     ]
     for path, status, _ in cases:
         httpx_mock.add_response(url=f"{BASE_URL}{path}", status_code=status, json={})
-    client = make_client(settings=SyncFakeSettings(max_retries=0))
+    client = make_client(settings=FakeSettings(max_retries=0))
     for path, status, exception in cases:
         with pytest.raises(exception) as excinfo:
             client.request("GET", path.lstrip("/"))
@@ -74,8 +68,8 @@ def test_error_body_exposed_and_formatted_on_vetoed_429(httpx_mock):
     )
     client = _Veto429Client(
         base_url=BASE_URL,
-        settings=SyncFakeSettings(max_retries=3),
-        unwrapper=SyncFakeUnwrapper(),
+        settings=FakeSettings(max_retries=3),
+        unwrapper=FakeUnwrapper(),
     )
     try:
         with pytest.raises(RateLimitError) as excinfo:
@@ -97,7 +91,7 @@ def test_auth_error_exposes_json_body(httpx_mock, make_client):
         status_code=401,
         json={"error": "invalid_api_key", "message": "API key rejected"},
     )
-    client = make_client(settings=SyncFakeSettings(max_retries=0))
+    client = make_client(settings=FakeSettings(max_retries=0))
     with pytest.raises(AuthError) as excinfo:
         client.request("GET", "secret")
     assert excinfo.value.body == {
@@ -109,7 +103,7 @@ def test_auth_error_exposes_json_body(httpx_mock, make_client):
 
 def test_error_body_none_for_plain_text(httpx_mock, make_client):
     httpx_mock.add_response(url=f"{BASE_URL}/text", status_code=500, text="oops")
-    client = make_client(settings=SyncFakeSettings(max_retries=0))
+    client = make_client(settings=FakeSettings(max_retries=0))
     with pytest.raises(APIError) as excinfo:
         client.request("GET", "text")
     assert excinfo.value.body is None
@@ -130,8 +124,8 @@ def test_404_from_get(httpx_mock, make_client):
     httpx_mock.add_response(
         url=f"{BASE_URL}/works/10.1234%2Fxyz", status_code=404, json={}
     )
-    client = make_client(settings=SyncFakeSettings(max_retries=0))
-    works = SyncWidgets(client)
+    client = make_client(settings=FakeSettings(max_retries=0))
+    works = Widgets(client)
     with pytest.raises(NotFoundError):
         works.get("10.1234/xyz")
 
@@ -139,9 +133,9 @@ def test_404_from_get(httpx_mock, make_client):
 def test_get_returns_model(httpx_mock, make_client):
     httpx_mock.add_response(url=f"{BASE_URL}/works/w1", json={"id": "w1", "title": "T"})
     client = make_client()
-    works = SyncWidgets(client)
+    works = Widgets(client)
     widget = works.get("w1")
-    assert isinstance(widget, SyncWidget)
+    assert isinstance(widget, Widget)
     assert widget.title == "T"
 
 
@@ -153,7 +147,7 @@ def test_retry_after_header_honored(httpx_mock, make_client):
         json={},
     )
     httpx_mock.add_response(url=f"{BASE_URL}/works", json={"results": [], "total": 0})
-    client = make_client(settings=SyncFakeSettings(max_retries=2))
+    client = make_client(settings=FakeSettings(max_retries=2))
     started = time.monotonic()
     response = client.request("GET", "works")
     assert response.status_code == 200
@@ -169,7 +163,7 @@ def test_retry_after_http_date_capped(httpx_mock, make_client):
         json={},
     )
     httpx_mock.add_response(url=f"{BASE_URL}/dated", json={"ok": True})
-    client = make_client(settings=SyncFakeSettings(max_retries=1, max_retry_wait=0.05))
+    client = make_client(settings=FakeSettings(max_retries=1, max_retry_wait=0.05))
     started = time.monotonic()
     response = client.request("GET", "dated")
     assert response.status_code == 200
@@ -184,7 +178,7 @@ def test_retry_gives_up_after_max_retries(httpx_mock, make_client):
             headers={"Retry-After": "0"},
             json={},
         )
-    client = make_client(settings=SyncFakeSettings(max_retries=2))
+    client = make_client(settings=FakeSettings(max_retries=2))
     with pytest.raises(APIError) as excinfo:
         client.request("GET", "works")
     assert excinfo.value.response is not None
@@ -199,8 +193,8 @@ def test_429_not_retried_when_vetoed(httpx_mock):
 
     client = _Veto429Client(
         base_url=BASE_URL,
-        settings=SyncFakeSettings(max_retries=3),
-        unwrapper=SyncFakeUnwrapper(),
+        settings=FakeSettings(max_retries=3),
+        unwrapper=FakeUnwrapper(),
     )
     try:
         with pytest.raises(RateLimitError) as excinfo:
@@ -217,7 +211,7 @@ def test_network_and_timeout_errors_and_redaction(httpx_mock, make_client):
         url=f"{BASE_URL}/down?api_key=supersecret",
     )
     httpx_mock.add_exception(httpx.ReadTimeout("t"), url=f"{BASE_URL}/slow")
-    client = make_client(settings=SyncFakeSettings(max_retries=0))
+    client = make_client(settings=FakeSettings(max_retries=0))
     with pytest.raises(NetworkError) as net_exc:
         client.request("GET", "down", params={"api_key": "supersecret"})
     assert "supersecret" not in net_exc.value.message
@@ -244,8 +238,8 @@ def test_injected_http_client_without_base_url_and_lifecycle(httpx_mock):
     shared = httpx.Client()
     client = SyncBaseApiClient(
         base_url=BASE_URL,
-        settings=SyncFakeSettings(user_agent="custom-agent/2.0"),
-        unwrapper=SyncFakeUnwrapper(),
+        settings=FakeSettings(user_agent="custom-agent/2.0"),
+        unwrapper=FakeUnwrapper(),
         http_client=shared,
     )
     assert client.base_url == BASE_URL
@@ -263,8 +257,8 @@ def test_owned_http_client_closed_by_context_manager(httpx_mock):
     httpx_mock.add_response(url=f"{BASE_URL}/ping", json={"ok": True})
     with SyncBaseApiClient(
         base_url=BASE_URL,
-        settings=SyncFakeSettings(),
-        unwrapper=SyncFakeUnwrapper(),
+        settings=FakeSettings(),
+        unwrapper=FakeUnwrapper(),
     ) as client:
         client.get_json("ping")
         internal = client._http_client
@@ -415,16 +409,16 @@ def test_static_token_auth_bearer():
 
 
 def test_validate_model_helper():
-    widget = validate_model(SyncWidget, {"id": "w1", "title": "Ok"})
+    widget = validate_model(Widget, {"id": "w1", "title": "Ok"})
     assert widget.id == "w1"
     with pytest.raises(ValidationError) as excinfo:
-        validate_model(SyncWidget, {"title": 123})
+        validate_model(Widget, {"title": 123})
     assert excinfo.value.raw == {"title": 123}
-    assert excinfo.value.model_name == "SyncWidget"
+    assert excinfo.value.model_name == "Widget"
 
 
 def test_idempotent_retry_policy_and_retry_override(httpx_mock, make_client):
-    client = make_client(settings=SyncFakeSettings(max_retries=2, max_retry_wait=0.0))
+    client = make_client(settings=FakeSettings(max_retries=2, max_retry_wait=0.0))
 
     # Non-idempotent POST and PATCH do not retry by default.
     httpx_mock.add_response(url=f"{BASE_URL}/items", method="POST", status_code=503)
@@ -481,8 +475,8 @@ def test_owned_http_client_limits_redirects_and_connect_timeout(monkeypatch):
 
     client_default = SyncBaseApiClient(
         base_url=BASE_URL,
-        settings=SyncFakeSettings(max_concurrency=4),
-        unwrapper=SyncFakeUnwrapper(),
+        settings=FakeSettings(max_concurrency=4),
+        unwrapper=FakeUnwrapper(),
     )
     try:
         assert client_default._http_client.follow_redirects is False
@@ -496,13 +490,13 @@ def test_owned_http_client_limits_redirects_and_connect_timeout(monkeypatch):
 
     client_custom = SyncBaseApiClient(
         base_url=BASE_URL,
-        settings=SyncFakeSettings(
+        settings=FakeSettings(
             timeout=45.0,
             connect_timeout=5.0,
             follow_redirects=True,
             max_concurrency=25,
         ),
-        unwrapper=SyncFakeUnwrapper(),
+        unwrapper=FakeUnwrapper(),
     )
     try:
         assert client_custom._http_client.follow_redirects is True
@@ -693,7 +687,7 @@ def test_single_retry_on_401_token_refresh(httpx_mock, make_client):
     httpx_mock.add_response(url=f"{BASE_URL}/protected", status_code=401, json={})
     httpx_mock.add_response(url=f"{BASE_URL}/protected", json={"ok": True})
 
-    client = make_client(auth=auth, settings=SyncFakeSettings(max_retries=0))
+    client = make_client(auth=auth, settings=FakeSettings(max_retries=0))
     response = client.request("GET", "protected")
     assert response.status_code == 200
     api_reqs = [
@@ -721,7 +715,7 @@ def test_single_retry_on_401_token_refresh(httpx_mock, make_client):
     httpx_mock.add_response(
         url=f"{BASE_URL}/revoked", status_code=401, json={"error": "revoked"}
     )
-    client2 = make_client(auth=auth2, settings=SyncFakeSettings(max_retries=0))
+    client2 = make_client(auth=auth2, settings=FakeSettings(max_retries=0))
     with pytest.raises(AuthError):
         client2.request("GET", "revoked")
     assert len(httpx_mock.get_requests(url=f"{BASE_URL}/revoked")) == 2
@@ -741,7 +735,7 @@ def test_custom_auth_redaction_in_logs_and_errors(httpx_mock, make_client, caplo
         status_code=500,
         json={"error": "boom"},
     )
-    client = make_client(auth=qp_auth, settings=SyncFakeSettings(max_retries=0))
+    client = make_client(auth=qp_auth, settings=FakeSettings(max_retries=0))
     with (
         caplog.at_level(logging.DEBUG, logger="bibliofabric"),
         pytest.raises(APIError) as excinfo,
@@ -798,8 +792,8 @@ def test_on_response_hook_and_stream(httpx_mock):
 
     client = _ObservingClient(
         base_url=BASE_URL,
-        settings=SyncFakeSettings(max_retries=0),
-        unwrapper=SyncFakeUnwrapper(),
+        settings=FakeSettings(max_retries=0),
+        unwrapper=FakeUnwrapper(),
         auth=StaticTokenAuth("tok"),
     )
     try:
@@ -839,7 +833,7 @@ def test_stream_refreshes_token_once_on_401(httpx_mock, make_client):
     httpx_mock.add_response(url=f"{BASE_URL}/file", status_code=401, json={})
     httpx_mock.add_response(url=f"{BASE_URL}/file", content=b"payload")
 
-    client = make_client(auth=auth, settings=SyncFakeSettings(max_retries=0))
+    client = make_client(auth=auth, settings=FakeSettings(max_retries=0))
     with client.stream("GET", "file") as resp:
         chunks = [chunk for chunk in resp.iter_bytes()]
     assert b"".join(chunks) == b"payload"
@@ -859,13 +853,13 @@ def test_default_headers_sent_and_overridden_per_call(httpx_mock, make_client):
 
     client = _AcceptPinnedClient(
         base_url=BASE_URL,
-        settings=SyncFakeSettings(max_retries=0),
-        unwrapper=SyncFakeUnwrapper(),
+        settings=FakeSettings(max_retries=0),
+        unwrapper=FakeUnwrapper(),
     )
     try:
         client.request("GET", "record")
         client.request("GET", "xml", headers={"accept": "application/xml"})
-        with client.stream("GET", "file") as response:
+        with client.stream("GET", "file", follow_redirects=True) as response:
             response.read()
     finally:
         client.close()
@@ -888,7 +882,7 @@ def test_follow_redirects_overrides_the_setting_per_call(httpx_mock, make_client
     httpx_mock.add_response(url=f"{BASE_URL}/landing", content=b"file")
 
     # With the default setting (False) a call opts in to following.
-    client = make_client(settings=SyncFakeSettings(max_retries=0))
+    client = make_client(settings=FakeSettings(max_retries=0))
     response = client.request("GET", "resolve")
     assert response.status_code == 302
     assert response.headers["Location"] == f"{BASE_URL}/landing"
@@ -906,8 +900,8 @@ def test_follow_redirects_overrides_the_setting_per_call(httpx_mock, make_client
     httpx_mock.add_response(url=f"{BASE_URL}/landing", json={"landed": True})
     following = SyncBaseApiClient(
         base_url=BASE_URL,
-        settings=SyncFakeSettings(max_retries=0, follow_redirects=True),
-        unwrapper=SyncFakeUnwrapper(),
+        settings=FakeSettings(max_retries=0, follow_redirects=True),
+        unwrapper=FakeUnwrapper(),
     )
     try:
         response = following.request("GET", "resolve")
@@ -916,3 +910,155 @@ def test_follow_redirects_overrides_the_setting_per_call(httpx_mock, make_client
         assert response.status_code == 302
     finally:
         following.close()
+
+
+class _UAPinnedClient(SyncBaseApiClient):
+    @property
+    def default_headers(self) -> Mapping[str, str]:
+        return {"User-Agent": "family-client/1.0"}
+
+
+def test_default_user_agent_wins_over_injected_fallback(httpx_mock):
+    httpx_mock.add_response(url=f"{BASE_URL}/ping", json={"ok": True})
+    shared = httpx.Client()  # caller-owned; default UA is python-httpx/...
+    client = _UAPinnedClient(
+        base_url=BASE_URL,
+        settings=FakeSettings(),
+        unwrapper=FakeUnwrapper(),
+        http_client=shared,
+    )
+    try:
+        client.get_json("ping")
+    finally:
+        client.close()
+        shared.close()
+    sent = httpx_mock.get_requests()[0]
+    assert sent.headers["User-Agent"] == "family-client/1.0"
+
+
+def test_get_json_forwards_follow_redirects_and_retry(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/resolve",
+        status_code=302,
+        headers={"Location": f"{BASE_URL}/landing"},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/landing", json={"ok": True})
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/flaky", status_code=500, json={"error": "boom"}
+    )
+    client = make_client(settings=FakeSettings(max_retries=0))
+    assert client.get_json("resolve", follow_redirects=True) == {"ok": True}
+    # retry=False must reach request(): exactly one request, no retries.
+    with pytest.raises(APIError):
+        client.get_json("flaky", retry=False)
+    assert len(httpx_mock.get_requests()) == 3
+
+
+def test_cross_origin_redirect_drops_auth_headers_and_params(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start",
+        status_code=302,
+        headers={"Location": "https://other.example/landing?next=1"},
+    )
+    httpx_mock.add_response(url="https://other.example/landing?next=1", json={"ok": 1})
+    client = make_client(
+        auth=HeaderAuth("X-Api-Key", "secret"),
+        settings=FakeSettings(max_retries=0, follow_redirects=True),
+    )
+    try:
+        response = client.request(
+            "GET",
+            "start",
+            headers={"Authorization": "Bearer caller"},
+            follow_redirects=True,
+        )
+    finally:
+        client.close()
+    assert response.json() == {"ok": 1}
+    first, second = httpx_mock.get_requests()
+    assert first.headers["X-Api-Key"] == "secret"
+    assert "x-api-key" not in second.headers
+    # The caller-supplied Authorization header follows the httpx rule: dropped.
+    assert "authorization" not in second.headers
+
+
+def test_same_origin_redirect_keeps_auth_headers(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start",
+        status_code=302,
+        headers={"Location": f"{BASE_URL}/landing"},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/landing", json={"ok": 1})
+    client = make_client(
+        auth=HeaderAuth("X-Api-Key", "secret"),
+        settings=FakeSettings(max_retries=0, follow_redirects=True),
+    )
+    try:
+        response = client.request("GET", "start", follow_redirects=True)
+    finally:
+        client.close()
+    assert response.json() == {"ok": 1}
+    _, second = httpx_mock.get_requests()
+    assert second.headers["X-Api-Key"] == "secret"
+
+
+def test_redirect_hops_carry_the_client_cookie_jar(httpx_mock, make_client):
+    # Following hop by hop must keep what httpx does on a redirect: the cookie
+    # jar fills the Cookie header with the cookies stored for the next host.
+    cookie = {"Set-Cookie": "session=abc; Path=/"}
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start",
+        status_code=302,
+        headers={"Location": f"{BASE_URL}/landing#top", **cookie},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/landing", json={"ok": 1})
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/away",
+        status_code=302,
+        headers={"Location": "https://other.example/landing", **cookie},
+    )
+    httpx_mock.add_response(url="https://other.example/landing", json={"ok": 2})
+    client = make_client(settings=FakeSettings(max_retries=0, follow_redirects=True))
+    try:
+        client.request("GET", "start", follow_redirects=True)
+        client.request("GET", "away", follow_redirects=True)
+    finally:
+        client.close()
+    same_origin, cross_origin = httpx_mock.get_requests()[1::2]
+    assert same_origin.headers["Cookie"] == "session=abc"
+    assert "cookie" not in cross_origin.headers
+
+
+def test_stream_cross_origin_redirect_drops_auth_headers(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/file",
+        status_code=302,
+        headers={"Location": "https://other.example/file"},
+    )
+    httpx_mock.add_response(url="https://other.example/file", content=b"payload")
+    client = make_client(
+        auth=HeaderAuth("X-Api-Key", "secret"),
+        settings=FakeSettings(max_retries=0, follow_redirects=True),
+    )
+    try:
+        with client.stream("GET", "file", follow_redirects=True) as response:
+            body = response.read()
+    finally:
+        client.close()
+    assert body == b"payload"
+    _, second = httpx_mock.get_requests()
+    assert "x-api-key" not in second.headers
+
+
+def test_invalidate_token_only_clears_the_failed_token():
+    auth = ClientCredentialsAuth("id", "sec", "https://auth.test/token")
+    auth._access_token = "fresh"
+    # A concurrent 401 for the previous token must not discard the fresh one.
+    auth.invalidate_token("stale")
+    assert auth._access_token == "fresh"
+    auth.invalidate_token("fresh")
+    assert auth._access_token is None
+    # Without a failed token the cache always clears.
+    auth._access_token = "tok"
+    auth.invalidate_token()
+    assert auth._access_token is None

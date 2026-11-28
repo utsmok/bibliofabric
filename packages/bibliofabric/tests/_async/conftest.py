@@ -112,7 +112,29 @@ class DoiWidgets(CursorWidgets):
 
 
 class FakeSettings(BaseApiSettings):
-    pass
+    """Test settings that never read the process environment or ``.env``.
+
+    Every field ``BaseApiSettings`` could pick up from the environment is
+    pinned explicitly, so exporting ``USER_AGENT``, ``FOLLOW_REDIRECTS``, or
+    ``MAX_RETRIES`` cannot change test behavior; tests override through
+    keyword arguments as usual.
+    """
+
+    def __init__(self, **kwargs: Any) -> None:
+        defaults: dict[str, Any] = {
+            "timeout": 30.0,
+            "connect_timeout": None,
+            "follow_redirects": False,
+            "max_retries": 3,
+            "max_retry_wait": 60.0,
+            "max_requests_per_second": None,
+            "max_concurrency": 10,
+            "rate_limits": {},
+            "user_agent": None,
+            "mailto": None,
+        }
+        defaults.update(kwargs)
+        super().__init__(_env_file=None, **defaults)
 
 
 @pytest.fixture

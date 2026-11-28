@@ -40,6 +40,23 @@ def test_json_api_unwrapper_cursor_comes_from_links_next_only():
     )
 
 
+def test_json_api_unwrapper_reads_cursor_from_link_objects():
+    # JSON:API 1.1 allows links.next as {"href": "<url>", ...}.
+    unwrapper = JsonApiUnwrapper()
+    assert (
+        unwrapper.next_cursor(
+            {"links": {"next": {"href": "https://api.test/dois?page[cursor]=abc"}}}
+        )
+        == "abc"
+    )
+    assert (
+        unwrapper.next_cursor({"links": {"next": {"href": "/dois?page[size]=25"}}})
+        is None
+    )
+    assert unwrapper.next_cursor({"links": {"next": {}}}) is None
+    assert unwrapper.next_cursor({"links": {"next": 42}}) is None
+
+
 def test_json_api_unwrapper_single_item_and_malformed_bodies():
     unwrapper = JsonApiUnwrapper()
     item = {"id": "x", "type": "dois", "attributes": {}}

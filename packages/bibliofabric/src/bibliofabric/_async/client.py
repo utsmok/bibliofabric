@@ -13,7 +13,9 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from http import HTTPStatus
+from pathlib import Path
 from typing import Any, Self
+from uuid import uuid4
 
 import httpx
 import tenacity
@@ -38,6 +40,25 @@ logger = logging.getLogger(__name__)
 
 RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "PUT", "DELETE"})
+
+
+def _same_origin(url: httpx.URL, other: httpx.URL) -> bool:
+    """Whether both URLs share scheme, host, and port."""
+    return (url.scheme, url.host, url.port) == (other.scheme, other.host, other.port)
+
+
+def _redirect_method(method: str, status_code: int) -> str:
+    """The method for a redirect hop; browsers rewrite 301/302/303 to ``GET``.
+
+    Mirrors httpx: ``303`` always becomes ``GET`` (except ``HEAD``), ``302``
+    becomes ``GET`` (except ``HEAD``), and only a ``POST`` answered with
+    ``301`` becomes ``GET``. ``307``/``308`` keep the method and body.
+    """
+    if status_code in (httpx.codes.SEE_OTHER, httpx.codes.FOUND) and method != "HEAD":
+        return "GET"
+    if status_code == httpx.codes.MOVED_PERMANENTLY and method == "POST":
+        return "GET"
+    return method
 
 
 def _retry_after_seconds(response: httpx.Response) -> float | None:
@@ -129,6 +150,13 @@ class _RetryAfterWait(tenacity.wait.wait_base):
         return self._backoff(retry_state)
 
 
+async def _write_body(response: httpx.Response, target: Path) -> None:
+    """Write a streamed response body to a new file at ``target``."""
+    with target.open("xb") as handle:
+        async for chunk in response.aiter_bytes():
+            handle.write(chunk)
+
+
 class BaseApiClient:
     """Generic HTTP client; subclass per API with base_url and unwrapper."""
 
@@ -194,12 +222,21 @@ class BaseApiClient:
     def _sanitize_headers(self, headers: Mapping[str, str]) -> dict[str, str]:
         return sanitize_headers(headers, extra_headers=self._redacted_headers)
 
-    def _invalidate_auth_token(self) -> bool:
+    def _invalidate_auth_token(self, request: httpx.Request) -> bool:
+        """Ask the auth strategy to drop its cached token; ``True`` when it can.
+
+        The failed token is the ``Authorization`` header value without the
+        ``Bearer `` scheme, so the strategy clears its cache only when it
+        still holds exactly that token (two concurrent 401s must not drop a
+        token another request has already replaced).
+        """
         invalidate = getattr(self._auth, "invalidate_token", None)
-        if callable(invalidate):
-            invalidate()
-            return True
-        return False
+        if not callable(invalidate):
+            return False
+        header = request.headers.get("Authorization")
+        failed = header.removeprefix("Bearer ") if header is not None else None
+        invalidate(failed)
+        return True
 
     def _create_http_client(self) -> httpx.AsyncClient:
         timeout: float | httpx.Timeout = (
@@ -302,7 +339,9 @@ class BaseApiClient:
         """Authenticate, throttle, send once, refresh token once on 401, and map errors.
 
         ``follow_redirects`` overrides the client's redirect setting for this
-        send; ``None`` keeps the client default.
+        send; ``None`` keeps the client default. Redirects are followed hop by
+        hop so a hop that changes the origin never carries anything the auth
+        strategy added (see :meth:`_redirect_request`).
         """
         follow = (
             httpx.USE_CLIENT_DEFAULT if follow_redirects is None else follow_redirects
@@ -318,9 +357,7 @@ class BaseApiClient:
             logger.debug("Request headers: %s", self._sanitize_headers(request.headers))
             await self._limiter.acquire(self.rate_class(request))
             try:
-                response = await self._http_client.send(
-                    request, follow_redirects=follow
-                )
+                response = await self._send_following(request, template, follow)
             except httpx.TimeoutException as error:
                 raise TimeoutError(
                     f"Request timed out: {self._sanitize_url(request.url)}",
@@ -345,7 +382,7 @@ class BaseApiClient:
             if (
                 response.status_code == HTTPStatus.UNAUTHORIZED
                 and attempt == 0
-                and self._invalidate_auth_token()
+                and self._invalidate_auth_token(request)
             ):
                 logger.debug(
                     "Received 401 for %s; invalidating cached token and retrying once",
@@ -362,6 +399,96 @@ class BaseApiClient:
             "Unreachable: token refresh loop exhausted"
         )  # pragma: no cover
 
+    def _wants_following(self, follow: Any) -> bool:
+        """Whether a send should follow redirects (the client default decides on ``None``)."""
+        if follow is httpx.USE_CLIENT_DEFAULT:
+            return bool(self._http_client.follow_redirects)
+        return bool(follow)
+
+    async def _send_following(
+        self, request: httpx.Request, template: httpx.Request, follow: Any
+    ) -> httpx.Response:
+        """Send ``request``, following redirects hop by hop when wanted.
+
+        Each hop is sent with ``follow_redirects=False`` and rebuilt through
+        :meth:`_redirect_request`, so the header and query-parameter rule for
+        cross-origin hops applies to every redirect chain sent by this client.
+        """
+        if not self._wants_following(follow):
+            return await self._http_client.send(request, follow_redirects=False)
+        history: list[httpx.Response] = []
+        while True:
+            response = await self._http_client.send(request, follow_redirects=False)
+            redirect = (
+                self._redirect_request(request, template, response)
+                if response.has_redirect_location
+                else None
+            )
+            if redirect is None:
+                response.history = history
+                return response
+            await response.aread()
+            history.append(response)
+            if len(history) > self._http_client.max_redirects:
+                raise httpx.TooManyRedirects(
+                    "Exceeded maximum allowed redirects.", request=request
+                )
+            request = redirect
+
+    def _redirect_request(
+        self,
+        request: httpx.Request,
+        template: httpx.Request,
+        response: httpx.Response,
+    ) -> httpx.Request | None:
+        """Build the next request of a redirect chain, or ``None`` to stop.
+
+        A same-origin hop (scheme, host, and port unchanged) keeps the
+        authenticated request. A hop that changes the origin is rebuilt from
+        ``template``, which carries only caller-owned headers and parameters,
+        so no header or query parameter an auth strategy added crosses to
+        another host. httpx by itself strips only ``Authorization``,
+        ``Cookie``, and ``Proxy-Authorization`` from cross-origin redirects,
+        which would leak ``HeaderAuth`` and query-parameter credentials.
+        As with httpx's own redirect handling, the client's cookie jar fills
+        the ``Cookie`` header of every hop with the cookies for its host.
+        """
+        location = response.headers.get("Location")
+        if location is None:
+            return None
+        try:
+            url = httpx.URL(location)
+        except httpx.InvalidURL as error:
+            raise httpx.RemoteProtocolError(
+                f"Invalid URL in location header: {error}.", request=request
+            ) from None
+        if url.is_relative_url:
+            url = request.url.join(url)
+        url = url.copy_with(fragment=None)
+        method = _redirect_method(request.method, response.status_code)
+        cross_origin = not _same_origin(url, request.url)
+        source = template if cross_origin else request
+        headers = httpx.Headers(source.headers)
+        content = source.content
+        if cross_origin:
+            headers.pop("Authorization", None)
+            headers.pop("Cookie", None)
+            headers.pop("Proxy-Authorization", None)
+            headers["Host"] = url.netloc.decode("ascii")
+        if method != request.method and method == "GET":
+            headers.pop("Content-Length", None)
+            headers.pop("Transfer-Encoding", None)
+            content = None
+        next_request = httpx.Request(
+            method,
+            url,
+            headers=headers,
+            content=content,
+            extensions=dict(source.extensions),
+        )
+        self._http_client.cookies.set_cookie_header(next_request)
+        return next_request
+
     def _resolve_url(self, path: str) -> str:
         """Resolve relative ``path`` against ``self._base_url`` when needed."""
         if path.startswith(("http://", "https://")):
@@ -373,8 +500,26 @@ class BaseApiClient:
     def _effective_headers(
         self, headers: Mapping[str, str] | None
     ) -> dict[str, str] | None:
-        """Return ``headers`` with the caller-owned client UA rule and ``default_headers`` applied."""
+        """Return ``headers`` with ``default_headers`` and the client UA rule applied.
+
+        Precedence: per-call ``headers``, then ``default_headers``, then the
+        fallback ``User-Agent`` injected for a caller-owned client whose UA is
+        missing or ``python-httpx/...``. Applying ``default_headers`` before
+        the fallback keeps a ``User-Agent`` pinned there authoritative instead
+        of silently dropping it.
+        """
         request_headers = dict(headers) if headers is not None else None
+        defaults = self.default_headers
+        if defaults:
+            overrides = {key.lower() for key in request_headers or {}}
+            request_headers = {
+                **{
+                    key: value
+                    for key, value in defaults.items()
+                    if key.lower() not in overrides
+                },
+                **(request_headers or {}),
+            }
         if not self._should_close_client:
             has_explicit_ua = request_headers is not None and any(
                 key.lower() == "user-agent" for key in request_headers
@@ -387,17 +532,6 @@ class BaseApiClient:
                     "User-Agent": self._settings.effective_user_agent(),
                     **(request_headers or {}),
                 }
-        defaults = self.default_headers
-        if defaults:
-            overrides = {key.lower() for key in request_headers or {}}
-            request_headers = {
-                **{
-                    key: value
-                    for key, value in defaults.items()
-                    if key.lower() not in overrides
-                },
-                **(request_headers or {}),
-            }
         return request_headers
 
     async def request(
@@ -425,7 +559,11 @@ class BaseApiClient:
         ``follow_redirects=None`` leaves the decision to
         ``settings.follow_redirects``. Pass ``False`` to receive the 3xx
         response itself (for example to read its ``Location`` header), or
-        ``True`` to follow a resolver that redirects to another host.
+        ``True`` to follow a resolver that redirects to another host. When a
+        followed redirect changes the origin (scheme, host, or port), the next
+        hop drops every header and query parameter the auth strategy added, so
+        credentials never reach another host; caller-supplied
+        ``Authorization``/``Cookie`` headers are dropped as httpx does.
 
         Raises on status >= 400: 404 is :class:`NotFoundError`, 429 is
         :class:`RateLimitError`, 401/403 is :class:`AuthError`, other statuses
@@ -472,7 +610,8 @@ class BaseApiClient:
         :meth:`on_response` before raising typed errors on status >= 400, and
         refreshes cached OAuth tokens once on HTTP 401. ``follow_redirects``
         overrides ``settings.follow_redirects`` for this call, as in
-        :meth:`request`.
+        :meth:`request`: when a redirect changes the origin, the next hop
+        carries nothing the auth strategy added (headers or query parameters).
         """
         effective_timeout = httpx.USE_CLIENT_DEFAULT if timeout is None else timeout
         follow = (
@@ -486,6 +625,7 @@ class BaseApiClient:
                 headers=self._effective_headers(headers),
                 timeout=effective_timeout,
             )
+            template = self._clone_request(request)
             await self._auth.async_authenticate(request)
             logger.debug(
                 "Sending request: %s %s",
@@ -497,12 +637,8 @@ class BaseApiClient:
             await self._limiter.acquire(self.rate_class(request))
             try:
                 try:
-                    async with self._http_client.stream(
-                        request.method,
-                        request.url,
-                        headers=request.headers,
-                        timeout=effective_timeout,
-                        follow_redirects=follow,
+                    async with self._stream_following(
+                        request, template, follow, effective_timeout
                     ) as response:
                         logger.debug(
                             "Received response: %s for %s",
@@ -513,7 +649,7 @@ class BaseApiClient:
                         if (
                             response.status_code == HTTPStatus.UNAUTHORIZED
                             and attempt == 0
-                            and self._invalidate_auth_token()
+                            and self._invalidate_auth_token(request)
                         ):
                             logger.debug(
                                 "Received 401 for %s; invalidating cached token and retrying once",
@@ -547,15 +683,107 @@ class BaseApiClient:
             if not should_retry_auth:
                 return
 
+    @asynccontextmanager
+    async def _stream_following(
+        self,
+        request: httpx.Request,
+        template: httpx.Request,
+        follow: Any,
+        timeout: Any,
+    ) -> AsyncGenerator[httpx.Response]:
+        """Open ``request`` as a stream, following redirects hop by hop when wanted.
+
+        Redirect hops are closed after :meth:`_redirect_request` rebuilt the
+        next request from them, so a cross-origin hop never carries anything
+        the auth strategy added. ``template`` is the pre-authentication copy
+        of ``request``.
+        """
+        following = self._wants_following(follow)
+        history: list[httpx.Response] = []
+        while True:
+            async with self._http_client.stream(
+                request.method,
+                request.url,
+                headers=request.headers,
+                timeout=timeout,
+                follow_redirects=False,
+            ) as response:
+                redirect = (
+                    self._redirect_request(request, template, response)
+                    if following and response.has_redirect_location
+                    else None
+                )
+                if redirect is None:
+                    response.history = history
+                    yield response
+                    return
+                await response.aread()
+            history.append(response)
+            if len(history) > self._http_client.max_redirects:
+                raise httpx.TooManyRedirects(
+                    "Exceeded maximum allowed redirects.", request=request
+                )
+            request = redirect
+
+    async def download(
+        self,
+        path: str,
+        dest: Path | str,
+        *,
+        headers: Mapping[str, str] | None = None,
+        follow_redirects: bool = True,
+    ) -> Path:
+        """Stream a response body to ``dest`` and return the path.
+
+        The body goes to a temporary file next to ``dest`` and replaces
+        ``dest`` only after the last chunk arrived. A failed or interrupted
+        download leaves an existing file at ``dest`` untouched and no partial
+        file behind. Parent directories are created when missing.
+
+        ``follow_redirects`` defaults to ``True``, because file hosts usually
+        redirect to storage. Status errors raise as in :meth:`request`.
+        """
+        target = Path(dest)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temp = target.with_name(f"{target.name}.{uuid4().hex}.part")
+        try:
+            async with self.stream(
+                "GET",
+                path,
+                headers=headers,
+                follow_redirects=follow_redirects,
+            ) as response:
+                await _write_body(response, temp)
+            temp.replace(target)
+        except BaseException:
+            temp.unlink(missing_ok=True)
+            raise
+        return target
+
     async def get_json(
         self,
         path: str,
         *,
         params: Mapping[str, Any] | None = None,
         headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+        retry: bool | None = None,
+        follow_redirects: bool | None = None,
     ) -> Any:
-        """Send a GET and return the parsed JSON body."""
-        response = await self.request("GET", path, params=params, headers=headers)
+        """Send a GET and return the parsed JSON body.
+
+        ``timeout``, ``retry``, and ``follow_redirects`` forward to
+        :meth:`request` exactly as documented there.
+        """
+        response = await self.request(
+            "GET",
+            path,
+            params=params,
+            headers=headers,
+            timeout=timeout,
+            retry=retry,
+            follow_redirects=follow_redirects,
+        )
         return self.parse_json(response)
 
     async def aclose(self) -> None:

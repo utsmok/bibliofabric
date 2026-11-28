@@ -75,9 +75,15 @@ class JsonApiUnwrapper:
         return None
 
     def next_cursor(self, body: Any) -> str | None:
-        """Return the cursor query parameter value of ``links.next``, if any."""
+        """Return the cursor query parameter value of ``links.next``, if any.
+
+        ``links.next`` may be a URL string or a JSON:API link object such as
+        ``{"href": "<url>"}`` (JSON:API 1.1); both forms are read.
+        """
         links = body.get("links") if isinstance(body, dict) else None
         next_url = links.get("next") if isinstance(links, dict) else None
+        if isinstance(next_url, dict):
+            next_url = next_url.get("href")
         if not isinstance(next_url, str):
             return None
         values = parse_qs(urlsplit(next_url).query).get(self._cursor_param, [])

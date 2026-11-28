@@ -15,7 +15,11 @@ class Works(ResourceClient[Work]):
 ## Operations
 
 - `get(id, *, select=None, params=None)` fetches one entity (`str` or `int` id);
-  a 404 raises `NotFoundError`.
+  a 404 raises `NotFoundError`. The unwrapped item must contain at least one
+  key the model declares (aliases count); a payload with none of them raises
+  `ValidationError` with the request and response attached, because the route
+  most likely serves a different shape than the caller expects. Models that
+  declare no fields keep working.
 - `exists(id)` sends a `HEAD` request and returns `True` or `False` (on 404).
 - `search(filters, ..., on_error="raise", failures=None)` fetches one page and
   returns a `Page[E]` with `results`, `total`, `next_cursor`, `page`, and
@@ -41,7 +45,16 @@ On the default `on_error="raise"` path, `search()`, `batch_get()`, and
 `iterate()` bulk-validate each page or chunk with a lazily cached
 `TypeAdapter(list[E])` per subclass, falling back to per-record validation only
 when a record fails so `ValidationError.raw` still attaches the offending
-record.
+record. A record with none of the keys the model declares counts as a
+validation failure too: it raises on the default path and lands in
+`failures` with `on_error="skip"`.
+
+An error the unwrapper raises from the parsed body (an `APIError` for a wrong
+envelope, a `NotFoundError` for an error payload answered with HTTP 200)
+carries the request and response of the call, because an unwrapper sees only
+the body. A `ResourceClient` subclass that reads the body itself gets the same
+by unwrapping inside `with self._unwrap_context(response):`.
+
 
 ## Hooks
 
@@ -70,11 +83,30 @@ Override these methods on subclasses:
   requests. The default returns `self.path`. Override it for APIs that carry
   the query in the path (DOAJ's `/search/journals/{query}`). With such an
   override, `query=` is accepted even when `dialect.query_param` is `None`;
-  otherwise that combination raises `ConfigurationError`. `query` is `None`
-  for `count()` without a query and for batch chunks.
+  without an override that combination raises `ConfigurationError`. What the
+  override does with `query=None` is the subclass's own choice: map it to a
+  wildcard, or reject it by raising. `query` is `None` for `count()` without
+  a query and for batch chunks.
 
 `params=` is the escape hatch for API extras (facets, `sample`, `seed`); typed
 wrappers for those belong on resource subclasses.
+
+## Unsupported operations
+
+`ResourceClient` entry points that a route cannot serve should fail before
+any HTTP call. Assign the `unsupported_operation` marker exported from
+`bibliofabric` to the method on the subclass:
+
+```python
+from bibliofabric import ResourceClient, unsupported_operation
+
+
+class OrcidWorks(ResourceClient):
+    count = unsupported_operation("count")
+```
+
+Calling the method raises `ConfigurationError` naming the class and the
+method. `batch_size = 0` disables `batch_get()` the same way.
 
 ## API reference
 

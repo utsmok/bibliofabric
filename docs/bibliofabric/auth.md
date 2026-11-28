@@ -25,8 +25,19 @@ endpoints that expect credentials in the form body rather than HTTP Basic
 (such as ORCID), pass `token_auth_method="post"` to `ClientCredentialsAuth`.
 
 When a request receives HTTP 401 and the auth strategy exposes
-`invalidate_token()`, `BaseApiClient` invalidates the cached token and retries
-the request once before raising `AuthError`.
+`invalidate_token()`, `BaseApiClient` passes the rejected `Authorization`
+token and invalidates the cache only when it still holds that token. Two
+concurrent 401s cannot therefore drop a token that another request has
+already replaced; the next request fetches a fresh one. Calling
+`invalidate_token()` without a failed token always clears the cache.
+
+### Credentials and redirects
+
+With `follow_redirects=True`, a redirect that changes the origin (scheme,
+host, or port) is rebuilt without anything the auth strategy added, so tokens
+and API keys in headers or query parameters never cross to another host.
+Caller-supplied `Authorization` and `Cookie` headers are dropped on origin
+changes as httpx does. Same-origin redirects keep every header.
 
 Missing or invalid credentials raise `ConfigurationError`; a failed token fetch
 raises `AuthError`.

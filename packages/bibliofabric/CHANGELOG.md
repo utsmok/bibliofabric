@@ -5,6 +5,80 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `attached_request(response)` exported from `bibliofabric`: returns the
+  request that produced a response, or `None` when the response is detached
+  (hand-built or mocked), so callers never trip over the `RuntimeError` that
+  reading `response.request` raises for detached responses.
+- `BaseApiClient.download(path, dest, *, headers=None, follow_redirects=True)`
+  (and `SyncBaseApiClient.download`): streams the body into a temporary file
+  next to `dest` and moves it over `dest` only after the last chunk arrived,
+  so a failed download leaves no partial file and parent directories are
+  created when missing.
+- `unsupported_operation(name)` for `ResourceClient` subclasses: assigning
+  `search = unsupported_operation("search")` makes that inherited entry point
+  raise `ConfigurationError` naming the class and method before any HTTP
+  call; `batch_size = 0` disables `batch_get` the same way.
+- `JsonApiUnwrapper.next_cursor()` accepts `links.next` as a JSON:API link
+  object (`{"href": "<url>"}`) in addition to a URL string.
+- An error the unwrapper raises from a parsed body (`APIError` for a wrong
+  envelope, `NotFoundError` or `RateLimitError` for an error payload answered
+  with HTTP 200) carries the request and response of the call when it comes
+  from a `ResourceClient` method, with the auth strategy's query-parameter
+  credentials redacted in the message.
+
+### Changed
+
+- With `follow_redirects=True`, a redirect that changes the origin (scheme,
+  host, or port) no longer carries headers or query parameters that an auth
+  strategy added, so credentials never cross to another host; httpx by itself
+  strips only `Authorization`, `Cookie`, and `Proxy-Authorization`.
+  Caller-supplied `Authorization` and `Cookie` headers are still dropped on
+  origin changes as httpx does. Redirects are followed hop by hop, up to the
+  http client's `max_redirects`, and its cookie jar still fills the `Cookie`
+  header of every hop.
+- `ResourceClient.get()` raises `ValidationError` (request and response
+  attached) when the unwrapped item contains none of the keys the model
+  declares, after alias resolution. `search()`, `iterate()`, `collect()`,
+  `first()`, and `batch_get()` treat such records as validation failures:
+  raised by default, or skipped into `failures` with `on_error="skip"`,
+  instead of validating them into models whose every field holds its default.
+  Models that declare no fields keep working.
+- `BaseApiClient.get_json()` forwards `timeout`, `retry`, and
+  `follow_redirects` to `request()` like every other call.
+- `ClientCredentialsAuth.invalidate_token(failed_token=None)` clears the
+  cached token only when it still holds that token; `BaseApiClient` passes
+  the rejected token on HTTP 401, so two concurrent 401s cannot drop a token
+  another request has already replaced.
+- `normalize_arxiv()` lowercases the whole id, so the version suffix
+  normalizes too (`1706.03762V1` to `1706.03762v1`).
+- `normalize_issn()` accepts ISSN Portal URLs such as
+  `https://portal.issn.org/resource/ISSN/2049-3630`.
+
+### Fixed
+
+- `_search_params()` no longer calls `search_path(None)` and no longer
+  compares path results to decide whether `query=` is supported. It checks
+  whether the subclass overrides `search_path`, so a subclass may map `None`
+  or `""` to a wildcard and may reject `None` itself without breaking valid
+  queries.
+- Identifier normalizers strip `#fragment` and `?query` parts before trailing
+  slashes; `normalize_isbn()` and `normalize_isni()` accept resolver URLs
+  with trailing slashes; `normalize_ror()` also strips
+  `http://www.ror.org/` and `www.ror.org/`; `normalize_wikidata_qid()`
+  accepts bare `wikidata.org` hosts and the `Property:` namespace
+  (`https://www.wikidata.org/wiki/Property:P31`); digit checks reject Unicode
+  digits such as `²` instead of raising `ValueError`; the undocumented
+  `gdz:` GND prefix was removed.
+- A `User-Agent` set in `default_headers` is no longer dropped in favor of
+  the fallback User-Agent injected for a caller-owned `http_client`.
+- The test fixture `FakeSettings` pins every settings field explicitly, so
+  exporting `USER_AGENT`, `FOLLOW_REDIRECTS`, or `MAX_RETRIES` cannot change
+  test behavior.
+
 ## [0.8.0] - 2026-11-28
 
 Companion client versions built on this release: aireloom 0.9.1, aletheca 0.5.1,
@@ -44,7 +118,8 @@ and stavrophora 0.4.0 (all pinning `bibliofabric>=0.7,<0.8`).
 ### Added
 
 - `on_error` (`"raise"` / `"skip"`) and `failures` collector on
-  `ResourceClient.search()` and `ResourceClient.batch_get()` (#16).
+  `ResourceClient.search()`, `batch_get()`, `iterate()`, `collect()`, and
+  `first()` (#16).
 - Concise, sanitized upstream HTTP error body summaries in `APIError` and
   `AuthError` `__str__`, plus `APIError.status_code` and
   `RateLimitError.retry_after` (#18).

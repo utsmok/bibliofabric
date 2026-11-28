@@ -16,7 +16,7 @@ __author__ = "Samuel Mok"
 __email__ = "s.mok@utwente.nl"
 
 from ._async.client import BaseApiClient
-from ._async.resources import OnError, ResourceClient
+from ._async.resources import OnError, ResourceClient, unsupported_operation
 from ._sync.client import SyncBaseApiClient
 from ._sync.resources import SyncResourceClient
 from .auth import (
@@ -40,6 +40,7 @@ from .exceptions import (
     RateLimitError,
     TimeoutError,
     ValidationError,
+    attached_request,
     validate_model,
 )
 from .ids import (
@@ -95,6 +96,7 @@ __all__ = [
     "SyncResourceClient",
     "TimeoutError",
     "ValidationError",
+    "attached_request",
     "is_doi",
     "normalize_arxiv",
     "normalize_doi",
@@ -109,5 +111,6 @@ __all__ = [
     "normalize_viaf",
     "normalize_wikidata_qid",
     "strip_url_prefix",
+    "unsupported_operation",
     "validate_model",
 ]

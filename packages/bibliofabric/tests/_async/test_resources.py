@@ -5,10 +5,15 @@ from typing import Any, cast
 
 import httpx
 import pytest
-from bibliofabric import ResourceClient
-from bibliofabric.exceptions import ConfigurationError, ValidationError
+from bibliofabric import BaseApiClient, QueryParameterAuth, ResourceClient
+from bibliofabric.exceptions import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+)
 from bibliofabric.paging import Page, QueryDialect
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from .conftest import (
     BASE_URL,
@@ -856,3 +861,193 @@ async def test_bulk_list_adapter_cached_per_subclass_and_preserves_raw_error(
     )
     limited = await page_works.collect(page_size=2, limit=1)
     assert [w.id for w in limited] == ["good"]
+
+
+class _WildcardPathWidgets(Widgets):
+    """Carries the query in the path, mapping ``None`` and ``""`` to a wildcard."""
+
+    dialect = _PATH_QUERY_DIALECT
+
+    def search_path(self, query: str | None) -> str:
+        return f"works/search/{query or '*'}"
+
+
+class _StrictPathWidgets(Widgets):
+    """Carries the query in the path and rejects the wildcard form."""
+
+    dialect = _PATH_QUERY_DIALECT
+
+    def search_path(self, query: str | None) -> str:
+        if query is None:
+            raise ConfigurationError("this route has no wildcard form")
+        return f"works/search/{query}"
+
+
+async def test_search_path_override_accepts_empty_query(httpx_mock, make_client):
+    # The override check must not call search_path(None) or compare paths, so
+    # a subclass that maps the empty query to a wildcard stays usable.
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works/search/*?pageSize=25&page=1",
+        json=_json_page([], total=7),
+    )
+    client = make_client()
+    page = await _WildcardPathWidgets(client).search(query="")
+    assert page.total == 7
+
+
+async def test_search_path_override_tolerates_search_path_none_raising(
+    httpx_mock, make_client
+):
+    # A subclass whose search_path(None) raises must not break valid queries.
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works/search/foo?pageSize=25&page=1",
+        json=_json_page([{"id": "w1"}], total=1),
+    )
+    client = make_client()
+    page = await _StrictPathWidgets(client).search(query="foo")
+    assert [widget.id for widget in page.results] == ["w1"]
+
+
+class _Aliased(BaseModel):
+    """A record whose only key is the validation alias of one field."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    pub_year: str | None = Field(default=None, validation_alias="pubYear")
+
+
+class _AliasedWidgets(ResourceClient[_Aliased]):
+    path = "works"
+    model = _Aliased
+
+
+class _Opaque(BaseModel):
+    """Declares no fields; the foreign-record guard must not apply."""
+
+    model_config = ConfigDict(extra="allow")
+
+
+class _OpaqueWidgets(ResourceClient[_Opaque]):
+    path = "works"
+    model = _Opaque
+
+
+async def test_get_raises_validation_error_for_foreign_payload(httpx_mock, make_client):
+    httpx_mock.add_response(url=f"{BASE_URL}/works/w1", json={"foo": "bar"})
+    client = make_client()
+    with pytest.raises(ValidationError) as excinfo:
+        await PageWidgets(client).get("w1")
+    error = excinfo.value
+    assert error.raw == {"foo": "bar"}
+    assert error.model_name == "Widget"
+    assert error.request is not None
+    assert error.response is not None
+    assert "foo" in str(error)
+
+
+async def test_get_accepts_alias_only_records(httpx_mock, make_client):
+    httpx_mock.add_response(url=f"{BASE_URL}/works/w1", json={"pubYear": "2020"})
+    client = make_client()
+    entity = await _AliasedWidgets(client).get("w1")
+    assert entity.pub_year == "2020"
+
+
+async def test_get_with_fieldless_model_keeps_working(httpx_mock, make_client):
+    httpx_mock.add_response(url=f"{BASE_URL}/works/w1", json={"anything": {"a": 1}})
+    client = make_client()
+    entity = await _OpaqueWidgets(client).get("w1")
+    assert entity.model_extra == {"anything": {"a": 1}}
+
+
+async def test_search_treats_foreign_records_as_validation_failures(
+    httpx_mock, make_client
+):
+    body = _json_page([{"id": "w1"}, {"foo": "bar"}], total=2)
+    httpx_mock.add_response(url=f"{BASE_URL}/works?pageSize=25&page=1", json=body)
+    client = make_client()
+    with pytest.raises(ValidationError) as excinfo:
+        await PageWidgets(client).search()
+    assert excinfo.value.raw == {"foo": "bar"}
+
+    httpx_mock.add_response(url=f"{BASE_URL}/works?pageSize=25&page=1", json=body)
+    failures: list[tuple[dict, Exception]] = []
+    page = await PageWidgets(client).search(on_error="skip", failures=failures)
+    assert [widget.id for widget in page.results] == ["w1"]
+    assert len(failures) == 1
+    assert failures[0][0] == {"foo": "bar"}
+
+
+class _StrictUnwrapper:
+    """Rejects an unexpected envelope, seeing only the parsed body."""
+
+    def results(self, body: Any) -> list[dict[str, Any]]:
+        raise APIError("Upstream answer has no results", body=body)
+
+    def item(self, body: Any) -> dict[str, Any]:
+        raise NotFoundError("Upstream answered no record", body=body)
+
+    def total(self, body: Any) -> int | None:
+        raise APIError("Upstream answer has no total", body=body)
+
+    def next_cursor(self, body: Any) -> str | None:
+        return None
+
+    def meta(self, body: Any) -> dict[str, Any]:
+        return {}
+
+
+def _assert_names_the_call(
+    error: APIError, body: dict, path: str = "/api/works"
+) -> None:
+    assert error.response is not None and error.response.status_code == 200
+    assert error.request is not None and error.request.url.path == path
+    assert error.body == body
+    text = str(error)
+    assert "status: 200" in text
+    assert "custom_cred=***" in text
+    assert "ultra_secret_val" not in text
+
+
+async def test_unwrapper_errors_carry_the_call_that_produced_the_body(
+    httpx_mock,
+):
+    # An unwrapper sees only the JSON body, so the resource adds the HTTP call
+    # to the error it raises, with the credential redacted.
+    body = {"unexpected": "envelope"}
+    secret = "custom_cred=ultra_secret_val"
+    list_url = f"{BASE_URL}/works?pageSize=25&page=1&{secret}"
+    httpx_mock.add_response(url=list_url, json=body)
+    httpx_mock.add_response(url=list_url, json=body)
+    httpx_mock.add_response(url=f"{BASE_URL}/works/w1?{secret}", json=body)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=1&page=1&{secret}", json=body
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?id=w1&id=w2&pageSize=2&{secret}", json=body
+    )
+    client = BaseApiClient(
+        base_url=BASE_URL,
+        settings=FakeSettings(),
+        unwrapper=_StrictUnwrapper(),
+        auth=QueryParameterAuth("custom_cred", "ultra_secret_val"),
+        http_client=httpx.AsyncClient(base_url=BASE_URL),
+    )
+    works = PageWidgets(client)
+
+    with pytest.raises(APIError) as excinfo:
+        await works.search()
+    _assert_names_the_call(excinfo.value, body)
+    with pytest.raises(NotFoundError) as excinfo:
+        await works.get("w1")
+    _assert_names_the_call(excinfo.value, body, "/api/works/w1")
+    with pytest.raises(APIError) as excinfo:
+        await works.count()
+    _assert_names_the_call(excinfo.value, body)
+    with pytest.raises(APIError) as excinfo:
+        async for _widget in works.iterate():
+            pass
+    _assert_names_the_call(excinfo.value, body)
+    with pytest.raises(APIError) as excinfo:
+        await works.batch_get(["w1", "w2"])
+    _assert_names_the_call(excinfo.value, body)
+    assert len(httpx_mock.get_requests()) == 5
