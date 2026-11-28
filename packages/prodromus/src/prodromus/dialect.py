@@ -1,7 +1,6 @@
 """Constants and path helpers of the bioRxiv API (``api.biorxiv.org``)."""
 
-import re
-from datetime import date
+from datetime import date, datetime
 
 from bibliofabric.exceptions import ConfigurationError
 
@@ -21,8 +20,6 @@ PUBLISHED_PAGE_SIZE = 100
 #: Statistics intervals: monthly or yearly.
 STATISTICS_INTERVALS = frozenset({"m", "y"})
 
-_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-
 
 def server_segment(server: str) -> str:
     """Return the lower-case server name or raise for an unknown one."""
@@ -33,13 +30,34 @@ def server_segment(server: str) -> str:
 
 
 def date_range(start: date | str, end: date | str) -> str:
-    """Return the ``YYYY-MM-DD/YYYY-MM-DD`` interval segment."""
-    first, last = str(start), str(end)
-    if not _DATE.match(first) or not _DATE.match(last):
-        raise ConfigurationError("start and end must be dates in YYYY-MM-DD form.")
+    """Return the ``YYYY-MM-DD/YYYY-MM-DD`` interval segment.
+
+    Accepts ``date`` and ``datetime`` objects (a ``datetime`` counts as its
+    own date) and strings in ``YYYY-MM-DD`` form. A date that does not
+    exist, such as ``2026-02-31``, and unparsed strings raise
+    :class:`ConfigurationError`.
+    """
+    first = _as_date(start)
+    last = _as_date(end)
     if first > last:
-        raise ConfigurationError(f"start {first} lies after end {last}.")
-    return f"{first}/{last}"
+        raise ConfigurationError(
+            f"start {first.isoformat()} lies after end {last.isoformat()}."
+        )
+    return f"{first.isoformat()}/{last.isoformat()}"
+
+
+def _as_date(value: date | str) -> date:
+    """Parse one bound of :func:`date_range`."""
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise ConfigurationError(
+            f"start and end must be dates in YYYY-MM-DD form, got {value!r}."
+        ) from None
 
 
 __all__ = [

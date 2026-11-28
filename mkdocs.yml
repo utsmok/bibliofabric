@@ -230,7 +230,9 @@ nav:
       - API reference: archeion/reference.md
       - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/archeion/CHANGELOG.md
   - prodromus:
-      - Home and reference: prodromus/index.md
+      - Home: prodromus/index.md
+      - Upstream quirks: prodromus/upstream-quirks.md
+      - API reference: prodromus/reference.md
       - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/prodromus/CHANGELOG.md
   - Roadmap & Architecture:
       - Overview: roadmap/index.md

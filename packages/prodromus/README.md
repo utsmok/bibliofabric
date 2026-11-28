@@ -46,7 +46,9 @@ asyncio.run(main())
 | `funders` | `/funder/{server}/{start}/{end}/{ror_id}/{cursor}` |
 | `statistics` | `/sum/{m,y}` and `/usage/{m,y}/{server}` |
 
-Date ranges page through the cursor in the path (30 records per page on `details`, 100 elsewhere); `iterate()` follows it to the end. A `category` argument filters `details` and `funders` by subject category.
+Date ranges page through the cursor in the path (30 records per page on `details`, 100 elsewhere); `iterate()` follows it to the end. A `category` argument filters `details` and `funders` by subject category. `details.recent()` and `published.recent()` wrap the cursorless newest-posts forms into one page.
+
+Errors the API reports with HTTP 200 raise `APIError` with the request and response attached; `no posts found` and `no articles found` stay empty results. The quirks of the API and how the client handles them are documented in the [Upstream quirks page](https://utsmok.github.io/bibliofabric/prodromus/upstream-quirks/).
 
 ## Settings
 

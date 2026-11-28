@@ -10,7 +10,8 @@ yyyy-mm-dd format`` (the API still answers HTTP 200).
 
 from typing import Any
 
-from bibliofabric.exceptions import ConfigurationError
+import httpx
+from bibliofabric import APIError, attached_request
 
 _STATISTICS_SUFFIX = "content statistics"
 
@@ -23,16 +24,24 @@ def message(body: Any) -> dict[str, Any]:
     return messages if isinstance(messages, dict) else {}
 
 
-def check_status(body: Any) -> None:
-    """Raise :class:`ConfigurationError` for an error status in ``messages``.
+def check_status(body: Any, *, response: httpx.Response | None = None) -> None:
+    """Raise :class:`APIError` for an error status in ``messages``.
 
-    ``ok`` and the ``no posts found`` / ``no articles found`` family pass;
-    every other status names a request the API rejected.
+    ``ok`` in any capitalization passes, and so does the ``no ... found``
+    family the API sends for empty answers. Every other status names a
+    request the API rejected; the raised error carries ``request`` and
+    ``response`` when they are known.
     """
     status = str(message(body).get("status") or "").strip()
-    if status == "ok" or status.lower().startswith("no "):
+    lowered = status.lower()
+    if lowered == "ok" or (lowered.startswith("no ") and "found" in lowered):
         return
-    raise ConfigurationError(f"The bioRxiv API rejected the request: {status!r}.")
+    raise APIError(
+        f"The bioRxiv API rejected the request: {status!r}.",
+        body=message(body),
+        request=attached_request(response),
+        response=response,
+    )
 
 
 class ProdromusUnwrapper:
@@ -69,15 +78,20 @@ class ProdromusUnwrapper:
         """Return ``cursor + count`` while records remain, else ``None``.
 
         The API sends ``cursor`` as a number on the first page and as a
-        string on later pages, so both forms count.
+        string on later pages, so both forms count. Without a usable
+        ``cursor`` or ``count``, or when the page does not advance, there
+        is no next page. Without a ``total``, iteration continues; the
+        routes stop on the first empty page.
         """
         info = message(body)
         total = self.total(body)
         cursor, count = _as_int(info.get("cursor")), _as_int(info.get("count"))
-        if cursor is None or not count:
+        if cursor is None or cursor < 0 or not count or count <= 0:
             return None
         following = cursor + count
-        return str(following) if total is not None and following < total else None
+        if total is not None and following >= total:
+            return None
+        return str(following)
 
     def meta(self, body: Any) -> dict[str, Any]:
         """Return the ``messages`` object."""

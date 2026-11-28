@@ -2,12 +2,19 @@
 
 Every field is optional and ``extra="allow"`` keeps fields the API adds.
 The API sends numbers as strings in places (``version``, ``total``), and
-``"NA"`` where a value is missing; the models keep the raw values and the
-properties read them.
+``"NA"`` or the empty string where a value is missing; the models keep the
+raw values, the properties read them, and the statistics models normalize
+the missing markers to ``None`` before validation.
 """
 
+from typing import Any
+
 from bibliofabric import SafeList, SafeStr
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+#: Strings the API sends for a missing value, compared lowercase and
+#: whitespace-trimmed.
+_MISSING_MARKERS = frozenset({"", "na", "n/a"})
 
 
 def _split_authors(value: str | None) -> list[str]:
@@ -15,7 +22,16 @@ def _split_authors(value: str | None) -> list[str]:
 
 
 def _missing(value: str | None) -> str | None:
-    return None if value in (None, "", "NA") else value
+    if value is None:
+        return None
+    return None if value.strip().lower() in _MISSING_MARKERS else value
+
+
+def _stat_value(value: Any) -> Any:
+    """Map a missing-value marker to ``None`` before field validation."""
+    if isinstance(value, str) and value.strip().lower() in _MISSING_MARKERS:
+        return None
+    return value
 
 
 class FunderDeclaration(BaseModel):
@@ -107,7 +123,12 @@ class PublishedArticle(BaseModel):
 
 
 class ContentStatistic(BaseModel):
-    """New and revised papers per month or year (``sum`` route)."""
+    """New and revised papers per month or year (``sum`` route).
+
+    The API sends the counts as strings or numbers and ``""`` for a missing
+    value; the missing markers become ``None`` before validation and the
+    string counts coerce to ``int``.
+    """
 
     month: SafeStr | None = None
     year: int | str | None = None
@@ -118,9 +139,26 @@ class ContentStatistic(BaseModel):
 
     model_config = ConfigDict(extra="allow")
 
+    @field_validator(
+        "year",
+        "new_papers",
+        "new_papers_cumulative",
+        "revised_papers",
+        "revised_papers_cumulative",
+        mode="before",
+    )
+    @classmethod
+    def _blank_to_none(cls, value: Any) -> Any:
+        return _stat_value(value)
+
 
 class UsageStatistic(BaseModel):
-    """Views and downloads per month or year (``usage`` route)."""
+    """Views and downloads per month or year (``usage`` route).
+
+    The API sends the counts as strings or numbers and ``""`` for a missing
+    value; the missing markers become ``None`` before validation and the
+    string counts coerce to ``int``.
+    """
 
     month: SafeStr | None = None
     year: int | str | None = None
@@ -132,6 +170,20 @@ class UsageStatistic(BaseModel):
     pdf_cumulative: int | None = None
 
     model_config = ConfigDict(extra="allow")
+
+    @field_validator(
+        "year",
+        "abstract_views",
+        "full_text_views",
+        "pdf_downloads",
+        "abstract_cumulative",
+        "full_text_cumulative",
+        "pdf_cumulative",
+        mode="before",
+    )
+    @classmethod
+    def _blank_to_none(cls, value: Any) -> Any:
+        return _stat_value(value)
 
 
 __all__ = [

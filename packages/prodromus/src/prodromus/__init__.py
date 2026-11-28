@@ -40,6 +40,9 @@ from .dialect import (
     DETAILS_PAGE_SIZE,
     PUBLISHED_PAGE_SIZE,
     SERVERS,
+    STATISTICS_INTERVALS,
+    date_range,
+    server_segment,
 )
 from .models import (
     ContentStatistic,
@@ -48,7 +51,7 @@ from .models import (
     PublishedArticle,
     UsageStatistic,
 )
-from .unwrapper import ProdromusUnwrapper
+from .unwrapper import ProdromusUnwrapper, check_status, message
 
 __all__ = [
     "APIError",
@@ -77,11 +80,16 @@ __all__ = [
     "PublishedSyncClient",
     "RateLimitError",
     "SERVERS",
+    "STATISTICS_INTERVALS",
     "StatisticsClient",
     "StatisticsSyncClient",
     "TimeoutError",
     "UsageStatistic",
     "ValidationError",
     "__version__",
+    "check_status",
+    "date_range",
     "get_settings",
+    "message",
+    "server_segment",
 ]

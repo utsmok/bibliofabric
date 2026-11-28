@@ -3,19 +3,31 @@
 
 Every list route pages by a cursor in the path (the record offset) with a
 fixed page size: 30 on ``details``, 100 elsewhere. The clients take date
-ranges, build the path, and follow ``cursor + count`` until ``total``.
+ranges, build the path, and follow ``cursor + count`` until ``total``. The
+recent forms (``details/{server}/{N}`` or ``{N}d``, and ``pub/{N}`` or
+``pub/{N}d``) take no cursor upstream; ``recent()`` returns that single
+page.
 """
 
+import re
 from collections.abc import Callable, Iterator, Mapping
 from datetime import date
 from typing import Any
+from urllib.parse import quote
 
-from bibliofabric import Page, SyncBaseApiClient, validate_model
+import httpx
+from bibliofabric import Page, SyncBaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_doi, normalize_ror
 from pydantic import BaseModel
 
-from ..dialect import STATISTICS_INTERVALS, date_range, server_segment
+from ..dialect import (
+    DETAILS_PAGE_SIZE,
+    PUBLISHED_PAGE_SIZE,
+    STATISTICS_INTERVALS,
+    date_range,
+    server_segment,
+)
 from ..models import (
     ContentStatistic,
     Preprint,
@@ -24,6 +36,8 @@ from ..models import (
 )
 from ..unwrapper import check_status
 
+_DOI_PREFIX = re.compile(r"10\.\d{4,9}")
+
 
 class _RoutesClient:
     """Shared request, paging, and validation helpers."""
@@ -31,18 +45,21 @@ class _RoutesClient:
     def __init__(self, client: SyncBaseApiClient) -> None:
         self._client = client
 
-    def _body(self, path: str, params: Mapping[str, Any] | None = None) -> Any:
+    def _fetch(
+        self, path: str, params: Mapping[str, Any] | None = None
+    ) -> tuple[Any, httpx.Response]:
         response = self._client.request("GET", path, params=params)
         body = self._client.parse_json(response)
-        check_status(body)
-        return body
+        check_status(body, response=response)
+        return body, response
 
     def _records[M: BaseModel](
         self, path: str, model: type[M], params: Mapping[str, Any] | None = None
     ) -> list[M]:
-        body = self._body(path, params)
+        body, response = self._fetch(path, params)
+        request = attached_request(response)
         return [
-            validate_model(model, record)
+            validate_model(model, record, request=request, response=response)
             for record in self._client.unwrapper.results(body)
         ]
 
@@ -54,15 +71,18 @@ class _RoutesClient:
         cursor: int,
         page_size: int,
         params: Mapping[str, Any] | None = None,
+        paged: bool = True,
     ) -> Page[M]:
-        body = self._body(path, params)
+        body, response = self._fetch(path, params)
         unwrapper = self._client.unwrapper
+        request = attached_request(response)
         return Page(
             results=[
-                validate_model(model, record) for record in unwrapper.results(body)
+                validate_model(model, record, request=request, response=response)
+                for record in unwrapper.results(body)
             ],
             total=unwrapper.total(body),
-            next_cursor=unwrapper.next_cursor(body),
+            next_cursor=unwrapper.next_cursor(body) if paged else None,
             page=cursor // page_size + 1,
             meta=unwrapper.meta(body),
         )
@@ -75,10 +95,11 @@ class _RoutesClient:
     ) -> Iterator[M]:
         cursor: int | None = 0
         while cursor is not None:
-            body = self._body(path_at(cursor), params)
+            body, response = self._fetch(path_at(cursor), params)
             unwrapper = self._client.unwrapper
+            request = attached_request(response)
             for record in unwrapper.results(body):
-                yield validate_model(model, record)
+                yield validate_model(model, record, request=request, response=response)
             following = unwrapper.next_cursor(body)
             cursor = int(following) if following is not None else None
 
@@ -87,13 +108,46 @@ def _category(category: str | None) -> dict[str, str] | None:
     """Return the ``category`` query parameter (spaces as underscores)."""
     if category is None:
         return None
-    return {"category": category.strip().lower().replace(" ", "_")}
+    wanted = category.strip()
+    if not wanted:
+        raise ConfigurationError("category must name a subject category, not ''.")
+    return {"category": wanted.lower().replace(" ", "_")}
 
 
 def _check_cursor(cursor: int) -> int:
     if cursor < 0:
         raise ConfigurationError(f"cursor must be >= 0, got {cursor}.")
     return cursor
+
+
+def _recent_interval(posts: int | None, days: int | None) -> str:
+    """Return the recent-posts path segment for exactly one of posts or days.
+
+    ``posts`` answers as ``N``, ``days`` as ``Nd``; both upstream forms
+    answer in one page and take no cursor.
+    """
+    if (posts is None) == (days is None):
+        raise ConfigurationError("Pass exactly one of posts and days.")
+    amount = posts if posts is not None else days
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        raise ConfigurationError("posts and days must be positive whole numbers.")
+    return f"{amount}" if posts is not None else f"{amount}d"
+
+
+def _doi(doi: str) -> str:
+    """Normalize and path-escape one DOI (the API rejects unescaped ``()``)."""
+    wanted = normalize_doi(doi)
+    if not wanted:
+        raise ConfigurationError(f"doi must be a DOI, got {doi!r}.")
+    return quote(wanted, safe="/")
+
+
+def _ror(ror_id: str) -> str:
+    """Normalize one ROR id or raise for an empty one."""
+    wanted = normalize_ror(ror_id)
+    if not wanted:
+        raise ConfigurationError(f"ror_id must be a ROR id, got {ror_id!r}.")
+    return wanted
 
 
 class DetailsSyncClient(_RoutesClient):
@@ -104,9 +158,8 @@ class DetailsSyncClient(_RoutesClient):
 
         An unknown DOI raises :class:`NotFoundError`.
         """
-        wanted = normalize_doi(doi)
         versions = self._records(
-            f"details/{server_segment(server)}/{wanted}/na/json", Preprint
+            f"details/{server_segment(server)}/{_doi(doi)}/na/json", Preprint
         )
         if not versions:
             raise NotFoundError(f"No {server} preprint with DOI {doi!r}.")
@@ -131,7 +184,11 @@ class DetailsSyncClient(_RoutesClient):
             f"/{_check_cursor(cursor)}"
         )
         return self._page(
-            path, Preprint, cursor=cursor, page_size=30, params=_category(category)
+            path,
+            Preprint,
+            cursor=cursor,
+            page_size=DETAILS_PAGE_SIZE,
+            params=_category(category),
         )
 
     def iterate(
@@ -155,23 +212,21 @@ class DetailsSyncClient(_RoutesClient):
         posts: int | None = None,
         days: int | None = None,
         category: str | None = None,
-    ) -> list[Preprint]:
-        """Return the most recent posts, by count or by days, in one request.
+    ) -> Page[Preprint]:
+        """Return the most recent posts, by count or by days, in one page.
 
-        Pass ``posts`` (the N newest versions) or ``days`` (everything of the
-        last N days). These forms take no cursor upstream, so the method
-        returns the single answer.
+        Pass ``posts`` (the N newest versions) or ``days`` (everything of
+        the last N days). These upstream forms take no cursor, so the page
+        carries no ``next_cursor``.
         """
-        if (posts is None) == (days is None):
-            raise ConfigurationError("Pass exactly one of posts and days.")
-        amount = posts if posts is not None else days
-        if amount is None or amount <= 0:
-            raise ConfigurationError("posts and days must be positive.")
-        interval = f"{posts}" if posts is not None else f"{days}d"
-        return self._records(
+        interval = _recent_interval(posts, days)
+        return self._page(
             f"details/{server_segment(server)}/{interval}",
             Preprint,
-            _category(category),
+            cursor=0,
+            page_size=DETAILS_PAGE_SIZE,
+            params=_category(category),
+            paged=False,
         )
 
 
@@ -184,9 +239,8 @@ class PublishedSyncClient(_RoutesClient):
         Both the preprint DOI and the published DOI work. A DOI without a
         link raises :class:`NotFoundError`.
         """
-        wanted = normalize_doi(doi)
         links = self._records(
-            f"pubs/{server_segment(server)}/{wanted}/na/json", PublishedArticle
+            f"pubs/{server_segment(server)}/{_doi(doi)}/na/json", PublishedArticle
         )
         if not links:
             raise NotFoundError(f"No {server} publication link for DOI {doi!r}.")
@@ -200,7 +254,9 @@ class PublishedSyncClient(_RoutesClient):
             f"pubs/{server_segment(server)}/{date_range(start, end)}"
             f"/{_check_cursor(cursor)}"
         )
-        return self._page(path, PublishedArticle, cursor=cursor, page_size=100)
+        return self._page(
+            path, PublishedArticle, cursor=cursor, page_size=PUBLISHED_PAGE_SIZE
+        )
 
     def iterate(
         self, server: str, start: date | str, end: date | str
@@ -220,7 +276,9 @@ class PublishedSyncClient(_RoutesClient):
             f"publisher/{_doi_prefix(prefix)}/{date_range(start, end)}"
             f"/{_check_cursor(cursor)}"
         )
-        return self._page(path, PublishedArticle, cursor=cursor, page_size=100)
+        return self._page(
+            path, PublishedArticle, cursor=cursor, page_size=PUBLISHED_PAGE_SIZE
+        )
 
     def iterate_by_publisher(
         self, prefix: str, start: date | str, end: date | str
@@ -234,12 +292,42 @@ class PublishedSyncClient(_RoutesClient):
     ) -> Page[PublishedArticle]:
         """Return one page of the ``pub`` route (bioRxiv only, fewer fields)."""
         path = f"pub/{date_range(start, end)}/{_check_cursor(cursor)}"
-        return self._page(path, PublishedArticle, cursor=cursor, page_size=100)
+        return self._page(
+            path, PublishedArticle, cursor=cursor, page_size=PUBLISHED_PAGE_SIZE
+        )
+
+    def iterate_biorxiv(
+        self, start: date | str, end: date | str
+    ) -> Iterator[PublishedArticle]:
+        """Yield every bioRxiv preprint published as an article between two dates."""
+        prefix = f"pub/{date_range(start, end)}"
+        return self._iterate(lambda cursor: f"{prefix}/{cursor}", PublishedArticle)
+
+    def recent(
+        self,
+        *,
+        posts: int | None = None,
+        days: int | None = None,
+    ) -> Page[PublishedArticle]:
+        """Return the most recently published bioRxiv articles, in one page.
+
+        Pass ``posts`` (the N newest articles) or ``days`` (the articles of
+        the last N days). These upstream forms of the ``pub`` route take no
+        cursor, so the page carries no ``next_cursor``.
+        """
+        interval = _recent_interval(posts, days)
+        return self._page(
+            f"pub/{interval}",
+            PublishedArticle,
+            cursor=0,
+            page_size=PUBLISHED_PAGE_SIZE,
+            paged=False,
+        )
 
 
 def _doi_prefix(prefix: str) -> str:
     wanted = prefix.strip().rstrip("/")
-    if not wanted.startswith("10.") or "/" in wanted:
+    if not _DOI_PREFIX.fullmatch(wanted):
         raise ConfigurationError(f"{prefix!r} is not a DOI prefix such as 10.15252.")
     return wanted
 
@@ -264,10 +352,14 @@ class FundersSyncClient(_RoutesClient):
         """Return one page of preprint versions that declare the funder."""
         path = (
             f"funder/{server_segment(server)}/{date_range(start, end)}"
-            f"/{normalize_ror(ror_id)}/{_check_cursor(cursor)}"
+            f"/{_ror(ror_id)}/{_check_cursor(cursor)}"
         )
         return self._page(
-            path, Preprint, cursor=cursor, page_size=100, params=_category(category)
+            path,
+            Preprint,
+            cursor=cursor,
+            page_size=PUBLISHED_PAGE_SIZE,
+            params=_category(category),
         )
 
     def iterate(
@@ -281,8 +373,7 @@ class FundersSyncClient(_RoutesClient):
     ) -> Iterator[Preprint]:
         """Yield every preprint version that declares the funder."""
         prefix = (
-            f"funder/{server_segment(server)}/{date_range(start, end)}"
-            f"/{normalize_ror(ror_id)}"
+            f"funder/{server_segment(server)}/{date_range(start, end)}/{_ror(ror_id)}"
         )
         return self._iterate(
             lambda cursor: f"{prefix}/{cursor}", Preprint, _category(category)
