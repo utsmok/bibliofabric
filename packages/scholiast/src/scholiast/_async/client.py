@@ -4,7 +4,7 @@ import logging
 from functools import cached_property
 
 import httpx
-from bibliofabric import BaseApiClient
+from bibliofabric import BaseApiClient, HeaderAuth
 
 from ..config import ScholiastSettings, get_settings
 from ..dialect import SEMANTICSCHOLAR_GRAPH_BASE_URL
@@ -17,6 +17,20 @@ from .recommendations import RecommendationsClient
 from .snippets import SnippetsClient
 
 logger = logging.getLogger(__name__)
+
+
+def _api_key_auth(settings: ScholiastSettings) -> HeaderAuth | None:
+    """Return the ``x-api-key`` strategy for a non-blank key, else ``None``.
+
+    A blank key is treated like no key: sending an empty ``x-api-key``
+    header would earn an HTTP 403 upstream.
+    """
+    if settings.api_key is None:
+        return None
+    value = settings.api_key.get_secret_value().strip()
+    if not value:
+        return None
+    return HeaderAuth("x-api-key", value)
 
 
 class ScholiastClient(BaseApiClient):
@@ -44,22 +58,15 @@ class ScholiastClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
+        effective_settings = settings or get_settings()
         super().__init__(
             base_url=base_url or SEMANTICSCHOLAR_GRAPH_BASE_URL,
-            settings=settings or get_settings(),
+            settings=effective_settings,
             unwrapper=ScholiastUnwrapper(),
+            auth=_api_key_auth(effective_settings),
             http_client=http_client,
         )
-        self._settings_typed = settings or get_settings()
         logger.debug("%s initialized.", type(self).__name__)
-
-    @property
-    def default_headers(self) -> dict[str, str]:
-        """Headers sent with every request: the API key when one is set."""
-        api_key = self._settings_typed.api_key
-        if api_key is not None:
-            return {"x-api-key": api_key.get_secret_value()}
-        return {}
 
     @cached_property
     def papers(self) -> PapersClient:

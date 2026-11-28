@@ -1,7 +1,7 @@
 """Client for the Semantic Scholar Datasets API."""
 
-from bibliofabric import BaseApiClient, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import BaseApiClient, attached_request, validate_model
+from bibliofabric.exceptions import APIError
 
 from ..dialect import SEMANTICSCHOLAR_DATASETS_BASE_URL
 from ..models import DatasetDiffList, DatasetMetadata, Release
@@ -30,8 +30,11 @@ class DatasetsClient:
         )
         body = self._client.parse_json(response)
         if not isinstance(body, list):
-            raise ConfigurationError(
-                "GET /datasets/v1/release answered without a list."
+            raise APIError(
+                "GET /datasets/v1/release answered without a list.",
+                body=body,
+                request=attached_request(response),
+                response=response,
             )
         return [str(item) for item in body if item is not None]
 
@@ -48,7 +51,7 @@ class DatasetsClient:
         release = validate_model(
             Release,
             body,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
         if release.release_id is None:
@@ -79,7 +82,7 @@ class DatasetsClient:
         return validate_model(
             DatasetMetadata,
             body,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
 
@@ -104,7 +107,7 @@ class DatasetsClient:
         return validate_model(
             DatasetDiffList,
             body,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
 

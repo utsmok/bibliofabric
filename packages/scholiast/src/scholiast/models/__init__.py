@@ -30,6 +30,7 @@ from .snippet import (
     Snippet,
     SnippetAnnotations,
     SnippetMatch,
+    SnippetOffset,
     SnippetPaper,
     SnippetSearchResult,
 )
@@ -61,6 +62,7 @@ __all__ = [
     "Snippet",
     "SnippetAnnotations",
     "SnippetMatch",
+    "SnippetOffset",
     "SnippetPaper",
     "SnippetSearchResult",
     "Tldr",

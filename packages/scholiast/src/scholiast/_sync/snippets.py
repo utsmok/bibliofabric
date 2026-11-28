@@ -4,7 +4,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from bibliofabric import SyncBaseApiClient, validate_model
+from bibliofabric import SyncBaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..models import SnippetSearchResult
@@ -52,7 +52,7 @@ class SnippetsSyncClient:
         return validate_model(
             SnippetSearchResult,
             body,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
 

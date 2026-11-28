@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from bibliofabric import BaseApiClient, validate_model
+from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..models import SnippetSearchResult
@@ -53,7 +53,7 @@ class SnippetsClient:
         return validate_model(
             SnippetSearchResult,
             body,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
 

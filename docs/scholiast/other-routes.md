@@ -40,8 +40,8 @@ page.next_cursor  # next offset as a string
 citations = await client.patents.outbound_citations(
     "CorpusId:4314121", fields=["title"], limit=100
 )
-citations.citingPaperInfo  # the cited paper
 citations.data  # the citing patents
+citations.total  # their number, from the envelope
 ```
 
 `get()` answered keyless on 2026-11-27 with a minimal record (`title`,

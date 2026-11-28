@@ -1,18 +1,31 @@
 """Settings: defaults, environment prefix, key handling, cached loader."""
 
+import pytest
 from scholiast import ScholiastSettings, get_settings
 
 PREFIX_VARS = [
     "SCHOLIAST_API_KEY",
-    "SCHOLIAST_MAX_REQUESTS_PER_SECOND",
+    "SCHOLIAST_CONNECT_TIMEOUT",
+    "SCHOLIAST_FOLLOW_REDIRECTS",
+    "SCHOLIAST_MAILTO",
     "SCHOLIAST_MAX_CONCURRENCY",
+    "SCHOLIAST_MAX_RETRIES",
+    "SCHOLIAST_MAX_REQUESTS_PER_SECOND",
+    "SCHOLIAST_MAX_RETRY_WAIT",
+    "SCHOLIAST_RATE_LIMITS",
     "SCHOLIAST_TIMEOUT",
+    "SCHOLIAST_USER_AGENT",
 ]
 
 
-def test_defaults(monkeypatch, tmp_path):
+@pytest.fixture(autouse=True)
+def clean_environment(monkeypatch):
+    """Clear every SCHOLIAST_ variable so no test reads the shell."""
     for name in PREFIX_VARS:
         monkeypatch.delenv(name, raising=False)
+
+
+def test_defaults(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     settings = ScholiastSettings()
     assert settings.max_requests_per_second == 1.0

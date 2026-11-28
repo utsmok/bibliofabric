@@ -5,12 +5,14 @@ from functools import partial
 
 import pytest
 from scholiast import (
+    APIError,
     AuthError,
     ConfigurationError,
     NotFoundError,
     PaperSearchFilters,
     ScholiastClient,
     ScholiastSettings,
+    ValidationError,
 )
 
 from ..conftest import (
@@ -91,6 +93,21 @@ async def test_no_api_key_header_without_key(client, httpx_mock):
     assert "x-api-key" not in last_request(httpx_mock).headers
 
 
+async def test_blank_api_key_sends_no_header(httpx_mock):
+    """A whitespace-only key counts as no key; an empty header earns a 403."""
+    settings = ScholiastSettings(
+        _env_file=None,
+        api_key="   ",
+        max_requests_per_second=1_000_000.0,
+        max_retries=0,
+        timeout=5.0,
+    )
+    httpx_mock.add_response(json=PAPER)
+    async with ScholiastClient(settings=settings) as blank_keyed:
+        await blank_keyed.papers.get("DOI:10.1038/nature12373")
+    assert "x-api-key" not in last_request(httpx_mock).headers
+
+
 async def test_search_maps_query_filters_offset_limit(client, httpx_mock):
     httpx_mock.add_response(json=PAGE)
     page = await client.papers.search(
@@ -116,6 +133,19 @@ async def test_search_maps_query_filters_offset_limit(client, httpx_mock):
 async def test_search_rejects_offset_past_cap(client):
     with pytest.raises(ConfigurationError, match="max_offset"):
         await client.papers.search(query="x", page=2000)
+
+
+async def test_search_rejects_a_window_reaching_the_cap(client, httpx_mock):
+    """The API rejects a request whose ``offset + limit`` reaches 10,000."""
+    with pytest.raises(ConfigurationError, match="offset \\+ limit"):
+        await client.papers.search(query="x", page=100, page_size=100)
+    assert not httpx_mock.get_requests()
+
+
+async def test_author_search_rejects_a_window_reaching_the_cap(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="offset \\+ limit"):
+        await client.authors.search(query="x", page=10, page_size=1000)
+    assert not httpx_mock.get_requests()
 
 
 async def test_bulk_search_first_and_continuation(client, httpx_mock):
@@ -145,6 +175,32 @@ async def test_bulk_iterate_follows_token(client, httpx_mock):
     ]
 
 
+async def test_bulk_iterate_limit_zero_sends_no_request(client, httpx_mock):
+    records = [record async for record in client.papers.bulk_iterate("crispr", limit=0)]
+    assert records == []
+    assert not httpx_mock.get_requests()
+
+
+def test_bulk_iterate_rejects_negative_limit(client):
+    with pytest.raises(ConfigurationError, match="non-negative"):
+        client.papers.bulk_iterate("crispr", limit=-1)
+
+
+async def test_bulk_iterate_stops_on_a_repeated_token(client, httpx_mock):
+    """A continuation token answered twice would loop forever; the client raises."""
+    body = {"total": 2, "token": "same", "data": [paper("p1")]}
+    httpx_mock.add_response(json=body)
+    httpx_mock.add_response(json=body)
+
+    async def drain() -> list:
+        return [record async for record in client.papers.bulk_iterate("crispr")]
+
+    with pytest.raises(APIError, match="same continuation token") as exc_info:
+        await drain()
+    assert exc_info.value.response is not None
+    assert len(httpx_mock.get_requests()) == 2
+
+
 async def test_batch_posts_ids_and_drops_nulls(client, httpx_mock):
     httpx_mock.add_response(json=PAPER_BATCH)
     papers = await client.papers.batch(
@@ -165,6 +221,56 @@ async def test_batch_posts_ids_and_drops_nulls(client, httpx_mock):
 async def test_batch_empty_ids_sends_nothing(client, httpx_mock):
     assert await client.papers.batch([]) == []
     assert not httpx_mock.get_requests()
+
+
+async def test_paper_batch_chunks_past_500_ids(client, httpx_mock):
+    ids = [f"CorpusId:{n}" for n in range(501)]
+    httpx_mock.add_response(json=[paper(f"CorpusId:{n}") for n in range(500)])
+    httpx_mock.add_response(json=[paper("CorpusId:500")])
+    papers = await client.papers.batch(ids)
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 2
+    assert all(request.url.path == "/graph/v1/paper/batch" for request in requests)
+    assert json.loads(requests[0].read()) == {"ids": ids[:500]}
+    assert json.loads(requests[1].read()) == {"ids": ids[500:]}
+    assert len(papers) == 501
+
+
+async def test_author_batch_chunks_past_1000_ids(client, httpx_mock):
+    ids = [str(n) for n in range(1001)]
+    httpx_mock.add_response(json=[author(str(n)) for n in range(1000)])
+    httpx_mock.add_response(json=[author("1000")])
+    authors = await client.authors.batch(ids)
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 2
+    assert all(request.url.path == "/graph/v1/author/batch" for request in requests)
+    assert json.loads(requests[0].read()) == {"ids": ids[:1000]}
+    assert json.loads(requests[1].read()) == {"ids": ids[1000:]}
+    assert len(authors) == 1001
+
+
+async def test_batch_rejects_blank_ids(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="non-empty"):
+        await client.papers.batch(["DOI:10.1038/nature12373", "   "])
+    with pytest.raises(ConfigurationError, match="non-empty"):
+        await client.authors.batch([" "])
+    assert not httpx_mock.get_requests()
+
+
+async def test_batch_wrong_envelope_raises_api_error(client, httpx_mock):
+    httpx_mock.add_response(json={"unexpected": "envelope"})
+    with pytest.raises(APIError, match="without a record list") as exc_info:
+        await client.papers.batch(["DOI:10.1038/nature12373"])
+    assert exc_info.value.response is not None
+    assert exc_info.value.response.status_code == 200
+
+
+async def test_batch_wraps_an_invalid_record_in_validation_error(client, httpx_mock):
+    httpx_mock.add_response(json=[{"paperId": {"deep": {"id": 1}}}])
+    with pytest.raises(ValidationError) as exc_info:
+        await client.papers.batch(["DOI:10.1038/nature12373"])
+    assert exc_info.value.response is not None
+    assert exc_info.value.response.status_code == 200
 
 
 async def test_citations_and_references(client, httpx_mock):
@@ -227,6 +333,16 @@ async def test_search_match_raises_when_no_candidate(client, httpx_mock):
         await client.papers.search_match("zzz no such title zzz")
 
 
+async def test_search_match_wraps_an_invalid_record_in_validation_error(
+    client, httpx_mock
+):
+    httpx_mock.add_response(json={"data": [{"matchScore": 1.5, "paperId": 12}]})
+    with pytest.raises(ValidationError) as exc_info:
+        await client.papers.search_match("any title")
+    assert exc_info.value.response is not None
+    assert exc_info.value.response.status_code == 200
+
+
 async def test_author_get_search_papers_and_batch(client, httpx_mock):
     httpx_mock.add_response(json=AUTHOR)
     record = await client.authors.get("1741101")
@@ -237,10 +353,14 @@ async def test_author_get_search_papers_and_batch(client, httpx_mock):
     assert page.total == AUTHOR_SEARCH["total"]
     assert last_request(httpx_mock).url.path == "/graph/v1/author/search"
 
-    httpx_mock.add_response(json=list_envelope([author("1")]))
+    httpx_mock.add_response(json=AUTHOR_SEARCH)
+    await client.authors.search(query="adam smith", fields=["name", "hIndex"])
+    assert last_params(httpx_mock)["fields"] == "name,hIndex"
+
+    httpx_mock.add_response(json=list_envelope([paper("1")]))
     papers = await client.authors.papers("1741101", fields=["title"])
     assert last_request(httpx_mock).url.path == "/graph/v1/author/1741101/papers"
-    assert papers.results[0].authorId == "1"
+    assert papers.results[0].paperId == "1"
 
     httpx_mock.add_response(json=AUTHOR_BATCH)
     authors = await client.authors.batch(["1741101", "99999999"])
@@ -282,6 +402,15 @@ async def test_recommendations_for_list_rejects_empty_lists(client):
         await client.recommendations.for_list([])
 
 
+async def test_recommendations_wrong_envelope_raises_api_error(client, httpx_mock):
+    """A body without ``recommendedPapers`` is an upstream fault, not []."""
+    httpx_mock.add_response(json={"error": "service unavailable"})
+    with pytest.raises(APIError, match="recommendedPapers") as exc_info:
+        await client.recommendations.for_paper("DOI:10.1038/nature12373")
+    assert exc_info.value.response is not None
+    assert exc_info.value.response.status_code == 200
+
+
 async def test_datasets_releases_release_and_latest(client, httpx_mock):
     httpx_mock.add_response(json=RELEASES)
     releases = await client.datasets.releases()
@@ -292,6 +421,14 @@ async def test_datasets_releases_release_and_latest(client, httpx_mock):
     assert release.release_id == "2026-11-24"
     assert release.datasets
     assert release.datasets[0].name == "abstracts"
+
+
+async def test_datasets_releases_wrong_envelope_raises_api_error(client, httpx_mock):
+    httpx_mock.add_response(json={"releases": []})
+    with pytest.raises(APIError, match="without a list") as exc_info:
+        await client.datasets.releases()
+    assert exc_info.value.response is not None
+    assert exc_info.value.response.status_code == 200
 
 
 async def test_datasets_dataset_and_diffs(client, httpx_mock):

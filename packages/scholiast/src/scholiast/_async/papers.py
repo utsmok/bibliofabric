@@ -3,8 +3,9 @@
 from collections.abc import AsyncIterator, Mapping, Sequence
 from typing import Any, override
 
-from bibliofabric import OnError, validate_model
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+import httpx
+from bibliofabric import OnError, attached_request, validate_model
+from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 from bibliofabric.paging import Page
 from pydantic import BaseModel
 
@@ -96,12 +97,16 @@ class PapersClient(ScholiastResourceClient[Paper]):
     ) -> list[Paper]:
         """Fetch many papers in one or more ``POST /paper/batch`` calls.
 
-        Ids use the same forms as :meth:`get`. The API answers ``null``
-        for unknown ids; those entries are dropped. Requests chunk at 500
-        ids (the API maximum) and are sent with retries.
+        Ids use the same forms as :meth:`get`. Blank ids raise
+        :class:`ConfigurationError`. The API answers ``null`` for unknown
+        ids; those entries are dropped. Requests chunk at 500 ids (the
+        API maximum) and are sent with retries.
         """
+        cleaned = [raw_id.strip() for raw_id in ids]
+        if not all(cleaned):
+            raise ConfigurationError("Each id must be a non-empty string.")
         results: list[Paper] = []
-        keys = list(dict.fromkeys(ids))
+        keys = list(dict.fromkeys(cleaned))
         if not keys:
             return results
         for start in range(0, len(keys), PAPER_BATCH_MAX_IDS):
@@ -119,10 +124,10 @@ class PapersClient(ScholiastResourceClient[Paper]):
                 validate_model(
                     Paper,
                     record,
-                    request=getattr(response, "request", None),
+                    request=attached_request(response),
                     response=response,
                 )
-                for record in batch_records(body, "paper/batch")
+                for record in batch_records(response, body, "paper/batch")
             )
         return results
 
@@ -145,6 +150,21 @@ class PapersClient(ScholiastResourceClient[Paper]):
         name, such as ``sort`` (``citationCount:desc`` or
         ``publicationDate:asc``).
         """
+        page, _ = await self._bulk_page(
+            query, filters, fields=fields, token=token, params=params
+        )
+        return page
+
+    async def _bulk_page(
+        self,
+        query: str | None,
+        filters: PaperSearchFilters | Mapping[str, Any] | None,
+        *,
+        fields: Sequence[str] | None,
+        token: str | None,
+        params: Mapping[str, Any] | None,
+    ) -> tuple[Page[Paper], httpx.Response]:
+        """Fetch one bulk page and keep the response for error context."""
         query_params = _filter_params(filters)
         if query:
             query_params["query"] = query
@@ -162,16 +182,17 @@ class PapersClient(ScholiastResourceClient[Paper]):
             unwrapper.results(body),
             on_error="raise",
             failures=None,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
-        return Page(
+        page = Page(
             results=results,
             total=unwrapper.total(body),
             next_cursor=unwrapper.next_cursor(body),
             page=None,
             meta=unwrapper.meta(body),
         )
+        return page, response
 
     def bulk_iterate(
         self,
@@ -182,7 +203,14 @@ class PapersClient(ScholiastResourceClient[Paper]):
         limit: int | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> AsyncIterator[Paper]:
-        """Iterate over every matching paper by following the bulk token."""
+        """Iterate over every matching paper by following the bulk token.
+
+        ``limit`` bounds the number of papers yielded; ``0`` yields
+        nothing and sends no request, a negative value raises
+        :class:`ConfigurationError`.
+        """
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be non-negative, got {limit}.")
         return self._bulk_iterate(
             query, filters, fields=fields, limit=limit, params=params
         )
@@ -196,10 +224,12 @@ class PapersClient(ScholiastResourceClient[Paper]):
         limit: int | None,
         params: Mapping[str, Any] | None,
     ) -> AsyncIterator[Paper]:
+        if limit == 0:
+            return
         token: str | None = None
         seen = 0
         while True:
-            page = await self.bulk_search(
+            page, response = await self._bulk_page(
                 query, filters, fields=fields, token=token, params=params
             )
             for paper in page.results:
@@ -207,9 +237,17 @@ class PapersClient(ScholiastResourceClient[Paper]):
                 seen += 1
                 if limit is not None and seen >= limit:
                     return
-            token = page.next_cursor
-            if token is None:
+            next_token = page.next_cursor
+            if next_token is None:
                 return
+            if next_token == token:
+                raise APIError(
+                    f"Bulk search answered the same continuation token "
+                    f"{next_token!r} twice; stopping to avoid an endless loop.",
+                    request=attached_request(response),
+                    response=response,
+                )
+            token = next_token
 
     async def citations(
         self,
@@ -297,7 +335,7 @@ class PapersClient(ScholiastResourceClient[Paper]):
             validate_model(
                 AutocompletePaper,
                 record,
-                request=getattr(response, "request", None),
+                request=attached_request(response),
                 response=response,
             )
             for record in self._client.unwrapper.results(body)
@@ -335,7 +373,11 @@ class PapersClient(ScholiastResourceClient[Paper]):
         if not records:
             raise NotFoundError(
                 f"No paper matches the title {text!r}.",
-                request=getattr(response, "request", None),
+                request=attached_request(response),
                 response=response,
             )
-        return PaperMatch.from_record(records[0])
+        return PaperMatch.from_record(
+            records[0],
+            request=attached_request(response),
+            response=response,
+        )

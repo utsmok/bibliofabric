@@ -61,5 +61,6 @@ authors = await client.authors.batch(
 ```
 
 One `POST /author/batch` call fetches up to 1000 authors; the client
-chunks longer lists. The API answers `null` for unknown ids and the
-client drops those entries. The POST is a read and is sent with retries.
+chunks longer lists. Blank ids raise `ConfigurationError`. The API
+answers `null` for unknown ids and the client drops those entries. The
+POST is a read and is sent with retries.

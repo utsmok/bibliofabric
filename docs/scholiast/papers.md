@@ -17,9 +17,9 @@ found = await client.papers.exists("DOI:10.1038/nature12373")
 
 Every documented id form works in the path: a bare S2 paper id, `DOI:`,
 `ARXIV:`, `PMID:`, `PMCID:`, `MAG:`, `ACL:`, `PubMedCentral:`,
-`CorpusId:`, and `URL:` (percent-encode the URL value). Ids travel
-verbatim; the client does not rewrite them. An unknown id raises
-`NotFoundError`.
+`CorpusId:`, and `URL:`. The client percent-encodes every id as one path
+segment, so pass the URL value itself and not a pre-encoded one. Ids
+travel verbatim otherwise; an unknown id raises `NotFoundError`.
 
 Without `fields` the API answers with `paperId` only. Select fields with
 `select=`:
@@ -71,8 +71,10 @@ page.next_cursor  # the next offset as a string, None on the last page
 
 `search()`, `iterate()`, `collect()`, `first()`, and `count()` come from
 the resource base. `page` and `page_size` map to the API's `offset` and
-`limit`; one query reaches at most 10,000 records because the API caps
-`offset + limit` at 10,000.
+`limit`. The API serves at most 10,000 records per query (`offset +
+limit` must stay below 10,000); the client refuses a page whose window
+reaches that cap with `ConfigurationError` instead of letting the API
+answer HTTP 400.
 
 Filters are their own query parameters. Pass them as a model or a mapping:
 
@@ -83,7 +85,7 @@ page = await client.papers.search(
     PaperSearchFilters(
         year="2020-2023",
         fieldsOfStudy="Biology",
-        openAccessPdf="true",
+        openAccessPdf="",  # empty string: only papers with a public PDF
         minCitationCount=50,
     ),
     query="photosynthesis",
@@ -95,7 +97,7 @@ page = await client.papers.search({"venue": "Nature"}, query="crispr")
 ## Bulk search
 
 ```python
-page = await client.papers.bulk_search("crispr", fields=["title", "year"], limit=1000)
+page = await client.papers.bulk_search("crispr", fields=["title", "year"])
 page.next_cursor  # continuation token, None when done
 
 # or let the client follow tokens
@@ -103,7 +105,10 @@ papers = [paper async for paper in client.papers.bulk_iterate("crispr", limit=50
 ```
 
 Bulk search returns up to 1000 records per call, ordered by corpus id
-rather than relevance. It accepts the same filters as `search()`.
+rather than relevance. It accepts the same filters as `search()`. The
+route has no `limit` parameter. `bulk_iterate` bounds the papers it
+yields with `limit`; `limit=0` yields nothing without a request and a
+negative value raises `ConfigurationError`.
 
 ## Batch
 
@@ -115,9 +120,10 @@ papers = await client.papers.batch(
 ```
 
 One `POST /paper/batch` call fetches up to 500 papers; the client chunks
-longer lists. The API answers `null` for unknown ids and the client drops
-those entries, so the result can be shorter than the id list. The POST is
-a read and is sent with retries.
+longer lists. Blank ids raise `ConfigurationError`. The API answers
+`null` for unknown ids and the client drops those entries, so the result
+can be shorter than the id list. The POST is a read and is sent with
+retries.
 
 ## Citations and references
 

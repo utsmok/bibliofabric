@@ -30,3 +30,37 @@ the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   routes too. A blank id raises `ConfigurationError`.
 - A rejected API key (HTTP 403) raises `AuthError` without the key in the
   message.
+- `AuthorsClient.search()` accepts `fields=`, the same field-selection
+  parameter `PapersClient.search()` takes.
+- `SnippetOffset` model: `Snippet.snippetOffset` accepts both the
+  published object form (`{"start", "end"}`) and the `[start, end]`
+  array the captured payloads carry.
+
+### Changed
+
+- An API key that is blank after trimming counts as no key: the client
+  sends no `x-api-key` header instead of an empty one.
+- Search pages refuse a request whose `offset` plus page size reaches
+  the API cap of 10,000 with `ConfigurationError`, instead of letting
+  the API answer HTTP 400.
+- `papers.batch()` and `authors.batch()` strip surrounding whitespace
+  from ids and reject blank ones with `ConfigurationError`.
+- `bulk_iterate()` raises `ConfigurationError` for a negative `limit`,
+  sends no request for `limit=0`, and raises `APIError` when the API
+  answers the same continuation token twice.
+- Wrong-shaped HTTP 200 bodies raise `APIError` with the request and
+  response attached: a batch POST that answers without an array, a
+  recommendations answer without `recommendedPapers`, and a release
+  list that is not a JSON array.
+- `ValidationError`s raised while parsing records (including
+  `search_match()` and `batch()`) now carry the HTTP `request` and
+  `response`.
+
+### Fixed
+
+- `RecommendationsClient` no longer returns `[]` for a malformed answer
+  body; it raises `APIError`.
+- `CitationContext` accepts the singular `context` field next to
+  `contexts`.
+- `scholiast.__all__` lists `RecommendationsClient`,
+  `RecommendationsSyncClient`, and `SEMANTICSCHOLAR_AUTHOR_DIALECT`.

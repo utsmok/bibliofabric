@@ -17,8 +17,9 @@ Requires Python 3.12 or newer.
 The API key is optional. Set `SCHOLIAST_API_KEY` (or pass
 `api_key` to `ScholiastSettings`) and the client sends it as the
 `x-api-key` header on every request, which moves you from the shared
-anonymous pool to your own 1 request per second allocation. Without a key
-the client runs on the shared pool, where any request can answer HTTP 429.
+anonymous pool to your own 1 request per second allocation. A value that
+is blank after trimming counts as no key. Without a key the client runs
+on the shared pool, where any request can answer HTTP 429.
 Some fields (`embedding`, `openAccessDoi`) and some routes (dataset file
 listings, diffs, snippet search) need a key regardless; the API answers
 400 or 401 without one.

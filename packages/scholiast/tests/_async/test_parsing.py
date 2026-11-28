@@ -4,6 +4,7 @@ import pytest
 from scholiast import (
     Author,
     Citation,
+    CitationContext,
     ExternalIds,
     Paper,
     PaperMatch,
@@ -11,6 +12,8 @@ from scholiast import (
     PatentCitations,
     Reference,
     ScholiastUnwrapper,
+    Snippet,
+    SnippetOffset,
     SnippetPaper,
     SnippetSearchResult,
 )
@@ -77,6 +80,16 @@ def test_citation_and_reference_parse():
     assert reference.citedPaper.paperId
 
 
+def test_citation_context_accepts_singular_and_plural_contexts():
+    """The spec answers ``context``; captured payloads carry ``contexts``."""
+    parsed = CitationContext.model_validate(
+        {"context": "Turning parts [5]", "contexts": ["Turning parts [5]"]}
+    )
+    assert parsed.context == "Turning parts [5]"
+    assert parsed.contexts == ["Turning parts [5]"]
+    assert CitationContext.model_validate({"contexts": ["a"]}).context is None
+
+
 def test_author_parses_counts():
     author = Author.model_validate(AUTHOR)
     assert author.authorId == "1741101"
@@ -106,13 +119,22 @@ def test_snippet_result_parses():
     assert match.score == 0.87
     assert match.snippet is not None
     assert match.snippet.snippetKind == "bodyText"
-    assert match.snippet.snippetOffset == [0, 61]
+    assert match.snippet.snippetOffset == SnippetOffset(start=0, end=61)
     assert match.snippet.annotations is not None
     assert match.snippet.annotations.sentences[0].end == 61
     ref_mention = match.snippet.annotations.refMentions[0]
     assert ref_mention.matchedPaperCorpusId == 215416146
     assert match.paper is not None
     assert match.paper.corpusId == 215416146
+
+
+def test_snippet_offset_accepts_the_object_and_array_shapes():
+    """The spec answers ``{"start", "end"}``; captured payloads carry an array."""
+    from_object = Snippet.model_validate({"snippetOffset": {"start": 3, "end": 50}})
+    from_array = Snippet.model_validate({"snippetOffset": [3, 50]})
+    assert from_object.snippetOffset == from_array.snippetOffset
+    assert from_object.snippetOffset == SnippetOffset(start=3, end=50)
+    assert Snippet().snippetOffset is None
 
 
 def test_patent_parses_the_detail_record():

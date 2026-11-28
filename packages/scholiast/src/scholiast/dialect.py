@@ -24,8 +24,15 @@ SEMANTICSCHOLAR_DATASETS_BASE_URL = "https://api.semanticscholar.org/datasets/v1
 #: A paper-search page answers at most 100 records (``limit``).
 PAPER_SEARCH_MAX_LIMIT = 100
 
-#: One paper-search window cannot pass offset 9900; the API caps
-#: ``offset + limit`` at 10,000 on ``/paper/search``.
+#: The API rejects a search request whose ``offset + limit`` reaches this
+#: cap (HTTP 400: ``offset + limit must be < 10000``). The window check
+#: that enforces it per page lives in
+#: :meth:`scholiast._async.resources.ScholiastResourceClient._search_params`.
+SEARCH_WINDOW_MAX = 10000
+
+#: ``max_offset`` bounds the offset alone for the framework's own guard.
+#: The effective limit is the window above: ``offset + page size`` must
+#: stay below 10,000 on ``/paper/search`` and ``/author/search``.
 SEARCH_MAX_OFFSET = 9900
 
 #: ``/paper/batch`` accepts up to 500 ids per request.

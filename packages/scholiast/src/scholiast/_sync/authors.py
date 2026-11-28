@@ -4,8 +4,10 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, override
 
-from bibliofabric import validate_model
+from bibliofabric import OnError, attached_request, validate_model
+from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
+from pydantic import BaseModel
 
 from ..dialect import AUTHOR_BATCH_MAX_IDS, SEMANTICSCHOLAR_AUTHOR_DIALECT
 from ..models import Author, Paper
@@ -35,6 +37,40 @@ class AuthorsSyncClient(ScholiastResourceSyncClient[Author]):
     def search_path(self, query: str | None) -> str:
         """Return ``author/search``; the query always travels on the search route."""
         return "author/search"
+
+    @override
+    def search(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        params: Mapping[str, Any] | None = None,
+        fields: Sequence[str] | None = None,
+    ) -> Page[Author]:
+        """Fetch one page of authors matching ``query``.
+
+        ``fields`` selects the returned fields (the API's ``fields``
+        parameter; the same list ``select`` accepts).
+        """
+        return super().search(
+            filters,
+            query=query,
+            sort=sort,
+            select=fields if fields is not None else select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
 
     def papers(
         self,
@@ -70,12 +106,15 @@ class AuthorsSyncClient(ScholiastResourceSyncClient[Author]):
     ) -> list[Author]:
         """Fetch many authors in one or more ``POST /author/batch`` calls.
 
-        The API answers ``null`` for unknown ids; those entries are
-        dropped. Requests chunk at 1000 ids (the API maximum) and are
-        sent with retries.
+        Blank ids raise :class:`ConfigurationError`. The API answers
+        ``null`` for unknown ids; those entries are dropped. Requests
+        chunk at 1000 ids (the API maximum) and are sent with retries.
         """
+        cleaned = [raw_id.strip() for raw_id in ids]
+        if not all(cleaned):
+            raise ConfigurationError("Each id must be a non-empty string.")
         results: list[Author] = []
-        keys = list(dict.fromkeys(ids))
+        keys = list(dict.fromkeys(cleaned))
         if not keys:
             return results
         for start in range(0, len(keys), AUTHOR_BATCH_MAX_IDS):
@@ -95,9 +134,9 @@ class AuthorsSyncClient(ScholiastResourceSyncClient[Author]):
                 validate_model(
                     Author,
                     record,
-                    request=getattr(response, "request", None),
+                    request=attached_request(response),
                     response=response,
                 )
-                for record in batch_records(body, "author/batch")
+                for record in batch_records(response, body, "author/batch")
             )
         return results

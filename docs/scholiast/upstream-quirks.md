@@ -43,10 +43,10 @@ scholiast models these fields and lets the API decide.
 
 - Every documented prefix answered 200 keyless on 2026-11-27: a bare S2
   paper id, `DOI:`, `ARXIV:`, `PMID:`, `MAG:`, `ACL:`, and `CorpusId:`.
-- `URL:` needs percent-encoding of the whole value
-  (`URL:https%3A%2F%2Fdoi.org%2F...`); it answered 429 in the study window,
-  so the encoded form is implemented per the API docs but its 200 was not
-  observed.
+- `URL:` answered 429 in the study window, so its 200 was not observed.
+  The client percent-encodes the whole id as one path segment, so callers
+  pass the raw URL value; a pre-encoded value would be encoded twice.
+  The route is implemented per the API docs.
 - `PMCID:PMC4221854` answered 404 twice even though the same paper's
   `externalIds` lists that PubMedCentral id. `PubMedCentral:` was not
   verifiable for the same reason. scholiast passes all id forms
@@ -58,10 +58,10 @@ scholiast models these fields and lets the API decide.
 
 `POST /paper/batch` and `POST /author/batch` answer a JSON array, not an
 envelope. Unknown ids hold the position with `null`. scholiast
-reads the array (and tolerates an envelope for safety) and drops the null
-entries. The `fields` parameter is a single-value query parameter, not part
-of the POST body. Both POSTs are reads and are sent with retries
-(`retry=True`).
+reads the array and drops the null entries; a body that is not an array
+raises `APIError` with the response attached. The `fields` parameter is a
+single-value query parameter, not part of the POST body. Both POSTs are
+reads and are sent with retries (`retry=True`).
 
 Limits: 500 ids per paper batch call, 1000 ids per author batch call. The
 client chunks automatically.
@@ -70,12 +70,15 @@ client chunks automatically.
 
 - `/paper/search` answers `{total, offset, next, data}` and caps
   `offset + limit` at 10,000, so one relevance query reaches at most
-  10,000 records. The client sets `max_offset` to 9900.
+  10,000 records. The client checks the window itself and refuses a page
+  whose `offset + page size` reaches 10,000 with `ConfigurationError`.
 - `/paper/search/bulk` answers `{total, token, data}` and returns up to
-  1000 records per call (a `limit` above 1000 is rejected client-side).
+  1000 records per call; the route takes no `limit` parameter.
   Continuation works: the opaque `token` was passed back and the next
   1000-record page came back with a fresh token on 2026-11-27. The last
-  page answers `"token": null`, which ends `bulk_iterate()`.
+  page answers `"token": null`, which ends `bulk_iterate()`. If the API
+  answers the same token twice, `bulk_iterate()` raises `APIError`
+  instead of looping.
 - The relevance-search route stayed at 429 through the whole study window
   (10 attempts, without a key), so its envelope comes from the API
   documentation alone. No successful answer was captured for that route.
@@ -94,7 +97,9 @@ shape varies.
 - `GET /paper/{id}/citations` and `/references` answer
   `{data, next, offset}`; `/references` also carries `citingPaperInfo`.
   The routes serve at most the most recent 10,000 citation and reference
-  edges per paper (documented limit).
+  edges per paper (documented limit). Each record carries flat
+  `contexts`; the published spec types the `contextsWithIntent` entries
+  with a singular `context`, and the model keeps both fields.
 - `GET /paper/autocomplete` answers `{"matches": [...]}` with minimal
   records (`id`, `title`, `authorsYear`), not the `data` key the other
   routes use. The unwrapper reads both.
@@ -108,19 +113,23 @@ shape varies.
   `{total, offset, next, data}`. A paper that no patent cites answers
   HTTP 404, not an empty list, which the client raises as `NotFoundError`.
 - `GET /snippet/search` is documented with a 1000 max limit; keyless it
-  stayed at 429 in the study, so the client wraps it but the payload shape
-  comes from the spec only.
+  stayed at 429 in the study, so the client wraps it but the payload
+  shape comes from the spec only. The spec types `snippetOffset` as a
+  `{"start", "end"}` object, the captured fixture carries a
+  `[start, end]` array, and the model accepts both shapes.
 - The recommendations routes live on their own base URL
   (`/recommendations/v1`). `GET /papers/forpaper/{id}` and
   `POST /papers/` both answered 200 keyless on 2026-11-27 and answer
-  `{"recommendedPapers": [...]}`.
+  `{"recommendedPapers": [...]}`. A body without that key raises
+  `APIError` with the response attached.
 - The datasets routes also have their own base URL (`/datasets/v1`).
   `GET /release` answered a plain array of release id strings, and
   `GET /release/latest` answered `{release_id, datasets: [...]}` (11
   datasets on 2026-11-24). The old `/datasets/v1/datasets` route answers
   404; it is gone. `GET /release/latest/dataset/abstracts` answered HTTP
   401 keyless, so dataset file listings and diffs need an API key. The
-  client sends the requests anyway and lets the API decide.
+  client sends the requests anyway and lets the API decide. A release
+  list that is not a JSON array raises `APIError`.
 
 ## Model field names
 

@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from typing import Any
 
-from bibliofabric import BaseApiClient, validate_model
+from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 
@@ -38,7 +38,7 @@ class PatentsClient:
         return validate_model(
             Patent,
             body,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
 
@@ -99,7 +99,7 @@ class PatentsClient:
         return validate_model(
             PatentCitations,
             body,
-            request=getattr(response, "request", None),
+            request=attached_request(response),
             response=response,
         )
 

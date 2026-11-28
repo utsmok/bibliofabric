@@ -8,7 +8,11 @@ annotations, a relevance score, and a minimal paper record.
 from typing import Any
 
 from bibliofabric import SafeList, SafeStr
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
+
+#: The legacy array form of ``snippetOffset`` carries exactly two entries:
+#: ``start`` and ``end``.
+_OFFSET_ARRAY_ENTRIES = 2
 
 
 class Sentence(BaseModel):
@@ -39,13 +43,35 @@ class SnippetAnnotations(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class SnippetOffset(BaseModel):
+    """The character range a snippet covers in its source text.
+
+    The published spec answers an object (``{"start": int, "end": int}``);
+    payloads captured during the study carry a two-entry
+    ``[start, end]`` array. Both validate into this model.
+    """
+
+    start: int | None = None
+    end: int | None = None
+
+    model_config = ConfigDict(extra="allow")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _accept_array(cls, value: Any) -> Any:
+        """Turn the legacy ``[start, end]`` array into the object form."""
+        if isinstance(value, list) and len(value) == _OFFSET_ARRAY_ENTRIES:
+            return {"start": value[0], "end": value[1]}
+        return value
+
+
 class Snippet(BaseModel):
     """One text excerpt with its kind, section, and annotations."""
 
     text: SafeStr | None = None
     snippetKind: SafeStr | None = None
     section: SafeStr | None = None
-    snippetOffset: SafeList[int] = []
+    snippetOffset: SnippetOffset | None = None
     annotations: SnippetAnnotations | None = None
 
     model_config = ConfigDict(extra="allow")
@@ -87,6 +113,7 @@ __all__ = [
     "Snippet",
     "SnippetAnnotations",
     "SnippetMatch",
+    "SnippetOffset",
     "SnippetPaper",
     "SnippetSearchResult",
 ]

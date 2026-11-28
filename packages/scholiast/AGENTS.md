@@ -24,12 +24,12 @@ ScholiastClient / ScholiastSyncClient
 
 | File(s) | Role |
 |---|---|
-| `_async/client.py` | `ScholiastClient(BaseApiClient)`. Base URL is the graph API; recommendations and datasets pass absolute URLs. `default_headers` sends `x-api-key` when the settings carry a key. |
-| `dialect.py` | Constants: the three base URLs, `SEMANTICSCHOLAR_DIALECT` (`limit` page size up to 100, `offset` paging capped at 9900, `query` param, `fields` select), batch limits (500 papers, 1000 authors), bulk-search limit (1000). |
-| `_async/resources.py` | `ScholiastResourceClient[E]`: ids travel verbatim, `exists()` uses `GET` (the gateway answers `HEAD` with 405), and `fetch_list_page()` reads the `{data, next, offset}` envelopes of the sub-list routes. |
-| `_async/papers.py` | `PapersClient`. `search_path` is `paper/search`; `search()` adds `fields=`; `batch_get` is disabled in favor of `batch()` (POST, chunked at 500, nulls dropped, `retry=True`); `bulk_search`/`bulk_iterate` page by token; `citations`, `references`, `authors` are offset-paged pages. |
-| `_async/authors.py` | `AuthorsClient`. `search_path` is `author/search`; `papers()` page; `batch()` POST chunked at 1000 with nulls dropped. |
-| `_async/recommendations.py` | `RecommendationsClient`: `for_paper()` GET and `for_list()` POST (`retry=True`) against `/recommendations/v1`; both read `recommendedPapers`. |
+| `_async/client.py` | `ScholiastClient(BaseApiClient)`. Base URL is the graph API; recommendations and datasets pass absolute URLs. An auth strategy sends `x-api-key` when the settings carry a non-blank key. |
+| `dialect.py` | Constants: the three base URLs, `SEMANTICSCHOLAR_DIALECT` (`limit` page size up to 100, `offset` paging capped at 9900, `query` param, `fields` select), the search window cap (`SEARCH_WINDOW_MAX`, `offset + page size` must stay below 10,000), batch limits (500 papers, 1000 authors), bulk-search limit (1000). |
+| `_async/resources.py` | `ScholiastResourceClient[E]`: ids travel verbatim, `exists()` uses `GET` (the gateway answers `HEAD` with 405), `fetch_list_page()` reads the `{data, next, offset}` envelopes of the sub-list routes, `_search_params()` rejects a search window whose `offset + page size` reaches 10,000, and `batch_records()` raises `APIError` when a batch POST answers without an array. |
+| `_async/papers.py` | `PapersClient`. `search_path` is `paper/search`; `search()` adds `fields=`; `batch_get` is disabled in favor of `batch()` (POST, chunked at 500, blank ids rejected, nulls dropped, `retry=True`); `bulk_search`/`bulk_iterate` page by token (a repeated token raises `APIError`; `limit` below 0 raises `ConfigurationError` and `0` sends no request); `citations`, `references`, `authors` are offset-paged pages. |
+| `_async/authors.py` | `AuthorsClient`. `search_path` is `author/search`; `search()` adds `fields=`; `papers()` page; `batch()` POST chunked at 1000 with blank ids rejected and nulls dropped. |
+| `_async/recommendations.py` | `RecommendationsClient`: `for_paper()` GET and `for_list()` POST (`retry=True`) against `/recommendations/v1`; both read `recommendedPapers`, and a body without that key raises `APIError`. |
 | `_async/datasets.py` | `DatasetsClient` against `/datasets/v1`: `releases()` (plain string array), `release()`/`latest()`, `dataset()` (key-gated), `diffs()` (key-gated). |
 | `_async/snippets.py` | `SnippetsClient.search()` on `/snippet/search` (key-gated upstream). |
 | `_async/patents.py` | `PatentsClient`: `get()` by UCID, `search()` and `outbound_citations()` pages. |
@@ -43,7 +43,8 @@ ScholiastClient / ScholiastSyncClient
 
 - Base URLs: `https://api.semanticscholar.org/graph/v1`,
   `/recommendations/v1`, `/datasets/v1`.
-- Optional key, sent as the `x-api-key` header. Published limits: 1000
+- Optional key, sent as the `x-api-key` header by an auth strategy; a key
+  that is blank after trimming counts as no key. Published limits: 1000
   req/s shared for the anonymous pool, 1 req/s guaranteed per key. The
   client defaults to 1 req/s, concurrency 1.
 - The shared pool throttles unevenly; any keyless request can answer 429.
@@ -51,7 +52,7 @@ ScholiastClient / ScholiastSyncClient
   tests skip on it.
 - Batch POSTs are reads, sent with `retry=True`; `fields` is a query
   parameter there, not body content; responses are bare arrays with `null`
-  placeholders that the clients drop.
+  placeholders that the clients drop. A non-array body raises `APIError`.
 - Key-gated fields (`embedding`, `openAccessDoi`, author
   `externalIds`/`papers`) answer HTTP 400 keyless; the client sends them
   and lets the API decide.
@@ -78,7 +79,7 @@ with `add_response(json=...)` without URLs, and the outgoing shape is
 asserted through `httpx_mock.get_requests()`. Real payload fixtures live
 in `tests/fixtures/`, trimmed from live responses captured on 2026-11-27
 (a few envelopes that stayed at 429 all day are built from the published
-spec and marked in `docs/upstream-quirks.md`).
+spec and marked in `docs/scholiast/upstream-quirks.md`).
 `tests/_async/test_live_api.py` (and its `_sync` twin) carries the
 `live_api` marker, makes at most one request per second, and skips with
 `rate limited` on a 429.

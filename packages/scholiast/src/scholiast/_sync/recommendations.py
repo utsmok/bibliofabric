@@ -4,8 +4,9 @@
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from bibliofabric import SyncBaseApiClient, validate_model
-from bibliofabric.exceptions import ConfigurationError
+import httpx
+from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL
 from ..models import Paper
@@ -87,15 +88,25 @@ class RecommendationsSyncClient:
         body = self._client.parse_json(response)
         return self._parse(response, body)
 
-    def _parse(self, response: Any, body: Any) -> list[Paper]:
+    def _parse(self, response: httpx.Response, body: Any) -> list[Paper]:
+        """Validate the ``recommendedPapers`` records of one answer.
+
+        A body without a ``recommendedPapers`` list is an upstream fault
+        and raises :class:`APIError`; it never parses as an empty list.
+        """
         papers = body.get("recommendedPapers") if isinstance(body, dict) else None
         if not isinstance(papers, list):
-            return []
+            raise APIError(
+                'The recommendations API answered without a "recommendedPapers" list.',
+                body=body,
+                request=attached_request(response),
+                response=response,
+            )
         return [
             validate_model(
                 Paper,
                 record,
-                request=getattr(response, "request", None),
+                request=attached_request(response),
                 response=response,
             )
             for record in papers

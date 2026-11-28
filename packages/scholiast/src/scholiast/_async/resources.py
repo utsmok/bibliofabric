@@ -15,19 +15,18 @@ from collections.abc import Mapping, Sequence
 from typing import Any, override
 from urllib.parse import quote
 
-from bibliofabric import OnError, ResourceClient, validate_model
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+import httpx
+from bibliofabric import (
+    OnError,
+    ResourceClient,
+    attached_request,
+    validate_model,
+)
+from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 from bibliofabric.paging import Page
 from pydantic import BaseModel
 
-from ..dialect import SEMANTICSCHOLAR_DIALECT
-
-
-def _response_request(response: Any) -> Any:
-    try:
-        return response.request
-    except RuntimeError:
-        return None
+from ..dialect import SEARCH_WINDOW_MAX, SEMANTICSCHOLAR_DIALECT
 
 
 def id_path(id: str) -> str:
@@ -44,14 +43,20 @@ def id_path(id: str) -> str:
     return quote(text, safe="")
 
 
-def batch_records(body: Any, route: str) -> list[dict[str, Any]]:
+def batch_records(response: httpx.Response, body: Any, route: str) -> list[Any]:
     """Return the records of a batch POST body.
 
     The batch routes answer a bare array that keeps the position of an
-    unknown id with ``null``; those entries are dropped.
+    unknown id with ``null``; those entries are dropped. A body that is
+    not an array is an upstream fault and raises :class:`APIError`.
     """
     if not isinstance(body, list):
-        raise ConfigurationError(f"POST /{route} answered without a record list.")
+        raise APIError(
+            f"POST /{route} answered without a record list.",
+            body=body,
+            request=attached_request(response),
+            response=response,
+        )
     return [record for record in body if record is not None]
 
 
@@ -87,7 +92,7 @@ async def fetch_list_page[E: BaseModel](
     records = unwrapper.results(body)
     results = [
         validate_model(
-            model, record, request=_response_request(response), response=response
+            model, record, request=attached_request(response), response=response
         )
         for record in records
     ]
@@ -104,6 +109,42 @@ class ScholiastResourceClient[E: BaseModel](ResourceClient[E]):
     """Base client for Academic Graph resources: dialect and id handling."""
 
     dialect = SEMANTICSCHOLAR_DIALECT
+
+    @override
+    def _search_params(
+        self,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        params: Mapping[str, Any] | None,
+    ) -> dict[str, Any]:
+        query_params = super()._search_params(
+            filters=filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            params=params,
+        )
+        offset = query_params.get(self.dialect.offset_param)
+        size = query_params.get(self.dialect.page_size_param)
+        if (
+            isinstance(offset, int)
+            and isinstance(size, int)
+            and offset + size >= SEARCH_WINDOW_MAX
+        ):
+            raise ConfigurationError(
+                f"Requested offset {offset} with page size {size} reaches the "
+                f"API cap: offset + limit must stay below {SEARCH_WINDOW_MAX}."
+            )
+        return query_params
 
     @override
     def normalize_id(self, value: str) -> str:

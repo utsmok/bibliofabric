@@ -2,7 +2,8 @@
 
 from typing import Any
 
-from bibliofabric import SafeList, SafeStr
+import httpx
+from bibliofabric import SafeList, SafeStr, validate_model
 from pydantic import BaseModel, ConfigDict
 
 from .author import Author
@@ -132,8 +133,13 @@ class Paper(BaseModel):
 
 
 class CitationContext(BaseModel):
-    """One citation context paired with the intents it expresses."""
+    """One citation context paired with the intents it declares.
 
+    ``contexts`` holds the list form the captured payloads carry;
+    ``context`` accepts the singular form the published spec documents.
+    """
+
+    context: SafeStr | None = None
     contexts: SafeList[str] = []
     intents: SafeList[str] = []
 
@@ -186,15 +192,23 @@ class PaperMatch(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     @classmethod
-    def from_record(cls, record: dict[str, Any]) -> "PaperMatch":
+    def from_record(
+        cls,
+        record: dict[str, Any],
+        *,
+        request: httpx.Request | None = None,
+        response: httpx.Response | None = None,
+    ) -> "PaperMatch":
         """Build one match from the raw API record.
 
         The API nests nothing: the record is the paper itself with
-        ``matchScore`` beside it.
+        ``matchScore`` beside it. ``request`` and ``response`` travel
+        onto a :class:`bibliofabric.ValidationError` when the record
+        fails to validate.
         """
         fields = {key: value for key, value in record.items() if key != "matchScore"}
         return cls(
-            paper=Paper.model_validate(fields),
+            paper=validate_model(Paper, fields, request=request, response=response),
             matchScore=record.get("matchScore"),
         )
 
