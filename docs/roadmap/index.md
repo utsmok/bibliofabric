@@ -211,6 +211,9 @@ Keep the open core free of legal/licensing blockers and deprecated endpoints:
   left out, with the reason and the condition that unblocks it.
 - [Canonical Entity Fusion Architecture](canonical-fusion.md) — End-to-end
   architecture blueprint for the canonical entity fusion library.
+- [Post-Sprint Code Review & Followups (2026-11-28)](review-2026-11-28.md) —
+  Consolidated bugs, risks, test gaps, doc drift, and release checklist from
+  the post-Wave-1/Wave-2 audit.
 - [Building a client on `bibliofabric`](../bibliofabric/writing-a-client.md) —
   Practical guide to writing, testing, and shipping a new client package in this
   workspace.
