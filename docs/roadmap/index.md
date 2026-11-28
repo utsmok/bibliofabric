@@ -207,8 +207,8 @@ Keep the open core free of legal/licensing blockers and deprecated endpoints:
   additions.
 - [Wave 1 Libraries](wave-1-libraries.md) — The roster with the package
   names, their origins, and the release steps.
-- [Deferred Work](deferred.md) — Everything Wave 1 left out, with the reason
-  and the condition that unblocks it.
+- [Deferred Work](deferred.md) — Everything the Wave 1 and Wave 2 libraries
+  left out, with the reason and the condition that unblocks it.
 - [Canonical Entity Fusion Architecture](canonical-fusion.md) — End-to-end
   architecture blueprint for the canonical entity fusion library.
 - [Building a client on `bibliofabric`](../bibliofabric/writing-a-client.md) —

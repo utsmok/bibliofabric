@@ -52,12 +52,14 @@ Run everything from the repository root:
 
 ```bash
 uv sync --all-packages --all-groups               # install all packages plus dev/docs groups
-uv run pytest                                     # every test suite (live tests deselected)
+uv run pre-commit install                         # install the hook that runs scripts/unasync.py --check on commit
+uv run pytest                                     # every test suite plus the workspace tests/ (live tests deselected)
+uv run pytest tests                               # workspace-level tests (export parity, unasync script)
 uv run pytest packages/aletheca/tests             # one package's suite
 uv run pytest -m live_api                         # live API smoke tests (needs credentials in .env)
-uv run ruff check                                 # lint all packages and scripts/
+uv run ruff check                                 # lint all packages, tests/, and scripts/
 uv run ruff format --check                        # formatting gate
-uv run ty check packages/*/src packages/*/tests scripts/unasync.py # type gate
+uv run ty check packages/*/src packages/*/tests tests scripts/unasync.py # type gate
 uv run python scripts/unasync.py --check          # verify generated _sync/ twins are fresh
 uv run python scripts/unasync.py                  # regenerate _sync/ twins after _async/ edits
 uv run mkdocs build --strict                      # docs gate

@@ -13,11 +13,15 @@ Run everything from the monorepo root:
 git clone https://github.com/YOUR_USERNAME/bibliofabric.git
 cd bibliofabric
 uv sync --all-packages --all-groups
+uv run pre-commit install
 ```
 
 This installs every workspace package in editable mode along with the
 `dev` (`pytest`, `pytest-asyncio`, `pytest-httpx`, `ruff`, `ty`, `unasync`)
 and `docs` (`mkdocs`, `mkdocs-material`, `mkdocstrings`) dependency groups.
+The `pre-commit install` command installs the hook that runs
+`scripts/unasync.py --check` on every commit, so a stale `_sync/` twin fails
+the commit instead of a red CI run.
 
 ## Async sources and generated `_sync/` twins
 
@@ -41,7 +45,7 @@ Every pull request must pass the same gates CI runs:
 uv run python scripts/unasync.py --check
 uv run ruff check
 uv run ruff format --check
-uv run ty check packages/*/src packages/*/tests scripts/unasync.py
+uv run ty check packages/*/src packages/*/tests tests scripts/unasync.py
 uv run pytest
 uv run mkdocs build --strict
 ```
@@ -50,6 +54,7 @@ Useful local helpers:
 
 - `uv run ruff check --fix` / `uv run ruff format` — apply lint fixes and formatting.
 - `uv run pytest packages/<name>/tests` — run a single package's offline unit suite (`pytest-httpx`).
+- `uv run pytest tests` — run the workspace-level tests (export parity, `scripts/unasync.py`).
 - `uv run pytest -m live_api` — run live API smoke tests (deselected by default; reads credentials from `.env` files that are git-ignored).
 - `uv run mkdocs serve` — preview the documentation site locally.
 

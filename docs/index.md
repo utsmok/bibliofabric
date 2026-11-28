@@ -8,8 +8,9 @@ ship async clients alongside generated sync twins (`<Name>SyncClient`) and
 `py.typed`. They live in one uv workspace at
 [github.com/utsmok/bibliofabric](https://github.com/utsmok/bibliofabric)
 (`packages/<name>`); this site documents all of them. Three client libraries
-are published on PyPI. Eleven more Wave 1 libraries are built in the
-workspace and wait for their first release; the second table lists them.
+are published on PyPI. Thirteen more libraries are built in the workspace and
+wait for their first release: eleven Wave 1 libraries and two Wave 2
+libraries; the second and third tables list them.
 
 | Package | API | PyPI | Install |
 |---|---|---|---|

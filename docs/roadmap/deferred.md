@@ -9,9 +9,9 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
 | RFC 5988 `Link` header parser for paging | No Wave 1 read route pages through headers only. DOAJ and Zenodo carry their page links in the response body. | A Wave 2 client that pages through headers, such as Software Heritage, OSF, or GLEIF. |
-| POST-body search dialect | Every Wave 1 read route works with `GET`. The Semantic Scholar batch routes are `POST` requests that only read, and its client sends them directly. | NIH RePORTER, Figshare, CORE, or SPARQL endpoints with a `POST` interface. |
+| POST-body search dialect | The trigger has fired: `quiddita` and `opcitato` send SPARQL queries by `POST` today, with the request handling local to each client. `bibliofabric` still has no shared `POST` search dialect, so every POST-only API would repeat that handling. | A shared `POST` search dialect in `bibliofabric` (request body document, content type, paging of `POST` responses) that `quiddita`, `opcitato`, and APIs such as NIH RePORTER, Figshare, or CORE can reuse. |
 | Window limiter and daily quota hooks | No Wave 1 API enforces a window or daily quota that the per-second limiter cannot respect. | LoC, GLEIF, or NASA ADS, which ban or throttle by minute or by day. |
-| Pluggable non-JSON decoder | The DOI client returns XML and BibTeX representations as text and parses the JSON ones. | arXiv Atom, PubMed `efetch`, SRU, or a generic OAI-PMH harvester. |
+| Pluggable non-JSON decoder | The trigger has fired: `archeion` ships its own Atom parser (`packages/archeion/src/archeion/atom.py`) and other clients parse XML or text locally. `bibliofabric` still has no decoder extension point on the shared client. | A decoder hook on `bibliofabric`'s client that `archeion`'s Atom parser and later PubMed `efetch`, SRU, or a generic OAI-PMH harvester can plug into. |
 | Identifier normalizers for LEI, ARK, RAiD, SWHID, and SPDX | No Wave 1 payload carries these identifiers as first-class fields. | GLEIF LEI, arXiv, DataCite (RAiD), or Software Heritage clients. |
 
 ## Release
@@ -19,13 +19,13 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
 | PyPI trusted publishers for the new names | PyPI registers a pending publisher only through its web interface, signed in as the owner. | Adding a pending publisher for each name, as described in [Wave 1 libraries](wave-1-libraries.md#release). |
-| Release of the new libraries | Each first release needs its trusted publisher. `bibliofabric` 0.8.0, which they require, is on PyPI since 2026-11-28, with `aireloom` 0.9.1, `aletheca` 0.5.1, and `stavrophora` 0.5.0. | The trusted publishers above, then one `<name>-v0.1.0` tag per library. |
+| Release of the thirteen new libraries: `rorifer`, `zenotheca`, `dataphora`, `opcitato`, `hodoi`, `scholiast`, `orchis`, `europaea`, `quiddita`, `diurnalia`, `seriatim`, `archeion`, `prodromus` | Each first release needs its trusted publisher. `bibliofabric` 0.8.0, which they require, is on PyPI since 2026-11-28, with `aireloom` 0.9.1, `aletheca` 0.5.1, and `stavrophora` 0.5.0. | The trusted publishers above, then one `<name>-v0.1.0` tag per library. |
 
 ## ROR (`rorifer`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| Client identification | ROR paused registration for client ids. The API needs no credentials and documents a limit of 2,000 requests per 5 minutes per IP address; the client paces itself to 6 requests per second. | ROR reopening registration. The client id then goes into `default_headers`. |
+| Client identification | ROR paused registration for client ids and enforces no client-id limit until it reopens. The documented tiers once registration resumes are 2,000 requests per 5 minutes with a `Client-Id` header and 50 without; the client sends no `Client-Id` header and paces itself to 6 requests per second. | ROR reopening registration. The client id then goes into `default_headers`. |
 | Complete lists through the API | The API reaches at most 10,000 records per query and cannot OR two different filter keys. This is an upstream limit. | Nothing on our side. Use the data dumps, which the client reads. |
 | Searching external ids that contain a quote, a backslash, or a colon | The query parser of ROR rejects such values. | An upstream change. Pass bare ids. |
 

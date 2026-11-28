@@ -42,8 +42,11 @@ Each name has three spellings: the distribution and import name (`rorifer`), the
 
 ## Release
 
-1. Register a pending trusted publisher on PyPI for each name: owner `utsmok`, repository `bibliofabric`, workflow `ci.yml`, environment `pypi`. The publish job reads the package name from the tag `<name>-v<version>`, so the workflow needs no change.
-2. Tag each Wave 1 library as `<name>-v0.1.0`, following the release flow in the root `AGENTS.md`. Every library requires `bibliofabric>=0.8,<0.9`; `bibliofabric` 0.8.0 is on PyPI since 2026-11-28.
+The list covers the thirteen unpublished packages: the eleven Wave 1 libraries above plus the two Wave 2 libraries, `archeion` and `prodromus`.
+
+1. Register a pending trusted publisher on PyPI for each of the thirteen names: owner `utsmok`, repository `bibliofabric`, workflow `ci.yml`, environment `pypi`. The publish job reads the package name from the tag `<name>-v<version>`, so the workflow needs no change.
+2. Before tagging, rename the `## [Unreleased]` heading of each package's `CHANGELOG.md` to `## [0.1.0] - YYYY-MM-DD`. The release job extracts the GitHub Release notes with a `^## [<version>]` pattern, so the heading must exist before the tag is pushed.
+3. Tag each library as `<name>-v0.1.0`, following the release flow in the root `AGENTS.md`. Every library requires `bibliofabric>=0.8,<0.9`; `bibliofabric` 0.8.0 is on PyPI since 2026-11-28.
 
 ## Package pages
 
