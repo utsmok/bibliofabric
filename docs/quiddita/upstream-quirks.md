@@ -8,13 +8,13 @@ The module index of `action=help` lists these read modules: `wbgetentities`, `wb
 
 ## Action API error reporting
 
-All Action API errors, soft and hard, answer with HTTP 200 and an `{"error": {code, info}}` body. Unknown module, unknown parameter value, too many ids, and `no-such-entity` all came back with 200. quiddita raises on that shape in the unwrapper: `no-such-entity` becomes `NotFoundError`, everything else `ConfigurationError`.
+All Action API errors, soft and hard, answer with HTTP 200 and an `{"error": {code, info}}` body. Unknown module, unknown parameter value, too many ids, and `no-such-entity` all came back with 200. quiddita raises on that shape in the unwrapper: `no-such-entity` becomes `NotFoundError`, `ratelimited` becomes `RateLimitError`, and every other code becomes `APIError`. All three carry the error body and, when raised from a client call, the attached request and response.
 
 ## Parameter facts
 
 - `wbgetentities` accepts at most 50 ids per request (`toomanyvalues`, lowlimit 50). `batch_get()` and `iterate_ids()` chunk at 50.
 - Unknown ids answer in two ways (verified 2026-11-28). An item id above the highest item number, and an unknown form or sense id, fail the whole `wbgetentities` request with `no-such-entity`, and the error body names the id as `id`. A deleted or never-used item id below that number (`Q54446106`), and an unknown lexeme or property id, answer with success and a `{"id": ..., "missing": ""}` stub. `get()` raises `NotFoundError` for both. `batch_get()` leaves stub ids out of its result and raises for a rejected request; `iterate_ids()` with `on_error="skip"` drops and records both kinds.
-- `redirects` accepts `yes` and `no` (default `yes`); the values `0`, `1`, and the empty string answer `badvalue`. With `redirects=no` a redirect id answers as a stub entity (`info` only).
+- `redirects` accepts `yes` and `no` (default `yes`); the values `0`, `1`, and the empty string answer `badvalue`. With `redirects=no` a redirect id answers as a stub entity (`info` only). With `redirects=yes` a redirect id answers with the entity of its target: the `entities` member is keyed by the target id, and a separate `redirects` member maps each requested id to its target. quiddita reads that member, so `batch_get()` keys the entity under the id you asked for and `entity_data.get()` reports the requested id in `result.id`.
 - `wbgetclaims`'s `rank` accepts `deprecated`, `normal`, and `preferred`. The value `valid` answers `badvalue`, so `ClaimsClient` rejects it before sending.
 - `wbsearchentities` reports no total: `searchinfo` carries `search` and `offset` only. `count()` is therefore not supported, and `iterate()` walks `continue` offsets until an empty page.
 - `wbformatentities` returns HTML links per id; `wbparsevalue` parses values against a `datatype`; `wbavailablebadges` takes no `titles` or `site` parameters (it warns and returns all badges).

@@ -24,4 +24,4 @@ print(statement.qualifiers, statement.references)
 statement = await client.statements.get("Q42$F078E5B3-F9A8-480E-B7AC-D97778CBBEF9")
 ```
 
-`for_entity()` accepts item and property ids and returns a `StatementsByProperty` dict. `get()` fetches one statement by its id (the `$` is URL-encoded). REST qualifiers and references are `RestQualifier` records whose `property` is a `{id, data_type}` object and whose `value` is a `{type, content}` object; `content` is `None` for `somevalue` and `novalue` snaks.
+`for_entity()` accepts item and property ids; a lexeme or media id raises `ConfigurationError` because the REST statements routes serve items and properties only. `get()` fetches one statement by its id (the `$` is URL-encoded); an id without a `$` raises `ConfigurationError`. REST qualifiers and references are `RestQualifier` records whose `property` is a `{id, data_type}` object and whose `value` is a `{type, content}` object; `content` is `None` for `somevalue` and `novalue` snaks.

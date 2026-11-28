@@ -1,7 +1,7 @@
 """Envelope reading and model validation against real fixtures."""
 
 import pytest
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric.exceptions import APIError, NotFoundError
 from quiddita import (
     Claim,
     Entity,
@@ -44,12 +44,12 @@ def test_meta_returns_envelope_minus_search():
 
 
 @pytest.mark.parametrize("body", [ERROR_IDS])
-def test_error_body_raises_configuration_error(body: dict):
-    with pytest.raises(ConfigurationError, match="Wikidata API rejected"):
+def test_error_body_raises_api_error(body: dict):
+    with pytest.raises(APIError, match="Wikidata API rejected"):
         UNWRAPPER.results(body)
-    with pytest.raises(ConfigurationError):
+    with pytest.raises(APIError):
         UNWRAPPER.item(body)
-    with pytest.raises(ConfigurationError):
+    with pytest.raises(APIError):
         UNWRAPPER.total(body)
 
 
@@ -86,5 +86,6 @@ def test_claim_fixture_parses():
 def test_sparql_result_parses_fixture():
     result = SparqlResult.model_validate(SPARQL)
     assert result.head.vars == ["item", "l"]
+    assert result.results is not None
     assert result.results.bindings[0]["item"].type == "uri"
     assert result.rows()[0]["item"] == "http://www.wikidata.org/entity/L1742768"

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 
 class _WikidataModel(BaseModel):
@@ -38,8 +38,8 @@ class DataValue(_WikidataModel):
     ``value`` carries one of the Wikidata value shapes (a string, an entity
     id object, a time object, a quantity object, a globe-coordinate object,
     or a monolingual-text object) depending on ``type``. The client keeps it
-    untyped so no payload shape is lost; ``parse_value`` and ``parse_time``
-    offer the common shapes as helpers.
+    untyped so no payload shape is lost; ``client.utilities.parse_value``
+    parses serialized values back into these shapes.
     """
 
     value: Any
@@ -61,7 +61,9 @@ class Reference(_WikidataModel):
 
     hash: str
     snaks: dict[str, list[Snak]]
-    snaks_order: list[str] | None = None
+    snaks_order: list[str] | None = Field(
+        default=None, validation_alias=AliasChoices("snaks_order", "snaks-order")
+    )
 
 
 class Claim(_WikidataModel):
@@ -72,7 +74,10 @@ class Claim(_WikidataModel):
     rank: str
     id: str | None = None
     qualifiers: dict[str, list[Snak]] = {}
-    qualifiers_order: list[str] | None = None
+    qualifiers_order: list[str] | None = Field(
+        default=None,
+        validation_alias=AliasChoices("qualifiers_order", "qualifiers-order"),
+    )
     references: list[Reference] = []
 
 

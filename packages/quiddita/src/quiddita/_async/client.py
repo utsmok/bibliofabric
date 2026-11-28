@@ -177,11 +177,17 @@ class QuidditaClient(BaseApiClient):
 
     @override
     async def aclose(self) -> None:
-        """Close the HTTP clients of both hosts when owned."""
+        """Close the HTTP clients of both hosts when owned.
+
+        The query client closes in ``finally`` so a failure on one host
+        still closes the other.
+        """
         query_client = self.__dict__.get("_query_client")
-        if query_client is not None:
-            await query_client.aclose()
-        await super().aclose()
+        try:
+            await super().aclose()
+        finally:
+            if query_client is not None:
+                await query_client.aclose()
 
 
 __all__ = ["QuidditaClient", "QuidditaQueryClient"]

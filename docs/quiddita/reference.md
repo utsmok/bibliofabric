@@ -16,6 +16,9 @@ Generated from the source with mkdocstrings.
         - items
         - properties
         - statements
+        - entity_data
+        - lexemes
+        - utilities
         - sparql
         - request
 
@@ -33,6 +36,9 @@ Generated from the source with mkdocstrings.
         - items
         - properties
         - statements
+        - entity_data
+        - lexemes
+        - utilities
         - sparql
         - request
 

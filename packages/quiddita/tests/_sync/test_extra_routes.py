@@ -5,10 +5,31 @@ EntityData, REST suggest, lexeme REST, and the Action utility modules.
 """
 
 import pytest
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError, RateLimitError
+from quiddita import QuidditaSyncClient
 
 from ..conftest import load_fixture
 from .test_request_shape import last_params, last_request
+
+ERROR_BODY = {
+    "error": {
+        "code": "noparameter",
+        "info": 'Unrecognized value for parameter "datatype".',
+    }
+}
+CHECKED = {
+    "id": "Q1$00000000-0000-0000-0000-000000000000",
+    "mainsnak": {
+        "hash": "a" * 40,
+        "results": [
+            {
+                "status": "violation",
+                "property": "P31",
+                "constraint": {"id": "Q21503250", "type": "Q21503250"},
+            }
+        ],
+    },
+}
 
 
 def test_entity_data_json_parses_entity(client, httpx_mock):
@@ -64,6 +85,28 @@ def test_entity_data_negotiate_follows_entity_route(client, httpx_mock):
     assert request.headers["accept"] == "text/turtle"
 
 
+def test_entity_data_get_keeps_redirected_entity(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("entity_redirect.json"))
+    result = client.entity_data.get("Q3065")
+    assert result.id == "Q3065"
+    assert result.entity is not None
+    assert result.entity.id == "Q2145"
+
+
+def test_entity_data_negotiate_uses_base_url(settings, httpx_mock):
+    httpx_mock.add_response(
+        text="@prefix wikibase: <http://wikiba.se/ontology#> .",
+        headers={"content-type": "text/turtle; charset=UTF-8"},
+    )
+    with QuidditaSyncClient(
+        settings=settings, base_url="https://wikidata.example"
+    ) as custom_client:
+        custom_client.entity_data.negotiate("Q42", accept="text/turtle")
+    request = httpx_mock.get_requests()[-1]
+    assert request.url.host == "wikidata.example"
+    assert request.url.path == "/entity/Q42"
+
+
 def test_suggest_items_request_and_result(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("suggest_items.json"))
     results = client.search.suggest_items("einstein", language="en", limit=3)
@@ -111,7 +154,7 @@ def test_lexeme_get_routes_and_parses(client, httpx_mock):
 
 
 def test_lexeme_non_lexeme_id_rejected(client, httpx_mock):
-    with pytest.raises(Exception, match="lexeme id"):
+    with pytest.raises(ConfigurationError, match="lexeme id"):
         client.lexemes.get("Q42")
     assert not httpx_mock.get_requests()
 
@@ -186,3 +229,67 @@ def test_check_constraints(client, httpx_mock):
     assert checks[0].mainsnak.results[0].constraint.type == "Q21502404"
     assert last_params(httpx_mock)["id"] == "Q42"
     assert "entityid" not in last_params(httpx_mock)
+
+
+def test_badges_error_body_raises_api_error(client, httpx_mock):
+    httpx_mock.add_response(json=ERROR_BODY)
+    with pytest.raises(APIError, match="noparameter"):
+        client.utilities.available_badges()
+
+
+def test_format_value_error_body_raises_api_error(client, httpx_mock):
+    httpx_mock.add_response(json=ERROR_BODY)
+    with pytest.raises(APIError, match="noparameter"):
+        client.utilities.format_value({"type": "string", "value": "x"}, "string")
+
+
+def test_format_entities_error_body_raises_api_error(client, httpx_mock):
+    httpx_mock.add_response(json=ERROR_BODY)
+    with pytest.raises(APIError, match="noparameter"):
+        client.utilities.format_entities(["Q42"])
+
+
+def test_ratelimited_error_body_raises_rate_limit_error(client, httpx_mock):
+    httpx_mock.add_response(
+        json={"error": {"code": "ratelimited", "info": "slow down"}}
+    )
+    with pytest.raises(RateLimitError):
+        client.utilities.available_badges()
+
+
+def test_format_entities_chunks_at_50_ids(client, httpx_mock):
+    ids = [f"Q{index}" for index in range(1, 52)]
+    httpx_mock.add_response(json={"wbformatentities": {}, "success": 1})
+    httpx_mock.add_response(json={"wbformatentities": {}, "success": 1})
+    client.utilities.format_entities(ids)
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 2
+    first_ids = dict(requests[0].url.params)["ids"].split("|")
+    second_ids = dict(requests[1].url.params)["ids"].split("|")
+    assert len(first_ids) == 50
+    assert len(second_ids) == 1
+
+
+def test_check_constraints_chunks_and_merges(client, httpx_mock):
+    ids = [f"Q{index}" for index in range(1, 52)]
+    httpx_mock.add_response(
+        json={"wbcheckconstraints": {"Q1": {"claims": {"P31": [CHECKED]}}}}
+    )
+    httpx_mock.add_response(json={"wbcheckconstraints": {"Q51": {"claims": {}}}})
+    report = client.utilities.check_constraints(ids)
+    assert set(report) == {"Q1", "Q51"}
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 2
+    assert len(dict(requests[0].url.params)["id"].split("|")) == 50
+
+
+def test_suggestions_chunks_properties(client, httpx_mock):
+    properties = [f"P{index}" for index in range(1, 52)]
+    httpx_mock.add_response(json={"search": [{"id": "P17"}], "success": 1})
+    httpx_mock.add_response(json={"search": [], "success": 1})
+    suggestions = client.utilities.suggestions(entity="Q42", properties=properties)
+    assert [s.id for s in suggestions] == ["P17"]
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 2
+    assert len(dict(requests[0].url.params)["properties"].split("|")) == 50
+    assert dict(requests[1].url.params)["properties"].split("|") == ["P51"]

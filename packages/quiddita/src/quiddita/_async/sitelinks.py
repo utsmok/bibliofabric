@@ -1,12 +1,14 @@
 """Client for the site links of an item via ``wbgetentities``."""
 
 from collections.abc import Sequence
+from typing import cast
 
-from bibliofabric import BaseApiClient, validate_model
+from bibliofabric import BaseApiClient, attached_request, validate_model
 
 from ..dialect import ACTION_PATH
 from ..ids import normalize_wikidata_id
 from ..models import Sitelink, SitelinkMap
+from ..unwrapper import QuidditaUnwrapper
 
 
 class SitelinksClient:
@@ -52,13 +54,23 @@ class SitelinksClient:
             request_params["sitefilter"] = joined
         response = await self._client.request("GET", ACTION_PATH, params=request_params)
         body = self._client.parse_json(response)
-        self._client.unwrapper.results(body)  # raises on soft errors
-        record = self._client.unwrapper.item(body)
+        unwrapper = cast(QuidditaUnwrapper, self._client.unwrapper)
+        unwrapper.results(
+            body, request=attached_request(response), response=response
+        )  # raises on soft errors
+        record = unwrapper.item(
+            body, request=attached_request(response), response=response
+        )
         raw = record.get("sitelinks") if isinstance(record, dict) else None
         if not isinstance(raw, dict):
             return {}
         return {
-            site: validate_model(Sitelink, link)
+            site: validate_model(
+                Sitelink,
+                link,
+                request=attached_request(response),
+                response=response,
+            )
             for site, link in raw.items()
             if isinstance(link, dict)
         }

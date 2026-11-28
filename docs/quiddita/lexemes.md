@@ -2,6 +2,8 @@
 
 `client.lexemes` reads lexemes through the WikibaseLexeme REST API at `/w/rest.php/wikibaselexeme/v0`. The same paths under `wikibase/v1` answer 404 (verified 2026-11-27).
 
+The methods accept `L` ids only; any other prefix raises `ConfigurationError` before a request is sent.
+
 ## Get a lexeme
 
 ```python

@@ -1,11 +1,14 @@
 """Client for ``wbgetclaims``."""
 
-from bibliofabric import BaseApiClient, validate_model
+from typing import cast
+
+from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import ACTION_PATH
 from ..ids import normalize_wikidata_id
 from ..models import Claim, ClaimsByProperty
+from ..unwrapper import QuidditaUnwrapper
 
 _VALID_RANKS = frozenset({"deprecated", "normal", "preferred"})
 
@@ -57,7 +60,9 @@ class ClaimsClient:
             request_params["rank"] = rank
         response = await self._client.request("GET", ACTION_PATH, params=request_params)
         body = self._client.parse_json(response)
-        self._client.unwrapper.results(body)  # raises on soft errors
+        cast(QuidditaUnwrapper, self._client.unwrapper).results(
+            body, request=attached_request(response), response=response
+        )  # raises on soft errors
         claims = body.get("claims") if isinstance(body, dict) else None
         if not isinstance(claims, dict):
             return {}
@@ -66,7 +71,12 @@ class ClaimsClient:
             if not isinstance(records, list):
                 continue
             result[property_id] = [
-                validate_model(Claim, record)
+                validate_model(
+                    Claim,
+                    record,
+                    request=attached_request(response),
+                    response=response,
+                )
                 for record in records
                 if isinstance(record, dict)
             ]

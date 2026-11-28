@@ -4,7 +4,7 @@ import re
 
 from bibliofabric.exceptions import ConfigurationError
 
-_ID_RE = re.compile(r"^([QPLM])?([0-9]+)$", re.IGNORECASE)
+_ID_RE = re.compile(r"^([QPLM])([0-9]+)$", re.IGNORECASE)
 
 _URL_PREFIXES = (
     "https://www.wikidata.org/wiki/",
@@ -21,7 +21,9 @@ def normalize_wikidata_id(value: str) -> str:
 
     Accepts the id itself (any letter case), the wiki URL form
     (``https://www.wikidata.org/wiki/Q42``), and the entity URL form
-    (``https://www.wikidata.org/entity/Q42``). Raises
+    (``https://www.wikidata.org/entity/Q42``). The id must carry its
+    ``Q``/``P``/``L`` prefix: a bare number (``"42"``) is rejected because
+    the entity type would be guessed. Raises
     :class:`~bibliofabric.exceptions.ConfigurationError` for anything else.
     """
     text = value.strip()
@@ -35,12 +37,12 @@ def normalize_wikidata_id(value: str) -> str:
             f"Expected a Wikidata id such as 'Q42', 'P31' or 'L1', got {value!r}."
         )
     kind, number = match.groups()
-    prefix = kind if kind is not None else "Q"
+    prefix = kind.upper()
     if prefix == "M":
         raise ConfigurationError(
             f"MediaInfo ids ({value!r}) are not supported by this client."
         )
-    return f"{prefix.upper()}{number}"
+    return f"{prefix}{number}"
 
 
 __all__ = ["normalize_wikidata_id"]

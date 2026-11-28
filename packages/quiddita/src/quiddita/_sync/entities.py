@@ -2,16 +2,39 @@
 """Client for ``wbgetentities``: one entity, a batch of ids, or many ids."""
 
 from collections.abc import Iterator, Mapping, Sequence
-from typing import Any, override
+from typing import Any, cast, override
 
 import httpx
-from bibliofabric import OnError
+from bibliofabric import OnError, attached_request, unsupported_operation
+from bibliofabric.exceptions import ConfigurationError, NotFoundError
 
 from ..dialect import ACTION_PATH, MAX_IDS_PER_REQUEST
 from ..ids import normalize_wikidata_id
 from ..models import Entity
-from ..unwrapper import is_missing, not_found_error, rejected_id
+from ..unwrapper import QuidditaUnwrapper, is_missing, not_found_error, rejected_id
 from .base import WikidataResourceSyncClient, join_values
+
+_VALID_ON_ERROR = frozenset({"raise", "skip"})
+
+
+def redirect_targets(body: Any) -> dict[str, str]:
+    """Return the ``from -> to`` pairs of a ``wbgetentities`` redirects member.
+
+    With ``redirects=yes`` (the default) the API keys ``entities`` by the
+    redirect target, so requested ids must be mapped through this member to
+    find their records.
+    """
+    redirects = body.get("redirects") if isinstance(body, dict) else None
+    targets: dict[str, str] = {}
+    if isinstance(redirects, list):
+        for entry in redirects:
+            if not isinstance(entry, dict):
+                continue
+            source = entry.get("from")
+            target = entry.get("to")
+            if isinstance(source, str) and isinstance(target, str):
+                targets[source] = target
+    return targets
 
 
 def split_entities(
@@ -19,14 +42,18 @@ def split_entities(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Split the ``entities`` of a response into records and ``missing`` stubs.
 
-    Both lists follow the order of ``ids``. Ids absent from the body land in
-    neither list.
+    Both lists follow the order of ``ids``. Ids are resolved through the
+    ``redirects`` member first, because the API keys ``entities`` by the
+    redirect target. Ids absent from the body land in neither list.
     """
     entities = body.get("entities") if isinstance(body, dict) else None
+    targets = redirect_targets(body)
     records: list[dict[str, Any]] = []
     missing: list[dict[str, Any]] = []
     for id in ids:
-        record = entities.get(id) if isinstance(entities, dict) else None
+        record = (
+            entities.get(targets.get(id, id)) if isinstance(entities, dict) else None
+        )
         if isinstance(record, dict):
             (missing if is_missing(record) else records).append(record)
     return records, missing
@@ -38,12 +65,38 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
     The API answers at most 50 ids per request (``toomanyvalues`` above 50,
     verified on 2026-11-27). :meth:`batch_get` chunks through
     :class:`~bibliofabric.ResourceClient`; :meth:`iterate_ids` walks an
-    unbounded id list one chunk at a time, in order.
+    unbounded id list one chunk at a time, in order. ``wbgetentities`` has
+    no search route, so ``search()``, ``iterate()``, ``collect()``,
+    ``first()``, and ``count()`` raise ``ConfigurationError``; use
+    ``client.search`` for search text and ``iterate_ids()`` for id lists.
+    :meth:`exists` fetches through :meth:`get` because the API has no HEAD
+    route.
     """
 
     path = ACTION_PATH
     model = Entity
     batch_size = MAX_IDS_PER_REQUEST
+
+    # ``wbgetentities`` has no search route; use ``iterate_ids`` for id lists.
+    search = unsupported_operation("search")
+    iterate = unsupported_operation("iterate")
+    collect = unsupported_operation("collect")
+    first = unsupported_operation("first")
+    count = unsupported_operation("count")
+
+    @override
+    def record_keys(self, entity: Entity, field: str) -> list[str]:
+        """Return the entity id plus the redirect id it answered for.
+
+        A redirected record carries its target as ``id``; the annotation set
+        in :meth:`_fetch_batch_chunk` lets :meth:`batch_get` key it under the
+        requested id as well.
+        """
+        keys = super().record_keys(entity, field)
+        redirected_from = (entity.model_extra or {}).get("_redirected_from")
+        if isinstance(redirected_from, str):
+            keys.append(self.normalize_id(redirected_from))
+        return keys
 
     @override
     def default_params(self) -> Mapping[str, Any]:
@@ -85,8 +138,26 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
                 query_params[key] = join_values(value) if value is not None else value
         response = self._client.request("GET", ACTION_PATH, params=query_params)
         body = self._client.parse_json(response)
-        data = self._client.unwrapper.item(body)
-        return self._validate(data, request=response.request, response=response)
+        unwrapper = cast(QuidditaUnwrapper, self._client.unwrapper)
+        data = unwrapper.item(
+            body, request=attached_request(response), response=response
+        )
+        return self._validate(
+            data, request=attached_request(response), response=response
+        )
+
+    @override
+    def exists(self, id: str | int) -> bool:
+        """Return ``True`` when the entity exists, ``False`` when it does not.
+
+        ``wbgetentities`` has no HEAD route, so this fetches the entity and
+        maps ``NotFoundError`` to ``False``.
+        """
+        try:
+            self.get(id)
+        except NotFoundError:
+            return False
+        return True
 
     @override
     def _fetch_batch_chunk(
@@ -101,14 +172,26 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
         An id that the API answers with a ``missing`` stub (a deleted item,
         an unknown lexeme or property) is absent from the result, as the
         :meth:`batch_get` contract says. An id that makes the API reject the
-        whole request (``no-such-entity``) raises ``NotFoundError``.
+        whole request (``no-such-entity``) raises ``NotFoundError``. A
+        redirect id answers with the record of its target, keyed through the
+        ``redirects`` member, and stays in the result.
         """
         extra_params: dict[str, Any] = {}
         if select:
             extra_params["props"] = join_values(select)
         body, response = self._request_ids(chunk, extra_params)
-        self._client.unwrapper.results(body)  # raises on soft errors
+        unwrapper = cast(QuidditaUnwrapper, self._client.unwrapper)
+        unwrapper.results(
+            body, request=attached_request(response), response=response
+        )  # raises on soft errors
         records, _missing = split_entities(body, chunk)
+        redirected_by_target: dict[str, str] = {
+            target: source for source, target in redirect_targets(body).items()
+        }
+        for record in records:
+            source = redirected_by_target.get(str(record.get("id", "")))
+            if source is not None:
+                record["_redirected_from"] = source
         return records, response
 
     def _request_ids(
@@ -137,8 +220,32 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
         Ids are normalized and deduplicated first. An id the API does not
         know raises ``NotFoundError``; with ``on_error="skip"`` it is dropped
         and recorded in ``failures`` instead. ``props``, ``languages``, and
-        ``sitefilter`` pass through to ``wbgetentities``.
+        ``sitefilter`` pass through to ``wbgetentities``. A redirect id
+        yields the entity of its target.
         """
+        if on_error not in _VALID_ON_ERROR:
+            raise ConfigurationError(
+                f"on_error must be 'raise' or 'skip', got {on_error!r}."
+            )
+        return self._iterate_ids(
+            ids,
+            props=props,
+            languages=languages,
+            sitefilter=sitefilter,
+            on_error=on_error,
+            failures=failures,
+        )
+
+    def _iterate_ids(
+        self,
+        ids: Sequence[str],
+        *,
+        props: Sequence[str] | None,
+        languages: Sequence[str] | str | None,
+        sitefilter: Sequence[str] | str | None,
+        on_error: OnError,
+        failures: list[tuple[dict[str, Any], Exception]] | None,
+    ) -> Iterator[Entity]:
         unique = list(dict.fromkeys(normalize_wikidata_id(id) for id in ids))
         extra_params: dict[str, Any] = {}
         if props:
@@ -161,22 +268,37 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
                 if not remaining:
                     break
             if remaining:
-                self._client.unwrapper.results(body)  # raises on soft errors
+                unwrapper = cast(QuidditaUnwrapper, self._client.unwrapper)
+                unwrapper.results(
+                    body, request=attached_request(response), response=response
+                )  # raises on soft errors
                 records, stubs = split_entities(body, remaining)
                 unknown.extend(stubs)
             else:
                 records = []
             if unknown and on_error != "skip":
-                raise not_found_error(str(unknown[0]["id"]))
+                raise not_found_error(
+                    str(unknown[0]["id"]),
+                    request=attached_request(response),
+                    response=response,
+                )
             if unknown and failures is not None:
                 failures.extend(
-                    (stub, not_found_error(str(stub["id"]))) for stub in unknown
+                    (
+                        stub,
+                        not_found_error(
+                            str(stub["id"]),
+                            request=attached_request(response),
+                            response=response,
+                        ),
+                    )
+                    for stub in unknown
                 )
             validated = self._validate_records(
                 records,
                 on_error=on_error,
                 failures=failures,
-                request=response.request,
+                request=attached_request(response),
                 response=response,
             )
             for index in range(len(validated)):

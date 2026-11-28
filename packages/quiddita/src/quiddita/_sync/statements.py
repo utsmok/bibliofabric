@@ -3,7 +3,8 @@
 
 from urllib.parse import quote
 
-from bibliofabric import SyncBaseApiClient, validate_model
+from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import REST_PREFIX
 from ..ids import normalize_wikidata_id
@@ -32,12 +33,24 @@ class StatementsSyncClient:
         """Return the statements of an item or property, keyed by property id.
 
         Args:
-            id: Item id (``Q42``) or property id (``P31``).
+            id: Item id (``Q42``) or property id (``P31``); the REST
+                statements routes serve these two entity kinds only, so any
+                other id raises ``ConfigurationError`` before a request is
+                sent.
             property: Restrict to one property id through the ``property``
                 query parameter of the ``/statements`` route.
         """
         normalized = normalize_wikidata_id(id)
-        segment = "properties" if normalized[0] == "P" else "items"
+        if normalized[0] == "Q":
+            segment = "items"
+        elif normalized[0] == "P":
+            segment = "properties"
+        else:
+            raise ConfigurationError(
+                "The REST statements routes serve items and properties; "
+                f"{normalized!r} must be fetched through the Action API "
+                "(wbgetentities)."
+            )
         request_params = (
             {"property": normalize_wikidata_id(property)}
             if property is not None
@@ -56,7 +69,12 @@ class StatementsSyncClient:
             if not isinstance(records, list):
                 continue
             result[property_id] = [
-                validate_model(RestStatement, record)
+                validate_model(
+                    RestStatement,
+                    record,
+                    request=attached_request(response),
+                    response=response,
+                )
                 for record in records
                 if isinstance(record, dict)
             ]
@@ -65,16 +83,22 @@ class StatementsSyncClient:
     def get(self, statement_id: str) -> RestStatement:
         """Return one statement by its id (``Q42$F078E5B3-...``).
 
-        Statement ids carry ``$``, which the route URL-encodes.
+        Statement ids carry ``$``; an id without one raises
+        ``ConfigurationError``. The ``$`` is URL-encoded in the route.
         """
         if "$" not in statement_id:
-            raise ValueError(
+            raise ConfigurationError(
                 f"Expected a statement id such as 'Q42$<uuid>', got {statement_id!r}."
             )
         response = self._client.request(
             "GET", f"{REST_PREFIX}/statements/{quote(statement_id, safe='')}"
         )
-        return validate_model(RestStatement, self._client.parse_json(response))
+        return validate_model(
+            RestStatement,
+            self._client.parse_json(response),
+            request=attached_request(response),
+            response=response,
+        )
 
 
 __all__ = ["StatementsSyncClient"]

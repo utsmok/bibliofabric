@@ -28,9 +28,12 @@ def settings():
         _env_file=None,
         max_requests_per_second=1_000_000.0,
         max_concurrency=5,
+        rate_limits={"sparql": 1_000_000.0},
         max_retries=0,
         max_retry_wait=0.05,
         timeout=5.0,
+        user_agent="quiddita-tests",
+        mailto=None,
     )
 
 

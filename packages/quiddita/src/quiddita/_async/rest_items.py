@@ -1,6 +1,6 @@
 """Clients for the Wikibase REST entity routes (items and properties)."""
 
-from bibliofabric import BaseApiClient, validate_model
+from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import REST_PREFIX
@@ -22,6 +22,36 @@ def _entity_segment(id: str) -> tuple[str, str]:
     )
 
 
+def _item_segment(id: str) -> str:
+    """Return the normalized id of an item for the item routes.
+
+    A property id raises ``ConfigurationError``; the item routes never serve
+    properties.
+    """
+    segment, normalized = _entity_segment(id)
+    if segment != "items":
+        raise ConfigurationError(
+            f"The item routes serve items; {normalized!r} belongs to the "
+            "property routes."
+        )
+    return normalized
+
+
+def _property_segment(id: str) -> str:
+    """Return the normalized id of a property for the property routes.
+
+    An item id raises ``ConfigurationError``; the property routes never
+    serve items.
+    """
+    segment, normalized = _entity_segment(id)
+    if segment != "properties":
+        raise ConfigurationError(
+            f"The property routes serve properties; {normalized!r} belongs "
+            "to the item routes."
+        )
+    return normalized
+
+
 class ItemsClient:
     """Client for the REST item routes under ``/entities/items``.
 
@@ -37,30 +67,42 @@ class ItemsClient:
     async def get(self, id: str) -> RestItem:
         """Return the full REST item for ``id``.
 
-        The ``_fields`` parameter the OpenAPI document lists is rejected by
-        the live API with ``invalid-query-parameter`` (verified on
-        2026-11-27), so full payloads are the only option.
+        A property or lexeme id raises ``ConfigurationError``: the item
+        routes never serve other entity kinds. The ``_fields`` parameter the
+        OpenAPI document lists is rejected by the live API with
+        ``invalid-query-parameter`` (verified on 2026-11-27), so full
+        payloads are the only option.
         """
-        segment, normalized = _entity_segment(id)
+        normalized = _item_segment(id)
         response = await self._client.request(
-            "GET", f"{REST_PREFIX}/entities/{segment}/{normalized}"
+            "GET", f"{REST_PREFIX}/entities/items/{normalized}"
         )
-        return validate_model(RestItem, self._client.parse_json(response))
+        return validate_model(
+            RestItem,
+            self._client.parse_json(response),
+            request=attached_request(response),
+            response=response,
+        )
 
     async def _term(self, id: str, part: str, language: str) -> RestTermResponse:
-        segment, normalized = _entity_segment(id)
+        normalized = _item_segment(id)
         # The fallback routes answer 307 when another language serves the
         # term (verified 2026-11-27), so this request follows redirects.
         response = await self._client.request(
             "GET",
-            f"{REST_PREFIX}/entities/{segment}/{normalized}/{part}/{language}",
+            f"{REST_PREFIX}/entities/items/{normalized}/{part}/{language}",
             follow_redirects=True,
         )
         body = self._client.parse_json(response)
         if isinstance(body, str):
             # The fallback target answers the plain value string.
             body = {"language": language, "value": body}
-        return validate_model(RestTermResponse, body)
+        return validate_model(
+            RestTermResponse,
+            body,
+            request=attached_request(response),
+            response=response,
+        )
 
     async def label(self, id: str, language: str) -> RestTermResponse:
         """Return the item label in ``language`` (no fallback chain)."""
@@ -90,13 +132,16 @@ class ItemsClient:
 
     async def sitelink(self, id: str, site: str) -> RestSitelink:
         """Return one site link of an item."""
-        segment, normalized = _entity_segment(id)
-        if segment != "items":
-            raise ConfigurationError("Site links exist on items only.")
+        normalized = _item_segment(id)
         response = await self._client.request(
-            "GET", f"{REST_PREFIX}/entities/{segment}/{normalized}/sitelinks/{site}"
+            "GET", f"{REST_PREFIX}/entities/items/{normalized}/sitelinks/{site}"
         )
-        return validate_model(RestSitelink, self._client.parse_json(response))
+        return validate_model(
+            RestSitelink,
+            self._client.parse_json(response),
+            request=attached_request(response),
+            response=response,
+        )
 
 
 class PropertiesClient:
@@ -107,12 +152,21 @@ class PropertiesClient:
         self._client = client
 
     async def get(self, id: str) -> RestProperty:
-        """Return the full REST property for ``id``."""
-        segment, normalized = _entity_segment(id)
+        """Return the full REST property for ``id``.
+
+        An item or lexeme id raises ``ConfigurationError``: the property
+        routes never serve other entity kinds.
+        """
+        normalized = _property_segment(id)
         response = await self._client.request(
-            "GET", f"{REST_PREFIX}/entities/{segment}/{normalized}"
+            "GET", f"{REST_PREFIX}/entities/properties/{normalized}"
         )
-        return validate_model(RestProperty, self._client.parse_json(response))
+        return validate_model(
+            RestProperty,
+            self._client.parse_json(response),
+            request=attached_request(response),
+            response=response,
+        )
 
     async def datatypes(self) -> dict[str, str]:
         """Return ``/property-data-types``: data type id to value type id."""

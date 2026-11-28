@@ -22,11 +22,17 @@ class WikidataResourceClient[E: BaseModel](ResourceClient[E]):
 
 
 def join_values(values: Any) -> Any:
-    """Join a sequence for MediaWiki multi-value parameters (``|``)."""
+    """Join a sequence for MediaWiki multi-value parameters (``|``).
+
+    Scalars pass through as strings so an ``int`` or ``bool`` parameter
+    value serializes instead of raising.
+    """
     if values is None:
         return None
     if isinstance(values, str):
         return values
+    if isinstance(values, int | float):
+        return str(values)
     return "|".join(values)
 
 

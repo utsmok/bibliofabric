@@ -109,7 +109,9 @@ class RestProperty(_RestModel):
 
     id: str
     type: str | None = None
-    datatype: str | None = None
+    datatype: str | None = Field(
+        default=None, validation_alias=AliasChoices("datatype", "data_type")
+    )
     labels: dict[str, str] = {}
     descriptions: dict[str, str] = {}
     aliases: dict[str, list[str]] = {}
@@ -121,11 +123,15 @@ class RestProperty(_RestModel):
 
 
 class RestSearchResult(_RestModel):
-    """One hit of ``/search/items`` or ``/search/properties``."""
+    """One hit of ``/search/items`` or ``/search/properties``.
+
+    ``display_label`` is ``None`` when the hit has no label in any fallback
+    language.
+    """
 
     id: str
-    display_label: RestTerm = Field(
-        validation_alias=AliasChoices("display_label", "display-label")
+    display_label: RestTerm | None = Field(
+        default=None, validation_alias=AliasChoices("display_label", "display-label")
     )
     description: RestTerm | None = None
     match: dict[str, str] | None = None

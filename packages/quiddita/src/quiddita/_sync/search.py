@@ -4,7 +4,12 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, override
 
-from bibliofabric import OnError, validate_model
+from bibliofabric import (
+    OnError,
+    attached_request,
+    unsupported_operation,
+    validate_model,
+)
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 
@@ -20,11 +25,18 @@ class SearchSyncClient(WikidataResourceSyncClient[EntitySearchResult]):
     ``search_properties()`` use the Wikibase REST API, whose answers carry a
     language-fallback display label. ``wbsearchentities`` reports no total,
     so ``count()`` is not supported; ``iterate()`` walks ``continue`` offset
-    pages until the API returns an empty page.
+    pages until the API returns an empty page. The module has no per-id
+    route, so ``get()``, ``exists()``, and ``batch_get()`` raise
+    ``ConfigurationError``.
     """
 
     path = "w/api.php"
     model = EntitySearchResult
+
+    # ``wbsearchentities`` searches; it has no per-id route.
+    batch_size = 0
+    get = unsupported_operation("get")
+    exists = unsupported_operation("exists")
 
     @override
     def default_params(self) -> Mapping[str, Any]:
@@ -180,7 +192,12 @@ class SearchSyncClient(WikidataResourceSyncClient[EntitySearchResult]):
         )
         body = self._client.parse_json(response)
         return [
-            validate_model(RestSearchResult, record)
+            validate_model(
+                RestSearchResult,
+                record,
+                request=attached_request(response),
+                response=response,
+            )
             for record in body.get("results", [])
             if isinstance(record, dict)
         ]

@@ -10,7 +10,9 @@ serves an old revision; an unknown revision answers 404 with an HTML page,
 an invalid id 400 with ``Invalid ID: ...``.
 """
 
-from bibliofabric import SyncBaseApiClient, validate_model
+from typing import Any
+
+from bibliofabric import SyncBaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..ids import normalize_wikidata_id
@@ -22,7 +24,32 @@ TEXT_FORMATS = frozenset({"jsonld", "rdf", "nt", "ttl", "n3"})
 ALL_FORMATS = frozenset({JSON_FORMAT, *TEXT_FORMATS})
 
 ENTITY_PATH = "wiki/Special:EntityData"
-ENTITY_URL = "https://www.wikidata.org/entity"
+ENTITY_RESOLVER_PATH = "entity"
+
+
+def _redirected_entity(body: Any, requested: str) -> dict[str, Any] | None:
+    """Return the record of ``requested``, resolved through ``redirects``.
+
+    The payload is a ``wbgetentities`` envelope whose ``entities`` member is
+    keyed by the redirect target, so the requested id maps through the
+    ``redirects`` member first.
+    """
+    entities = body.get("entities") if isinstance(body, dict) else None
+    if not isinstance(entities, dict):
+        return None
+    redirects = body.get("redirects") if isinstance(body, dict) else None
+    key = requested
+    if isinstance(redirects, list):
+        for entry in redirects:
+            if (
+                isinstance(entry, dict)
+                and entry.get("from") == requested
+                and isinstance(entry.get("to"), str)
+            ):
+                key = entry["to"]
+                break
+    record = entities.get(key)
+    return record if isinstance(record, dict) else None
 
 
 class EntityDataSyncClient:
@@ -42,7 +69,8 @@ class EntityDataSyncClient:
         """Fetch the full entity in one serialization.
 
         Args:
-            id: Entity id (``Q42``, ``P31``, ``L2``) or a URL form.
+            id: Entity id (``Q42``, ``P31``, ``L2``) or a URL form. A
+                redirect id answers with the entity of its target.
             format: One of ``json``, ``jsonld``, ``rdf``, ``nt``, ``ttl``,
                 ``n3``; anything else is rejected client-side because the
                 service answers 415 for the remaining suffixes.
@@ -68,10 +96,16 @@ class EntityDataSyncClient:
         content_type = response.headers.get("content-type", "").split(";")[0].strip()
         if format == JSON_FORMAT:
             body = self._client.parse_json(response)
-            entities = body.get("entities") if isinstance(body, dict) else None
-            record = entities.get(normalized) if isinstance(entities, dict) else None
+            record = _redirected_entity(body, normalized)
             entity = (
-                validate_model(Entity, record) if isinstance(record, dict) else None
+                validate_model(
+                    Entity,
+                    record,
+                    request=attached_request(response),
+                    response=response,
+                )
+                if isinstance(record, dict)
+                else None
             )
             return EntityDataResult(
                 id=normalized,
@@ -101,14 +135,15 @@ class EntityDataSyncClient:
     ) -> EntityDataDocument:
         """Fetch the entity through ``/entity/{id}`` content negotiation.
 
-        ``/entity/{id}`` answers 303 to ``Special:EntityData/{id}.{format}``
-        based on the ``Accept`` header; this method follows the redirect.
+        ``/entity/{id}`` on the main host answers 303 to
+        ``Special:EntityData/{id}.{format}`` based on the ``Accept`` header;
+        this method follows the redirect.
         """
         normalized = normalize_wikidata_id(id)
         request_params = {"revision": str(revision)} if revision is not None else None
         response = self._client.request(
             "GET",
-            f"{ENTITY_URL}/{normalized}",
+            f"{ENTITY_RESOLVER_PATH}/{normalized}",
             headers={"Accept": accept},
             params=request_params,
             follow_redirects=True,

@@ -111,6 +111,7 @@ __all__ = [
     "EntityDataResult",
     "EntityDataSyncClient",
     "EntitySearchResult",
+    "get_settings",
     "ItemsClient",
     "ItemsSyncClient",
     "LexemesClient",

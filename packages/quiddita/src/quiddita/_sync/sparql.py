@@ -3,7 +3,7 @@
 
 from typing import TYPE_CHECKING, Any
 
-from bibliofabric import validate_model
+from bibliofabric import attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import SPARQL_BASE_URL, SPARQL_PATH
@@ -46,9 +46,18 @@ class SparqlSyncClient:
         *,
         timeout: float | None = None,
     ) -> SparqlResult:
-        """Run a query with ``GET`` and return the typed SPARQL 1.1 JSON result."""
-        body = self._send(query, method="GET", timeout=timeout)
-        return validate_model(SparqlResult, self._client.parse_json(body))
+        """Run a query with ``GET`` and return the typed SPARQL 1.1 JSON result.
+
+        A ``SELECT`` answer carries ``results``; an ``ASK`` answer carries
+        ``boolean``.
+        """
+        response = self._send(query, method="GET", timeout=timeout)
+        return validate_model(
+            SparqlResult,
+            self._client.parse_json(response),
+            request=attached_request(response),
+            response=response,
+        )
 
     def query_post(
         self,
@@ -63,7 +72,12 @@ class SparqlSyncClient:
         for the framework's transient-failure retries.
         """
         response = self._send(query, method="POST", timeout=timeout)
-        return validate_model(SparqlResult, self._client.parse_json(response))
+        return validate_model(
+            SparqlResult,
+            self._client.parse_json(response),
+            request=attached_request(response),
+            response=response,
+        )
 
     def query_text(
         self,

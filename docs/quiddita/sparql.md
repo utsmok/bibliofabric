@@ -13,7 +13,7 @@ for row in result.rows():  # plain {variable: value} strings
     print(row["item"])
 ```
 
-`query()` sends `GET` with `format=json` and returns a typed `SparqlResult` (the SPARQL 1.1 JSON result: `head.vars` and `results.bindings` with typed `SparqlBindingValue` terms carrying `type`, `value`, `xml_lang`, and `datatype`).
+`query()` sends `GET` with `format=json` and returns a typed `SparqlResult` (the SPARQL 1.1 JSON result). A `SELECT` answer carries `results.bindings` with typed `SparqlBindingValue` terms (`type`, `value`, `xml_lang` for the wire's `xml:lang`, and `datatype`); an `ASK` answer carries `boolean` instead, and `rows()` returns `[]` for it. The model requires exactly one of the two members.
 
 Long queries belong in a POST body, where URL length limits do not apply:
 

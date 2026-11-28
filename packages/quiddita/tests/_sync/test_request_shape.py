@@ -2,7 +2,13 @@
 """Outgoing request shape: paths, parameters, batching, paging, guards."""
 
 import pytest
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric.exceptions import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+    RateLimitError,
+    ValidationError,
+)
 from quiddita import QuidditaSyncClient
 
 from ..conftest import (
@@ -23,6 +29,7 @@ SEARCH = load_fixture("search_entities.json")
 CLAIMS = load_fixture("claims_p569.json")
 ERROR_IDS = load_fixture("error_too_many_ids.json")
 ERROR_MISSING = load_fixture("error_no_such_entity.json")
+REDIRECT = load_fixture("entity_redirect.json")
 REST_ITEM = load_fixture("rest_item_q42.json")
 REST_STATEMENT = load_fixture("rest_statement.json")
 REST_SEARCH = load_fixture("rest_search_items.json")
@@ -105,6 +112,31 @@ def test_batch_get_drops_missing_stubs(client, httpx_mock):
     assert list(result) == ["Q42"]
 
 
+def test_batch_get_keeps_redirected_entity(client, httpx_mock):
+    httpx_mock.add_response(json=REDIRECT)
+    result = client.entities.batch_get(["Q3065"])
+    assert list(result) == ["Q3065"]
+    assert result["Q3065"].id == "Q2145"
+
+
+def test_batch_get_keys_target_id_when_requested_directly(client, httpx_mock):
+    httpx_mock.add_response(json=REDIRECT)
+    result = client.entities.batch_get(["Q2145"])
+    assert list(result) == ["Q2145"]
+
+
+def test_iterate_ids_yields_redirected_entity(client, httpx_mock):
+    httpx_mock.add_response(json=REDIRECT)
+    result = [record for record in client.entities.iterate_ids(["Q3065"])]
+    assert [record.id for record in result] == ["Q2145"]
+
+
+def test_iterate_ids_rejects_invalid_on_error(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="on_error must be"):
+        client.entities.iterate_ids(["Q42"], on_error="bogus")
+    assert not httpx_mock.get_requests()
+
+
 def test_iterate_ids_unknown_id_raises_by_default(client, httpx_mock):
     httpx_mock.add_response(json=UNKNOWN_ID_ERROR)
     with pytest.raises(NotFoundError):
@@ -145,9 +177,30 @@ def test_iterate_ids_skip_records_missing_stub(client, httpx_mock):
     assert isinstance(failures[0][1], NotFoundError)
 
 
-def test_error_body_raises_configuration_error(client, httpx_mock):
+def test_error_body_raises_api_error(client, httpx_mock):
     httpx_mock.add_response(json=ERROR_IDS)
-    with pytest.raises(ConfigurationError, match="toomanyvalues"):
+    with pytest.raises(APIError, match="toomanyvalues"):
+        client.entities.get("Q42")
+
+
+def test_error_body_attaches_response(client, httpx_mock):
+    httpx_mock.add_response(json=ERROR_IDS)
+    with pytest.raises(APIError) as exc_info:
+        client.entities.get("Q42")
+    assert exc_info.value.response is not None
+    assert exc_info.value.body["code"] == "toomanyvalues"
+
+
+def test_error_body_ratelimited_raises_rate_limit_error(client, httpx_mock):
+    httpx_mock.add_response(
+        json={
+            "error": {
+                "code": "ratelimited",
+                "info": "You have exceeded your rate limit.",
+            }
+        }
+    )
+    with pytest.raises(RateLimitError, match="ratelimited"):
         client.entities.get("Q42")
 
 
@@ -266,6 +319,18 @@ def test_claims_empty_answer(client, httpx_mock):
     assert client.claims.get("Q42") == {}
 
 
+def test_claims_error_body_raises_api_error(client, httpx_mock):
+    httpx_mock.add_response(json=ERROR_IDS)
+    with pytest.raises(APIError, match="toomanyvalues"):
+        client.claims.get("Q42")
+
+
+def test_sitelinks_error_body_raises_api_error(client, httpx_mock):
+    httpx_mock.add_response(json=ERROR_IDS)
+    with pytest.raises(APIError, match="toomanyvalues"):
+        client.sitelinks.get("Q42")
+
+
 def test_sitelinks_get_sends_sitefilter_and_urls(client, httpx_mock):
     item = entity()
     item["sitelinks"] = {"enwiki": {"site": "enwiki", "title": "Douglas Adams"}}
@@ -340,8 +405,37 @@ def test_rest_statement_by_id_is_quoted(client, httpx_mock):
 
 
 def test_rest_statement_id_requires_dollar(client):
-    with pytest.raises(ValueError, match="statement id"):
+    with pytest.raises(ConfigurationError, match="statement id"):
         client.statements.get("Q42")
+
+
+def test_statements_for_entity_rejects_lexemes(client):
+    with pytest.raises(ConfigurationError, match="items and properties"):
+        client.statements.for_entity("L2")
+
+
+def test_items_rejects_property_ids(client):
+    with pytest.raises(ConfigurationError, match="item routes"):
+        client.items.get("P31")
+
+
+def test_properties_rejects_item_ids(client):
+    with pytest.raises(ConfigurationError, match="property routes"):
+        client.properties.get("Q42")
+
+
+def test_aclose_closes_the_main_client_even_when_the_query_close_fails(
+    client, monkeypatch
+):
+    query_client = client._query_client
+
+    def broken_aclose():
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(query_client, "close", broken_aclose)
+    with pytest.raises(RuntimeError, match="boom"):
+        client.close()
+    assert client._http_client.is_closed
 
 
 def test_sparql_get_request_shape(client, httpx_mock):
@@ -383,6 +477,20 @@ def test_sparql_blank_query_rejected(client, httpx_mock):
     assert not httpx_mock.get_requests()
 
 
+def test_sparql_ask_answer_parses_boolean(client, httpx_mock):
+    httpx_mock.add_response(json={"head": {}, "boolean": True})
+    result = client.sparql.query("ASK { ?item wdt:P31 wd:Q5 }")
+    assert result.boolean is True
+    assert result.results is None
+    assert result.rows() == []
+
+
+def test_invalid_entity_record_raises_validation_error(client, httpx_mock):
+    httpx_mock.add_response(json=entities_envelope({"id": "Q42"}))
+    with pytest.raises(ValidationError):
+        client.entities.get("Q42")
+
+
 def test_both_hosts_share_one_limiter(client):
     assert client.sparql._client._limiter is client._limiter
 
@@ -391,3 +499,75 @@ def test_claim_helpers_expose_models(client, httpx_mock):
     add_entities(client, httpx_mock, [entity(claims={"P31": [claim_record()]})])
     result = client.entities.get("Q42")
     assert result.claims["P31"][0].mainsnak.datavalue.value["numeric-id"] == 5
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda entities: entities.search("douglas"),
+        lambda entities: entities.iterate(query="douglas"),
+        lambda entities: entities.collect(query="douglas"),
+        lambda entities: entities.first(query="douglas"),
+        lambda entities: entities.count(query="douglas"),
+    ],
+    ids=["search", "iterate", "collect", "first", "count"],
+)
+def test_entities_rejects_search_entry_points(client, httpx_mock, call):
+    with pytest.raises(ConfigurationError, match="Client does not support"):
+        call(client.entities)
+    assert httpx_mock.get_requests() == []
+
+
+def test_entities_exists_true(client, httpx_mock):
+    add_entities(client, httpx_mock, [entity()])
+    assert client.entities.exists("Q42") is True
+    assert last_params(httpx_mock)["ids"] == "Q42"
+
+
+def test_entities_exists_false_on_missing_stub(client, httpx_mock):
+    stub = {"entities": {"Q54446106": {"id": "Q54446106", "missing": ""}}, "success": 1}
+    httpx_mock.add_response(json=stub)
+    assert client.entities.exists("Q54446106") is False
+
+
+def test_entities_exists_false_on_no_such_entity(client, httpx_mock):
+    httpx_mock.add_response(json=ERROR_MISSING)
+    assert client.entities.exists("Q999999999999") is False
+
+
+def test_search_get_unsupported(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="Client does not support get"):
+        client.search.get("Q42")
+    assert httpx_mock.get_requests() == []
+
+
+def test_search_exists_unsupported(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="Client does not support exists"):
+        client.search.exists("Q42")
+    assert httpx_mock.get_requests() == []
+
+
+def test_search_batch_get_disabled(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="batch_size=0"):
+        client.search.batch_get(["Q42"])
+    assert httpx_mock.get_requests() == []
+
+
+def test_search_iterate_pages_by_continue(client, httpx_mock):
+    httpx_mock.add_response(
+        json=search_envelope([search_result("Q42", "Douglas Adams")])
+    )
+    httpx_mock.add_response(
+        json={"search": [], "searchinfo": {"search": "douglas", "offset": 50}}
+    )
+    results = [record for record in client.search.iterate(query="douglas")]
+    assert [record.id for record in results] == ["Q42"]
+    first, second = httpx_mock.get_requests()
+    first_params = dict(first.url.params)
+    assert first.url.path == "/w/api.php"
+    assert first_params["action"] == "wbsearchentities"
+    assert first_params["search"] == "douglas"
+    assert first_params["language"] == "en"
+    assert first_params["limit"] == "50"
+    assert first_params["continue"] == "0"
+    assert dict(second.url.params)["continue"] == "50"

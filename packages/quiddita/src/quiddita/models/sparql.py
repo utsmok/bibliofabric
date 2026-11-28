@@ -1,6 +1,8 @@
 """Models for the SPARQL 1.1 JSON results of the query service."""
 
-from pydantic import BaseModel, ConfigDict
+from typing import Self
+
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
 
 class _SparqlModel(BaseModel):
@@ -18,7 +20,9 @@ class SparqlBindingValue(_SparqlModel):
 
     type: str
     value: str
-    xml_lang: str | None = None
+    xml_lang: str | None = Field(
+        default=None, validation_alias=AliasChoices("xml_lang", "xml:lang")
+    )
     datatype: str | None = None
 
 
@@ -39,13 +43,32 @@ class SparqlHead(_SparqlModel):
 
 
 class SparqlResult(_SparqlModel):
-    """A typed SPARQL 1.1 JSON result as the query service answers ``format=json``."""
+    """A typed SPARQL 1.1 JSON result as the query service answers ``format=json``.
+
+    A ``SELECT`` answer carries ``results``; an ``ASK`` answer carries
+    ``boolean`` instead. Exactly one of the two is present.
+    """
 
     head: SparqlHead
-    results: SparqlResults
+    results: SparqlResults | None = None
+    boolean: bool | None = None
+
+    @model_validator(mode="after")
+    def _check_answer_kind(self) -> Self:
+        if (self.results is None) == (self.boolean is None):
+            raise ValueError(
+                "A SPARQL result carries exactly one of 'results' (SELECT) "
+                "or 'boolean' (ASK)."
+            )
+        return self
 
     def rows(self) -> list[dict[str, str]]:
-        """Return the bindings as plain ``variable -> value`` strings."""
+        """Return the bindings as plain ``variable -> value`` strings.
+
+        An ``ASK`` answer has no bindings, so this returns ``[]``.
+        """
+        if self.results is None:
+            return []
         return [
             {variable: term.value for variable, term in binding.items()}
             for binding in self.results.bindings

@@ -34,6 +34,12 @@ def test_rejects_junk():
         normalize_wikidata_id("Qabc")
 
 
+@pytest.mark.parametrize("value", ["42", "0", "m42"])
+def test_rejects_bare_digits_and_lowercase_mediainfo(value: str):
+    with pytest.raises(ConfigurationError):
+        normalize_wikidata_id(value)
+
+
 def test_rejects_mediainfo():
     with pytest.raises(ConfigurationError, match="MediaInfo"):
         normalize_wikidata_id("M42")
