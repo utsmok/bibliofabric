@@ -10,8 +10,11 @@ this client and the upstream documentation does not always state them.
 - The default is numbered paging with `page[number]` and `page[size]`.
   `page[size]` accepts 1 to 1000; 1001 clamps down to 1000.
 - Numbered paging can only reach the first 10,000 records of a query.
-  Beyond that, DataCite returns 400 and tells you to switch to cursor
-  paging.
+  Beyond that, DataCite answers with the last reachable page again
+  (HTTP 200, verified 2026-11-28: `page[number]=11` at `page[size]=1000`
+  answers with `meta.page` 10), so the client raises `ConfigurationError`
+  instead of handing back the wrong page, and cursor paging is the way
+  past the limit.
 - Cursor paging starts at `page[cursor]=1`. `links.next` in the response
   carries the encoded next cursor; following it walks the whole result set.
 - A cursor walk always sorts by `created` ascending, whatever `sort` says.

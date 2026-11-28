@@ -23,9 +23,14 @@ def load_fixture(name: str) -> dict:
 
 @pytest.fixture
 def settings():
-    """Fast, deterministic settings: no throttle, no retries."""
+    """Fast, deterministic settings: no throttle, no retries.
+
+    ``user_agent`` is pinned so the suite never depends on ``DATAPHORA_*``
+    variables in the shell.
+    """
     return DataphoraSettings(
         _env_file=None,
+        user_agent="dataphora/0.1.0",
         max_requests_per_second=1_000_000.0,
         max_concurrency=5,
         max_retries=0,

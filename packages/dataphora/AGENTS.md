@@ -29,7 +29,7 @@ DataphoraClient / DataphoraSyncClient    # _async/client.py -> _sync/client.py
 | `models/doi.py` | `DataphoraDoi` with the full attribute set, helpers `title`, `resource_type`, `client_id`, `provider_id`; string affiliations and string-or-object publishers are coerced. |
 | `models/registry.py` | `DataphoraClientRecord` (named to avoid the `*Client` sync-rename collision), `DataphoraProvider`, `DataphoraRepository`, `DataphoraPrefix`, `DataphoraClientPrefix`, `DataphoraProviderPrefix`, `DataphoraEvent` (hyphenated attribute aliases), `DataphoraActivity`, `DataphoraTotals`, `Issn`, `FacetCount`. |
 | `_async/dois.py` | `DoisClient` (`/dois`, `activities()`) and `ActivitiesClient` (global `/activities`). |
-| `_async/registry.py` | `ClientsClient`, `ProvidersClient`, `RepositoriesClient`, `PrefixesClient` (each with `dois()` and, for the first, second, and fourth, `totals()`), `ClientPrefixesClient`, `ProviderPrefixesClient`. `PrefixesClient.totals()` handles the `204 No Content` anonymous answer. |
+| `_async/registry.py` | `ClientsClient`, `ProvidersClient`, `RepositoriesClient`, `PrefixesClient` (each with `dois()` and, for the first, second, and fourth, `totals()`), `ClientPrefixesClient`, `ProviderPrefixesClient`. `PrefixesClient.totals()` rejects a blank `client_id` before sending and reads a `204 No Content` as no entries; every `dois()` accepts `filters=` next to the scoped id. |
 | `_async/events.py` | `EventsClient`. |
 | `_async/graphql.py` | `GraphqlClient.query()`: one `POST /graphql` per query with `retry=True`; returns the `data` object unvalidated and raises `APIError` (body attached) for a rejected query (400) or a failed field (200 with `errors`). Queries only; mutations need a token. |
 

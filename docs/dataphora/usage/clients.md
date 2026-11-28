@@ -32,7 +32,7 @@ page = await client.clients.dois("cern.zenodo", page_size=25)
 
 `dois()` sends the same request as the `/clients/{id}/dois` route: a
 `/dois` search filtered by `client-id`. All `search()` keyword arguments
-(`query`, `sort`, `select`, `cursor`, and friends) forward.
+(`query`, `sort`, `select`, `cursor`, `filters=`, and friends) forward.
 
 ## Production statistics
 

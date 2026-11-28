@@ -3,12 +3,49 @@
 
 from typing import override
 
-from bibliofabric import validate_model
+import httpx
+from bibliofabric import attached_request, validate_model
+from bibliofabric.exceptions import ValidationError
 
-from ..dialect import DATACITE_MAX_NUMBERED_RESULTS, dialect_with
+from ..dialect import (
+    DATACITE_MAX_NUMBERED_RESULTS,
+    DATACITE_MAX_PAGE_SIZE,
+    dialect_with,
+)
 from ..filters import DoiFilters
 from ..models import DataphoraActivity, DataphoraDoi
 from .dialect import DataphoraDoiSyncClient
+
+
+def _activity_pages(
+    body: dict,
+    *,
+    request: httpx.Request | None,
+    response: httpx.Response | None,
+) -> int:
+    """Return the number of pages to read for one activities body.
+
+    The route reports ``meta.total`` (the envelope fixtures carry no
+    ``totalPages``), and each page holds :data:`DATACITE_MAX_PAGE_SIZE`
+    records. Numbered paging stops at :data:`DATACITE_MAX_NUMBERED_RESULTS`
+    records, so the count is capped at 10 pages.
+    """
+    meta = body.get("meta")
+    total = meta.get("total") if isinstance(meta, dict) else None
+    if not isinstance(total, int) or isinstance(total, bool):
+        raise ValidationError(
+            "DataCite answered the activities route without a usable meta.total.",
+            raw=body,
+            error=ValueError(
+                "expected an integer meta.total, got "
+                f"{type(total).__name__ if total is not None else 'nothing'}"
+            ),
+            model_name="DataphoraActivity",
+            request=request,
+            response=response,
+        )
+    pages = -(-total // DATACITE_MAX_PAGE_SIZE)
+    return min(pages, DATACITE_MAX_NUMBERED_RESULTS // DATACITE_MAX_PAGE_SIZE)
 
 
 class DoisSyncClient(DataphoraDoiSyncClient[DataphoraDoi]):
@@ -30,10 +67,12 @@ class DoisSyncClient(DataphoraDoiSyncClient[DataphoraDoi]):
         """Return the provenance activities of one DOI, newest first.
 
         The route pages like every list route, so the method reads every
-        page of up to 1000 records. The ``links.next`` link of these pages
-        points at the global ``/activities`` route, so the method numbers
-        the pages itself and stops at the first 10,000 records, the limit
-        of numbered paging.
+        page of up to :data:`DATACITE_MAX_PAGE_SIZE` records. The
+        ``links.next`` link of these pages points at the global
+        ``/activities`` route, so the method numbers the pages itself from
+        ``meta.total`` and stops at the first 10,000 records, the limit of
+        numbered paging. A body without a usable ``meta.total`` raises
+        ``ValidationError``.
         """
         path = f"{self.item_path(doi)}/activities"
         activities: list[DataphoraActivity] = []
@@ -41,21 +80,33 @@ class DoisSyncClient(DataphoraDoiSyncClient[DataphoraDoi]):
         pages = 1
         while page <= pages:
             response = self._client.request(
-                "GET", path, params={"page[number]": page, "page[size]": 1000}
+                "GET",
+                path,
+                params={
+                    "page[number]": page,
+                    "page[size]": DATACITE_MAX_PAGE_SIZE,
+                },
             )
             body = self._client.parse_json(response)
-            envelope = body.get("meta") if isinstance(body, dict) else None
-            total_pages = (
-                envelope.get("totalPages") if isinstance(envelope, dict) else None
-            )
-            if isinstance(total_pages, int):
-                pages = min(total_pages, DATACITE_MAX_NUMBERED_RESULTS // 1000)
+            request = attached_request(response)
+            if not isinstance(body, dict):
+                raise ValidationError(
+                    "DataCite answered the activities route without a JSON object.",
+                    raw=body,
+                    error=ValueError(
+                        f"expected a JSON object, got {type(body).__name__}"
+                    ),
+                    model_name="DataphoraActivity",
+                    request=request,
+                    response=response,
+                )
+            pages = _activity_pages(body, request=request, response=response)
             records = self._client.unwrapper.results(body)
             activities.extend(
                 validate_model(
                     DataphoraActivity,
                     record,
-                    request=getattr(response, "request", None),
+                    request=request,
                     response=response,
                 )
                 for record in records

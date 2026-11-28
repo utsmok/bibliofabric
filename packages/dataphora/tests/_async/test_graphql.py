@@ -75,3 +75,22 @@ async def test_answer_without_data_object_raises_api_error(client, httpx_mock):
         await client.graphql.query(QUERY)
     with pytest.raises(APIError):
         await client.graphql.query(QUERY)
+
+
+async def test_string_errors_are_summarized(client, httpx_mock):
+    body = {"errors": ["a string error"], "data": None}
+    httpx_mock.add_response(json=body)
+    with pytest.raises(APIError) as info:
+        await client.graphql.query(QUERY)
+    assert "a string error" in str(info.value)
+    assert info.value.body == body
+
+
+async def test_mixed_object_and_string_errors_are_summarized(client, httpx_mock):
+    httpx_mock.add_response(
+        json={"errors": [{"message": "field failed"}, "as text"], "data": None}
+    )
+    with pytest.raises(APIError) as info:
+        await client.graphql.query(QUERY)
+    assert "field failed" in str(info.value)
+    assert "as text" in str(info.value)

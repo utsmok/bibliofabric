@@ -35,5 +35,6 @@ page = await client.repositories.dois("cern.zenodo", page_size=25)
 
 `dois()` sends a `/dois` search filtered by `client-id`, the same request
 the `/repositories/{id}/dois` route serves. All `search()` keyword
-arguments forward. For periodical accounts use
+arguments forward, including `filters=` for the remaining `DoiFilters`
+fields. For periodical accounts use
 [`client.clients.dois()`](clients.md#dois-of-one-client) instead.

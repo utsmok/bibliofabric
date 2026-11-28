@@ -13,8 +13,10 @@ from dataclasses import replace
 from typing import Any
 from urllib.parse import quote
 
-from bibliofabric import Page, validate_model
+import httpx
+from bibliofabric import Page, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError, ValidationError
+from pydantic import BaseModel
 
 from ..dialect import dialect_with
 from ..filters import (
@@ -49,11 +51,15 @@ async def _totals(
     """Fetch and validate one ``/totals`` statistics route.
 
     The route answers a bare array of statistic entries, not a JSON:API
-    envelope. Any other body raises ``ValidationError``.
+    envelope. Any other body raises ``ValidationError``. A ``204 No Content``
+    answer, which ``/prefixes/totals`` sends without ``client-id``, reads as
+    no entries.
     """
     response = await client._client.request("GET", path, params=params)
+    if response.status_code == httpx.codes.NO_CONTENT:
+        return []
     body = client._client.parse_json(response)
-    request = getattr(response, "request", None)
+    request = attached_request(response)
     if not isinstance(body, list):
         error = ValueError(f"expected a JSON array, got {type(body).__name__}")
         raise ValidationError(
@@ -95,6 +101,33 @@ async def _account_activities(
     return replace(result, next_cursor=None)
 
 
+def _scoped_dois_filters(
+    client: DataphoraResourceClient[Any],
+    criterion: str,
+    id: str,
+    filters: BaseModel | Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Merge the id criterion of a ``dois()`` helper with caller filters.
+
+    The id decides the scoping criterion (``client-id``, ``provider-id``, or
+    ``prefix``); a same-named entry in ``filters`` loses. A blank id raises
+    ``ConfigurationError``.
+    """
+    if not id.strip():
+        raise ConfigurationError(
+            f"{type(client).__name__}.dois requires a non-empty id."
+        )
+    merged: dict[str, Any] = {}
+    if isinstance(filters, BaseModel):
+        merged.update(filters.model_dump(exclude_none=True, by_alias=True))
+    elif filters is not None:
+        merged.update(
+            {key: value for key, value in filters.items() if value is not None}
+        )
+    merged[criterion] = id.strip()
+    return merged
+
+
 class ClientsClient(DataphoraResourceClient[DataphoraClientRecord]):
     """Client for the ``/clients`` endpoint."""
 
@@ -119,14 +152,22 @@ class ClientsClient(DataphoraResourceClient[DataphoraClientRecord]):
         params = serialize_filter_params({"provider-id": provider_id, "state": state})
         return await _totals(self, "clients/totals", params or None)
 
-    async def dois(self, id: str, **kwargs: Any) -> Page[DataphoraDoi]:
+    async def dois(
+        self,
+        id: str,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> Page[DataphoraDoi]:
         """Return one page of the DOIs registered by this client.
 
         Keyword arguments forward to :meth:`bibliofabric.ResourceClient.search`
         (``query``, ``sort``, ``page_size``, ``cursor``, ``select``, and
-        friends).
+        friends). ``filters`` adds more criteria; the id decides the
+        ``client-id`` criterion.
         """
-        return await DoisClient(self._client).search({"client-id": id}, **kwargs)
+        params = _scoped_dois_filters(self, "client-id", id, filters)
+        return await DoisClient(self._client).search(params, **kwargs)
 
     async def activities(
         self, id: str, *, page: int | None = None, page_size: int | None = None
@@ -157,9 +198,20 @@ class ProvidersClient(DataphoraResourceClient[DataphoraProvider]):
         params = serialize_filter_params({"state": state})
         return await _totals(self, "providers/totals", params or None)
 
-    async def dois(self, id: str, **kwargs: Any) -> Page[DataphoraDoi]:
-        """Return one page of the DOIs registered under this provider."""
-        return await DoisClient(self._client).search({"provider-id": id}, **kwargs)
+    async def dois(
+        self,
+        id: str,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> Page[DataphoraDoi]:
+        """Return one page of the DOIs registered under this provider.
+
+        ``filters`` adds more criteria; the id decides the ``provider-id``
+        criterion.
+        """
+        params = _scoped_dois_filters(self, "provider-id", id, filters)
+        return await DoisClient(self._client).search(params, **kwargs)
 
     async def activities(
         self, id: str, *, page: int | None = None, page_size: int | None = None
@@ -185,9 +237,20 @@ class RepositoriesClient(DataphoraResourceClient[DataphoraRepository]):
     dialect = dialect_with("fields[repositories]")
     filters_model = RepositoryFilters
 
-    async def dois(self, id: str, **kwargs: Any) -> Page[DataphoraDoi]:
-        """Return one page of the DOIs registered by this repository."""
-        return await DoisClient(self._client).search({"client-id": id}, **kwargs)
+    async def dois(
+        self,
+        id: str,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> Page[DataphoraDoi]:
+        """Return one page of the DOIs registered by this repository.
+
+        ``filters`` adds more criteria; the id decides the ``client-id``
+        criterion.
+        """
+        params = _scoped_dois_filters(self, "client-id", id, filters)
+        return await DoisClient(self._client).search(params, **kwargs)
 
 
 class PrefixesClient(DataphoraResourceClient[DataphoraPrefix]):
@@ -201,16 +264,35 @@ class PrefixesClient(DataphoraResourceClient[DataphoraPrefix]):
     async def totals(self, client_id: str | Sequence[str]) -> list[DataphoraTotals]:
         """Return DOI production statistics per prefix of one client.
 
-        ``client_id`` is required: without ``client-id`` the route
-        ``/prefixes/totals`` answers ``204 No Content`` (verified
-        2026-11-28). A client without prefixes answers an empty list.
+        ``client_id`` is required and must be non-empty: without
+        ``client-id`` the route ``/prefixes/totals`` answers
+        ``204 No Content`` (verified 2026-11-28), so the method rejects a
+        blank value before sending. A client without prefixes answers an
+        empty list.
         """
+        values = [client_id] if isinstance(client_id, str) else list(client_id)
+        if not any(str(value).strip() for value in values):
+            raise ConfigurationError(
+                "PrefixesClient.totals requires a non-empty client_id: "
+                "the route answers 204 No Content without client-id."
+            )
         params = serialize_filter_params({"client-id": client_id})
         return await _totals(self, "prefixes/totals", params)
 
-    async def dois(self, id: str, **kwargs: Any) -> Page[DataphoraDoi]:
-        """Return one page of the DOIs registered under this prefix."""
-        return await DoisClient(self._client).search({"prefix": id}, **kwargs)
+    async def dois(
+        self,
+        id: str,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> Page[DataphoraDoi]:
+        """Return one page of the DOIs registered under this prefix.
+
+        ``filters`` adds more criteria; the id decides the ``prefix``
+        criterion.
+        """
+        params = _scoped_dois_filters(self, "prefix", id, filters)
+        return await DoisClient(self._client).search(params, **kwargs)
 
 
 class ClientPrefixesClient(DataphoraResourceClient[DataphoraClientPrefix]):

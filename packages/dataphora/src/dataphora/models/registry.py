@@ -200,6 +200,7 @@ __all__ = [
     "DataphoraClientRecord",
     "DataphoraClientPrefix",
     "DataphoraEvent",
+    "Issn",
     "DataphoraPrefix",
     "DataphoraProvider",
     "DataphoraProviderPrefix",

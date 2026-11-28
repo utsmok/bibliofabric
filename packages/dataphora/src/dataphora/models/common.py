@@ -8,6 +8,8 @@ models allow extra fields, so attributes DataCite adds stay available as
 ``model_extra`` after parsing.
 """
 
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 
@@ -33,7 +35,7 @@ class JsonApiRelationship(DataphoraModel):
     """
 
     data: JsonApiIdentifier | list[JsonApiIdentifier] | None = None
-    links: dict[str, str] | None = None
+    links: dict[str, Any] | None = None
 
 
 class DataphoraResource(DataphoraModel):
@@ -42,14 +44,16 @@ class DataphoraResource(DataphoraModel):
     A raw resource object ``{"id": ..., "type": ..., "attributes": {...},
     "relationships": {...}, "links": {...}}`` validates into one model whose
     fields are ``id``, the attributes at top level, and ``relationships`` and
-    ``links`` as attributes of their own. Passing an already-flat dict (for
+    ``links`` as attributes of their own. Envelope keys win: an attribute
+    that shares a name with ``id``, ``type``, ``links``, or ``relationships``
+    does not overwrite the envelope value. Passing an already-flat dict (for
     example ``DataphoraDoi(doi="10.5438/0012")``) also works.
     """
 
     id: str
     type: str | None = None
     relationships: dict[str, JsonApiRelationship] | None = None
-    links: dict[str, str] | None = None
+    links: dict[str, Any] | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -60,14 +64,24 @@ class DataphoraResource(DataphoraModel):
         flat = {key: value for key, value in data.items() if key != "attributes"}
         attributes = data["attributes"]
         if isinstance(attributes, dict):
-            flat.update(attributes)
+            for key, value in attributes.items():
+                if key not in flat:
+                    flat[key] = value
         return flat
 
     @field_validator("id", mode="before")
     @classmethod
-    def _id_to_str(cls, value: object) -> str:
-        """Normalize integer ids (some events arrive with numeric ids)."""
-        return str(value)
+    def _id_to_str(cls, value: object) -> object:
+        """Normalize integer ids (some events arrive with numeric ids).
+
+        Booleans and ``None`` pass through, so the ``str`` field rejects
+        them instead of reading them as ``"True"`` / ``"None"``.
+        """
+        if value is None or isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            return str(value)
+        return value
 
 
 def resource_ids(relationship: JsonApiRelationship | None) -> list[str]:

@@ -68,7 +68,7 @@ class DoiFilters(BaseModel):
     funder_id: _StrFilter = Field(None, alias="funder-id")
     user_id: _StrFilter = Field(None, alias="user-id")
     resource_type_id: _StrFilter = Field(None, alias="resource-type-id")
-    resource_type: _StrFilter = None
+    resource_type: _StrFilter = Field(None, alias="resource-type")
     subject: _StrFilter = None
     field_of_science: _StrFilter = Field(None, alias="field-of-science")
     license: _StrFilter = None
@@ -88,7 +88,7 @@ class DoiFilters(BaseModel):
     has_funder: _BoolFilter = Field(None, alias="has-funder")
     random: _BoolFilter = None
     sample_size: _IntFilter = Field(None, alias="sample-size")
-    sample_group: _StrFilter = None
+    sample_group: _StrFilter = Field(None, alias="sample-group")
 
 
 class ClientFilters(BaseModel):
@@ -126,7 +126,7 @@ class ProviderFilters(BaseModel):
     member_type: _StrFilter = Field(None, alias="member-type")
     region: _StrFilter = None
     organization_type: _StrFilter = Field(None, alias="organization-type")
-    focus_area: _StrFilter = None
+    focus_area: _StrFilter = Field(None, alias="focus-area")
     has_required_contacts: _BoolFilter = Field(None, alias="has-required-contacts")
 
 

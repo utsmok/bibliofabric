@@ -1,5 +1,7 @@
 """Parsing: real payloads through the resource clients, flattening, meta."""
 
+import pytest
+from bibliofabric.exceptions import ValidationError
 from dataphora import DataphoraClient
 
 from ..conftest import doi_resource, envelope, load_fixture, plain_resource
@@ -105,6 +107,47 @@ async def test_activities_from_real_payload(client, httpx_mock):
         == "https://api.datacite.org/repositories/datacite.datacite"
     )
     assert not activity.model_extra
+
+
+async def test_activities_reject_a_body_that_is_not_an_object(client, httpx_mock):
+    body = [{"id": "1", "type": "activities"}]
+    httpx_mock.add_response(json=body)
+    with pytest.raises(ValidationError) as info:
+        await client.dois.activities("10.5438/0012")
+    assert info.value.raw == body
+    assert info.value.response is not None
+
+
+async def test_activities_reject_a_body_without_a_usable_total(client, httpx_mock):
+    httpx_mock.add_response(json={"data": [], "meta": {"total": "many"}})
+    with pytest.raises(ValidationError, match="meta.total"):
+        await client.dois.activities("10.5438/0012")
+
+
+async def test_activities_reject_a_boolean_total(client, httpx_mock):
+    httpx_mock.add_response(json={"data": [], "meta": {"total": True}})
+    with pytest.raises(ValidationError, match="meta.total"):
+        await client.dois.activities("10.5438/0012")
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_activities_read_at_most_ten_thousand_records(client, httpx_mock):
+    """meta.total decides the pages; numbered paging caps them at 10."""
+    for page in range(1, 11):
+        httpx_mock.add_response(
+            json={
+                "data": [plain_resource(str(page), "activities", action="update")],
+                "meta": {"total": 10500},
+                "links": {},
+            }
+        )
+    activities = await client.dois.activities("10.5438/0012")
+    assert len(activities) == 10
+    requests = httpx_mock.get_requests()
+    assert [request.url.params["page[number]"] for request in requests] == [
+        str(page) for page in range(1, 11)
+    ]
+    assert {request.url.params["page[size]"] for request in requests} == {"1000"}
 
 
 async def test_global_activities_from_real_payload(client, httpx_mock):

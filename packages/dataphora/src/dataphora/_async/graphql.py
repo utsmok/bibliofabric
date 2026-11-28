@@ -4,7 +4,7 @@ import logging
 from collections.abc import Mapping
 from typing import Any
 
-from bibliofabric import BaseApiClient
+from bibliofabric import BaseApiClient, attached_request
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 logger = logging.getLogger(__name__)
@@ -61,7 +61,7 @@ class GraphqlClient:
             "POST", GRAPHQL_PATH, json=payload, retry=True
         )
         body = self._client.parse_json(response)
-        request = getattr(response, "request", None)
+        request = attached_request(response)
         if not isinstance(body, dict):
             raise APIError(
                 "DataCite GraphQL answered without a JSON object.",
@@ -90,10 +90,16 @@ class GraphqlClient:
 
 
 def _summarize_errors(errors: Any) -> str:
-    """Return one message that lists every GraphQL error."""
+    """Return one message that lists every GraphQL error.
+
+    The ``errors`` entries are objects with a ``message`` upstream, but a
+    bare string is valid GraphQL too; both forms count as one error each.
+    """
     if isinstance(errors, list):
         messages = [
-            str(error.get("message", error)) for error in errors if error is not None
+            str(error.get("message", error)) if isinstance(error, dict) else str(error)
+            for error in errors
+            if error is not None
         ]
     else:
         messages = [str(errors)]

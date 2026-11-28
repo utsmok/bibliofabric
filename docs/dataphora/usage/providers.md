@@ -6,7 +6,7 @@ The `providers` resource reads the [DataCite members and consortium organization
 record = await client.providers.get("datacite")
 record.displayName
 record.memberType  # "direct_member", "consortium", ...
-record.region  # "EMEA", "AMER", "APA"
+record.region  # "EMEA", "AMER", "APAC"
 record.rorId
 ```
 
@@ -29,7 +29,7 @@ page = await client.providers.dois("datacite", page_size=25)
 
 `dois()` sends a `/dois` search filtered by `provider-id`, the same request
 the `/providers/{id}/dois` route serves. All `search()` keyword arguments
-forward.
+forward, including `filters=` for the remaining `DoiFilters` fields.
 
 ## Production statistics
 

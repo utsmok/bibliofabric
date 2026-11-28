@@ -198,6 +198,34 @@ def test_repository_dois_filter_the_doi_route(client, httpx_mock):
     assert last_params(httpx_mock)["client-id"] == "datacite.datacite"
 
 
+def test_dois_helpers_accept_filters_next_to_the_id(client, httpx_mock):
+    httpx_mock.add_response(json=PAGE)
+    httpx_mock.add_response(json=PAGE)
+    client.clients.dois(
+        "cern.zenodo", filters={"resource-type-id": "dataset"}, page_size=5
+    )
+    client.providers.dois("datacite", filters=DoiFilters(prefix="10.5438"))
+    clients_request, providers_request = httpx_mock.get_requests()
+    assert dict(clients_request.url.params) == {
+        "client-id": "cern.zenodo",
+        "resource-type-id": "dataset",
+        "page[number]": "1",
+        "page[size]": "5",
+    }
+    assert dict(providers_request.url.params)["provider-id"] == "datacite"
+    assert dict(providers_request.url.params)["prefix"] == "10.5438"
+
+
+def test_dois_helpers_reject_a_blank_id(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="non-empty id"):
+        client.clients.dois("   ")
+    with pytest.raises(ConfigurationError, match="non-empty id"):
+        client.prefixes.dois("")
+    with pytest.raises(ConfigurationError, match="non-empty id"):
+        client.repositories.dois(" ")
+    assert not httpx_mock.get_requests()
+
+
 def test_activities_request_shape_and_parsing(client, httpx_mock):
     payload = load_fixture("doi_activities.json")
     httpx_mock.add_response(json=payload)
@@ -211,12 +239,12 @@ def test_activities_read_every_page_and_number_the_pages(client, httpx_mock):
     """The next link of this route points at the global ``/activities`` route."""
     first = {
         "data": [plain_resource("a", "activities", action="update", version=2)],
-        "meta": {"total": 2, "totalPages": 2, "page": 1},
+        "meta": {"total": 1001, "totalPages": 2, "page": 1},
         "links": {"next": f"{BASE_URL}/activities?page%5Bnumber%5D=2"},
     }
     second = {
         "data": [plain_resource("b", "activities", action="create", version=1)],
-        "meta": {"total": 2, "totalPages": 2, "page": 2},
+        "meta": {"total": 1001, "totalPages": 2, "page": 2},
         "links": {},
     }
     httpx_mock.add_response(json=first)
@@ -303,6 +331,19 @@ def test_totals_reject_a_body_that_is_not_an_array(client, httpx_mock):
         client.providers.totals()
     assert info.value.model_name == "DataphoraTotals"
     assert info.value.raw == body
+
+
+def test_prefix_totals_reject_a_blank_client_id_before_sending(client, httpx_mock):
+    for blank in ["  ", "", ["  "], []]:
+        with pytest.raises(ConfigurationError, match="client_id"):
+            client.prefixes.totals(blank)
+    assert not httpx_mock.get_requests()
+
+
+def test_prefix_totals_read_a_204_as_no_entries(client, httpx_mock):
+    httpx_mock.add_response(status_code=204)
+    assert client.prefixes.totals("cern.zenodo") == []
+    assert last_request(httpx_mock).url.path == "/prefixes/totals"
 
 
 def test_account_activities_stay_on_the_account_route(client, httpx_mock):

@@ -12,8 +12,7 @@ record.prefix
 ```python
 from dataphora import PrefixFilters
 
-page = await client.prefixes.search(PrefixFilters(state="unallocated"))
-page = await client.prefixes.search(prefix="10.52")
+page = await client.prefixes.search(PrefixFilters(state="unassigned"))
 ```
 
 ## DOIs of one prefix
@@ -24,7 +23,7 @@ page = await client.prefixes.dois("10.5438", page_size=25)
 
 `dois()` sends a `/dois` search filtered by `prefix`, the same request the
 `/prefixes/{id}/dois` route serves. All `search()` keyword arguments
-forward.
+forward, including `filters=` for the remaining `DoiFilters` fields.
 
 ## Who holds a prefix
 

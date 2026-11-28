@@ -1,14 +1,17 @@
 """Dialect, filters, and helpers: pure tests without I/O (both variants)."""
 
+import pytest
 from dataphora import (
     DATACITE_API_BASE_URL,
     DATACITE_DIALECT,
     DataphoraDoi,
     DataphoraEvent,
     DoiFilters,
+    ProviderFilters,
     Publisher,
     serialize_filter_params,
 )
+from pydantic import ValidationError
 
 from .conftest import doi_resource, plain_resource
 
@@ -99,6 +102,46 @@ def test_integer_ids_are_stringified():
     )
     assert parsed.id == "12345"
     assert parsed.relation_type_id == "references"
+
+
+@pytest.mark.parametrize("bad_id", [True, None])
+def test_boolean_and_none_ids_are_rejected_not_stringified(bad_id):
+    with pytest.raises(ValidationError):
+        DataphoraEvent.model_validate(plain_resource(bad_id, "events"))
+
+
+def test_envelope_keys_win_over_same_named_attributes():
+    record = doi_resource(
+        "10.5438/0012",
+        id="attribute-id",
+        type="attribute-type",
+        links={"self": "https://example.org/attribute"},
+    )
+    doi = DataphoraDoi.model_validate(record)
+    assert doi.id == "10.5438/0012"
+    assert doi.type == "dois"
+    assert doi.links is not None
+    assert doi.links["self"] == "https://example.org/attribute"
+
+
+def test_links_accept_nested_link_objects():
+    record = doi_resource(
+        "10.5438/0012",
+        links={"self": {"href": "https://api.datacite.org/dois/10.5438/0012"}},
+    )
+    doi = DataphoraDoi.model_validate(record)
+    assert doi.links is not None
+    assert doi.links["self"]["href"].endswith("/dois/10.5438/0012")
+
+
+def test_hyphenated_filter_aliases_serialize():
+    params = serialize_filter_params(
+        DoiFilters(resource_type="Text", sample_group="client")
+    )
+    assert params == {"resource-type": "Text", "sample-group": "client"}
+    assert serialize_filter_params(ProviderFilters(focus_area="naturalSciences")) == {
+        "focus-area": "naturalSciences"
+    }
 
 
 def test_publisher_accepts_string_and_object():

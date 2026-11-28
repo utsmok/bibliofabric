@@ -35,3 +35,34 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `iterate()` and `cursor=` read deeper results.
 - `batch_get()` is disabled, because DataCite has no route that reads
   several records by id.
+
+### Changed
+
+- `clients.dois()`, `providers.dois()`, `repositories.dois()`, and
+  `prefixes.dois()` accept `filters=` (a `DoiFilters` model or a mapping)
+  next to the scoped id instead of raising `TypeError`, and reject a blank
+  id before sending. A `filters` entry with the scoping name
+  (`client-id`, `provider-id`, or `prefix`) loses to the id.
+- `PrefixesClient.totals()` rejects a blank `client_id` with
+  `ConfigurationError` before sending, because the route answers
+  `204 No Content` without the parameter; a `204` answer reads as no
+  entries.
+- `dois.activities()` pages from `meta.total` (the route sends no
+  `totalPages`), rejects a body that is not a JSON object or carries no
+  usable total with `ValidationError`, and is documented to stop at the
+  first 10,000 records.
+- JSON:API envelope keys win: an attribute named `id`, `type`, `links`, or
+  `relationships` no longer overwrites the envelope value while the
+  envelope is flattened.
+- `links` accepts nested link objects (`{"self": {"href": ...}}`) on
+  resources and relationships.
+- Integer resource ids still stringify; booleans and `null` ids now fail
+  validation instead of becoming `"True"` / `"None"`.
+
+### Fixed
+
+- `DoiFilters.resource_type`, `DoiFilters.sample_group`, and
+  `ProviderFilters.focus_area` serialize to their hyphenated upstream
+  parameter names (`resource-type`, `sample-group`, `focus-area`).
+- `GraphqlClient` no longer crashes when DataCite reports its GraphQL
+  `errors` as plain strings.

@@ -84,8 +84,15 @@ activities[0].version
 activities[0].changes  # attribute name -> [old, new]
 ```
 
+`activities()` numbers the route's pages itself and stops at the first
+10,000 records (10 pages of 1000), the limit DataCite puts on numbered
+paging. A body without a usable `meta.total` raises `ValidationError`.
+
 The global `/activities` route is available through `client.activities` with
-the same generic operations. The `prov:*` attribute keys land in
+the same generic operations. The `prov:*` attribute keys are typed
+`prov_*` fields on `DataphoraActivity` (`prov_was_generated_by`,
+`prov_generated_at_time`, `prov_was_derived_from`,
+`prov_was_attributed_to`); anything else DataCite adds lands in
 `model_extra`.
 
 ## Extras the API trims by default
