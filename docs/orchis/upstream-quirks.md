@@ -17,6 +17,7 @@ Findings from about 48 paced requests against the live ORCID Public API v3.0 on 
 
 - Single-item routes use the singular segment (`/{orcid}/work/145464015`). The plural segment (`/{orcid}/works/145464015`) answers the same body with status 200. orchis sends the singular form.
 - Nearly every scalar is wrapped as `{"value": ...}`, and timestamps are epoch milliseconds in the same wrapper. Field names mix singular and plural: the person section has `family-name`, expanded search has `family-names`; the summary element is `work-summary` inside `group`, while affiliation summaries sit in `affiliation-group[].summaries[]` wrapped per type. The models keep the API structure and alias it to snake_case.
+- The peer-reviews section nests three levels: `group[].peer-review-group[].peer-review-summary[]`. Each `peer-review-group` entry is a duplicate cluster whose `peer-review-summary` list holds the summaries ORCID considers the same review (`activities-3.0.xsd`, checked 2026-11-28). Research resources use `group[].research-resource-summary[]`. The section models keep the nesting, and `put_codes()` walks it.
 - `display-index` is a number in person elements and a string in activity elements. The models accept both.
 - Every element carries `put-code`, `path`, `visibility`, and a `source` block with `source-orcid` and/or `source-client-id`, so provenance survives grouping.
 

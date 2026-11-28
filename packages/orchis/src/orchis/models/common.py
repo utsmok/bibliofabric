@@ -54,12 +54,20 @@ class FuzzyDate(BaseModel):
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     def iso(self) -> str:
-        """Return the date as ``YYYY``, ``YYYY-MM``, or ``YYYY-MM-DD``."""
-        parts = [
-            part.text if part is not None and part.text else ""
-            for part in (self.year, self.month, self.day)
-        ]
-        return "-".join(part for part in parts if part)
+        """Return ``YYYY``, ``YYYY-MM``, or ``YYYY-MM-DD``.
+
+        Parts join from the year downward and stop at the first missing
+        part, so a month without a day is ``2020-06`` and a day without a
+        month yields the year alone. A date with no year at all is an empty
+        string.
+        """
+        parts: list[str] = []
+        for part in (self.year, self.month, self.day):
+            value = part.text if part is not None else None
+            if not value:
+                break
+            parts.append(value)
+        return "-".join(parts)
 
 
 class NormalizationError(BaseModel):
@@ -215,6 +223,7 @@ __all__ = [
     "ExternalIds",
     "FuzzyDate",
     "IntValue",
+    "NormalizationError",
     "Organization",
     "OrganizationAddress",
     "OrcidId",

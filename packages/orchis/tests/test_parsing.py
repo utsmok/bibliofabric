@@ -6,6 +6,7 @@ from orchis import (
     ConfigurationError,
     Funding,
     FuzzyDate,
+    NormalizationError,
     OrchisClient,
     OrchisRecord,
     OrchisSettings,
@@ -13,6 +14,11 @@ from orchis import (
     TextValue,
     Work,
     text,
+)
+from orchis.models import (
+    ExternalIdentifier,
+    PeerReviewsSection,
+    ResearchResourcesSection,
 )
 
 from .conftest import load_fixture
@@ -166,24 +172,91 @@ def test_null_identifier_list_and_normalization_errors_parse():
     assert empty.external_ids.external_id == []
 
 
-def test_client_exposes_resources():
-    client = OrchisClient(
-        settings=OrchisSettings(
-            _env_file=None, access_token=None, client_id=None, client_secret=None
-        )
-    )
-    assert client.base_url == "https://pub.orcid.org/v3.0"
-    assert client.default_headers == {"Accept": "application/json"}
-    assert client.record.suffix == "record"
-    assert client.person is client.person
-    assert client.activities is client.activities
-    assert client.expanded_search is client.expanded_search
-    assert client.search is client.search
-
-
 def test_one_half_of_the_client_credentials_raises():
     settings = OrchisSettings(
         _env_file=None, access_token=None, client_id="APP-1", client_secret=None
     )
     with pytest.raises(ConfigurationError, match="client_secret"):
         OrchisClient(settings=settings)
+
+
+def test_fuzzy_date_stops_at_the_first_missing_part():
+    full = FuzzyDate(
+        year=TextValue(value="2014"),
+        month=TextValue(value="10"),
+        day=TextValue(value="21"),
+    )
+    assert full.iso() == "2014-10-21"
+    assert (
+        FuzzyDate(year=TextValue(value="2020"), day=TextValue(value="15")).iso()
+        == "2020"
+    )
+    assert (
+        FuzzyDate(year=TextValue(value="2020"), month=TextValue(value="06")).iso()
+        == "2020-06"
+    )
+    assert FuzzyDate(month=TextValue(value="06"), day=TextValue(value="15")).iso() == ""
+    assert FuzzyDate().iso() == ""
+
+
+def test_name_reads_the_credit_name_alias():
+    named = Person.model_validate(
+        {
+            "name": {
+                "family-name": {"value": "Hickey"},
+                "credit-name": {"value": "T. B. Hickey"},
+            }
+        }
+    )
+    name = named.name
+    assert name is not None
+    assert name.credit_name is not None
+    assert name.credit_name.text == "T. B. Hickey"
+    record = Person.model_validate(load_fixture("person.json"))
+    record_name = record.name
+    assert record_name is not None
+    assert record_name.credit_name is None
+
+
+def test_person_external_identifier_carries_normalized_fields():
+    identifier = ExternalIdentifier.model_validate(
+        {
+            "external-id-type": "doi",
+            "external-id-value": "10.1088/0026-3700/11/4/305",
+            "external-id-normalized": {"value": "doi:10.1088/0026-3700/11/4/305"},
+            "external-id-normalized-error": None,
+        }
+    )
+    assert identifier.normalized is not None
+    assert identifier.normalized.text == "doi:10.1088/0026-3700/11/4/305"
+    assert identifier.normalized_error is None
+    broken = ExternalIdentifier.model_validate(
+        {
+            "external-id-normalized": None,
+            "external-id-normalized-error": {
+                "error-code": "8001",
+                "error-message": "Cannot normalize identifier value",
+                "transient": True,
+            },
+        }
+    )
+    assert isinstance(broken.normalized_error, NormalizationError)
+    assert broken.normalized_error.transient is True
+
+
+def test_peer_reviews_parse_the_three_level_grouping():
+    # group[].peer-review-group[].peer-review-summary[] per activities-3.0.xsd.
+    section = PeerReviewsSection.model_validate(
+        load_fixture("peer_reviews_grouped.json")
+    )
+    assert section.put_codes() == [31091, 31092]
+    first = section.group[0].peer_review_group[0].peer_review_summary[0]
+    assert first.review_type == "review"
+
+
+def test_research_resources_section_groups_and_put_codes():
+    section = ResearchResourcesSection.model_validate(
+        load_fixture("research_resources.json")
+    )
+    assert section.put_codes() == [232412]
+    assert section.group[0].research_resource_summary[0].put_code == 232412

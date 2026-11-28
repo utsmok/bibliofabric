@@ -26,6 +26,14 @@ record-bound routes; `ORCID_SEARCH_DIALECT` maps `rows` to page size and
   section readers therefore turn any 404 into `None`.
 - Single-item routes use the singular segment (`/{orcid}/work/1234`); the
   plural segment (`/{orcid}/works/1234`) answers the same body.
+- The peer-reviews section nests three levels,
+  `group[].peer-review-group[].peer-review-summary[]`: each `group` entry
+  holds a duplicate cluster list, and each cluster holds the summaries
+  ORCID considers the same review. Research resources use
+  `group[].research-resource-summary[]`. Both shapes follow
+  `activities-3.0.xsd` in the `ORCID/orcid-model` repository (checked
+  2026-11-28), which is the schema reference when a fixture has no live
+  data for a section.
 - `/expanded-search/` answers `{"expanded-result": [...], "num-found": N}`;
   `start` past the total answers `{"expanded-result": null, "num-found": N}`.
   `rows=1000` and an unknown field such as `bogus-field:x` answer HTTP 500
@@ -52,4 +60,11 @@ Offline tests run without `PYTHONPATH` extras beyond the standard command in
 the root AGENTS.md; live tests live in `tests/_async/test_live_api.py` under
 `pytestmark = pytest.mark.live_api` and fetch the same record the fixtures
 were trimmed from (`0000-0002-1694-233X`). Live runs must stay paced; the
-client itself throttles to the settings rate.
+client itself throttles to the settings rate. Live tests read the
+environment only inside a test body, never at import time.
+
+Non-live tests build `OrchisSettings(_env_file=None, ...)` with every
+credential explicit. `access_token` and `client_secret` are `SecretStr`
+fields: pass plain strings to the constructor, and read them with
+`get_secret_value()`. `tests/test_settings.py` clears every `ORCHIS_`
+environment variable so the suite is independent of the shell and `.env`.

@@ -3,7 +3,9 @@
 Every activity element carries ``put-code``, ``source``, ``visibility`` and a
 ``path``. The section responses wrap their elements in group objects:
 affiliation-style sections use ``affiliation-group[].summaries[]``, works and
-peer reviews use ``group[].work-summary[]`` / ``peer-review-summary[]``.
+fundings use ``group[].work-summary[]`` / ``funding-summary[]``, peer reviews
+nest three levels (``group[].peer-review-group[].peer-review-summary[]``),
+and research resources use ``group[].research-resource-summary[]``.
 """
 
 from bibliofabric import SafeList, SafeStr
@@ -287,11 +289,34 @@ class PeerReviewSummary(_Element):
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
-class PeerReviewGroup(_Group):
-    """A group of peer review summaries."""
+class PeerReviewDuplicates(_Group):
+    """One duplicate cluster inside a peer review group.
 
+    The cluster's ``peer-review-summary`` list holds the summaries ORCID
+    considers the same review; put-codes for the single-item routes come
+    from those summaries.
+    """
+
+    external_ids: ExternalIds | None = Field(default=None, alias="external-ids")
     peer_review_summary: SafeList[PeerReviewSummary] = Field(
         default_factory=list, alias="peer-review-summary"
+    )
+
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
+
+
+class PeerReviewGrouping(_Group):
+    """One entry of the ``group`` list of the peer-reviews section.
+
+    ORCID nests peer reviews three levels deep:
+    ``group[].peer-review-group[].peer-review-summary[]``. This model holds
+    the middle level; its ``peer-review-group`` list carries the duplicate
+    clusters (:class:`PeerReviewDuplicates`).
+    """
+
+    external_ids: ExternalIds | None = Field(default=None, alias="external-ids")
+    peer_review_group: SafeList[PeerReviewDuplicates] = Field(
+        default_factory=list, alias="peer-review-group"
     )
 
     model_config = ConfigDict(extra="allow", populate_by_name=True)
@@ -300,7 +325,7 @@ class PeerReviewGroup(_Group):
 class PeerReviewsSection(_Group):
     """The peer-reviews section of the activities summary."""
 
-    group: SafeList[PeerReviewGroup] = Field(default_factory=list)
+    group: SafeList[PeerReviewGrouping] = Field(default_factory=list)
     path: SafeStr | None = None
 
     model_config = ConfigDict(extra="allow", populate_by_name=True)
@@ -309,8 +334,9 @@ class PeerReviewsSection(_Group):
         """Return the put-codes of every peer review summary in the section."""
         return [
             summary.put_code
-            for group in self.group
-            for summary in group.peer_review_summary
+            for grouping in self.group
+            for duplicates in grouping.peer_review_group
+            for summary in duplicates.peer_review_summary
             if summary.put_code is not None
         ]
 
@@ -327,12 +353,33 @@ class ResearchResourceSummary(_Element):
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
+class ResearchResourceGroup(_Group):
+    """One entry of the ``group`` list of the research-resources section."""
+
+    external_ids: ExternalIds | None = Field(default=None, alias="external-ids")
+    research_resource_summary: SafeList[ResearchResourceSummary] = Field(
+        default_factory=list, alias="research-resource-summary"
+    )
+
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
+
+
 class ResearchResourcesSection(_Group):
     """The research-resources section of the activities summary."""
 
+    group: SafeList[ResearchResourceGroup] = Field(default_factory=list)
     path: SafeStr | None = None
 
     model_config = ConfigDict(extra="allow", populate_by_name=True)
+
+    def put_codes(self) -> list[int]:
+        """Return the put-codes of every research resource summary."""
+        return [
+            summary.put_code
+            for group in self.group
+            for summary in group.research_resource_summary
+            if summary.put_code is not None
+        ]
 
 
 class ActivitiesSummary(BaseModel):
@@ -420,11 +467,13 @@ __all__ = [
     "MembershipSummary",
     "MembershipsSection",
     "PeerReview",
-    "PeerReviewGroup",
+    "PeerReviewDuplicates",
+    "PeerReviewGrouping",
     "PeerReviewSummary",
     "PeerReviewsSection",
     "QualificationSummary",
     "QualificationsSection",
+    "ResearchResourceGroup",
     "ResearchResourceSummary",
     "ResearchResourcesSection",
     "ServiceSummary",

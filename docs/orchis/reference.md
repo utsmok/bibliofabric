@@ -46,7 +46,7 @@ Generated from the source with mkdocstrings.
 
 ## Resource clients
 
-Each resource client inherits the generic operations from `bibliofabric.ResourceClient` (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`) through `orchis._async.resources.OrchisResourceClient`. Only the members that ORCID adds are shown here.
+Each resource client inherits the generic operations of `bibliofabric.ResourceClient` where the ORCID routes can serve them. The record-bound clients (`RecordClient`, `PersonClient`, `ActivitiesClient`) support `get()` and `exists()`; their inherited `search()`, `iterate()`, `collect()`, `first()`, and `count()` raise `ConfigurationError`, because every ORCID route is bound to one ORCID iD. The search clients (`ExpandedSearchClient`, `SolrSearchClient`) support `search()`, `iterate()`, `collect()`, `first()`, and `count()`; their `get()` and `exists()` raise `ConfigurationError`. `batch_get()` is disabled on every resource client (`batch_size = 0`), and both search clients require a non-blank `query`. Only the members that ORCID adds are shown here.
 
 ::: orchis._async.resources.RecordClient
     options:

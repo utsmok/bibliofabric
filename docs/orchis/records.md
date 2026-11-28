@@ -42,4 +42,4 @@ print(record.person.name.credit_name.text)  # unwrapped string or None
 print(text(record.person.name.credit_name))  # same
 ```
 
-Dates such as `{"year": {"value": "2020"}}` validate into `FuzzyDate`, whose `iso()` returns `2020`, `2020-06`, or `2020-06-15` depending on the parts the record carries.
+Dates such as `{"year": {"value": "2020"}}` validate into `FuzzyDate`, whose `iso()` returns `2020`, `2020-06`, or `2020-06-15` depending on the parts the record carries. The parts join from the year downward and stop at the first missing part, so a date with a year and a day but no month answers the year alone, and a date with no year answers an empty string.

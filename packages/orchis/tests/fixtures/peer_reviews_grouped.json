@@ -1,0 +1,57 @@
+{
+  "last-modified-date": {"value": 1460757532543},
+  "group": [
+    {
+      "last-modified-date": {"value": 1460757532543},
+      "external-ids": {
+        "external-id": [
+          {
+            "external-id-type": "issn",
+            "external-id-value": "1234-5678",
+            "external-id-normalized": {"value": "issn:12345678"},
+            "external-id-normalized-error": null,
+            "external-id-url": null,
+            "external-id-relationship": "part-of"
+          }
+        ]
+      },
+      "peer-review-group": [
+        {
+          "last-modified-date": {"value": 1460757532543},
+          "external-ids": {
+            "external-id": [
+              {
+                "external-id-type": "doi",
+                "external-id-value": "10.5281/zenodo.12345",
+                "external-id-normalized": {"value": "doi:10.5281/zenodo.12345"},
+                "external-id-normalized-error": null,
+                "external-id-url": null,
+                "external-id-relationship": "part-of"
+              }
+            ]
+          },
+          "peer-review-summary": [
+            {
+              "created-date": {"value": 1460757532543},
+              "last-modified-date": {"value": 1460757532543},
+              "source": null,
+              "put-code": 31091,
+              "path": "/0000-0002-1694-233X/peer-review/31091",
+              "visibility": "public",
+              "display-index": "0",
+              "review-group-id": "issn:12345678",
+              "review-url": {"value": "https://example.org/review/31091"},
+              "review-type": "review",
+              "review-completion-date": {"year": {"value": "2016"}, "month": {"value": "03"}, "day": {"value": "14"}}
+            },
+            {
+              "put-code": 31092,
+              "review-type": "evaluation"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "path": "/0000-0002-1694-233X/peer-reviews"
+}

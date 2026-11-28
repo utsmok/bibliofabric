@@ -4,7 +4,9 @@ ORCID exposes one Solr index through two routes. Both accept the same query synt
 
 ## Expanded search
 
-`/expanded-search/` answers one expanded profile per result: names, credit name, other names, emails, and institutions. `client.expanded_search` inherits the generic `search()`, `iterate()`, `collect()`, `first()`, and `count()` operations.
+`/expanded-search/` answers one expanded profile per result: names, credit name, other names, emails, and institutions. `client.expanded_search` supports the generic `search()`, `iterate()`, `collect()`, `first()`, and `count()` operations; `get()` and `exists()` raise `ConfigurationError` because the route has no single-item path.
+
+Every operation on both search routes requires a query: a missing or blank `query` argument raises `ConfigurationError` before any request is sent.
 
 ```python
 page = await client.expanded_search.search(
@@ -42,6 +44,8 @@ csv_text = await client.expanded_search.csv(
     "family-name:hickey", fields=["orcid", "given-names", "family-name"], rows=100
 )
 ```
+
+`rows` above 100 are capped to 100 before the request is sent, because a larger page makes Solr answer HTTP 500. A blank query raises `ConfigurationError`.
 
 ## Query syntax
 

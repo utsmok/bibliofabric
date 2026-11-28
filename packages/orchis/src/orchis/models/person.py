@@ -3,7 +3,7 @@
 from bibliofabric import SafeList, SafeStr
 from pydantic import BaseModel, ConfigDict, Field
 
-from .common import Source
+from .common import NormalizationError, Source
 from .values import IntValue, TextValue
 
 
@@ -28,7 +28,7 @@ class Name(_Element):
 
     given_names: TextValue | None = Field(default=None, alias="given-names")
     family_name: TextValue | None = Field(default=None, alias="family-name")
-    credit_name: TextValue | None = None
+    credit_name: TextValue | None = Field(default=None, alias="credit-name")
 
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
@@ -158,10 +158,18 @@ class Addresses(BaseModel):
 
 
 class ExternalIdentifier(_Element):
-    """An external identifier of the person (Scopus id, ISNI, and so on)."""
+    """An external identifier of the person (Scopus id, ISNI, and so on).
+
+    ``normalized`` and ``normalized_error`` mirror the fields of
+    :class:`orchis.models.common.ExternalId`.
+    """
 
     type: SafeStr | None = Field(default=None, alias="external-id-type")
     value: SafeStr | None = Field(default=None, alias="external-id-value")
+    normalized: TextValue | None = Field(default=None, alias="external-id-normalized")
+    normalized_error: NormalizationError | None = Field(
+        default=None, alias="external-id-normalized-error"
+    )
     url: TextValue | None = Field(default=None, alias="external-id-url")
     relationship: SafeStr | None = Field(default=None, alias="external-id-relationship")
 

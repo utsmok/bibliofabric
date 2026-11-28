@@ -1,0 +1,21 @@
+{
+  "last-modified-date": {"value": 1698844494365},
+  "group": [
+    {
+      "last-modified-date": {"value": 1698844494365},
+      "external-ids": {"external-id": []},
+      "research-resource-summary": [
+        {
+          "created-date": {"value": 1698844494365},
+          "last-modified-date": {"value": 1698844494365},
+          "source": null,
+          "put-code": 232412,
+          "path": "/0000-0002-1694-233X/research-resource/232412",
+          "visibility": "public",
+          "display-index": 0
+        }
+      ]
+    }
+  ],
+  "path": "/0000-0002-1694-233X/research-resources"
+}

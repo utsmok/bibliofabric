@@ -5,8 +5,11 @@ Deselected by default; run with ``pytest -m live_api``. The API needs no
 credentials. Each test fetches the same real record its fixture in
 ``tests/fixtures`` was trimmed from. The token minting test runs only when
 ``ORCHIS_CLIENT_ID`` and ``ORCHIS_CLIENT_SECRET`` are set (environment or
-``.env``).
+``.env``); the credentials are read inside the test, never at import time.
 """
+
+from collections.abc import Callable
+from typing import NoReturn, cast
 
 import pytest
 from orchis import NotFoundError, OrchisSettings, OrchisSyncClient
@@ -15,7 +18,10 @@ from ..conftest import ORCID_ID, load_fixture
 
 pytestmark = pytest.mark.live_api
 
-CREDENTIALS = OrchisSettings()
+# The installed pytest type stubs disagree with the runtime signature of
+# pytest.skip about its positional argument, so the attribute goes through a
+# callable cast.
+_skip = cast(Callable[..., NoReturn], pytest.skip)
 
 
 @pytest.fixture
@@ -28,12 +34,29 @@ def live_client():
         yield client
 
 
-@pytest.mark.skipif(
-    not (CREDENTIALS.client_id and CREDENTIALS.client_secret),
-    reason="set ORCHIS_CLIENT_ID and ORCHIS_CLIENT_SECRET to mint a token",
-)
+def _credential_settings() -> OrchisSettings | None:
+    """Return minting settings from the environment, or ``None`` without both."""
+    from_env = OrchisSettings(_env_file=None)
+    client_id = (from_env.client_id or "").strip()
+    client_secret = (
+        from_env.client_secret.get_secret_value().strip()
+        if from_env.client_secret is not None
+        else ""
+    )
+    if not (client_id and client_secret):
+        return None
+    return OrchisSettings(
+        _env_file=None,
+        access_token=None,
+        client_id=client_id,
+        client_secret=client_secret,
+    )
+
+
 def test_minted_token_reads_a_record():
-    settings = CREDENTIALS.model_copy(update={"access_token": None})
+    settings = _credential_settings()
+    if settings is None:
+        _skip("set ORCHIS_CLIENT_ID and ORCHIS_CLIENT_SECRET to mint a token")
     with OrchisSyncClient(settings=settings) as client:
         record = client.record.get(ORCID_ID)
     assert record.orcid_identifier is not None

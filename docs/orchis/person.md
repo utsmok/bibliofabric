@@ -31,4 +31,6 @@ biography = await client.person.biography("0000-0002-1694-233X")
 
 Every element carries `put-code`, `path`, `visibility`, and its `source`, so you can tell a researcher-asserted claim from one imported by a client (`source.source_client_id`).
 
+Each external identifier also carries `normalized` (ORCID's canonical spelling of the identifier) and `normalized_error` (why ORCID could not compute it), the same two fields the work and funding identifiers expose.
+
 Names differ between sections: the person section uses `given-names` and `family-name` (singular), while expanded search uses `given-names` and `family-names` (plural). The models follow the API spelling, aliased to snake_case attributes.

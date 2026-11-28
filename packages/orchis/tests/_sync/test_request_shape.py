@@ -4,7 +4,12 @@
 from urllib.parse import parse_qsl
 
 import pytest
-from orchis import ConfigurationError, NotFoundError, OrchisSyncClient
+from orchis import (
+    ConfigurationError,
+    NotFoundError,
+    OrchisSyncClient,
+)
+from pydantic import SecretStr
 
 from ..conftest import (
     ORCID_ID,
@@ -179,8 +184,10 @@ def test_expanded_search_sends_q_rows_start(client, httpx_mock):
 
 
 def test_expanded_search_requires_query(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="requires a query"):
+    with pytest.raises(ConfigurationError, match="requires a non-blank query"):
         client.expanded_search.search()
+    with pytest.raises(ConfigurationError, match="requires a non-blank query"):
+        client.expanded_search.search(query="   ")
     assert not httpx_mock.get_requests()
 
 
@@ -220,7 +227,7 @@ def test_base_url_override_points_elsewhere(httpx_mock, settings):
 
 def test_access_token_travels_as_bearer_header(httpx_mock, settings):
     httpx_mock.add_response(json=RECORD)
-    held = settings.model_copy(update={"access_token": "held-token"})
+    held = settings.model_copy(update={"access_token": SecretStr("held-token")})
     with OrchisSyncClient(settings=held) as client:
         client.record.get(ORCID_ID)
     assert last_request(httpx_mock).headers["authorization"] == "Bearer held-token"
@@ -239,7 +246,7 @@ def test_client_credentials_mint_one_read_public_token(httpx_mock, settings):
     )
     httpx_mock.add_response(json=RECORD, is_reusable=True)
     minting = settings.model_copy(
-        update={"client_id": "APP-1", "client_secret": "app-secret"}
+        update={"client_id": "APP-1", "client_secret": SecretStr("app-secret")}
     )
     with OrchisSyncClient(settings=minting) as client:
         client.record.get(ORCID_ID)
@@ -253,3 +260,64 @@ def test_client_credentials_mint_one_read_public_token(httpx_mock, settings):
     assert all(
         r.headers["authorization"] == "Bearer minted-token" for r in api_requests
     )
+
+
+def test_blank_orcid_raises_before_any_request(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="non-blank ORCID"):
+        client.record.get("")
+    with pytest.raises(ConfigurationError, match="non-blank ORCID"):
+        client.person.biography("   ")
+    with pytest.raises(ConfigurationError, match="non-blank ORCID"):
+        client.activities.works_bulk(" ", [1])
+    assert not httpx_mock.get_requests()
+
+
+def test_record_bound_clients_reject_search_operations(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="does not support search"):
+        client.record.search(query="x")
+    with pytest.raises(ConfigurationError, match="does not support iterate"):
+        client.person.iterate()
+    with pytest.raises(ConfigurationError, match="does not support count"):
+        client.activities.count()
+    with pytest.raises(ConfigurationError, match="batch_get is disabled"):
+        client.record.batch_get([ORCID_ID])
+    assert not httpx_mock.get_requests()
+
+
+def test_search_clients_reject_get_exists_and_batch(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="does not support get"):
+        client.expanded_search.get(ORCID_ID)
+    with pytest.raises(ConfigurationError, match="does not support exists"):
+        client.expanded_search.exists(ORCID_ID)
+    with pytest.raises(ConfigurationError, match="does not support get"):
+        client.search.get(ORCID_ID)
+    with pytest.raises(ConfigurationError, match="does not support exists"):
+        client.search.exists(ORCID_ID)
+    with pytest.raises(ConfigurationError, match="batch_get is disabled"):
+        client.search.batch_get([ORCID_ID])
+    assert not httpx_mock.get_requests()
+
+
+def test_search_clients_require_query_on_iterate_and_count(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="requires a non-blank query"):
+        client.expanded_search.iterate()
+    with pytest.raises(ConfigurationError, match="requires a non-blank query"):
+        client.expanded_search.iterate(query="  ")
+    with pytest.raises(ConfigurationError, match="requires a non-blank query"):
+        client.search.iterate(query="")
+    with pytest.raises(ConfigurationError, match="requires a non-blank query"):
+        client.expanded_search.count()
+    with pytest.raises(ConfigurationError, match="requires a non-blank query"):
+        client.search.count(query="   ")
+    assert not httpx_mock.get_requests()
+
+
+def test_solr_count_sends_query_and_minimal_rows(client, httpx_mock):
+    httpx_mock.add_response(json=solr_envelope([], num_found=42))
+    assert client.search.count(query="family-name:hickey") == 42
+    assert last_request(httpx_mock).url.path == "/v3.0/search/"
+    assert last_params(httpx_mock) == {
+        "q": "family-name:hickey",
+        "rows": "1",
+        "start": "0",
+    }

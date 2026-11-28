@@ -7,7 +7,7 @@ file in the working directory.
 from functools import lru_cache
 
 from bibliofabric.config import BaseApiSettings
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import SettingsConfigDict
 
 #: ORCID allows 12 requests per second for anonymous and registered public
@@ -31,6 +31,8 @@ class OrchisSettings(BaseApiSettings):
     to send a token you already hold, or set ``client_id`` and
     ``client_secret`` and the client mints a ``/read-public`` token itself
     on the first request. ``access_token`` wins when both are set.
+    ``access_token`` and ``client_secret`` are ``SecretStr`` fields; read
+    them with ``get_secret_value()``.
     """
 
     model_config = SettingsConfigDict(
@@ -44,9 +46,9 @@ class OrchisSettings(BaseApiSettings):
         default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0
     )
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
-    access_token: str | None = None
+    access_token: SecretStr | None = None
     client_id: str | None = None
-    client_secret: str | None = None
+    client_secret: SecretStr | None = None
 
 
 @lru_cache

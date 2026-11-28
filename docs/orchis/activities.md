@@ -20,7 +20,7 @@ Each section has a reader that hits the section route and returns its model, or 
 | `research_resources(orcid)` | `/{orcid}/research-resources` | `ResearchResourceSummary` |
 | `services(orcid)` | `/{orcid}/services` | `ServiceSummary` |
 
-Works, fundings, and peer reviews group their summaries in `group` lists; the affiliation-style sections use `affiliation-group[].summaries[]`, where each summary is wrapped as `{"education-summary": {...}}` and so on. Every section model has a `put_codes()` helper that collects the put-codes you need for the single-item routes.
+Works, fundings, and research resources group their summaries in `group` lists; peer reviews nest three levels, `group[].peer-review-group[].peer-review-summary[]` (verified against the ORCID 3.0 schema); the affiliation-style sections use `affiliation-group[].summaries[]`, where each summary is wrapped as `{"education-summary": {...}}` and so on. Every section model has a `put_codes()` helper that collects the put-codes you need for the single-item routes.
 
 ```python
 works = await client.activities.works("0000-0002-1694-233X")
@@ -28,6 +28,12 @@ print(works.put_codes()[:5])
 for group in works.group:
     for summary in group.work_summary:
         print(summary.put_code, summary.title.title.text, summary.type)
+
+peer_reviews = await client.activities.peer_reviews("0000-0002-1694-233X")
+for grouping in peer_reviews.group:
+    for cluster in grouping.peer_review_group:
+        for summary in cluster.peer_review_summary:
+            print(summary.put_code)
 ```
 
 ## Single items

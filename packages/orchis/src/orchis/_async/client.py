@@ -28,19 +28,35 @@ logger = logging.getLogger(__name__)
 
 
 def _resolve_auth(settings: OrchisSettings) -> AuthStrategy:
-    """Pick the auth strategy: a held token, minted credentials, or none."""
-    if settings.access_token:
-        return StaticTokenAuth(settings.access_token)
-    if settings.client_id and settings.client_secret:
+    """Pick the auth strategy: a held token, minted credentials, or none.
+
+    Credential strings are stripped before the checks, so a whitespace-only
+    value counts as unset.
+    """
+    access_token = (
+        settings.access_token.get_secret_value().strip()
+        if settings.access_token is not None
+        else ""
+    )
+    client_id = (settings.client_id or "").strip()
+    client_secret = (
+        settings.client_secret.get_secret_value().strip()
+        if settings.client_secret is not None
+        else ""
+    )
+    if access_token:
+        return StaticTokenAuth(access_token)
+    if client_id and client_secret:
         return ClientCredentialsAuth(
-            settings.client_id,
-            settings.client_secret,
+            client_id,
+            client_secret,
             ORCID_TOKEN_URL,
             scope=ORCID_READ_PUBLIC_SCOPE,
             token_auth_method="post",
             user_agent=settings.effective_user_agent(),
+            timeout=settings.timeout,
         )
-    if settings.client_id or settings.client_secret:
+    if client_id or client_secret:
         raise ConfigurationError(
             "Both 'client_id' and 'client_secret' must be set to mint an ORCID token."
         )

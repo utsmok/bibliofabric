@@ -70,7 +70,7 @@ A token lifts the daily read quota from 25,000 to 100,000 reads for a registered
 - `ORCHIS_ACCESS_TOKEN`: a token you already hold. The client sends it as a bearer header.
 - `ORCHIS_CLIENT_ID` and `ORCHIS_CLIENT_SECRET`: the credentials of your public API client. The client mints a `/read-public` token at `https://orcid.org/oauth/token` on the first request, reuses it, and mints a new one after a 401.
 
-`ORCHIS_ACCESS_TOKEN` wins when both are set. Setting only one of the client id and secret raises `ConfigurationError`.
+`ORCHIS_ACCESS_TOKEN` wins when both are set. Credential values are stripped of surrounding whitespace, so a whitespace-only value counts as unset. `access_token` and `client_secret` are `SecretStr` fields, so they do not appear in `repr(settings)`; read them with `get_secret_value()`. Setting only one of the client id and secret raises `ConfigurationError`.
 
 ```python
 settings = OrchisSettings(client_id="APP-XXXXXXXXXXXXXXXX", client_secret="...")

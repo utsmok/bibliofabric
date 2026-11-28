@@ -2,7 +2,7 @@
 """Other names, person items, bulk works, and the CSV search."""
 
 import pytest
-from orchis import ConfigurationError
+from orchis import ConfigurationError, ValidationError
 
 from ..conftest import ORCID_ID, load_fixture
 
@@ -33,6 +33,14 @@ def test_person_item_route_and_kind_guard(client, httpx_mock):
         client.person.item(ORCID_ID, "emails", 1)
 
 
+def test_person_item_non_object_body_raises_validation_error(client, httpx_mock):
+    httpx_mock.add_response(json=[1, 2])
+    with pytest.raises(ValidationError) as raised:
+        client.person.item(ORCID_ID, "address", 379780)
+    assert raised.value.response is not None
+    assert raised.value.status_code == 200
+
+
 def test_works_bulk_joins_put_codes_and_drops_error_entries(client, httpx_mock):
     error = {"error": {"response-code": 404, "developer-message": "not found"}}
     httpx_mock.add_response(json={"bulk": [{"work": WORK}, error]})
@@ -51,6 +59,42 @@ def test_works_bulk_splits_at_100_codes(client, httpx_mock):
     assert sizes == [100, 100, 1]
 
 
+def test_works_bulk_rejects_bool_put_codes(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="must be int"):
+        client.activities.works_bulk(ORCID_ID, [145464015, True])
+    assert not httpx_mock.get_requests()
+
+
+def test_works_bulk_non_dict_work_entry_raises_validation_error(client, httpx_mock):
+    httpx_mock.add_response(json={"bulk": [{"work": WORK}, {"work": "broken"}]})
+    with pytest.raises(ValidationError) as raised:
+        client.activities.works_bulk(ORCID_ID, [145464015])
+    assert raised.value.response is not None
+    assert raised.value.raw == "broken"
+
+
+def test_works_bulk_without_bulk_raises_validation_error(client, httpx_mock):
+    httpx_mock.add_response(json={"result": []})
+    with pytest.raises(ValidationError, match="without 'bulk'") as raised:
+        client.activities.works_bulk(ORCID_ID, [145464015])
+    assert raised.value.response is not None
+
+
+def test_wrong_shaped_record_raises_validation_error(client, httpx_mock):
+    httpx_mock.add_response(json={"foo": "bar"})
+    with pytest.raises(ValidationError) as raised:
+        client.record.get(ORCID_ID)
+    assert raised.value.response is not None
+    assert raised.value.status_code == 200
+
+
+def test_activity_item_non_object_body_raises_validation_error(client, httpx_mock):
+    httpx_mock.add_response(json=[1, 2])
+    with pytest.raises(ValidationError) as raised:
+        client.activities.education(ORCID_ID, 85904)
+    assert raised.value.response is not None
+
+
 def test_csv_search_sends_accept_and_columns(client, httpx_mock):
     httpx_mock.add_response(text="orcid,family-name\n0000-0003-4544-3254,Hickey\n")
     text = client.expanded_search.csv(
@@ -65,3 +109,15 @@ def test_csv_search_sends_accept_and_columns(client, httpx_mock):
         "rows": "2",
     }
     assert text.splitlines()[0] == "orcid,family-name"
+
+
+def test_csv_search_caps_rows_at_100(client, httpx_mock):
+    httpx_mock.add_response(text="orcid\n0000-0003-4544-3254\n")
+    client.expanded_search.csv("family-name:hickey", rows=1000)
+    assert dict(last_request(httpx_mock).url.params)["rows"] == "100"
+
+
+def test_csv_search_rejects_blank_query(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="requires a non-blank query"):
+        client.expanded_search.csv("   ")
+    assert not httpx_mock.get_requests()

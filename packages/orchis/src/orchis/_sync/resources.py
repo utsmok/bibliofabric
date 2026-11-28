@@ -11,12 +11,24 @@ from collections.abc import Sequence
 from typing import Any, override
 from urllib.parse import quote
 
-from bibliofabric import SyncBaseApiClient, SyncResourceClient, validate_model
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+import httpx
+from bibliofabric import (
+    SyncBaseApiClient,
+    SyncResourceClient,
+    unsupported_operation,
+    validate_model,
+)
+from bibliofabric.exceptions import (
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+    attached_request,
+)
 from bibliofabric.ids import normalize_orcid
 from pydantic import BaseModel
 
 from ..dialect import (
+    EXPANDED_SEARCH_MAX_ROWS,
     ORCID_ITEM_DIALECT,
     ORCID_SEARCH_DIALECT,
     PERSON_ITEM_KINDS,
@@ -69,15 +81,46 @@ def _fetch_model[M: BaseModel](
         raise
     body = client.parse_json(response)
     return validate_model(
-        model, body, request=getattr(response, "request", None), response=response
+        model, body, request=attached_request(response), response=response
+    )
+
+
+def _require_query(client: SyncResourceClient[Any], query: str | None) -> str:
+    """Return ``query``; raise when it is missing or blank."""
+    if query is None or not query.strip():
+        raise ConfigurationError(
+            f"{type(client).__name__} requires a non-blank query string."
+        )
+    return query
+
+
+def _payload_error(
+    message: str,
+    body: Any,
+    response: httpx.Response,
+    model_name: str,
+) -> ValidationError:
+    """Build a ``ValidationError`` for a body of unexpected shape."""
+    return ValidationError(
+        message,
+        raw=body,
+        error=ValueError(message),
+        model_name=model_name,
+        request=attached_request(response),
+        response=response,
     )
 
 
 class OrchisResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
-    """Base client for ORCID resources: ORCID iD normalization and paths."""
+    """Base client for ORCID resources: ORCID iD normalization and paths.
+
+    Every route is bound to one ORCID iD or is a search, so ``batch_get()``
+    has no upstream route and is disabled (``batch_size = 0``).
+    """
 
     dialect = ORCID_ITEM_DIALECT
     suffix = ""
+    batch_size = 0
 
     @override
     def normalize_id(self, value: str) -> str:
@@ -90,7 +133,7 @@ class OrchisResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
         orcid = self.normalize_id(str(id))
         if not orcid:
             raise ConfigurationError(
-                f"{type(self).__name__}.item_path requires a non-empty ORCID iD."
+                f"{type(self).__name__} requires a non-blank ORCID iD."
             )
         return f"{quote(orcid, safe='')}/{self.suffix}"
 
@@ -108,14 +151,29 @@ class OrchisResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
 
     def _base(self, orcid: str) -> str:
         """Return the URL-encoded, normalized ORCID iD path segment."""
-        return quote(self.normalize_id(orcid), safe="")
+        normalized = self.normalize_id(orcid)
+        if not normalized:
+            raise ConfigurationError(
+                f"{type(self).__name__} requires a non-blank ORCID iD."
+            )
+        return quote(normalized, safe="")
 
 
 class RecordSyncClient(OrchisResourceSyncClient[OrchisRecord]):
-    """Client for the record summary route (``/{orcid}/record``)."""
+    """Client for the record summary route (``/{orcid}/record``).
+
+    The route serves one record, so the inherited search operations have no
+    upstream counterpart and raise ``ConfigurationError``.
+    """
 
     model = OrchisRecord
     suffix = "record"
+
+    search = unsupported_operation("search")
+    iterate = unsupported_operation("iterate")
+    collect = unsupported_operation("collect")
+    first = unsupported_operation("first")
+    count = unsupported_operation("count")
 
     def representation(self, orcid: str, accept: str = "application/xml") -> str:
         """Return the record in another representation as text.
@@ -130,10 +188,20 @@ class RecordSyncClient(OrchisResourceSyncClient[OrchisRecord]):
 
 
 class PersonSyncClient(OrchisResourceSyncClient[Person]):
-    """Client for the person section and its sub-section routes."""
+    """Client for the person section and its sub-section routes.
+
+    The routes serve one person, so the inherited search operations have no
+    upstream counterpart and raise ``ConfigurationError``.
+    """
 
     model = Person
     suffix = "person"
+
+    search = unsupported_operation("search")
+    iterate = unsupported_operation("iterate")
+    collect = unsupported_operation("collect")
+    first = unsupported_operation("first")
+    count = unsupported_operation("count")
 
     def personal_details(self, orcid: str) -> PersonalDetails | None:
         """Fetch ``/{orcid}/personal-details``; ``None`` on a missing record."""
@@ -213,7 +281,12 @@ class PersonSyncClient(OrchisResourceSyncClient[Person]):
         response = self._client.request("GET", f"{self._base(orcid)}/{kind}/{put_code}")
         body = self._client.parse_json(response)
         if not isinstance(body, dict):
-            raise ConfigurationError(f"ORCID answered a non-object body for {kind}.")
+            raise _payload_error(
+                f"ORCID answered a non-object body for {kind}.",
+                body,
+                response,
+                "person item",
+            )
         return body
 
 
@@ -223,10 +296,19 @@ class ActivitiesSyncClient(OrchisResourceSyncClient[ActivitiesSummary]):
     Section readers return ``None`` when the record has none of that kind;
     the API answers 404 for such sections (verified 2026-11-27 for a record
     without distinctions, qualifications, and similar empty sections).
+
+    The routes serve one record, so the inherited search operations have no
+    upstream counterpart and raise ``ConfigurationError``.
     """
 
     model = ActivitiesSummary
     suffix = "activities"
+
+    search = unsupported_operation("search")
+    iterate = unsupported_operation("iterate")
+    collect = unsupported_operation("collect")
+    first = unsupported_operation("first")
+    count = unsupported_operation("count")
 
     def works(self, orcid: str) -> WorksSection | None:
         """Fetch ``/{orcid}/works``."""
@@ -340,8 +422,16 @@ class ActivitiesSyncClient(OrchisResourceSyncClient[ActivitiesSummary]):
 
         Uses ``/{orcid}/works/{code},{code},...`` and splits longer lists
         into requests of 100. ORCID answers an ``error`` entry for a put
-        code it does not know; those codes are absent from the result.
+        code it does not know; those codes are absent from the result. A
+        ``work`` entry that is not an object raises ``ValidationError`` with
+        the response attached.
         """
+        for code in put_codes:
+            if isinstance(code, bool):
+                raise ConfigurationError(
+                    f"{type(self).__name__}.works_bulk put codes must be int,"
+                    f" got bool {code!r}."
+                )
         codes = list(dict.fromkeys(int(code) for code in put_codes))
         works: list[Work] = []
         for start in range(0, len(codes), WORKS_BULK_MAX):
@@ -352,14 +442,24 @@ class ActivitiesSyncClient(OrchisResourceSyncClient[ActivitiesSummary]):
             body = self._client.parse_json(response)
             entries = body.get("bulk") if isinstance(body, dict) else None
             if not isinstance(entries, list):
-                raise ConfigurationError("ORCID answered a works bulk without 'bulk'.")
-            works.extend(
-                validate_model(
-                    Work, entry["work"], request=response.request, response=response
+                raise _payload_error(
+                    "ORCID answered a works bulk without 'bulk'.",
+                    body,
+                    response,
+                    "works bulk",
                 )
-                for entry in entries
-                if isinstance(entry, dict) and isinstance(entry.get("work"), dict)
-            )
+            for entry in entries:
+                if isinstance(entry, dict) and "work" not in entry:
+                    continue  # ORCID error envelope for a put code it does not know
+                payload = entry.get("work") if isinstance(entry, dict) else entry
+                works.append(
+                    validate_model(
+                        Work,
+                        payload,
+                        request=attached_request(response),
+                        response=response,
+                    )
+                )
         return works
 
     def funding(self, orcid: str, put_code: int) -> Funding:
@@ -429,7 +529,12 @@ class ActivitiesSyncClient(OrchisResourceSyncClient[ActivitiesSummary]):
         response = self._client.request("GET", path)
         body = self._client.parse_json(response)
         if not isinstance(body, dict):
-            raise ConfigurationError(f"ORCID answered a non-object body for {path}.")
+            raise _payload_error(
+                f"ORCID answered a non-object body for {path}.",
+                body,
+                response,
+                "activity item",
+            )
         return body
 
 
@@ -438,19 +543,35 @@ class ExpandedSearchSyncClient(OrchisResourceSyncClient[ExpandedResult]):
 
     The route answers an expanded profile per result (names, emails,
     institutions). ``rows`` sets the page size and ``start`` the zero-based
-    offset, both through the dialect paging.
+    offset, both through the dialect paging. A query is required and must
+    not be blank. ``get()`` and ``exists()`` have no single-item route and
+    raise ``ConfigurationError``.
     """
 
     path = "expanded-search/"
     dialect = ORCID_SEARCH_DIALECT
     model = ExpandedResult
 
+    get = unsupported_operation("get")
+    exists = unsupported_operation("exists")
+
     @override
     def search(self, filters=None, *, query=None, **kwargs):
         """Fetch one page of expanded search results (``query`` required)."""
-        if query is None:
-            raise ConfigurationError("expanded search requires a query string.")
+        _require_query(self, query)
         return super().search(filters, query=query, **kwargs)
+
+    @override
+    def iterate(self, filters=None, *, query=None, **kwargs):
+        """Iterate over expanded search results (``query`` required)."""
+        _require_query(self, query)
+        return super().iterate(filters, query=query, **kwargs)
+
+    @override
+    def count(self, filters=None, *, query=None, **kwargs):
+        """Count expanded search results (``query`` required)."""
+        _require_query(self, query)
+        return super().count(filters, query=query, **kwargs)
 
     def csv(
         self,
@@ -465,15 +586,16 @@ class ExpandedSearchSyncClient(OrchisResourceSyncClient[ExpandedResult]):
         The route searches the same index as the expanded search and answers
         CSV with a header row. ``fields`` picks the columns (the ``fl``
         parameter, for example ``["orcid", "given-names", "family-name"]``);
-        without it ORCID answers its nine default columns.
+        without it ORCID answers its nine default columns. ``rows`` above
+        ``EXPANDED_SEARCH_MAX_ROWS`` (100) are capped, because a larger page
+        makes Solr fail with HTTP 500.
         """
-        if not query:
-            raise ConfigurationError("csv search requires a query string.")
+        query = _require_query(self, query)
         params: dict[str, Any] = {"q": query}
         if fields:
             params["fl"] = ",".join(fields)
         if rows is not None:
-            params["rows"] = rows
+            params["rows"] = min(rows, EXPANDED_SEARCH_MAX_ROWS)
         if start is not None:
             params["start"] = start
         response = self._client.request(
@@ -486,19 +608,35 @@ class SolrSearchSyncClient(OrchisResourceSyncClient[SolrResult]):
     """Client for the Solr-compatible search route (``/search``).
 
     The route answers the same Solr index with one ``orcid-identifier`` per
-    result and accepts the same ``rows`` and ``start`` paging.
+    result and accepts the same ``rows`` and ``start`` paging. A query is
+    required and must not be blank. ``get()`` and ``exists()`` have no
+    single-item route and raise ``ConfigurationError``.
     """
 
     path = "search/"
     dialect = ORCID_SEARCH_DIALECT
     model = SolrResult
 
+    get = unsupported_operation("get")
+    exists = unsupported_operation("exists")
+
     @override
     def search(self, filters=None, *, query=None, **kwargs):
         """Fetch one page of Solr search results (``query`` required)."""
-        if query is None:
-            raise ConfigurationError("search requires a query string.")
+        _require_query(self, query)
         return super().search(filters, query=query, **kwargs)
+
+    @override
+    def iterate(self, filters=None, *, query=None, **kwargs):
+        """Iterate over Solr search results (``query`` required)."""
+        _require_query(self, query)
+        return super().iterate(filters, query=query, **kwargs)
+
+    @override
+    def count(self, filters=None, *, query=None, **kwargs):
+        """Count Solr search results (``query`` required)."""
+        _require_query(self, query)
+        return super().count(filters, query=query, **kwargs)
 
 
 __all__ = [
