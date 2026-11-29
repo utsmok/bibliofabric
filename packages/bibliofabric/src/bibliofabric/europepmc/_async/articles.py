@@ -48,14 +48,23 @@ def split_article_id(id: str) -> tuple[str, str]:
     return source, bare.strip()
 
 
-def _bare_id(id: str) -> str:
-    """Return a non-empty bare article id for the XML and file routes."""
+def _id_path(id: str) -> str:
+    """Return the quoted path prefix for a bare or combined article id.
+
+    A combined id (``MED:23903748`` or ``MED/23903748``) becomes two path
+    segments; the API rejects a percent-encoded slash inside one segment
+    with an HTML 400 page. A bare accession (``PMC13810549``, ``NBK32884``)
+    stays one segment, the form the XML and file routes serve.
+    """
     text = str(id).strip()
     if not text:
         raise ConfigurationError(
             "Europe PMC article ids must be non-empty, got an empty id."
         )
-    return text
+    if ":" in text or "/" in text:
+        source, bare = split_article_id(text)
+        return f"{quote(source, safe='')}/{quote(bare, safe='')}"
+    return quote(text, safe="")
 
 
 class ArticlesClient(EuropepmcResourceClient[SearchResult]):
@@ -102,27 +111,29 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
         """Return the JATS full text of an open access article as text.
 
         ``id`` is a bare Europe PMC id such as ``PMC13810549`` (a PMCID),
-        a PMID, or an NBK accession. The route answers 404 for articles
-        without open access full text.
+        or a combined id such as ``MED:23903748`` / ``MED/23903748``. The
+        route answers 404 for articles without open access full text.
         """
-        return await self._fetch_xml(f"{quote(_bare_id(id), safe='')}/fullTextXML")
+        return await self._fetch_xml(f"{_id_path(id)}/fullTextXML")
 
     async def book_xml(self, id: str) -> XmlDocument:
         """Return the book XML of an open access bookshelf entry.
 
-        ``id`` is the Europe PMC NBK accession (for example ``NBK32884``) or
-        the book's metadata PMID. For a valid id without open access XML the
+        ``id`` is the Europe PMC NBK accession (for example ``NBK32884``),
+        the book's metadata PMID, or a combined id such as
+        ``PMC:PMC4221854``. For a valid id without open access XML the
         API answers HTTP 200 with a wrapper document; the client raises
         :class:`NotFoundError` for that answer.
         """
-        return await self._fetch_xml(f"{quote(_bare_id(id), safe='')}/bookXML")
+        return await self._fetch_xml(f"{_id_path(id)}/bookXML")
 
     async def supplementary_files(
         self, id: str, *, include_inline_image: bool = False
     ) -> bytes:
         """Return the supplementary files bundle of an article (a ZIP archive).
 
-        ``id`` is a bare Europe PMC id such as ``PMC13810549``. Pass
+        ``id`` is a bare Europe PMC id such as ``PMC13810549`` or a combined
+        id such as ``MED:23903748``. Pass
         ``include_inline_image=True`` to also include the inline images of
         the article.
         """
@@ -131,7 +142,7 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
         )
         response = await self._client.request(
             "GET",
-            f"{quote(_bare_id(id), safe='')}/supplementaryFiles",
+            f"{_id_path(id)}/supplementaryFiles",
             params=params or None,
             headers={"Accept": "application/octet-stream"},
         )

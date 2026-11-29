@@ -128,6 +128,19 @@ async def test_full_text_xml_returns_text(httpx_mock, client):
     assert request.url.path == "/europepmc/webservices/rest/PMC13810549/fullTextXML"
 
 
+async def test_full_text_xml_splits_combined_id(httpx_mock, client):
+    """A combined id becomes separate path segments, not one encoded segment.
+
+    The route answers an encoded slash inside one segment with an HTML 400
+    page (observed live on 2026-11-29), so ``MED/23903748`` must travel as
+    ``/MED/23903748``.
+    """
+    httpx_mock.add_response(content="<article/>")
+    await client.articles.full_text_xml("MED/23903748")
+    request = httpx_mock.get_requests()[0]
+    assert request.url.path == "/europepmc/webservices/rest/MED/23903748/fullTextXML"
+
+
 async def test_book_xml_miss_answers_404(httpx_mock, client):
     httpx_mock.add_response(
         content=(

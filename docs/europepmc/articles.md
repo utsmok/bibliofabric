@@ -40,7 +40,10 @@ HTTP 404, or HTTP 200 with a small `fullTextXMLBean` wrapper document, which
 the client detects and turns into the same error. A `message` element inside
 a real JATS document is content and never triggers the error. Blank ids
 raise `ConfigurationError`, and id segments are percent-encoded into the
-path. `supplementary_files` returns the raw ZIP archive bytes; pass
+path. The XML and file routes also accept combined ids (`MED:23903748`,
+`MED/23903748`), which travel as separate path segments; the route answers
+a percent-encoded slash inside one segment with an HTML 400 page.
+`supplementary_files` returns the raw ZIP archive bytes; pass
 `include_inline_image=True` to add the inline images.
 
 ## References and citations
