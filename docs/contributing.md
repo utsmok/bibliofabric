@@ -1,13 +1,14 @@
 # Contributing
 
-The `bibliofabric` monorepo hosts the `bibliofabric` core and one client
-library per API (`aireloom`, `aletheca`, `stavrophora`, and more) in a single
-`uv` workspace under `packages/<name>/`. Requires Python 3.12+ and
+The `bibliofabric` repository hosts one distribution: the `bibliofabric` core
+and one client subpackage per API (`bibliofabric.openalex`,
+`bibliofabric.openaire`, `bibliofabric.crossref`, and more) under
+`packages/bibliofabric/`. Requires Python 3.12+ and
 [uv](https://docs.astral.sh/uv/).
 
 ## Set up your environment
 
-Run everything from the monorepo root:
+Run everything from the repository root:
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/bibliofabric.git
@@ -16,22 +17,23 @@ uv sync --all-packages --all-groups
 uv run pre-commit install
 ```
 
-This installs every workspace package in editable mode along with the
-`dev` (`pytest`, `pytest-asyncio`, `pytest-httpx`, `ruff`, `ty`, `unasync`)
-and `docs` (`mkdocs`, `mkdocs-material`, `mkdocstrings`) dependency groups.
-The `pre-commit install` command installs the hook that runs
+This installs `bibliofabric` in editable mode along with the `dev` (`pytest`,
+`pytest-asyncio`, `pytest-httpx`, `ruff`, `ty`, `unasync`) and `docs`
+(`mkdocs`, `mkdocs-material`, `mkdocstrings`) dependency groups. The
+`pre-commit install` command installs the hook that runs
 `scripts/unasync.py --check` on every commit, so a stale `_sync/` twin fails
 the commit instead of a red CI run.
 
 ## Async sources and generated `_sync/` twins
 
-For every package, async modules under `packages/<name>/src/<name>/_async/`
-and `packages/<name>/tests/_async/` are the single source of truth. Never
-hand-edit generated `_sync/` files; regenerate them with `scripts/unasync.py`:
+Async modules under `packages/bibliofabric/src/bibliofabric/` (the core and
+every client subpackage) and under `packages/bibliofabric/tests/` are the
+single source of truth. Never hand-edit generated `_sync/` files; regenerate
+them with `scripts/unasync.py`:
 
 ```bash
-uv run python scripts/unasync.py                  # regenerate all packages
-uv run python scripts/unasync.py --package <name> # regenerate one package
+uv run python scripts/unasync.py            # regenerate every twin
+uv run python scripts/unasync.py --check    # fail on stale or orphaned twins
 ```
 
 See [Writing a client with sync support](bibliofabric/authoring-sync.md) for
@@ -45,7 +47,7 @@ Every pull request must pass the same gates CI runs:
 uv run python scripts/unasync.py --check
 uv run ruff check
 uv run ruff format --check
-uv run ty check packages/*/src packages/*/tests tests scripts/unasync.py
+uv run ty check packages/bibliofabric/src packages/bibliofabric/tests tests scripts/unasync.py
 uv run pytest
 uv run mkdocs build --strict
 ```
@@ -53,8 +55,8 @@ uv run mkdocs build --strict
 Useful local helpers:
 
 - `uv run ruff check --fix` / `uv run ruff format` — apply lint fixes and formatting.
-- `uv run pytest packages/<name>/tests` — run a single package's offline unit suite (`pytest-httpx`).
-- `uv run pytest tests` — run the workspace-level tests (export parity, `scripts/unasync.py`).
+- `uv run pytest packages/bibliofabric/tests/<client>` — run one client's offline unit suite (`pytest-httpx`).
+- `uv run pytest tests` — run the repository-level tests (public exports, `scripts/unasync.py`).
 - `uv run pytest -m live_api` — run live API smoke tests (deselected by default; reads credentials from `.env` files that are git-ignored).
 - `uv run mkdocs serve` — preview the documentation site locally.
 
@@ -71,19 +73,19 @@ The `dev` group pins `ty` and `ruff` versions so local checks match CI.
 - Validation failures raise `bibliofabric.ValidationError` with the offending
   payload attached.
 - User-facing changes get a Keep a Changelog entry in
-  `packages/<name>/CHANGELOG.md`.
+  `packages/bibliofabric/CHANGELOG.md`.
 - Write small, focused, conventional commits (`feat:`, `fix:`, `docs:`,
   `chore:`, ...), short and imperative, with no AI attribution.
 
-## Wave 1 packages
+## Client subpackages
 
-The eleven Wave 1 packages (`rorifer` through `seriatim`) are finished client
-libraries that wait for their first PyPI release. The
-[Wave 1 roster](roadmap/wave-1-libraries.md) lists them with their upstream
-APIs.
+Every client is a subpackage `bibliofabric.<module>` with its tests in
+`packages/bibliofabric/tests/<module>/`. The
+[client roster](roadmap/wave-1-libraries.md) lists what each one covers, and
+the [deferred list](roadmap/deferred.md) records what each one leaves out.
 
 In a test, build settings with every credential field explicit, for example
-`OrchisSettings(_env_file=None, access_token=None)`. The `_env_file=None`
+`OrcidSettings(_env_file=None, access_token=None)`. The `_env_file=None`
 argument stops the `.env` file from loading, but it does not hide variables
 that the shell exports, so the suite must pass in both situations.
 

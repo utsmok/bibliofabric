@@ -1,5 +1,10 @@
 # Ecosystem Roadmap & Architecture
 
+Status on 2026-11-29: `bibliofabric` is one distribution. The core and the
+sixteen clients built in Wave 1 and Wave 2 ship together in 0.9.0 as
+subpackages named after their sources. This roadmap keeps the wave names as
+history.
+
 The `bibliofabric` monorepo is designed as a three-layer open scholarly
 infrastructure stack:
 
@@ -9,7 +14,7 @@ Layer 3: Canonical Entity Fusion (working name: bibliocanon)
          license governance, SQLite/DuckDB cache, lossy exporters
                               ▲
 Layer 2: Modular Single-Source Client Libraries
-         Original: aireloom (OpenAIRE), aletheca (OpenAlex), stavrophora (Crossref)
+         Original: bibliofabric.openaire (OpenAIRE), bibliofabric.openalex (OpenAlex), bibliofabric.crossref (Crossref)
          Wave 1 (built, not yet released): ROR v2, Zenodo, DataCite,
                   OpenCitations, DOI RA/ConNeg, Semantic Scholar, ORCID v3,
                   Europe PMC, Wikidata, DOAJ v4, ISSN Portal
@@ -70,7 +75,7 @@ scholarly metadata ecosystem in 2025–2026:
 
 ## Gaps in the Original Three Clients
 
-`aireloom` (OpenAIRE), `aletheca` (OpenAlex), and `stavrophora` (Crossref)
+`bibliofabric.openaire` (OpenAIRE), `bibliofabric.openalex` (OpenAlex), and `bibliofabric.crossref` (Crossref)
 already provide broad scholarly literature coverage, but leave five gaps. The
 [Wave 1 libraries](wave-1-libraries.md) cover most of the first four gaps
 with public read clients. The other sources named below stay Wave 2
@@ -111,15 +116,15 @@ candidates.
    `bibliofabric` 0.8, together with identifier normalizers for ISBN, ISNI,
    Wikidata, GND, and VIAF. The rest is listed in [Deferred work](deferred.md).
 2. **Existing client enhancements:**
-   - **`stavrophora` (Crossref):** Add the **Crossref Data Citation API**
+   - **`bibliofabric.crossref` (Crossref):** Add the **Crossref Data Citation API**
      (`/beta/datacitations/`) and **Retraction Watch** (`updated-by` /
      `update-type:retraction`) helpers.
-   - **`aletheca` (OpenAlex):** Expose OpenAlex credit/budget telemetry headers
+   - **`bibliofabric.openalex` (OpenAlex):** Expose OpenAlex credit/budget telemetry headers
      (`X-RateLimit-Credits-Used`, `cost_usd`) cleanly via `on_response()`.
 
-   Status on 2026-11-28: all three are done. `stavrophora` has
+   Status on 2026-11-28: all three are done. `bibliofabric.crossref` has
    `client.data_citations` for the beta route and `Work.retractions` /
-   `Work.is_retracted` for the Retraction Watch data, and the aletheca docs
+   `Work.is_retracted` for the Retraction Watch data, and the bibliofabric.openalex docs
    describe the credit and cost headers.
 
 ### Phase 1 — Wave 1: Authorities & Open Scholarly Graphs
@@ -168,9 +173,9 @@ clients:
   **FAIR Signposting** `HEAD`/`Link` resolver, and **CodeMeta / `CITATION.cff`**
   software metadata parsers.
 
-Status on 2026-11-28: two Wave 2 libraries are built. `archeion` covers the
+Status on 2026-11-28: two Wave 2 libraries are built. `bibliofabric.arxiv` covers the
 arXiv query API (search, lookups by id, paging) with an Atom parser of its
-own; its OAI-PMH interface waits for the shared harvester above. `prodromus`
+own; its OAI-PMH interface waits for the shared harvester above. `bibliofabric.rxiv`
 covers every route of `api.biorxiv.org` for bioRxiv and medRxiv. See
 [Deferred work](deferred.md).
 
@@ -205,15 +210,15 @@ Keep the open core free of legal/licensing blockers and deprecated endpoints:
 - [Wave 1 Client Specs & Core Enablers](wave-1-clients.md) — Starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Wave 1 Libraries](wave-1-libraries.md) — The roster with the package
-  names, their origins, and the release steps.
-- [Deferred Work](deferred.md) — Everything the Wave 1 and Wave 2 libraries
-  left out, with the reason and the condition that unblocks it.
+- [Client Roster](wave-1-libraries.md) — The sixteen clients with their
+  subpackage names and what each covers.
+- [Deferred Work](deferred.md) — Everything the clients left out, with the
+  reason and the condition that unblocks it.
 - [Canonical Entity Fusion Architecture](canonical-fusion.md) — End-to-end
   architecture blueprint for the canonical entity fusion library.
 - [Post-Sprint Code Review & Followups (2026-11-28)](review-2026-11-28.md) —
   Consolidated bugs, risks, test gaps, doc drift, and release checklist from
   the post-Wave-1/Wave-2 audit.
 - [Building a client on `bibliofabric`](../bibliofabric/writing-a-client.md) —
-  Practical guide to writing, testing, and shipping a new client package in this
-  workspace.
+  Practical guide to writing, testing, and shipping a new client in this
+  repository.

@@ -1,9 +1,8 @@
 # Writing a client with sync support
 
-This page is the recipe for the three family clients (aireloom, aletheca,
-stavrophora) and any new client: move the I/O code into `_async/`, use the
-`_concurrency` primitives, add a replacement map entry, and let
-`scripts/unasync.py` generate the sync twins.
+This page is the recipe for every client in `bibliofabric`: move the I/O code
+into `_async/`, use the `_concurrency` primitives, and let `scripts/unasync.py`
+generate the sync twins.
 
 ## 1. File layout
 
@@ -11,14 +10,14 @@ Only modules that do I/O move. Pure modules stay where they are and are
 imported by both variants.
 
 ```
-src/<pkg>/
-  client.py            -> src/<pkg>/_async/client.py     # moved (I/O)
-  resources/*.py       -> src/<pkg>/_async/resources/…   # moved (I/O)
+src/bibliofabric/<client>/
+  client.py            -> _async/client.py               # moved (I/O)
+  resources/*.py       -> _async/resources/…             # moved (I/O)
   _async/_concurrency.py          # hand-written async primitives (already exist in core)
   _sync/                          # GENERATED; do not edit
   config.py, dialect.py, models/, ids.py, ...   # stay put (pure)
   __init__.py                     # exports async and sync names
-tests/
+tests/<client>/
   _async/test_client.py           # moved; the source of truth for behavior
   _sync/                          # GENERATED copies
 ```
@@ -45,55 +44,50 @@ module paths.
 
 ## 3. Naming rule
 
-Every class defined in an `_async` module `X` becomes `SyncX` in the twin,
-except classes whose name ends in `Client`: `<Name>Client` becomes
-`<Name>SyncClient` (`AlethecaClient` -> `AlethecaSyncClient`,
-`WorksClient` -> `WorksSyncClient`, `StavrophoraClient` -> `StavrophoraSyncClient`). The
-core framework classes are fixed exceptions: `BaseApiClient` ->
+The generator processes the package in units: the core (the modules directly
+under `src/bibliofabric/` and the tests directly under `tests/`) and one unit
+per client subpackage together with its tests. Every class `X` defined in a
+unit's `_async` sources becomes `SyncX` in the twin, except classes whose name
+ends in `Client`: `<Name>Client` becomes `<Name>SyncClient`
+(`OpenAlexClient` -> `OpenAlexSyncClient`, `WorksClient` ->
+`WorksSyncClient`, `CrossrefClient` -> `CrossrefSyncClient`). The core
+framework classes are fixed exceptions: `BaseApiClient` ->
 `SyncBaseApiClient`, `ResourceClient` -> `SyncResourceClient`. Private helper
-classes (leading underscore) keep their name. You do not configure any of
-this; the generator derives it from the class definitions.
+classes (leading underscore) keep their name.
 
-## 4. Replacement-map config entry
+A name that a unit imports but does not define is left alone, so a class of
+one client never renames a token of another. The source and test twins of a
+unit see the same renames. You do not configure any of this; the generator
+derives it from the class definitions.
 
-Add a `[tool.unasync]` table to your package's `pyproject.toml` for token
-replacements beyond the standard set (rare; for example a method your client
-renames in the sync twin):
+## 4. Update the subpackage `__init__.py` and imports
 
-```toml
-[tool.unasync]
-replacements = { "fetch_page" = "fetch_page_sync" }
-```
-
-The table merges over the standard replacements for your package only.
-
-## 5. Update the package `__init__.py` and imports
-
-Import both variants from the package root:
+Import both variants from the subpackage root:
 
 ```python
-from ._async.client import AlethecaClient
+from ._async.client import OpenAlexClient
 from ._async.resources import WorksResource
-from ._sync.client import AlethecaSyncClient
+from ._sync.client import OpenAlexSyncClient
 from ._sync.resources import SyncWorksResource
 ```
 
 In-repo code imports the core from the package root (`from bibliofabric import
 BaseApiClient`), never `bibliofabric.client`.
 
-## 6. Generate and verify
+## 5. Generate and verify
 
 Run from the repository root:
 
 ```bash
-uv run python scripts/unasync.py    # writes/refreshes _sync/ and tests/_sync/
+uv run python scripts/unasync.py    # writes/refreshes every _sync/ twin
 uv run ruff format --check && uv run ruff check
-uv run pytest packages/<pkg>
+uv run pytest packages/bibliofabric/tests/<client>
 uv run python scripts/unasync.py --check   # what CI and pre-commit run
 ```
 
-Tests live in `tests/_async/` and must not import `asyncio` either; write
-concurrency tests with `run_bounded` and the `_concurrency` primitives so the
-generated `tests/_sync/` copy runs unchanged. A test that only makes sense for
-the sync variant (for example calling the sync client inside a running event
-loop) lives in `tests/` outside `_async/` and is not generated.
+Tests live in `tests/<client>/_async/` and must not import `asyncio` either;
+write concurrency tests with `run_bounded` and the `_concurrency` primitives
+so the generated `tests/_sync/` copy runs unchanged. A test that only makes
+sense for the sync variant (for example calling the sync client inside a
+running event loop) lives in `tests/<client>/` outside `_async/` and is not
+generated.

@@ -1,12 +1,12 @@
 # bibliofabric — package guide
 
-Bibliofabric is the shared core of the family: the clients in
-[../aireloom/](../aireloom/) (OpenAIRE), [../aletheca/](../aletheca/)
-(OpenAlex), and [../stavrophora/](../stavrophora/) (Crossref) all build on it.
-It owns HTTP, auth, retries, throttling, error mapping, paging, batch
-retrieval, identifier normalization, and typed resource clients. Each client
-library adds only what is specific to its API. Workspace commands live in the
-root `AGENTS.md`.
+`bibliofabric` is one distribution: the core modules directly under
+`src/bibliofabric/` and one subpackage per client under
+`src/bibliofabric/<client>/` (OpenAlex, OpenAIRE, Crossref, and thirteen
+more, each with its own `AGENTS.md`). This guide covers the core, which owns
+HTTP, auth, retries, throttling, error mapping, paging, batch retrieval,
+identifier normalization, and typed resource clients. Each client adds only
+what is specific to its API. Repository commands live in the root `AGENTS.md`.
 
 ## Architecture
 

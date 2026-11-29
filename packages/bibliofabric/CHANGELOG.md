@@ -7,8 +7,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-29
+
+### Breaking
+
+- `bibliofabric` is one distribution. The packages `aireloom`, `aletheca`,
+  and `stavrophora` are discontinued; their clients ship inside `bibliofabric`
+  as `bibliofabric.openaire`, `bibliofabric.openalex`, and
+  `bibliofabric.crossref`. The
+  [migration guide](https://utsmok.github.io/bibliofabric/migration/) lists
+  every rename.
+- Client classes carry the name of their source. `AireloomClient`,
+  `AireloomSettings`, and `AireloomSyncClient` become `OpenAireClient`,
+  `OpenAireSettings`, and `OpenAireSyncClient`; `Aletheca*` becomes
+  `OpenAlex*`; `Stavrophora*` becomes `Crossref*`. Environment prefixes
+  follow: `AIRELOOM_` becomes `OPENAIRE_`, `ALETHECA_` becomes `OPENALEX_`,
+  and `STAVROPHORA_` becomes `CROSSREF_`.
+- `OpenAireSettings` renames `openaire_client_id`, `openaire_client_secret`,
+  and `openaire_refresh_token` to `client_id`, `client_secret`, and
+  `refresh_token`; the environment names become `OPENAIRE_CLIENT_ID`,
+  `OPENAIRE_CLIENT_SECRET`, and `OPENAIRE_REFRESH_TOKEN`.
+- `OpenAlexSettings` reads the key from `api_key` and `OPENALEX_API_KEY`
+  only. The `openalex_api_key` constructor alias and the
+  `ALETHECA_OPENALEX_API_KEY` environment name are removed.
+- Only `bibliofabric.__version__` exists; client subpackages export no
+  `__version__`.
+- The default user agent names the client subpackage
+  (`bibliofabric.openalex/0.9.0`) instead of the discontinued package.
+
 ### Added
 
+- Sixteen client subpackages, each with an async client and a generated sync
+  twin: `bibliofabric.openalex` (OpenAlex), `bibliofabric.openaire` (OpenAIRE
+  Graph and Scholexplorer), `bibliofabric.crossref` (Crossref REST and the
+  beta Data Citation API), `bibliofabric.ror` (ROR), `bibliofabric.zenodo`
+  (Zenodo and OAI-PMH), `bibliofabric.datacite` (DataCite REST and GraphQL),
+  `bibliofabric.opencitations` (OpenCitations Index and Meta),
+  `bibliofabric.doi` (DOI registration agencies, content negotiation,
+  Handles), `bibliofabric.semanticscholar` (Semantic Scholar),
+  `bibliofabric.orcid` (ORCID public API), `bibliofabric.europepmc`
+  (Europe PMC), `bibliofabric.wikidata` (Wikidata), `bibliofabric.doaj`
+  (DOAJ), `bibliofabric.issn` (ISSN Portal), `bibliofabric.arxiv` (arXiv),
+  and `bibliofabric.rxiv` (bioRxiv and medRxiv). Thirteen of them were never
+  released as separate packages.
+- Crossref client (changes after `stavrophora` 0.5.0):
+  `client.data_citations.iterate()` accepts `limit=`, `cursor=` (the 0-based
+  page number to resume from; `Page.next_cursor` holds it as a string),
+  `on_error=` / `failures=` for skipping invalid records, and
+  `on_page(page_number, next_page)` for checkpoints (async callbacks are
+  awaited), plus `collect()` and `first()` on the resource.
+- Crossref client: `on_response()` also captures the beta route's singular
+  `x-rate-limit` header into `last_rate_limit_headers`.
+- Crossref client: `UpdateTo` is exported from `bibliofabric.crossref` and
+  listed in `__all__`.
 - `attached_request(response)` exported from `bibliofabric`: returns the
   request that produced a response, or `None` when the response is detached
   (hand-built or mocked), so callers never trip over the `RuntimeError` that
@@ -32,6 +83,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Crossref client (changes after `stavrophora` 0.5.0):
+  `data_citations.search()` and `data_citations.iterate()` take `page_size=`
+  instead of `rows=`; the wire parameter stays `rows`.
+- Crossref client: a malformed beta data citations envelope (no `message`
+  object, or `total-results` / `next-page` that is neither an integer nor a
+  digit string) raises `APIError` with the request and response attached
+  instead of `ConfigurationError` or a raw `ValueError`.
+- Crossref client: `Work.retractions` matches `updated-by` entries
+  case-insensitively, and `Work.is_retracted` returns `False` when a
+  `reinstatement` entry is dated after the newest retraction.
+- Crossref client: `CrossrefSettings.plus_token` is hidden from `repr()`; the
+  value stays readable on the attribute.
+- Crossref client: removed the local `SafeStrList`; models use
+  `bibliofabric.SafeList[str]`, which behaves the same. `SafeInt` and
+  `IdSafeStr` moved to `bibliofabric.crossref.models.base`.
 - With `follow_redirects=True`, a redirect that changes the origin (scheme,
   host, or port) no longer carries headers or query parameters that an auth
   strategy added, so credentials never cross to another host; httpx by itself
@@ -60,6 +126,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- OpenAire client (fix after `aireloom` 0.9.1): the client imports with
+  pydantic 2.9.0, the declared floor of `bibliofabric`. The three filter type
+  aliases are plain `TypeAlias` assignments again: pydantic builds a schema
+  from a `type` statement (PEP 695) only from 2.10 on, so the import failed
+  with 2.9.
+- Crossref client: `client.data_citations` resolves `/beta/datacitations`
+  against the base URL's parent directory, so a custom `base_url` path prefix
+  (for example `https://mirror.example.org/crossref/v1`) is preserved instead
+  of stripped.
+- Crossref client: `data_citations.iterate()` validates `page_size`, `limit`,
+  `on_error`, and `cursor` before the first request, stops on an empty page,
+  and stops when `next-page` repeats or moves back instead of looping forever.
 - `_search_params()` no longer calls `search_path(None)` and no longer
   compares path results to decide whether `query=` is supported. It checks
   whether the subclass overrides `search_path`, so a subclass may map `None`

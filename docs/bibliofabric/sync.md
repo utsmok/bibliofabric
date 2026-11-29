@@ -25,11 +25,11 @@ that runs inside a running event loop: the sync path uses `httpx.Client`,
 
 ```python
 # async
-async with StavrophoraClient(mailto="you@example.org") as client:
+async with CrossrefClient(mailto="you@example.org") as client:
     work = await client.works.get("10.1038/nature12373")
 
 # sync
-with StavrophoraSyncClient(mailto="you@example.org") as client:
+with CrossrefSyncClient(mailto="you@example.org") as client:
     work = client.works.get("10.1038/nature12373")
 ```
 

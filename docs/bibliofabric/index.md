@@ -1,19 +1,21 @@
-# Bibliofabric
+# Core
 
-A generic, extensible Python framework for building asynchronous and synchronous
-API clients for scholarly and bibliometric data sources.
+The core of `bibliofabric` is a framework for building asynchronous and
+synchronous API clients for scholarly and bibliometric data sources. The
+sixteen clients in this package ([OpenAlex](../openalex/index.md),
+[OpenAIRE](../openaire/index.md), [Crossref](../crossref/index.md), and
+thirteen more listed in the [overview](../index.md)) are built on it.
 
-Built on `httpx` and `pydantic`, bibliofabric handles the boilerplate every API
+Built on `httpx` and `pydantic`, the core handles the boilerplate every API
 client needs: retries, throttling, authentication, streaming, paging, batch
-retrieval, error mapping, and typed resource clients. A client library only
-adds what is specific to its API.
+retrieval, error mapping, and typed resource clients. A client adds only what
+is specific to its API.
 
 ## Who is this for?
 
-bibliofabric is a framework for developers building API client libraries. It is
-not an end-user library. You would use it to build a library like
-[AIREloom](https://github.com/utsmok/bibliofabric/tree/main/packages/aireloom)
-(OpenAIRE), which researchers then use directly.
+Use a client when your source is covered; the [overview](../index.md) lists
+all of them. Read the core pages when you build a client for a source that is
+not covered yet, or when you want to know what a client inherits.
 
 ## Core concepts
 
@@ -27,8 +29,7 @@ not an end-user library. You would use it to build a library like
 | `AuthStrategy` | Pluggable auth: bearer, HTTP Basic, query parameter, header, OAuth2 client-credentials & refresh-token |
 | `BaseApiSettings` | pydantic-settings configuration with env var support |
 
-Start with the [quick start in the README](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric#building-a-client),
-then read:
+Start with the [quick start](client.md), then read:
 
 - [Client](client.md) — HTTP lifecycle, retries, streaming, throttling
 - [Sync usage](sync.md) — generated sync twins (`SyncBaseApiClient`, `SyncResourceClient`)

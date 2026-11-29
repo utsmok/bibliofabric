@@ -1,0 +1,78 @@
+# API reference
+
+Generated from the source with mkdocstrings.
+
+## Client
+
+::: bibliofabric.doaj.DoajClient
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - journals
+        - articles
+        - request
+
+## Sync client
+
+::: bibliofabric.doaj.DoajSyncClient
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - journals
+        - articles
+        - request
+
+## Settings
+
+::: bibliofabric.doaj.DoajSettings
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - max_requests_per_second
+        - max_concurrency
+
+## Resources
+
+::: bibliofabric.doaj.JournalsClient
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.doaj.ArticlesClient
+    options:
+      heading_level: 3
+      show_source: false
+
+## Models
+
+::: bibliofabric.doaj.Journal
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.doaj.Article
+    options:
+      heading_level: 3
+      show_source: false
+
+## Query helpers
+
+::: bibliofabric.doaj.issn_query
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.doaj.doi_query
+    options:
+      heading_level: 3
+      show_source: false
+
+## Journal CSV export
+
+::: bibliofabric.doaj.iter_journal_csv
+    options:
+      heading_level: 3
+      show_source: false

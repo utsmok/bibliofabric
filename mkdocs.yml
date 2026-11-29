@@ -1,4 +1,4 @@
-site_name: bibliofabric family docs
+site_name: bibliofabric
 site_url: https://utsmok.github.io/bibliofabric/
 repo_url: https://github.com/utsmok/bibliofabric/
 site_author: S. Mok
@@ -22,48 +22,15 @@ plugins:
         python:
           paths:
             - packages/bibliofabric/src
-            - packages/aireloom/src
-            - packages/aletheca/src
-            - packages/stavrophora/src
-            - packages/rorifer/src
-            - packages/zenotheca/src
-            - packages/dataphora/src
-            - packages/opcitato/src
-            - packages/hodoi/src
-            - packages/scholiast/src
-            - packages/orchis/src
-            - packages/europaea/src
-            - packages/quiddita/src
-            - packages/diurnalia/src
-            - packages/seriatim/src
-            - packages/archeion/src
-            - packages/prodromus/src
           options:
             show_root_heading: true
 
 watch:
   - packages/bibliofabric/src/bibliofabric
-  - packages/aireloom/src/aireloom
-  - packages/aletheca/src/aletheca
-  - packages/stavrophora/src/stavrophora
-  - packages/rorifer/src/rorifer
-  - packages/zenotheca/src/zenotheca
-  - packages/dataphora/src/dataphora
-  - packages/opcitato/src/opcitato
-  - packages/hodoi/src/hodoi
-  - packages/scholiast/src/scholiast
-  - packages/orchis/src/orchis
-  - packages/europaea/src/europaea
-  - packages/quiddita/src/quiddita
-  - packages/diurnalia/src/diurnalia
-  - packages/seriatim/src/seriatim
-  - packages/archeion/src/archeion
-  - packages/prodromus/src/prodromus
 
 nav:
   - Overview: index.md
-  - Contributing: contributing.md
-  - bibliofabric:
+  - Core:
       - Home: bibliofabric/index.md
       - Quick start: bibliofabric/client.md
       - Sync usage: bibliofabric/sync.md
@@ -79,167 +46,154 @@ nav:
           - Exceptions: bibliofabric/exceptions.md
       - Building a client: bibliofabric/writing-a-client.md
       - Writing a client with sync support: bibliofabric/authoring-sync.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/CHANGELOG.md
-  - aireloom:
-      - Home: aireloom/index.md
-      - Usage:
-          - Research products: aireloom/usage/research_products.md
-          - Projects, organizations, data sources, persons: aireloom/usage/projects.md
-          - Links: aireloom/usage/links.md
-          - Scholix: aireloom/usage/scholix.md
-      - Errors, retries, and rate limits: aireloom/errors.md
-      - Upstream quirks: aireloom/quirks.md
-      - API reference: aireloom/api.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/aireloom/CHANGELOG.md
-  - aletheca:
-      - Home: aletheca/index.md
-      - Usage:
-          - Works: aletheca/usage/works.md
-          - Authors: aletheca/usage/authors.md
-          - Sources: aletheca/usage/sources.md
-          - Institutions: aletheca/usage/institutions.md
-          - Topics: aletheca/usage/topics.md
-          - Keywords: aletheca/usage/keywords.md
-          - Publishers: aletheca/usage/publishers.md
-          - Funders: aletheca/usage/funders.md
-          - Awards: aletheca/usage/awards.md
-          - Locations: aletheca/usage/locations.md
-          - Links: aletheca/usage/links.md
-      - Errors, retries, and rate limits: aletheca/errors.md
-      - Upstream quirks: aletheca/upstream-quirks.md
-      - API reference: aletheca/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/aletheca/CHANGELOG.md
-  - stavrophora:
-      - Home: stavrophora/index.md
-      - Usage:
-          - Works: stavrophora/works.md
-          - Journals: stavrophora/journals.md
-          - Funders: stavrophora/funders.md
-          - Members: stavrophora/members.md
-          - Types: stavrophora/types.md
-          - Prefixes: stavrophora/prefixes.md
-          - Licenses: stavrophora/licenses.md
-          - Data citations (beta): stavrophora/data-citations.md
-      - Errors, retries, rate limits: stavrophora/errors.md
-      - Crossref quirks: stavrophora/quirks.md
-      - API reference: stavrophora/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/stavrophora/CHANGELOG.md
-  - rorifer:
-      - Home: rorifer/index.md
-      - Organizations: rorifer/organizations.md
-      - Data dumps: rorifer/dumps.md
-      - Upstream quirks: rorifer/upstream-quirks.md
-      - API reference: rorifer/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/rorifer/CHANGELOG.md
-  - zenotheca:
-      - Home: zenotheca/index.md
-      - Records: zenotheca/usage/records.md
-      - Communities: zenotheca/usage/communities.md
-      - Vocabularies: zenotheca/usage/vocabularies.md
-      - OAI-PMH: zenotheca/usage/oai.md
-      - Upstream quirks: zenotheca/upstream-quirks.md
-      - API reference: zenotheca/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/zenotheca/CHANGELOG.md
-  - dataphora:
-      - Home: dataphora/index.md
-      - DOIs: dataphora/usage/dois.md
-      - Clients: dataphora/usage/clients.md
-      - Providers: dataphora/usage/providers.md
-      - Repositories: dataphora/usage/repositories.md
-      - Prefixes: dataphora/usage/prefixes.md
-      - Events: dataphora/usage/events.md
-      - Media and other account routes: dataphora/usage/media.md
-      - GraphQL: dataphora/usage/graphql.md
-      - Upstream quirks: dataphora/upstream-quirks.md
-      - API reference: dataphora/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/dataphora/CHANGELOG.md
-  - opcitato:
-      - Home: opcitato/index.md
-      - Index API: opcitato/index-api.md
-      - Meta API: opcitato/meta-api.md
-      - Upstream quirks: opcitato/upstream-quirks.md
-      - API reference: opcitato/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/opcitato/CHANGELOG.md
-  - hodoi:
-      - Home: hodoi/index.md
-      - Registration agencies: hodoi/agencies.md
-      - Handles: hodoi/handles.md
-      - Metadata: hodoi/metadata.md
-      - Upstream quirks: hodoi/upstream-quirks.md
-      - API reference: hodoi/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/hodoi/CHANGELOG.md
-  - scholiast:
-      - Home: scholiast/index.md
-      - Papers: scholiast/papers.md
-      - Authors: scholiast/authors.md
-      - Recommendations: scholiast/recommendations.md
-      - Datasets: scholiast/datasets.md
-      - Snippets and patents: scholiast/other-routes.md
-      - Upstream quirks: scholiast/upstream-quirks.md
-      - API reference: scholiast/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/scholiast/CHANGELOG.md
-  - orchis:
-      - Home: orchis/index.md
-      - Records: orchis/records.md
-      - Person sections: orchis/person.md
-      - Activities: orchis/activities.md
-      - Search: orchis/search.md
-      - Upstream quirks: orchis/upstream-quirks.md
-      - API reference: orchis/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/orchis/CHANGELOG.md
-  - europaea:
-      - Home: europaea/index.md
-      - Search: europaea/search.md
-      - Articles: europaea/articles.md
-      - Annotations: europaea/annotations.md
-      - Grants, profiles, and preprints: europaea/grants-profiles-preprints.md
-      - Upstream quirks: europaea/upstream-quirks.md
-      - API reference: europaea/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/europaea/CHANGELOG.md
-  - quiddita:
-      - Home: quiddita/index.md
-      - Entities: quiddita/entities.md
-      - Search: quiddita/search.md
-      - Claims and statements: quiddita/claims.md
-      - Site links: quiddita/sitelinks.md
-      - Lexemes: quiddita/lexemes.md
-      - SPARQL: quiddita/sparql.md
-      - Utility modules: quiddita/utilities.md
-      - Upstream quirks: quiddita/upstream-quirks.md
-      - API reference: quiddita/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/quiddita/CHANGELOG.md
-  - diurnalia:
-      - Home: diurnalia/index.md
-      - Journals: diurnalia/journals.md
-      - Articles: diurnalia/articles.md
-      - Upstream quirks: diurnalia/upstream-quirks.md
-      - API reference: diurnalia/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/diurnalia/CHANGELOG.md
-  - seriatim:
-      - Home: seriatim/index.md
-      - Records: seriatim/records.md
-      - Search: seriatim/search.md
-      - Title Word Abbreviations: seriatim/ltwa.md
-      - Upstream quirks: seriatim/upstream-quirks.md
-      - API reference: seriatim/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/seriatim/CHANGELOG.md
-  - archeion:
-      - Home: archeion/index.md
-      - Query: archeion/query.md
-      - Upstream quirks: archeion/upstream-quirks.md
-      - API reference: archeion/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/archeion/CHANGELOG.md
-  - prodromus:
-      - Home: prodromus/index.md
-      - Upstream quirks: prodromus/upstream-quirks.md
-      - API reference: prodromus/reference.md
-      - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/prodromus/CHANGELOG.md
+  - Clients:
+      - OpenAlex:
+          - Home: openalex/index.md
+          - Usage:
+              - Works: openalex/usage/works.md
+              - Authors: openalex/usage/authors.md
+              - Sources: openalex/usage/sources.md
+              - Institutions: openalex/usage/institutions.md
+              - Topics: openalex/usage/topics.md
+              - Keywords: openalex/usage/keywords.md
+              - Publishers: openalex/usage/publishers.md
+              - Funders: openalex/usage/funders.md
+              - Awards: openalex/usage/awards.md
+              - Locations: openalex/usage/locations.md
+              - Links: openalex/usage/links.md
+          - Errors, retries, and rate limits: openalex/errors.md
+          - Upstream quirks: openalex/upstream-quirks.md
+          - API reference: openalex/reference.md
+      - OpenAIRE:
+          - Home: openaire/index.md
+          - Usage:
+              - Research products: openaire/usage/research_products.md
+              - Projects, organizations, data sources, persons: openaire/usage/projects.md
+              - Links: openaire/usage/links.md
+              - Scholix: openaire/usage/scholix.md
+          - Errors, retries, and rate limits: openaire/errors.md
+          - Upstream quirks: openaire/quirks.md
+          - API reference: openaire/api.md
+      - Crossref:
+          - Home: crossref/index.md
+          - Usage:
+              - Works: crossref/works.md
+              - Journals: crossref/journals.md
+              - Funders: crossref/funders.md
+              - Members: crossref/members.md
+              - Types: crossref/types.md
+              - Prefixes: crossref/prefixes.md
+              - Licenses: crossref/licenses.md
+              - Data citations (beta): crossref/data-citations.md
+          - Errors, retries, rate limits: crossref/errors.md
+          - Crossref quirks: crossref/quirks.md
+          - API reference: crossref/reference.md
+      - ROR:
+          - Home: ror/index.md
+          - Organizations: ror/organizations.md
+          - Data dumps: ror/dumps.md
+          - Upstream quirks: ror/upstream-quirks.md
+          - API reference: ror/reference.md
+      - Zenodo:
+          - Home: zenodo/index.md
+          - Records: zenodo/usage/records.md
+          - Communities: zenodo/usage/communities.md
+          - Vocabularies: zenodo/usage/vocabularies.md
+          - OAI-PMH: zenodo/usage/oai.md
+          - Upstream quirks: zenodo/upstream-quirks.md
+          - API reference: zenodo/reference.md
+      - DataCite:
+          - Home: datacite/index.md
+          - DOIs: datacite/usage/dois.md
+          - Clients: datacite/usage/clients.md
+          - Providers: datacite/usage/providers.md
+          - Repositories: datacite/usage/repositories.md
+          - Prefixes: datacite/usage/prefixes.md
+          - Events: datacite/usage/events.md
+          - Media and other account routes: datacite/usage/media.md
+          - GraphQL: datacite/usage/graphql.md
+          - Upstream quirks: datacite/upstream-quirks.md
+          - API reference: datacite/reference.md
+      - OpenCitations:
+          - Home: opencitations/index.md
+          - Index API: opencitations/index-api.md
+          - Meta API: opencitations/meta-api.md
+          - Upstream quirks: opencitations/upstream-quirks.md
+          - API reference: opencitations/reference.md
+      - DOI:
+          - Home: doi/index.md
+          - Registration agencies: doi/agencies.md
+          - Handles: doi/handles.md
+          - Metadata: doi/metadata.md
+          - Upstream quirks: doi/upstream-quirks.md
+          - API reference: doi/reference.md
+      - Semantic Scholar:
+          - Home: semanticscholar/index.md
+          - Papers: semanticscholar/papers.md
+          - Authors: semanticscholar/authors.md
+          - Recommendations: semanticscholar/recommendations.md
+          - Datasets: semanticscholar/datasets.md
+          - Snippets and patents: semanticscholar/other-routes.md
+          - Upstream quirks: semanticscholar/upstream-quirks.md
+          - API reference: semanticscholar/reference.md
+      - ORCID:
+          - Home: orcid/index.md
+          - Records: orcid/records.md
+          - Person sections: orcid/person.md
+          - Activities: orcid/activities.md
+          - Search: orcid/search.md
+          - Upstream quirks: orcid/upstream-quirks.md
+          - API reference: orcid/reference.md
+      - Europe PMC:
+          - Home: europepmc/index.md
+          - Search: europepmc/search.md
+          - Articles: europepmc/articles.md
+          - Annotations: europepmc/annotations.md
+          - Grants, profiles, and preprints: europepmc/grants-profiles-preprints.md
+          - Upstream quirks: europepmc/upstream-quirks.md
+          - API reference: europepmc/reference.md
+      - Wikidata:
+          - Home: wikidata/index.md
+          - Entities: wikidata/entities.md
+          - Search: wikidata/search.md
+          - Claims and statements: wikidata/claims.md
+          - Site links: wikidata/sitelinks.md
+          - Lexemes: wikidata/lexemes.md
+          - SPARQL: wikidata/sparql.md
+          - Utility modules: wikidata/utilities.md
+          - Upstream quirks: wikidata/upstream-quirks.md
+          - API reference: wikidata/reference.md
+      - DOAJ:
+          - Home: doaj/index.md
+          - Journals: doaj/journals.md
+          - Articles: doaj/articles.md
+          - Upstream quirks: doaj/upstream-quirks.md
+          - API reference: doaj/reference.md
+      - ISSN Portal:
+          - Home: issn/index.md
+          - Records: issn/records.md
+          - Search: issn/search.md
+          - Title Word Abbreviations: issn/ltwa.md
+          - Upstream quirks: issn/upstream-quirks.md
+          - API reference: issn/reference.md
+      - arXiv:
+          - Home: arxiv/index.md
+          - Query: arxiv/query.md
+          - Upstream quirks: arxiv/upstream-quirks.md
+          - API reference: arxiv/reference.md
+      - bioRxiv and medRxiv:
+          - Home: rxiv/index.md
+          - Upstream quirks: rxiv/upstream-quirks.md
+          - API reference: rxiv/reference.md
   - Roadmap & Architecture:
       - Overview: roadmap/index.md
       - Works, Data & OA APIs: roadmap/api-landscape-works.md
       - Authority Registries & PIDs: roadmap/api-landscape-registries.md
       - Wave 1 Client Specs & Core Enablers: roadmap/wave-1-clients.md
-      - Wave 1 Libraries: roadmap/wave-1-libraries.md
+      - Client Roster: roadmap/wave-1-libraries.md
       - Deferred Work: roadmap/deferred.md
       - Canonical Entity Fusion: roadmap/canonical-fusion.md
       - Review & Followups (2026-11-28): roadmap/review-2026-11-28.md
+  - Migrating: migration.md
+  - Contributing: contributing.md
+  - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/CHANGELOG.md

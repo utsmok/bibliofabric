@@ -5,13 +5,13 @@ libraries** were built from, the **6 targeted `bibliofabric` core additions**,
 and the **2 extensions to existing clients** that were planned with them.
 
 For the step-by-step recipe to scaffold, type-check, generate sync twins, and
-test any client package in this workspace, see
+test any client in this repository, see
 [Building a client on `bibliofabric`](../bibliofabric/writing-a-client.md).
 
-Status on 2026-11-28: all eleven libraries are built under their final names
-(see [Wave 1 libraries](wave-1-libraries.md)). These specs were the starting
-point. Where the live API differs from a spec, the client follows the live
-API, and the upstream-quirks page of the package records the difference.
+Status on 2026-11-29: all eleven clients are built and ship in `bibliofabric`
+0.9.0 (see the [client roster](wave-1-libraries.md)). These specs were the
+starting point. Where the live API differs from a spec, the client follows the
+live API, and the upstream-quirks page of the client records the difference.
 Corrections carry the date on which they were verified.
 
 ## `bibliofabric` Core Enablers
@@ -75,21 +75,21 @@ the reason for each:
 Before starting new packages, two high-value additions belong in existing
 packages:
 
-- **`stavrophora` (Crossref):**
+- **`bibliofabric.crossref` (Crossref):**
   - Add a resource client for the **Crossref Data Citation API**
     (`/beta/datacitations/` → GA late 2026), replacing the sunset Event Data
     API.
   - Add typed helpers for **Retraction Watch** records embedded in Crossref
     `/works` (`updated-by` / `update-type:retraction` with
     `source: retraction-watch`).
-- **`aletheca` (OpenAlex):**
+- **`bibliofabric.openalex` (OpenAlex):**
   - Document and optionally surface OpenAlex credit/budget headers
     (`X-RateLimit-Credits-Used`, `cost_usd`) via `BaseApiClient.on_response()`
     alongside existing `daily_budget` 429 retry vetoing.
 
 Status on 2026-11-28: all three are done. The Data Citation API is still
 beta upstream (`/beta/datacitations`, its own pool at 3 requests per
-second), so `stavrophora` labels `client.data_citations` as beta.
+second), so `bibliofabric.crossref` labels `client.data_citations` as beta.
 
 ## Wave 1 Candidate Client Starter Specs
 
@@ -164,7 +164,7 @@ second), so `stavrophora` labels `client.data_citations` as beta.
     Every section reader maps 404 to `None`.
   - Verified 2026-11-27: the member API token on hand was rejected with 403 on
     `api.orcid.org`, so the client is not built for the member API and does
-    not mint tokens. It sends an optional `ORCHIS_ACCESS_TOKEN` as a bearer
+    not mint tokens. It sends an optional `ORCID_ACCESS_TOKEN` as a bearer
     header. The member read routes have the same paths as the public ones.
 
 ### 3. DataCite REST API (Datasets, Software, Preprints & PID Graph)
@@ -417,8 +417,8 @@ second), so `stavrophora` labels `client.data_citations` as beta.
 
 ### 9. DOI RA / Content Negotiation + ISSN Portal ConNeg
 
-Two small lookup clients: `hodoi` for the DOI proxy at doi.org and
-`seriatim` for the ISSN Portal.
+Two small lookup clients: `bibliofabric.doi` for the DOI proxy at doi.org and
+`bibliofabric.issn` for the ISSN Portal.
 
 - **Base URLs:**
   - `https://doi.org/ra/{doi1},{doi2}` — batch DOI Registration Agency lookup
@@ -430,7 +430,7 @@ Two small lookup clients: `hodoi` for the DOI proxy at doi.org and
   - Verified 2026-11-27: Crossref answers CSL JSON, Unixref XML, BibTeX, and
     RIS, and answers 406 for schema.org JSON-LD and DataCite JSON; DataCite
     answers all of them; mEDRA answers CSL JSON, BibTeX, and RIS. The
-    client keeps the catalog in `hodoi.media_types`.
+    client keeps the catalog in `bibliofabric.doi.media_types`.
   - `https://portal.issn.org/resource/ISSN/{issn}` with
     `Accept: application/ld+json` — JSON-LD lookup. Verified 2026-11-27:
     without that `Accept` header `?format=json` answers with HTML, and the

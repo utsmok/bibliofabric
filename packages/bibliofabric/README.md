@@ -1,11 +1,33 @@
-# `bibliofabric`: shared core for scholarly API clients
+# bibliofabric: Python clients for scholarly metadata APIs
+
 *Samuel Mok // s.mok@utwente.nl*
 
-`bibliofabric` is an asynchronous Python framework for building client libraries
-for scholarly APIs (OpenAIRE, OpenAlex, Crossref, and similar services). It owns
-what every such client needs: HTTP with retries and throttling, authentication,
-error mapping, paging, batch retrieval, identifier normalization, and typed
-resource clients. A client library only adds what is specific to its API.
+`bibliofabric` is one package with typed asynchronous and synchronous clients
+for scholarly APIs, on one shared core. The core owns what every such client
+needs: HTTP with retries and throttling, authentication, error mapping, paging,
+batch retrieval, identifier normalization, and typed resource clients. Each
+client is a subpackage named after its source and adds only what is specific
+to its API.
+
+| Subpackage | API |
+|---|---|
+| `bibliofabric` | the core framework (no API of its own) |
+| `bibliofabric.openalex` | OpenAlex |
+| `bibliofabric.openaire` | OpenAIRE Graph API (V4), Scholexplorer |
+| `bibliofabric.crossref` | Crossref REST API and the beta Data Citation API |
+| `bibliofabric.ror` | ROR (research organizations and funders) |
+| `bibliofabric.zenodo` | Zenodo REST API and OAI-PMH |
+| `bibliofabric.datacite` | DataCite REST API and public GraphQL |
+| `bibliofabric.opencitations` | OpenCitations Index and Meta APIs |
+| `bibliofabric.doi` | DOI registration agency lookup, content negotiation, and Handle records |
+| `bibliofabric.semanticscholar` | Semantic Scholar Graph, Recommendations, and Datasets APIs |
+| `bibliofabric.orcid` | ORCID Public API v3.0 |
+| `bibliofabric.europepmc` | Europe PMC REST web services and annotations API |
+| `bibliofabric.wikidata` | Wikidata (action API, REST API, and SPARQL) |
+| `bibliofabric.doaj` | DOAJ (open access journals and articles) |
+| `bibliofabric.issn` | ISSN Portal |
+| `bibliofabric.arxiv` | arXiv API |
+| `bibliofabric.rxiv` | bioRxiv and medRxiv API |
 
 ## Installation
 
@@ -13,12 +35,39 @@ resource clients. A client library only adds what is specific to its API.
 uv add bibliofabric
 ```
 
-Requires Python 3.12 or newer.
+Requires Python 3.12 or newer. The clients `aireloom`, `aletheca`, and
+`stavrophora` were folded into this package as `bibliofabric.openaire`,
+`bibliofabric.openalex`, and `bibliofabric.crossref`; the
+[migration guide](https://utsmok.github.io/bibliofabric/migration/) lists
+every rename.
+
+## Using a client
+
+Every client ships an async client (`<Source>Client`) and a generated sync
+twin (`<Source>SyncClient`) with the same API:
+
+```python
+from bibliofabric.openalex import OpenAlexClient, OpenAlexSyncClient, WorksFilters
+
+filters = WorksFilters(publication_year=2024, is_oa=True)
+
+async with OpenAlexClient() as client:
+    page = await client.works.search(filters, query="photosynthesis")
+
+with OpenAlexSyncClient() as client:
+    page = client.works.search(filters, query="photosynthesis")
+```
+
+The sync client uses `httpx.Client`, `time.sleep`, and threads; it never
+starts an event loop, so it works in plain scripts, in Jupyter, and inside a
+running event loop. Each client documents its endpoints, filters, credentials,
+and the quirks of its upstream API at
+[utsmok.github.io/bibliofabric](https://utsmok.github.io/bibliofabric/).
 
 ## Building a client
 
-A client library defines four things: a settings subclass, a response
-unwrapper, a query dialect, and one `ResourceClient` subclass per endpoint.
+A client defines four things: a settings subclass, a response unwrapper, a
+query dialect, and one `ResourceClient` subclass per endpoint.
 
 ```python
 from bibliofabric import (
@@ -115,15 +164,8 @@ with FooSyncClient() as client:
         ...
 ```
 
-The sync client uses `httpx.Client`, `time.sleep`, and threads; it never
-starts an event loop, so it works in plain scripts, in Jupyter, and inside a
-running event loop. See the "Sync usage" docs page.
-
-## Reference clients
-
-- [AIREloom](https://github.com/utsmok/bibliofabric/tree/main/packages/aireloom) — OpenAIRE Graph and Scholix
-- [aletheca](https://github.com/utsmok/bibliofabric/tree/main/packages/aletheca) — OpenAlex
-- [stavrophora](https://github.com/utsmok/bibliofabric/tree/main/packages/stavrophora) — Crossref
+The [building a client guide](https://utsmok.github.io/bibliofabric/bibliofabric/writing-a-client/)
+walks through adding a client to this package.
 
 ## Contributing and license
 

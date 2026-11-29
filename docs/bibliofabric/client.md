@@ -1,6 +1,6 @@
 # Client
 
-`BaseApiClient` owns the HTTP lifecycle for every bibliofabric-family client: it
+`BaseApiClient` owns the HTTP lifecycle for every client in the package: it
 builds requests against a base URL, applies an auth strategy, throttles
 concurrency and request rate, retries transient failures, supports streaming
 downloads, and maps error statuses to the bibliofabric exception hierarchy. It

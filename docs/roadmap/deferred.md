@@ -1,6 +1,6 @@
 # Deferred work
 
-This page lists everything that the Wave 1 and Wave 2 libraries left out, with the reason and the condition that unblocks it. An item leaves this page only when it is done.
+This page lists everything that the clients left out, with the reason and the condition that unblocks it. An item leaves this page only when it is done.
 
 ## Core framework
 
@@ -9,19 +9,12 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
 | RFC 5988 `Link` header parser for paging | No Wave 1 read route pages through headers only. DOAJ and Zenodo carry their page links in the response body. | A Wave 2 client that pages through headers, such as Software Heritage, OSF, or GLEIF. |
-| POST-body search dialect | The trigger has fired: `quiddita` and `opcitato` send SPARQL queries by `POST` today, with the request handling local to each client. `bibliofabric` still has no shared `POST` search dialect, so every POST-only API would repeat that handling. | A shared `POST` search dialect in `bibliofabric` (request body document, content type, paging of `POST` responses) that `quiddita`, `opcitato`, and APIs such as NIH RePORTER, Figshare, or CORE can reuse. |
+| POST-body search dialect | The trigger has fired: `bibliofabric.wikidata` and `bibliofabric.opencitations` send SPARQL queries by `POST` today, with the request handling local to each client. `bibliofabric` still has no shared `POST` search dialect, so every POST-only API would repeat that handling. | A shared `POST` search dialect in `bibliofabric` (request body document, content type, paging of `POST` responses) that `bibliofabric.wikidata`, `bibliofabric.opencitations`, and APIs such as NIH RePORTER, Figshare, or CORE can reuse. |
 | Window limiter and daily quota hooks | No Wave 1 API enforces a window or daily quota that the per-second limiter cannot respect. | LoC, GLEIF, or NASA ADS, which ban or throttle by minute or by day. |
-| Pluggable non-JSON decoder | The trigger has fired: `archeion` ships its own Atom parser (`packages/archeion/src/archeion/atom.py`) and other clients parse XML or text locally. `bibliofabric` still has no decoder extension point on the shared client. | A decoder hook on `bibliofabric`'s client that `archeion`'s Atom parser and later PubMed `efetch`, SRU, or a generic OAI-PMH harvester can plug into. |
+| Pluggable non-JSON decoder | The trigger has fired: `bibliofabric.arxiv` ships its own Atom parser (`packages/bibliofabric/src/bibliofabric/arxiv/atom.py`) and other clients parse XML or text locally. `bibliofabric` still has no decoder extension point on the shared client. | A decoder hook on `bibliofabric`'s client that `bibliofabric.arxiv`'s Atom parser and later PubMed `efetch`, SRU, or a generic OAI-PMH harvester can plug into. |
 | Identifier normalizers for LEI, ARK, RAiD, SWHID, and SPDX | No Wave 1 payload carries these identifiers as first-class fields. | GLEIF LEI, arXiv, DataCite (RAiD), or Software Heritage clients. |
 
-## Release
-
-| Item | Why it is deferred | Unblocked by |
-|---|---|---|
-| PyPI trusted publishers for the new names | PyPI registers a pending publisher only through its web interface, signed in as the owner. | Adding a pending publisher for each name, as described in [Wave 1 libraries](wave-1-libraries.md#release). |
-| Release of the thirteen new libraries: `rorifer`, `zenotheca`, `dataphora`, `opcitato`, `hodoi`, `scholiast`, `orchis`, `europaea`, `quiddita`, `diurnalia`, `seriatim`, `archeion`, `prodromus` | Each first release needs its trusted publisher. `bibliofabric` 0.8.0, which they require, is on PyPI since 2026-11-28, with `aireloom` 0.9.1, `aletheca` 0.5.1, and `stavrophora` 0.5.0. | The trusted publishers above, then one `<name>-v0.1.0` tag per library. |
-
-## ROR (`rorifer`)
+## ROR (`bibliofabric.ror`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -29,7 +22,7 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Complete lists through the API | The API reaches at most 10,000 records per query and cannot OR two different filter keys. This is an upstream limit. | Nothing on our side. Use the data dumps, which the client reads. |
 | Searching external ids that contain a quote, a backslash, or a colon | The query parser of ROR rejects such values. | An upstream change. Pass bare ids. |
 
-## Zenodo (`zenotheca`)
+## Zenodo (`bibliofabric.zenodo`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -39,7 +32,7 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Live check of the token settings | No Zenodo token exists. The `Authorization` header and the page size of 100 with a token are covered by offline tests only. | A Zenodo access token in `.env`. |
 | `GET /api/records/{id}/files-archive` (every file of a record as one zip) and `GET /api/names` | Both answer 403 without a token (verified 2026-11-28). `download_file()` fetches each file of a record. | A Zenodo access token in `.env`. |
 
-## DataCite (`dataphora`)
+## DataCite (`bibliofabric.datacite`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -48,7 +41,7 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Usage Reports API and API-key management | Both need a login, and no account exists. | A DataCite account. |
 | GraphQL mutations | Queries are public and wrapped. Mutations need a bearer token, and none exists. | A DataCite account and a decision to support writes. |
 
-## OpenCitations (`opcitato`)
+## OpenCitations (`bibliofabric.opencitations`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -58,7 +51,7 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Legacy Index API v1 (`/index/v1/...`) | It is the predecessor of v2. Its rows carry bare DOIs and a subset of the v2 fields, and it still answers 200 (verified 2026-11-28). | A caller that needs a field only v1 returns. |
 | OCI Resolver (`oci.opencitations.net`) | It is a web page that returns information about one citation for any OCI. `index.citation()` covers the citations of the Index. | A caller that must resolve the OCIs of other datasets. |
 
-## DOI (`hodoi`)
+## DOI (`bibliofabric.doi`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -67,16 +60,16 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | `?pretty=true` on `/ra/` and on the Handle API | It only indents the JSON (verified 2026-11-28). | A caller that reads the raw JSON text. |
 | Content negotiation for EIDR, JaLC, and OP | These agencies answer `/ra/`, but no sample DOI was exercised, so `AGENCY_SUPPORT` does not list them. | A sample DOI from each agency and a few live requests. |
 
-## Semantic Scholar (`scholiast`)
+## Semantic Scholar (`bibliofabric.semanticscholar`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| Live check of the keyed paths | The API key on hand answers HTTP 403. | A new key, then one live run with `SCHOLIAST_API_KEY` set. |
+| Live check of the keyed paths | The API key on hand answers HTTP 403. | A new key, then one live run with `SEMANTICSCHOLAR_API_KEY` set. |
 | Live check of `/paper/search`, `/snippet/search`, and the `URL:` id form | The anonymous pool answered 429 for these three on 2026-11-27 and 2026-11-28. The client wraps them from the published specification. `/paper/search/match`, `/paper/autocomplete`, `/patent/search`, the recommendations, and the release listing passed a live check without a key on 2026-11-28. | A key, or a quiet hour on the anonymous pool. |
 | Dataset file downloads and diffs | The file listing answers 401 without a key. A download is a plain HTTP GET of a pre-signed URL. | A key, then a decision to wrap the download. |
 | Live check of the paper fields `openAccessDoi` and `embedding` and the author fields `normalizedAffiliations` and `aliases` | They answer 400 without a key. The models carry the fields. | A key with access to those fields. |
 
-## ORCID (`orchis`)
+## ORCID (`bibliofabric.orcid`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -86,7 +79,7 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | The `/{orcid}/invited-to-peer-review` route | The public API answers 404 for it (verified 2026-11-28). The activities summary lists peer reviews under `peer-reviews`, which the client wraps. | ORCID serving the route on the public API. |
 | Download of the public data file | The 2025 edition is a 17.4 GB archive of XML files. | A decision to ship a bulk loader, as the ROR client has. |
 
-## Europe PMC (`europaea`)
+## Europe PMC (`bibliofabric.europepmc`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -96,7 +89,7 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Bulk downloads of the full-text corpus and the supplementary files | They are archives for bulk harvest, not REST routes. | A decision to ship a bulk loader. |
 | Annotation writes on the annotations API | Wave 1 covers reads only. They need an OAuth token. | An account and a decision to support writes. |
 
-## Wikidata (`quiddita`)
+## Wikidata (`bibliofabric.wikidata`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -109,7 +102,7 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Linked-data endpoint of the query service (`/bigdata/ld/...`) | The endpoint is gone (404 on 2026-11-28). | Nothing on our side. |
 | Wikibase submodules of the MediaWiki query API (`meta=wbcontentlanguages`, `list=wblistentityusage`, `prop=wbentityusage`, `list=wbsubscribers`, `prop=pageterms`, `list=wbsearch`) | They describe wiki pages and the use of entities on other wikis, not the entities themselves, and `list=wbsearch` repeats `wbsearchentities` (checked 2026-11-28). `client.request("GET", "w/api.php", params=...)` reaches them today. | A caller that needs typed results for one of them. |
 
-## DOAJ (`diurnalia`)
+## DOAJ (`bibliofabric.doaj`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -118,7 +111,7 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Bulk upload routes (`POST` and `DELETE` on `/api/bulk/articles`, `GET /api/bulk/articles/{upload_id}`, and `POST` and `DELETE` on `/api/bulk/applications`) | They manage article uploads by publishers and need a publisher key. | A DOAJ publisher account. |
 | Download of the full journal and article data dumps | DOAJ grants access to the dumps case by case, and the dump routes answer 401 without it (verified 2026-11-28). The public journal CSV export is wrapped by `journals.download_csv()`. | An access grant from DOAJ, then a dump loader like the ROR one. |
 
-## ISSN Portal (`seriatim`)
+## ISSN Portal (`bibliofabric.issn`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -129,18 +122,18 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 | Search export and browse (`/internal/search/export`, `/internal/browse`) | Both answer 404 without a session. | A full-access account. |
 | ROAD record views and `publishers.issn.org` | They answer HTML only and add no machine-readable read route. | The ISSN Centre publishing machine-readable answers for them. |
 
-## arXiv (`archeion`)
+## arXiv (`bibliofabric.arxiv`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| OAI-PMH interface (`https://oaipmh.arxiv.org/oai`, formats `arXiv`, `arXivRaw`, and `oai_dc`) | It is the bulk harvest route and answers XML with resumption tokens. The roadmap plans one shared OAI-PMH harvester in `bibliofabric` for arXiv, EarthArXiv, and repositories; `zenotheca` has its own OAI-PMH client today. | The shared harvester, then an `oai` resource on `archeion`. |
+| OAI-PMH interface (`https://oaipmh.arxiv.org/oai`, formats `arXiv`, `arXivRaw`, and `oai_dc`) | It is the bulk harvest route and answers XML with resumption tokens. The roadmap plans one shared OAI-PMH harvester in `bibliofabric` for arXiv, EarthArXiv, and repositories; `bibliofabric.zenodo` has its own OAI-PMH client today. | The shared harvester, then an `oai` resource on `bibliofabric.arxiv`. |
 | RSS and Atom announcement feeds (`https://rss.arxiv.org/rss/{category}`) | They list the daily announcements, which the query API returns too with `sortBy=submittedDate`. | A caller that needs the announcement order of one day. |
 | Bulk data on Amazon S3 (PDF and source tarballs) | The buckets are requester-pays and need AWS credentials. | An AWS account and a decision to ship a loader. |
 
-## bioRxiv and medRxiv (`prodromus`)
+## bioRxiv and medRxiv (`bibliofabric.rxiv`)
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
 | The XML (OAI-PMH style) and HTML formats of `details` and `funder`, and the CSV downloads of `pub`, `sum`, and `usage` | They carry the same records as the JSON format the client reads. | A caller that needs one of these formats. |
-| Full text (the `jatsxml` URL of each version) | It is a download per preprint, not an API route. `Preprint.jatsxml` holds the URL. | A decision to wrap the download, as `europaea` does for Europe PMC. |
+| Full text (the `jatsxml` URL of each version) | It is a download per preprint, not an API route. `Preprint.jatsxml` holds the URL. | A decision to wrap the download, as `bibliofabric.europepmc` does for Europe PMC. |
 | The reports pages (`https://api.biorxiv.org/reports`) | They are HTML pages for people. | A machine-readable form of the reports. |
