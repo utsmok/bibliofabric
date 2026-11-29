@@ -66,7 +66,7 @@ works = await client.works.batch_get_by_doi(dois)
 works["10.1038/nature12373"]
 ```
 
-The helper batches 50 DOIs per request through the repeated-key OR form, runs the batches concurrently, and returns a dict keyed by bare lowercase DOI. DOIs that return nothing are absent from the dict.
+The helper batches 50 DOIs per request through the repeated-key OR form, runs the batches concurrently, and returns a dict keyed by bare lowercase DOI. DOIs that return nothing are absent from the dict. A DOI without the `10.<prefix>/<suffix>` shape raises `ConfigurationError` before any request, because Crossref rejects the whole batch over one malformed DOI.
 
 ## Existence checks and versions
 

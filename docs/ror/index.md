@@ -61,6 +61,14 @@ with RorSyncClient() as client:
 
 `RorSettings` loads from environment variables prefixed with `ROR_` and from a `.env` file in the working directory. `ROR_MAX_REQUESTS_PER_SECOND` (default 6) and `ROR_MAX_CONCURRENCY` (default 5) set the request pace. Requests to Zenodo, which lists the data dumps, run in their own rate class: `ROR_RATE_LIMITS` is a JSON object of requests per second per class and defaults to `{"zenodo": 0.5}`, because the anonymous Zenodo search accepts 30 requests per minute. A `ROR_MAX_REQUESTS_PER_SECOND` that you set applies to every class, unless you also set `ROR_RATE_LIMITS`. The shared fields of `bibliofabric.config.BaseApiSettings` also apply, such as `ROR_TIMEOUT`, `ROR_MAX_RETRIES`, `ROR_MAX_RETRY_WAIT`, and `ROR_USER_AGENT`.
 
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/ror](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/ror):
+`quickstart.py` for fetch, search, and iteration, `affiliation_matching.py`
+for the affiliation matcher and the FundRef lookup, and `dumps.py` for
+listing dump releases with `RorSyncClient`.
+
 ## Where to go next
 
 - [Organizations](organizations.md) covers records, search, filters, affiliation matching, and the identifier lookup.

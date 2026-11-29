@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from bibliofabric import OnError, SyncBaseApiClient, validate_model
 from bibliofabric.exceptions import ConfigurationError
-from bibliofabric.ids import normalize_doi
+from bibliofabric.ids import is_doi, normalize_doi
 from bibliofabric.paging import Page, QueryDialect
 
 from ..dialect import CrossrefDialect
@@ -280,7 +280,20 @@ class _WorksListResource:
         Uses Crossref's repeated-key OR syntax (``filter=doi:a,doi:b``) with
         up to 50 DOIs per request. Returns a dict keyed by bare lowercase
         DOI; DOIs not found are absent.
+
+        Raises:
+            ConfigurationError: a DOI does not have the ``10.<prefix>/<suffix>``
+                shape Crossref accepts. Crossref rejects the whole filter
+                batch over one malformed DOI, so the client refuses to send
+                the request.
         """
+        malformed = sorted({str(doi) for doi in dois if not is_doi(str(doi))})
+        if malformed:
+            raise ConfigurationError(
+                "batch_get_by_doi: Crossref rejects the whole batch over one "
+                "malformed DOI. These values do not have the DOI shape "
+                f"10.<prefix>/<suffix>: {', '.join(malformed)}."
+            )
         return self.batch_get(
             dois,
             field="doi",

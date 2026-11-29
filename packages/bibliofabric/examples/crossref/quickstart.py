@@ -1,24 +1,21 @@
 """Core bibliofabric.crossref usage: get, search, and cursor iteration.
 
-Run with a polite-pool email:
+The client reads ``CROSSREF_MAILTO`` from the environment (or the root
+``.env``) on its own; without it the example still runs, in the public pool.
 
-    CROSSREF_MAILTO=you@example.org uv run python packages/bibliofabric/examples/crossref/quickstart.py
+Run: uv run python packages/bibliofabric/examples/crossref/quickstart.py
 """
 
 import asyncio
-import os
 
 from bibliofabric.crossref import CrossrefClient, WorksFilters
 
 
 async def main() -> None:
-    mailto = os.environ.get("CROSSREF_MAILTO")
-    if not mailto:
-        raise SystemExit("set CROSSREF_MAILTO to run this example")
-
-    async with CrossrefClient(mailto=mailto) as client:
+    async with CrossrefClient() as client:
         work = await client.works.get("10.1038/nature12373")
         print(work.doi, work.primary_title)
+        print("pool:", client.last_pool or "unknown")
 
         page = await client.works.search(
             WorksFilters(type="journal-article", has_abstract=True),

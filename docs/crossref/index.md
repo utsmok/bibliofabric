@@ -64,6 +64,14 @@ A `plus_token` replaces `mailto` as the credential when both are set. An explici
 
 When rate limits are not explicitly configured, `CrossrefClient` applies pool-aware defaults (Public: `5/1` req/s, Polite: `10/3` req/s, Metadata Plus: `50/50` req/s for the `single`/`list` classes; the `datacitations` class runs at 3 req/s in every pool) and tracks Crossref's `x-api-pool` / `x-rate-limit-*` / `x-rate-limit` response headers via `client.last_pool` and `client.last_rate_limit_headers`.
 
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/crossref](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/crossref):
+`quickstart.py` for get, search, and cursor iteration, and
+`batch_and_scopes.py` for batch DOI lookup, facets, scoped works, and error
+handling.
+
 ## Where to go next
 
 - [Works](works.md): search, filters, cursor iteration, batch DOI lookup, facets, sample, agency, and scoped works routes.

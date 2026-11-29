@@ -45,9 +45,17 @@ async def test_batch_get_by_doi_normalizes_and_deduplicates(httpx_mock, client):
 
 
 async def test_batch_get_by_doi_drops_missing_dois(httpx_mock, client):
-    httpx_mock.add_response(json=works_envelope([work("10.1/found")]))
-    result = await client.works.batch_get_by_doi(["10.1/found", "10.1/missing"])
-    assert set(result) == {"10.1/found"}
+    httpx_mock.add_response(json=works_envelope([work("10.1038/found")]))
+    result = await client.works.batch_get_by_doi(["10.1038/found", "10.1038/missing"])
+    assert set(result) == {"10.1038/found"}
+
+
+async def test_batch_get_by_doi_rejects_malformed_dois(httpx_mock, client):
+    with pytest.raises(ConfigurationError, match="10.12/nope.*10.x/bad"):
+        await client.works.batch_get_by_doi(
+            ["10.1038/nature12373", "10.x/bad", "10.12/nope"]
+        )
+    assert httpx_mock.get_requests() == []
 
 
 async def test_facets_flatten_the_nested_values_shape(httpx_mock, client):
@@ -277,12 +285,12 @@ async def test_agency_wraps_validation_errors(httpx_mock, client):
 
 
 async def test_batch_get_by_doi_on_error_skip(httpx_mock, client):
-    bad = work("10.1/bad")
+    bad = work("10.1038/bad")
     bad["issued"] = 12345
-    httpx_mock.add_response(json=works_envelope([bad, work("10.1/good")]))
+    httpx_mock.add_response(json=works_envelope([bad, work("10.1038/good")]))
     failures: list = []
     result = await client.works.batch_get_by_doi(
-        ["10.1/bad", "10.1/good"], on_error="skip", failures=failures
+        ["10.1038/bad", "10.1038/good"], on_error="skip", failures=failures
     )
-    assert list(result) == ["10.1/good"]
+    assert list(result) == ["10.1038/good"]
     assert len(failures) == 1
