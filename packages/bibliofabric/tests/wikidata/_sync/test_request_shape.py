@@ -278,6 +278,30 @@ def test_search_iterate_walks_continue_offset(client, httpx_mock):
     assert offsets == ["0", "1", "2"]
 
 
+def test_search_iterate_accepts_search_options(client, httpx_mock):
+    httpx_mock.add_response(json=search_envelope([search_result("Q1", "a")]))
+    result = [
+        hit.id
+        for hit in client.search.iterate(
+            query="douglas",
+            language="nl",
+            uselang="nl",
+            type="item",
+            strict_language=True,
+            page_size=1,
+            limit=1,
+        )
+    ]
+    assert result == ["Q1"]
+    params = last_params(httpx_mock)
+    assert params["search"] == "douglas"
+    assert params["language"] == "nl"
+    assert params["uselang"] == "nl"
+    assert params["type"] == "item"
+    assert params["strictlanguage"] == "true"
+    assert params["limit"] == "1"
+
+
 def test_search_count_is_unsupported(client):
     with pytest.raises(ConfigurationError, match="does not report a total"):
         client.search.count(query="douglas")

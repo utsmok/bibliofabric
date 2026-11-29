@@ -65,6 +65,10 @@ with EuropePmcSyncClient() as client:
 
 A search can take about ten seconds. The shared timeout default of 30 seconds covers that.
 
+## Examples
+
+Runnable scripts live in [`packages/bibliofabric/examples/europepmc/`](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/europepmc): a quickstart (search, one record, bounded iteration), citations and references of one article, and a sync full-text XML fetch.
+
 ## Where to go next
 
 - [Search](search.md) covers the query string, `resultType`, sorting, and cursor paging.

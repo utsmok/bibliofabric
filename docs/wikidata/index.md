@@ -57,6 +57,10 @@ with WikidataSyncClient() as client:
 
 `WikidataSettings` loads from environment variables prefixed with `WIKIDATA_` and from a `.env` file in the working directory. The defaults follow the pace Wikidata's own guides ask for: serial requests at 2 per second against `www.wikidata.org`, and one SPARQL query every 2 seconds in the separate `sparql` rate class. `WIKIDATA_USER_AGENT` and `WIKIDATA_MAILTO` feed the `User-Agent`; `WIKIDATA_TIMEOUT`, `WIKIDATA_MAX_RETRIES`, and the other shared fields of `bibliofabric.config.BaseApiSettings` also apply.
 
+## Examples
+
+Runnable scripts live in [`packages/bibliofabric/examples/wikidata/`](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/wikidata): a quickstart (entity get, search, bounded iteration, one SPARQL query), external-id lookup by DOI and ORCID, and a sync entity example.
+
 ## Where to go next
 
 - [Entities](entities.md) covers `wbgetentities`, batching, id iteration, and the `Special:EntityData` routes.

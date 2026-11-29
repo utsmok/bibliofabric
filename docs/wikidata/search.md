@@ -10,10 +10,12 @@ page = await client.search.search(query="douglas adams", language="en", type="it
 
 `search()` returns a `Page[EntitySearchResult]`. The `language`, `uselang`, `type`, and `strict_language` options map to the module's parameters; `page`, `page_size`, and `iterate()`'s paging use the module's `limit` and `continue` parameters.
 
-`wbsearchentities` reports no total, so `count()` raises `ConfigurationError`. `iterate()` and `collect()` walk `continue` offset pages until the API returns an empty page; `first()` returns the first hit or `None`:
+`wbsearchentities` reports no total, so `count()` raises `ConfigurationError`. `iterate()` and `collect()` walk `continue` offset pages until the API returns an empty page; `first()` returns the first hit or `None`. `iterate()` accepts the same `language`, `uselang`, `type`, and `strict_language` options as `search()`:
 
 ```python
-async for hit in client.search.iterate(query="adams", page_size=50, limit=200):
+async for hit in client.search.iterate(
+    query="adams", type="item", page_size=50, limit=200
+):
     ...
 ```
 
