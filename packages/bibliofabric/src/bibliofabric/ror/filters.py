@@ -53,8 +53,8 @@ def external_id_query(value: str, *, id_type: str | None = None) -> str:
 
     ROR compares ``external_ids.all`` with the stored spelling and case, so
     the clause ORs every spelling ROR may store: the value as given, an ISNI
-    in its grouped and its compact form, and a Wikidata id in upper case.
-    ROR's query parser cannot search a value that contains ``"``, ``\\`` or
+    in its grouped, its compact, and its hyphenated form, and a Wikidata id
+    in upper case. ROR's query parser cannot search a value that contains ``"``, ``\\`` or
     ``:``, so those raise :class:`ConfigurationError`; pass the bare id.
     """
     wanted = value.strip()
@@ -68,7 +68,11 @@ def external_id_query(value: str, *, id_type: str | None = None) -> str:
     candidates = [wanted]
     if id_type in (None, "isni"):
         grouped = normalize_isni(wanted)
-        candidates += [grouped, grouped.replace(" ", "")]
+        candidates += [
+            grouped,
+            grouped.replace(" ", ""),
+            grouped.replace(" ", "-"),
+        ]
     if id_type in (None, "wikidata"):
         candidates.append(normalize_wikidata_qid(wanted))
     phrases = dict.fromkeys(f'external_ids.all:"{item}"' for item in candidates)

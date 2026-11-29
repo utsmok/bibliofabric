@@ -156,7 +156,15 @@ class DoiClient(BaseApiClient):
         for key, values in (("index", index), ("type", type)):
             if values is None:
                 continue
-            entries = [values] if isinstance(values, int | str) else values
+            if isinstance(values, int | str):
+                entries: Sequence[int | str] = [values]
+            elif isinstance(values, Sequence):
+                entries = values
+            else:
+                raise ConfigurationError(
+                    f"handle() {key} takes one value or a list of values, "
+                    f"got {values!r}."
+                )
             for value in entries:
                 if isinstance(value, bool) or not str(value).strip():
                     raise ConfigurationError(

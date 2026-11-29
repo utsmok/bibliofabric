@@ -335,7 +335,7 @@ def test_totals_reject_a_body_that_is_not_an_array(client, httpx_mock):
 
 
 def test_prefix_totals_reject_a_blank_client_id_before_sending(client, httpx_mock):
-    for blank in ["  ", "", ["  "], []]:
+    for blank in ["  ", "", ["  "], [], ["cern.zenodo", "  "]]:
         with pytest.raises(ConfigurationError, match="client_id"):
             client.prefixes.totals(blank)
     assert not httpx_mock.get_requests()

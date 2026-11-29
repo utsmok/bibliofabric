@@ -105,7 +105,7 @@ class LtwaSyncClient:
             page=page,
             page_size=page_size,
             search=search,
-            languages=list(languages or ()),
+            languages=list(_sequence(languages)),
             sort=sort,
             order=order,
         )

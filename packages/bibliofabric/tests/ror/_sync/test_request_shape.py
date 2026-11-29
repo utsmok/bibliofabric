@@ -364,7 +364,8 @@ def test_find_by_external_id_searches_every_spelling(client, httpx_mock):
         "page": "1",
         "query.advanced": (
             'external_ids.all:"0000000403998953" '
-            'OR external_ids.all:"0000 0004 0399 8953"'
+            'OR external_ids.all:"0000 0004 0399 8953" '
+            'OR external_ids.all:"0000-0004-0399-8953"'
         ),
         "all_status": "true",
     }

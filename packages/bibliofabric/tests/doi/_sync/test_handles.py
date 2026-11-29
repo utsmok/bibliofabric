@@ -103,6 +103,13 @@ def test_handle_rejects_a_boolean_filter_value(client, httpx_mock):
     assert not httpx_mock.get_requests()
 
 
+def test_handle_rejects_a_scalar_filter_of_the_wrong_type(client, httpx_mock):
+    """A scalar that is neither an int nor a str raises before a request."""
+    with pytest.raises(ConfigurationError, match="index"):
+        client.handle("10.1038/nature12373", index=1.5)
+    assert not httpx_mock.get_requests()
+
+
 def test_handle_raises_on_a_failure_response_code(client, httpx_mock):
     """An HTTP 200 body with a failure ``responseCode`` is an upstream error."""
     httpx_mock.add_response(

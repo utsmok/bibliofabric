@@ -272,7 +272,7 @@ class PrefixesClient(DataCiteResourceClient[DataCitePrefix]):
         empty list.
         """
         values = [client_id] if isinstance(client_id, str) else list(client_id)
-        if not any(str(value).strip() for value in values):
+        if not values or not all(str(value).strip() for value in values):
             raise ConfigurationError(
                 "PrefixesClient.totals requires a non-empty client_id: "
                 "the route answers 204 No Content without client-id."

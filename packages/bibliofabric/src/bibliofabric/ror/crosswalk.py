@@ -12,7 +12,7 @@ from bibliofabric.ids import normalize_doi
 #: DOI prefix of the Crossref Funder Registry (now maintained inside ROR).
 FUNDREF_DOI_PREFIX = "10.13039/"
 
-#: FundRef ids are 6 to 12 digits (``100006`, `100000001`, `501100001834`).
+#: FundRef ids are 6 to 12 digits (``100006``, ``100000001``, ``501100001834``).
 _FUNDREF_ID_PATTERN = re.compile(r"^\d{6,12}$")
 
 

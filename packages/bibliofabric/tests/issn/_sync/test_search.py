@@ -193,7 +193,7 @@ def test_ltwa_rejects_unknown_sort_values(client):
 
 def test_ltwa_wraps_a_bare_languages_string(client, httpx_mock):
     httpx_mock.add_response(text=LTWA_HTML)
-    client.ltwa.page(search="aachen", languages="ger")
+    page = client.ltwa.page(search="aachen", languages="ger")
     assert last_params(httpx_mock) == [
         ("page", "1"),
         ("page_size", "20"),
@@ -202,6 +202,7 @@ def test_ltwa_wraps_a_bare_languages_string(client, httpx_mock):
         ("search", "aachen"),
         ("languages", "ger"),
     ]
+    assert page.languages == ["ger"]
 
 
 def test_ltwa_iterate_limit_zero_sends_no_request(client, httpx_mock):
