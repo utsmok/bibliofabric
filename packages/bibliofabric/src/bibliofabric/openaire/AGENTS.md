@@ -14,6 +14,9 @@ src/bibliofabric/openaire/
     client.py           # OpenAireClient(BaseApiClient): auth resolution, two hosts,
                         # resources as cached properties, mailto on V4 requests
     resources.py        # GraphResource, entity resources, LinksResource, ScholixResource
+                        # ResearchProductsResource.get and PersonsResource.get accept
+                        # DOI- and ORCID-shaped ids, resolving through ids.doi /
+                        # ids.original filters and raising NotFoundError on no match
   _sync/                # Generated sync twins (scripts/unasync.py; never edit by hand)
     client.py           # OpenAireSyncClient(SyncBaseApiClient)
     resources.py        # SyncGraphResource, Sync*Resource

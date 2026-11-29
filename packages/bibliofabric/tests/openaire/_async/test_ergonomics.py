@@ -5,6 +5,7 @@ import pytest
 from bibliofabric.openaire import (
     RELATION_INVERSES,
     ConfigurationError,
+    NotFoundError,
     relation_inverse,
 )
 
@@ -139,3 +140,48 @@ async def test_item_path_accepts_int_and_rejects_empty(client):
     assert client.research_products.item_path(12345) == "v3/research-products/12345"
     with pytest.raises(ConfigurationError, match="non-empty id"):
         client.research_products.item_path("   ")
+
+
+async def test_product_get_resolves_doi_through_ids_filter(httpx_mock, client):
+    httpx_mock.add_response(**json_response(load("rp_page.json")))
+    record = await client.research_products.get("https://doi.org/10.1038/Nature12373")
+    params = params_of(httpx_mock.get_request())
+    assert params["filter"] == "ids.doi:10.1038/nature12373"
+    assert params["page_size"] == "1"
+    assert record.id
+
+
+async def test_product_get_raises_not_found_for_unknown_doi(httpx_mock, client):
+    httpx_mock.add_response(**json_response(EMPTY_PAGE))
+    with pytest.raises(NotFoundError):
+        await client.research_products.get("10.1234/missing")
+    path = httpx_mock.get_request().url.path
+    assert path.endswith("/v4/research-products")
+
+
+async def test_person_get_resolves_orcid_through_ids_original(httpx_mock, client):
+    httpx_mock.add_response(**json_response(load("persons_page.json")))
+    person = await client.persons.get("0000-0002-1825-0097")
+    params = params_of(httpx_mock.get_request())
+    assert params["filter"] == "ids.original:0000-0002-1825-0097"
+    assert params["page_size"] == "1"
+    assert person.id
+
+
+async def test_person_get_raises_not_found_for_unknown_orcid(httpx_mock, client):
+    httpx_mock.add_response(**json_response(EMPTY_PAGE))
+    with pytest.raises(NotFoundError):
+        await client.persons.get("https://orcid.org/0000-0002-1825-0097")
+    assert httpx_mock.get_request().url.path.endswith("/v4/persons")
+
+
+async def test_get_still_accepts_internal_ids(httpx_mock, client):
+    httpx_mock.add_response(**json_response(load("rp_by_id.json")))
+    record = await client.research_products.get(
+        "doi_dedup___::f1fa2076e55135dec9460db8704912d7"
+    )
+    path = httpx_mock.get_request().url.path
+    assert path.endswith(
+        "/v3/research-products/doi_dedup___::f1fa2076e55135dec9460db8704912d7"
+    )
+    assert record.id

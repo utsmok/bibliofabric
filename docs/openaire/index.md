@@ -87,7 +87,20 @@ attribute of `OpenAireSyncClient` (`research_products`, `projects`,
 
 Every entity resource supports `search`, `iterate`, `collect`, `first`,
 `count`, `facets`, and `group_by`. `get(id)` reads the V3 by-id route
-because V4 has none. See the usage pages for each resource family.
+because V4 has none; it takes internal OpenAIRE ids (they contain `::`), and
+`research_products.get` also accepts DOIs and `persons.get` accepts ORCID
+iDs, resolving each through the matching filter and raising `NotFoundError`
+when nothing matches. See the usage pages for each resource family.
+
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/openaire](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/openaire):
+a quickstart (DOI lookup, get, search, bounded iterate), the same calls with
+the sync client, batch DOI lookups with sparse field fetches and
+aggregations, and relations through the Graph links route and Scholix. Each
+script states its run command in its docstring; details are in
+`examples/openaire/README.md`.
 
 ## Documentation
 

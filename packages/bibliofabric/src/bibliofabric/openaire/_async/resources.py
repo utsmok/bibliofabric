@@ -1,6 +1,7 @@
 """Resource clients for the OpenAIRE Graph and Scholexplorer APIs."""
 
 import logging
+import re
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from typing import Any, ClassVar
 from urllib.parse import quote
@@ -9,8 +10,8 @@ from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, OnError, ResourceClient, validate_model
 from bibliofabric._async._concurrency import run_bounded
-from bibliofabric.exceptions import ConfigurationError, ValidationError
-from bibliofabric.ids import normalize_doi, normalize_orcid
+from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
+from bibliofabric.ids import is_doi, normalize_doi, normalize_orcid
 from bibliofabric.paging import Page, QueryDialect
 
 from ..dialect import (
@@ -44,6 +45,13 @@ from ..models import (
 )
 
 logger = logging.getLogger(__name__)
+
+_ORCID_PATTERN = re.compile(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]")
+
+
+def _orcid_shaped(value: str) -> bool:
+    """Whether ``value`` looks like an ORCID iD in any usual spelling."""
+    return bool(_ORCID_PATTERN.fullmatch(normalize_orcid(value)))
 
 
 class GraphResource[E: BaseModel](ResourceClient[E]):
@@ -274,6 +282,33 @@ class PersonsResource(GraphResource[Person]):
     filters_model = PersonsFilters
     batch_size = 50
 
+    async def get(
+        self,
+        id: str | int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> Person:
+        """Accept ORCID-shaped ids by resolving them through ``ids.original``.
+
+        V4 has no by-id route and V3 takes internal OpenAIRE ids only, which
+        An ORCID-shaped id therefore resolves through the ``ids.original``
+        filter; internal ids keep the V3 by-id route. Raises
+        :class:`NotFoundError` when no person record matches.
+        """
+        text = str(id).strip()
+        if _orcid_shaped(text):
+            match = await self.first(
+                {"ids.original": normalize_orcid(text)}, select=select, params=params
+            )
+            if match is None:
+                raise NotFoundError(
+                    f"No OpenAIRE person record matches ORCID iD "
+                    f"{normalize_orcid(text)!r}."
+                )
+            return match
+        return await super().get(id, select=select, params=params)
+
     def record_keys(self, entity: Person, field: str) -> list[str]:
         if field == "ids.original":
             keys = [normalize_orcid(value) for value in entity.originalId]
@@ -378,6 +413,33 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
         }
     )
     batch_size = 50
+
+    async def get(
+        self,
+        id: str | int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> ResearchProduct:
+        """Accept DOI-shaped ids by resolving them through ``ids.doi``.
+
+        V4 has no by-id route and V3 takes internal OpenAIRE ids only, which
+        cannot be derived from a DOI locally. A DOI-shaped id (bare or a
+        resolver URL) therefore resolves through the ``ids.doi`` filter;
+        internal ids keep the V3 by-id route. Raises :class:`NotFoundError`
+        when no product matches.
+        """
+        text = str(id).strip()
+        if is_doi(text):
+            record = await self.first(
+                {"ids.doi": normalize_doi(text)}, select=select, params=params
+            )
+            if record is None:
+                raise NotFoundError(
+                    f"No OpenAIRE research product matches DOI {normalize_doi(text)!r}."
+                )
+            return record
+        return await super().get(id, select=select, params=params)
 
     def __init__(self, client: BaseApiClient, links: LinksResource) -> None:
         super().__init__(client)

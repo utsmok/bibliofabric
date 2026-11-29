@@ -39,9 +39,7 @@ async def main():
         )
         print(page.total, len(page.results))
 
-        async for author in client.authors.iterate(
-            {"last_known_institutions.id": "I1290904741"}
-        ):
+        async for author in client.authors.iterate(query="chemistry", limit=10):
             print(author.display_name)
 
 
@@ -66,9 +64,7 @@ with OpenAlexSyncClient() as client:
     )
     print(page.total, len(page.results))
 
-    for author in client.authors.iterate(
-        {"last_known_institutions.id": "I1290904741"}, limit=5
-    ):
+    for author in client.authors.iterate(query="chemistry", limit=5):
         print(author.display_name)
 ```
 
@@ -77,6 +73,15 @@ Use the async client in asyncio applications and for many concurrent requests. U
 ## Settings
 
 `OpenAlexSettings` loads from environment variables prefixed with `OPENALEX_`: `OPENALEX_API_KEY`, `OPENALEX_AUTH_SCHEME`, `OPENALEX_MAX_REQUESTS_PER_SECOND`, `OPENALEX_MAX_CONCURRENCY`, `OPENALEX_RATE_LIMITS` (JSON, default `{"semantic": 1.0}`), `OPENALEX_TIMEOUT`, `OPENALEX_MAX_RETRIES`, `OPENALEX_MAX_RETRY_WAIT`, `OPENALEX_USER_AGENT`.
+
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/openalex](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/openalex):
+a quickstart (get, count, search, bounded iterate), the same calls with the
+sync client, typed filters with cursor iteration, and batch DOI lookups with
+the citation-graph helpers. Each script states its run command in its
+docstring; details are in `examples/openalex/README.md`.
 
 ## Where to go next
 

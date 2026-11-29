@@ -65,7 +65,13 @@ product = await client.research_products.get("doi_dedup___::<identifier>")
 ```
 
 `get` reads `/v3/research-products/{id}`; colons in the identifier stay
-unencoded.
+unencoded. A DOI-shaped id (bare or a `https://doi.org/` URL) resolves
+through the `ids.doi` filter instead and raises `NotFoundError` when no
+product matches:
+
+```python
+product = await client.research_products.get("10.1038/nature12373")
+```
 
 ## Batch lookups
 
