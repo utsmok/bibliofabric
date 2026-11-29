@@ -56,7 +56,8 @@ A pace of 2 requests per second therefore fails on a long iteration over a searc
 
 - Verified record sorts are `bestmatch` (the default), `mostrecent`, and
   `-mostrecent`. Any other value answers HTTP 400 (`Invalid sort option`).
-- `mostrecent` orders by last update, not by publication date. To find the
+- `mostrecent` orders by last update, newest first; `-mostrecent` reverses
+  it to oldest first. Neither orders by publication date. To find the
   newest release of a concept, use `versions()` or `latest()` instead.
 - The `communities` query parameter accepts a slug
   (`communities=ror-data`), and the same clause works inside `q`

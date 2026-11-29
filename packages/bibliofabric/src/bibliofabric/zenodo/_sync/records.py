@@ -91,9 +91,10 @@ class ZenodoRecordsSyncClient(ZenodoResourceSyncClient[ZenodoRecord]):
 
         ``query`` is an Elasticsearch query string (build clauses with
         :mod:`bibliofabric.zenodo.filters`). ``sort`` accepts ``bestmatch``,
-        ``mostrecent``, and ``-mostrecent``; ``mostrecent`` orders by last
-        update, not by publication date. ``all_versions`` counts every
-        version of each matching concept, not only the newest.
+        ``mostrecent``, and ``-mostrecent``; ``mostrecent`` puts the most
+        recently updated records first and ``-mostrecent`` the oldest first,
+        both by last update, not by publication date. ``all_versions`` counts
+        every version of each matching concept, not only the newest.
         :attr:`Page.meta` carries the facet counts (``access_status``,
         ``file_type``, ``publication_date``, ``resource_type``,
         ``subject``).

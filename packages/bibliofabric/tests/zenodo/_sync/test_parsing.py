@@ -2,6 +2,7 @@
 """Fixture parsing: trimmed real payloads validate against the models."""
 
 import pytest
+from pydantic import ValidationError as PydanticValidationError
 
 from bibliofabric.zenodo import ZenodoCommunity, ZenodoFiles, ZenodoRecord
 
@@ -132,3 +133,8 @@ def test_error_bodies_are_plain_json(name):
     body = load_fixture(name)
     assert isinstance(body.get("status"), int)
     assert isinstance(body.get("message"), str)
+
+
+def test_record_requires_the_id():
+    with pytest.raises(PydanticValidationError):
+        ZenodoRecord.model_validate({})

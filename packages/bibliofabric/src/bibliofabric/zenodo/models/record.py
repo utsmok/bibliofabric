@@ -178,7 +178,7 @@ class ZenodoRecord(BaseModel):
     ``files``, ...).
     """
 
-    id: int | None = None
+    id: int
     recid: SafeStr | None = None
     conceptrecid: SafeStr | None = None
     conceptdoi: str | None = None

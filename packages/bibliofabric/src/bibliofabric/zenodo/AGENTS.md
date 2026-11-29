@@ -44,8 +44,9 @@ ZenodoClient / ZenodoSyncClient        # _async/client.py -> _sync/client.py
 - Unauthenticated page size caps at 25 (`ZENODO_MAX_PAGE_SIZE`); the
   Elasticsearch `max_result_window` of 10,000 caps deep paging and is
   checked client-side via `max_offset`.
-- Verified record sorts: `bestmatch` (default), `mostrecent`, `-mostrecent`
-  (`RECORD_SORT_OPTIONS`). `mostrecent` orders by last update.
+- Verified record sorts: `bestmatch` (default), `mostrecent` (newest
+  update first), `-mostrecent` (oldest first)
+  (`RECORD_SORT_OPTIONS`). Both order by last update, not publication date.
 - Rate limits (verified 2026-11-28, without a token): the two search
   routes (`/records` and `/communities/{slug}/records`) allow 30 requests
   per minute; every other route allows 133. The client paces the search

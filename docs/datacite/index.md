@@ -83,6 +83,14 @@ with DataCiteSyncClient() as client:
 30), `DATACITE_MAX_RETRIES` (default 3), `DATACITE_MAX_RETRY_WAIT`,
 `DATACITE_USER_AGENT`, and `DATACITE_MAILTO`.
 
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/datacite](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/datacite):
+`quickstart.py` for DOI lookup, search, and bounded cursor iteration;
+`dois_sync.py` for `DataCiteSyncClient`; and `rest_vs_graphql.py` for
+reading one DOI through both the REST and the GraphQL API.
+
 ## Where to go next
 
 - One usage page per resource family: [dois](usage/dois.md),

@@ -34,13 +34,14 @@ from bibliofabric.zenodo import all_of, community, phrase, resource_type
 page = await client.records.search(
     {"type": "dataset"},
     query=all_of(community("ror-data"), phrase("title", "ROR Data")),
-    sort="mostrecent",  # orders by last update, not publication date
+    sort="mostrecent",  # newest update first; -mostrecent is oldest first
 )
 print(page.total, page.meta["aggregations"].keys())
 ```
 
 Verified sorts are `bestmatch` (the default), `mostrecent`, and
-`-mostrecent`. Page sizes above 25 are clamped by the client, because
+`-mostrecent`. Both `mostrecent` variants order by last update, not by
+publication date. Page sizes above 25 are clamped by the client, because
 Zenodo rejects larger unauthenticated requests with HTTP 400.
 
 By default a search answers only the newest version of each concept. Pass

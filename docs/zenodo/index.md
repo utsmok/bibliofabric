@@ -92,6 +92,15 @@ that you set applies to every class, unless you also set
 `ZENODO_RATE_LIMITS`. Zenodo rejects requests without a `User-Agent`
 header, and the client always sends one.
 
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/zenodo](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/zenodo):
+`quickstart.py` for record search, `get()`, and bounded iteration;
+`files.py` for file listing and a small download into a temporary
+directory; `oaipmh.py` for the OAI-PMH verbs; and `records_sync.py` for
+`ZenodoSyncClient`.
+
 ## Where to go next
 
 - One usage page per resource family: [records](usage/records.md),
