@@ -2,7 +2,7 @@
 
 ``ROR_DIALECT`` tells bibliofabric how ROR names its query parameters. The
 resource-client base that consumes these constants lives in
-:mod:`bibliofabric.ror._async.dialect` (its sync twin is generated from it).
+:mod:`bibliofabric.ror._async.resources` (its sync twin is generated from it).
 """
 
 from bibliofabric.paging import QueryDialect

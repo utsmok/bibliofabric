@@ -3,7 +3,7 @@
 Reference: https://graph.openaire.eu/docs/data-model/entities/organization
 """
 
-from pydantic import Field, computed_field
+from pydantic import Field
 
 from bibliofabric import SafeList, SafeStr
 
@@ -32,23 +32,25 @@ class Organization(BaseEntity):
     ``BaseEntity``.
     """
 
-    legalShortName: SafeStr = ""
-    legalName: SafeStr = ""
-    alternativeNames: SafeList[str] = Field(default_factory=list)
-    websiteUrl: str | None = None
+    legal_short_name: SafeStr = Field(default="", alias="legalShortName")
+    legal_name: SafeStr = Field(default="", alias="legalName")
+    alternative_names: SafeList[str] = Field(
+        default_factory=list, alias="alternativeNames"
+    )
+    website_url: str | None = Field(default=None, alias="websiteUrl")
     country: SafeCountry = Field(default_factory=Country)
     pids: SafeList[Pid] = Field(default_factory=list)
-    originalIds: SafeList[str] = Field(default_factory=list)
-    collectedFrom: SafeList[SafeCfHbKeyValue] = Field(default_factory=list)
+    original_ids: SafeList[str] = Field(default_factory=list, alias="originalIds")
+    collected_from: SafeList[SafeCfHbKeyValue] = Field(
+        default_factory=list, alias="collectedFrom"
+    )
     fundings: SafeList[FundingHierarchy] = Field(default_factory=list)
     links: SafeList[RelatedRecord] = Field(default_factory=list)
 
-    @computed_field
     @property
     def ror_id(self) -> str | None:
         return extract_pid_by_scheme(self.pids, "ror")
 
-    @computed_field
     @property
     def country_code(self) -> str | None:
         return (
@@ -59,8 +61,8 @@ class Organization(BaseEntity):
 
     def __str__(self) -> str:
         parts = []
-        if self.legalName:
-            parts.append(self.legalName)
+        if self.legal_name:
+            parts.append(self.legal_name)
         if self.country_code:
             parts.append(f"({self.country_code})")
         if self.ror_id:

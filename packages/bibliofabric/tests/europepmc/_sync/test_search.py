@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from bibliofabric import APIError, ConfigurationError, ValidationError
-from bibliofabric.europepmc import SearchResult
+from bibliofabric.europepmc import Article
 
 from ..conftest import core_record, lite_record, load_fixture, search_envelope
 
@@ -14,7 +14,7 @@ from ..conftest import core_record, lite_record, load_fixture, search_envelope
 def test_search_sends_europepmc_params(httpx_mock, client):
     httpx_mock.add_response(json=search_envelope([lite_record()], hit_count=5_670_999))
 
-    page = client.search.search(query="cancer", result_type="lite", synonym=True)
+    page = client.articles.search(query="cancer", result_type="lite", synonym=True)
 
     request = httpx_mock.get_requests()[0]
     assert request.url.path == "/europepmc/webservices/rest/search"
@@ -25,12 +25,12 @@ def test_search_sends_europepmc_params(httpx_mock, client):
     assert request.url.params["pageSize"] == "25"
     assert request.headers["Accept"] == "application/json"
     assert page.total == 5_670_999
-    assert isinstance(page.results[0], SearchResult)
+    assert isinstance(page.results[0], Article)
 
 
 def test_search_page_size_is_capped_at_1000(httpx_mock, client):
     httpx_mock.add_response(json=search_envelope([lite_record()]))
-    client.search.search(query="cancer", page_size=5000)
+    client.articles.search(query="cancer", page_size=5000)
     assert httpx_mock.get_requests()[0].url.params["pageSize"] == "1000"
 
 
@@ -38,7 +38,7 @@ def test_search_cursor_paging(httpx_mock, client):
     first = load_fixture("search_cursor_page1.json")
     httpx_mock.add_response(json=first)
 
-    page = client.search.search(query="cancer", cursor=first["nextCursorMark"])
+    page = client.articles.search(query="cancer", cursor=first["nextCursorMark"])
 
     request = httpx_mock.get_requests()[0]
     assert request.url.params["cursorMark"] == first["nextCursorMark"]
@@ -52,7 +52,9 @@ def test_search_iterate_stops_on_repeated_cursor(httpx_mock, client):
     httpx_mock.add_response(json=last_page)
     httpx_mock.add_response(json=done)
 
-    records = [record for record in client.search.iterate(query="cancer", page_size=25)]
+    records = [
+        record for record in client.articles.iterate(query="cancer", page_size=25)
+    ]
 
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
@@ -64,24 +66,24 @@ def test_search_iterate_stops_on_repeated_cursor(httpx_mock, client):
 
 def test_search_sort_is_sent_verbatim(httpx_mock, client):
     httpx_mock.add_response(json=search_envelope([lite_record()]))
-    client.search.search(query="cancer", sort="P_PDATE_D desc")
+    client.articles.search(query="cancer", sort="P_PDATE_D desc")
     assert httpx_mock.get_requests()[0].url.params["sort"] == "P_PDATE_D desc"
 
 
 def test_search_rejects_unknown_sort_field(client):
     with pytest.raises(ConfigurationError):
-        client.search._normalize_sort("banana desc")
+        client.articles._normalize_sort("banana desc")
 
 
 def test_search_normalize_sort_joins_sequences_with_a_space(client):
-    assert client.search._normalize_sort(["CITED", "desc"]) == "CITED desc"
-    assert client.search._normalize_sort("PDATE asc") == "PDATE asc"
+    assert client.articles._normalize_sort(["CITED", "desc"]) == "CITED desc"
+    assert client.articles._normalize_sort("PDATE asc") == "PDATE asc"
 
 
 def test_fields_endpoint(httpx_mock, client):
     httpx_mock.add_response(json=load_fixture("fields.json"))
-    fields = client.search.fields()
-    assert "ACCESSION_ID" in fields
+    terms = client.articles.index_terms()
+    assert "ACCESSION_ID" in terms
     request = httpx_mock.get_requests()[0]
     assert request.url.path == "/europepmc/webservices/rest/fields"
 
@@ -103,7 +105,7 @@ def test_preprints_without_query_searches_the_source(httpx_mock, client):
 def test_search_post_sends_form_body(httpx_mock, client):
     httpx_mock.add_response(json=search_envelope([lite_record()], hit_count=42))
 
-    page = client.search.search_post(
+    page = client.articles.search_post(
         query="cancer", result_type="lite", synonym=True, cursor="AoIIP9Pb"
     )
 
@@ -119,7 +121,7 @@ def test_search_post_sends_form_body(httpx_mock, client):
         "application/x-www-form-urlencoded"
     )
     assert page.total == 42
-    assert isinstance(page.results[0], SearchResult)
+    assert isinstance(page.results[0], Article)
 
 
 def test_search_post_iterate_stops_on_repeated_cursor(httpx_mock, client):
@@ -129,7 +131,7 @@ def test_search_post_iterate_stops_on_repeated_cursor(httpx_mock, client):
     httpx_mock.add_response(json=done)
 
     records = [
-        record for record in client.search.iterate_post(query="cancer", page_size=2)
+        record for record in client.articles.iterate_post(query="cancer", page_size=2)
     ]
 
     requests = httpx_mock.get_requests()
@@ -143,7 +145,7 @@ def test_search_sends_result_type_idlist(httpx_mock, client):
         json=search_envelope([{"id": "23903748", "source": "MED"}], hit_count=5_670_999)
     )
 
-    page = client.search.search(query="cancer", result_type="idlist")
+    page = client.articles.search(query="cancer", result_type="idlist")
 
     request = httpx_mock.get_requests()[0]
     assert request.url.params["resultType"] == "idlist"
@@ -154,7 +156,7 @@ def test_search_sends_result_type_idlist(httpx_mock, client):
 def test_search_sort_list_is_joined_with_a_space(httpx_mock, client):
     httpx_mock.add_response(json=search_envelope([lite_record()]))
 
-    client.search.search(query="cancer", sort=["CITED", "desc"])
+    client.articles.search(query="cancer", sort=["CITED", "desc"])
 
     assert httpx_mock.get_requests()[0].url.params["sort"] == "CITED desc"
 
@@ -171,14 +173,14 @@ def test_search_error_bean_body_raises_api_error(httpx_mock, client):
         headers={"content-type": "application/xml"},
     )
     with pytest.raises(APIError):
-        client.search.search(query="cancer", result_type="lite")
+        client.articles.search(query="cancer", result_type="lite")
 
 
 def test_search_bad_record_raises_validation_error_with_context(httpx_mock, client):
     httpx_mock.add_response(json=search_envelope([lite_record(citedByCount="many")]))
 
     with pytest.raises(ValidationError) as error:
-        client.search.search(query="cancer", result_type="core")
+        client.articles.search(query="cancer", result_type="core")
 
     assert error.value.response is not None
     assert error.value.response.status_code == 200
@@ -188,36 +190,29 @@ def test_search_bad_record_raises_validation_error_with_context(httpx_mock, clie
 def test_search_post_rejects_unknown_on_error(client):
     bad: Any = "ignore"
     with pytest.raises(ConfigurationError, match="on_error"):
-        client.search.search_post(query="cancer", on_error=bad)
+        client.articles.search_post(query="cancer", on_error=bad)
 
 
 def test_iterate_post_rejects_unknown_on_error(client):
     bad: Any = "ignore"
     with pytest.raises(ConfigurationError, match="on_error"):
-        [record for record in client.search.iterate_post(query="cancer", on_error=bad)]
+        [
+            record
+            for record in client.articles.iterate_post(query="cancer", on_error=bad)
+        ]
 
 
 def test_iterate_post_limit_zero_sends_no_request(httpx_mock, client):
-    records = [record for record in client.search.iterate_post(query="cancer", limit=0)]
+    records = [
+        record for record in client.articles.iterate_post(query="cancer", limit=0)
+    ]
     assert records == []
     assert httpx_mock.get_requests() == []
 
 
-def test_search_exists_is_unsupported(httpx_mock, client):
-    with pytest.raises(ConfigurationError, match="client.articles.exists"):
-        client.search.exists("PMC13810549")
-    assert httpx_mock.get_requests() == []
-
-
-def test_search_get_is_unsupported(httpx_mock, client):
-    with pytest.raises(ConfigurationError, match="client.articles.get"):
-        client.search.get("PMC13810549")
-    assert httpx_mock.get_requests() == []
-
-
 def test_search_batch_get_is_unsupported(httpx_mock, client):
-    with pytest.raises(ConfigurationError, match="EXT_ID"):
-        client.search.batch_get(["23903748"])
+    with pytest.raises(ConfigurationError, match=r"get\(\) per id"):
+        client.articles.batch_get(["23903748"])
     assert httpx_mock.get_requests() == []
 
 
@@ -267,7 +262,7 @@ def test_preprints_batch_get_is_unsupported(httpx_mock, client):
 
 def test_iterate_post_negative_limit_raises(client):
     with pytest.raises(ConfigurationError):
-        [record for record in client.search.iterate_post(query="cancer", limit=-1)]
+        [record for record in client.articles.iterate_post(query="cancer", limit=-1)]
 
 
 def test_iterate_post_calls_on_page(httpx_mock, client):
@@ -281,7 +276,7 @@ def test_iterate_post_calls_on_page(httpx_mock, client):
     def checkpoint(number: int, cursor: str | None) -> None:
         pages.append((number, cursor))
 
-    for _ in client.search.iterate_post(
+    for _ in client.articles.iterate_post(
         query="cancer", page_size=1, on_page=checkpoint
     ):
         pass

@@ -19,6 +19,7 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiSyncClient, Page, attached_request, validate_model
+from bibliofabric._sync.resources import walk_pages
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_doi, normalize_ror
 
@@ -95,40 +96,85 @@ class _RoutesResource:
             meta=unwrapper.meta(body),
         )
 
+    def _walk[M: BaseModel](
+        self,
+        path_at: Callable[[int], str],
+        model: type[M],
+        params: Mapping[str, Any] | None = None,
+        *,
+        limit: int | None = None,
+    ) -> Iterator[M]:
+        """Walk the route cursor by cursor with the shared page walk."""
+
+        def fetch_page(state: str | None) -> tuple[list[M], str | None]:
+            body, response = self._fetch(path_at(int(state or 0)), params)
+            unwrapper = self._client._unwrapper
+            request = attached_request(response)
+            records = [
+                validate_model(model, record, request=request, response=response)
+                for record in unwrapper.results(body)
+            ]
+            return records, unwrapper.next_cursor(body)
+
+        return walk_pages(fetch_page, _identity, limit=limit)
+
     def _iterate[M: BaseModel](
         self,
         path_at: Callable[[int], str],
         model: type[M],
         params: Mapping[str, Any] | None = None,
     ) -> Iterator[M]:
-        cursor: int | None = 0
-        while cursor is not None:
-            body, response = self._fetch(path_at(cursor), params)
-            unwrapper = self._client._unwrapper
-            request = attached_request(response)
-            for record in unwrapper.results(body):
-                yield validate_model(model, record, request=request, response=response)
-            following = unwrapper.next_cursor(body)
-            cursor = int(following) if following is not None else None
+        """Walk the route without a bound."""
+        return self._walk(path_at, model, params)
 
     def _collect[M: BaseModel](
-        self, records: Iterator[M], *, limit: int | None
+        self,
+        path_at: Callable[[int], str],
+        model: type[M],
+        params: Mapping[str, Any] | None,
+        *,
+        limit: int | None,
     ) -> list[M]:
-        """Collect ``iterate()`` output into a list, optionally bounded.
+        """Collect one walked route into a list, optionally bounded.
 
         ``limit=0`` returns an empty list without a request; a negative
         ``limit`` raises ``ConfigurationError``.
         """
         if limit is not None and limit < 0:
             raise ConfigurationError(f"limit must not be negative, got {limit}.")
-        collected: list[M] = []
-        if limit == 0:
-            return collected
-        for record in records:
-            collected.append(record)
-            if limit is not None and len(collected) >= limit:
-                break
-        return collected
+        return [record for record in self._walk(path_at, model, params, limit=limit)]
+
+    def _first[M: BaseModel](
+        self,
+        path: str,
+        model: type[M],
+        params: Mapping[str, Any] | None = None,
+        *,
+        page_size: int,
+    ) -> M | None:
+        """Return the first record of the route at cursor 0, or ``None``."""
+        page = self._page(path, model, cursor=0, page_size=page_size, params=params)
+        return page.results[0] if page.results else None
+
+    def _count(self, path: str, params: Mapping[str, Any] | None = None) -> int:
+        """Return the envelope total of the route at cursor 0.
+
+        The API reports a total on every listing answer; a missing one is a
+        broken envelope, not an unknown count.
+        """
+        body, response = self._fetch(path, params)
+        total = self._client._unwrapper.total(body)
+        if total is None:
+            raise ConfigurationError(
+                f"{type(self).__name__}.count() cannot report a total: the "
+                "answer carries none."
+            )
+        return total
+
+
+def _identity[E](record: E) -> E:
+    """Pass a record through; the walk's per-record hook."""
+    return record
 
 
 def _category(category: str | None) -> dict[str, str] | None:
@@ -141,10 +187,17 @@ def _category(category: str | None) -> dict[str, str] | None:
     return {"category": wanted.lower().replace(" ", "_")}
 
 
-def _check_cursor(cursor: int) -> int:
-    if cursor < 0:
+def _check_cursor(cursor: int | str) -> int:
+    """Coerce one cursor (the library's ``Page.next_cursor`` is a string)."""
+    try:
+        value = int(str(cursor).strip())
+    except ValueError:
+        raise ConfigurationError(
+            f"cursor must be a non-negative integer or a cursor string, got {cursor!r}."
+        ) from None
+    if value < 0:
         raise ConfigurationError(f"cursor must be >= 0, got {cursor}.")
-    return cursor
+    return value
 
 
 def _recent_interval(posts: int | None, days: int | None) -> str:
@@ -200,7 +253,7 @@ def _ror(ror_id: str) -> str:
 class DetailsSyncResource(_RoutesResource):
     """Preprint metadata from the ``details`` routes (30 records per page)."""
 
-    def get(self, doi: str, *, server: str | None = None) -> list[Preprint]:
+    def by_doi(self, doi: str, *, server: str | None = None) -> list[Preprint]:
         """Return every version of one preprint, oldest first.
 
         ``doi`` accepts the bare DOI, a ``doi.org`` URL, and the content
@@ -221,61 +274,100 @@ class DetailsSyncResource(_RoutesResource):
 
     def search(
         self,
-        server: str,
         start: date | str,
         end: date | str,
         *,
-        cursor: int = 0,
+        server: str | None = None,
+        cursor: int | str = 0,
         category: str | None = None,
     ) -> Page[Preprint]:
         """Return one page of the preprint versions posted between two dates.
 
-        ``category`` filters by subject category (``cell biology`` or
-        ``cell_biology``). ``page.next_cursor`` is the next offset.
+        ``server`` defaults to ``biorxiv``. ``cursor`` accepts the
+        ``page.next_cursor`` value of the previous page. ``category``
+        filters by subject category (``cell biology`` or ``cell_biology``).
         """
         path = (
-            f"details/{server_segment(server)}/{date_range(start, end)}"
+            f"details/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
             f"/{_check_cursor(cursor)}"
         )
         return self._page(
             path,
             Preprint,
-            cursor=cursor,
+            cursor=_check_cursor(cursor),
             page_size=DETAILS_PAGE_SIZE,
             params=_category(category),
         )
 
     def iterate(
         self,
-        server: str,
         start: date | str,
         end: date | str,
         *,
+        server: str | None = None,
         category: str | None = None,
     ) -> Iterator[Preprint]:
         """Yield every preprint version posted between two dates."""
-        prefix = f"details/{server_segment(server)}/{date_range(start, end)}"
+        prefix = (
+            f"details/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
+        )
         return self._iterate(
             lambda cursor: f"{prefix}/{cursor}", Preprint, _category(category)
         )
 
     def collect(
         self,
-        server: str,
         start: date | str,
         end: date | str,
         *,
+        server: str | None = None,
         category: str | None = None,
         limit: int | None = None,
     ) -> list[Preprint]:
         """Collect ``iterate()`` output into a list, optionally bounded."""
         return self._collect(
-            self.iterate(server, start, end, category=category), limit=limit
+            lambda cursor: f"{self._prefix(start, end, server=server)}/{cursor}",
+            Preprint,
+            _category(category),
+            limit=limit,
         )
+
+    def first(
+        self,
+        start: date | str,
+        end: date | str,
+        *,
+        server: str | None = None,
+        category: str | None = None,
+    ) -> Preprint | None:
+        """Return the first preprint version posted between two dates."""
+        return self._first(
+            f"{self._prefix(start, end, server=server)}/0",
+            Preprint,
+            _category(category),
+            page_size=DETAILS_PAGE_SIZE,
+        )
+
+    def count(
+        self,
+        start: date | str,
+        end: date | str,
+        *,
+        server: str | None = None,
+        category: str | None = None,
+    ) -> int:
+        """Return the number of preprint versions posted between two dates."""
+        return self._count(
+            f"{self._prefix(start, end, server=server)}/0", _category(category)
+        )
+
+    def _prefix(self, start: date | str, end: date | str, *, server: str | None) -> str:
+        """Return the ``details`` route up to the cursor segment."""
+        return f"details/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
 
     def recent(
         self,
-        server: str,
+        server: str | None = None,
         *,
         posts: int | None = None,
         days: int | None = None,
@@ -284,12 +376,12 @@ class DetailsSyncResource(_RoutesResource):
         """Return the most recent posts, by count or by days, in one page.
 
         Pass ``posts`` (the N newest versions) or ``days`` (everything of
-        the last N days). These upstream forms take no cursor, so the page
-        carries no ``next_cursor``.
+        the last N days). ``server`` defaults to ``biorxiv``. These upstream
+        forms take no cursor, so the page carries no ``next_cursor``.
         """
         interval = _recent_interval(posts, days)
         return self._page(
-            f"details/{server_segment(server)}/{interval}",
+            f"details/{server_segment(server or 'biorxiv')}/{interval}",
             Preprint,
             cursor=0,
             page_size=DETAILS_PAGE_SIZE,
@@ -301,7 +393,7 @@ class DetailsSyncResource(_RoutesResource):
 class PublishedSyncResource(_RoutesResource):
     """Preprints and the journal articles they became (100 records per page)."""
 
-    def get(self, doi: str, *, server: str | None = None) -> list[PublishedArticle]:
+    def by_doi(self, doi: str, *, server: str | None = None) -> list[PublishedArticle]:
         """Return the publication links of one preprint or journal DOI.
 
         ``doi`` accepts the bare DOI, a ``doi.org`` URL, and the content
@@ -321,48 +413,94 @@ class PublishedSyncResource(_RoutesResource):
         return links
 
     def search(
-        self, server: str, start: date | str, end: date | str, *, cursor: int = 0
+        self,
+        start: date | str,
+        end: date | str,
+        *,
+        server: str | None = None,
+        cursor: int | str = 0,
     ) -> Page[PublishedArticle]:
-        """Return one page of preprints published as articles between two dates."""
+        """Return one page of preprints published as articles between two dates.
+
+        ``server`` defaults to ``biorxiv``; ``cursor`` accepts the
+        ``page.next_cursor`` value of the previous page.
+        """
+        wanted_cursor = _check_cursor(cursor)
         path = (
-            f"pubs/{server_segment(server)}/{date_range(start, end)}"
-            f"/{_check_cursor(cursor)}"
+            f"pubs/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
+            f"/{wanted_cursor}"
         )
         return self._page(
-            path, PublishedArticle, cursor=cursor, page_size=PUBLISHED_PAGE_SIZE
+            path, PublishedArticle, cursor=wanted_cursor, page_size=PUBLISHED_PAGE_SIZE
         )
 
     def iterate(
-        self, server: str, start: date | str, end: date | str
+        self,
+        start: date | str,
+        end: date | str,
+        *,
+        server: str | None = None,
     ) -> Iterator[PublishedArticle]:
         """Yield every preprint published as an article between two dates."""
-        prefix = f"pubs/{server_segment(server)}/{date_range(start, end)}"
+        prefix = f"pubs/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
         return self._iterate(lambda cursor: f"{prefix}/{cursor}", PublishedArticle)
 
     def collect(
         self,
-        server: str,
         start: date | str,
         end: date | str,
         *,
+        server: str | None = None,
         limit: int | None = None,
     ) -> list[PublishedArticle]:
         """Collect ``iterate()`` output into a list, optionally bounded."""
-        return self._collect(self.iterate(server, start, end), limit=limit)
+        prefix = f"pubs/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
+        return self._collect(
+            lambda cursor: f"{prefix}/{cursor}",
+            PublishedArticle,
+            None,
+            limit=limit,
+        )
 
-    def by_publisher(
-        self, prefix: str, start: date | str, end: date | str, *, cursor: int = 0
+    def first(
+        self,
+        start: date | str,
+        end: date | str,
+        *,
+        server: str | None = None,
+    ) -> PublishedArticle | None:
+        """Return the first publication link posted between two dates."""
+        return self._first(
+            f"pubs/{server_segment(server or 'biorxiv')}/{date_range(start, end)}/0",
+            PublishedArticle,
+            page_size=PUBLISHED_PAGE_SIZE,
+        )
+
+    def count(
+        self,
+        start: date | str,
+        end: date | str,
+        *,
+        server: str | None = None,
+    ) -> int:
+        """Return the number of publication links posted between two dates."""
+        return self._count(
+            f"pubs/{server_segment(server or 'biorxiv')}/{date_range(start, end)}/0"
+        )
+
+    def search_by_publisher(
+        self, prefix: str, start: date | str, end: date | str, *, cursor: int | str = 0
     ) -> Page[PublishedArticle]:
         """Return one page of bioRxiv preprints published under a DOI prefix.
 
         ``prefix`` is the publisher DOI prefix, such as ``10.15252``.
         """
+        wanted_cursor = _check_cursor(cursor)
         path = (
-            f"publisher/{_doi_prefix(prefix)}/{date_range(start, end)}"
-            f"/{_check_cursor(cursor)}"
+            f"publisher/{_doi_prefix(prefix)}/{date_range(start, end)}/{wanted_cursor}"
         )
         return self._page(
-            path, PublishedArticle, cursor=cursor, page_size=PUBLISHED_PAGE_SIZE
+            path, PublishedArticle, cursor=wanted_cursor, page_size=PUBLISHED_PAGE_SIZE
         )
 
     def iterate_by_publisher(
@@ -372,13 +510,14 @@ class PublishedSyncResource(_RoutesResource):
         base = f"publisher/{_doi_prefix(prefix)}/{date_range(start, end)}"
         return self._iterate(lambda cursor: f"{base}/{cursor}", PublishedArticle)
 
-    def biorxiv(
-        self, start: date | str, end: date | str, *, cursor: int = 0
+    def search_biorxiv(
+        self, start: date | str, end: date | str, *, cursor: int | str = 0
     ) -> Page[PublishedArticle]:
         """Return one page of the ``pub`` route (bioRxiv only, fewer fields)."""
-        path = f"pub/{date_range(start, end)}/{_check_cursor(cursor)}"
+        wanted_cursor = _check_cursor(cursor)
+        path = f"pub/{date_range(start, end)}/{wanted_cursor}"
         return self._page(
-            path, PublishedArticle, cursor=cursor, page_size=PUBLISHED_PAGE_SIZE
+            path, PublishedArticle, cursor=wanted_cursor, page_size=PUBLISHED_PAGE_SIZE
         )
 
     def iterate_biorxiv(
@@ -426,39 +565,44 @@ class FundersSyncResource(_RoutesResource):
 
     def search(
         self,
-        server: str,
         ror_id: str,
         start: date | str,
         end: date | str,
         *,
-        cursor: int = 0,
+        server: str | None = None,
+        cursor: int | str = 0,
         category: str | None = None,
     ) -> Page[Preprint]:
-        """Return one page of preprint versions that declare the funder."""
+        """Return one page of preprint versions that declare the funder.
+
+        ``server`` defaults to ``biorxiv``.
+        """
+        wanted_cursor = _check_cursor(cursor)
         path = (
-            f"funder/{server_segment(server)}/{date_range(start, end)}"
-            f"/{_ror(ror_id)}/{_check_cursor(cursor)}"
+            f"funder/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
+            f"/{_ror(ror_id)}/{wanted_cursor}"
         )
         return self._page(
             path,
             Preprint,
-            cursor=cursor,
+            cursor=wanted_cursor,
             page_size=PUBLISHED_PAGE_SIZE,
             params=_category(category),
         )
 
     def iterate(
         self,
-        server: str,
         ror_id: str,
         start: date | str,
         end: date | str,
         *,
+        server: str | None = None,
         category: str | None = None,
     ) -> Iterator[Preprint]:
         """Yield every preprint version that declares the funder."""
         prefix = (
-            f"funder/{server_segment(server)}/{date_range(start, end)}/{_ror(ror_id)}"
+            f"funder/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
+            f"/{_ror(ror_id)}"
         )
         return self._iterate(
             lambda cursor: f"{prefix}/{cursor}", Preprint, _category(category)
@@ -466,18 +610,59 @@ class FundersSyncResource(_RoutesResource):
 
     def collect(
         self,
-        server: str,
         ror_id: str,
         start: date | str,
         end: date | str,
         *,
+        server: str | None = None,
         category: str | None = None,
         limit: int | None = None,
     ) -> list[Preprint]:
         """Collect ``iterate()`` output into a list, optionally bounded."""
-        return self._collect(
-            self.iterate(server, ror_id, start, end, category=category), limit=limit
+        prefix = (
+            f"funder/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
+            f"/{_ror(ror_id)}"
         )
+        return self._collect(
+            lambda cursor: f"{prefix}/{cursor}",
+            Preprint,
+            _category(category),
+            limit=limit,
+        )
+
+    def first(
+        self,
+        ror_id: str,
+        start: date | str,
+        end: date | str,
+        *,
+        server: str | None = None,
+        category: str | None = None,
+    ) -> Preprint | None:
+        """Return the first preprint version that declares the funder."""
+        path = (
+            f"funder/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
+            f"/{_ror(ror_id)}/0"
+        )
+        return self._first(
+            path, Preprint, _category(category), page_size=PUBLISHED_PAGE_SIZE
+        )
+
+    def count(
+        self,
+        ror_id: str,
+        start: date | str,
+        end: date | str,
+        *,
+        server: str | None = None,
+        category: str | None = None,
+    ) -> int:
+        """Return the number of preprint versions that declare the funder."""
+        path = (
+            f"funder/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
+            f"/{_ror(ror_id)}/0"
+        )
+        return self._count(path, _category(category))
 
 
 class StatisticsSyncResource(_RoutesResource):

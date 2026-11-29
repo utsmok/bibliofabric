@@ -101,7 +101,7 @@ async def test_get_record_parses_header_and_metadata(client, httpx_mock):
 
 async def test_no_records_match_answers_an_empty_page(client, httpx_mock):
     httpx_mock.add_response(status_code=422, text=load_text("oai_no_records_match.xml"))
-    page = await client.oai.list_records("oai_dc", set="user-ror-data")
+    page = await client.oai.list_records("oai_dc", oai_set="user-ror-data")
     request = httpx_mock.get_requests()[-1]
     assert request.url.params["set"] == "user-ror-data"
     assert page.records == []
@@ -194,7 +194,7 @@ async def test_record_resumption_token_sends_only_verb_and_token(client, httpx_m
         "oai_datacite4",
         from_="2026-11-20",
         until="2026-11-26",
-        set="user-ror-data",
+        oai_set="user-ror-data",
         resumption_token="tok-2",
     )
     params = dict(httpx_mock.get_requests()[-1].url.params)

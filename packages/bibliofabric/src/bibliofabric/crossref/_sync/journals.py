@@ -7,7 +7,7 @@ from bibliofabric.ids import normalize_issn
 
 from ..models import Journal
 from .dialect import CrossrefSyncResource
-from .works import ScopedWorksSyncResource
+from .works import WorksSyncResource, scoped_works
 
 
 class JournalsSyncResource(CrossrefSyncResource[Journal]):
@@ -35,10 +35,15 @@ class JournalsSyncResource(CrossrefSyncResource[Journal]):
             return {}
         return dict(journal.breakdowns.dois_by_issued_year)
 
-    def works(self, issn: str) -> ScopedWorksSyncResource:
-        """Return a works client bound to ``journals/{issn}/works``.
+    def works(self, issn: str) -> WorksSyncResource:
+        """Return a works resource bound to ``journals/{issn}/works``.
 
         Accepts print or electronic ISSNs; hyphens and case are normalized.
+        Repeated calls with the same ISSN return the same resource object.
         """
         issn = quote(normalize_issn(issn), safe="")
-        return ScopedWorksSyncResource(self._client, path=f"journals/{issn}/works")
+        return scoped_works(
+            self,
+            f"journals/{issn}/works",
+            lambda: WorksSyncResource(self._client, path=f"journals/{issn}/works"),
+        )

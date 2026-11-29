@@ -83,22 +83,23 @@ class SparqlSyncResource:
         self,
         query: str,
         *,
-        format: str = "json",
+        output_format: str = "json",
         timeout: float | None = None,
     ) -> str:
         """Run a query with ``GET`` and return the raw body as text.
 
-        ``format`` selects the representation through the ``Accept`` header:
-        the service ignores a non-JSON ``format`` query parameter and answers
-        SPARQL-result XML unless asked otherwise (verified 2026-11-27).
-        Supported values: ``json``, ``xml``, ``csv``, ``tsv``, ``turtle``.
-        The body passes through as text; only :meth:`query` and
+        ``output_format`` selects the representation through the ``Accept``
+        header: the service ignores a non-JSON ``format`` query parameter
+        and answers SPARQL-result XML unless asked otherwise (verified
+        2026-11-27). Supported values: ``json``, ``xml``, ``csv``, ``tsv``,
+        ``turtle``. The body passes through as text; only :meth:`query` and
         :meth:`query_post` parse the typed SPARQL 1.1 JSON shape.
         """
-        accept = _ACCEPT_FORMATS.get(format)
+        accept = _ACCEPT_FORMATS.get(output_format)
         if accept is None:
             raise ConfigurationError(
-                f"format must be one of {sorted(_ACCEPT_FORMATS)}, got {format!r}."
+                f"output_format must be one of {sorted(_ACCEPT_FORMATS)}, "
+                f"got {output_format!r}."
             )
         response = self._send(
             query,

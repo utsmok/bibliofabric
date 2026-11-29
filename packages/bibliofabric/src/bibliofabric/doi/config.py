@@ -30,9 +30,10 @@ class DoiSettings(BaseApiSettings):
 
     ``follow_redirects`` stays ``False``: the resolver answers metadata
     requests with a 302 whose body and ``Location`` header point at the
-    registration agency's data server. Pass ``follow_redirects=True`` per
-    request (the client does this for ``content()``), or set it to ``True``
-    here to follow redirects globally.
+    registration agency's data server. The client follows the redirect for
+    its metadata methods (``raw()`` and the typed shortcuts); pass
+    ``follow_redirects=False`` to ``raw()`` for the 302, or set it to
+    ``True`` here to follow redirects globally.
     """
 
     model_config = SettingsConfigDict(

@@ -63,15 +63,15 @@ The JSON body carries the count as a string (`{"count": "57"}`) even though the 
 `citations()`, `references()`, and the Meta row operations accept four parameters that the server applies in this order:
 
 1. `require`: drop rows whose field is empty. A string or a list of field names; the parameter repeats.
-2. `filter`: keep rows matching a regular expression, or `=`, `<`, `>` with a value, as in `creation:>2019-12`. The parameter repeats.
+2. `filters`: keep rows matching a regular expression, or `=`, `<`, `>` with a value, as in `creation:>2019-12`. The parameter repeats.
 3. `sort`: `asc(field)` or `desc(field)`, for example `desc(creation)`. The parentheses must match; anything else raises `ConfigurationError` before a request is sent.
-4. `format`: `"json"` (default) or `"csv"`.
+4. `output_format`: `"json"` (default) or `"csv"`.
 
 ```python
 rows = await client.index.citations(
     "doi:10.1108/jd-12-2013-0166",
     require="creation",
-    filter="creation:>2019-12",
+    filters="creation:>2019-12",
     sort="desc(creation)",
 )
 print(len(rows), rows[0].creation)
@@ -81,10 +81,10 @@ print(len(rows), rows[0].creation)
 15 2025-06-24
 ```
 
-With `format="csv"` the server returns its CSV table; the client parses it into the same models, because the CSV header repeats the JSON field names:
+With `output_format="csv"` the server returns its CSV table; the client parses it into the same models, because the CSV header repeats the JSON field names:
 
 ```python
-rows = await client.index.citations("doi:10.1108/jd-12-2013-0166", format="csv")
+rows = await client.index.citations("doi:10.1108/jd-12-2013-0166", output_format="csv")
 print(len(rows), type(rows[0]).__name__)
 ```
 
@@ -92,7 +92,7 @@ print(len(rows), type(rows[0]).__name__)
 57 Citation
 ```
 
-The `format` parameter overrides the `Accept` header server-side, so the header alone never changes the representation.
+The `output_format` parameter overrides the `Accept` header server-side, so the header alone never changes the representation.
 
 ## Query the SPARQL endpoint
 
@@ -114,9 +114,9 @@ https://w3id.org/oc/meta/br/0601 cites https://w3id.org/oc/meta/br/061203747376
 https://w3id.org/oc/meta/br/0601 cites https://w3id.org/oc/meta/br/061403272996
 ```
 
-`SparqlResult` keeps the whole answer: `head.vars`, `results.bindings` as `SparqlTerm` entries, `boolean` for an ASK query, and `meta` with the query time and the row count the server reports.
+`SparqlResult` keeps the whole answer: `head.vars`, `results.bindings` as `SparqlBindingValue` entries, `boolean` for an ASK query, and `meta` with the query time and the row count the server reports.
 
-`sparql_text()` returns the raw body of another representation: `format` is one of `json`, `xml`, `csv`, `tsv`, `turtle` (the default), or `n-triples`, sent through the `Accept` header. Use it for CONSTRUCT and DESCRIBE queries, because their answers are RDF documents; the endpoint answers Turtle even when a CONSTRUCT query asks for JSON:
+`sparql_text()` returns the raw body of another representation: `output_format` is one of `json`, `xml`, `csv`, `tsv`, `turtle` (the default), or `n-triples`, sent through the `Accept` header. Use it for CONSTRUCT and DESCRIBE queries, because their answers are RDF documents; the endpoint answers Turtle even when a CONSTRUCT query asks for JSON:
 
 ```python
 turtle = await client.index.sparql_text(
@@ -130,7 +130,7 @@ print(turtle.splitlines()[0])
 <https://w3id.org/oc/index/ci/0601-061203747253> <http://purl.org/spar/cito/hasCitingEntity> <https://w3id.org/oc/meta/br/0601> .
 ```
 
-Both methods send the query in the URL of a GET request by default. Pass `method="POST"` to send it in a form body instead, which suits long queries. The `timeout` argument sets a per-request timeout in seconds. An empty query or an unknown `format` raises `ConfigurationError` before a request is sent, and a malformed query answers 400, which raises `APIError`. Errors are covered in [errors](../guide/errors.md).
+Both methods send the query in the URL of a GET request by default. Pass `method="POST"` to send it in a form body instead, which suits long queries. The `timeout` argument sets a per-request timeout in seconds. An empty query or an unknown `output_format` raises `ConfigurationError` before a request is sent, and a malformed query answers 400, which raises `APIError`. Errors are covered in [errors](../guide/errors.md).
 
 ## Where to go next
 

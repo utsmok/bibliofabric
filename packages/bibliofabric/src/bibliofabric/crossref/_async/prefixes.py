@@ -4,14 +4,13 @@ Crossref serves no ``/prefixes`` list route (verified live: 404); prefixes
 are only addressable individually.
 """
 
-from typing import Any
 from urllib.parse import quote
 
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import unsupported_operation
 
 from ..models import Prefix
 from .dialect import CrossrefResource
-from .works import ScopedWorksResource
+from .works import WorksResource, scoped_works
 
 
 class PrefixesResource(CrossrefResource[Prefix]):
@@ -20,25 +19,19 @@ class PrefixesResource(CrossrefResource[Prefix]):
     path = "prefixes"
     model = Prefix
 
-    def works(self, prefix: str | int) -> ScopedWorksResource:
-        """Return a works client bound to ``prefixes/{prefix}/works``."""
+    def works(self, prefix: str | int) -> WorksResource:
+        """Return a works resource bound to ``prefixes/{prefix}/works``.
+
+        Repeated calls with the same prefix return the same object.
+        """
         prefix = quote(str(prefix).strip(), safe="")
-        return ScopedWorksResource(self._client, path=f"prefixes/{prefix}/works")
-
-    def search(self, *_args: Any, **_kwargs: Any) -> Any:
-        """Not supported: Crossref serves no ``/prefixes`` list route."""
-        raise ConfigurationError(
-            "Crossref has no /prefixes list route; use get(prefix) or works(prefix)."
+        return scoped_works(
+            self,
+            f"prefixes/{prefix}/works",
+            lambda: WorksResource(self._client, path=f"prefixes/{prefix}/works"),
         )
 
-    def count(self, *_args: Any, **_kwargs: Any) -> Any:
-        """Not supported: Crossref serves no ``/prefixes`` list route."""
-        raise ConfigurationError(
-            "Crossref has no /prefixes list route; use get(prefix) or works(prefix)."
-        )
-
-    def iterate(self, *_args: Any, **_kwargs: Any) -> Any:
-        """Not supported: Crossref serves no ``/prefixes`` list route."""
-        raise ConfigurationError(
-            "Crossref has no /prefixes list route; use get(prefix) or works(prefix)."
-        )
+    search = unsupported_operation("search", use="get(prefix) or works(prefix)")
+    batch_get = unsupported_operation("batch_get", use="get(prefix) or works(prefix)")
+    count = unsupported_operation("count", use="get(prefix) or works(prefix)")
+    iterate = unsupported_operation("iterate", use="get(prefix) or works(prefix)")

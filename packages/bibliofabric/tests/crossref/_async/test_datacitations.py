@@ -130,7 +130,7 @@ async def test_iterate_respects_limit_and_reports_pages(httpx_mock, client):
         limit=1, on_page=lambda number, next_page: pages.append((number, next_page))
     )
     assert [citation.relation for citation in collected] == ["references"]
-    assert pages == [(0, 1)]
+    assert pages == [(1, "1")]
     assert len(httpx_mock.get_requests()) == 1
 
 
@@ -145,7 +145,7 @@ async def test_iterate_accepts_an_async_on_page(httpx_mock, client):
         citation async for citation in client.data_citations.iterate(on_page=record)
     ]
     assert len(collected) == 1
-    assert pages == [(0, None)]
+    assert pages == [(1, None)]
 
 
 async def test_iterate_skips_invalid_records_and_records_failures(httpx_mock, client):
@@ -228,10 +228,10 @@ async def test_count_reads_total_from_one_row(httpx_mock, client):
     assert httpx_mock.get_requests()[0].url.params["rows"] == "1"
 
 
-async def test_count_returns_zero_without_a_total(httpx_mock, client):
+async def test_count_without_a_total_raises(httpx_mock, client):
     httpx_mock.add_response(json={"status": "ok", "message": {"items": []}})
-    assert await client.data_citations.count() == 0
-    assert httpx_mock.get_requests()[0].url.params["rows"] == "1"
+    with pytest.raises(ConfigurationError, match="cannot report a total"):
+        await client.data_citations.count()
 
 
 async def test_missing_message_envelope_raises_api_error(httpx_mock, client):

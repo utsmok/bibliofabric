@@ -25,10 +25,10 @@ Hunger in Vulnerable Families in Southeastern Europe: Associations With Mental H
 
 `get()` runs the search route with the `doi:` clause and accepts a bare DOI and a DOI URL (`https://doi.org/10.3389/fpubh.2020.00115`). DOAJ answers a DOI without a record with an envelope of zero results, which the client turns into `NotFoundError`; `exists()` returns `False` for it.
 
-## Get one article by record id
+## Get one article by record id or URL
 
 ```python
-full = await client.articles.get_by_id(article.id)
+full = await client.articles.get(article.id)
 print(full.id, "|", full.es_type, "|", full.admin.in_doaj if full.admin else None)
 ```
 
@@ -36,7 +36,7 @@ print(full.id, "|", full.es_type, "|", full.admin.in_doaj if full.admin else Non
 57dfae3d0df24509a5f65fc0498f72fc | article | True
 ```
 
-`get_by_id()` runs the record route with the DOAJ record id that every search result carries as `id`. The id can be pasted as a `doaj.org` URL; the client takes its last path segment. The record holds the fields of a search result plus `es_type` and an `admin` block with `in_doaj` and `publisher_record_id`. An id without a record raises `NotFoundError`. A DOI is not a record id: passing one raises `ConfigurationError` that points to `get()`.
+`get()` dispatches by the shape of its argument: a DOI or a DOI URL runs the search route shown above; any other `doaj.org/article/` URL or bare record id runs the record route. The record holds the fields of a search result plus `es_type` and an `admin` block with `in_doaj` and `publisher_record_id`, and `title`, `doi`, `issns`, `journal_title`, `year`, and `abstract` as plain properties. An id without a record raises `NotFoundError`.
 
 ## The record model
 

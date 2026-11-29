@@ -1,6 +1,6 @@
 """Pydantic models for the ISSN Portal client."""
 
-from .ltwa import LtwaEntry, LtwaPage
+from .ltwa import LtwaEntry
 from .record import (
     GenerationActivity,
     HasPart,
@@ -13,7 +13,7 @@ from .record import (
     RecordProvenance,
     TitleValue,
 )
-from .search import OtherMedium, SearchHit, SearchPage
+from .search import OtherMedium, SearchHit
 
 __all__ = [
     "GenerationActivity",
@@ -21,14 +21,12 @@ __all__ = [
     "IdentifiedBy",
     "IsPartOf",
     "IssnLRecord",
+    "IssnRecord",
     "LangString",
     "LtwaEntry",
-    "LtwaPage",
     "OtherMedium",
     "RecordAttribution",
     "RecordProvenance",
     "SearchHit",
-    "SearchPage",
     "TitleValue",
-    "IssnRecord",
 ]

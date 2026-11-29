@@ -85,7 +85,7 @@ shown here.
         - search_scoped
         - sample
         - batch_get_by_doi
-        - batch_get_by_openalex_id
+        - batch_get
         - citing
         - referenced
         - oa_pdf_urls
@@ -95,7 +95,7 @@ shown here.
       heading_level: 3
       show_source: false
       members:
-        - batch_get_by_openalex_id
+        - batch_get
 
 ::: bibliofabric.openalex._async.locations.LocationsResource
     options:

@@ -81,7 +81,7 @@ def test_version_page_hit_parses():
 def test_files_listing_parses():
     files = ZenodoFiles.model_validate(FILES)
     assert files.enabled is True
-    assert files.keys == ["v2.16-2026-11-19-ror-data.zip"]
+    assert files.filenames == ["v2.16-2026-11-19-ror-data.zip"]
     entry = files.entries[0]
     assert entry.size == 40861154
     assert entry.mimetype == "application/zip"

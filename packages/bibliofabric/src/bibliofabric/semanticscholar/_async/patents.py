@@ -1,106 +1,105 @@
 """Client for the Semantic Scholar patent routes."""
 
-from collections.abc import Sequence
-from typing import Any
+from collections.abc import Mapping, Sequence
+from typing import Any, override
 
-from bibliofabric import BaseApiClient, attached_request, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from pydantic import BaseModel
+
+from bibliofabric import OnError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
-from ..models import Patent, PatentCitations
-from .resources import fetch_list_page, id_path
+from ..dialect import SEMANTICSCHOLAR_DIALECT
+from ..models import Patent
+from .resources import SemanticScholarResource, fetch_list_page
 
 
-class PatentsResource:
+class PatentsResource(SemanticScholarResource[Patent]):
     """Client for the ``/patent`` routes.
 
-    All three routes answered without an API key on 2026-11-28.
-    ``search`` and ``outbound_citations`` are paged like the paper
-    lists.
+    The routes answered without an API key on 2026-11-28. ``get``,
+    ``search``, ``iterate``, ``collect``, ``first``, ``count``, and
+    ``exists`` come from the resource base; ``select`` names the returned
+    fields and travels as the API's ``fields`` parameter, and ``page_size``
+    maps to ``limit``. ``batch_get`` is disabled: the API has no patent
+    batch route. ``outbound_citations`` answers a different envelope and
+    stays its own method.
     """
 
-    def __init__(self, client: BaseApiClient) -> None:
-        self._client = client
+    path = "patent"
+    model = Patent
+    batch_size = 0
+    id_field = "ucid"
+    dialect = SEMANTICSCHOLAR_DIALECT
 
-    async def get(self, ucid: str, *, fields: Sequence[str] | None = None) -> Patent:
-        """Return one patent by its UCID (for example ``US10296086B2``).
+    @override
+    def _search_path(self, query: str | None) -> str:
+        return "patent/search"
 
-        Without ``fields`` the answer holds ``ucid`` and ``title``; ask
-        for ``abstract``, ``claims``, ``inventors``, and the other names
-        of the ``Patent`` model for the full record. ``claims`` is
-        served by this route only.
-        """
-        params: dict[str, Any] | None = {"fields": ",".join(fields)} if fields else None
-        response = await self._client.request(
-            "GET", f"patent/{id_path(ucid)}", params=params
-        )
-        body = self._client._parse_body(response)
-        return validate_model(
-            Patent,
-            body,
-            request=attached_request(response),
-            response=response,
-        )
-
+    @override
     async def search(
         self,
-        query: str,
+        filters: BaseModel | Mapping[str, Any] | None = None,
         *,
-        fields: Sequence[str] | None = None,
-        limit: int | None = None,
-        offset: int | None = None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> Page[Patent]:
         """Search patents by plain-text query, ranked by BM25 relevance.
 
-        The answer holds ``ucid`` and ``title`` only unless ``fields``
+        The answer holds ``ucid`` and ``title`` only unless ``select``
         names more. A page holds at most 100 patents, and ``claims`` is
-        not served here: ask :meth:`get` for it.
+        not served here: ask :meth:`get` for it. ``query`` is required.
         """
-        if not query.strip():
+        if not (query or "").strip():
             raise ConfigurationError("query must be a non-empty string.")
-        return await fetch_list_page(
-            self._client,
-            "patent/search",
-            Patent,
-            fields=fields,
-            limit=limit,
-            offset=offset,
+        return await super().search(
+            filters,
             query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
         )
 
     async def outbound_citations(
         self,
         paper_id: str,
         *,
-        fields: Sequence[str] | None = None,
-        limit: int | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
         offset: int | None = None,
-    ) -> PatentCitations:
-        """Return the patents that cite paper ``paper_id``.
+    ) -> Page[Patent]:
+        """Return one page of the patents that cite paper ``paper_id``.
 
         ``paper_id`` takes the paper id forms (``DOI:``, ``CorpusId:``,
         a bare S2 id, and so on). A paper that no patent cites answers
         HTTP 404, which raises :class:`NotFoundError`. ``claims`` is not
-        served here.
+        served here; ``page.meta`` carries the envelope's ``total``,
+        ``offset``, and ``next`` state.
         """
-        params: dict[str, Any] = {}
-        if fields:
-            params["fields"] = ",".join(fields)
-        if limit is not None:
-            params["limit"] = limit
-        if offset is not None:
-            params["offset"] = offset
-        response = await self._client.request(
-            "GET",
-            f"patent/outbound-citations/{id_path(paper_id)}",
-            params=params or None,
-        )
-        body = self._client._parse_body(response)
-        return validate_model(
-            PatentCitations,
-            body,
-            request=attached_request(response),
-            response=response,
+        normalized = self._normalize_id(paper_id)
+        if not normalized:
+            raise ConfigurationError(
+                "outbound_citations requires a non-empty paper id."
+            )
+        return await fetch_list_page(
+            self._client,
+            f"patent/outbound-citations/{normalized}",
+            Patent,
+            select=select,
+            page_size=page_size,
+            offset=offset,
         )
 
 

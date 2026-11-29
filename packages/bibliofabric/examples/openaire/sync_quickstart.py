@@ -14,7 +14,7 @@ def main() -> None:
         # and, for convenience, DOIs (bare or resolver URLs), which resolve
         # through the ids.doi filter.
         record = client.research_products.get("https://doi.org/10.1038/nature12373")
-        print(record.mainTitle, record.doi)
+        print(record.main_title, record.doi)
 
         page = client.research_products.search(
             ResearchProductsFilters(type="publication"),
@@ -23,7 +23,7 @@ def main() -> None:
         )
         print(f"{page.total} matches")
         for result in page.results:
-            print(result.id, result.mainTitle)
+            print(result.id, result.main_title)
 
         count = 0
         for project in client.projects.iterate(limit=10):

@@ -6,8 +6,9 @@ field a later parser version adds.
 """
 
 import re
+from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from bibliofabric import SafeList, SafeStr
 
@@ -40,15 +41,15 @@ class ArxivEntry(BaseModel):
 
     ``id`` is the abstract URL of the version the feed returned
     (``http://arxiv.org/abs/1706.03762v7``); :attr:`arxiv_id` and
-    :attr:`version` split it. ``published`` is the date of version 1 and
-    ``updated`` the date of this version.
+    :attr:`version_number` split it. ``published`` is the date of version 1
+    and ``updated`` the date of this version.
     """
 
     id: SafeStr | None = None
     title: SafeStr | None = None
     summary: SafeStr | None = None
-    published: SafeStr | None = None
-    updated: SafeStr | None = None
+    published: datetime | None = None
+    updated: datetime | None = None
     authors: SafeList[ArxivAuthor] = []
     links: SafeList[ArxivLink] = []
     categories: SafeList[str] = []
@@ -58,6 +59,16 @@ class ArxivEntry(BaseModel):
     doi: SafeStr | None = None
 
     model_config = ConfigDict(extra="allow")
+
+    @field_validator("published", "updated", mode="before")
+    @classmethod
+    def _parse_timestamp(cls, value: object) -> object:
+        """Parse one Atom timestamp; blank values stay ``None``."""
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return None
+        if isinstance(value, str):
+            return datetime.fromisoformat(value)
+        return value
 
     @property
     def versioned_id(self) -> str | None:
@@ -73,7 +84,7 @@ class ArxivEntry(BaseModel):
         return _VERSION.sub("", versioned) if versioned else None
 
     @property
-    def version(self) -> int | None:
+    def version_number(self) -> int | None:
         """The version number, such as ``7``."""
         versioned = self.versioned_id
         match = _VERSION.search(versioned) if versioned else None

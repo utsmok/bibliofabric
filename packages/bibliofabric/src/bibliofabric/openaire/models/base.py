@@ -54,11 +54,11 @@ class Pid(BaseModel):
 
 
 class TypedPid(BaseModel):
-    """A typed identifier: ``{"value", "typeCode", "typeLabel"}`` (person/project pids)."""
+    """A typed identifier: ``{"value", "type_code", "type_label"}`` (person/project pids)."""
 
     value: SafeStr = ""
-    typeCode: SafeStr = ""
-    typeLabel: SafeStr = ""
+    type_code: SafeStr = Field(default="", alias="typeCode")
+    type_label: SafeStr = Field(default="", alias="typeLabel")
 
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 

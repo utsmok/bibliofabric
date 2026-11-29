@@ -1,4 +1,4 @@
-"""Parsing: real payloads, model coercions, the value wrapper accessor."""
+"""Parsing: real payloads, model coercions, the value wrapper text property."""
 
 import pytest
 
@@ -6,20 +6,19 @@ from bibliofabric import ConfigurationError
 from bibliofabric.orcid import (
     ActivitiesSummary,
     Funding,
-    FuzzyDate,
-    NormalizationError,
     OrcidClient,
     OrcidRecord,
     OrcidSettings,
     Person,
-    TextValue,
     Work,
-    text,
 )
 from bibliofabric.orcid.models import (
     ExternalIdentifier,
+    FuzzyDate,
+    NormalizationFailure,
     PeerReviewsSection,
     ResearchResourcesSection,
+    TextValue,
 )
 
 from .conftest import load_fixture
@@ -133,8 +132,8 @@ def test_title_text_reads_the_main_title():
 
 
 def test_value_accessor_reads_wrapped_text():
-    assert text(TextValue(value="2020")) == "2020"
-    assert text(None) is None
+    assert TextValue(value="2020").text == "2020"
+    assert TextValue(value=None).text is None
     assert FuzzyDate(year=TextValue(value="1977")).iso() == "1977"
     assert (
         FuzzyDate(year=TextValue(value="2014"), month=TextValue(value="10")).iso()
@@ -250,7 +249,7 @@ def test_person_external_identifier_carries_normalized_fields():
             },
         }
     )
-    assert isinstance(broken.normalized_error, NormalizationError)
+    assert isinstance(broken.normalized_error, NormalizationFailure)
     assert broken.normalized_error.transient is True
 
 

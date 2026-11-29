@@ -11,7 +11,7 @@ from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..models import Work
-from .dialect import OpenAlexSyncResource
+from .dialect import OpenAlexSyncResource, _dump_filters
 
 VALID_CORPUS_VALUES = ("core", "expansion", "all")
 SEARCH_SCOPES = (
@@ -49,6 +49,8 @@ def _merge_works_params(
 
 
 class _WorksSearchKwargs(TypedDict, total=False):
+    """Keyword arguments mirroring :meth:`WorksResource.search`."""
+
     sort: str | Sequence[str] | None
     select: Sequence[str] | None
     page: int | None
@@ -128,7 +130,7 @@ class WorksSyncResource(OpenAlexSyncResource[Work]):
 
     def search_scoped(
         self,
-        text: str,
+        query: str,
         *,
         scope: Literal[
             "title",
@@ -153,13 +155,13 @@ class WorksSyncResource(OpenAlexSyncResource[Work]):
             raise ConfigurationError(
                 f"scope must be one of {SEARCH_SCOPES}, got {scope!r}."
             )
-        merged = {**(params or {}), f"search.{scope}": text}
+        merged = {**(params or {}), f"search.{scope}": query}
         return self.search(filters, params=merged, **kwargs)
 
     @override
     def sample(
         self,
-        n: int,
+        sample_size: int = 100,
         *,
         seed: int | None = None,
         filters: BaseModel | Mapping[str, Any] | None = None,
@@ -177,7 +179,7 @@ class WorksSyncResource(OpenAlexSyncResource[Work]):
         include_pulled: bool | None = None,
         rerank: bool = False,
     ) -> Page[Work]:
-        """Return a random sample of up to ``n`` works (max 10,000).
+        """Return a random sample of up to ``sample_size`` works (max 10,000).
 
         Pass ``seed`` for reproducibility, and works-only ``corpus`` /
         ``include_parts`` / ``include_pulled`` / ``rerank`` controls.
@@ -192,7 +194,7 @@ class WorksSyncResource(OpenAlexSyncResource[Work]):
             rerank=rerank,
         )
         return super().sample(
-            n,
+            sample_size,
             seed=seed,
             filters=filters,
             query=query,
@@ -216,12 +218,6 @@ class WorksSyncResource(OpenAlexSyncResource[Work]):
         Returns ``{normalized doi: Work}``; DOIs not found are absent.
         """
         return self.batch_get(dois, field="doi", batch_size=batch_size)
-
-    def batch_get_by_openalex_id(
-        self, ids: Sequence[str], *, batch_size: int | None = None
-    ) -> dict[str, Work]:
-        """Fetch works by OpenAlex id (bare ``W...`` or full URL)."""
-        return self.batch_get(ids, field="id", batch_size=batch_size)
 
     def oa_pdf_urls(self, doi_or_id: str) -> list[str]:
         """Return downloadable PDF URLs for a work, best OA copy first.
@@ -250,18 +246,21 @@ class WorksSyncResource(OpenAlexSyncResource[Work]):
         limit: int = 100,
         filters: BaseModel | Mapping[str, Any] | None = None,
         sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
     ) -> list[Work]:
-        """Collect works that cite ``work_id``, bounded by ``limit``."""
-        merged: dict[str, Any] = {}
-        if filters is not None:
-            extra = (
-                filters.model_dump(exclude_none=True, by_alias=True)
-                if isinstance(filters, BaseModel)
-                else {k: v for k, v in filters.items() if v is not None}
-            )
-            merged.update(extra)
+        """Collect works that cite ``work_id``, bounded by ``limit``.
+
+        Streams cursor pages until ``limit`` records are collected or the
+        upstream cursor runs out, so the count of citing works may exceed
+        the 10,000-entry offset window. ``filters``, ``sort``, ``select``,
+        and ``page_size`` mirror :meth:`search`.
+        """
+        merged = _dump_filters(filters)
         merged["cites"] = self._normalize_id(work_id)
-        return self.collect(merged, sort=sort, limit=limit)
+        return self.collect(
+            merged, sort=sort, select=select, limit=limit, page_size=page_size
+        )
 
     def referenced(self, work_id: str, *, limit: int = 100) -> list[Work]:
         """Fetch (up to ``limit`` of) the works referenced by ``work_id``."""

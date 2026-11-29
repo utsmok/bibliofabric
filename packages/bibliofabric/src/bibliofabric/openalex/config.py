@@ -69,5 +69,5 @@ class OpenAlexSettings(BaseApiSettings):
 
 
 def get_settings() -> OpenAlexSettings:
-    """Return the process-wide settings, loaded once from the environment."""
+    """Return settings loaded from the environment."""
     return OpenAlexSettings()

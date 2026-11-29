@@ -10,7 +10,7 @@ def test_mailto_reaches_the_user_agent(httpx_mock, settings):
     httpx_mock.add_response(json=search_envelope([], hit_count=7))
 
     with EuropePmcSyncClient(settings=settings, mailto="x@example.org") as client:
-        assert client.search.count(query="cancer") == 7
+        assert client.articles.count(query="cancer") == 7
 
     request = httpx_mock.get_requests()[0]
     assert "x@example.org" in request.headers["user-agent"]
@@ -21,7 +21,7 @@ def test_explicit_mailto_overrides_the_settings_value(httpx_mock, settings):
     from_settings = settings.model_copy(update={"mailto": "settings@example.org"})
 
     with EuropePmcSyncClient(settings=from_settings, mailto="kw@example.org") as client:
-        client.search.count(query="cancer")
+        client.articles.count(query="cancer")
 
     request = httpx_mock.get_requests()[0]
     assert "kw@example.org" in request.headers["user-agent"]

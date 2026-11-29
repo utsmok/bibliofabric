@@ -1,6 +1,6 @@
 # Organizations
 
-`client.organizations` queries `/v4/organizations` and returns `Organization` records. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus `find_variants` for name variants and the aggregation helpers `facets` and `group_by`.
+`client.organizations` queries `/v4/organizations` and returns `Organization` records. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus `find_variants` for name variants and the aggregation helper `facets`.
 
 ```python
 from bibliofabric.openaire import OpenAireClient, OrganizationsFilters
@@ -17,7 +17,7 @@ page = await client.organizations.search(
 )
 print(page.total, "matches")
 for org in page.results:
-    print(" ", org.id, "|", org.legalName)
+    print(" ", org.id, "|", org.legal_name)
 ```
 
 ```text
@@ -39,7 +39,13 @@ process results.
 ```python
 org = await client.organizations.get("openorgs____::604881198363fedbb5d5478f465305f2")
 print(
-    org.legalName, "|", org.legalShortName, "|", org.country.code, "|", org.websiteUrl
+    org.legal_name,
+    "|",
+    org.legal_short_name,
+    "|",
+    org.country.code,
+    "|",
+    org.website_url,
 )
 ```
 
@@ -58,7 +64,7 @@ orgs = await client.organizations.find_variants(
     ["universiteit twente", "university of twente"], country="NL", page_size=3
 )
 for org in orgs[:4]:
-    print(org.id, "|", org.legalName)
+    print(org.id, "|", org.legal_name)
 ```
 
 ```text
@@ -76,7 +82,7 @@ openorgs____::5051dc5a570e109474ca2f2d846ebe37 | Max Planck University of Twente
 n = await client.organizations.count({"country": "NL"})
 print("NL organizations:", n)
 
-by_country = await client.organizations.group_by("country")
+by_country = await client.organizations.facets("country")["country"]
 print(dict(list(by_country.items())[:3]))
 ```
 

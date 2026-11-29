@@ -15,18 +15,6 @@ from ._sync.patents import PatentsSyncResource
 from ._sync.recommendations import RecommendationsSyncResource
 from ._sync.snippets import SnippetsSyncResource
 from .config import SemanticScholarSettings
-from .dialect import (
-    AUTHOR_BATCH_MAX_IDS,
-    AUTHOR_SEARCH_MAX_LIMIT,
-    PAPER_BATCH_MAX_IDS,
-    PAPER_SEARCH_MAX_LIMIT,
-    SEARCH_MAX_OFFSET,
-    SEMANTICSCHOLAR_AUTHOR_DIALECT,
-    SEMANTICSCHOLAR_DATASETS_BASE_URL,
-    SEMANTICSCHOLAR_DIALECT,
-    SEMANTICSCHOLAR_GRAPH_BASE_URL,
-    SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL,
-)
 from .filters import PaperSearchFilters
 from .models import (
     Author,
@@ -45,7 +33,6 @@ from .models import (
     Paper,
     PaperMatch,
     Patent,
-    PatentCitations,
     PublicationVenue,
     Reference,
     RefMention,
@@ -62,8 +49,6 @@ from .models import (
 )
 
 __all__ = [
-    "AUTHOR_BATCH_MAX_IDS",
-    "AUTHOR_SEARCH_MAX_LIMIT",
     "Author",
     "AuthorsResource",
     "AuthorsSyncResource",
@@ -81,15 +66,12 @@ __all__ = [
     "Journal",
     "NormalizedAffiliation",
     "OpenAccessPdf",
-    "PAPER_BATCH_MAX_IDS",
-    "PAPER_SEARCH_MAX_LIMIT",
     "Paper",
     "PaperMatch",
     "PaperSearchFilters",
     "PapersResource",
     "PapersSyncResource",
     "Patent",
-    "PatentCitations",
     "PatentsResource",
     "PatentsSyncResource",
     "PublicationVenue",
@@ -98,12 +80,6 @@ __all__ = [
     "RefMention",
     "Reference",
     "Release",
-    "SEARCH_MAX_OFFSET",
-    "SEMANTICSCHOLAR_AUTHOR_DIALECT",
-    "SEMANTICSCHOLAR_DATASETS_BASE_URL",
-    "SEMANTICSCHOLAR_DIALECT",
-    "SEMANTICSCHOLAR_GRAPH_BASE_URL",
-    "SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL",
     "S2FieldOfStudy",
     "Sentence",
     "Snippet",

@@ -1,6 +1,6 @@
 # Grants, profiles, and preprints
 
-It covers three smaller resources: the grants (Grist) API, the profile endpoint, and the preprint-scoped search. The examples on this page use the client from the first block; later blocks reuse it.
+It covers three smaller resources: the grants (Grist) API, the profile endpoint, and the preprint-scoped article resource. The examples on this page use the client from the first block; later blocks reuse it.
 
 ```python
 import asyncio
@@ -12,23 +12,23 @@ client = EuropePmcClient()
 
 ## Search the grants database
 
-`client.grants` talks to the [grants RESTful (Grist) API](https://europepmc.org/GristAPI), which holds the grants of the Europe PMC funders.
+`client.grants` talks to the [grants RESTful (Grist) API](https://europepmc.org/GristAPI), which holds the grants of the Europe PMC funders. `search()` returns a `Page[GrantRecord]`; `total` is the `hitCount` the API reports (a JSON string upstream, read as an int).
 
 ```python
-response = await client.grants.search("malaria", page=1)
-print("hit_count:", response.hit_count)
-record = response.record_list.record[0]
+page = await client.grants.search("malaria", page=1)
+print("total:", page.total)
+record = page.results[0]
 print("grant:", record.grant.id, record.grant.funder.name)
 print("person:", record.person.family_name)
 ```
 
 ```text
-hit_count: 1739
+total: 1739
 grant: 346897 Wellcome Trust
 person: Masiga
 ```
 
-`hit_count` arrives as a string and the model keeps it that way. The route pages with `page` and has no page-size parameter; each page carries a fixed number of records, and the upstream repeats some records inside a page. `iterate()` walks pages until the record list empties and yields `GrantRecord` objects one by one; `limit` bounds the number of records, `limit=0` sends no request, and a negative `limit` raises `ConfigurationError`.
+The route pages with `page` and has no page-size parameter; each page carries a fixed number of records, and the upstream repeats some records inside a page. `iterate()` walks pages until the record list empties and yields `GrantRecord` objects one by one; `limit` bounds the number of records, `limit=0` sends no request, and a negative `limit` raises `ConfigurationError`.
 
 ```python
 count = 0
@@ -45,7 +45,7 @@ grant: 346897 Wellcome Trust
 iterated: 3
 ```
 
-The repeated id comes from the upstream page. The Grist service lists the same grant record more than once inside a page, and the client passes records through unchanged. On 2026-11-29 the field query `ga:Wellcome Trust`, which older documentation suggests, answered `hit_count: "0"`, while free-text queries worked; see [upstream quirks](upstream-quirks.md).
+The repeated id comes from the upstream page. The Grist service lists the same grant record more than once inside a page, and the client passes records through unchanged. On 2026-11-29 the field query `ga:Wellcome Trust`, which older documentation suggests, answered `HitCount: "0"`, while free-text queries such as `malaria` worked; see [upstream quirks](upstream-quirks.md).
 
 ## Profile a query
 
@@ -65,15 +65,16 @@ profile: ETH 0
 profile: HIR 0
 profile: MED 6
 profile: PAT 0
+profile: CIT 0
 profile: PMC 0
 profile: PPR 0
 ```
 
-The query is a Europe PMC query string, usually an author query such as `'AUTH:"Kucsko G"'` or a grant query. `profile_type` accepts `all` (the default), `lite`, or `core`, and `synonym=True` expands query terms with MeSH synonyms. `client.profiles.fields()` and `client.search.fields()` both return the searchable index terms, 143 of them on 2026-11-29.
+The query is a Europe PMC query string, usually an author query such as `'AUTH:"Kucsko G"'` or a grant query. `profile_type` accepts `all` (the default), `lite`, or `core`, and `synonym=True` expands query terms with MeSH synonyms. `client.profiles.fields()` and `client.articles.index_terms()` both read the searchable index terms, 143 of them on 2026-11-29; `fields()` returns the typed `FieldsResponse` and `index_terms()` the bare term list.
 
 ## Search preprints only
 
-Europe PMC indexes preprints under the `PPR` source. `client.preprints` is the search resource scoped to that source. It wraps every query in `SRC:PPR AND (...)`, with the caller query parenthesized so that its `OR` branches stay inside the scope. Every entry point applies the scope, including `count()`, `search_post()`, and `iterate_post()`. `get()` and `exists()` fetch a single preprint through the article route with the `PPR` source; the id accepts `PPR1380554`, `PPR:PPR1380554`, `PPR/PPR1380554`, or a copied Europe PMC preprint URL, and a combined id with another source raises `ConfigurationError` that names `client.articles.get()`. `batch_get()` raises `ConfigurationError` naming `get()`, because no route returns many preprints at once.
+Europe PMC indexes preprints under the `PPR` source. `client.preprints` is the article resource scoped to that source. It wraps every query in `SRC:PPR AND (...)`, with the caller query parenthesized so that its `OR` branches stay inside the scope. Every entry point applies the scope, including `count()`, `search_post()`, and `iterate_post()`. `get()` and `exists()` fetch a single preprint through the article route with the `PPR` source; the id accepts `PPR1380554`, `PPR:PPR1380554`, `PPR/PPR1380554`, or a copied Europe PMC preprint URL, and a combined id with another source raises `ConfigurationError` that names `client.articles.get()`. `batch_get()` raises `ConfigurationError` naming `get()`, because no route returns many preprints at once.
 
 ```python
 page = await client.preprints.search(query="nanodiamond", page_size=3)

@@ -1,6 +1,6 @@
 # Projects
 
-`client.projects` queries `/v4/projects` and returns `Project` records. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus `facets` and `group_by`, and it is the only entity whose `sort` accepts dates.
+`client.projects` queries `/v4/projects` and returns `Project` records. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus `facets`, and it is the only entity whose `sort` accepts dates.
 
 ```python
 from bibliofabric.openaire import OpenAireClient, ProjectsFilters
@@ -40,7 +40,7 @@ page = await client.projects.search(
     ProjectsFilters(start_year="2023"), sort="start_date:desc", page_size=3
 )
 for project in page.results:
-    print(project.id, project.startDate, project.acronym or project.code)
+    print(project.id, project.start_date, project.acronym or project.code)
 ```
 
 ```text
@@ -50,14 +50,14 @@ for project in page.results:
 ```
 
 Rows whose dates tie keep whatever order the upstream returns, so equal
-`startDate` rows are not stable across runs.
+`start_date` rows are not stable across runs.
 
 ## Get one project
 
 ```python
 project = await client.projects.get("corda_______::fcd1382dfe330728ac344d2926d2c68a")
 print(
-    project.acronym, "|", project.title, "|", project.startDate, "to", project.endDate
+    project.acronym, "|", project.title, "|", project.start_date, "to", project.end_date
 )
 ```
 
@@ -73,7 +73,7 @@ QOM | Quantum Optomechanics: quantum foundations and quantum information on the 
 n = await client.projects.count()
 print("projects:", n)
 
-by_status = await client.projects.group_by("project_status")
+by_status = await client.projects.facets("project_status")["project_status"]
 print(by_status)
 ```
 
@@ -82,4 +82,4 @@ projects: 3927154
 {'completed': 3336562, 'ongoing': 363567, 'planned': 4856}
 ```
 
-`group_by` totals come from a different aggregation path than a plain search, so treat them as a distribution (see [upstream quirks](../quirks.md)).
+Facet totals come from a different aggregation path than a plain search, so treat them as a distribution (see [upstream quirks](../upstream-quirks.md)).

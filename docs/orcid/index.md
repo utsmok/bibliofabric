@@ -42,14 +42,14 @@ from bibliofabric.orcid import OrcidClient
 
 async def main() -> None:
     async with OrcidClient() as client:
-        record = await client.record.get("https://orcid.org/0000-0002-1694-233X")
+        record = await client.records.get("https://orcid.org/0000-0002-1694-233X")
         name = record.person.name
         print(name.given_names.text, name.family_name.text)
 
         works = await client.activities.works("0000-0002-1694-233X")
         print(len(works.put_codes()), "works in the record")
 
-        page = await client.expanded_search.search(
+        page = await client.records.expanded_search(
             query="family-name:Hickey", page_size=5
         )
         print(page.total, "people named Hickey")
@@ -86,13 +86,13 @@ also works inside a running loop, in Jupyter, and in threads; see
 from bibliofabric.orcid import OrcidSyncClient
 
 with OrcidSyncClient() as client:
-    record = client.record.get("0000-0002-1694-233X")
+    record = client.records.get("0000-0002-1694-233X")
     print("claimed:", record.history.claimed)
 
     work = client.activities.work("0000-0002-1694-233X", 145464015)
     print(work.title.text, "-", work.journal_title.text)
 
-    found = client.search.first(query="Turing")
+    found = client.records.first(query="Turing")
     print("first Turing match:", found.orcid_identifier.path)
 ```
 
@@ -104,21 +104,19 @@ first Turing match: 0000-0002-0185-5110
 
 ## What the client offers
 
-ORCID binds every record route to one ORCID iD, so the record-bound
-resources support `get()` and `exists()` and raise `ConfigurationError`
-for the search operations. The two search resources support `search()`,
-`iterate()`, `collect()`, `first()`, and `count()`, require a `query`,
-and raise `ConfigurationError` for `get()` and `exists()`. `batch_get()`
-is disabled on every resource, because no ORCID route reads several iDs
-at once.
+ORCID binds every record route to one ORCID iD. `client.records` reads
+the record summary and runs both search routes; `client.person` and
+`client.activities` are record-bound, so they support `get()` and
+`exists()` and raise `ConfigurationError` for the search operations. The
+search entry points on `client.records` require a `query` and raise
+`ConfigurationError` for a blank one. `batch_get()` is disabled on every
+resource, because no ORCID route reads several iDs at once.
 
 | Attribute | Returns | Adds |
 |---|---|---|
-| `client.record` | `OrcidRecord`, the whole record summary | `representation(orcid)` for XML |
+| `client.records` | `OrcidRecord`, the record summary, and both search routes | `representation(orcid)` for XML, `csv()` for the CSV search |
 | `client.person` | `Person` and its sub-sections | `personal_details()`, `biography()`, `emails()`, and five more readers |
-| `client.activities` | `ActivitiesSummary` and its eleven sections | one reader per section, `work()`, `works_bulk()`, `funding()`, `peer_review()`, `affiliation_item()`, `representation()` |
-| `client.expanded_search` | `ExpandedResult` profiles | `csv()` over the same index |
-| `client.search` | `SolrResult`, iDs only | |
+| `client.activities` | `ActivitiesSummary` and its eleven sections | one reader per section, `work()`, `works_bulk()`, `funding()`, `peer_review()`, `education()`, `employment()`, `affiliation_item()`, `representation()` |
 
 Every iD argument accepts the URL form, the compact 16-digit form, and
 the hyphenated iD; the client normalizes them all.
@@ -134,7 +132,7 @@ Runnable scripts live in
 
 ## Next
 
-- [Activities](activities.md), the section that holds works, fundings, and employments.
-- [Search](search.md), both routes and the Solr query syntax.
-- [Upstream quirks](upstream-quirks.md), the 404 and wrapper behavior that surprises people.
-- [API reference](reference.md), every public class and model.
+- [Records](usage/records.md), the record summary, its sections, and the XML representation.
+- [Person](usage/person.md), the name, biography, keywords, and other sub-sections.
+- [Activities](usage/activities.md), the section that holds works, fundings, and employments.
+- [Search](usage/search.md), both routes and the Solr query syntax.

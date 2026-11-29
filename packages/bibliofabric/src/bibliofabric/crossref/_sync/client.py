@@ -3,7 +3,6 @@
 
 import re
 from functools import cached_property
-from typing import Any
 
 import httpx
 
@@ -28,32 +27,6 @@ CROSSREF_API_BASE_URL = "https://api.crossref.org/v1"
 #: Metadata Plus authentication header (the old ``Crossref-Plus-API-Token``
 #: name is no longer documented).
 PLUS_TOKEN_HEADER = "crossref-api-key"
-
-#: The beta data citations route has its own ``datacitations`` pool at 3
-#: requests per second for every caller (``x-rate-limit: 3`` with and
-#: without ``mailto`` on 2026-11-28).
-_DATACITATIONS_RATE = 3.0
-
-_PLUS_RATE_LIMITS: dict[str, float | None] = {
-    "single": 50.0,
-    "list": 50.0,
-    "datacitations": _DATACITATIONS_RATE,
-}
-_PLUS_CONCURRENCY = 10
-
-_POLITE_RATE_LIMITS: dict[str, float | None] = {
-    "single": 10.0,
-    "list": 3.0,
-    "datacitations": _DATACITATIONS_RATE,
-}
-_POLITE_CONCURRENCY = 3
-
-_PUBLIC_RATE_LIMITS: dict[str, float | None] = {
-    "single": 5.0,
-    "list": 1.0,
-    "datacitations": _DATACITATIONS_RATE,
-}
-_PUBLIC_CONCURRENCY = 1
 
 _RATE_LIMIT_HEADERS = (
     "x-api-pool",
@@ -107,32 +80,15 @@ class CrossrefSyncClient(BaseApiSyncClient):
                 retains ownership and is responsible for closing it).
         """
         resolved = resolve_settings(settings, CrossrefSettings)
+        override = {
+            key: value
+            for key, value in (("mailto", mailto), ("plus_token", plus_token))
+            if value and value != getattr(resolved, key, None)
+        }
+        if override:
+            resolved = CrossrefSettings.rebuilt_with(resolved, **override)
         mailto = mailto or resolved.mailto
         plus_token = plus_token or resolved.plus_token
-
-        if plus_token:
-            pool_rate_limits = _PLUS_RATE_LIMITS
-            pool_concurrency = _PLUS_CONCURRENCY
-        elif mailto:
-            pool_rate_limits = _POLITE_RATE_LIMITS
-            pool_concurrency = _POLITE_CONCURRENCY
-        else:
-            pool_rate_limits = _PUBLIC_RATE_LIMITS
-            pool_concurrency = _PUBLIC_CONCURRENCY
-
-        fields_set = resolved.model_fields_set
-        updates: dict[str, Any] = {}
-        if mailto and resolved.mailto != mailto:
-            updates["mailto"] = mailto
-        if (
-            "rate_limits" not in fields_set
-            and "max_requests_per_second" not in fields_set
-        ):
-            updates["rate_limits"] = dict(pool_rate_limits)
-        if "max_concurrency" not in fields_set:
-            updates["max_concurrency"] = pool_concurrency
-        if updates:
-            resolved = resolved.model_copy(update=updates)
 
         if auth_strategy is not None:
             auth = auth_strategy

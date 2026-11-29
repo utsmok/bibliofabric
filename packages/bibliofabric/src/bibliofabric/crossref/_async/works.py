@@ -1,15 +1,14 @@
 """Works resources: the top-level ``/works`` route and parent-scoped works."""
 
-from collections.abc import AsyncIterator, Callable, Collection, Mapping, Sequence
-from datetime import UTC, datetime
-from typing import Any, ClassVar
+from collections.abc import Callable, Collection, Mapping, Sequence
+from typing import Any
 
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, OnError, validate_model
 from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.ids import is_doi, normalize_doi
-from bibliofabric.paging import Page, QueryDialect
+from bibliofabric.paging import Page
 
 from ..dialect import CrossrefDialect
 from ..models import Work, WorkAgency
@@ -26,22 +25,47 @@ DEFAULT_VERSION_UPDATE_TYPES: tuple[str, ...] = ("new_version", "new_edition")
 
 def _update_timestamp(entry: UpdateTo) -> float:
     """Return a sortable millisecond timestamp for an ``updated-by`` entry."""
-    if entry.updated is None:
+    updated = entry.updated
+    if updated is None:
         return 0.0
-    if entry.updated.timestamp is not None:
-        return float(entry.updated.timestamp)
-    for part in entry.updated.date_parts:
-        if part:
-            year, month, day = (*part, 1, 1)[:3]
-            try:
-                return datetime(year, month, day, tzinfo=UTC).timestamp() * 1000
-            except ValueError:
-                return float(year)
-    return 0.0
+    if updated.timestamp is not None:
+        return float(updated.timestamp)
+    parts = updated.date_parts[0] if updated.date_parts else []
+    stamp = 0.0
+    for index, part in enumerate(parts[:3]):
+        stamp += (part or 0) * (10_000**2, 100, 1)[index]
+    return stamp
 
 
-class _WorksBaseResource(CrossrefResource[Work]):
-    """Internal ``Resource`` backing :class:`_WorksListResource`."""
+def scoped_works(
+    parent: CrossrefResource[Any], key: str, build: Callable[[], "WorksResource"]
+) -> "WorksResource":
+    """Return the cached works resource for one parent-scoped route.
+
+    Parent resources are ``cached_property`` singletons on the client, so the
+    cache rides on the parent instance: repeated ``parent.works(id)`` calls
+    return the same resource object instead of rebuilding it (and refetching
+    parent state, such as a funder's id list) on every call.
+    """
+    cache = parent.__dict__.setdefault("_scoped_works", {})
+    resource = cache.get(key)
+    if resource is None:
+        resource = build()
+        cache[key] = resource
+    return resource
+
+
+class WorksResource(CrossrefResource[Work]):
+    """Typed client for the Crossref ``/works`` route.
+
+    ``WorksResource(client)`` serves ``/works``. Parent routes construct it
+    with ``path=`` (``WorksResource(client, path="members/297/works")``);
+    scoped instances serve the full list API (``search``, ``iterate``,
+    ``collect``, ``first``, ``count``, ``batch_get``, ``batch_get_by_doi``,
+    ``facets``, ``sample``) and refuse the single-work methods (``get``,
+    ``exists``, ``agency``, ``latest_version``): Crossref serves those only
+    at ``/works/{doi}``.
+    """
 
     path = "works"
     model = Work
@@ -49,195 +73,89 @@ class _WorksBaseResource(CrossrefResource[Work]):
     supports_filter = True
     batch_size = 50
 
-    def __init__(
-        self,
-        client: BaseApiClient,
-        *,
-        path: str | None = None,
-        owner: "_WorksListResource | None" = None,
-    ) -> None:
-        super().__init__(client, path=path)
-        self._owner = owner
-
-    def _normalize_id(self, value: str | int) -> str:
-        """Return the bare lowercase DOI (DOIs are case-insensitive)."""
-        return normalize_doi(str(value))
-
-    def _build_filter_params(
-        self, filters: BaseModel | Mapping[str, Any] | None
-    ) -> dict[str, str]:
-        if self._owner is not None:
-            return self._owner._build_filter_params(filters)
-        return super()._build_filter_params(filters)
-
-
-class _WorksListResource:
-    """Shared list, search, iterate, count, facets, sample, and batch methods for works."""
-
-    path: str = "works"
-    model: ClassVar[type[Work]] = Work
-    dialect: ClassVar[QueryDialect] = CrossrefDialect
-    supports_filter: ClassVar[bool] = True
-    batch_size: ClassVar[int] = 50
-
     def __init__(self, client: BaseApiClient, *, path: str | None = None) -> None:
-        self._client = client
-        if path is not None:
-            self.path = path
-        self._resource = _WorksBaseResource(client, path=self.path, owner=self)
+        super().__init__(client, path=path)
+        self._top_level = path is None
 
     def _normalize_id(self, value: str | int) -> str:
         """Return the bare lowercase DOI (DOIs are case-insensitive)."""
         return normalize_doi(str(value))
 
-    def _build_filter_params(
-        self, filters: BaseModel | Mapping[str, Any] | None
-    ) -> dict[str, str]:
-        """Serialize filter criteria into Crossref's single ``filter`` parameter."""
-        return CrossrefResource._build_filter_params(self._resource, filters)
-
-    def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
-        """Split ``"field:desc"`` into ``sort=<field>`` plus ``order=<desc>``."""
-        return self._resource._format_sort(sort)
-
-    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
-        """Encode one batch chunk as ORed repeated filter keys."""
-        return self._resource._build_batch_params(field, values)
-
-    def _record_keys(self, entity: Work, field: str) -> list[str]:
-        """Return every normalized ``field`` value of ``entity``."""
-        return self._resource._record_keys(entity, field)
-
-    async def search(
-        self,
-        filters: BaseModel | Mapping[str, Any] | None = None,
-        *,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page: int | None = None,
-        page_size: int | None = None,
-        cursor: str | None = None,
-        on_error: OnError = "raise",
-        failures: list[ValidationError] | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> Page[Work]:
-        """Fetch one page of works; ``params`` carries extras such as
-        ``{"query.bibliographic": "...", "sample": 50}`` (works accepts the
-        ``query.*`` sub-fields; other routes take plain ``query`` only)."""
-        return await self._resource.search(
-            filters,
-            query=query,
-            sort=sort,
-            select=select,
-            page=page,
-            page_size=page_size,
-            cursor=cursor,
-            on_error=on_error,
-            failures=failures,
-            params=params,
-        )
-
-    def iterate(
-        self,
-        filters: BaseModel | Mapping[str, Any] | None = None,
-        *,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page_size: int | None = None,
-        limit: int | None = None,
-        cursor: str | None = None,
-        on_error: OnError = "raise",
-        failures: list[ValidationError] | None = None,
-        on_page: Callable[[int, str | None], Any] | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> AsyncIterator[Work]:
-        """Iterate all matching works using Crossref cursor paging."""
-        return self._resource.iterate(
-            filters,
-            query=query,
-            sort=sort,
-            select=select,
-            page_size=page_size,
-            limit=limit,
-            cursor=cursor,
-            on_error=on_error,
-            failures=failures,
-            on_page=on_page,
-            params=params,
-        )
-
-    async def collect(
-        self,
-        filters: BaseModel | Mapping[str, Any] | None = None,
-        *,
-        limit: int | None = None,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page_size: int | None = None,
-        cursor: str | None = None,
-        on_error: OnError = "raise",
-        failures: list[ValidationError] | None = None,
-        on_page: Callable[[int, str | None], Any] | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> list[Work]:
-        """Collect ``iterate()`` output into a list, optionally bounded."""
-        return [
-            entity
-            async for entity in self.iterate(
-                filters,
-                query=query,
-                sort=sort,
-                select=select,
-                page_size=page_size,
-                limit=limit,
-                cursor=cursor,
-                on_error=on_error,
-                failures=failures,
-                on_page=on_page,
-                params=params,
+    def _require_top_level(self, name: str) -> None:
+        """Reject single-work methods on parent-scoped routes."""
+        if not self._top_level:
+            raise ConfigurationError(
+                f"{type(self).__name__} bound to {self.path!r} does not support "
+                f"{name}(): Crossref serves single works only at /works/{{doi}}. "
+                f"Use client.works.{name}() or the scoped list methods."
             )
-        ]
 
-    async def first(
+    # --- single-work operations (top level only) ------------------------
+
+    async def get(
         self,
-        filters: BaseModel | Mapping[str, Any] | None = None,
+        id: str | int,
         *,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
         select: Sequence[str] | None = None,
-        page_size: int | None = 1,
-        cursor: str | None = None,
-        on_error: OnError = "raise",
-        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
-    ) -> Work | None:
-        """Return the first matching work, or ``None`` when there is none."""
-        results = await self.collect(
-            filters,
-            limit=1,
-            query=query,
-            sort=sort,
-            select=select,
-            page_size=page_size,
-            cursor=cursor,
-            on_error=on_error,
-            failures=failures,
-            params=params,
-        )
-        return results[0] if results else None
+    ) -> Work:
+        """Fetch one work by DOI; 404 raises :class:`NotFoundError`."""
+        self._require_top_level("get")
+        return await super().get(id, select=select, params=params)
 
-    async def count(
+    async def exists(self, id: str | int) -> bool:
+        """Return ``True`` when the DOI exists (HTTP HEAD); 404 returns ``False``."""
+        self._require_top_level("exists")
+        return await super().exists(id)
+
+    async def agency(self, doi: str) -> WorkAgency:
+        """Look up the DOI registration agency for a work."""
+        self._require_top_level("agency")
+        response = await self._client.request("GET", f"{self._item_path(doi)}/agency")
+        data = self._client._unwrapper.item(self._client._parse_body(response))
+        return validate_model(
+            WorkAgency, data, request=response.request, response=response
+        )
+
+    async def latest_version(
         self,
-        filters: BaseModel | Mapping[str, Any] | None = None,
-        *,
-        query: str | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> int:
-        """Return the total number of matching works using ``rows=0``."""
-        return await self._resource.count(filters, query=query, params=params)
+        doi: str,
+        update_types: Collection[str] | None = DEFAULT_VERSION_UPDATE_TYPES,
+    ) -> Work:
+        """Resolve a DOI to the newest record in its Crossmark update chain.
+
+        Older records of an update chain carry ``updated-by`` entries naming
+        the works that updated them, each with a ``type`` and a timestamp or
+        date parts. By default only ``("new_version", "new_edition")`` entries
+        are followed so retractions and corrections are not mistaken for newer
+        versions; pass ``update_types=None`` to follow all Crossmark updates.
+        A DOI without matching update data is returned unchanged.
+        """
+        self._require_top_level("latest_version")
+        allowed = set(update_types) if update_types is not None else None
+        work = await self.get(doi)
+        seen = {self._normalize_id(doi)}
+        if work.doi:
+            seen.add(self._normalize_id(work.doi))
+        while work.updated_by:
+            candidates = (
+                [entry for entry in work.updated_by if entry.type in allowed]
+                if allowed is not None
+                else work.updated_by
+            )
+            if not candidates:
+                break
+            newest = max(candidates, key=_update_timestamp)
+            target = newest.doi
+            if not target or self._normalize_id(target) in seen:
+                break
+            seen.add(self._normalize_id(target))
+            work = await self.get(target)
+            if work.doi:
+                seen.add(self._normalize_id(work.doi))
+        return work
+
+    # --- list operations -------------------------------------------------
 
     async def batch_get(
         self,
@@ -246,9 +164,10 @@ class _WorksListResource:
         field: str = "doi",
         select: Sequence[str] | None = None,
         batch_size: int | None = None,
-        concurrency: int = 4,
+        concurrency: int | None = None,
         on_error: OnError = "raise",
         failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> dict[str, Work]:
         """Fetch many works in bounded, concurrent chunks.
 
@@ -257,7 +176,7 @@ class _WorksListResource:
         rejects a DOI without the ``10.<prefix>/<suffix>`` shape before any
         request.
         """
-        return await self._resource.batch_get(
+        return await super().batch_get(
             ids,
             field=field,
             select=select,
@@ -265,6 +184,7 @@ class _WorksListResource:
             concurrency=concurrency,
             on_error=on_error,
             failures=failures,
+            params=params,
         )
 
     async def batch_get_by_doi(
@@ -273,7 +193,7 @@ class _WorksListResource:
         *,
         select: Sequence[str] | None = None,
         batch_size: int | None = None,
-        concurrency: int = 4,
+        concurrency: int | None = None,
         on_error: OnError = "raise",
         failures: list[ValidationError] | None = None,
     ) -> dict[str, Work]:
@@ -311,26 +231,29 @@ class _WorksListResource:
         filters: BaseModel | Mapping[str, Any] | None = None,
         *,
         query: str | None = None,
-        facets: Sequence[str] = ("*",),
+        fields: str | Sequence[str] = ("*",),
         count: int | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> dict[str, dict[str, int]]:
         """Return approximate facet counts for a filter set.
 
-        Requests the given facet names (``*`` for all) with ``rows=0``, and
+        Requests the given facet names (``*`` for all, a single name as a
+        plain string) with ``rows=0``, and
         returns ``{facet_name: {value: count}}``. ``count`` caps the values
         per facet (Crossref allows up to 1000); the API also reports a
         ``value-count`` per facet, which this helper drops.
         """
+        if isinstance(fields, str):
+            fields = (fields,)
         if count is not None and not 1 <= count <= MAX_FACET_COUNT:
             raise ConfigurationError(
                 f"Facet count must be between 1 and {MAX_FACET_COUNT}, got {count}."
             )
-        query_params = self._resource._search_params(
+        query_params = self._search_params(
             filters=filters, query=query, page=1, page_size=0, params=params
         )
-        query_params["facet"] = self._resource._facet_param(facets, count)
-        page = await self._resource._request_page(query_params, page=1)
+        query_params["facet"] = self._facet_param(fields, count)
+        page = await self._request_page(query_params, page=1)
         raw = page.meta.get("facets") or {}
         return {
             str(name): {
@@ -344,107 +267,30 @@ class _WorksListResource:
 
     async def sample(
         self,
-        n: int = 100,
-        filters: BaseModel | Mapping[str, Any] | None = None,
+        sample_size: int = 100,
         *,
+        filters: BaseModel | Mapping[str, Any] | None = None,
         query: str | None = None,
         select: Sequence[str] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[Work]:
-        """Fetch up to ``n`` random works (Crossref caps ``sample`` at 100).
+        """Fetch up to ``sample_size`` random works (Crossref caps at 100).
 
         ``sample`` cannot be combined with ``rows`` or ``offset``, so the
         returned page is a random draw, not the head of the result set.
         """
-        if not 1 <= n <= MAX_SAMPLE:
+        if not 1 <= sample_size <= MAX_SAMPLE:
             raise ConfigurationError(
-                f"The Crossref API caps sample at 100 works, got n={n}."
+                f"The Crossref API caps sample at 100 works, got "
+                f"sample_size={sample_size}."
             )
-        query_params = self._resource._search_params(
+        query_params = self._search_params(
             filters=filters, query=query, select=select, params=params
         )
         query_params.pop(self.dialect.page_size_param or "", None)
         query_params.pop(self.dialect.offset_param or "", None)
-        query_params["sample"] = n
-        return await self._resource._request_page(query_params, page=None)
+        query_params["sample"] = sample_size
+        return await self._request_page(query_params, page=None)
 
 
-class WorksResource(_WorksListResource):
-    """Typed client for the Crossref ``/works`` route."""
-
-    def _item_path(self, id: str | int) -> str:
-        """Return the single-work path with the DOI percent-encoded."""
-        return self._resource._item_path(id)
-
-    async def get(
-        self,
-        id: str | int,
-        *,
-        select: Sequence[str] | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> Work:
-        """Fetch one work by DOI; 404 raises :class:`NotFoundError`."""
-        return await self._resource.get(id, select=select, params=params)
-
-    async def exists(self, id: str | int) -> bool:
-        """Return ``True`` when the DOI exists (HTTP HEAD); 404 returns ``False``."""
-        return await self._resource.exists(id)
-
-    async def agency(self, doi: str) -> WorkAgency:
-        """Look up the DOI registration agency for a work."""
-        response = await self._client.request("GET", f"{self._item_path(doi)}/agency")
-        data = self._client._unwrapper.item(self._client._parse_body(response))
-        return validate_model(
-            WorkAgency, data, request=response.request, response=response
-        )
-
-    async def latest_version(
-        self,
-        doi: str,
-        update_types: Collection[str] | None = DEFAULT_VERSION_UPDATE_TYPES,
-    ) -> Work:
-        """Resolve a DOI to the newest record in its Crossmark update chain.
-
-        Older records of an update chain carry ``updated-by`` entries naming
-        the works that updated them, each with a ``type`` and a timestamp or
-        date parts. By default only ``("new_version", "new_edition")`` entries
-        are followed so retractions and corrections are not mistaken for newer
-        versions; pass ``update_types=None`` to follow all Crossmark updates.
-        A DOI without matching update data is returned unchanged.
-        """
-        allowed = set(update_types) if update_types is not None else None
-        work = await self.get(doi)
-        seen = {self._normalize_id(doi)}
-        if work.doi:
-            seen.add(self._normalize_id(work.doi))
-        while work.updated_by:
-            candidates = (
-                [entry for entry in work.updated_by if entry.type in allowed]
-                if allowed is not None
-                else work.updated_by
-            )
-            if not candidates:
-                break
-            newest = max(candidates, key=_update_timestamp)
-            target = newest.doi
-            if not target or self._normalize_id(target) in seen:
-                break
-            seen.add(self._normalize_id(target))
-            work = await self.get(target)
-            if work.doi:
-                seen.add(self._normalize_id(work.doi))
-        return work
-
-
-class ScopedWorksResource(_WorksListResource):
-    """Works capabilities bound to a parent route, e.g. ``members/{id}/works``.
-
-    Obtain instances via the parent's ``works()`` method; scoped routes
-    accept the full works list parameter set and count as single-record
-    requests for Crossref rate limiting. Single-work methods (``get``,
-    ``exists``, ``agency``, ``latest_version``) are omitted because Crossref
-    serves them only at ``/works/{doi}``.
-    """
-
-
-__all__ = ["ScopedWorksResource", "WorksResource"]
+__all__ = ["WorksResource"]

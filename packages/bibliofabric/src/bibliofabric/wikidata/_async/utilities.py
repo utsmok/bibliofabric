@@ -10,12 +10,13 @@ and the multi-id parameters chunk at the Action API's 50-value limit.
 """
 
 import json
+from collections.abc import Sequence
 from typing import Any, cast
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
-from ..dialect import MAX_IDS_PER_REQUEST
+from ..dialect import ACTION_PATH, MAX_IDS_PER_REQUEST
 from ..ids import normalize_wikidata_id
 from ..models import (
     CheckedClaim,
@@ -24,8 +25,6 @@ from ..models import (
     PropertySuggestion,
 )
 from ..unwrapper import WikidataUnwrapper
-
-ACTION_PATH = "w/api.php"
 
 
 class UtilitiesResource:
@@ -59,7 +58,7 @@ class UtilitiesResource:
         badges = body.get("badges") if isinstance(body, dict) else None
         return [str(badge) for badge in badges or []]
 
-    async def format_entities(self, ids: list[str]) -> dict[str, str]:
+    async def format_entities(self, ids: Sequence[str]) -> dict[str, str]:
         """Return HTML links per id (``wbformatentities``).
 
         Ids are normalized and sent in chunks of 50, the Action API's
@@ -93,7 +92,7 @@ class UtilitiesResource:
 
     async def parse_value(
         self,
-        values: list[str],
+        values: Sequence[str],
         *,
         datatype: str,
     ) -> list[ParsedValue]:
@@ -118,23 +117,23 @@ class UtilitiesResource:
         self,
         *,
         entity: str | None = None,
-        properties: list[str] | None = None,
-        types: list[str] | None = None,
+        property_ids: Sequence[str] | None = None,
+        types: Sequence[str] | None = None,
         language: str | None = None,
         limit: int | None = None,
         continuation: str | None = None,
     ) -> list[PropertySuggestion]:
         """Return property suggestions (``wbsgetsuggestions``).
 
-        The module answers an error unless ``entity`` or ``properties`` is
-        given (verified 2026-11-27), so neither being set raises
+        The module answers an error unless ``entity`` or ``property_ids``
+        is given (verified 2026-11-27), so neither being set raises
         ``ConfigurationError`` before a request is sent. At most 50
-        ``properties`` fit one request, so longer lists are sent in chunks
-        and the suggestions concatenate in order.
+        ``property_ids`` fit one request, so longer lists are sent in
+        chunks and the suggestions concatenate in order.
         """
-        if entity is None and not properties:
+        if entity is None and not property_ids:
             raise ConfigurationError(
-                "suggestions requires entity= or properties=; the module "
+                "suggestions requires entity= or property_ids=; the module "
                 "answers propertysuggester-wbsgetsuggestions-either-entity-"
                 "or-properties without both."
             )
@@ -150,10 +149,10 @@ class UtilitiesResource:
         if continuation is not None:
             params["continue"] = continuation
         property_chunks: list[list[str]] | None = None
-        if properties:
+        if property_ids:
             property_chunks = [
-                list(properties[start : start + MAX_IDS_PER_REQUEST])
-                for start in range(0, len(properties), MAX_IDS_PER_REQUEST)
+                list(property_ids[start : start + MAX_IDS_PER_REQUEST])
+                for start in range(0, len(property_ids), MAX_IDS_PER_REQUEST)
             ]
         else:
             property_chunks = [[]]
@@ -177,11 +176,11 @@ class UtilitiesResource:
 
     async def check_constraints(
         self,
-        ids: list[str],
+        ids: Sequence[str],
         *,
-        claim_ids: list[str] | None = None,
-        constraint_ids: list[str] | None = None,
-        statuses: list[str] | None = None,
+        claim_ids: Sequence[str] | None = None,
+        constraint_ids: Sequence[str] | None = None,
+        statuses: Sequence[str] | None = None,
     ) -> dict[str, ConstraintChecksByProperty]:
         """Check constraint compliance of entities (``wbcheckconstraints``).
 

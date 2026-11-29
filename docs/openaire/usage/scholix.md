@@ -12,8 +12,8 @@ Later blocks reuse this `client`. In your own scripts, open it with
 `async with OpenAireClient() as client:` so that the HTTP session closes.
 
 ```python
-page = await client.scholix.search_links(
-    ScholixFilters(sourcePid="10.1038/nature12373"), page_size=3
+page = await client.scholix.search(
+    ScholixFilters(source_pid="10.1038/nature12373"), page_size=3
 )
 print(page.total, "links reported")
 for link in page.results:
@@ -30,15 +30,15 @@ for link in page.results:
   IsRelatedTo | Nanometre-scale thermometry in a living cell -> Chemical Functionalization of Nanodiamonds: Opportunities and Challenges Ahead
 ```
 
-The API requires one of `sourcePid`, `targetPid`, `sourcePublisher`, `targetPublisher`, `sourceType`, or `targetType`; a bare query returns HTTP 400. `iterate_links()` walks every matching link at 99 per page; page sizes of 100 or more silently return 10 results (see [upstream quirks](../quirks.md)).
+The API requires one of `source_pid`, `target_pid`, `source_publisher`, `target_publisher`, `source_type`, or `target_type`; a bare query returns HTTP 400. `iterate()` walks every matching link at 99 per page; page sizes of 100 or more silently return 10 results (see [upstream quirks](../upstream-quirks.md)).
 
 ## Versions
 
-V3 is the default endpoint. Queries that carry `linkProvider` route to V2 automatically, because `/v3/Links` silently ignores `linkProvider` while `/v2/Links` filters by it:
+V3 is the default endpoint. Queries that carry `link_provider` route to V2 automatically, because `/v3/Links` silently ignores it while `/v2/Links` filters by it:
 
 ```python
-page = await client.scholix.search_links(
-    ScholixFilters(sourcePid="10.1038/nature12373", linkProvider="Crossref"),
+page = await client.scholix.search(
+    ScholixFilters(source_pid="10.1038/nature12373", link_provider="Crossref"),
     page_size=3,
 )
 print(page.total, "links")
@@ -47,8 +47,6 @@ print(page.total, "links")
 ```text
 26 links
 ```
-
-`search_links_v2()` and `iterate_links_v2()` force the V2 endpoint directly.
 
 Passing `from_date` or `to_date` raises `ConfigurationError` before a request goes out. V3 returns zero rows for date filters and V2 silently ignores date parameters. Filter results by `link_publication_date` client-side, or query Graph V4 research products with `from_publication_date` and `to_publication_date`.
 
@@ -67,4 +65,4 @@ print([p.name for p in publishers[:3]])
 ['Physical Review D', 'Circulation Research', 'Oncogene']
 ```
 
-The provider and publisher helpers use the V2 routes. `get_kpi()` returns the Prometheus metrics document as plain text.
+The provider and publisher helpers use the V2 routes. `kpi()` returns the Prometheus metrics document as plain text.

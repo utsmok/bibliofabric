@@ -21,7 +21,7 @@ def user_agent(request) -> str:
 def test_mailto_reaches_the_user_agent(settings, httpx_mock):
     with DoajSyncClient(settings=settings, mailto="x@example.org") as client:
         httpx_mock.add_response(json=ARTICLE_RECORD)
-        client.articles.get_by_id(RECORD_ID)
+        client.articles.get(RECORD_ID)
         request = httpx_mock.get_requests()[-1]
         assert "x@example.org" in user_agent(request)
 
@@ -38,36 +38,33 @@ def test_mailto_overrides_the_settings_value(httpx_mock):
     )
     with DoajSyncClient(settings=settings, mailto="x@example.org") as client:
         httpx_mock.add_response(json=ARTICLE_RECORD)
-        client.articles.get_by_id(RECORD_ID)
+        client.articles.get(RECORD_ID)
         request = httpx_mock.get_requests()[-1]
         assert "x@example.org" in user_agent(request)
         assert "settings@example.org" not in user_agent(request)
 
 
 def test_batch_get_raises_and_sends_no_request(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="get_by_id"):
+    with pytest.raises(ConfigurationError, match=r"get\(id\) per id"):
         client.journals.batch_get(["a", "b"])
     assert httpx_mock.get_requests() == []
 
 
-def test_get_by_id_accepts_a_doaj_url(client, httpx_mock):
+def test_get_record_accepts_a_doaj_url(client, httpx_mock):
     httpx_mock.add_response(json=ARTICLE_RECORD)
-    record = client.articles.get_by_id(f"https://doaj.org/article/{RECORD_ID}")
+    record = client.articles.get(f"https://doaj.org/article/{RECORD_ID}")
     assert record.id == RECORD_ID
     request = httpx_mock.get_requests()[-1]
     assert request.url.path == f"/api/v4/articles/{RECORD_ID}"
 
 
-def test_get_by_id_rejects_an_issn_with_a_pointer_to_get(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match=r"get\('1932-6203'\)"):
-        client.journals.get_by_id("1932-6203")
-    assert httpx_mock.get_requests() == []
-
-
-def test_get_by_id_rejects_a_doi_with_a_pointer_to_get(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match=r"get\('10\.3389"):
-        client.articles.get_by_id("10.3389/fpubh.2020.00115")
-    assert httpx_mock.get_requests() == []
+def test_get_dispatches_a_journal_record_url_to_the_record_route(client, httpx_mock):
+    httpx_mock.add_response(json=JOURNAL_RECORD)
+    journal = client.journals.get(f"https://doaj.org/journal/{JOURNAL_RECORD['id']}")
+    assert journal.id == JOURNAL_RECORD["id"]
+    assert httpx_mock.get_requests()[-1].url.path == (
+        f"/api/v4/journals/{JOURNAL_RECORD['id']}"
+    )
 
 
 @pytest.mark.parametrize(

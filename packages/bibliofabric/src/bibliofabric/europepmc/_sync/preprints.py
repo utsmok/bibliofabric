@@ -6,13 +6,12 @@ from typing import Any, override
 
 from pydantic import BaseModel
 
-from bibliofabric import OnError, unsupported_operation
+from bibliofabric import OnError
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.paging import Page
 
-from ..models import SearchResult
-from .articles import ArticlesSyncResource, split_article_id
-from .search import ResultType, SearchSyncResource
+from ..models import Article
+from .articles import ArticlesSyncResource, ResultType, split_article_id
 
 PPR_SOURCE = "SRC:PPR"
 
@@ -21,27 +20,28 @@ def _ppr_id(id: str | int) -> str:
     """Return the combined ``PPR:<accession>`` id for a preprint id.
 
     Accepts the bare accession (``PPR1380554``), the combined forms
-    (``PPR:PPR1380554``, ``PPR/PPR1380554``), and a copied Europe PMC
-    preprint URL. A combined id with another source raises
-    :class:`~bibliofabric.exceptions.ConfigurationError`: journal articles
-    belong to ``client.articles.get(id)``.
+    (``PPR:PPR1380554``, ``PPR/PPR1380554``), and copied Europe PMC preprint
+    URLs.
+
+    Raises:
+        ConfigurationError: when the id names another source (use
+            ``client.articles.get(id)`` for journal articles) or is empty.
     """
     text = str(id).strip()
     if not text:
         raise ConfigurationError("A preprint id must be non-empty.")
-    if ":" in text or "/" in text:
+    if "://" in text or ":" in text or "/" in text:
         source, bare = split_article_id(text)
         if source != "PPR":
             raise ConfigurationError(
                 f"PreprintsResource.get expects a PPR id, got {text!r} "
-                f"(source {source}); use client.articles.get(id) for "
-                "journal articles."
+                "(use client.articles.get(id) for journal articles)."
             )
         return f"PPR:{bare}"
     return f"PPR:{text}"
 
 
-class PreprintsSyncResource(SearchSyncResource):
+class PreprintsSyncResource(ArticlesSyncResource):
     """Client for preprint records in Europe PMC.
 
     Europe PMC indexes preprints under the ``PPR`` source; they surface
@@ -52,21 +52,16 @@ class PreprintsSyncResource(SearchSyncResource):
     route with the ``PPR`` source.
     """
 
-    # A batch route does not exist for preprint records; get() fetches one.
-    batch_get = unsupported_operation("batch_get", use="get() per id")
-
-    # The parent marks get()/exists() as unsupported; this resource serves
-    # both through the article route, which ty cannot express as a valid
-    # override of a Callable[..., NoReturn] base.
     @override
-    def get(  # ty: ignore[incompatible-method-override]
+    def get(
         self,
         id: str | int,
         *,
+        select: Sequence[str] | None = None,
         params: Mapping[str, Any] | None = None,
-        **kwargs: Any,
-    ) -> SearchResult:
-        """Fetch one preprint record as ``resultType=core``.
+        result_type: ResultType = "core",
+    ) -> Article:
+        """Fetch one preprint record from ``/article/PPR/{id}``.
 
         The search route serves no single record, so this goes through the
         article route with the ``PPR`` source.
@@ -75,21 +70,25 @@ class PreprintsSyncResource(SearchSyncResource):
             id: Preprint accession in any accepted form: the bare accession
                 (``PPR1380554``), the combined forms (``PPR:PPR1380554``,
                 ``PPR/PPR1380554``), or a copied Europe PMC preprint URL.
+            select: Field selection; Europe PMC supports none, so a value
+                raises :class:`ConfigurationError`.
             params: Extra query parameters for the article route.
+            result_type: ``"idlist"``, ``"lite"``, or ``"core"`` (the
+                default).
 
         Raises:
             ConfigurationError: when the id names another source (use
                 ``client.articles.get(id)`` for journal articles).
         """
-        return ArticlesSyncResource(self._client).get(
-            _ppr_id(id), params=params, **kwargs
+        return super().get(
+            _ppr_id(id), select=select, params=params, result_type=result_type
         )
 
     @override
-    def exists(self, id: str | int) -> bool:  # ty: ignore[incompatible-method-override]
+    def exists(self, id: str | int) -> bool:
         """Return ``True`` when the preprint exists; 404 returns ``False``."""
         try:
-            self.get(id)
+            self.get(id, result_type="lite")
         except NotFoundError:
             return False
         return True
@@ -110,7 +109,7 @@ class PreprintsSyncResource(SearchSyncResource):
         on_error: OnError = "raise",
         failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
-    ) -> Page[SearchResult]:
+    ) -> Page[Article]:
         """Fetch one page of preprint search results."""
         return super().search(
             filters,
@@ -144,7 +143,7 @@ class PreprintsSyncResource(SearchSyncResource):
         failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
-    ) -> Iterator[SearchResult]:
+    ) -> Iterator[Article]:
         """Iterate over all matching preprints, cursor page by cursor page."""
         return super().iterate(
             filters,
@@ -189,7 +188,7 @@ class PreprintsSyncResource(SearchSyncResource):
         on_error: OnError = "raise",
         failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
-    ) -> Page[SearchResult]:
+    ) -> Page[Article]:
         """Fetch one page of preprint search results over ``POST /searchPOST``."""
         return super().search_post(
             filters,

@@ -62,7 +62,7 @@ class EntityDataResource:
         self,
         id: str,
         *,
-        format: str = JSON_FORMAT,
+        output_format: str = JSON_FORMAT,
         revision: int | None = None,
     ) -> EntityDataResult:
         """Fetch the full entity in one serialization.
@@ -70,30 +70,30 @@ class EntityDataResource:
         Args:
             id: Entity id (``Q42``, ``P31``, ``L2``) or a URL form. A
                 redirect id answers with the entity of its target.
-            format: One of ``json``, ``jsonld``, ``rdf``, ``nt``, ``ttl``,
-                ``n3``; anything else is rejected client-side because the
-                service answers 415 for the remaining suffixes.
+            output_format: One of ``json``, ``jsonld``, ``rdf``, ``nt``,
+                ``ttl``, ``n3``; anything else is rejected client-side
+                because the service answers 415 for the remaining suffixes.
             revision: Serve this revision id instead of the current one.
 
         Returns:
             An :class:`~bibliofabric.wikidata.EntityDataResult` whose ``entity``
             carries the parsed :class:`~bibliofabric.wikidata.Entity` for
-            ``format="json"``, and whose ``document`` carries the raw text
+            ``output_format="json"``, and whose ``document`` carries the raw text
             and content type for the RDF formats.
         """
-        if format not in ALL_FORMATS:
+        if output_format not in ALL_FORMATS:
             raise ConfigurationError(
-                f"format must be one of {sorted(ALL_FORMATS)}, got {format!r}."
+                f"output_format must be one of {sorted(ALL_FORMATS)}, got {output_format!r}."
             )
         normalized = normalize_wikidata_id(id)
         request_params = {"revision": str(revision)} if revision is not None else None
         response = await self._client.request(
             "GET",
-            f"{ENTITY_PATH}/{normalized}.{format}",
+            f"{ENTITY_PATH}/{normalized}.{output_format}",
             params=request_params,
         )
         content_type = response.headers.get("content-type", "").split(";")[0].strip()
-        if format == JSON_FORMAT:
+        if output_format == JSON_FORMAT:
             body = self._client._parse_body(response)
             record = _redirected_entity(body, normalized)
             entity = (
@@ -108,19 +108,19 @@ class EntityDataResource:
             )
             return EntityDataResult(
                 id=normalized,
-                format=format,
+                format=output_format,
                 content_type=content_type,
                 entity=entity,
             )
         document = EntityDataDocument(
             id=normalized,
-            format=format,
+            format=output_format,
             content_type=content_type,
             text=response.text,
         )
         return EntityDataResult(
             id=normalized,
-            format=format,
+            format=output_format,
             content_type=content_type,
             document=document,
         )

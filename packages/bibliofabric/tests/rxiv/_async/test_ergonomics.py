@@ -25,7 +25,7 @@ def last_url(httpx_mock) -> str:
 async def test_mailto_reaches_the_user_agent(settings, httpx_mock):
     async with RxivClient(settings=settings, mailto="x@example.org") as client:
         httpx_mock.add_response(json=DETAILS)
-        await client.details.get(DOI)
+        await client.details.by_doi(DOI)
         request = httpx_mock.get_requests()[-1]
         assert "x@example.org" in user_agent(request)
 
@@ -42,7 +42,7 @@ async def test_mailto_overrides_the_settings_value(httpx_mock):
     )
     async with RxivClient(settings=settings, mailto="x@example.org") as client:
         httpx_mock.add_response(json=DETAILS)
-        await client.details.get(DOI)
+        await client.details.by_doi(DOI)
         request = httpx_mock.get_requests()[-1]
         assert "x@example.org" in user_agent(request)
         assert "settings@example.org" not in user_agent(request)
@@ -74,22 +74,22 @@ async def test_mailto_overrides_the_settings_value(httpx_mock):
         ),
     ],
 )
-async def test_details_get_accepts_the_copied_doi_forms(
+async def test_details_by_doi_accepts_the_copied_doi_forms(
     client, httpx_mock, doi, expected
 ):
     httpx_mock.add_response(json=DETAILS)
-    await client.details.get(doi)
+    await client.details.by_doi(doi)
     assert last_url(httpx_mock) == expected
 
 
-async def test_details_get_explicit_server_wins(client, httpx_mock):
+async def test_details_by_doi_explicit_server_wins(client, httpx_mock):
     httpx_mock.add_response(json=envelope([], cursor=0, count=0, total=0))
     with pytest.raises(NotFoundError):
-        await client.details.get(DOI, server="medrxiv")
+        await client.details.by_doi(DOI, server="medrxiv")
     assert last_url(httpx_mock) == f"{BASE}/details/medrxiv/{DOI}/na/json"
 
 
-async def test_published_get_accepts_a_content_url(client, httpx_mock):
+async def test_published_by_doi_accepts_a_content_url(client, httpx_mock):
     httpx_mock.add_response(json=PUBS)
-    await client.published.get(f"https://www.medrxiv.org/content/{DOI}v1")
+    await client.published.by_doi(f"https://www.medrxiv.org/content/{DOI}v1")
     assert last_url(httpx_mock) == f"{BASE}/pubs/medrxiv/{DOI}/na/json"

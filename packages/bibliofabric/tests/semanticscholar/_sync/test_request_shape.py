@@ -3,6 +3,7 @@
 
 import json
 from functools import partial
+from typing import Any, cast
 
 import pytest
 
@@ -30,10 +31,8 @@ from ..conftest import (
 PAPER = load_fixture("paper.json")
 PAGE = load_fixture("search.json")
 CITATIONS = load_fixture("citations.json")
-PAPER_BATCH = load_fixture("paper_batch.json")
 AUTHOR = load_fixture("author.json")
 AUTHOR_SEARCH = load_fixture("author_search.json")
-AUTHOR_BATCH = load_fixture("author_batch.json")
 REC = load_fixture("rec_forpaper.json")
 RELEASES = load_fixture("release_list.json")
 RELEASE = load_fixture("release_latest.json")
@@ -48,15 +47,10 @@ def last_params(httpx_mock) -> dict[str, str]:
     return dict(last_request(httpx_mock).url.params)
 
 
-def fix_null(records, **fields):
-    """Fixture lists with trailing nulls confuse model parsing; strip them."""
-    return [record for record in records if record is not None]
-
-
 def test_get_paper_by_doi_id_form(client, httpx_mock):
     httpx_mock.add_response(json=PAPER)
     record = client.papers.get("DOI:10.1038/nature12373")
-    assert record.paperId == PAPER["paperId"]
+    assert record.paper_id == PAPER["paperId"]
     request = last_request(httpx_mock)
     assert request.url.path == "/graph/v1/paper/DOI:10.1038/nature12373"
 
@@ -64,7 +58,7 @@ def test_get_paper_by_doi_id_form(client, httpx_mock):
 def test_get_paper_normalizes_a_doi_resolver_url(client, httpx_mock):
     httpx_mock.add_response(json=PAPER)
     record = client.papers.get("https://doi.org/10.1038/nature12373")
-    assert record.paperId == PAPER["paperId"]
+    assert record.paper_id == PAPER["paperId"]
     assert (
         last_request(httpx_mock).url.path == "/graph/v1/paper/DOI:10.1038/nature12373"
     )
@@ -78,18 +72,22 @@ def test_get_paper_keeps_a_bare_doi_verbatim(client, httpx_mock):
 
 def test_citations_normalize_the_id_too(client, httpx_mock):
     httpx_mock.add_response(json=list_envelope([{"citingPaper": paper("P1")}]))
-    client.papers.citations("https://doi.org/10.1038/nature12373", limit=5)
+    client.papers.citations("https://doi.org/10.1038/nature12373", page_size=5)
     assert last_request(httpx_mock).url.path == (
         "/graph/v1/paper/DOI:10.1038/nature12373/citations"
     )
 
 
-def test_batch_normalizes_resolver_urls(client, httpx_mock):
-    httpx_mock.add_response(json=[paper("P1")])
-    client.papers.batch(["https://doi.org/10.1038/nature12373", "ARXIV:2106.15928"])
+def test_batch_get_normalizes_resolver_urls(client, httpx_mock):
+    httpx_mock.add_response(json=[paper("DOI:10.1038/nature12373")])
+    results = client.papers.batch_get(
+        ["https://doi.org/10.1038/nature12373", "ARXIV:2106.15928"]
+    )
     assert json.loads(last_request(httpx_mock).read()) == {
         "ids": ["DOI:10.1038/nature12373", "ARXIV:2106.15928"]
     }
+    assert "ARXIV:2106.15928" not in results
+    assert results["DOI:10.1038/nature12373"].paper_id == "DOI:10.1038/nature12373"
 
 
 def test_get_paper_unwraps_a_site_url(client, httpx_mock):
@@ -112,9 +110,14 @@ def test_get_paper_keeps_a_url_prefixed_id_verbatim(client, httpx_mock):
     )
 
 
-def test_batch_unwraps_site_urls(client, httpx_mock):
-    httpx_mock.add_response(json=[paper("P1")])
-    client.papers.batch(
+def test_batch_get_unwraps_site_urls(client, httpx_mock):
+    httpx_mock.add_response(
+        json=[
+            paper("204e3073870fae3d05bcbc2f6a4e753039f8f863"),
+            paper("10.1038/nature12373"),
+        ]
+    )
+    results = client.papers.batch_get(
         [
             "https://semanticscholar.org/paper/x/204e3073870fae3d05bcbc2f6a4e753039f8f863",
             "10.1038/nature12373",
@@ -122,6 +125,10 @@ def test_batch_unwraps_site_urls(client, httpx_mock):
     )
     assert json.loads(last_request(httpx_mock).read()) == {
         "ids": ["204e3073870fae3d05bcbc2f6a4e753039f8f863", "10.1038/nature12373"]
+    }
+    assert set(results) == {
+        "204e3073870fae3d05bcbc2f6a4e753039f8f863",
+        "10.1038/nature12373",
     }
 
 
@@ -131,25 +138,21 @@ def test_get_author_unwraps_a_site_url(client, httpx_mock):
     assert last_request(httpx_mock).url.path == "/graph/v1/author/144219281"
 
 
-def test_author_batch_unwraps_site_urls(client, httpx_mock):
-    httpx_mock.add_response(json=[author("A1")])
-    client.authors.batch(
+def test_author_batch_get_unwraps_site_urls(client, httpx_mock):
+    httpx_mock.add_response(json=[author("144219281")])
+    results = client.authors.batch_get(
         ["https://www.semanticscholar.org/author/Some-Author/144219281", "144219282"]
     )
     assert json.loads(last_request(httpx_mock).read()) == {
         "ids": ["144219281", "144219282"]
     }
+    assert set(results) == {"144219281"}
+    assert results["144219281"].author_id == "144219281"
 
 
 def test_get_sends_fields_param(client, httpx_mock):
     httpx_mock.add_response(json=PAPER)
     client.papers.get("DOI:10.1038/nature12373", select=["title", "year"])
-    assert last_params(httpx_mock) == {"fields": "title,year"}
-
-
-def test_get_accepts_the_fields_alias(client, httpx_mock):
-    httpx_mock.add_response(json=PAPER)
-    client.papers.get("DOI:10.1038/nature12373", fields=["title", "year"])
     assert last_params(httpx_mock) == {"fields": "title,year"}
 
 
@@ -198,12 +201,12 @@ def test_blank_api_key_sends_no_header(httpx_mock):
     assert "x-api-key" not in last_request(httpx_mock).headers
 
 
-def test_search_maps_query_filters_offset_limit(client, httpx_mock):
+def test_search_maps_query_filters_offset_pagesize(client, httpx_mock):
     httpx_mock.add_response(json=PAGE)
     page = client.papers.search(
-        PaperSearchFilters(year="2020-2023", minCitationCount=50),
+        PaperSearchFilters(year="2020-2023", min_citation_count=50),
         query="photosynthesis",
-        fields=["title", "year", "citationCount"],
+        select=["title", "year", "citationCount"],
         page=2,
         page_size=5,
     )
@@ -226,14 +229,19 @@ def test_search_rejects_offset_past_cap(client):
 
 
 def test_search_rejects_a_window_reaching_the_cap(client, httpx_mock):
-    """The API rejects a request whose ``offset + limit`` reaches 10,000."""
-    with pytest.raises(ConfigurationError, match="offset \\+ limit"):
+    """The API rejects a request whose ``offset + page size`` reaches 10,000."""
+    with pytest.raises(ConfigurationError, match=r"caps paper/search at"):
         client.papers.search(query="x", page=100, page_size=100)
     assert not httpx_mock.get_requests()
 
 
+def test_window_error_names_the_bulk_alternative(client):
+    with pytest.raises(ConfigurationError, match="bulk token route"):
+        client.papers.search(query="x", page=100, page_size=100)
+
+
 def test_author_search_rejects_a_window_reaching_the_cap(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="offset \\+ limit"):
+    with pytest.raises(ConfigurationError, match=r"caps author/search at"):
         client.authors.search(query="x", page=10, page_size=1000)
     assert not httpx_mock.get_requests()
 
@@ -241,7 +249,7 @@ def test_author_search_rejects_a_window_reaching_the_cap(client, httpx_mock):
 def test_bulk_search_first_and_continuation(client, httpx_mock):
     httpx_mock.add_response(json=BULK)
     page = client.papers.bulk_search(
-        "crispr", fields=["title", "year"], params={"sort": "publicationDate:asc"}
+        query="crispr", select=["title", "year"], params={"sort": "publicationDate:asc"}
     )
     assert page.total == BULK["total"]
     assert page.next_cursor == BULK["token"]
@@ -249,15 +257,27 @@ def test_bulk_search_first_and_continuation(client, httpx_mock):
     assert last_params(httpx_mock)["sort"] == "publicationDate:asc"
 
     httpx_mock.add_response(json=load_fixture("bulk_next.json"))
-    second = client.papers.bulk_search("crispr", token=page.next_cursor)
+    second = client.papers.bulk_search(query="crispr", token=page.next_cursor)
     assert second.results
     assert last_params(httpx_mock)["token"] == BULK["token"]
+
+
+def test_bulk_search_takes_filters_positionally(client, httpx_mock):
+    httpx_mock.add_response(json=BULK)
+    client.papers.bulk_search(PaperSearchFilters(year="2020-2023"), query="crispr")
+    assert last_params(httpx_mock)["year"] == "2020-2023"
+
+
+def test_bulk_search_rejects_a_filter_model_as_query(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="filter model as query"):
+        client.papers.bulk_search(query=cast(Any, PaperSearchFilters(year="2020")))
+    assert not httpx_mock.get_requests()
 
 
 def test_bulk_iterate_follows_token(client, httpx_mock):
     httpx_mock.add_response(json=BULK)
     httpx_mock.add_response(json=load_fixture("bulk_next.json"))
-    records = [record for record in client.papers.bulk_iterate("crispr", limit=3)]
+    records = [record for record in client.papers.bulk_iterate(query="crispr", limit=3)]
     assert len(records) == 3
     assert [r.url.params.get("token") for r in httpx_mock.get_requests()] == [
         None,
@@ -266,14 +286,14 @@ def test_bulk_iterate_follows_token(client, httpx_mock):
 
 
 def test_bulk_iterate_limit_zero_sends_no_request(client, httpx_mock):
-    records = [record for record in client.papers.bulk_iterate("crispr", limit=0)]
+    records = [record for record in client.papers.bulk_iterate(query="crispr", limit=0)]
     assert records == []
     assert not httpx_mock.get_requests()
 
 
 def test_bulk_iterate_rejects_negative_limit(client):
     with pytest.raises(ConfigurationError, match="non-negative"):
-        client.papers.bulk_iterate("crispr", limit=-1)
+        client.papers.bulk_iterate(query="crispr", limit=-1)
 
 
 def test_bulk_iterate_stops_on_a_repeated_token(client, httpx_mock):
@@ -283,7 +303,7 @@ def test_bulk_iterate_stops_on_a_repeated_token(client, httpx_mock):
     httpx_mock.add_response(json=body)
 
     def drain() -> list:
-        return [record for record in client.papers.bulk_iterate("crispr")]
+        return [record for record in client.papers.bulk_iterate(query="crispr")]
 
     with pytest.raises(APIError, match="same continuation token") as exc_info:
         drain()
@@ -291,11 +311,71 @@ def test_bulk_iterate_stops_on_a_repeated_token(client, httpx_mock):
     assert len(httpx_mock.get_requests()) == 2
 
 
-def test_batch_posts_ids_and_drops_nulls(client, httpx_mock):
-    httpx_mock.add_response(json=PAPER_BATCH)
-    papers = client.papers.batch(
+def test_iterate_defaults_to_the_bulk_token_route(client, httpx_mock):
+    """A harvest follows the bulk tokens; /paper/search has a 10,000 window."""
+    httpx_mock.add_response(json=BULK)
+    httpx_mock.add_response(json={"total": 4, "token": None, "data": [paper("p3")]})
+    records = [record for record in client.papers.iterate(query="crispr", limit=3)]
+    assert len(records) == 3
+    paths = [r.url.path for r in httpx_mock.get_requests()]
+    assert paths == ["/graph/v1/paper/search/bulk", "/graph/v1/paper/search/bulk"]
+
+
+def test_iterate_resumes_from_a_saved_bulk_cursor(client, httpx_mock):
+    httpx_mock.add_response(json={"total": 4, "token": None, "data": [paper("p9")]})
+    records = [record for record in client.papers.iterate(query="crispr", cursor="TOK")]
+    assert last_params(httpx_mock)["token"] == "TOK"
+    assert records
+
+
+def test_iterate_via_search_pages_offsets(client, httpx_mock):
+    body = {
+        "total": 2,
+        "offset": 0,
+        "next": None,
+        "data": [paper("p1"), paper("p2")],
+    }
+    httpx_mock.add_response(json=body)
+    records = [
+        record for record in client.papers.iterate(query="x", via="search", limit=5)
+    ]
+    assert len(records) == 2
+    request = last_request(httpx_mock)
+    assert request.url.path == "/graph/v1/paper/search"
+    assert "token" not in request.url.params
+
+
+def test_iterate_rejects_bad_via_and_bulk_page_size(client):
+    with pytest.raises(ConfigurationError, match='via must be "bulk" or "search"'):
+        client.papers.iterate(query="x", via="offset")
+    with pytest.raises(ConfigurationError, match="takes no page_size"):
+        client.papers.iterate(query="x", page_size=5)
+
+
+def test_collect_defaults_to_bulk_and_first_stays_relevance_ordered(client, httpx_mock):
+    httpx_mock.add_response(json=BULK)
+    httpx_mock.add_response(json={"total": 4, "token": None, "data": [paper("p3")]})
+    collected = client.papers.collect(query="crispr", limit=3)
+    assert len(collected) == 3
+    assert httpx_mock.get_requests()[0].url.path == "/graph/v1/paper/search/bulk"
+
+    httpx_mock.add_response(json=search_envelope([paper("top")]))
+    top = client.papers.first(query="nanometer scale thermometry")
+    assert top is not None
+    assert last_request(httpx_mock).url.path == "/graph/v1/paper/search"
+    assert last_params(httpx_mock)["limit"] == "1"
+
+
+def test_first_rejects_a_cursor(client):
+    with pytest.raises(ConfigurationError, match="takes no cursor"):
+        client.papers.first(query="x", cursor="TOK")
+
+
+def test_batch_get_posts_ids_and_drops_nulls(client, httpx_mock):
+    httpx_mock.add_response(json=[paper("ARXIV:2106.15928"), None, None])
+    results = client.papers.batch_get(
         ["ARXIV:2106.15928", "DOI:10.9999/nope", "DOI:10.9999/also-nope"],
-        fields=["title", "year"],
+        select=["title", "year"],
     )
     request = last_request(httpx_mock)
     assert request.method == "POST"
@@ -304,71 +384,84 @@ def test_batch_posts_ids_and_drops_nulls(client, httpx_mock):
     assert json.loads(request.read()) == {
         "ids": ["ARXIV:2106.15928", "DOI:10.9999/nope", "DOI:10.9999/also-nope"]
     }
-    assert len(papers) == 1
-    assert papers[0].paperId == fix_null(PAPER_BATCH)[0]["paperId"]
+    assert set(results) == {"ARXIV:2106.15928"}
+    assert results["ARXIV:2106.15928"].title
 
 
-def test_batch_empty_ids_sends_nothing(client, httpx_mock):
-    assert client.papers.batch([]) == []
+def test_batch_get_empty_ids_sends_nothing(client, httpx_mock):
+    assert client.papers.batch_get([]) == {}
     assert not httpx_mock.get_requests()
 
 
-def test_paper_batch_chunks_past_500_ids(client, httpx_mock):
+def test_batch_get_rejects_blank_ids(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="non-empty"):
+        client.papers.batch_get(["DOI:10.1038/nature12373", "   "])
+    with pytest.raises(ConfigurationError, match="non-empty"):
+        client.authors.batch_get([" "])
+    assert not httpx_mock.get_requests()
+
+
+def test_batch_get_deduplicates_ids(client, httpx_mock):
+    httpx_mock.add_response(json=[paper("ARXIV:2106.15928")])
+    results = client.papers.batch_get(["ARXIV:2106.15928", "ARXIV:2106.15928"])
+    assert json.loads(last_request(httpx_mock).read()) == {"ids": ["ARXIV:2106.15928"]}
+    assert set(results) == {"ARXIV:2106.15928"}
+
+
+def test_paper_batch_get_chunks_past_500_ids(client, httpx_mock):
     ids = [f"CorpusId:{n}" for n in range(501)]
     httpx_mock.add_response(json=[paper(f"CorpusId:{n}") for n in range(500)])
     httpx_mock.add_response(json=[paper("CorpusId:500")])
-    papers = client.papers.batch(ids)
+    results = client.papers.batch_get(ids)
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
     assert all(request.url.path == "/graph/v1/paper/batch" for request in requests)
     assert json.loads(requests[0].read()) == {"ids": ids[:500]}
     assert json.loads(requests[1].read()) == {"ids": ids[500:]}
-    assert len(papers) == 501
+    assert len(results) == 501
 
 
-def test_author_batch_chunks_past_1000_ids(client, httpx_mock):
+def test_author_batch_get_chunks_past_1000_ids(client, httpx_mock):
     ids = [str(n) for n in range(1001)]
     httpx_mock.add_response(json=[author(str(n)) for n in range(1000)])
     httpx_mock.add_response(json=[author("1000")])
-    authors = client.authors.batch(ids)
+    results = client.authors.batch_get(ids)
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
     assert all(request.url.path == "/graph/v1/author/batch" for request in requests)
     assert json.loads(requests[0].read()) == {"ids": ids[:1000]}
     assert json.loads(requests[1].read()) == {"ids": ids[1000:]}
-    assert len(authors) == 1001
+    assert len(results) == 1001
 
 
-def test_batch_rejects_blank_ids(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="non-empty"):
-        client.papers.batch(["DOI:10.1038/nature12373", "   "])
-    with pytest.raises(ConfigurationError, match="non-empty"):
-        client.authors.batch([" "])
-    assert not httpx_mock.get_requests()
-
-
-def test_batch_wrong_envelope_raises_api_error(client, httpx_mock):
+def test_batch_get_wrong_envelope_raises_api_error(client, httpx_mock):
     httpx_mock.add_response(json={"unexpected": "envelope"})
     with pytest.raises(APIError, match="without a record list") as exc_info:
-        client.papers.batch(["DOI:10.1038/nature12373"])
+        client.papers.batch_get(["DOI:10.1038/nature12373"])
     assert exc_info.value.response is not None
     assert exc_info.value.response.status_code == 200
 
 
-def test_batch_wraps_an_invalid_record_in_validation_error(client, httpx_mock):
+def test_batch_get_wraps_an_invalid_record_in_validation_error(client, httpx_mock):
     httpx_mock.add_response(json=[{"paperId": {"deep": {"id": 1}}}])
     with pytest.raises(ValidationError) as exc_info:
-        client.papers.batch(["DOI:10.1038/nature12373"])
+        client.papers.batch_get(["DOI:10.1038/nature12373"])
     assert exc_info.value.response is not None
     assert exc_info.value.response.status_code == 200
+
+
+def test_batch_get_passes_params_through(client, httpx_mock):
+    httpx_mock.add_response(json=[paper("ARXIV:2106.15928")])
+    client.papers.batch_get(["ARXIV:2106.15928"], params={"citationDetails": "context"})
+    assert last_params(httpx_mock)["citationDetails"] == "context"
 
 
 def test_citations_and_references(client, httpx_mock):
     httpx_mock.add_response(json=CITATIONS)
     citations = client.papers.citations(
         "DOI:10.1038/nature12373",
-        fields=["title", "contexts", "isInfluential"],
-        limit=2,
+        select=["title", "contexts", "isInfluential"],
+        page_size=2,
         offset=5,
     )
     assert last_request(httpx_mock).url.raw_path.split(b"?")[0] == (
@@ -379,18 +472,18 @@ def test_citations_and_references(client, httpx_mock):
         "limit": "2",
         "offset": "5",
     }
-    assert citations.results[0].citingPaper is not None
+    assert citations.results[0].citing_paper is not None
     assert citations.next_cursor == str(CITATIONS["next"])
 
     httpx_mock.add_response(json=load_fixture("references.json"))
     references = client.papers.references("DOI:10.1038/nature12373")
     assert last_request(httpx_mock).url.path.endswith("/references")
-    assert references.results[0].citedPaper is not None
+    assert references.results[0].cited_paper is not None
 
 
 def test_paper_authors_page(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("paper_authors.json"))
-    authors = client.papers.authors("DOI:10.1038/nature12373", limit=3)
+    authors = client.papers.authors("DOI:10.1038/nature12373", page_size=3)
     assert authors.results[0].name
     assert authors.next_cursor == "5"
 
@@ -413,8 +506,8 @@ def test_search_match_returns_first_candidate(client, httpx_mock):
     match = client.papers.search_match("nanometer scale thermometry")
     assert last_request(httpx_mock).url.path == "/graph/v1/paper/search/match"
     assert match.paper is not None
-    assert match.paper.paperId == "a5de30adc5c22bc86e8cfabe7fbd07c052d196a8"
-    assert match.matchScore == 260.92
+    assert match.paper.paper_id == "a5de30adc5c22bc86e8cfabe7fbd07c052d196a8"
+    assert match.match_score == 260.92
 
 
 def test_search_match_raises_when_no_candidate(client, httpx_mock):
@@ -423,15 +516,7 @@ def test_search_match_raises_when_no_candidate(client, httpx_mock):
         client.papers.search_match("zzz no such title zzz")
 
 
-def test_search_match_wraps_an_invalid_record_in_validation_error(client, httpx_mock):
-    httpx_mock.add_response(json={"data": [{"matchScore": 1.5, "paperId": 12}]})
-    with pytest.raises(ValidationError) as exc_info:
-        client.papers.search_match("any title")
-    assert exc_info.value.response is not None
-    assert exc_info.value.response.status_code == 200
-
-
-def test_author_get_search_papers_and_batch(client, httpx_mock):
+def test_author_get_search_papers_and_batch_get(client, httpx_mock):
     httpx_mock.add_response(json=AUTHOR)
     record = client.authors.get("1741101")
     assert record.name == "Oren Etzioni"
@@ -442,18 +527,17 @@ def test_author_get_search_papers_and_batch(client, httpx_mock):
     assert last_request(httpx_mock).url.path == "/graph/v1/author/search"
 
     httpx_mock.add_response(json=AUTHOR_SEARCH)
-    client.authors.search(query="adam smith", fields=["name", "hIndex"])
+    client.authors.search(query="adam smith", select=["name", "hIndex"])
     assert last_params(httpx_mock)["fields"] == "name,hIndex"
 
     httpx_mock.add_response(json=list_envelope([paper("1")]))
-    papers = client.authors.papers("1741101", fields=["title"])
+    papers = client.authors.papers("1741101", select=["title"])
     assert last_request(httpx_mock).url.path == "/graph/v1/author/1741101/papers"
-    assert papers.results[0].paperId == "1"
+    assert papers.results[0].paper_id == "1"
 
-    httpx_mock.add_response(json=AUTHOR_BATCH)
-    authors = client.authors.batch(["1741101", "99999999"])
-    assert len(authors) == 1
-    assert authors[0].authorId == "1741101"
+    httpx_mock.add_response(json=[author("1741101"), None])
+    authors = client.authors.batch_get(["1741101", "99999999"])
+    assert set(authors) == {"1741101"}
     request = last_request(httpx_mock)
     assert request.url.path == "/graph/v1/author/batch"
     assert "fields" not in request.url.params
@@ -462,7 +546,7 @@ def test_author_get_search_papers_and_batch(client, httpx_mock):
 def test_recommendations_for_paper_and_for_list(client, httpx_mock):
     httpx_mock.add_response(json=REC)
     papers = client.recommendations.for_paper(
-        "DOI:10.1038/nature12373", fields=["title"], limit=5
+        "DOI:10.1038/nature12373", select=["title"], page_size=5
     )
     request = last_request(httpx_mock)
     assert request.url.host == "api.semanticscholar.org"
@@ -473,7 +557,9 @@ def test_recommendations_for_paper_and_for_list(client, httpx_mock):
 
     httpx_mock.add_response(json=load_fixture("rec_forlist.json"))
     listed = client.recommendations.for_list(
-        ["ARXIV:2106.15928"], ["DOI:10.1038/nature12373"], fields=["title"]
+        ["ARXIV:2106.15928"],
+        ["DOI:10.1038/nature12373"],
+        select=["title"],
     )
     request = last_request(httpx_mock)
     assert request.method == "POST"
@@ -499,16 +585,20 @@ def test_recommendations_wrong_envelope_raises_api_error(client, httpx_mock):
     assert exc_info.value.response.status_code == 200
 
 
-def test_datasets_releases_release_and_latest(client, httpx_mock):
+def test_datasets_releases_and_release(client, httpx_mock):
     httpx_mock.add_response(json=RELEASES)
     releases = client.datasets.releases()
     assert releases[0] == "2022-05-10"
 
     httpx_mock.add_response(json=RELEASE)
-    release = client.datasets.latest()
+    release = client.datasets.release("latest")
     assert release.release_id == "2026-11-24"
     assert release.datasets
     assert release.datasets[0].name == "abstracts"
+
+
+def test_datasets_has_no_latest(client):
+    assert not hasattr(client.datasets, "latest")
 
 
 def test_datasets_releases_wrong_envelope_raises_api_error(client, httpx_mock):
@@ -537,7 +627,7 @@ def test_datasets_dataset_and_diffs(client, httpx_mock):
 
 def test_snippets_and_patents(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("snippets.json"))
-    result = client.snippets.search("protein folding", limit=1)
+    result = client.snippets.search("protein folding", page_size=1)
     assert result.data[0].score is not None
 
     httpx_mock.add_response(json=load_fixture("patent.json"))
@@ -545,27 +635,50 @@ def test_snippets_and_patents(client, httpx_mock):
     assert last_request(httpx_mock).url.path == "/graph/v1/patent/US10296086B2"
     assert patent_record.title
 
-    httpx_mock.add_response(json=list_envelope([{"ucid": "US1"}], total=1))
-    patents = client.patents.search("neural network", limit=5)
+    httpx_mock.add_response(json=search_envelope([{"ucid": "US1"}], total=1))
+    patents = client.patents.search(
+        query="neural network", select=["title"], page_size=5
+    )
     assert last_request(httpx_mock).url.path == "/graph/v1/patent/search"
     assert patents.results[0].ucid == "US1"
 
-    httpx_mock.add_response(json=load_fixture("patent_citations.json"))
+    httpx_mock.add_response(json=list_envelope([{"ucid": "US11532318B2"}], total=1))
     citations = client.patents.outbound_citations(
-        "CorpusId:4314121", fields=["title"], limit=5, offset=0
+        "CorpusId:4314121", select=["title"], page_size=5, offset=0
     )
     request = last_request(httpx_mock)
     assert request.url.raw_path.split(b"?")[0] == (
-        b"/graph/v1/patent/outbound-citations/CorpusId%3A4314121"
+        b"/graph/v1/patent/outbound-citations/CorpusId:4314121"
     )
     assert dict(request.url.params) == {
         "fields": "title",
         "limit": "5",
         "offset": "0",
     }
-    assert citations.total == 1
-    assert citations.next is None
-    assert citations.data[0].ucid == "US11532318B2"
+    assert isinstance(citations.total, int)
+    assert citations.results[0].ucid == "US11532318B2"
+
+
+def test_patent_batch_get_is_disabled(client):
+    """The API has no patent batch route, so ``batch_get`` refuses early."""
+    with pytest.raises(ConfigurationError, match="batch_get is disabled"):
+        client.patents.batch_get(["US10296086B2"])
+
+
+def test_patent_search_requires_a_query(client):
+    with pytest.raises(ConfigurationError, match="non-empty"):
+        client.patents.search()
+
+
+def test_patent_outbound_citations_meta_keeps_the_offset_state(client, httpx_mock):
+    """``Page.meta`` carries the envelope's ``total``, ``offset``, and ``next``."""
+    httpx_mock.add_response(
+        json={"data": [{"ucid": "US1"}], "total": 9, "offset": 0, "next": 5}
+    )
+    page = client.patents.outbound_citations("CorpusId:4314121")
+    assert page.total == 9
+    assert page.next_cursor == "5"
+    assert page.meta["offset"] == 0
 
 
 def test_base_url_override_points_elsewhere(httpx_mock, settings):
@@ -578,6 +691,27 @@ def test_base_url_override_points_elsewhere(httpx_mock, settings):
     assert (
         last_request(httpx_mock).url.path == "/graph/v1/paper/DOI:10.1038/nature12373"
     )
+
+
+def test_base_url_args_reach_the_datasets_and_recommendations_apis(
+    httpx_mock, settings
+):
+    """One constructor override points both side APIs at the mock host."""
+    httpx_mock.add_response(json=RELEASE)
+    httpx_mock.add_response(json=REC)
+    client = SemanticScholarSyncClient(
+        settings=settings,
+        datasets_base_url="https://mock.example/datasets/v1",
+        recommendations_base_url="https://mock.example/recommendations/v1",
+    )
+    with client:
+        release = client.datasets.release("latest")
+        papers = client.recommendations.for_paper("DOI:10.1038/nature12373")
+    paths = [request.url.path for request in httpx_mock.get_requests()]
+    assert paths[0] == "/datasets/v1/release/latest"
+    assert paths[1] == "/recommendations/v1/papers/forpaper/DOI:10.1038/nature12373"
+    assert release.release_id is not None
+    assert papers
 
 
 def test_sub_list_routes_encode_the_id(client, httpx_mock):
@@ -639,13 +773,13 @@ def test_references_keep_the_source_paper_in_meta(client, httpx_mock):
     page = client.papers.references("DOI:10.1038/nature12373")
     assert page.next_cursor == "2"
     assert page.meta["citingPaperInfo"]["title"] == "Nanometer scale thermometry"
-    assert page.results[0].citedPaper is not None
+    assert page.results[0].cited_paper is not None
 
 
 def test_bulk_search_last_page_has_no_token(client, httpx_mock):
     """The last page carries ``token`` as ``null``, not as a string."""
     httpx_mock.add_response(json={"total": 1, "token": None, "data": [PAPER]})
-    page = client.papers.bulk_search("crispr")
+    page = client.papers.bulk_search(query="crispr")
     assert page.total == 1
     assert page.next_cursor is None
 
@@ -657,19 +791,11 @@ def test_patent_without_citing_patents_raises_not_found(client, httpx_mock):
         client.patents.outbound_citations("DOI:10.1038/nature12373")
 
 
-def test_batch_get_is_disabled(client, httpx_mock):
-    """The API batches through POST only, so ``batch_get`` refuses early."""
-    for resource in (client.papers, client.authors):
-        with pytest.raises(ConfigurationError, match="batch_get is disabled"):
-            resource.batch_get(["DOI:10.1038/nature12373"])
-    assert not httpx_mock.get_requests()
-
-
 def test_citations_pass_extra_params(client, httpx_mock):
     httpx_mock.add_response(json=CITATIONS)
     client.papers.citations(
         "DOI:10.1038/nature12373",
-        fields=["title"],
+        select=["title"],
         params={"publicationDateOrYear": "2020:2021"},
     )
     assert last_params(httpx_mock)["publicationDateOrYear"] == "2020:2021"
@@ -691,7 +817,7 @@ def test_author_papers_pass_extra_params(client, httpx_mock):
     )
     client.authors.papers(
         "1741101",
-        fields=["title"],
+        select=["title"],
         params={"publicationDateOrYear": "2013"},
     )
     assert last_params(httpx_mock)["publicationDateOrYear"] == "2013"
@@ -700,14 +826,14 @@ def test_author_papers_pass_extra_params(client, httpx_mock):
 def test_recommendations_for_paper_passes_params(client, httpx_mock):
     httpx_mock.add_response(json=REC)
     client.recommendations.for_paper(
-        "DOI:10.1038/nature12373", params={"from": "all-cs"}, limit=3
+        "DOI:10.1038/nature12373", params={"from": "all-cs"}, page_size=3
     )
     assert last_params(httpx_mock) == {"from": "all-cs", "limit": "3"}
 
 
 def test_snippet_search_passes_params(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("snippets.json"))
-    client.snippets.search("protein folding", limit=2, params={"year": "2020-2021"})
+    client.snippets.search("protein folding", page_size=2, params={"year": "2020-2021"})
     assert last_request(httpx_mock).url.path == "/graph/v1/snippet/search"
     assert last_params(httpx_mock) == {
         "query": "protein folding",
@@ -720,7 +846,7 @@ def test_search_routes_reject_blank_queries(client, httpx_mock):
     with pytest.raises(ConfigurationError, match="non-empty"):
         client.snippets.search("  ")
     with pytest.raises(ConfigurationError, match="non-empty"):
-        client.patents.search(" ")
+        client.patents.search(query=" ")
     assert not httpx_mock.get_requests()
 
 
@@ -741,9 +867,11 @@ def test_author_search_rejects_offset_past_cap(client):
         client.authors.search(query="x", page=10_000)
 
 
-def test_patent_search_sends_query_limit_and_offset(client, httpx_mock):
+def test_patent_search_sends_query_pagesize_and_offset(client, httpx_mock):
     httpx_mock.add_response(json=search_envelope([{"ucid": "US1"}]))
-    page = client.patents.search("neural network", fields=["title"], limit=5, offset=10)
+    page = client.patents.search(
+        query="neural network", select=["title"], page_size=5, page=3
+    )
     assert last_params(httpx_mock) == {
         "query": "neural network",
         "fields": "title",

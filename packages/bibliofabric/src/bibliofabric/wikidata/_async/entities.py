@@ -1,16 +1,18 @@
-"""Client for ``wbgetentities``: one entity, a batch of ids, or many ids."""
+"""Client for ``wbgetentities`` and ``wbsearchentities``: entities and search."""
 
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from typing import Any, cast, override
 
 import httpx
+from pydantic import BaseModel
 
-from bibliofabric import OnError, attached_request, unsupported_operation
+from bibliofabric import BaseApiClient, OnError, attached_request
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
+from bibliofabric.paging import Page, QueryDialect
 
-from ..dialect import ACTION_PATH, MAX_IDS_PER_REQUEST
+from ..dialect import ACTION_PATH, MAX_IDS_PER_REQUEST, WIKIDATA_DIALECT
 from ..ids import normalize_wikidata_id
-from ..models import Entity
+from ..models import Entity, EntitySearchResult
 from ..unwrapper import WikidataUnwrapper, is_missing, not_found_error, rejected_id
 from .base import WikidataResource, join_values
 
@@ -59,34 +61,213 @@ def split_entities(
     return records, missing
 
 
-class EntitiesResource(WikidataResource[Entity]):
-    """Client for the ``wbgetentities`` module.
+class _EntitySearchView(WikidataResource[EntitySearchResult]):
+    """``wbsearchentities`` as a framework resource.
 
-    The API answers at most 50 ids per request (``toomanyvalues`` above 50,
-    verified on 2026-11-27). :meth:`batch_get` chunks through
-    :class:`~bibliofabric.Resource`; :meth:`iterate_ids` walks an
-    unbounded id list one chunk at a time, in order. ``wbgetentities`` has
-    no search route, so ``search()``, ``iterate()``, ``collect()``,
-    ``first()``, and ``count()`` raise ``ConfigurationError``; use
-    ``client.search`` for search text and ``iterate_ids()`` for id lists.
-    :meth:`exists` fetches through :meth:`get` because the API has no HEAD
-    route.
+    Search records validate against :class:`EntitySearchResult`, while
+    entity records validate against ``Entity``; separate views keep one
+    model per view so the framework paging machinery is reused unchanged.
     """
+
+    model = EntitySearchResult
+
+    @override
+    def _default_params(self) -> Mapping[str, Any]:
+        return {
+            "action": "wbsearchentities",
+            "format": "json",
+            "language": "en",
+            "uselang": "en",
+        }
+
+    def _query_params(
+        self,
+        *,
+        language: str | None = None,
+        uselang: str | None = None,
+        entity_type: str | None = None,
+        strict_language: bool | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any] | None:
+        """Merge the ``wbsearchentities`` extras into one params mapping."""
+        query_params: dict[str, Any] = {}
+        if language is not None:
+            query_params["language"] = language
+        if uselang is not None:
+            query_params["uselang"] = uselang
+        if entity_type is not None:
+            query_params["type"] = entity_type
+        if strict_language is not None:
+            query_params["strictlanguage"] = "true" if strict_language else "false"
+        if params is not None:
+            query_params.update(params)
+        return query_params or None
+
+    @override
+    async def search(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        language: str | None = None,
+        uselang: str | None = None,
+        entity_type: str | None = None,
+        strict_language: bool | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> Page[EntitySearchResult]:
+        """Search entities by label and alias in ``language``."""
+        return await super().search(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=self._query_params(
+                language=language,
+                uselang=uselang,
+                entity_type=entity_type,
+                strict_language=strict_language,
+                params=params,
+            ),
+        )
+
+    @override
+    def iterate(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        language: str | None = None,
+        uselang: str | None = None,
+        entity_type: str | None = None,
+        strict_language: bool | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> AsyncIterator[EntitySearchResult]:
+        """Iterate over search hits, one ``continue`` offset page at a time."""
+        return super().iterate(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
+            limit=limit,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=self._query_params(
+                language=language,
+                uselang=uselang,
+                entity_type=entity_type,
+                strict_language=strict_language,
+                params=params,
+            ),
+        )
+
+    @override
+    async def collect(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        limit: int | None = None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        language: str | None = None,
+        uselang: str | None = None,
+        entity_type: str | None = None,
+        strict_language: bool | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> list[EntitySearchResult]:
+        """Collect :meth:`iterate` output into a list, optionally bounded."""
+        return await super().collect(
+            filters,
+            limit=limit,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=self._query_params(
+                language=language,
+                uselang=uselang,
+                entity_type=entity_type,
+                strict_language=strict_language,
+                params=params,
+            ),
+        )
+
+    @override
+    async def first(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        language: str | None = None,
+        uselang: str | None = None,
+        entity_type: str | None = None,
+        strict_language: bool | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> EntitySearchResult | None:
+        """Return the first search hit, or ``None`` when there is none."""
+        return await super().first(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=self._query_params(
+                language=language,
+                uselang=uselang,
+                entity_type=entity_type,
+                strict_language=strict_language,
+                params=params,
+            ),
+        )
+
+
+class _EntityGetView(WikidataResource[Entity]):
+    """``wbgetentities`` as a framework resource: get, batch, and id walks."""
 
     path = ACTION_PATH
     model = Entity
     batch_size = MAX_IDS_PER_REQUEST
-
-    # ``wbgetentities`` has no search route; ``iterate_ids`` walks id lists.
-    search = unsupported_operation("search", use="client.search.search(query=...)")
-    iterate = unsupported_operation(
-        "iterate", use="client.search.iterate(query=...) or iterate_ids(ids)"
-    )
-    collect = unsupported_operation(
-        "collect", use="client.search.collect(query=...) or iterate_ids(ids)"
-    )
-    first = unsupported_operation("first", use="client.search.first(query=...)")
-    count = unsupported_operation("count", use="client.search.count(query=...)")
 
     @override
     def _record_keys(self, entity: Entity, field: str) -> list[str]:
@@ -210,42 +391,55 @@ class EntitiesResource(WikidataResource[Entity]):
         )
         return self._client._parse_body(response), response
 
-    def iterate_ids(
+    @staticmethod
+    def _strip_redirect_marker(entity: Entity) -> Entity:
+        """Remove the internal redirect annotation from the entity surface.
+
+        ``_redirected_from`` exists only so :meth:`batch_get` can key a
+        redirected record under the requested id; it must not read as API
+        data in ``model_extra``.
+        """
+        if entity.__pydantic_extra__ is not None:
+            entity.__pydantic_extra__.pop("_redirected_from", None)
+        return entity
+
+    @override
+    async def batch_get(
         self,
         ids: Sequence[str],
         *,
-        props: Sequence[str] | None = None,
-        languages: Sequence[str] | str | None = None,
-        sitefilter: Sequence[str] | str | None = None,
+        field: str = "id",
+        select: Sequence[str] | None = None,
+        batch_size: int | None = None,
+        concurrency: int | None = None,
         on_error: OnError = "raise",
         failures: list[ValidationError] | None = None,
-    ) -> AsyncIterator[Entity]:
-        """Iterate over many ids, fetching up to 50 per request, in order.
+        params: Mapping[str, Any] | None = None,
+    ) -> dict[str, Entity]:
+        """Fetch entities for many ids in bounded, concurrent chunks.
 
-        Ids are normalized and deduplicated first. An id the API does not
-        know raises ``NotFoundError``; with ``on_error="skip"`` it is dropped
-        and recorded in ``failures`` instead. ``props``, ``languages``, and
-        ``sitefilter`` pass through to ``wbgetentities``. A redirect id
-        yields the entity of its target.
+        Keying and chunking come from the framework; the redirect marker
+        used for keying is stripped from the returned entities.
         """
-        if on_error not in _VALID_ON_ERROR:
-            raise ConfigurationError(
-                f"on_error must be 'raise' or 'skip', got {on_error!r}."
-            )
-        return self._iterate_ids(
+        result = await super().batch_get(
             ids,
-            props=props,
-            languages=languages,
-            sitefilter=sitefilter,
+            field=field,
+            select=select,
+            batch_size=batch_size,
+            concurrency=concurrency,
             on_error=on_error,
             failures=failures,
+            params=params,
         )
+        return {
+            key: self._strip_redirect_marker(entity) for key, entity in result.items()
+        }
 
     async def _iterate_ids(
         self,
         ids: Sequence[str],
         *,
-        props: Sequence[str] | None,
+        select: Sequence[str] | None,
         languages: Sequence[str] | str | None,
         sitefilter: Sequence[str] | str | None,
         on_error: OnError,
@@ -253,8 +447,8 @@ class EntitiesResource(WikidataResource[Entity]):
     ) -> AsyncIterator[Entity]:
         unique = list(dict.fromkeys(normalize_wikidata_id(id) for id in ids))
         extra_params: dict[str, Any] = {}
-        if props:
-            extra_params["props"] = join_values(props)
+        if select:
+            extra_params["props"] = join_values(select)
         if languages is not None:
             extra_params["languages"] = join_values(languages)
         if sitefilter is not None:
@@ -306,7 +500,273 @@ class EntitiesResource(WikidataResource[Entity]):
                 response=response,
             )
             for index in range(len(validated)):
-                yield validated[index]
+                yield self._strip_redirect_marker(validated[index])
+
+
+class EntitiesResource:
+    """Client for the ``wbgetentities`` and ``wbsearchentities`` modules.
+
+    ``get()``, ``exists()``, ``batch_get()``, and ``iterate_ids()`` read
+    entities; ``search()``, ``iterate()``, ``collect()``, and ``first()``
+    search them by label and alias. The API answers at most 50 ids per
+    request (``toomanyvalues`` above 50, verified on 2026-11-27), so
+    :meth:`batch_get` chunks, and :meth:`iterate_ids` walks an unbounded id
+    list one chunk at a time, in order. ``count()`` raises
+    ``ConfigurationError`` because search answers carry no total, and
+    :meth:`exists` fetches through :meth:`get` because the API has no HEAD
+    route.
+    """
+
+    path = ACTION_PATH
+    dialect: QueryDialect = WIKIDATA_DIALECT
+    batch_size = MAX_IDS_PER_REQUEST
+
+    def __init__(self, client: BaseApiClient) -> None:
+        """Build the resource on a ``WikidataClient``."""
+        self._client = client
+        self._get_view = _EntityGetView(client)
+        self._search_view = _EntitySearchView(client)
+
+    async def count(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> int:
+        """Not supported: ``wbsearchentities`` reports no total."""
+        raise ConfigurationError(
+            "Wikidata search does not report a total, so count() is not supported."
+        )
+
+    async def search(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        language: str | None = None,
+        uselang: str | None = None,
+        entity_type: str | None = None,
+        strict_language: bool | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> Page[EntitySearchResult]:
+        """Search entities by label and alias in ``language``.
+
+        Args:
+            query: The search text.
+            language: Code to search in (default ``en``).
+            uselang: Language of the result labels (default ``en``).
+            entity_type: ``item``, ``property``, or ``lexeme``.
+            strict_language: Search only in ``language``.
+            params: Raw ``wbsearchentities`` extras, for example
+                ``{"continue": 10}``.
+
+        Returns:
+            One page of :class:`~bibliofabric.wikidata.EntitySearchResult`
+            records. The response carries no total, so ``Page.total`` is
+            ``None``.
+        """
+        return await self._search_view.search(
+            filters,
+            query=query,
+            language=language,
+            uselang=uselang,
+            entity_type=entity_type,
+            strict_language=strict_language,
+            page=page,
+            page_size=page_size,
+            params=params,
+        )
+
+    def iterate(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        language: str | None = None,
+        uselang: str | None = None,
+        entity_type: str | None = None,
+        strict_language: bool | None = None,
+        page_size: int | None = None,
+        limit: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> AsyncIterator[EntitySearchResult]:
+        """Iterate over search hits, one ``continue`` offset page at a time.
+
+        Accepts the same search parameters as :meth:`search`. The API
+        reports no total; iteration stops on an empty page or at ``limit``.
+        """
+        return self._search_view.iterate(
+            filters,
+            query=query,
+            language=language,
+            uselang=uselang,
+            entity_type=entity_type,
+            strict_language=strict_language,
+            page_size=page_size,
+            limit=limit,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=params,
+        )
+
+    async def collect(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        limit: int | None = None,
+        query: str | None = None,
+        language: str | None = None,
+        uselang: str | None = None,
+        entity_type: str | None = None,
+        strict_language: bool | None = None,
+        page_size: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> list[EntitySearchResult]:
+        """Collect :meth:`iterate` output into a list, optionally bounded."""
+        return await self._search_view.collect(
+            filters,
+            limit=limit,
+            query=query,
+            language=language,
+            uselang=uselang,
+            entity_type=entity_type,
+            strict_language=strict_language,
+            page_size=page_size,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=params,
+        )
+
+    async def first(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        language: str | None = None,
+        uselang: str | None = None,
+        entity_type: str | None = None,
+        strict_language: bool | None = None,
+        page_size: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> EntitySearchResult | None:
+        """Return the first search hit, or ``None`` when there is none."""
+        return await self._search_view.first(
+            filters,
+            query=query,
+            language=language,
+            uselang=uselang,
+            entity_type=entity_type,
+            strict_language=strict_language,
+            page_size=page_size,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+
+    async def get(
+        self,
+        id: str | int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> Entity:
+        """Fetch one entity; 404 (``no-such-entity``) raises ``NotFoundError``.
+
+        Args:
+            id: Entity id (``Q42``), a URL form, or a ``wbformatentities``
+                formatted link.
+            select: Pass entity parts as ``select=`` (``labels``,
+                ``descriptions``, ``aliases``, ``claims``, ``sitelinks``,
+                ``info``, ``datatype``); they map to ``wbgetentities``'s
+                ``props``.
+            params: Raw ``wbgetentities`` extras: ``languages`` (iterable of
+                language codes or a string), ``sitefilter``, ``redirects``
+                (``"yes"``/``"no"``, default ``yes``), ``uselang``.
+        """
+        return await self._get_view.get(id, select=select, params=params)
+
+    async def exists(self, id: str | int) -> bool:
+        """Return ``True`` when the entity exists, ``False`` when it does not.
+
+        ``wbgetentities`` has no HEAD route, so this fetches the entity and
+        maps ``NotFoundError`` to ``False``.
+        """
+        return await self._get_view.exists(id)
+
+    async def batch_get(
+        self,
+        ids: Sequence[str],
+        *,
+        field: str = "id",
+        select: Sequence[str] | None = None,
+        batch_size: int | None = None,
+        concurrency: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> dict[str, Entity]:
+        """Fetch entities for many ids in bounded, concurrent chunks.
+
+        Ids are normalized and deduplicated, split into chunks of at most 50
+        (the Action API's ``toomanyvalues`` limit), fetched concurrently, and
+        returned keyed by normalized id. An id the API answers with a
+        ``missing`` stub is absent from the result; a redirect id is keyed
+        under the requested id and answers the entity of its target.
+        """
+        return await self._get_view.batch_get(
+            ids,
+            field=field,
+            select=select,
+            batch_size=batch_size,
+            concurrency=concurrency,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+
+    def iterate_ids(
+        self,
+        ids: Sequence[str],
+        *,
+        select: Sequence[str] | None = None,
+        languages: Sequence[str] | str | None = None,
+        sitefilter: Sequence[str] | str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+    ) -> AsyncIterator[Entity]:
+        """Iterate over many ids, fetching up to 50 per request, in order.
+
+        Ids are normalized and deduplicated first. An id the API does not
+        know raises ``NotFoundError``; with ``on_error="skip"`` it is dropped
+        and recorded in ``failures`` instead. ``select``, ``languages``, and
+        ``sitefilter`` pass through to ``wbgetentities``. A redirect id
+        yields the entity of its target.
+        """
+        if on_error not in _VALID_ON_ERROR:
+            raise ConfigurationError(
+                f"on_error must be 'raise' or 'skip', got {on_error!r}."
+            )
+        return self._get_view._iterate_ids(
+            ids,
+            select=select,
+            languages=languages,
+            sitefilter=sitefilter,
+            on_error=on_error,
+            failures=failures,
+        )
 
 
 __all__ = ["EntitiesResource"]

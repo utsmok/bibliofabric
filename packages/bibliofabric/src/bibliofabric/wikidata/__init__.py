@@ -6,7 +6,6 @@ from ._async.entities import EntitiesResource
 from ._async.entity_data import EntityDataResource
 from ._async.lexemes import LexemesResource
 from ._async.rest_items import ItemsResource, PropertiesResource
-from ._async.search import SearchResource
 from ._async.sitelinks import SitelinksResource
 from ._async.sparql import SparqlResource
 from ._async.statements import StatementsResource
@@ -17,13 +16,11 @@ from ._sync.entities import EntitiesSyncResource
 from ._sync.entity_data import EntityDataSyncResource
 from ._sync.lexemes import LexemesSyncResource
 from ._sync.rest_items import ItemsSyncResource, PropertiesSyncResource
-from ._sync.search import SearchSyncResource
 from ._sync.sitelinks import SitelinksSyncResource
 from ._sync.sparql import SparqlSyncResource
 from ._sync.statements import StatementsSyncResource
 from ._sync.utilities import UtilitiesSyncResource
 from .config import WikidataSettings
-from .dialect import ACTION_PATH, MAX_IDS_PER_REQUEST, REST_PREFIX, SPARQL_BASE_URL
 from .ids import normalize_wikidata_id
 from .models import (
     CheckedClaim,
@@ -57,17 +54,12 @@ from .models import (
     RestTermResponse,
     Sitelink,
     Snak,
-    SparqlBinding,
-    SparqlBindingValue,
-    SparqlHead,
     SparqlResult,
-    SparqlResults,
     StatementsByProperty,
     Term,
 )
 
 __all__ = [
-    "ACTION_PATH",
     "Claim",
     "ClaimsByProperty",
     "ClaimsResource",
@@ -89,7 +81,6 @@ __all__ = [
     "ItemsSyncResource",
     "LexemesResource",
     "LexemesSyncResource",
-    "MAX_IDS_PER_REQUEST",
     "MonolingualText",
     "normalize_wikidata_id",
     "ParsedValue",
@@ -97,7 +88,6 @@ __all__ = [
     "PropertiesResource",
     "PropertiesSyncResource",
     "Reference",
-    "REST_PREFIX",
     "RestItem",
     "RestLexeme",
     "RestLexemeForm",
@@ -112,25 +102,17 @@ __all__ = [
     "RestStatement",
     "RestTerm",
     "RestTermResponse",
-    "SearchResource",
-    "SearchSyncResource",
     "Sitelink",
     "SitelinksResource",
     "SitelinksSyncResource",
     "Snak",
-    "SPARQL_BASE_URL",
-    "SparqlBinding",
-    "SparqlBindingValue",
     "SparqlResource",
-    "SparqlHead",
     "SparqlResult",
-    "SparqlResults",
     "SparqlSyncResource",
     "StatementsByProperty",
     "StatementsResource",
     "StatementsSyncResource",
     "WikidataClient",
-    "_WikidataQuerySyncClient",
     "WikidataSettings",
     "WikidataSyncClient",
     "Term",

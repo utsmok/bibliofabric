@@ -1,24 +1,20 @@
 """Model and helper checks with no I/O (both variants run them once)."""
 
+import pydantic
 import pytest
 
 from bibliofabric import ConfigurationError
 from bibliofabric.europepmc import (
-    AnnotationPage,
+    Article,
     ArticleAnnotations,
     Citation,
-    CitationsResponse,
     GrantRecord,
-    GrantsResponse,
     ProfileResponse,
-    ReferencesResponse,
-    SearchRequest,
-    SearchResponse,
-    SearchResult,
     XmlDocument,
     split_article_id,
 )
 from bibliofabric.europepmc._async.articles import _WRAPPER_ROOT_RE
+from bibliofabric.europepmc.models import GrantsResponse
 from bibliofabric.europepmc.unwrapper import EuropePmcUnwrapper
 
 from .conftest import (
@@ -47,7 +43,7 @@ def test_split_article_id_requires_a_source():
 
 
 def test_lite_record_parses():
-    result = SearchResult.model_validate(lite_record())
+    result = Article.model_validate(lite_record())
     assert result.id == "23903748"
     assert result.source == "MED"
     assert result.pub_year == "2013"
@@ -55,8 +51,8 @@ def test_lite_record_parses():
 
 
 def test_core_record_parses_nested_structures():
-    result = SearchResult.model_validate(core_record())
-    assert result.is_open_access == "Y"
+    result = Article.model_validate(core_record())
+    assert result.is_open_access is True
     assert result.journal_info is not None
     assert result.journal_info.journal is not None
     assert result.journal_info.journal.title == "Nature"
@@ -71,24 +67,8 @@ def test_core_record_parses_nested_structures():
 
 
 def test_unknown_fields_are_kept():
-    result = SearchResult.model_validate(lite_record(someFutureField={"x": 1}))
+    result = Article.model_validate(lite_record(someFutureField={"x": 1}))
     assert (result.model_extra or {}).get("someFutureField") == {"x": 1}
-
-
-def test_search_request_parses_the_echo():
-    request = SearchRequest.model_validate(
-        {
-            "queryString": "cancer",
-            "resultType": "core",
-            "cursorMark": "*",
-            "pageSize": 25,
-            "sort": "",
-            "synonym": False,
-        }
-    )
-    assert request.query_string == "cancer"
-    assert request.page_size == 25
-    assert request.synonym is False
 
 
 def test_citation_record_parses():
@@ -121,14 +101,13 @@ def load_fixture_text(name: str) -> str:
     return (FIXTURES / name).read_text()
 
 
-def records_of(body: dict) -> list[SearchResult]:
-    return [SearchResult.model_validate(record) for record in _UNWRAPPER.results(body)]
+def records_of(body: dict) -> list[Article]:
+    return [Article.model_validate(record) for record in _UNWRAPPER.results(body)]
 
 
 def test_search_core_fixture_parses():
     body = load_fixture("search_core.json")
-    envelope = SearchResponse.model_validate(body)
-    assert envelope.hit_count == 1
+    assert _UNWRAPPER.total(body) == 1
     records = records_of(body)
     assert len(records) == 1
     record = records[0]
@@ -139,7 +118,7 @@ def test_search_core_fixture_parses():
 
 
 def test_search_core_single_fixture_parses_as_a_record():
-    record = SearchResult.model_validate(load_fixture("search_core_single.json"))
+    record = Article.model_validate(load_fixture("search_core_single.json"))
     assert record.id == "23903748"
     assert record.affiliation
     assert record.cited_by_count == 720
@@ -162,8 +141,7 @@ def test_search_lite_fixture_parses():
 
 def test_search_post_page2_fixture_parses():
     body = load_fixture("search_post_page2.json")
-    envelope = SearchResponse.model_validate(body)
-    assert envelope.hit_count == 5_670_999
+    assert _UNWRAPPER.total(body) == 5_670_999
     records = records_of(body)
     assert records
     assert records[0].pub_year
@@ -189,34 +167,35 @@ def test_annotations_by_article_fixture_parses():
 
 
 def test_annotations_by_entity_fixture_parses():
-    page = AnnotationPage.model_validate(load_fixture("annotations_by_entity.json"))
-    assert page.next_cursor_mark == 265.731278071
-    assert page.articles
-    first = (page.articles or [None])[0]
-    assert first is not None
+    body = load_fixture("annotations_by_entity.json")
+    records = [ArticleAnnotations.model_validate(r) for r in body["articles"]]
+    assert body["nextCursorMark"] == 265.731278071
+    first = records[0]
     assert first.ext_id == "31653027"
     assert len(first.annotations or []) == 280
 
 
 def test_annotations_by_provider_fixture_parses():
-    page = AnnotationPage.model_validate(load_fixture("annotations_by_provider.json"))
-    assert page.next_cursor_mark == 26335.741026912
-    assert page.articles
+    body = load_fixture("annotations_by_provider.json")
+    assert body["nextCursorMark"] == 26335.741026912
+    assert body["articles"]
 
 
 def test_citations_fixture_parses():
-    response = CitationsResponse.model_validate(load_fixture("citations.json"))
-    assert response.hit_count == 712
-    citations = response.citation_list.citation if response.citation_list else None
-    assert citations is not None and len(citations) == 2
+    body = load_fixture("citations.json")
+    assert body["hitCount"] == 712
+    citations = [Citation.model_validate(r) for r in body["citationList"]["citation"]]
+    assert len(citations) == 2
     assert citations[0].id
 
 
 def test_references_fixture_parses():
-    response = ReferencesResponse.model_validate(load_fixture("references.json"))
-    assert response.hit_count == 22
-    references = response.reference_list.reference if response.reference_list else None
-    assert references is not None and len(references) == 2
+    body = load_fixture("references.json")
+    assert body["hitCount"] == 22
+    references = [
+        Citation.model_validate(r) for r in body["referenceList"]["reference"]
+    ]
+    assert len(references) == 2
     assert references[0].id
 
 
@@ -245,3 +224,50 @@ def test_meta_excludes_database_link_list():
     }
     meta = _UNWRAPPER.meta(body)
     assert meta == {}
+
+
+def test_article_flags_become_booleans():
+    record = Article.model_validate(lite_record(inEPMC="Y", isOpenAccess="N"))
+    assert record.in_epmc is True
+    assert record.is_open_access is False
+
+
+def test_article_flags_reject_unknown_strings():
+    with pytest.raises(pydantic.ValidationError):
+        Article.model_validate(lite_record(hasPDF="maybe"))
+
+
+def test_pub_type_list_unwraps_the_dict_shape():
+    record = Article.model_validate(
+        core_record(pubTypeList={"pubType": ["Journal Article", "review"]})
+    )
+    assert record.pub_type_list == ["Journal Article", "review"]
+
+
+def test_hit_count_reads_the_pascal_case_key():
+    record = Article.model_validate(lite_record(HitCount=42))
+    assert record.hit_count == 42
+
+
+def test_book_or_report_details_are_typed():
+    record = Article.model_validate(
+        core_record(bookOrReportDetails={"bookTitle": "A title", "future": 1})
+    )
+    details = record.book_or_report_details
+    assert details is not None
+    assert details.book_title == "A title"
+    assert (details.model_extra or {}).get("future") == 1
+
+
+def test_article_list_properties():
+    record = Article.model_validate(core_record())
+    assert [author.full_name for author in record.authors] != []
+    assert record.keywords == ["nanodiamond", "thermometry"]
+    empty = Article.model_validate(lite_record())
+    assert empty.authors == []
+    assert empty.grants == []
+    assert empty.mesh_headings == []
+    assert empty.chemicals == []
+    assert empty.subsets == []
+    assert empty.author_ids == []
+    assert empty.full_text_urls == []

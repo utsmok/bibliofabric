@@ -24,17 +24,15 @@ async def main() -> None:
     print("search_query:", query)
 
     async with ArxivClient() as client:
-        total = await client.query.count(query)
+        total = await client.query.count(query=query)
         print(f"{total} cs.CL submissions in the last 30 days")
 
-        newest = await client.query.first(
-            query, sort_by="submittedDate", sort_order="descending"
-        )
+        newest = await client.query.first(query=query, sort="submitted_date:desc")
         if newest and newest.title:
             print("newest:", newest.versioned_id, newest.title)
 
         records = await client.query.collect(
-            query, sort_by="submittedDate", sort_order="descending", limit=5
+            query=query, sort="submitted_date:desc", limit=5
         )
         for record in records:
             print(record.versioned_id, record.published, (record.title or "")[:60])

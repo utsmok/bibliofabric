@@ -20,7 +20,7 @@ def last_request(httpx_mock):
 async def test_handle_reads_record(client, httpx_mock):
     httpx_mock.add_response(json=HANDLE)
     record = await client.handle("10.1038/nature12373")
-    assert record.responseCode == 1
+    assert record.response_code == 1
     assert record.handle == "10.1038/nature12373"
     types = [value.type for value in record.values]
     assert types == ["URL", "700050", "HS_ADMIN"]
@@ -64,7 +64,7 @@ async def test_handle_parses_the_datacite_record(client, httpx_mock):
 
 async def test_handle_sends_filters_and_auth(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("handle_type_url.json"))
-    await client.handle("10.1038/nature12373", index=1, type="URL", auth=True)
+    await client.handle("10.1038/nature12373", index=1, value_type="URL", auth=True)
     assert dict(last_request(httpx_mock).url.params) == {
         "index": "1",
         "type": "URL",
@@ -75,7 +75,7 @@ async def test_handle_sends_filters_and_auth(client, httpx_mock):
 async def test_handle_repeats_index_and_type_and_sends_cert(client, httpx_mock):
     httpx_mock.add_response(json=HANDLE)
     await client.handle(
-        "10.1038/nature12373", index=[1, 100], type=["URL", "HS_ADMIN"], cert=True
+        "10.1038/nature12373", index=[1, 100], value_type=["URL", "HS_ADMIN"], cert=True
     )
     params = last_request(httpx_mock).url.params
     assert params.get_list("index") == ["1", "100"]
@@ -83,7 +83,7 @@ async def test_handle_repeats_index_and_type_and_sends_cert(client, httpx_mock):
     assert params["cert"] == "true"
 
 
-@pytest.mark.parametrize("keyword", [{"index": [""]}, {"type": "  "}])
+@pytest.mark.parametrize("keyword", [{"index": [""]}, {"value_type": "  "}])
 async def test_handle_rejects_blank_filter_values(client, httpx_mock, keyword):
     with pytest.raises(ConfigurationError, match="non-empty"):
         await client.handle("10.1038/nature12373", **keyword)
@@ -129,8 +129,8 @@ async def test_handle_wraps_a_foreign_body_in_validation_error_with_the_http_con
 async def test_handle_of_a_type_the_record_lacks_is_an_empty_record(client, httpx_mock):
     """The proxy answers 200 with ``responseCode`` 200 and no values."""
     httpx_mock.add_response(json=load_fixture("handle_values_not_found.json"))
-    record = await client.handle("10.1038/nature12373", type="NOPE")
-    assert record.responseCode == 200
+    record = await client.handle("10.1038/nature12373", value_type="NOPE")
+    assert record.response_code == 200
     assert record.values == []
 
 

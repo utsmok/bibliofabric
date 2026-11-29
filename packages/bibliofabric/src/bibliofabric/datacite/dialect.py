@@ -2,7 +2,7 @@
 
 ``DATACITE_DIALECT`` tells bibliofabric how DataCite names its query
 parameters. The resource-client base that consumes these constants lives in
-:mod:`bibliofabric.datacite._async.dialect` (its sync twin is generated from it).
+:mod:`bibliofabric.datacite._async.resources` (its sync twin is generated from it).
 
 Verified against the live API and the DataCite reference on 2026-11-28:
 
@@ -39,16 +39,10 @@ DATACITE_MAX_NUMBERED_RESULTS = 10000
 
 #: Sort options the ``sort`` parameter of ``/dois`` accepts (``-`` prefix
 #: flips to descending). ``relevance`` needs a ``query``; ``publicationYear``
-#: is not a sort option and is silently ignored by the API. The account and
-#: prefix routes accept ``relevance``, ``name``, ``-name``, ``created``, and
-#: ``-created``; ``/events`` accepts ``relevance``, ``obj-id``, ``-obj-id``,
-#: ``total``, ``-total``, ``created``, ``-created``, ``updated``, and
-#: ``-updated``.
+#: is not a sort option and is silently ignored by the API.
 DATACITE_SORT_OPTIONS = frozenset(
     {
         "relevance",
-        "name",
-        "-name",
         "created",
         "-created",
         "updated",
@@ -63,6 +57,27 @@ DATACITE_SORT_OPTIONS = frozenset(
         "-citation-count",
         "title",
         "-title",
+    }
+)
+
+#: Sort options of the account and prefix routes (``/clients``,
+#: ``/providers``, ``/repositories``, and ``/prefixes``).
+DATACITE_ACCOUNT_SORT_OPTIONS = frozenset(
+    {"relevance", "name", "-name", "created", "-created"}
+)
+
+#: Sort options of ``/events``.
+DATACITE_EVENT_SORT_OPTIONS = frozenset(
+    {
+        "relevance",
+        "obj-id",
+        "-obj-id",
+        "total",
+        "-total",
+        "created",
+        "-created",
+        "updated",
+        "-updated",
     }
 )
 
@@ -101,6 +116,8 @@ __all__ = [
     "DATACITE_MAX_NUMBERED_RESULTS",
     "DATACITE_MAX_PAGE_SIZE",
     "DATACITE_PAGE_SIZE",
+    "DATACITE_ACCOUNT_SORT_OPTIONS",
+    "DATACITE_EVENT_SORT_OPTIONS",
     "DATACITE_SORT_OPTIONS",
     "dialect_with",
 ]

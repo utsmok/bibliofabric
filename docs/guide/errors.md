@@ -129,7 +129,7 @@ its API tolerates:
 | Client | Default pace (requests/s) | Default concurrency |
 |---|---|---|
 | [arXiv](../arxiv/upstream-quirks.md) | 1/3 | 1 |
-| [Crossref](../crossref/errors.md) | 3 | 3 |
+| [Crossref](../crossref/quirks.md#exceptions) | 3 | 3 |
 | [DataCite](../datacite/upstream-quirks.md) | 1.5 | 3 |
 | [DOAJ](../doaj/upstream-quirks.md) | 1 | 2 |
 | [DOI](../doi/upstream-quirks.md) | 2 | 2 |
@@ -151,7 +151,7 @@ that a client routes separately, such as OpenAlex semantic search or OpenAIRE
 Scholix. Set a class to `None` to remove its cap.
 
 Three clients have limits that the API controls, and their pages document the
-details: [Crossref](../crossref/errors.md) (polite pool and
+details: [Crossref](../crossref/quirks.md#exceptions) (polite pool and
 `CROSSREF_MAILTO`), [OpenAlex](../openalex/errors.md) (keyed access and the
 daily budget 429), and [OpenAIRE](../openaire/errors.md) (anonymous versus
 registered quota). The [Semantic Scholar](../semanticscholar/upstream-quirks.md)

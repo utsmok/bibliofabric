@@ -54,6 +54,8 @@ class SemanticScholarClient(BaseApiClient):
         api_key: str | None = None,
         mailto: str | None = None,
         base_url: str | None = None,
+        datasets_base_url: str | None = None,
+        recommendations_base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         """Build the client.
@@ -65,6 +67,10 @@ class SemanticScholarClient(BaseApiClient):
             mailto: Contact address for the ``User-Agent``; overrides the
                 settings value.
             base_url: Graph API base URL override (testing).
+            datasets_base_url: Datasets API base URL override (testing);
+                defaults to ``/datasets/v1`` on the API host.
+            recommendations_base_url: Recommendations API base URL override
+                (testing); defaults to ``/recommendations/v1`` on the API host.
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
@@ -81,36 +87,38 @@ class SemanticScholarClient(BaseApiClient):
             auth=_api_key_auth(effective_settings),
             http_client=http_client,
         )
+        self._datasets_base_url = datasets_base_url
+        self._recommendations_base_url = recommendations_base_url
         logger.debug("%s initialized.", type(self).__name__)
 
     @cached_property
     def papers(self) -> PapersResource:
-        """The papers resource client."""
+        """The papers resource."""
         return PapersResource(self)
 
     @cached_property
     def authors(self) -> AuthorsResource:
-        """The authors resource client."""
+        """The authors resource."""
         return AuthorsResource(self)
 
     @cached_property
     def recommendations(self) -> RecommendationsResource:
-        """The recommendations client (its own base URL)."""
-        return RecommendationsResource(self)
+        """The recommendations resource (its own base URL)."""
+        return RecommendationsResource(self, base_url=self._recommendations_base_url)
 
     @cached_property
     def datasets(self) -> DatasetsResource:
-        """The datasets client (its own base URL)."""
-        return DatasetsResource(self)
+        """The datasets resource (its own base URL)."""
+        return DatasetsResource(self, base_url=self._datasets_base_url)
 
     @cached_property
     def snippets(self) -> SnippetsResource:
-        """The snippet search client."""
+        """The snippet search resource."""
         return SnippetsResource(self)
 
     @cached_property
     def patents(self) -> PatentsResource:
-        """The patents client."""
+        """The patents resource."""
         return PatentsResource(self)
 
 

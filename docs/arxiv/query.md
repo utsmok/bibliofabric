@@ -14,9 +14,8 @@ client = ArxivClient()
 
 ```python
 page = await client.query.search(
-    "au:maldacena AND cat:hep-th",
-    sort_by="submittedDate",
-    sort_order="descending",
+    query="au:maldacena AND cat:hep-th",
+    sort="submitted_date:desc",
     page_size=3,
 )
 print(page.total)
@@ -31,23 +30,25 @@ for record in page.results:
 2608.25239 Single-Minus Graviton Amplitudes from Matrix Theor...
 ```
 
-`sort_by` takes `relevance`, `lastUpdatedDate`, or `submittedDate`, and `sort_order` takes `ascending` or `descending`. `start` is the 0-based offset and `page_size` the `max_results` value. `page.total` is the feed's `opensearch:totalResults`, and `page.meta` holds the feed `id`, `updated`, `start`, and `per_page`. The documentation caps one request at 2000 results and one query at 30,000; the client raises `ConfigurationError` beyond either cap.
+`sort` takes one value such as `"submitted_date:desc"`: the field is `relevance`, `submitted_date` (alias `submittedDate`), or `updated` (aliases `updated_date` and `lastUpdatedDate`), and `:asc` or `:desc` sets the order; a bare field omits the order, which the API treats as descending except for `relevance`. `offset` is the 0-based start (the wire `start` parameter) and `page_size` the `max_results` value. `page.total` is the feed's `opensearch:totalResults`, and `page.meta` holds the feed `id`, `updated`, `start`, and `per_page`. The documentation caps one request at 2000 results and one query at 30,000; the client raises `ConfigurationError` beyond either cap.
 
-`ids` restricts the page to arXiv ids, with or without a version. One `search()` call takes at most 100 ids (`bibliofabric.arxiv.BATCH_SIZE`); `batch_get()` and `iterate()` chunk longer lists. Blank values (`""`, `"   "`, `"arXiv:"`) are dropped, and ids that all normalize to nothing raise `ConfigurationError` before any request.
+`ids` restricts the page to arXiv ids, with or without a version. One `search()` call takes at most 100 ids (`bibliofabric.arxiv.ARXIV_BATCH_SIZE`); `batch_get()` and `iterate()` chunk longer lists. Blank values (`""`, `"   "`, `"arXiv:"`) are dropped, and ids that all normalize to nothing raise `ConfigurationError` before any request.
 
 ## Iterate over a query
 
 `iterate()` pages through a query up to `limit` or 30,000 results, one request per page. It stops at the first short or empty page, so it never sends a wasted trailing request. `limit=0` yields nothing without a request, a negative `limit` raises `ConfigurationError`, and `page_size` is checked against the 2000 cap even when `limit` is smaller. At the default pace of one request every three seconds, pages of 100 to 2000 results keep a long harvest short.
 
 ```python
-async for record in client.query.iterate("cat:q-bio.PE", page_size=500, limit=5000):
+async for record in client.query.iterate(
+    query="cat:q-bio.PE", page_size=500, limit=5000
+):
     print(record.arxiv_id, record.doi)
 ```
 
-Ids passed to `iterate()` go out in chunks of 100, and each chunk is paged from `start` 0. `limit` counts across all chunks. `collect()` runs the same walk and returns a list bounded by `limit`:
+Ids passed to `iterate()` go out in chunks of 100, and each chunk is paged from offset 0. `limit` counts across all chunks. `collect()` runs the same walk and returns a list bounded by `limit`:
 
 ```python
-records = await client.query.collect("cat:q-bio.PE", page_size=100, limit=3)
+records = await client.query.collect(query="cat:q-bio.PE", page_size=100, limit=3)
 print([record.arxiv_id for record in records])
 ```
 
@@ -60,7 +61,7 @@ print([record.arxiv_id for record in records])
 `count()` asks for one result and returns the feed's total:
 
 ```python
-total = await client.query.count("cat:q-bio.PE")
+total = await client.query.count(query="cat:q-bio.PE")
 print(total)
 ```
 
@@ -135,10 +136,10 @@ Run the query you built with the same `search()` call as above.
 |---|---|
 | `id` | The abstract URL of this version, such as `http://arxiv.org/abs/1706.03762v7` |
 | `title`, `summary` | Title (line breaks collapsed) and abstract |
-| `published`, `updated` | Date of version 1 and of this version |
+| `published`, `updated` | `datetime` of version 1 and of this version |
 | `authors` | `ArxivAuthor` with `name` and `affiliations` |
 | `categories`, `primary_category` | arXiv category terms |
 | `comment`, `journal_ref`, `doi` | Author comment, journal reference, and DOI when given |
 | `links` | `ArxivLink` with `href`, `rel`, `type`, and `title` |
 
-The properties `arxiv_id`, `versioned_id`, `version`, `pdf_url`, and `author_names` derive from these fields.
+The properties `arxiv_id`, `versioned_id`, `version_number`, `pdf_url`, and `author_names` derive from these fields.

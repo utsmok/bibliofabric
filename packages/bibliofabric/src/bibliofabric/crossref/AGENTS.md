@@ -16,16 +16,20 @@ CrossrefClient (_async/client.py, extends bibliofabric.BaseApiClient)
  ├─ pool-aware defaults (when rate_limits / max_concurrency / max_requests_per_second unset): Plus 50/50 (10 conc), Polite 10/3 (3 conc), Public 5/1 (1 conc), every pool's `datacitations` class at 3; on_response tracks last_pool & last_rate_limit_headers (including the beta route's singular `x-rate-limit` header)
  ├─ CrossrefUnwrapper (unwrapper.py): message / message.items / total-results / next-cursor
  └─ cached_property resources (_async/*.py + generated _sync/*.py), all on CrossrefResource (_async/dialect.py):
-     ├─ _WorksListResource    list/search/iterate/count/facets/sample/batch for works
-     │    ├─ WorksResource        /works  (+ get, exists, agency, latest_version(update_types=...), retractions & is_retracted on Work)
-     │    └─ ScopedWorksResource  /{parent}/{id}/works (single-work methods omitted statically & at runtime)
-     │         └─ FunderWorksResource  /funders/{id}/works with include_descendants=True
-     ├─ DataCitationsResource /beta/datacitations (own URL beside /v1; search/iterate/collect/first/count; 0-based page numbers; invalid records skippable via on_error/failures)
+     ├─ WorksResource           /works: full list/search/iterate/count/facets/sample/batch
+     │    plus get, exists, agency, latest_version(update_types=...), retractions & is_retracted on Work
+     ├─ Scoped works            /{parent}/{id}/works via WorksResource(parent, path=...), cached by
+     │    (parent path, id, include_descendants); get/exists/agency/latest_version raise ConfigurationError
+     │    (journals/members/types/prefixes call parent.works(id); funders adds FunderWorksResource with
+     │    include_descendants=True, facets(fields=...), sample(sample_size=...))
+     ├─ DataCitationsResource /beta/datacitations (plain class over a private _DataCitationsView whose
+     │    URL sits beside /v1; search/iterate/collect/first/count; 0-based page numbers as next_cursor;
+     │    get/exists/batch_get raise ConfigurationError; invalid records skippable via on_error/failures)
      ├─ JournalsResource     /journals (CrossrefOffsetDialect; + dois_by_year, works)
      ├─ FundersResource      /funders  (CrossrefOffsetDialect; + descendants, works)
      ├─ MembersResource      /members  (CrossrefOffsetDialect; + works)
      ├─ TypesResource        /types    (CrossrefUnpagedDialect: single unpaged fetch for count/iterate; + works)
-     ├─ PrefixesResource     /prefixes (no list route; search/count/iterate raise ConfigurationError)
+     ├─ PrefixesResource     /prefixes (no list route; search/count/iterate/batch_get raise ConfigurationError)
      └─ LicensesResource     /licenses (CrossrefOffsetDialect; list/iterate only; get/exists/batch_get raise ConfigurationError)
 ```
 
@@ -33,13 +37,13 @@ CrossrefClient (_async/client.py, extends bibliofabric.BaseApiClient)
 |-------|---------|------|
 | Client | `_async/client.py` (`_sync/client.py`) | `CrossrefClient(BaseApiClient)`; credential resolution; pool-aware default pacing; `on_response` header tracking; base URL `https://api.crossref.org/v1`; `rate_class()` split. |
 | Dialect | `dialect.py`, `_async/dialect.py` | `CrossrefDialect` (works: `rows`/`offset`/`cursor`, `max_offset=10_000`, `count_page_size=0`), `CrossrefOffsetDialect` (non-works: `cursor_param=None`, `sort_param=None`, `select_param=None`, `max_offset=10_000`, `count_page_size=0`), `CrossrefUnpagedDialect` (`/types`), and `CrossrefResource`: single `filter=` param with repeated-key OR, `sort="field:desc"` split & order validation, `supports_filter` guard, `offset + rows <= 10000` & `page >= 1` guards, cursor+date-sort rejection, `iterate()` defaulting to 1000 rows, `safe=""` `item_path()` encoding. |
-| Resources | `_async/{works,journals,funders,members,types,prefixes,licenses,datacitations}.py` | Per-route subclasses (with generated `_sync/*.py` twins): `path`, `model`, `supports_filter` flag, id normalization (`normalize_doi`, `normalize_issn`, `str(int)` ids). `DataCitationsResource` bypasses `CrossrefResource`: the route sits beside `/v1`, pages by page number, and is not a `Resource` route. |
+| Resources | `_async/{works,journals,funders,members,types,prefixes,licenses,datacitations}.py` | Per-route subclasses (with generated `_sync/*.py` twins): `path`, `model`, `supports_filter` flag, id normalization (`normalize_doi`, `normalize_issn`, `str(int)` ids). `DataCitationsResource` is a plain class composing a private `_DataCitationsView(CrossrefResource)` because the beta route's URL sits beside `/v1`; the view resolves the joined URL once and names the beta dialect. |
 | Filters | `filters.py` | `WorksFilters` (full filter list with list/OR support), `MemberFilters`, `FunderFilters`; aliases to kebab-case wire names, `extra="allow"`. |
 | Unwrapper | `unwrapper.py` | Crossref envelope → bibliofabric `Page` (`meta` = `message` minus `items`, so facets surface). |
 | Models | `models/` | `base.py` shared types (`SafeInt` coerces `None` to `0`, `IdSafeStr` strips `id.crossref.org` URIs, `Event.sponsor` is `SafeList[str]`), `work.py`, `entities.py`, `agency.py`, `datacitation.py`. All `extra="allow"`. |
-| Config | `config.py` | `CrossrefSettings(BaseApiSettings)`, env prefix `CROSSREF_`; `mailto`, `plus_token` (hidden from `repr()`); polite defaults `{"single": 10.0, "list": 3.0, "datacitations": 3.0}`, 3 concurrent (overridden per pool in `CrossrefClient` unless explicitly set). |
+| Config | `config.py` | `CrossrefSettings(BaseApiSettings)`, env prefix `CROSSREF_`; `pool` field derived from credentials (`pool_for`); pool-aware defaults (`pool_rate_limits`/`pool_concurrency`): Plus `{"single": 50, "list": 50, "datacitations": 3}`/10 conc, Polite `{"single": 10, "list": 3, "datacitations": 3}`/3, Public `{"single": 5, "list": 1, "datacitations": 3}`/1. An explicit `max_requests_per_second` (even `None`) opts out of the pool table; `mailto`/`plus_token` hidden from `repr()`. |
 
-`ScopedWorksResource` gets its per-parent route through the core's `Resource(client, path=...)` constructor argument.
+Scoped works views get their per-parent route through the core's `Resource(client, path=...)` constructor argument.
 
 ## Tech Stack
 

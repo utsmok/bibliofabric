@@ -1,11 +1,65 @@
 """Clients for the Wikibase REST entity routes (items and properties)."""
 
+from typing import Any
+
 from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.paging import Page
 
 from ..dialect import REST_PREFIX
 from ..ids import normalize_wikidata_id
-from ..models import RestItem, RestProperty, RestSitelink, RestTermResponse
+from ..models import (
+    RestItem,
+    RestProperty,
+    RestSearchResult,
+    RestSitelink,
+    RestTermResponse,
+)
+
+
+async def _rest_search_page(
+    client: BaseApiClient,
+    route: str,
+    query: str,
+    *,
+    language: str,
+    page_size: int | None,
+    offset: int | None,
+) -> Page[RestSearchResult]:
+    """Fetch one REST search or suggest page.
+
+    The route pages by ``offset`` rows of ``limit`` rows each; the answer
+    carries no total, so ``Page.total`` is ``None`` and the envelope rest
+    lands in ``Page.meta``.
+    """
+    if not query.strip():
+        raise ConfigurationError("The search text must be non-empty.")
+    request_params: dict[str, Any] = {"q": query, "language": language}
+    if page_size is not None:
+        request_params["limit"] = page_size
+    if offset is not None:
+        request_params["offset"] = offset
+    response = await client.request(
+        "GET", f"{REST_PREFIX}/{route}", params=request_params
+    )
+    body = client._parse_body(response)
+    results = body.get("results") if isinstance(body, dict) else None
+    records = [record for record in results or [] if isinstance(record, dict)]
+    validated = [
+        validate_model(
+            RestSearchResult,
+            record,
+            request=attached_request(response),
+            response=response,
+        )
+        for record in records
+    ]
+    meta = (
+        {key: value for key, value in body.items() if key != "results"}
+        if isinstance(body, dict)
+        else {}
+    )
+    return Page(results=validated, meta=meta)
 
 
 def _entity_segment(id: str) -> tuple[str, str]:
@@ -143,6 +197,53 @@ class ItemsResource:
             response=response,
         )
 
+    async def search(
+        self,
+        query: str,
+        *,
+        language: str = "en",
+        page_size: int | None = None,
+        offset: int | None = None,
+    ) -> Page[RestSearchResult]:
+        """Search items through the REST route ``/search/items``.
+
+        Unlike the Action API search on
+        :attr:`~bibliofabric.WikidataClient.entities`, this route answers
+        one page only: ``page_size=`` maps to the ``limit`` parameter,
+        ``offset=`` is the row index, and ``Page.total`` is ``None``
+        because the answer carries no total.
+        """
+        return await _rest_search_page(
+            self._client,
+            "search/items",
+            query,
+            language=language,
+            page_size=page_size,
+            offset=offset,
+        )
+
+    async def suggest(
+        self,
+        query: str,
+        *,
+        language: str = "en",
+        page_size: int | None = None,
+        offset: int | None = None,
+    ) -> Page[RestSearchResult]:
+        """Suggest items through the REST route ``/suggest/items``.
+
+        The suggester answers the same result shape as ``/search/items``
+        and matches aliases too.
+        """
+        return await _rest_search_page(
+            self._client,
+            "suggest/items",
+            query,
+            language=language,
+            page_size=page_size,
+            offset=offset,
+        )
+
 
 class PropertiesResource:
     """Client for the REST property routes under ``/entities/properties``."""
@@ -179,6 +280,47 @@ class PropertiesResource:
             for key, value in body.items()
             if isinstance(key, str) and isinstance(value, str)
         }
+
+    async def search(
+        self,
+        query: str,
+        *,
+        language: str = "en",
+        page_size: int | None = None,
+        offset: int | None = None,
+    ) -> Page[RestSearchResult]:
+        """Search properties through the REST route ``/search/properties``.
+
+        ``page_size=`` maps to the ``limit`` parameter and ``offset=`` is
+        the row index; ``Page.total`` is ``None`` because the answer
+        carries no total.
+        """
+        return await _rest_search_page(
+            self._client,
+            "search/properties",
+            query,
+            language=language,
+            page_size=page_size,
+            offset=offset,
+        )
+
+    async def suggest(
+        self,
+        query: str,
+        *,
+        language: str = "en",
+        page_size: int | None = None,
+        offset: int | None = None,
+    ) -> Page[RestSearchResult]:
+        """Suggest properties through the REST route ``/suggest/properties``."""
+        return await _rest_search_page(
+            self._client,
+            "suggest/properties",
+            query,
+            language=language,
+            page_size=page_size,
+            offset=offset,
+        )
 
 
 __all__ = ["ItemsResource", "PropertiesResource"]

@@ -14,18 +14,18 @@ from bibliofabric.semanticscholar import SemanticScholarClient
 
 async def run(client: SemanticScholarClient) -> None:
     paper = await client.papers.get(
-        "10.1038/nature12373", fields=["title", "year", "externalIds"]
+        "10.1038/nature12373", select=["title", "year", "externalIds"]
     )
     print(paper.title, f"({paper.year})", "doi:", paper.doi)
 
     page = await client.papers.search(
         query="protein folding",
-        fields=["title", "year", "citationCount"],
+        select=["title", "year", "citationCount"],
         page_size=5,
     )
     print(f"search total: {page.total}")
     for paper in page.results:
-        print(" ", paper.year, paper.citationCount, paper.title)
+        print(" ", paper.year, paper.citation_count, paper.title)
 
     async for paper in client.papers.iterate(query="CRISPR", page_size=5, limit=10):
         print("iterated", paper.year, paper.title)

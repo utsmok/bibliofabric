@@ -84,7 +84,7 @@ Both variants take the same parameters and raise the same errors.
 
 | Attribute | Returns | Methods | `get()` accepts |
 |---|---|---|---|
-| `client.organizations` | `Organization` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, plus `match_affiliation`, `find_by_external_id`, `find_by_funder_doi` | bare id, `https://ror.org/<id>`, or `ror.org/<id>` |
+| `client.organizations` | `Organization` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, plus `match_affiliation`, `by_external_id`, `by_funder_doi` | bare id, `https://ror.org/<id>`, or `ror.org/<id>` |
 | `client.dumps` | `RorDump` release records | `list`, `latest`, `download` | none (no id lookup) |
 
 Pages hold 20 records and the API serves pages 1 to 500, so one query
@@ -93,7 +93,9 @@ reaches at most 10,000 records; a query that needs page 501 raises
 parameter, and passing any of them raises `ConfigurationError` without a
 request. `batch_get` is disabled because the API has no multi-id route.
 `search()` gains `advanced=` (an Elasticsearch query string) and
-`all_status=` (include inactive and withdrawn records). `heartbeat()` on the
+`all_status=` (include inactive and withdrawn records); ROR rejects a
+request that carries `query` and `advanced` together, so the client raises
+`ConfigurationError` for that pair before sending. `heartbeat()` on the
 client calls the health check.
 
 ## Examples

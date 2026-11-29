@@ -2,19 +2,19 @@
 
 ``/resource/ISSN/{issn}`` and ``/resource/ISSN-L/{issn}`` answer one JSON-LD
 node each (content negotiation with ``Accept: application/ld+json``). The
-routes have no listing, so the clients below expose ``get``, ``raw`` and
-``exists`` only; every inherited entry point that needs a list route is
-blocked at the class level.
+routes have no listing, so the node view below exposes ``get``, ``raw`` and
+``exists`` only, and the public :class:`RecordsResource` composes it with the
+Portal HTML search for the search verbs.
 """
 
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Mapping, Sequence
 from pathlib import Path
-from typing import Any, override
+from typing import Any, final, override
 
 import httpx
 from pydantic import BaseModel
 
-from bibliofabric import Resource, unsupported_operation
+from bibliofabric import Page, Resource, unsupported_operation
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 
 from ..dialect import (
@@ -23,13 +23,15 @@ from ..dialect import (
     ISSN_PORTAL_BASE_URL,
 )
 from ..filters import require_issn
-from ..models import IssnLRecord, IssnRecord
+from ..models import IssnLRecord, IssnRecord, SearchHit
 from ..parser import parse_issn_l, parse_issn_record
+from .search import _PortalSearchView
 
 
-class IssnResource[E: BaseModel](Resource[E]):
-    """Base client for the Portal record routes: id normalization and raw reads."""
+class _RecordsNodeView[E: BaseModel](Resource[E]):
+    """Node view for the Portal record routes: id normalization and raw reads."""
 
+    path = "resource/ISSN"
     dialect = ISSN_ITEM_DIALECT
     batch_size = 0
 
@@ -69,11 +71,11 @@ class IssnResource[E: BaseModel](Resource[E]):
             return False
         return True
 
-    search = unsupported_operation("search", use="client.search.page()")
-    iterate = unsupported_operation("iterate", use="client.search.iterate()")
-    collect = unsupported_operation("collect", use="list(client.search.iterate())")
-    first = unsupported_operation("first", use="next(client.search.iterate())")
-    count = unsupported_operation("count", use="client.search.count()")
+    search = unsupported_operation("search", use="client.records.search()")
+    iterate = unsupported_operation("iterate", use="client.records.iterate()")
+    collect = unsupported_operation("collect", use="client.records.collect()")
+    first = unsupported_operation("first", use="client.records.first()")
+    count = unsupported_operation("count", use="client.records.count()")
 
     @staticmethod
     def _reject_select(select: Any) -> None:
@@ -84,19 +86,28 @@ class IssnResource[E: BaseModel](Resource[E]):
             )
 
 
-class RecordsResource(IssnResource[IssnRecord]):
-    """Client for the ``/resource/ISSN/{issn}`` record route."""
+@final
+class RecordsResource:
+    """The ISSN Portal records.
 
-    path = "resource/ISSN"
-    model = IssnRecord
+    ``get``/``raw``/``exists`` read the ``/resource/ISSN/{issn}`` JSON-LD
+    route; the search verbs walk the Portal HTML search. ``batch_get`` is
+    not supported because the Portal has no batch route; fetch records one
+    by one with :meth:`get`, which costs one paced request per ISSN.
+    """
 
-    @override
+    def __init__(self, client) -> None:
+        """Compose the node and search views on the shared client."""
+        self._client = client
+        self._node_view = _RecordsNodeView[IssnRecord](client)
+        self._search_view = _PortalSearchView(client)
+
     async def get(
         self,
         id: str | int,
         *,
-        select: Any = None,
-        params: Any = None,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> IssnRecord:
         """Fetch one ISSN record as a typed :class:`IssnRecord`.
 
@@ -105,12 +116,180 @@ class RecordsResource(IssnResource[IssnRecord]):
         ISSN is valid but unregistered, and :class:`ValidationError` with the
         response attached when the body is not one JSON-LD object.
         """
-        self._reject_select(select)
-        node, response = await self._fetch_node(id, params=params)
+        self._node_view._reject_select(select)
+        node, response = await self._node_view._fetch_node(id, params=params)
         return parse_issn_record(node, response=response)
 
+    async def raw(
+        self, id: str | int, params: Mapping[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Return the untouched JSON-LD node of ``id``."""
+        return await self._node_view.raw(id, params=params)
 
-class IssnLResource(IssnResource[IssnLRecord]):
+    async def exists(self, id: str | int) -> bool:
+        """Return ``True`` when ``id`` exists; 404 returns ``False``."""
+        return await self._node_view.exists(id)
+
+    batch_get = unsupported_operation(
+        "batch_get", use="get() per ISSN; the Portal has no batch route"
+    )
+
+    async def search(
+        self,
+        query: str | None = None,
+        *,
+        fuzzy: bool = False,
+        chinese_script: bool = False,
+        partner_repositories: Sequence[str] | None = None,
+        iso_country: Sequence[str] | None = None,
+        media: Sequence[str] | None = None,
+        category: Sequence[str] | None = None,
+        page: int = 1,
+        page_size: int = 20,
+        sort: str | Sequence[str] | None = None,
+    ) -> Page[SearchHit]:
+        """Fetch one page of Portal search results.
+
+        The parameters mirror the public search form: ``query`` is the
+        ``search`` field, ``partner_repositories`` takes ``kee``, ``roa`` or
+        ``tra``, ``iso_country`` takes ISO 3166-1 alpha-3 codes, ``media``
+        takes the medium codes (``ta`` for print, ``cr`` for online), and
+        ``category`` takes ``reg`` for confirmed records. ``sort`` reads
+        ``"search score"``, ``"title"``, ``"country"`` or ``"issn"`` with
+        ``:asc`` or ``:desc`` attached (``sort="title:desc"``). At least one
+        criterion is required; sorting flags alone do not search. A bare
+        string for a sequence parameter counts as one value. ``page_size``
+        must be one of the sizes the form serves (20/30/50/100); any other
+        value answers a page without a result list, so the client rejects it
+        up front.
+        """
+        return await self._search_view.search(
+            query,
+            fuzzy=fuzzy,
+            chinese_script=chinese_script,
+            partner_repositories=partner_repositories,
+            iso_country=iso_country,
+            media=media,
+            category=category,
+            page=page,
+            page_size=page_size,
+            sort=sort,
+        )
+
+    def iterate(
+        self,
+        query: str | None = None,
+        *,
+        fuzzy: bool = False,
+        chinese_script: bool = False,
+        partner_repositories: Sequence[str] | None = None,
+        iso_country: Sequence[str] | None = None,
+        media: Sequence[str] | None = None,
+        category: Sequence[str] | None = None,
+        page_size: int = 20,
+        sort: str | Sequence[str] | None = None,
+        limit: int | None = None,
+    ) -> AsyncIterator[SearchHit]:
+        """Iterate over all hits of the search, page by page.
+
+        Stops at ``limit`` hits, on an empty page, or when the ``total``
+        results were seen. Each page costs one paced request. ``limit=0``
+        yields nothing and sends no request; a negative ``limit`` raises
+        :class:`ConfigurationError` before any request.
+        """
+        return self._search_view.iterate(
+            query,
+            fuzzy=fuzzy,
+            chinese_script=chinese_script,
+            partner_repositories=partner_repositories,
+            iso_country=iso_country,
+            media=media,
+            category=category,
+            page_size=page_size,
+            sort=sort,
+            limit=limit,
+        )
+
+    async def collect(
+        self,
+        query: str | None = None,
+        *,
+        fuzzy: bool = False,
+        chinese_script: bool = False,
+        partner_repositories: Sequence[str] | None = None,
+        iso_country: Sequence[str] | None = None,
+        media: Sequence[str] | None = None,
+        category: Sequence[str] | None = None,
+        page_size: int = 20,
+        sort: str | Sequence[str] | None = None,
+        limit: int | None = None,
+    ) -> list[SearchHit]:
+        """Collect ``iterate()`` output into a list, optionally bounded."""
+        return await self._search_view.collect(
+            query,
+            fuzzy=fuzzy,
+            chinese_script=chinese_script,
+            partner_repositories=partner_repositories,
+            iso_country=iso_country,
+            media=media,
+            category=category,
+            page_size=page_size,
+            sort=sort,
+            limit=limit,
+        )
+
+    async def first(
+        self,
+        query: str | None = None,
+        *,
+        fuzzy: bool = False,
+        chinese_script: bool = False,
+        partner_repositories: Sequence[str] | None = None,
+        iso_country: Sequence[str] | None = None,
+        media: Sequence[str] | None = None,
+        category: Sequence[str] | None = None,
+        sort: str | Sequence[str] | None = None,
+    ) -> SearchHit | None:
+        """Return the first hit of the search, or ``None`` when there is none.
+
+        One request for a page of 20 hits, the smallest size the form
+        serves.
+        """
+        return await self._search_view.first(
+            query,
+            fuzzy=fuzzy,
+            chinese_script=chinese_script,
+            partner_repositories=partner_repositories,
+            iso_country=iso_country,
+            media=media,
+            category=category,
+            sort=sort,
+        )
+
+    async def count(
+        self,
+        query: str | None = None,
+        *,
+        fuzzy: bool = False,
+        chinese_script: bool = False,
+        partner_repositories: Sequence[str] | None = None,
+        iso_country: Sequence[str] | None = None,
+        media: Sequence[str] | None = None,
+        category: Sequence[str] | None = None,
+    ) -> int:
+        """Return the number of hits the Portal reports for the search."""
+        return await self._search_view.count(
+            query,
+            fuzzy=fuzzy,
+            chinese_script=chinese_script,
+            partner_repositories=partner_repositories,
+            iso_country=iso_country,
+            media=media,
+            category=category,
+        )
+
+
+class IssnLResource(_RecordsNodeView[IssnLRecord]):
     """Client for the ``/resource/ISSN-L/{issn}`` record route.
 
     ``get``, ``raw`` and ``exists`` accept the ISSN-L value itself or any
@@ -160,8 +339,8 @@ class IssnLResource(IssnResource[IssnLRecord]):
         self,
         id: str | int,
         *,
-        select: Any = None,
-        params: Any = None,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> IssnLRecord:
         """Fetch one ISSN-L node as a typed :class:`IssnLRecord`.
 
@@ -196,4 +375,4 @@ class IssnLResource(IssnResource[IssnLRecord]):
         )
 
 
-__all__ = ["IssnLResource", "RecordsResource", "IssnResource"]
+__all__ = ["IssnLResource", "RecordsResource", "_RecordsNodeView"]

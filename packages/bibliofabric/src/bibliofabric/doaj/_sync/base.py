@@ -3,14 +3,15 @@
 
 DOAJ differs from the bibliofabric defaults in one structural way: the
 search query travels in the path (``/search/journals/{query}``) instead of
-a query parameter. There is no ISSN or DOI route, so ``get()`` on each
-resource runs a fielded search. The record routes (``/journals/{id}`` and
-``/articles/{id}``) take the DOAJ record id and answer more fields than a
-search result.
+a query parameter. There is no ISSN or DOI route, so ``get()`` dispatches
+by the shape of its argument: an ISSN (journals) or DOI (articles) runs a
+fielded search, a ``doaj.org`` record URL or bare id goes to the record
+route, which answers more fields than a search result.
 """
 
+import logging
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from typing import Any, ClassVar, Literal, override
 from urllib.parse import quote
 
@@ -19,16 +20,12 @@ from pydantic import BaseModel
 from bibliofabric import SyncResource, attached_request
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 
-from ..dialect import DOAJ_DIALECT, DOAJ_MAX_RECORDS
-from ..filters import ISSN_SHAPE
+from ..dialect import DOAJ_DIALECT, DOAJ_MAX_RECORDS, quote_query
+
+logger = logging.getLogger(__name__)
 
 #: Shape of a DOI prefix, ``10.1234/``.
 _DOI_SHAPE = re.compile(r"^10\.\d{4,9}/")
-
-
-def quote_query(query: str | None) -> str:
-    """Return the path segment for a query; a missing query is match-all ``*``."""
-    return quote(query, safe="") if query else "*"
 
 
 def _record_id(value: str) -> str:
@@ -41,11 +38,13 @@ def _record_id(value: str) -> str:
 
 
 class DoajSyncResource[E: BaseModel](SyncResource[E]):
-    """Base client for DOAJ resources: query-in-path and search-based ``get()``.
+    """Base client for DOAJ resources: query-in-path and shape-based ``get()``.
 
     ``batch_get()`` is disabled (``batch_size = 0``): DOAJ has no route
     that reads several records by id, and ``batch_get`` would silently run
-    an unfiltered match-all search.
+    an unfiltered match-all search. ``iterate()`` and ``collect()`` stop
+    cleanly at the 1000-record cap of one query; an explicit
+    ``search(page=...)`` beyond the cap raises ``ConfigurationError``.
     """
 
     dialect = DOAJ_DIALECT
@@ -54,6 +53,10 @@ class DoajSyncResource[E: BaseModel](SyncResource[E]):
     """Path prefix of the search route, ``search/journals`` or ``search/articles``."""
     record_path: ClassVar[str]
     """Path prefix of the record route, ``journals`` or ``articles``."""
+    identifier_name: ClassVar[str]
+    """The identifier ``get()`` looks records up by, ``ISSN`` or ``DOI``."""
+    record_noun: ClassVar[str]
+    """The record noun for error messages, ``journal`` or ``article``."""
 
     @override
     def _search_path(self, query: str | None) -> str:
@@ -117,6 +120,30 @@ class DoajSyncResource[E: BaseModel](SyncResource[E]):
         )
 
     @override
+    def _iterate_pages(self, **kwargs: Any) -> Iterator[E]:
+        """Iterate pages, stopping cleanly at the 1000-record cap.
+
+        DOAJ serves at most 1000 records per query. Records already yielded
+        stay yielded; when the next window would pass the cap, this override
+        catches the error, logs one warning, and ends the iteration instead
+        of raising through the caller's loop. An explicit ``search(page=...)``
+        beyond the cap still raises.
+        """
+        try:
+            for entity in super()._iterate_pages(**kwargs):  # noqa: UP028 (sync twin is a plain generator, where `yield from` is valid)
+                yield entity
+        except ConfigurationError as error:
+            if "DOAJ serves the first" not in str(error):
+                raise
+            logger.warning(
+                "%s stopped at the DOAJ %d-record cap for one query; later "
+                "records match the query but the API does not serve them. "
+                "Call count() first to know whether results are truncated.",
+                type(self).__name__,
+                DOAJ_MAX_RECORDS,
+            )
+
+    @override
     def _normalize_id(self, value: str) -> str:
         """Return the value unchanged; ids here are ISSNs or DOIs."""
         return value
@@ -137,52 +164,74 @@ class DoajSyncResource[E: BaseModel](SyncResource[E]):
         """Not supported: DOAJ has no route that reads several records by id.
 
         The generic ``batch_get`` would silently run an unfiltered match-all
-        search. Call :meth:`get_by_id` (or :meth:`get` for ISSN and DOI
-        lookups) per id instead.
+        search. Call :meth:`get` per id instead.
         """
         raise ConfigurationError(
-            f"{type(self).__name__} has no batch route; call get_by_id(id) "
-            "(or get(identifier) for ISSN and DOI lookups) per id."
+            f"{type(self).__name__} has no batch route; call get(id) per id."
         )
 
     @override
-    def exists(self, id: str | int) -> bool:
-        """Return ``True`` when the identifier matches a record.
+    def get(
+        self,
+        id: str | int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> E:
+        """Return one record by identifier, DOAJ record id, or ``doaj.org`` URL.
 
-        Uses the search route; a query without results returns ``False``.
+        The argument is dispatched by shape:
+
+        - An identifier of this resource (an ISSN for journals, a DOI for
+          articles, in the spellings the query builders accept, including
+          identifier URLs and ``doaj.org/toc/{issn}``) runs a fielded
+          search and raises ``NotFoundError`` when nothing matches.
+        - Any other ``doaj.org`` URL or bare hexadecimal/UUID id goes to the
+          record route (``/journals/{id}``, ``/articles/{id}``), which
+          answers more fields than a search result, such as ``es_type`` and
+          the editorial flags in ``admin``.
+
+        Raises ``ConfigurationError`` when ``select=`` is passed (DOAJ has
+        no field selection) or the value is blank, ``NotFoundError`` when no
+        record matches.
         """
+        if select is not None:
+            raise ConfigurationError(
+                f"{type(self).__name__} does not support select=: DOAJ has no "
+                "field selection parameter."
+            )
+        value = str(id).strip()
+        if not value:
+            raise ConfigurationError(
+                f"{type(self).__name__}.get requires a non-empty id."
+            )
         try:
-            self.get(str(id))
-        except NotFoundError:
-            return False
-        return True
+            query = self._identifier_query(value)
+        except ConfigurationError:
+            return self._get_record(value)
+        page = self.search(query=query, page_size=1, params=params)
+        if not page.results:
+            raise NotFoundError(
+                f"No DOAJ {self.record_noun} with {self.identifier_name} {id!r}."
+            )
+        return page.results[0]
 
-    def get_by_id(self, id: str) -> E:
-        """Return the full record behind a DOAJ record id.
+    def _identifier_query(self, value: str) -> str:
+        """Return the fielded query clause for ``value``; raise otherwise.
 
-        The record id is the hexadecimal ``id`` of a search result, such as
-        ``2fdf1470373343b7bd4f825179c685f5``; a ``doaj.org`` URL is accepted
-        and its last path segment is taken. A search result carries fewer
-        fields than the record route answers, such as ``es_type`` and the
-        editorial flags in ``admin``. An ISSN or a DOI is not a record id:
-        passing one raises ``ConfigurationError`` that points to
-        :meth:`get`, before any request. Raises ``NotFoundError`` when no
-        record has the id and ``ConfigurationError`` when the id is blank.
+        Each resource names its query builder (``issn_query`` or
+        ``doi_query``), which raises ``ConfigurationError`` when ``value``
+        has no identifier shape; :meth:`get` treats that as "not an
+        identifier" and dispatches to the record route.
         """
+        raise NotImplementedError
+
+    def _get_record(self, id: str) -> E:
+        """Return the full record behind a DOAJ record id or record URL."""
         id = _record_id(id)
         if not id:
             raise ConfigurationError(
-                f"{type(self).__name__}.get_by_id requires a non-empty id."
-            )
-        if ISSN_SHAPE.match(id):
-            raise ConfigurationError(
-                f"{id!r} is an ISSN, not a DOAJ record id; call get({id!r}) "
-                "to look the journal up by identifier."
-            )
-        if _DOI_SHAPE.match(id):
-            raise ConfigurationError(
-                f"{id!r} is a DOI, not a DOAJ record id; call get({id!r}) "
-                "to look the article up by identifier."
+                f"{type(self).__name__}.get requires a non-empty id."
             )
         response = self._client.request(
             "GET", f"{self.record_path}/{quote(id, safe='')}"
@@ -200,5 +249,17 @@ class DoajSyncResource[E: BaseModel](SyncResource[E]):
             )
         return self._validate(body, request=request, response=response)
 
+    @override
+    def exists(self, id: str | int) -> bool:
+        """Return ``True`` when the identifier matches a record.
 
-__all__ = ["DoajSyncResource", "quote_query"]
+        Uses the search route; a query without results returns ``False``.
+        """
+        try:
+            self.get(str(id))
+        except NotFoundError:
+            return False
+        return True
+
+
+__all__ = ["DoajSyncResource"]

@@ -17,7 +17,6 @@ from .grants import GrantsSyncResource
 from .preprints import PreprintsSyncResource
 from .profiles import ProfilesSyncResource
 from .resources import EUROPEPMC_API_BASE_URL
-from .search import SearchSyncResource
 
 logger = logging.getLogger(__name__)
 
@@ -64,13 +63,8 @@ class EuropePmcSyncClient(BaseApiSyncClient):
         return {"Accept": "application/json"}
 
     @cached_property
-    def search(self) -> SearchSyncResource:
-        """The ``/search`` resource client."""
-        return SearchSyncResource(self)
-
-    @cached_property
     def articles(self) -> ArticlesSyncResource:
-        """The per-article resource clients (record, XML, links, citations)."""
+        """The article resource: ``/search`` queries and the article routes."""
         return ArticlesSyncResource(self)
 
     @cached_property
@@ -85,7 +79,7 @@ class EuropePmcSyncClient(BaseApiSyncClient):
 
     @cached_property
     def preprints(self) -> PreprintsSyncResource:
-        """The preprint-scoped search client."""
+        """The preprint-scoped article resource."""
         return PreprintsSyncResource(self)
 
     @cached_property

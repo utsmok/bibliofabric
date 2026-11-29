@@ -58,10 +58,11 @@ them to the API.
 
 `POST /paper/batch` and `POST /author/batch` answer a JSON array, not an
 envelope. Unknown ids hold the position with `null`. bibliofabric.semanticscholar
-reads the array and drops the null entries; a body that is not an array
-raises `APIError` with the response attached. The `fields` parameter is a
-single-value query parameter, not part of the POST body. Both POSTs are
-reads and are sent with retries (`retry=True`).
+reads the array and drops the null entries; `batch_get()` returns a dict keyed
+by the requested id, so a caller never maps positions back to ids. A body that
+is not an array raises `APIError` with the response attached. The `fields`
+parameter is a single-value query parameter, not part of the POST body. Both
+POSTs are reads and are sent with retries (`retry=True`).
 
 Limits: 500 ids per paper batch call, 1000 ids per author batch call. The
 client chunks automatically.
@@ -112,5 +113,9 @@ the API's error. A release list that is not a JSON array raises `APIError`.
 ## Model field names
 
 The datasets service uses snake_case (`release_id`, `from_release`,
-`update_files`), unlike the graph service's camelCase
-(`paperId`, `openAccessPdf`). The models keep the API's own names.
+`update_files`), and the graph service documents camelCase
+(`paperId`, `openAccessPdf`). The models use snake_case names everywhere
+(`paper_id`, `open_access_pdf`) and also accept the API's camelCase wire
+names on input; `select` and the `PaperSearchFilters` arguments follow the
+same rule, with `select` taking the API's own names because they travel to
+the API verbatim.

@@ -51,7 +51,7 @@ async def test_entity_data_ttl_returns_document(client, httpx_mock):
         text="@prefix wikibase: <http://wikiba.se/ontology#> .",
         headers={"content-type": "text/turtle; charset=UTF-8"},
     )
-    result = await client.entity_data.get("Q42", format="ttl")
+    result = await client.entity_data.get("Q42", output_format="ttl")
     assert result.entity is None
     assert result.document is not None
     assert result.document.format == "ttl"
@@ -61,7 +61,7 @@ async def test_entity_data_ttl_returns_document(client, httpx_mock):
 
 async def test_entity_data_revision_and_format(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("entity_data_q42.json"))
-    await client.entity_data.get("P31", format="rdf", revision=2575435918)
+    await client.entity_data.get("P31", output_format="rdf", revision=2575435918)
     request = last_request(httpx_mock)
     assert request.url.path == "/wiki/Special:EntityData/P31.rdf"
     assert request.url.params["revision"] == "2575435918"
@@ -69,7 +69,7 @@ async def test_entity_data_revision_and_format(client, httpx_mock):
 
 async def test_entity_data_bad_format_rejected_locally(client, httpx_mock):
     with pytest.raises(ConfigurationError, match="format must be one of"):
-        await client.entity_data.get("Q42", format="nquads")
+        await client.entity_data.get("Q42", output_format="nquads")
     assert not httpx_mock.get_requests()
 
 
@@ -109,9 +109,9 @@ async def test_entity_data_negotiate_uses_base_url(settings, httpx_mock):
 
 async def test_suggest_items_request_and_result(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("suggest_items.json"))
-    results = await client.search.suggest_items("einstein", language="en", limit=3)
-    assert "Q937" in [hit.id for hit in results]
-    hit = next(hit for hit in results if hit.id == "Q937")
+    page = await client.items.suggest("einstein", language="en", page_size=3)
+    assert "Q937" in [hit.id for hit in page.results]
+    hit = next(hit for hit in page.results if hit.id == "Q937")
     assert hit.display_label.value == "Albert Einstein"
     request = last_request(httpx_mock)
     assert request.url.path == "/w/rest.php/wikibase/v1/suggest/items"
@@ -123,8 +123,8 @@ async def test_suggest_items_request_and_result(client, httpx_mock):
 
 async def test_suggest_properties_request(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("suggest_properties.json"))
-    results = await client.search.suggest_properties("instance", language="en")
-    assert results
+    page = await client.properties.suggest("instance", language="en")
+    assert page.results
     assert (
         last_request(httpx_mock).url.path
         == "/w/rest.php/wikibase/v1/suggest/properties"
@@ -133,7 +133,7 @@ async def test_suggest_properties_request(client, httpx_mock):
 
 async def test_suggest_blank_query_rejected(client, httpx_mock):
     with pytest.raises(ConfigurationError, match="non-empty"):
-        await client.search.suggest_items("  ")
+        await client.items.suggest("  ")
     assert not httpx_mock.get_requests()
 
 
@@ -205,7 +205,7 @@ async def test_parse_value(client, httpx_mock):
 
 async def test_suggestions_by_properties(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("suggestions.json"))
-    suggestions = await client.utilities.suggestions(properties=["P31"], limit=2)
+    suggestions = await client.utilities.suggestions(property_ids=["P31"], limit=2)
     assert suggestions[0].id == "P17"
     assert suggestions[0].rating
     params = last_params(httpx_mock)
@@ -215,7 +215,7 @@ async def test_suggestions_by_properties(client, httpx_mock):
 
 
 async def test_suggestions_requires_entity_or_properties(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="entity= or properties="):
+    with pytest.raises(ConfigurationError, match="entity= or property_ids="):
         await client.utilities.suggestions()
     assert not httpx_mock.get_requests()
 
@@ -303,7 +303,7 @@ async def test_suggestions_chunks_properties(client, httpx_mock):
     httpx_mock.add_response(json={"search": [{"id": "P17"}], "success": 1})
     httpx_mock.add_response(json={"search": [], "success": 1})
     suggestions = await client.utilities.suggestions(
-        entity="Q42", properties=properties
+        entity="Q42", property_ids=properties
     )
     assert [s.id for s in suggestions] == ["P17"]
     requests = httpx_mock.get_requests()

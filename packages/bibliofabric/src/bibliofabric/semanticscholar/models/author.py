@@ -1,8 +1,12 @@
-"""Pydantic models for Semantic Scholar authors."""
+"""Pydantic models for Semantic Scholar authors.
 
-from typing import TYPE_CHECKING
+Fields use snake_case; each carries the wire name as a validation alias
+(``author_id`` accepts ``authorId``).
+"""
 
-from pydantic import BaseModel, ConfigDict
+from typing import TYPE_CHECKING, Any
+
+from pydantic import BaseModel, ConfigDict, Field
 
 from bibliofabric import SafeList, SafeStr
 
@@ -10,6 +14,8 @@ if TYPE_CHECKING:
     from .paper import Paper
 
 # The parent module rebuilds Author.papers' forward reference once Paper exists.
+
+_MODEL_CONFIG = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class NormalizedAffiliation(BaseModel):
@@ -20,10 +26,10 @@ class NormalizedAffiliation(BaseModel):
     published schema.
     """
 
-    rorId: SafeStr | None = None
-    rorDisplayName: SafeStr | None = None
+    ror_id: SafeStr | None = Field(default=None, alias="rorId")
+    ror_display_name: SafeStr | None = Field(default=None, alias="rorDisplayName")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class Author(BaseModel):
@@ -36,20 +42,22 @@ class Author(BaseModel):
     HTTP 400.
     """
 
-    authorId: SafeStr | None = None
-    externalIds: dict | None = None
+    author_id: SafeStr | None = Field(default=None, alias="authorId")
+    external_ids: dict[str, Any] | None = Field(default=None, alias="externalIds")
     url: SafeStr | None = None
     name: SafeStr | None = None
     aliases: SafeList[str] = []
     affiliations: SafeList[str] = []
-    normalizedAffiliations: SafeList[NormalizedAffiliation] = []
+    normalized_affiliations: SafeList[NormalizedAffiliation] = Field(
+        default=[], alias="normalizedAffiliations"
+    )
     homepage: SafeStr | None = None
-    paperCount: int | None = None
-    citationCount: int | None = None
-    hIndex: int | None = None
+    paper_count: int | None = Field(default=None, alias="paperCount")
+    citation_count: int | None = Field(default=None, alias="citationCount")
+    h_index: int | None = Field(default=None, alias="hIndex")
     papers: SafeList["Paper"] = []
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 __all__ = ["Author", "NormalizedAffiliation"]

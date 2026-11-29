@@ -1,5 +1,5 @@
 """Request shapes of the V4 entity endpoints: filter expression, sort,
-select, paging parameters, count, facets, and group_by."""
+select, paging parameters, count, and facets."""
 
 from datetime import date
 
@@ -165,17 +165,15 @@ async def test_sort_whitespace_and_empty_handling(httpx_mock, client):
     assert "sort" not in params_of(httpx_mock.get_requests()[1])
 
 
-async def test_facets_and_group_by_reject_empty_fields(httpx_mock, client):
+async def test_facets_rejects_empty_fields(httpx_mock, client):
     with pytest.raises(ConfigurationError, match="at least one field"):
         await client.research_products.facets()
-    with pytest.raises(ConfigurationError, match="non-empty field"):
-        await client.research_products.group_by("   ")
     assert httpx_mock.get_requests() == []
 
 
 async def test_links_dict_filter_strips_none(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("links_page.json")))
-    await client.research_products.search_links(
+    await client.research_products.relations(
         {"sourcePid": "10.1234/x", "targetPid": None}
     )
     params = params_of(httpx_mock.get_request())
@@ -197,15 +195,6 @@ async def test_facets_sends_facet_parameter(httpx_mock, client):
     }
 
 
-async def test_group_by_sends_aggregation_parameter(httpx_mock, client):
-    httpx_mock.add_response(**json_response(load("group_by.json")))
-    counts = await client.research_products.group_by("type")
-    params = params_of(httpx_mock.get_request())
-    assert params["group_by"] == "type"
-    assert params["page_size"] == "1"
-    assert counts["software"] == 1303995
-
-
 async def test_mailto_attached_to_v4_requests_only(httpx_mock, settings):
     async with OpenAireClient(
         settings=make_settings(mailto="team@example.org")
@@ -215,7 +204,7 @@ async def test_mailto_attached_to_v4_requests_only(httpx_mock, settings):
         httpx_mock.add_response(**json_response(load("scholix_page.json")))
         await client.research_products.search()
         await client.request("GET", "/v4/research-products", timeout=5.0)
-        await client.scholix.search_links(None, page_size=5)
+        await client.scholix.search(None, page_size=5)
     graph_params = params_of(httpx_mock.get_requests()[0])
     leading_slash_params = params_of(httpx_mock.get_requests()[1])
     scholix_params = params_of(httpx_mock.get_requests()[2])

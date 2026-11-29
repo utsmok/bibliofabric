@@ -32,18 +32,18 @@ class OrganizationFilters(BaseModel):
 
     status: _StrFilter = None
     types: _StrFilter = None
-    country_country_code: _StrFilter = Field(None, alias="country.country_code")
-    country_country_name: _StrFilter = Field(None, alias="country.country_name")
-    locations_country_code: _StrFilter = Field(
+    country_code: _StrFilter = Field(None, alias="country.country_code")
+    country_name: _StrFilter = Field(None, alias="country.country_name")
+    location_country_code: _StrFilter = Field(
         None, alias="locations.geonames_details.country_code"
     )
-    locations_country_name: _StrFilter = Field(
+    location_country_name: _StrFilter = Field(
         None, alias="locations.geonames_details.country_name"
     )
-    locations_continent_code: _StrFilter = Field(
+    location_continent_code: _StrFilter = Field(
         None, alias="locations.geonames_details.continent_code"
     )
-    locations_continent_name: _StrFilter = Field(
+    location_continent_name: _StrFilter = Field(
         None, alias="locations.geonames_details.continent_name"
     )
 

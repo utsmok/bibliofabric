@@ -67,10 +67,10 @@ async for work in client.works.iterate(
 
 ## Fetch many authors at once
 
-`batch_get_by_openalex_id()` is the authors-specific form of `batch_get()`. Ids are deduplicated, split into chunks of 100 (OpenAlex's OR cap), and fetched concurrently. The result maps each normalized id to its `Author`; ids with no record are absent.
+`batch_get()` fetches authors by OpenAlex id (`field="id"` is the default on `/authors`). Ids are deduplicated, split into chunks of 100 (OpenAlex's OR cap), and fetched concurrently. The result maps each normalized id to its `Author`; ids with no record are absent.
 
 ```python
-authors = await client.authors.batch_get_by_openalex_id(["A5089275346", "A5023888"])
+authors = await client.authors.batch_get(["A5089275346", "A5023888"])
 print({key: value.display_name for key, value in authors.items()})
 ```
 

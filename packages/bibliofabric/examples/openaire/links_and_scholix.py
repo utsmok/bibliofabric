@@ -20,16 +20,16 @@ DOI = "10.1038/nature12373"
 async def main() -> None:
     async with OpenAireClient() as client:
         # The Graph links route: typed Relation records for one product.
-        relations = await client.research_products.search_links(
-            LinksFilters(sourcePid=DOI), page_size=5
+        relations = await client.research_products.relations(
+            LinksFilters(source_pid=DOI), page_size=5
         )
         print(f"{relations.total} graph relations reported")
         for relation in relations.results:
-            if relation.source and relation.target and relation.relType:
-                print(relation.relType.name, "|", relation.target.title)
+            if relation.source and relation.target and relation.rel_type:
+                print(relation.rel_type.name, "|", relation.target.title)
 
         # The relation vocabulary the links route can produce.
-        info = await client.research_products.get_relations_info()
+        info = await client.research_products.relation_types()
         print(f"{len(info)} relation types defined; Cites <-> IsCitedBy")
         print(relation_inverse("Cites"))
 
@@ -37,8 +37,8 @@ async def main() -> None:
         # records (it is a second API under client.scholix, throttled to
         # one request per second).
         fetched = 0
-        async for link in client.scholix.iterate_links(
-            ScholixFilters(targetPid=DOI), limit=5
+        async for link in client.scholix.iterate(
+            ScholixFilters(target_pid=DOI), limit=5
         ):
             source = link.source.title if link.source else "?"
             target = link.target.title if link.target else "?"

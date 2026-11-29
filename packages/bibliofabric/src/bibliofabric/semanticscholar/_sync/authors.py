@@ -4,34 +4,28 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, override
 
-from pydantic import BaseModel
-
-from bibliofabric import OnError, attached_request, validate_model
-from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..dialect import AUTHOR_BATCH_MAX_IDS, SEMANTICSCHOLAR_AUTHOR_DIALECT
 from ..models import Author, Paper
-from .resources import (
-    SemanticScholarSyncResource,
-    batch_records,
-    fetch_list_page,
-    id_path,
-)
+from .resources import SemanticScholarSyncResource, fetch_list_page, id_path
 
 
 class AuthorsSyncResource(SemanticScholarSyncResource[Author]):
     """Client for the ``/author`` routes.
 
     ``get``, ``search``, ``iterate``, ``collect``, ``first``, ``count``,
-    and ``exists`` come from the resource base; ``fields`` is the
-    ``select`` argument everywhere. A search page holds up to 1000
-    authors.
+    and ``exists`` come from the resource base; ``select`` names the
+    returned fields everywhere and travels as the API's ``fields``
+    parameter. A search page holds up to 1000 authors, and the search
+    window (``offset + page_size``) must stay below 10,000; the author
+    API has no bulk route, so larger harvests are not possible upstream.
     """
 
     path = "author"
     model = Author
     batch_size = AUTHOR_BATCH_MAX_IDS
+    id_field = "author_id"
     dialect = SEMANTICSCHOLAR_AUTHOR_DIALECT
 
     @override
@@ -39,46 +33,12 @@ class AuthorsSyncResource(SemanticScholarSyncResource[Author]):
         """Return ``author/search``; the query always travels on the search route."""
         return "author/search"
 
-    @override
-    def search(
-        self,
-        filters: BaseModel | Mapping[str, Any] | None = None,
-        *,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page: int | None = None,
-        page_size: int | None = None,
-        cursor: str | None = None,
-        on_error: OnError = "raise",
-        failures: list[ValidationError] | None = None,
-        params: Mapping[str, Any] | None = None,
-        fields: Sequence[str] | None = None,
-    ) -> Page[Author]:
-        """Fetch one page of authors matching ``query``.
-
-        ``fields`` selects the returned fields (the API's ``fields``
-        parameter; the same list ``select`` accepts).
-        """
-        return super().search(
-            filters,
-            query=query,
-            sort=sort,
-            select=fields if fields is not None else select,
-            page=page,
-            page_size=page_size,
-            cursor=cursor,
-            on_error=on_error,
-            failures=failures,
-            params=params,
-        )
-
     def papers(
         self,
         id: str,
         *,
-        fields: Sequence[str] | None = None,
-        limit: int | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
         offset: int | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[Paper]:
@@ -93,53 +53,8 @@ class AuthorsSyncResource(SemanticScholarSyncResource[Author]):
             self._client,
             f"author/{id_path(id)}/papers",
             Paper,
-            fields=fields,
-            limit=limit,
+            select=select,
+            page_size=page_size,
             offset=offset,
             extra_params=params,
         )
-
-    def batch(
-        self,
-        ids: Sequence[str],
-        *,
-        fields: Sequence[str] | None = None,
-    ) -> list[Author]:
-        """Fetch many authors in one or more ``POST /author/batch`` calls.
-
-        Ids use the same forms as :meth:`get`; a semanticscholar.org author
-        URL reduces to its trailing numeric id. Blank ids raise
-        :class:`ConfigurationError`. The API answers ``null`` for unknown
-        ids; those entries are dropped. Requests chunk at 1000 ids (the
-        API maximum) and are sent with retries.
-        """
-        cleaned = [self._normalize_id(raw_id) for raw_id in ids]
-        if not all(cleaned):
-            raise ConfigurationError("Each id must be a non-empty string.")
-        results: list[Author] = []
-        keys = list(dict.fromkeys(cleaned))
-        if not keys:
-            return results
-        for start in range(0, len(keys), AUTHOR_BATCH_MAX_IDS):
-            chunk = keys[start : start + AUTHOR_BATCH_MAX_IDS]
-            params: dict[str, Any] | None = (
-                {"fields": ",".join(fields)} if fields else None
-            )
-            response = self._client.request(
-                "POST",
-                "author/batch",
-                params=params,
-                json={"ids": chunk},
-                retry=True,
-            )
-            body = self._client._parse_body(response)
-            results.extend(
-                validate_model(
-                    Author,
-                    record,
-                    request=attached_request(response),
-                    response=response,
-                )
-                for record in batch_records(response, body, "author/batch")
-            )
-        return results

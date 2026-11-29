@@ -17,7 +17,7 @@ async def main() -> None:
         # A small search: open access papers that mention CRISPR.
         # result_type="lite" keeps the page small; "core" adds abstracts,
         # MeSH headings, and grants.
-        page = await client.search.search(
+        page = await client.articles.search(
             query="CRISPR AND OPEN_ACCESS:Y",
             result_type="lite",
             page_size=5,
@@ -28,7 +28,7 @@ async def main() -> None:
 
         # Cursor iteration over a query, stopped after 10 records.
         count = 0
-        async for record in client.search.iterate(
+        async for record in client.articles.iterate(
             query="nanodiamond AND SRC:MED",
             result_type="lite",
             page_size=5,

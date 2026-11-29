@@ -1,4 +1,4 @@
-"""Ergonomics helpers: relation vocabulary, by_orcid, find_variants, get_fields."""
+"""Ergonomics helpers: relation vocabulary, by_orcid, find_variants, sparse batch_get."""
 
 import pytest
 
@@ -57,51 +57,6 @@ async def test_find_variants_country_filter(httpx_mock, client):
     httpx_mock.add_response(**json_response(EMPTY_PAGE))
     await client.organizations.find_variants(["twente"], country="NL")
     assert params_of(httpx_mock.get_request())["filter"] == "country:NL"
-
-
-async def test_get_fields_selects_and_ors_ids(httpx_mock, client):
-    httpx_mock.add_response(**json_response(load("rp_select_page.json")))
-    ids = [
-        "06cdd3ff4700::3c8734759ca685b966b1d737c37daeed",
-        "06cdd3ff4700::5369fb2bf6e438896254176095d5b022",
-    ]
-    records = await client.research_products.get_fields(
-        ids, ["id", "mainTitle", "publicationDate"]
-    )
-    params = params_of(httpx_mock.get_request())
-    assert params["select"] == "id,mainTitle,publicationDate"
-    assert params["filter"] == "id:" + "|".join(ids)
-    assert params["page_size"] == "2"
-    assert [record.id for record in records] == ids
-    assert records[0].mainTitle
-
-
-async def test_get_fields_empty_ids_sends_no_request(httpx_mock, client):
-    assert await client.research_products.get_fields([], ["id"]) == []
-    assert httpx_mock.get_requests() == []
-
-
-async def test_get_fields_splits_ids_into_batch_size_requests(httpx_mock, client):
-    httpx_mock.add_response(**json_response(EMPTY_PAGE), is_reusable=True)
-    ids = [f"x::{i}" for i in range(client.research_products.batch_size + 1)]
-    await client.research_products.get_fields(ids, ["id"])
-    requests = httpx_mock.get_requests()
-    assert len(requests) == 2
-    assert params_of(requests[1])["filter"] == f"id:{ids[-1]}"
-
-
-async def test_get_fields_rejects_empty_fields_and_normalizes_ids(httpx_mock, client):
-    with pytest.raises(ConfigurationError, match="at least one field"):
-        await client.research_products.get_fields(["x::1"], [])
-    httpx_mock.add_response(**json_response(load("rp_select_page.json")))
-    await client.research_products.get_fields(
-        [" 06cdd3ff4700::3c8734759ca685b966b1d737c37daeed ", ""],
-        ["id", "mainTitle"],
-    )
-    assert (
-        params_of(httpx_mock.get_request())["filter"]
-        == "id:06cdd3ff4700::3c8734759ca685b966b1d737c37daeed"
-    )
 
 
 async def test_by_orcid_paginates_above_100_and_zero_limit(httpx_mock, client):
@@ -185,10 +140,30 @@ async def test_get_still_accepts_internal_ids(httpx_mock, client):
 
 async def test_links_resource_by_id_methods_raise_without_request(httpx_mock, client):
     links = LinksResource(client)
-    with pytest.raises(ConfigurationError, match="search_links"):
+    with pytest.raises(ConfigurationError, match="relations"):
         await links.get("rel::1")
-    with pytest.raises(ConfigurationError, match="search_links"):
+    with pytest.raises(ConfigurationError, match="relations"):
         await links.exists("rel::1")
-    with pytest.raises(ConfigurationError, match="search_links"):
+    with pytest.raises(ConfigurationError, match="relations"):
         await links.batch_get(["rel::1"])
     assert httpx_mock.get_requests() == []
+
+
+async def test_batch_get_select_fetches_sparse_records(httpx_mock, client):
+    """Sparse fetch: batch_get with select returns records keyed by id (X5)."""
+    httpx_mock.add_response(**json_response(load("rp_select_page.json")))
+    records = await client.research_products.batch_get(
+        [
+            "06cdd3ff4700::3c8734759ca685b966b1d737c37daeed",
+            "06cdd3ff4700::5369fb2bf6e438896254176095d5b022",
+        ],
+        select=["id", "mainTitle"],
+    )
+    request = httpx_mock.get_request()
+    params = params_of(request)
+    assert params["select"] == "id,mainTitle"
+    assert params["filter"].startswith("id:06cdd3ff4700::")
+    assert (
+        records["06cdd3ff4700::3c8734759ca685b966b1d737c37daeed"].main_title
+        == "The fundamental structures of prehistoric societies"
+    )

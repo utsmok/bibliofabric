@@ -1,4 +1,6 @@
-# API reference
+---
+title: Zenodo API reference
+---
 
 Generated from the source with mkdocstrings.
 
@@ -6,22 +8,6 @@ Generated from the source with mkdocstrings.
 
 ::: bibliofabric.zenodo.ZenodoClient
     options:
-      heading_level: 3
-      show_source: false
-      members:
-        - records
-        - communities
-        - vocabularies
-        - oai
-        - request
-        - _rate_class
-
-## Sync client
-
-::: bibliofabric.zenodo.ZenodoSyncClient
-    options:
-      heading_level: 3
-      show_source: false
       members:
         - records
         - communities
@@ -29,34 +15,24 @@ Generated from the source with mkdocstrings.
         - oai
         - request
 
-The sync twins of the resource clients are exported from the package root
-(`ZenodoRecordsSyncClient`, `ZenodoCommunitiesSyncClient`,
-`VocabulariesSyncClient`, `OaiSyncClient`). They
-mirror the async resource clients method for method.
+The sync twin `ZenodoSyncClient` mirrors the client method for method and
+exports from the same module: `from bibliofabric.zenodo import
+ZenodoSyncClient`.
 
 ## Settings
 
 ::: bibliofabric.zenodo.ZenodoSettings
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.zenodo.config.get_settings
+## Resources
+
+Each resource inherits the generic operations from `bibliofabric.Resource`
+(`get`, `search`, `iterate`, `collect`, `first`, `count`). Only the members
+that Zenodo changes or adds are shown here.
+
+::: bibliofabric.zenodo.RecordsResource
     options:
-      heading_level: 3
-      show_source: false
-
-## Resource clients
-
-Each resource client inherits the generic operations from
-`bibliofabric.Resource` (`get`, `search`, `iterate`, `collect`,
-`first`, `count`) through `bibliofabric.zenodo._async.dialect.ZenodoResource`.
-Only the members that Zenodo changes or adds are shown here.
-
-::: bibliofabric.zenodo._async.records.RecordsResource
-    options:
-      heading_level: 3
-      show_source: false
       members:
         - get
         - search
@@ -71,175 +47,123 @@ Only the members that Zenodo changes or adds are shown here.
         - communities
         - export
 
-::: bibliofabric.zenodo._async.communities.CommunitiesResource
+::: bibliofabric.zenodo.CommunitiesResource
     options:
-      heading_level: 3
-      show_source: false
       members:
         - records
         - subcommunities
 
-::: bibliofabric.zenodo._async.vocabularies.VocabulariesResource
+::: bibliofabric.zenodo.VocabulariesResource
     options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo._async.oai.OaiResource
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo._async.dialect.ZenodoResource
-    options:
-      heading_level: 3
-      show_source: false
-
-## Query helpers
-
-::: bibliofabric.zenodo.filters.term
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo.filters.phrase
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo.filters.community
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo.filters.resource_type
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo.filters.any_of
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo.filters.all_of
-    options:
-      heading_level: 3
-      show_source: false
-
-## Identifier helpers
-
-::: bibliofabric.zenodo.ids.normalize_record_id
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo.ids.normalize_community_slug
-    options:
-      heading_level: 3
-      show_source: false
-
-## Dialect
-
-::: bibliofabric.zenodo.dialect
-    options:
-      heading_level: 3
-      show_source: false
       members:
-        - ZENODO_API_BASE_URL
-        - ZENODO_OAI_BASE_URL
-        - ZENODO_MAX_PAGE_SIZE
-        - ZENODO_DEFAULT_PAGE_SIZE
-        - ZENODO_MAX_RESULT_WINDOW
-        - RECORD_SORT_OPTIONS
-        - RECORD_EXPORT_FORMATS
-        - TOP_LEVEL_VOCABULARIES
-        - ZENODO_SEARCH_RATE_CLASS
-        - ZENODO_SEARCH_REQUESTS_PER_SECOND
-        - is_search_route
+        - search
+        - iterate
+        - collect
+        - first
+        - count
+        - get
+
+::: bibliofabric.zenodo.OaiResource
+    options:
+      members:
+        - identify
+        - list_metadata_formats
+        - list_sets
+        - list_identifiers
+        - list_records
+        - get_record
+        - iterate_records
+        - iterate_identifiers
 
 ## Models
 
-Entity models live in `bibliofabric.zenodo.models` and re-export from the top-level
-package (`from bibliofabric.zenodo import ZenodoRecord, ...`). They are plain
-Pydantic models with `extra="allow"`; see the source for the full field
-list.
+Entity models live in `bibliofabric.zenodo.models` and re-export from the
+top-level package (`from bibliofabric.zenodo import ZenodoRecord, ...`).
+They are plain Pydantic models with `extra="allow"`; nested value models
+stay importable from `bibliofabric.zenodo.models`.
 
 ::: bibliofabric.zenodo.models.ZenodoRecord
     options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo.models.ZenodoRecordMetadata
-    options:
-      heading_level: 3
-      show_source: false
+      members:
+        - concept_id
 
 ::: bibliofabric.zenodo.models.ZenodoFiles
     options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo.models.ZenodoFileEntry
-    options:
-      heading_level: 3
-      show_source: false
+      members:
+        - filenames
 
 ::: bibliofabric.zenodo.models.ZenodoCommunity
     options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.zenodo.models.ZenodoCommunityMetadata
-    options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.zenodo.models.ZenodoVocabulary
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.zenodo.models.OaiIdentifyResponse
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.zenodo.models.OaiFormats
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.zenodo.models.OaiSets
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.zenodo.models.OaiIdentifiers
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.zenodo.models.OaiRecords
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.zenodo.models.OaiRecordResponse
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.zenodo.models.OaiRecord
-    options:
-      heading_level: 3
-      show_source: false
+## Filters
 
-::: bibliofabric.zenodo.models.OaiHeader
-    options:
-      heading_level: 3
-      show_source: false
+The query-string helpers build clauses for the Elasticsearch `q` parameter.
 
-::: bibliofabric.zenodo.models.OaiResumptionToken
+::: bibliofabric.zenodo.term
     options:
-      heading_level: 3
-      show_source: false
+      members: []
+
+::: bibliofabric.zenodo.phrase
+    options:
+      members: []
+
+::: bibliofabric.zenodo.community
+    options:
+      members: []
+
+::: bibliofabric.zenodo.resource_type
+    options:
+      members: []
+
+::: bibliofabric.zenodo.any_of
+    options:
+      members: []
+
+::: bibliofabric.zenodo.all_of
+    options:
+      members: []
+
+## Helpers
+
+The module constants `ZENODO_API_BASE_URL`, `ZENODO_OAI_BASE_URL`,
+`ZENODO_MAX_PAGE_SIZE`, `ZENODO_DEFAULT_PAGE_SIZE`,
+`ZENODO_MAX_RESULT_WINDOW`, `RECORD_SORT_OPTIONS`,
+`RECORD_EXPORT_FORMATS`, and `TOP_LEVEL_VOCABULARIES` all export from
+`bibliofabric.zenodo`.
+
+::: bibliofabric.zenodo.normalize_record_id
+    options:
+      members: []
+
+::: bibliofabric.zenodo.normalize_community_slug
+    options:
+      members: []

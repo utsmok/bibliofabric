@@ -10,12 +10,14 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request, validate_model
+from bibliofabric._sync.resources import _check_on_error
 from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
+from ..dialect import RECORD_EXPORT_FORMATS, RECORD_SORT_OPTIONS
 from ..ids import normalize_record_id
 from ..models import ZenodoCommunity, ZenodoFiles, ZenodoRecord
-from .dialect import ZenodoSyncResource
+from .resources import ZenodoSyncResource
 
 
 class RecordsSyncResource(ZenodoSyncResource[ZenodoRecord]):
@@ -34,6 +36,42 @@ class RecordsSyncResource(ZenodoSyncResource[ZenodoRecord]):
     def _normalize_id(self, value: str) -> str:
         """Return the bare numeric record id behind ``value``."""
         return normalize_record_id(value)
+
+    @override
+    def _search_params(
+        self,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        params: Mapping[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Build the query parameters and reject an unknown ``sort``.
+
+        Zenodo answers a sort value outside :data:`RECORD_SORT_OPTIONS` with
+        HTTP 400 deep in a harvest; the client raises before any request.
+        """
+        if sort is not None:
+            wanted = sort if isinstance(sort, str) else ",".join(sort)
+            if wanted not in RECORD_SORT_OPTIONS:
+                raise ConfigurationError(
+                    f"sort must be one of {sorted(RECORD_SORT_OPTIONS)}, "
+                    f"got {wanted!r}."
+                )
+        return super()._search_params(
+            filters=filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            params=params,
+        )
 
     @override
     def get(
@@ -109,7 +147,7 @@ class RecordsSyncResource(ZenodoSyncResource[ZenodoRecord]):
             cursor=cursor,
             on_error=on_error,
             failures=failures,
-            params=self._with_params(params, all_versions=all_versions),
+            params=self._merge_params(params, all_versions=all_versions),
         )
 
     @override
@@ -147,7 +185,7 @@ class RecordsSyncResource(ZenodoSyncResource[ZenodoRecord]):
             on_error=on_error,
             failures=failures,
             on_page=on_page,
-            params=self._with_params(params, all_versions=all_versions),
+            params=self._merge_params(params, all_versions=all_versions),
         )
 
     @override
@@ -182,7 +220,7 @@ class RecordsSyncResource(ZenodoSyncResource[ZenodoRecord]):
             on_error=on_error,
             failures=failures,
             on_page=on_page,
-            params=self._with_params(params, all_versions=all_versions),
+            params=self._merge_params(params, all_versions=all_versions),
         )
 
     @override
@@ -213,7 +251,7 @@ class RecordsSyncResource(ZenodoSyncResource[ZenodoRecord]):
             cursor=cursor,
             on_error=on_error,
             failures=failures,
-            params=self._with_params(params, all_versions=all_versions),
+            params=self._merge_params(params, all_versions=all_versions),
         )
 
     @override
@@ -229,7 +267,7 @@ class RecordsSyncResource(ZenodoSyncResource[ZenodoRecord]):
         return super().count(
             filters,
             query=query,
-            params=self._with_params(params, all_versions=all_versions),
+            params=self._merge_params(params, all_versions=all_versions),
         )
 
     def versions(
@@ -353,17 +391,29 @@ class RecordsSyncResource(ZenodoSyncResource[ZenodoRecord]):
             meta=unwrapper.meta(body),
         )
 
-    def export(self, id: str | int, format: str) -> str:
+    def export(self, id: str | int, output_format: str) -> str:
         """Return one record version in an export format, as text.
 
-        ``format`` is a name from :data:`bibliofabric.zenodo.RECORD_EXPORT_FORMATS`,
-        such as ``bibtex``, ``csl``, ``datacite-json``, or ``dcat-ap``. The
-        exports live on the website (``/records/{id}/export/{format}``), not
-        under ``/api``; an unknown format answers 404.
+        ``output_format`` is a name from
+        :data:`bibliofabric.zenodo.RECORD_EXPORT_FORMATS`, such as
+        ``bibtex``, ``csl``, ``datacite-json``, or ``dcat-ap``. The exports
+        live on the website (``/records/{id}/export/{format}``), not under
+        ``/api``.
+
+        Raises:
+            ConfigurationError: ``output_format`` is empty, carries a ``/``,
+                or is not one of the names in ``RECORD_EXPORT_FORMATS``.
         """
-        wanted = format.strip()
+        wanted = output_format.strip()
         if not wanted or "/" in wanted:
-            raise ConfigurationError(f"{format!r} is not a Zenodo export format.")
+            raise ConfigurationError(
+                f"{output_format!r} is not a Zenodo export format."
+            )
+        if wanted not in RECORD_EXPORT_FORMATS:
+            raise ConfigurationError(
+                f"{output_format!r} is not a Zenodo export format; use one of "
+                f"{sorted(RECORD_EXPORT_FORMATS)}."
+            )
         origin = httpx.URL(self._client.base_url).copy_with(path="/")
         url = origin.join(
             f"records/{self._normalize_id(str(id))}/export/{quote(wanted, safe='')}"
@@ -393,13 +443,6 @@ class RecordsSyncResource(ZenodoSyncResource[ZenodoRecord]):
             f"/files/{quote(wanted, safe='')}/content"
         )
         return self._client.download(url, dest)
-
-
-def _check_on_error(on_error: OnError) -> None:
-    if on_error not in ("raise", "skip"):
-        raise ConfigurationError(
-            f"on_error must be 'raise' or 'skip', got {on_error!r}."
-        )
 
 
 __all__ = ["RecordsSyncResource"]

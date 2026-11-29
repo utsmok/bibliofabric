@@ -20,8 +20,8 @@ async def main() -> None:
         print(entity.id, "-", entity.description())
         print("enwiki:", entity.sitelinks["enwiki"].title)
 
-        page = await client.search.search(
-            query="ada lovelace", type="item", page_size=3
+        page = await client.entities.search(
+            query="ada lovelace", entity_type="item", page_size=3
         )
         print("hits:", [(hit.id, hit.label) for hit in page.results])
 
@@ -68,12 +68,11 @@ Douglas Adams is a human: True
 
 | Attribute | Resource | Common methods | Client-specific methods |
 |---|---|---|---|
-| `client.entities` | `wbgetentities` | `get`, `exists`, `batch_get` (chunks at 50 ids); `search`, `iterate`, `collect`, `first`, `count` raise `ConfigurationError` | `iterate_ids` |
-| `client.search` | `wbsearchentities` and REST search | `search`, `iterate`, `collect`, `first`; `count`, `get`, `exists`, `batch_get` raise `ConfigurationError` | `search_items`, `search_properties`, `suggest_items`, `suggest_properties` |
+| `client.entities` | `wbgetentities` and `wbsearchentities` | `get`, `exists`, `batch_get` (chunks at 50 ids), `search`, `iterate`, `collect`, `first`; `count` raises `ConfigurationError` | `iterate_ids` |
 | `client.claims` | `wbgetclaims` | none of the common methods | `get` |
 | `client.sitelinks` | `wbgetentities` site links | none of the common methods | `get` |
-| `client.items` | REST item routes | `get` | `label`, `label_with_fallback`, `description`, `description_with_fallback`, `sitelink` |
-| `client.properties` | REST property routes | `get` | `datatypes` |
+| `client.items` | REST item routes | `get`, `search`, `suggest` | `label`, `label_with_fallback`, `description`, `description_with_fallback`, `sitelink` |
+| `client.properties` | REST property routes | `get`, `search`, `suggest` | `datatypes` |
 | `client.statements` | REST statement routes | none of the common methods | `for_entity`, `get` |
 | `client.entity_data` | `Special:EntityData` | `get` | `negotiate` |
 | `client.lexemes` | WikibaseLexeme REST routes | `get` | none |
@@ -92,7 +91,7 @@ Runnable scripts live in [`packages/bibliofabric/examples/wikidata/`](https://gi
 
 ## Next
 
-- [Entities](entities.md) covers `wbgetentities`, batching, and id iteration.
-- [SPARQL](sparql.md) covers the query service and how the two hosts share one rate limit.
+- [Entities](usage/entities.md) covers `wbgetentities`, batching, and id iteration.
+- [SPARQL](usage/sparql.md) covers the query service and how the two hosts share one rate limit.
 - [Upstream quirks](upstream-quirks.md) lists where the live services differ from their documentation.
 - The [API reference](reference.md) is generated from the source.

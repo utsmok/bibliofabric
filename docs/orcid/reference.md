@@ -1,165 +1,121 @@
-# API reference
-
-Generated from the source with mkdocstrings.
+---
+title: ORCID API reference
+---
 
 ## Client
 
 ::: bibliofabric.orcid.OrcidClient
     options:
-      heading_level: 3
-      show_source: false
       members:
-        - record
+        - records
         - person
         - activities
-        - expanded_search
-        - search
-        - _default_headers
-        - request
 
-## Sync client
-
-::: bibliofabric.orcid.OrcidSyncClient
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - record
-        - person
-        - activities
-        - expanded_search
-        - search
-        - _default_headers
-        - request
+`OrcidSyncClient` exposes the same three attributes with the same
+methods, without `async` and `await`; see the
+[sync quick start](index.md#sync-quick-start).
 
 ## Settings
 
 ::: bibliofabric.orcid.OrcidSettings
+
+## Resources
+
+::: bibliofabric.orcid.RecordsResource
     options:
-      heading_level: 3
-      show_source: false
-
-## Resource clients
-
-Each resource client inherits the generic operations of `bibliofabric.Resource` where the ORCID routes can serve them. The record-bound clients (`RecordResource`, `PersonResource`, `ActivitiesResource`) support `get()` and `exists()`; their inherited `search()`, `iterate()`, `collect()`, `first()`, and `count()` raise `ConfigurationError`, because every ORCID route is bound to one ORCID iD. The search clients (`ExpandedSearchResource`, `SolrSearchResource`) support `search()`, `iterate()`, `collect()`, `first()`, and `count()`; their `get()` and `exists()` raise `ConfigurationError`. `batch_get()` is disabled on every resource client (`batch_size = 0`), and both search clients require a non-blank `query`. Only the members that ORCID adds are shown here.
-
-::: bibliofabric.orcid._async.resources.RecordResource
-    options:
-      heading_level: 3
-      show_source: false
       members:
+        - get
+        - exists
+        - representation
+        - search
+        - iterate
+        - collect
+        - first
+        - count
+        - expanded_search
+        - iterate_expanded
+        - csv
+
+::: bibliofabric.orcid.PersonResource
+    options:
+      members:
+        - personal_details
+        - biography
+        - researcher_urls
+        - emails
+        - addresses
+        - keywords
+        - external_identifiers
+        - other_names
+        - item
+
+::: bibliofabric.orcid.ActivitiesResource
+    options:
+      members:
+        - works
+        - educations
+        - employments
+        - fundings
+        - peer_reviews
+        - distinctions
+        - invited_positions
+        - memberships
+        - qualifications
+        - research_resources
+        - services
+        - work
+        - works_bulk
+        - funding
+        - peer_review
+        - education
+        - employment
+        - affiliation_item
         - representation
 
-::: bibliofabric.orcid._async.resources.PersonResource
-    options:
-      heading_level: 3
-      show_source: false
+## Models
 
-::: bibliofabric.orcid._async.resources.ActivitiesResource
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.Addresses
 
-::: bibliofabric.orcid._async.resources.ExpandedSearchResource
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.AffiliationItem
 
-::: bibliofabric.orcid._async.resources.SolrSearchResource
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.ActivitiesSummary
 
-::: bibliofabric.orcid._async.resources.OrcidResource
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - _normalize_id
-        - _item_path
-        - exists
+::: bibliofabric.orcid.Biography
 
-## Record and section models
+::: bibliofabric.orcid.Education
 
-The record models re-export from the top-level package
-(`from bibliofabric.orcid import OrcidRecord, Person, ...`); the ones
-below are the entry points callers hold most often.
+::: bibliofabric.orcid.Emails
 
-::: bibliofabric.orcid.models.OrcidRecord
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.Employment
 
-::: bibliofabric.orcid.models.Person
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.ExpandedResult
 
-::: bibliofabric.orcid.models.PersonalDetails
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.ExternalIdentifier
 
-::: bibliofabric.orcid.models.History
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.ExternalIdentifiers
 
-::: bibliofabric.orcid.models.ActivitiesSummary
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.Funding
 
-::: bibliofabric.orcid.models.WorksSection
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.Keyword
 
-::: bibliofabric.orcid.models.Work
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.OtherName
 
-::: bibliofabric.orcid.models.Funding
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.OtherNames
 
-::: bibliofabric.orcid.models.ExpandedResult
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.OrcidRecord
 
-::: bibliofabric.orcid.models.SolrResult
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.Person
 
-## Values and helpers
+::: bibliofabric.orcid.PersonAddress
 
-::: bibliofabric.orcid.models.values.TextValue
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.PersonalDetails
 
-::: bibliofabric.orcid.models.values.IntValue
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.ResearcherUrl
 
-::: bibliofabric.orcid.models.common.FuzzyDate
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.ResearcherUrls
 
-::: bibliofabric.orcid.text
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.SolrResult
 
-## Dialect
+::: bibliofabric.orcid.Work
 
-::: bibliofabric.orcid.dialect
-    options:
-      heading_level: 3
-      show_source: false
+::: bibliofabric.orcid.WorksSection

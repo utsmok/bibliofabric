@@ -3,6 +3,7 @@
 import pytest
 
 from bibliofabric import ConfigurationError, ValidationError
+from bibliofabric.orcid.models import PersonAddress
 
 from ..conftest import ORCID_ID, load_fixture
 
@@ -25,10 +26,11 @@ async def test_other_names_route(client, httpx_mock):
 
 
 async def test_person_item_route_and_kind_guard(client, httpx_mock):
-    httpx_mock.add_response(json=ADDRESS)
+    httpx_mock.add_response(json=ADDRESS["address"][0])
     item = await client.person.item(ORCID_ID, "address", 379780)
     assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/address/379780"
-    assert isinstance(item, dict)
+    assert isinstance(item, PersonAddress)
+    assert item.put_code == 379780
     with pytest.raises(ConfigurationError):
         await client.person.item(ORCID_ID, "emails", 1)
 
@@ -85,7 +87,7 @@ async def test_works_bulk_without_bulk_raises_validation_error(client, httpx_moc
 async def test_wrong_shaped_record_raises_validation_error(client, httpx_mock):
     httpx_mock.add_response(json={"foo": "bar"})
     with pytest.raises(ValidationError) as raised:
-        await client.record.get(ORCID_ID)
+        await client.records.get(ORCID_ID)
     assert raised.value.response is not None
     assert raised.value.status_code == 200
 
@@ -101,8 +103,8 @@ async def test_activity_item_non_object_body_raises_validation_error(
 
 async def test_csv_search_sends_accept_and_columns(client, httpx_mock):
     httpx_mock.add_response(text="orcid,family-name\n0000-0003-4544-3254,Hickey\n")
-    text = await client.expanded_search.csv(
-        "family-name:hickey", fields=["orcid", "family-name"], rows=2
+    text = await client.records.csv(
+        "family-name:hickey", select=["orcid", "family-name"], page_size=2
     )
     request = last_request(httpx_mock)
     assert request.url.path == "/v3.0/csv-search/"
@@ -115,13 +117,12 @@ async def test_csv_search_sends_accept_and_columns(client, httpx_mock):
     assert text.splitlines()[0] == "orcid,family-name"
 
 
-async def test_csv_search_caps_rows_at_100(client, httpx_mock):
-    httpx_mock.add_response(text="orcid\n0000-0003-4544-3254\n")
-    await client.expanded_search.csv("family-name:hickey", rows=1000)
-    assert dict(last_request(httpx_mock).url.params)["rows"] == "100"
+async def test_csv_search_rejects_page_size_above_100(client):
+    with pytest.raises(ConfigurationError, match="page_size above 100"):
+        await client.records.csv("family-name:hickey", page_size=1000)
 
 
 async def test_csv_search_rejects_blank_query(client, httpx_mock):
     with pytest.raises(ConfigurationError, match="requires a non-blank query"):
-        await client.expanded_search.csv("   ")
+        await client.records.csv("   ")
     assert not httpx_mock.get_requests()

@@ -1,10 +1,10 @@
 """Models for ``wbsearchentities`` results."""
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class _SearchModel(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class EntitySearchResult(_SearchModel):
@@ -16,7 +16,7 @@ class EntitySearchResult(_SearchModel):
     description: str | None = None
     aliases: list[str] | None = None
     display_language: str | None = None
-    concepturi: str | None = None
+    concept_uri: str | None = Field(default=None, alias="concepturi")
 
 
 __all__ = ["EntitySearchResult"]

@@ -1,4 +1,6 @@
-# API reference
+---
+title: DataCite API reference
+---
 
 Generated from the source with mkdocstrings.
 
@@ -6,8 +8,6 @@ Generated from the source with mkdocstrings.
 
 ::: bibliofabric.datacite.DataCiteClient
     options:
-      heading_level: 3
-      show_source: false
       members:
         - dois
         - activities
@@ -21,252 +21,169 @@ Generated from the source with mkdocstrings.
         - graphql
         - heartbeat
         - request
-        - _is_retryable
 
-## Sync client
-
-::: bibliofabric.datacite.DataCiteSyncClient
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - dois
-        - activities
-        - clients
-        - client_prefixes
-        - providers
-        - provider_prefixes
-        - repositories
-        - prefixes
-        - events
-        - graphql
-        - heartbeat
-        - request
-        - _is_retryable
-
-The sync twins of the resource clients are exported from the package root
-(``DoisSyncClient``, ``ClientsSyncClient``, and so on). They mirror the
-async resource clients method for method.
+The sync twin `DataCiteSyncClient` mirrors the client method for method and
+exports from the same module: `from bibliofabric.datacite import
+DataCiteSyncClient`.
 
 ## Settings
 
 ::: bibliofabric.datacite.DataCiteSettings
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-## Resource clients
+## Resources
 
-Each resource client inherits the generic operations from
-`bibliofabric.Resource` (`get`, `exists`, `search`, `iterate`,
-`collect`, `first`, `count`, `batch_get`) through
-`bibliofabric.datacite._async.dialect.DataCiteResource`. Only class-specific
-members are shown here.
+Each resource inherits the generic operations from `bibliofabric.Resource`
+(`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`;
+`batch_get` is disabled). Only the members that DataCite changes or adds
+are shown here.
 
-::: bibliofabric.datacite._async.dois.DoisResource
+::: bibliofabric.datacite.DoisResource
     options:
-      heading_level: 3
-      show_source: false
       members:
         - activities
 
-::: bibliofabric.datacite._async.dois.ActivitiesResource
+::: bibliofabric.datacite.ActivitiesResource
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.datacite._async.registry.ClientsResource
+::: bibliofabric.datacite.ClientsResource
     options:
-      heading_level: 3
-      show_source: false
       members:
         - activities
         - dois
         - totals
 
-::: bibliofabric.datacite._async.registry.ProvidersResource
+::: bibliofabric.datacite.ProvidersResource
     options:
-      heading_level: 3
-      show_source: false
       members:
         - activities
         - dois
         - totals
 
-::: bibliofabric.datacite._async.registry.RepositoriesResource
+::: bibliofabric.datacite.RepositoriesResource
     options:
-      heading_level: 3
-      show_source: false
       members:
         - dois
 
-::: bibliofabric.datacite._async.registry.PrefixesResource
+::: bibliofabric.datacite.PrefixesResource
     options:
-      heading_level: 3
-      show_source: false
       members:
         - dois
         - totals
 
-::: bibliofabric.datacite._async.registry.ClientPrefixesResource
+::: bibliofabric.datacite.ClientPrefixesResource
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.datacite._async.registry.ProviderPrefixesResource
+::: bibliofabric.datacite.ProviderPrefixesResource
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.datacite._async.events.EventsResource
+::: bibliofabric.datacite.EventsResource
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.datacite._async.graphql.GraphqlResource
+::: bibliofabric.datacite.GraphqlResource
     options:
-      heading_level: 3
-      show_source: false
-
-## Filter models
-
-Every filter model dumps with `by_alias=True` into DataCite hyphenated keys
-and allows extra fields.
-
-::: bibliofabric.datacite.filters.DoiFilters
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.datacite.filters.ClientFilters
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.datacite.filters.ProviderFilters
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.datacite.filters.RepositoryFilters
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.datacite.filters.PrefixFilters
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.datacite.filters.ClientPrefixFilters
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.datacite.filters.ProviderPrefixFilters
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.datacite.filters.EventFilters
-    options:
-      heading_level: 3
-      show_source: false
-
-## Dialect and helpers
-
-::: bibliofabric.datacite.dialect
-    options:
-      heading_level: 3
-      show_source: false
       members:
-        - DATACITE_API_BASE_URL
-        - DATACITE_MAX_PAGE_SIZE
-        - DATACITE_MAX_NUMBERED_RESULTS
-        - DATACITE_DIALECT
-
-::: bibliofabric.datacite.DataCiteResource
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.filters.serialize_filter_params
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.datacite.models.common.DataCiteResource
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.datacite.models.common.resource_ids
-    options:
-      heading_level: 3
-      show_source: false
+        - query
 
 ## Models
 
 Record models live in `bibliofabric.datacite.models` and re-export from the
-top-level package (`from bibliofabric.datacite import DataCiteDoi, ...`). They
-are plain Pydantic models; see the source for the full field list.
+top-level package (`from bibliofabric.datacite import DataCiteDoi, ...`).
+They are plain Pydantic models; nested value models stay importable from
+`bibliofabric.datacite.models`.
 
 ::: bibliofabric.datacite.models.DataCiteDoi
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.datacite.models.DataCiteClientRecord
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.datacite.models.DataCiteProvider
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.datacite.models.DataCiteRepository
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.datacite.models.DataCitePrefix
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.datacite.models.DataCiteEvent
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.datacite.models.DataCiteActivity
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.datacite.models.DataCiteClientPrefix
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.datacite.models.DataCiteProviderPrefix
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.datacite.models.DataCiteTotals
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.datacite.models.Issn
-    options:
-      heading_level: 3
-      show_source: false
+## Filters
 
-::: bibliofabric.datacite.models.FacetCount
+Every filter model dumps with `by_alias=True` into DataCite hyphenated keys
+and allows extra fields. Filter values serialize through
+`bibliofabric.filters.serialize_filter_params`: sequences join with commas
+(DataCite's OR) and booleans lowercase.
+
+::: bibliofabric.datacite.DoiFilters
     options:
-      heading_level: 3
-      show_source: false
+      members: []
+
+::: bibliofabric.datacite.ClientFilters
+    options:
+      members: []
+
+::: bibliofabric.datacite.ProviderFilters
+    options:
+      members: []
+
+::: bibliofabric.datacite.RepositoryFilters
+    options:
+      members: []
+
+::: bibliofabric.datacite.PrefixFilters
+    options:
+      members: []
+
+::: bibliofabric.datacite.ClientPrefixFilters
+    options:
+      members: []
+
+::: bibliofabric.datacite.ProviderPrefixFilters
+    options:
+      members: []
+
+::: bibliofabric.datacite.EventFilters
+    options:
+      members: []
+
+## Helpers
+
+The module constants `DATACITE_API_BASE_URL`, `DATACITE_MAX_PAGE_SIZE`,
+`DATACITE_MAX_NUMBERED_RESULTS`, `DATACITE_SORT_OPTIONS` (`/dois`),
+`DATACITE_ACCOUNT_SORT_OPTIONS` (`/clients`, `/providers`,
+`/repositories`, `/prefixes`), and `DATACITE_EVENT_SORT_OPTIONS`
+(`/events`) all export from `bibliofabric.datacite`.
+
+::: bibliofabric.datacite.resource_ids
+    options:
+      members: []

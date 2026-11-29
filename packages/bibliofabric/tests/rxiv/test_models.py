@@ -1,9 +1,14 @@
 """Unit tests for the bibliofabric.rxiv models and their tolerant field access."""
 
+import datetime
+
+import pytest
+
 from bibliofabric.rxiv import (
     ContentStatistic,
     FunderDeclaration,
     Preprint,
+    PublishedArticle,
     UsageStatistic,
 )
 
@@ -17,10 +22,47 @@ def test_content_statistic_maps_missing_markers_to_none():
     assert record.revised_papers is None
 
 
-def test_content_statistic_keeps_a_year_sent_as_a_string():
+def test_content_statistic_coerces_a_year_sent_as_a_string():
     record = ContentStatistic.model_validate({"year": "2019", "new_papers": 5})
-    assert record.year == "2019"
+    assert record.year == 2019
     assert record.new_papers == 5
+
+
+def test_usage_statistic_coerces_a_year_sent_as_a_string():
+    record = UsageStatistic.model_validate({"year": "2020", "abstract_views": "10"})
+    assert record.year == 2020
+    assert record.abstract_views == 10
+
+
+def test_preprint_date_parses_into_a_date():
+    preprint = Preprint.model_validate({"date": "2018-06-05"})
+    assert preprint.date == datetime.date(2018, 6, 5)
+
+
+def test_preprint_date_maps_missing_markers_to_none():
+    for marker in ("NA", "N/A", "n/a", " n/a ", ""):
+        assert Preprint.model_validate({"date": marker}).date is None
+
+
+def test_preprint_date_rejects_a_non_iso_value():
+    with pytest.raises(ValueError):
+        Preprint.model_validate({"date": "06/05/2018"})
+
+
+def test_published_article_dates_parse_into_dates():
+    article = PublishedArticle.model_validate(
+        {"preprint_date": "2021-04-29", "published_date": "2022-01-14"}
+    )
+    assert article.preprint_date == datetime.date(2021, 4, 29)
+    assert article.published_date == datetime.date(2022, 1, 14)
+
+
+def test_published_article_dates_map_missing_markers_to_none():
+    article = PublishedArticle.model_validate(
+        {"preprint_date": "NA", "published_date": ""}
+    )
+    assert article.preprint_date is None
+    assert article.published_date is None
 
 
 def test_content_statistic_accepts_na_in_any_capitalization():

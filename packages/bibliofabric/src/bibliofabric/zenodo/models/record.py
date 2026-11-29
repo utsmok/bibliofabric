@@ -74,6 +74,14 @@ class ZenodoCommunityRef(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class ZenodoVersionParent(BaseModel):
+    """The ``parent`` block of a version entry; ``pid_value`` is the concept id."""
+
+    pid_value: SafeStr | None = None
+
+    model_config = ConfigDict(extra="allow")
+
+
 class ZenodoVersionInfo(BaseModel):
     """The version-family entry of ``metadata.relations.version``.
 
@@ -84,7 +92,7 @@ class ZenodoVersionInfo(BaseModel):
 
     index: int | None = None
     is_last: bool | None = None
-    parent: dict[str, Any] | None = None
+    parent: ZenodoVersionParent | None = None
 
     model_config = ConfigDict(extra="allow")
 
@@ -127,9 +135,9 @@ class ZenodoRecordMetadata(BaseModel):
     def concept_id(self) -> str | None:
         """The concept id from ``relations.version[0].parent.pid_value``, if any."""
         for info in (self.relations or ZenodoRelations()).version:
-            parent = info.parent or {}
-            if str(parent.get("pid_value", "")):
-                return str(parent["pid_value"])
+            parent = info.parent
+            if parent is not None and parent.pid_value:
+                return str(parent.pid_value)
         return None
 
 
@@ -245,7 +253,7 @@ class ZenodoFiles(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     @property
-    def keys(self) -> list[str]:
+    def filenames(self) -> list[str]:
         """The file keys in ``order`` when set, else the ``entries`` order."""
         if self.order:
             return list(self.order)
@@ -269,4 +277,5 @@ __all__ = [
     "ZenodoResourceType",
     "ZenodoStats",
     "ZenodoVersionInfo",
+    "ZenodoVersionParent",
 ]

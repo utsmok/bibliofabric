@@ -684,3 +684,44 @@ def test_other_resources_use_their_paths(client, httpx_mock):
         page = getattr(client, name).search()
         assert httpx_mock.get_requests()[-1].url.path == f"/{path}"
         assert page.results == []
+
+
+def test_sample_takes_sample_size_keyword_with_default(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([]))
+    client.works.sample(sample_size=25, seed=3)
+    params = last_params(httpx_mock)
+    assert params["sample"] == "25"
+    assert params["seed"] == "3"
+    httpx_mock.add_response(json=envelope([]))
+    client.works.sample()
+    assert last_params(httpx_mock)["sample"] == "100"
+
+
+def test_search_scoped_takes_query_keyword(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([]))
+    client.works.search_scoped("coral reefs", scope="exact")
+    assert last_params(httpx_mock)["search.exact"] == "coral reefs"
+
+
+def test_group_by_takes_field_keyword(client, httpx_mock):
+    httpx_mock.add_response(
+        json={"group_by": [], "meta": {"count": 0, "groups_count": 0}}
+    )
+    client.works.group_by(field="type")
+    assert last_params(httpx_mock)["group_by"] == "type"
+
+
+def test_citing_forwards_select_and_page_size(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([entity("W9")], count=1))
+    client.works.citing(
+        "W2741809807",
+        limit=5,
+        select=["id", "title"],
+        page_size=50,
+        sort="publication_date:desc",
+    )
+    params = last_params(httpx_mock)
+    assert set(params["filter"].split(",")) == {"cites:W2741809807"}
+    assert params["select"] == "id,title"
+    assert params["per_page"] == "50"
+    assert params["sort"] == "publication_date:desc"

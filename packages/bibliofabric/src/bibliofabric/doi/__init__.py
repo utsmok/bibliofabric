@@ -2,21 +2,8 @@
 
 from ._async.client import DoiClient
 from ._sync.client import DoiSyncClient
-from .config import (
-    DEFAULT_MAX_CONCURRENCY,
-    DEFAULT_MAX_REQUESTS_PER_SECOND,
-    DEFAULT_TIMEOUT,
-    DoiSettings,
-)
-from .dialect import (
-    DOI_BASE_URL,
-    RA_BATCH_SIZE,
-    RA_MAX_PATH_CHARS,
-    doi_path,
-    normalize_doi,
-    ra_chunks,
-    strip_doi_form,
-)
+from .config import DoiSettings
+from .dialect import normalize_doi, strip_doi_form
 from .media_types import (
     AGENCY_SUPPORT,
     BIBLIOGRAPHY,
@@ -45,7 +32,6 @@ from .models import (
     RedirectLocation,
     SchemaOrgThing,
 )
-from .xmlparse import parse_locations
 
 __all__ = [
     "AGENCY_SUPPORT",
@@ -56,10 +42,6 @@ __all__ = [
     "CslItem",
     "DATACITE_JSON",
     "DATACITE_XML",
-    "DEFAULT_MAX_CONCURRENCY",
-    "DEFAULT_MAX_REQUESTS_PER_SECOND",
-    "DEFAULT_TIMEOUT",
-    "DOI_BASE_URL",
     "DataciteRecord",
     "HandleAdminValue",
     "HandleRecord",
@@ -71,8 +53,6 @@ __all__ = [
     "JSON_MEDIA_TYPES",
     "MEDIA_TYPES",
     "ONIX_DOI_XML",
-    "RA_BATCH_SIZE",
-    "RA_MAX_PATH_CHARS",
     "RDF_XML",
     "RIS",
     "RedirectLocation",
@@ -81,9 +61,6 @@ __all__ = [
     "TURTLE",
     "UNIXREF_XML",
     "UNIXSD_XML",
-    "doi_path",
     "normalize_doi",
-    "parse_locations",
-    "ra_chunks",
     "strip_doi_form",
 ]

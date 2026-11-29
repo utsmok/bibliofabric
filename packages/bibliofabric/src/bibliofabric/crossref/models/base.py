@@ -40,7 +40,7 @@ class EntityModel(BaseModel):
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
-class CrossRefDate(EntityModel):
+class CrossrefDate(EntityModel):
     """Crossref date object (``issued``, ``published``, ``created``, ...).
 
     Shape: ``{"date-parts": [[2021, 6, 11]], "timestamp": ..., "source": ...}``
@@ -131,7 +131,7 @@ class LicenseRef(EntityModel):
     url: str | None = Field(None, alias="URL")
     content_version: str | None = Field(None, alias="content-version")
     delay_in_days: int | None = Field(None, alias="delay-in-days")
-    start: CrossRefDate | None = None
+    start: CrossrefDate | None = None
 
 
 class AwardInfo(EntityModel):
@@ -237,8 +237,8 @@ class Event(EntityModel):
     #: a bare string for one sponsor, a list for several (the deposit schema allows ten)
     sponsor: SafeList[str] = Field(default_factory=list)
     theme: SafeList[str] = Field(default_factory=list)
-    start: CrossRefDate | None = None
-    end: CrossRefDate | None = None
+    start: CrossrefDate | None = None
+    end: CrossrefDate | None = None
 
 
 class RelationObject(EntityModel):
@@ -274,8 +274,8 @@ class JournalIssue(EntityModel):
 
     issue: str | None = None
     volume: str | None = None
-    published_print: CrossRefDate | None = Field(None, alias="published-print")
-    published_online: CrossRefDate | None = Field(None, alias="published-online")
+    published_print: CrossrefDate | None = Field(None, alias="published-print")
+    published_online: CrossrefDate | None = Field(None, alias="published-online")
 
 
 class UpdateTo(EntityModel):
@@ -291,8 +291,25 @@ class UpdateTo(EntityModel):
     type: str | None = None
     label: str | None = None
     source: str | None = None
-    updated: CrossRefDate | None = None
+    updated: CrossrefDate | None = None
     record_id: str | None = Field(None, alias="record-id")
+
+
+class Review(EntityModel):
+    """Peer-review record on a review-type work (live shape, 2026-11).
+
+    Observed keys: ``type`` (``referee-report``, ``editor-report``),
+    ``stage`` (``pre-publication``), ``running-number``, and
+    ``revision-round``. The swagger spec also names ``recommendation`` and
+    ``status``; other keys survive through ``extra="allow"``.
+    """
+
+    type: str | None = None
+    status: str | None = None
+    recommendation: str | None = None
+    stage: str | None = None
+    running_number: str | None = Field(None, alias="running-number")
+    revision_round: str | None = Field(None, alias="revision-round")
 
 
 __all__ = [
@@ -306,7 +323,7 @@ __all__ = [
     "Contributor",
     "ContributorRole",
     "Counts",
-    "CrossRefDate",
+    "CrossrefDate",
     "EntityModel",
     "Event",
     "FunderRef",
@@ -320,6 +337,7 @@ __all__ = [
     "RelationObject",
     "Resource",
     "ResourceUrl",
+    "Review",
     "StandardsBody",
     "UpdateTo",
 ]

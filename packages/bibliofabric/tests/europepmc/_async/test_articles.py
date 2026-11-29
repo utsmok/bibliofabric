@@ -1,7 +1,6 @@
 """Request shape and response parsing for the per-article routes (mocked)."""
 
 import json
-import re
 
 import pytest
 
@@ -63,25 +62,6 @@ async def test_get_accepts_url_and_accession_id_forms(httpx_mock, client, id, pa
     assert httpx_mock.get_requests()[0].url.path == path
 
 
-@pytest.mark.parametrize(
-    ("name", "hint"),
-    [
-        ("search", "client.search.search"),
-        ("iterate", "client.search.iterate"),
-        ("collect", "client.search.collect"),
-        ("first", "client.search.first"),
-        ("count", "client.search.count"),
-    ],
-)
-async def test_disabled_query_entry_points_name_the_alternative(
-    httpx_mock, client, name, hint
-):
-    method = getattr(client.articles, name)
-    with pytest.raises(ConfigurationError, match=re.escape(hint)):
-        method(query="cancer")
-    assert httpx_mock.get_requests() == []
-
-
 async def test_batch_get_is_disabled_and_names_the_alternative(httpx_mock, client):
     with pytest.raises(ConfigurationError, match=r"get\(\) per id"):
         await client.articles.batch_get(["MED:23903748"])
@@ -91,6 +71,25 @@ async def test_batch_get_is_disabled_and_names_the_alternative(httpx_mock, clien
 async def test_exists_is_false_on_404(httpx_mock, client):
     httpx_mock.add_response(status_code=404, json={"error": "not found"})
     assert await client.articles.exists("MED:99999999") is False
+
+
+async def test_exists_probes_with_the_lite_record(httpx_mock, client):
+    httpx_mock.add_response(json=lite_record())
+    assert await client.articles.exists("MED:23903748") is True
+    request = httpx_mock.get_requests()[0]
+    assert request.url.params["resultType"] == "lite"
+
+
+async def test_get_accepts_result_type(httpx_mock, client):
+    httpx_mock.add_response(json=lite_record())
+    await client.articles.get("MED:23903748", result_type="lite")
+    request = httpx_mock.get_requests()[0]
+    assert request.url.params["resultType"] == "lite"
+
+
+def test_client_has_no_search_attribute(client):
+    """The search entry points live on client.articles (N3)."""
+    assert not hasattr(client, "search")
 
 
 async def test_references_page_with_page_and_page_size(httpx_mock, client):

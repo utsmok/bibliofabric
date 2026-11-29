@@ -106,7 +106,7 @@ class ZenodoSyncClient(BaseApiSyncClient):
     @cached_property
     def vocabularies(self) -> VocabulariesSyncResource:
         """The vocabularies resource client."""
-        return VocabulariesSyncResource(self)
+        return VocabulariesSyncResource(self, dialect=self._dialect)
 
     @cached_property
     def oai(self) -> OaiSyncResource:

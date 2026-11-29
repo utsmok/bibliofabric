@@ -5,6 +5,8 @@ resource-client base that consumes these constants lives in
 :mod:`bibliofabric.doaj._async.base` (its sync twin is generated from it).
 """
 
+from urllib.parse import quote
+
 from bibliofabric.paging import QueryDialect
 
 #: Base URL of the DOAJ API version 4.
@@ -52,6 +54,12 @@ DOAJ_DIALECT = QueryDialect(
     select_param=None,
 )
 
+
+def quote_query(query: str | None) -> str:
+    """Return the path segment for a query; a missing query is match-all ``*``."""
+    return quote(query, safe="") if query else "*"
+
+
 __all__ = [
     "DOAJ_API_BASE_URL",
     "DOAJ_DEFAULT_PAGE_SIZE",
@@ -61,4 +69,5 @@ __all__ = [
     "DOAJ_MAX_OFFSET",
     "DOAJ_MAX_PAGE_SIZE",
     "DOAJ_MAX_RECORDS",
+    "quote_query",
 ]

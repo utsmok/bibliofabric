@@ -23,14 +23,14 @@ async def main() -> None:
         try:
             result = await client.snippets.search(
                 "protein folding",
-                fields=["snippet.text", "snippet.snippetKind", "score", "paper.title"],
-                limit=5,
+                select=["snippet.text", "snippet.snippetKind", "score", "paper.title"],
+                page_size=5,
             )
         except AuthError as error:
             print(f"the configured key was rejected ({error}); snippet search")
             print("needs a key with snippet access.")
             return
-        print("retrieval version:", result.retrievalVersion)
+        print("retrieval version:", result.retrieval_version)
         for match in result.data:
             paper = match.paper
             snippet = match.snippet
@@ -39,7 +39,7 @@ async def main() -> None:
             if paper is not None:
                 print("  paper:", paper.title)
             if snippet is not None:
-                print(f"  [{snippet.snippetKind}] {snippet.text}")
+                print(f"  [{snippet.snippet_kind}] {snippet.text}")
 
 
 if __name__ == "__main__":

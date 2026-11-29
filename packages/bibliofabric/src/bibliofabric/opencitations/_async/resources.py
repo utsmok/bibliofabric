@@ -2,10 +2,10 @@
 
 Both APIs are unpaged: every operation answers with the complete result of
 the query. Every operation accepts the row-shaping parameters ``require``,
-``filter``, ``sort``, and ``format`` that the RAMOSE engine applies in that
-order; ``format="csv"`` parses into the same models as the JSON form
-because the CSV header repeats the JSON field names. Each dataset also has
-a SPARQL endpoint, reached with ``sparql()`` and ``sparql_text()``.
+``filters``, ``sort``, and ``output_format`` that the RAMOSE engine applies
+in that order; ``output_format="csv"`` parses into the same models as the
+JSON form because the CSV header repeats the JSON field names. Each dataset
+also has a SPARQL endpoint, reached with ``sparql()`` and ``sparql_text()``.
 """
 
 from collections.abc import Sequence
@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
+from bibliofabric.sparql import SparqlResult
 
 from ..csvparse import parse_csv_rows
 from ..dialect import (
@@ -33,10 +34,10 @@ from ..ids import (
     normalize_oci,
     normalize_person_id,
 )
-from ..models import Citation, Count, MetadataRecord, SparqlResult
+from ..models import Citation, Count, MetadataRecord
 
-#: Result representation of an operation; ``format=csv`` overrides the
-#: ``Accept`` header server-side.
+#: Result representation of an operation; ``output_format="csv"`` overrides
+#: the ``Accept`` header server-side.
 RowFormat = Literal["json", "csv"]
 
 #: Result representations of the SPARQL endpoints, selected through the
@@ -61,23 +62,24 @@ _SORT_ORDERS = ("asc", "desc")
 def _row_params(
     *,
     require: str | Sequence[str] | None,
-    filter: str | Sequence[str] | None,
+    filters: str | Sequence[str] | None,
     sort: str | None,
-    format: RowFormat,
+    output_format: RowFormat,
 ) -> list[tuple[str, str]]:
     """Build the query parameters one row operation sends.
 
-    ``require`` and ``filter`` may repeat, so the parameters travel as a
-    list of pairs instead of a dict. ``format`` always travels explicitly;
-    it has priority over the ``Accept`` header. Names follow the API, hence
-    the shadowing of the built-ins ``filter`` and ``format``.
+    ``require`` and ``filters`` may repeat, so the parameters travel as a
+    list of pairs instead of a dict. ``output_format`` always travels
+    explicitly; it has priority over the ``Accept`` header. The wire names
+    follow the API: ``filters`` travels as ``filter`` and ``output_format``
+    travels as ``format``.
     """
-    if format not in FORMATS:
+    if output_format not in FORMATS:
         raise ConfigurationError(
-            f"OpenCitations format must be one of {sorted(FORMATS)}, got {format!r}."
+            f"OpenCitations output_format must be one of {sorted(FORMATS)}, got {output_format!r}."
         )
     pairs: list[tuple[str, str]] = []
-    for key, values in (("require", require), ("filter", filter)):
+    for key, values in (("require", require), ("filter", filters)):
         if values is None:
             continue
         for value in [values] if isinstance(values, str) else values:
@@ -101,7 +103,7 @@ def _row_params(
                 f"'desc(creation)', got {sort!r}."
             )
         pairs.append(("sort", text))
-    pairs.append(("format", format))
+    pairs.append(("format", output_format))
     return pairs
 
 
@@ -143,12 +145,11 @@ async def _fetch_rows[E: BaseModel](
     ]
 
 
-async def _fetch_count(client: BaseApiClient, path: str) -> int | None:
-    """Send one count request and return the count, or ``None`` for ``[]``.
+async def _fetch_count(client: BaseApiClient, path: str) -> int:
+    """Send one count request and return the count.
 
-    An empty list is read as "no count reported". Any other body that is
-    not a list raises :class:`APIError`, because the count operations
-    always answer a list.
+    An empty list counts as ``0``. Any other body that is not a list raises
+    :class:`APIError`, because the count operations always answer a list.
     """
     response = await client.request("GET", path)
     body = client._parse_body(response)
@@ -161,7 +162,7 @@ async def _fetch_count(client: BaseApiClient, path: str) -> int | None:
             response=response,
         )
     if not body:
-        return None
+        return 0
     return validate_model(
         Count, body[0], request=attached_request(response), response=response
     ).count
@@ -236,16 +237,16 @@ async def _run_sparql_text(
     endpoint: str,
     query: str,
     *,
-    format: str,
+    output_format: str,
     method: SparqlMethod,
     timeout: float | None,
 ) -> str:
     """Run a SPARQL query and return the raw body of the requested representation."""
-    accept = SPARQL_MEDIA_TYPES.get(format)
+    accept = SPARQL_MEDIA_TYPES.get(output_format)
     if accept is None:
         raise ConfigurationError(
-            "SPARQL format must be one of "
-            f"{sorted(SPARQL_MEDIA_TYPES)}, got {format!r}."
+            "SPARQL output_format must be one of "
+            f"{sorted(SPARQL_MEDIA_TYPES)}, got {output_format!r}."
         )
     response = await _send_sparql(
         client, endpoint, query, method=method, accept=accept, timeout=timeout
@@ -258,8 +259,8 @@ class IndexResource:
 
     Every operation sends one GET and returns the complete result; the API
     has no paging. ``citations`` and ``references`` accept ``require``,
-    ``filter``, ``sort``, and ``format``; ``filter`` entries look like
-    ``creation:>2019-12`` (a regular expression, or ``=``, ``<``, ``>``
+    ``filters``, ``sort``, and ``output_format``; ``filters`` entries look
+    like ``creation:>2019-12`` (a regular expression, or ``=``, ``<``, ``>``
     with a value), and ``sort`` looks like ``desc(creation)``. The SPARQL
     endpoint of the Index dataset answers arbitrary queries through
     :meth:`sparql` and :meth:`sparql_text`.
@@ -273,9 +274,9 @@ class IndexResource:
         id: str,
         *,
         require: str | Sequence[str] | None = None,
-        filter: str | Sequence[str] | None = None,
+        filters: str | Sequence[str] | None = None,
         sort: str | None = None,
-        format: RowFormat = "json",
+        output_format: RowFormat = "json",
     ) -> list[Citation]:
         """Return the incoming citations of one entity.
 
@@ -284,11 +285,13 @@ class IndexResource:
         ``pmid:``, ``issn:``, or ``isbn:``); a bare DOI or ISSN, and a
         ``https://doi.org/`` URL, gains its prefix. An unknown identifier
         answers with an empty list. ``require`` drops rows whose field is
-        empty, ``filter`` keeps matching rows, ``sort`` orders them, and
-        ``format="csv"`` asks the server for the CSV representation.
+        empty, ``filters`` keeps matching rows, ``sort`` orders them, and
+        ``output_format="csv"`` asks the server for the CSV representation.
         """
         path = f"{INDEX_API_PATH}/citations/{normalize_index_id(id)}"
-        params = _row_params(require=require, filter=filter, sort=sort, format=format)
+        params = _row_params(
+            require=require, filters=filters, sort=sort, output_format=output_format
+        )
         return await _fetch_rows(self._client, Citation, path, params)
 
     async def references(
@@ -296,9 +299,9 @@ class IndexResource:
         id: str,
         *,
         require: str | Sequence[str] | None = None,
-        filter: str | Sequence[str] | None = None,
+        filters: str | Sequence[str] | None = None,
         sort: str | None = None,
-        format: RowFormat = "json",
+        output_format: RowFormat = "json",
     ) -> list[Citation]:
         """Return the outgoing references of one entity.
 
@@ -307,32 +310,34 @@ class IndexResource:
         in :meth:`citations`.
         """
         path = f"{INDEX_API_PATH}/references/{normalize_index_id(id)}"
-        params = _row_params(require=require, filter=filter, sort=sort, format=format)
+        params = _row_params(
+            require=require, filters=filters, sort=sort, output_format=output_format
+        )
         return await _fetch_rows(self._client, Citation, path, params)
 
-    async def citation(self, oci: str) -> Citation | None:
+    async def citation(self, id: str) -> Citation | None:
         """Return the one citation with this Open Citation Identifier.
 
-        ``oci`` is the two dash-separated numbers without the ``oci:``
+        ``id`` is the two dash-separated numbers without the ``oci:``
         prefix (``06101801781-06180334099``); a value with the prefix is
         accepted and stripped. Returns ``None`` when no citation carries
         the identifier.
         """
-        path = f"{INDEX_API_PATH}/citation/{normalize_oci(oci)}"
+        path = f"{INDEX_API_PATH}/citation/{normalize_oci(id)}"
         rows = await _fetch_rows(self._client, Citation, path, None)
         return rows[0] if rows else None
 
-    async def citation_count(self, id: str) -> int | None:
+    async def citation_count(self, id: str) -> int:
         """Return the number of incoming citations of one entity.
 
-        An unknown identifier answers ``0``: the API returns a zero row with
-        status 200 (verified 2026-11-28). ``None`` means the API answered an
-        empty list, which it did for unknown identifiers on 2026-11-27.
+        An unknown identifier answers ``0``: the API returns a zero row
+        with status 200 (verified 2026-11-28); an empty answer list counts
+        as ``0``.
         """
         path = f"{INDEX_API_PATH}/citation-count/{normalize_index_id(id)}"
         return await _fetch_count(self._client, path)
 
-    async def reference_count(self, id: str) -> int | None:
+    async def reference_count(self, id: str) -> int:
         """Return the number of outgoing references of one entity.
 
         An unknown identifier answers ``0``; see :meth:`citation_count`.
@@ -340,7 +345,7 @@ class IndexResource:
         path = f"{INDEX_API_PATH}/reference-count/{normalize_index_id(id)}"
         return await _fetch_count(self._client, path)
 
-    async def venue_citation_count(self, issn: str) -> int | None:
+    async def venue_citation_count(self, issn: str) -> int:
         """Return the number of incoming citations to a whole venue.
 
         ``issn`` is an ``issn:``-prefixed identifier; this is the only
@@ -377,13 +382,13 @@ class IndexResource:
         self,
         query: str,
         *,
-        format: str = "turtle",
+        output_format: str = "turtle",
         method: SparqlMethod = "GET",
         timeout: float | None = None,
     ) -> str:
         """Run a SPARQL query and return the raw body as text.
 
-        ``format`` selects the representation through the ``Accept``
+        ``output_format`` selects the representation through the ``Accept``
         header: ``json``, ``xml``, ``csv``, ``tsv``, ``turtle``, or
         ``n-triples``. CONSTRUCT and DESCRIBE answers are RDF, so use this
         method for them: the endpoint answers Turtle for a CONSTRUCT query
@@ -393,7 +398,7 @@ class IndexResource:
             self._client,
             INDEX_SPARQL_URL,
             query,
-            format=format,
+            output_format=output_format,
             method=method,
             timeout=timeout,
         )
@@ -416,9 +421,9 @@ class MetaResource:
         ids: str | Sequence[str],
         *,
         require: str | Sequence[str] | None = None,
-        filter: str | Sequence[str] | None = None,
+        filters: str | Sequence[str] | None = None,
         sort: str | None = None,
-        format: RowFormat = "json",
+        output_format: RowFormat = "json",
     ) -> list[MetadataRecord]:
         """Return the bibliographic metadata of one or more entities.
 
@@ -430,17 +435,19 @@ class MetaResource:
         per identifier found. An unknown identifier contributes no row.
         """
         path = f"{META_API_PATH}/metadata/{normalize_meta_ids(ids)}"
-        params = _row_params(require=require, filter=filter, sort=sort, format=format)
+        params = _row_params(
+            require=require, filters=filters, sort=sort, output_format=output_format
+        )
         return await _fetch_rows(self._client, MetadataRecord, path, params)
 
-    async def author(
+    async def by_author(
         self,
         id: str,
         *,
         require: str | Sequence[str] | None = None,
-        filter: str | Sequence[str] | None = None,
+        filters: str | Sequence[str] | None = None,
         sort: str | None = None,
-        format: RowFormat = "json",
+        output_format: RowFormat = "json",
     ) -> list[MetadataRecord]:
         """Return the entities the person with this identifier authored.
 
@@ -449,25 +456,29 @@ class MetaResource:
         without the ``https://orcid.org/`` wrapper, gains its prefix.
         """
         path = f"{META_API_PATH}/author/{normalize_person_id(id)}"
-        params = _row_params(require=require, filter=filter, sort=sort, format=format)
+        params = _row_params(
+            require=require, filters=filters, sort=sort, output_format=output_format
+        )
         return await _fetch_rows(self._client, MetadataRecord, path, params)
 
-    async def editor(
+    async def by_editor(
         self,
         id: str,
         *,
         require: str | Sequence[str] | None = None,
-        filter: str | Sequence[str] | None = None,
+        filters: str | Sequence[str] | None = None,
         sort: str | None = None,
-        format: RowFormat = "json",
+        output_format: RowFormat = "json",
     ) -> list[MetadataRecord]:
         """Return the entities the person with this identifier edited.
 
         ``id`` is an ``orcid:`` or ``omid:ra/`` identifier, as in
-        :meth:`author`.
+        :meth:`by_author`.
         """
         path = f"{META_API_PATH}/editor/{normalize_person_id(id)}"
-        params = _row_params(require=require, filter=filter, sort=sort, format=format)
+        params = _row_params(
+            require=require, filters=filters, sort=sort, output_format=output_format
+        )
         return await _fetch_rows(self._client, MetadataRecord, path, params)
 
     async def sparql(
@@ -491,7 +502,7 @@ class MetaResource:
         self,
         query: str,
         *,
-        format: str = "turtle",
+        output_format: str = "turtle",
         method: SparqlMethod = "GET",
         timeout: float | None = None,
     ) -> str:
@@ -504,7 +515,7 @@ class MetaResource:
             self._client,
             META_SPARQL_URL,
             query,
-            format=format,
+            output_format=output_format,
             method=method,
             timeout=timeout,
         )

@@ -14,7 +14,7 @@ import httpx
 from bibliofabric import attached_request
 from bibliofabric.exceptions import APIError
 
-from .models import OtherMedium, SearchHit, SearchPage
+from .models import OtherMedium, SearchHit
 
 _HITS_CLASS = "search-results__hits-items"
 _RECORD_CLASS = "search-results__record"
@@ -213,17 +213,14 @@ class _SearchPageParser(HTMLParser):
 def parse_search_page(
     html: str,
     *,
-    page: int,
-    page_size: int,
     response: httpx.Response | None = None,
-) -> SearchPage:
-    """Parse one search result page into a typed :class:`SearchPage`.
+) -> tuple[list[SearchHit], int | None]:
+    """Parse one search result page into its hits and total.
 
-    ``total`` is the ``data-hits`` value of the hits container and ``hits``
-    are the record rows in display order. Raises
-    :class:`bibliofabric.exceptions.APIError` when the page holds no hits
-    container at all, which means the Portal markup changed; pass the
-    ``response`` to attach it to the error.
+    Returns the record rows in display order and the ``data-hits`` value of
+    the hits container. Raises :class:`bibliofabric.exceptions.APIError`
+    when the page holds no hits container at all, which means the Portal
+    markup changed; pass the ``response`` to attach it to the error.
     """
     parser = _SearchPageParser()
     parser.feed(html)
@@ -236,12 +233,7 @@ def parse_search_page(
             request=attached_request(response),
             response=response,
         )
-    return SearchPage(
-        total=parser.total,
-        page=page,
-        page_size=page_size,
-        hits=parser.hits,
-    )
+    return parser.hits, parser.total
 
 
 __all__ = ["parse_search_page"]

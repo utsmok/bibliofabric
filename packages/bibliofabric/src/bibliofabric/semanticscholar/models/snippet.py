@@ -2,18 +2,22 @@
 
 Snippets are excerpts of roughly 500 words drawn from a paper's title,
 abstract, and body text. A match carries the snippet text, its location
-annotations, a relevance score, and a minimal paper record.
+annotations, a relevance score, and a minimal paper record. Fields use
+snake_case; each carries the wire name as a validation alias
+(``snippet_kind`` accepts ``snippetKind``).
 """
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from bibliofabric import SafeList, SafeStr
 
 #: The legacy array form of ``snippetOffset`` carries exactly two entries:
 #: ``start`` and ``end``.
 _OFFSET_ARRAY_ENTRIES = 2
+
+_MODEL_CONFIG = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class Sentence(BaseModel):
@@ -22,7 +26,7 @@ class Sentence(BaseModel):
     start: int | None = None
     end: int | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class RefMention(BaseModel):
@@ -30,18 +34,20 @@ class RefMention(BaseModel):
 
     start: int | None = None
     end: int | None = None
-    matchedPaperCorpusId: int | None = None
+    matched_paper_corpus_id: int | None = Field(
+        default=None, alias="matchedPaperCorpusId"
+    )
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class SnippetAnnotations(BaseModel):
     """The sentence and reference-mention annotations of one snippet."""
 
     sentences: SafeList[Sentence] = []
-    refMentions: SafeList[RefMention] = []
+    ref_mentions: SafeList[RefMention] = Field(default=[], alias="refMentions")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class SnippetOffset(BaseModel):
@@ -55,7 +61,7 @@ class SnippetOffset(BaseModel):
     start: int | None = None
     end: int | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
     @model_validator(mode="before")
     @classmethod
@@ -70,23 +76,29 @@ class Snippet(BaseModel):
     """One text excerpt with its kind, section, and annotations."""
 
     text: SafeStr | None = None
-    snippetKind: SafeStr | None = None
+    snippet_kind: SafeStr | None = Field(default=None, alias="snippetKind")
     section: SafeStr | None = None
-    snippetOffset: SnippetOffset | None = None
+    snippet_offset: SnippetOffset | None = Field(default=None, alias="snippetOffset")
     annotations: SnippetAnnotations | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class SnippetPaper(BaseModel):
-    """The minimal paper record attached to a snippet match."""
+    """The minimal paper record attached to a snippet match.
 
-    corpusId: int | None = None
+    ``authors`` holds the names as strings on the captured payloads, and
+    also accepts the minimal author objects the published spec types.
+    """
+
+    corpus_id: int | None = Field(default=None, alias="corpusId")
     title: SafeStr | None = None
     authors: SafeList[Any] = []
-    openAccessInfo: dict | None = None
+    open_access_info: dict[str, Any] | None = Field(
+        default=None, alias="openAccessInfo"
+    )
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class SnippetMatch(BaseModel):
@@ -96,16 +108,16 @@ class SnippetMatch(BaseModel):
     score: float | None = None
     paper: SnippetPaper | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class SnippetSearchResult(BaseModel):
     """The envelope of ``/snippet/search``."""
 
     data: SafeList[SnippetMatch] = []
-    retrievalVersion: int | str | None = None
+    retrieval_version: int | str | None = Field(default=None, alias="retrievalVersion")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 __all__ = [

@@ -1,6 +1,12 @@
 """Wire shapes the models must accept: Handle values, JSON-LD forms, DataCite objects."""
 
-from bibliofabric.doi import DataciteRecord, HandleValueData, SchemaOrgThing
+from bibliofabric.doi import (
+    AgencyAnswer,
+    DataciteRecord,
+    HandleRecord,
+    HandleValueData,
+    SchemaOrgThing,
+)
 
 
 def test_handle_value_accepts_the_site_shape():
@@ -66,3 +72,21 @@ def test_datacite_accepts_any_values_in_publisher_and_titles():
     assert record.publisher == {"name": "Example Press", "publisherIdentifier": 12345}
     assert record.titles is not None
     assert record.titles[0]["title"] == "A title"
+
+
+def test_agency_answer_accepts_the_wire_names_and_the_field_names():
+    by_wire = AgencyAnswer.model_validate({"DOI": "10.1/x", "RA": "Crossref"})
+    assert by_wire.doi == "10.1/x"
+    assert by_wire.agency == "Crossref"
+    by_field = AgencyAnswer(doi="10.1/x", agency="DataCite")
+    assert by_field.model_dump(by_alias=True) == {
+        "DOI": "10.1/x",
+        "RA": "DataCite",
+        "status": None,
+    }
+
+
+def test_handle_record_reads_response_code_through_the_alias():
+    record = HandleRecord.model_validate({"responseCode": 1, "handle": "10.1/x"})
+    assert record.response_code == 1
+    assert record.model_dump(by_alias=True)["responseCode"] == 1

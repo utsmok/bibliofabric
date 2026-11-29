@@ -80,3 +80,9 @@ def test_community_records_skip_raises_when_asked(client, httpx_mock):
     with pytest.raises(Exception, match="Failed to validate ZenodoRecord"):
         client.communities.records(COMMUNITY_SLUG)
     assert len(httpx_mock.get_requests()) == 1
+
+
+def test_export_rejects_unknown_format_without_request(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="use one of"):
+        client.records.export(RECORD_ID, "jsonld")
+    assert not httpx_mock.get_requests()

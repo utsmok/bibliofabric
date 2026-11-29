@@ -25,10 +25,10 @@ PLoS ONE - Public Library of Science (PLoS) ['1932-6203']
 
 `get()` runs the search route with the `issn:` clause and accepts the grouped (`1932-6203`), the compact (`19326203`), and the printed (`ISSN 1932-6203`) spelling, an ISSN URL such as `https://portal.issn.org/resource/ISSN/1932-6203`, and the public DOAJ journal page `https://doaj.org/toc/1932-6203`. The clause matches the print and the electronic ISSN, because DOAJ indexes both in one field. An ISSN that no journal carries raises `NotFoundError`, and `exists()` returns `False` for it.
 
-## Get one journal by record id
+## Get one journal by record id or URL
 
 ```python
-full = await client.journals.get_by_id(journal.id)
+full = await client.journals.get(journal.id)
 print(
     full.id,
     "|",
@@ -44,7 +44,7 @@ print(
 2fdf1470373343b7bd4f825179c685f5 | journal | True | 2026-02-24T15:59:14Z
 ```
 
-`get_by_id()` runs the record route with the DOAJ record id that every search result carries as `id`. The id can be pasted as a `doaj.org` URL; the client takes its last path segment. The record holds the fields of a search result plus `es_type`, `last_manual_update`, and `in_doaj` inside `admin`. An id without a record raises `NotFoundError`. An ISSN or a DOI is not a record id: passing one raises `ConfigurationError` that points to `get()`.
+`get()` dispatches by the shape of its argument: an ISSN in any accepted spelling runs the search route shown above; a `doaj.org/journal/` URL or a bare record id runs the record route. The record holds the fields of a search result plus `es_type`, `last_manual_update`, and `in_doaj` inside `admin`. An id without a record raises `NotFoundError`.
 
 ## Search
 
@@ -62,7 +62,9 @@ for journal in page.results:
   ['2731-3395'] Communications Engineering
 ```
 
-`page.results` holds up to `page_size` records, `page.total` is the matched count, and `page.meta` carries the envelope (`pageSize`, `timestamp`, `query`, and the `last`/`next`/`prev` URLs). The query is an Elasticsearch query string: the short field names are `title`, `issn`, `publisher`, and `license`, `AND`/`OR`/`ANDNOT` and quoted phrases combine clauses, and wildcards, fuzzy, and regex syntax answer HTTP 400. `iterate()`, `collect()`, `first()`, and `count()` build on the same route; a page beyond the 1,000-record cap raises `ConfigurationError` before a request goes out.
+`page.results` holds up to `page_size` records, `page.total` is the matched count, and `page.meta` carries the envelope (`pageSize`, `timestamp`, `query`, and the `last`/`next`/`prev` URLs). The query is an Elasticsearch query string: the short field names are `title`, `issn`, `publisher`, and `license`, `AND`/`OR`/`ANDNOT` and quoted phrases combine clauses, and wildcards, fuzzy, and regex syntax answer HTTP 400.
+
+DOAJ serves at most 1,000 records of one query. An explicit `search(page=...)` whose window crosses the cap raises `ConfigurationError` before a request goes out. `iterate()` and `collect()` stop cleanly at the cap instead: they yield the first 1,000 records, log one warning, and end, so a loop never dies mid-way. Call `count()` first when you need to know whether results are truncated. For the whole registry use `download_csv()`.
 
 ## Sort
 
@@ -109,4 +111,4 @@ International Journal of Applied Science and Engineering | 1727-7841 | Chaoyang 
 23674 rows
 ```
 
-Each row is a dict keyed by the column headers as DOAJ writes them, and every value is a string. `download_csv()` writes to a temporary file next to the destination and replaces it only when the last chunk arrives, so an interrupted download leaves no partial file. The full journal and article data dumps are not public: DOAJ grants access case by case, and the dump routes answer 401 without it.
+Each row is a dict keyed by the column headers as DOAJ writes them, and every value is a string. The headers are the contract (verified 2026-11-29): `Journal title`; `Journal URL`; `URL in DOAJ`; `When did the journal start to publish all content using an open license?`; `Alternative title`; `Journal ISSN (print version)`; `Journal EISSN (online version)`; `Keywords`; `Languages in which the journal accepts manuscripts`; `Publisher`; `Country of publisher`; `Other organisation`; `Country of other organisation`; `Journal license`; `License attributes`; `URL for license terms`; `Machine-readable CC licensing information embedded or displayed in articles`; `Author holds copyright without restrictions`; `Copyright information URL`; `Review process`; `Review process information URL`; `Journal plagiarism screening policy`; `URL for journal's aims & scope`; `URL for the Editorial Board page`; `URL for journal's instructions for authors`; `Average number of weeks between article submission and publication`; `APC`; `APC information URL`; `APC amount`; `Journal waiver policy (for developing country authors etc)`; `Waiver policy information URL`; `Has other fees`; `Other fees information URL`; `Preservation Services`; `Preservation Service: national library`; `Preservation information URL`; `Deposit policy directory`; `URL for deposit policy`; `Persistent article identifiers`; `Does the journal comply to DOAJ's definition of open access?`; `Continues`; `Continued By`; `LCC Codes`; `Subscribe to Open`; `Mirror Journal`; `Open Journals Collective`; `Subjects`; `Added on Date`; `Last updated Date`; `Last Full Review Date`; `Number of Article Records`; `Most Recent Article Added`. A misspelled key fails with a `KeyError` at the use site; treat the headers above as the stable contract. `download_csv()` writes to a temporary file next to the destination and replaces it only when the last chunk arrives, so an interrupted download leaves no partial file. The full journal and article data dumps are not public: DOAJ grants access case by case, and the dump routes answer 401 without it.

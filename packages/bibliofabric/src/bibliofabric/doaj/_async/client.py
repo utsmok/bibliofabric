@@ -12,7 +12,6 @@ from ..config import DoajSettings
 from ..dialect import DOAJ_API_BASE_URL
 from ..unwrapper import DoajUnwrapper
 from .articles import ArticlesResource
-from .base import DoajResource
 from .journals import JournalsResource
 
 logger = logging.getLogger(__name__)
@@ -30,19 +29,19 @@ class DoajClient(BaseApiClient):
         self,
         settings: DoajSettings | None = None,
         *,
-        mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        mailto: str | None = None,
     ) -> None:
         """Build the client.
 
         Args:
             settings: Settings instance; ``None`` loads from the environment.
-            mailto: Contact address for the ``User-Agent``; overrides the
-                ``mailto`` value of ``settings``.
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            mailto: Contact address for the ``User-Agent``; overrides the
+                ``mailto`` value of ``settings``.
         """
         resolved = resolve_settings(settings, DoajSettings, mailto=mailto)
         super().__init__(
@@ -69,4 +68,4 @@ class DoajClient(BaseApiClient):
         return ArticlesResource(self)
 
 
-__all__ = ["DoajClient", "DoajResource"]
+__all__ = ["DoajClient"]

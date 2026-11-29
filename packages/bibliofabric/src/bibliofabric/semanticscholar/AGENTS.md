@@ -25,18 +25,18 @@ SemanticScholarClient / SemanticScholarSyncClient
 |---|---|
 | `_async/client.py` | `SemanticScholarClient(BaseApiClient)`. Base URL is the graph API; recommendations and datasets pass absolute URLs. An auth strategy sends `x-api-key` when the settings carry a non-blank key. The constructor takes keyword shortcuts `api_key=` and `mailto=`; an explicit value overrides the settings entry (`mailto` applies through `settings.model_copy`). |
 | `dialect.py` | Constants: the three base URLs, `SEMANTICSCHOLAR_DIALECT` (`limit` page size up to 100, `offset` paging capped at 9900, `query` param, `fields` select), the search window cap (`SEARCH_WINDOW_MAX`, `offset + page size` must stay below 10,000), batch limits (500 papers, 1000 authors), bulk-search limit (1000). |
-| `_async/resources.py` | `SemanticScholarResource[E]`: ids travel verbatim, `exists()` uses `GET` (the gateway answers `HEAD` with 405), `fetch_list_page()` reads the `{data, next, offset}` envelopes of the sub-list routes, `_search_params()` rejects a search window whose `offset + page size` reaches 10,000, and `batch_records()` raises `APIError` when a batch POST answers without an array. |
-| `_async/papers.py` | `PapersResource`. `search_path` is `paper/search`; `search()` adds `fields=`; `batch_get` is disabled in favor of `batch()` (POST, chunked at 500, blank ids rejected, nulls dropped, `retry=True`); `bulk_search`/`bulk_iterate` page by token (a repeated token raises `APIError`; `limit` below 0 raises `ConfigurationError` and `0` sends no request); `citations`, `references`, `authors` are offset-paged pages. `normalize_paper_id()` turns a DOI resolver URL (`https://doi.org/...`, `dx.doi.org`) into the `DOI:` form, `strip_site_url()` reduces a semanticscholar.org paper or author URL to its trailing id, and both apply everywhere through `normalize_id()`; every other id stays verbatim (a bare DOI stays bare; the API accepts it). |
-| `_async/authors.py` | `AuthorsResource`. `search_path` is `author/search`; `search()` adds `fields=`; `papers()` page; `batch()` POST chunked at 1000, ids normalized like `get()` (site URLs unwrapped), blank ids rejected, nulls dropped. |
-| `_async/recommendations.py` | `RecommendationsResource`: `for_paper()` GET and `for_list()` POST (`retry=True`) against `/recommendations/v1`; both read `recommendedPapers`, and a body without that key raises `APIError`. |
-| `_async/datasets.py` | `DatasetsResource` against `/datasets/v1`: `releases()` (plain string array), `release()`/`latest()`, `dataset()` (key-gated), `diffs()` (key-gated). |
-| `_async/snippets.py` | `SnippetsResource.search()` on `/snippet/search` (key-gated upstream). |
-| `_async/patents.py` | `PatentsResource`: `get()` by UCID, `search()` and `outbound_citations()` pages. |
+| `_async/resources.py` | `SemanticScholarResource[E]`: ids travel verbatim, `exists()` uses `GET` (the gateway answers `HEAD` with 405), `id_field` names the batch key field, `_fetch_batch_chunk()` POSTs `{path}/batch` with the ids in the body and decodes the bare array via `batch_records()`, `fetch_list_page()` reads the `{data, next, offset}` envelopes of the sub-list routes (`select`/`page_size` map to `fields`/`limit`), `_search_params()` rejects a search window whose `offset + page size` reaches 10,000 and names the bulk token route as the alternative, and `batch_records()` raises `APIError` when a batch POST answers without an array. |
+| `_async/papers.py` | `PapersResource`. `search()` pages `/paper/search` with `select=`/`page_size`; `batch_get()` (inherited) POSTs `{path}/batch` chunked at 500 via `_batch_chunk_cap()`, blank ids rejected, nulls dropped, results keyed by requested id, `retry=True`; `bulk_search(filters, *, query, select, token, params)`/`bulk_iterate(filters, *, query, select, limit)` page by token (a repeated token raises `APIError`; `limit` below 0 raises `ConfigurationError` and `0` sends no request); `iterate()`/`collect()` default to the bulk tokens and take `via="bulk"|"search"`; `first()` reads the relevance route with `page_size=1` and rejects a cursor; `citations`, `references`, `authors` are offset-paged pages. `normalize_paper_id()` turns a DOI resolver URL (`https://doi.org/...`, `dx.doi.org`) into the `DOI:` form, `strip_site_url()` reduces a semanticscholar.org paper or author URL to its trailing id, and both apply everywhere through `normalize_id()`; every other id stays verbatim (a bare DOI stays bare; the API accepts it). |
+| `_async/authors.py` | `AuthorsResource`. `search()` pages `/author/search`; `papers()` page; `batch_get()` POST chunked at 1000, ids normalized like `get()` (site URLs unwrapped), blank ids rejected, nulls dropped, results keyed by requested author id. |
+| `_async/recommendations.py` | `RecommendationsResource`: `for_paper()` GET and `for_list()` POST (`retry=True`) against `/recommendations/v1` (constructor takes `recommendations_base_url=`); both read `recommendedPapers`, take `select`/`page_size`, and a body without that key raises `APIError`. |
+| `_async/datasets.py` | `DatasetsResource` against `/datasets/v1` (constructor takes `datasets_base_url=`): `releases()` (plain string array), `release(id)` (`latest` is an id, there is no `latest()` method), `dataset()` (key-gated), `diffs()` (key-gated). |
+| `_async/snippets.py` | `SnippetsResource.search()` on `/snippet/search` (key-gated upstream), `select`/`page_size`. |
+| `_async/patents.py` | `PatentsResource[Patent]`: `path = "patent"`, `id_field = "ucid"`, `batch_size = 0` (so `batch_get` refuses), `_search_path` returns `patent/search`; `search()` requires `query=`; `outbound_citations(paper_id)` pages via `fetch_list_page()` and returns `Page[Patent]`. |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
 | `filters.py` | `PaperSearchFilters` with `extra="allow"`; each criterion becomes its own query parameter. |
 | `unwrapper.py` | `SemanticScholarUnwrapper`: `data`/`matches`/`recommendedPapers` result lists, `total`, `next` offset or bulk `token` as the cursor, and the envelope minus the results as `Page.meta`. |
-| `config.py` | `SemanticScholarSettings(BaseApiSettings)`, env prefix `SEMANTICSCHOLAR_`, optional `api_key` (`SecretStr`), defaults 1 request per second and concurrency 1, `get_settings()` cached. |
-| `models/` | Pydantic v2 models (`Paper`, `Author`, `Citation`, `Reference`, `SnippetMatch`, `Patent`, `Release`, and their parts), `extra="allow"`, SafeList/SafeStr from bibliofabric. The datasets models keep the API's snake_case names. |
+| `config.py` | `SemanticScholarSettings(BaseApiSettings)`, env prefix `SEMANTICSCHOLAR_`, optional `api_key` (`SecretStr`), defaults 1 request per second and concurrency 1. Not re-exported from the package root; import from `bibliofabric.semanticscholar.config`. |
+| `models/` | Pydantic v2 models (`Paper`, `Author`, `Citation`, `Reference`, `SnippetMatch`, `Patent`, `Release`, and their parts) built from a shared `_MODEL_CONFIG` (`extra="allow"`, `populate_by_name`), SafeList/SafeStr from bibliofabric. Fields are snake_case (`paper_id`, `citation_count`, `filing_date` as `datetime.date`) with the API's camelCase wire names as aliases; `Paper.doi` is a property over `external_ids.doi`. `PatentCitations` was removed with the batch-envelope route. |
 
 ## Conventions
 
@@ -49,9 +49,11 @@ SemanticScholarClient / SemanticScholarSyncClient
 - The shared pool throttles unevenly; any keyless request can answer 429.
   429 maps to `bibliofabric.RateLimitError` in the framework, and the live
   tests skip on it.
-- Batch POSTs are reads, sent with `retry=True`; `fields` is a query
-  parameter there, not body content; responses are bare arrays with `null`
-  placeholders that the clients drop. A non-array body raises `APIError`.
+- Batch POSTs (`batch_get`) are reads, sent with `retry=True`; the ids go
+  in the POST body and `fields` is a query parameter; responses are bare
+  arrays with `null` placeholders that the clients drop. `batch_get()`
+  returns a dict keyed by the requested id. A non-array body raises
+  `APIError`.
 - Key-gated fields (`embedding`, `openAccessDoi`, author
   `externalIds`/`papers`) answer HTTP 400 keyless; the client sends them
   and lets the API decide.

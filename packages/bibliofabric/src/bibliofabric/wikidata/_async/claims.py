@@ -1,16 +1,14 @@
 """Client for ``wbgetclaims``."""
 
-from typing import cast
+from typing import Literal, cast
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
-from bibliofabric.exceptions import APIError, ConfigurationError
+from bibliofabric.exceptions import APIError
 
 from ..dialect import ACTION_PATH
 from ..ids import normalize_wikidata_id
 from ..models import Claim, ClaimsByProperty
 from ..unwrapper import WikidataUnwrapper
-
-_VALID_RANKS = frozenset({"deprecated", "normal", "preferred"})
 
 
 class ClaimsResource:
@@ -29,33 +27,29 @@ class ClaimsResource:
         self,
         id: str,
         *,
-        property: str | None = None,
-        rank: str | None = None,
+        property_id: str | None = None,
+        rank: Literal["deprecated", "normal", "preferred"] | None = None,
     ) -> ClaimsByProperty:
         """Return the claims of ``id``, keyed by property id.
 
         Args:
             id: Entity id (``Q42``) or a URL form.
-            property: Restrict to one property (``P18``).
+            property_id: Restrict to one property (``P18``).
             rank: ``"deprecated"``, ``"normal"``, or ``"preferred"``. Any
                 other value makes the API answer ``badvalue`` (verified on
-                2026-11-27), so the client rejects it first.
+                2026-11-27), so the type rejects it before a request.
 
         Returns:
             A dict of property id to the :class:`~bibliofabric.wikidata.Claim`
             records. An entity without claims answers ``{}``.
         """
-        if rank is not None and rank not in _VALID_RANKS:
-            raise ConfigurationError(
-                f"rank must be one of {sorted(_VALID_RANKS)}, got {rank!r}."
-            )
         request_params: dict[str, str] = {
             "action": "wbgetclaims",
             "format": "json",
             "entity": normalize_wikidata_id(id),
         }
-        if property is not None:
-            request_params["property"] = normalize_wikidata_id(property)
+        if property_id is not None:
+            request_params["property"] = normalize_wikidata_id(property_id)
         if rank is not None:
             request_params["rank"] = rank
         response = await self._client.request("GET", ACTION_PATH, params=request_params)
@@ -74,10 +68,10 @@ class ClaimsResource:
         if not isinstance(claims, dict):
             return {}
         result: ClaimsByProperty = {}
-        for property_id, records in claims.items():
+        for key, records in claims.items():
             if not isinstance(records, list):
                 continue
-            result[property_id] = [
+            result[key] = [
                 validate_model(
                     Claim,
                     record,

@@ -21,7 +21,7 @@ def test_sync_client_inside_running_loop(httpx_mock, settings):
         with IssnSyncClient(settings=settings) as client:
             record = client.records.get("0028-0836")
             cluster = client.issn_l.get("0028-0836")
-            page = client.search.page("0028-0836")
+            page = client.records.search("0028-0836")
         return record.issn, cluster.issn_l, page.total
 
     record_issn, issn_l_value, total = asyncio.run(main())

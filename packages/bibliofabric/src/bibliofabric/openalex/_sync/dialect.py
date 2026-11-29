@@ -88,6 +88,20 @@ def _normalize_filter_value(field: str, value: Any) -> str:
     return str(value)
 
 
+def _dump_filters(
+    filters: BaseModel | Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Return filter criteria as a plain dict with ``None`` values dropped.
+
+    Model fields use their aliases; mapping keys pass through unchanged.
+    """
+    if filters is None:
+        return {}
+    if isinstance(filters, BaseModel):
+        return filters.model_dump(exclude_none=True, by_alias=True)
+    return {key: value for key, value in filters.items() if value is not None}
+
+
 def serialize_filter_params(
     filters: BaseModel | Mapping[str, Any] | None,
 ) -> dict[str, str]:
@@ -97,12 +111,7 @@ def serialize_filter_params(
     pipe-joined OR groups (max :data:`MAX_OR_VALUES`). ``None`` entries and
     empty collections are omitted.
     """
-    if filters is None:
-        return {}
-    if isinstance(filters, BaseModel):
-        dumped = filters.model_dump(exclude_none=True, by_alias=True)
-    else:
-        dumped = {key: value for key, value in filters.items() if value is not None}
+    dumped = _dump_filters(filters)
     parts: list[str] = []
     for key, value in dumped.items():
         if isinstance(value, list | tuple | set | frozenset) and not value:
@@ -299,7 +308,7 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
 
     def _group_by_params(
         self,
-        group_by: str,
+        field: str,
         *,
         filters: BaseModel | Mapping[str, Any] | None,
         query: str | None,
@@ -328,7 +337,7 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
             query_params[self.dialect.cursor_param] = cursor
         if params is not None:
             query_params.update(params)
-        query_params["group_by"] = group_by
+        query_params["group_by"] = field
         return query_params
 
     # --- operations ----------------------------------------------------
@@ -350,7 +359,7 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
 
     def sample(
         self,
-        n: int,
+        sample_size: int = 100,
         *,
         seed: int | None = None,
         filters: BaseModel | Mapping[str, Any] | None = None,
@@ -364,16 +373,17 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
         failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[E]:
-        """Return a random sample of up to ``n`` entities (max 10,000).
+        """Return a random sample of up to ``sample_size`` entities (max 10,000).
 
         Pass ``seed`` for reproducibility. ``Page.total`` reports the sample
         size, not the size of the filtered corpus.
         """
-        if not 0 < n <= MAX_SAMPLE_SIZE:
+        if not 0 < sample_size <= MAX_SAMPLE_SIZE:
             raise ConfigurationError(
-                f"sample size must be between 1 and {MAX_SAMPLE_SIZE}, got {n}."
+                f"sample size must be between 1 and {MAX_SAMPLE_SIZE}, "
+                f"got {sample_size}."
             )
-        extra: dict[str, Any] = {**(params or {}), "sample": n}
+        extra: dict[str, Any] = {**(params or {}), "sample": sample_size}
         if seed is not None:
             extra["seed"] = seed
         return self.search(
@@ -391,7 +401,7 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
 
     def group_by(
         self,
-        group_by: str,
+        field: str,
         *,
         filters: BaseModel | Mapping[str, Any] | None = None,
         query: str | None = None,
@@ -400,15 +410,16 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
     ) -> Page[GroupByBucket]:
         """Return one page of typed ``group_by`` buckets (costs one credit).
 
-        ``group_by`` accepts up to three comma-separated fields; deeper
-        dimensions nest in :attr:`GroupByBucket.groups`. Responses return up
+        ``field`` accepts up to three comma-separated fields (sent as the
+        ``group_by`` parameter); deeper dimensions nest in
+        :attr:`GroupByBucket.groups`. Responses return up
         to 200 buckets per call; pass ``cursor="*"`` (or use
         :meth:`iterate_group_by`) to advance across pages via
         ``page.next_cursor``. ``page.total`` carries ``meta.count`` and
         ``page.meta`` preserves envelope metadata including ``groups_count``.
         """
         query_params = self._group_by_params(
-            group_by,
+            field,
             filters=filters,
             query=query,
             cursor=cursor,
@@ -440,7 +451,7 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
 
     def iterate_group_by(
         self,
-        group_by: str,
+        field: str,
         *,
         filters: BaseModel | Mapping[str, Any] | None = None,
         query: str | None = None,
@@ -457,14 +468,14 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
                 "(dialect.cursor_param is None)."
             )
         self._group_by_params(
-            group_by,
+            field,
             filters=filters,
             query=query,
             cursor=cursor,
             params=params,
         )
         return self._iterate_group_by_cursor(
-            group_by=group_by,
+            group_by=field,
             filters=filters,
             query=query,
             limit=limit,

@@ -13,7 +13,7 @@ async def main() -> None:
         dois = ["10.1038/nature12373", "10.5281/zenodo.1238808", "10.9999/nope"]
         for answer in await client.agencies(dois):
             # An unknown DOI answers with a status string instead of an agency.
-            print(answer.DOI, "->", answer.RA or answer.status)
+            print(answer.doi, "->", answer.agency or answer.status)
 
         # Resolver URLs and doi: prefixes are accepted alongside bare DOIs.
         item = await client.csl("https://doi.org/10.1038/nature12373")

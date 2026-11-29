@@ -27,3 +27,22 @@ def test_article_page_parses(client, httpx_mock):
     assert isinstance(page, Article)
     assert page.bibjson.journal is not None
     assert page.bibjson.journal.title == "Frontiers in Public Health"
+
+
+def test_article_convenience_properties(client, httpx_mock):
+    httpx_mock.add_response(json=ARTICLE_PAGE)
+    record = client.articles.get("10.3389/fpubh.2020.00115")
+    assert record.year == "2020"
+    assert record.issns == ["2296-2565"]
+    assert record.journal_title == "Frontiers in Public Health"
+    abstract = record.abstract
+    assert abstract is None or isinstance(abstract, str)
+
+
+def test_article_properties_from_the_record_route(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("article_get_by_id.json"))
+    record = client.articles.get("5714a995-9d9c-4d0e-8f7a-1")
+    assert record.abstract is None  # the record route omits the abstract here
+    assert record.year == "2020"
+    assert record.journal_title == "Frontiers in Public Health"
+    assert record.doi == "10.3389/fpubh.2020.00115"

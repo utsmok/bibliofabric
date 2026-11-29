@@ -40,15 +40,4 @@ class SearchHit(BaseModel):
     model_config = _CONFIG
 
 
-class SearchPage(BaseModel):
-    """One parsed page of the Portal search result list."""
-
-    total: int | None = None
-    page: int
-    page_size: int
-    hits: list[SearchHit] = Field(default_factory=list)
-
-    model_config = _CONFIG
-
-
-__all__ = ["OtherMedium", "SearchHit", "SearchPage"]
+__all__ = ["OtherMedium", "SearchHit"]

@@ -17,11 +17,11 @@ def test_client_exposes_resources(settings):
     with OrcidSyncClient(settings=settings) as client:
         assert client.base_url == "https://pub.orcid.org/v3.0"
         assert client._default_headers == {"Accept": "application/json"}
-        assert client.record.suffix == "record"
+        assert client.records is client.records
         assert client.person is client.person
         assert client.activities is client.activities
-        assert client.expanded_search is client.expanded_search
-        assert client.search is client.search
+        assert isinstance(client.records._record.suffix, str)
+        assert client.records._record.suffix == "record"
 
 
 def test_access_token_wins_over_client_credentials(httpx_mock, settings):
@@ -34,7 +34,7 @@ def test_access_token_wins_over_client_credentials(httpx_mock, settings):
         }
     )
     with OrcidSyncClient(settings=both) as client:
-        client.record.get(ORCID_ID)
+        client.records.get(ORCID_ID)
     assert [request.url.host for request in httpx_mock.get_requests()] == [
         "pub.orcid.org"
     ]
@@ -47,7 +47,7 @@ def test_whitespace_only_credentials_are_treated_as_unset(httpx_mock, settings):
         update={"client_id": "  ", "client_secret": SecretStr("   ")}
     )
     with OrcidSyncClient(settings=blank) as client:
-        client.record.get(ORCID_ID)
+        client.records.get(ORCID_ID)
     assert "authorization" not in httpx_mock.get_requests()[0].headers
 
 
@@ -71,7 +71,7 @@ def test_whitespace_only_token_falls_back_to_minting(httpx_mock, settings):
         }
     )
     with OrcidSyncClient(settings=minting) as client:
-        client.record.get(ORCID_ID)
+        client.records.get(ORCID_ID)
     token_request, api_request = httpx_mock.get_requests()
     assert token_request.url == TOKEN_URL
     assert api_request.headers["authorization"] == "Bearer minted-token"
@@ -95,7 +95,7 @@ def test_minted_token_is_refreshed_after_401(httpx_mock, settings):
         update={"client_id": "APP-1", "client_secret": SecretStr("app-secret")}
     )
     with OrcidSyncClient(settings=minting) as client:
-        record = client.record.get(ORCID_ID)
+        record = client.records.get(ORCID_ID)
     assert record.orcid_identifier is not None
     mints = [r for r in httpx_mock.get_requests() if r.url.host == "orcid.org"]
     api_calls = [r for r in httpx_mock.get_requests() if r.url.host == "pub.orcid.org"]
@@ -115,7 +115,7 @@ def test_failed_token_mint_raises_auth_error(httpx_mock, settings):
     client = OrcidSyncClient(settings=minting)
     try:
         with pytest.raises(AuthError, match="Failed to fetch access token"):
-            client.record.get(ORCID_ID)
+            client.records.get(ORCID_ID)
     finally:
         client.close()
 
@@ -123,7 +123,7 @@ def test_failed_token_mint_raises_auth_error(httpx_mock, settings):
 def test_access_token_shortcut_sends_bearer(httpx_mock, settings):
     httpx_mock.add_response(json=RECORD)
     with OrcidSyncClient(settings=settings, access_token="kwarg-token") as client:
-        client.record.get(ORCID_ID)
+        client.records.get(ORCID_ID)
     assert httpx_mock.get_requests()[0].headers["authorization"] == "Bearer kwarg-token"
 
 
@@ -142,7 +142,7 @@ def test_client_credential_shortcuts_mint_a_token(httpx_mock, settings):
     with OrcidSyncClient(
         settings=settings, client_id="APP-2", client_secret="app-secret"
     ) as client:
-        client.record.get(ORCID_ID)
+        client.records.get(ORCID_ID)
     hosts = [r.url.host for r in httpx_mock.get_requests()]
     assert hosts == ["orcid.org", "pub.orcid.org"]
     api_request = httpx_mock.get_requests()[1]
@@ -157,7 +157,7 @@ def test_access_token_shortcut_wins_over_credential_shortcuts(httpx_mock, settin
         client_id="APP-2",
         client_secret="app-secret",
     ) as client:
-        client.record.get(ORCID_ID)
+        client.records.get(ORCID_ID)
     assert [r.url.host for r in httpx_mock.get_requests()] == ["pub.orcid.org"]
     assert httpx_mock.get_requests()[0].headers["authorization"] == "Bearer held-token"
 
@@ -165,6 +165,6 @@ def test_access_token_shortcut_wins_over_credential_shortcuts(httpx_mock, settin
 def test_mailto_sets_user_agent(httpx_mock, settings):
     httpx_mock.add_response(json=RECORD)
     with OrcidSyncClient(settings=settings, mailto="x@example.org") as client:
-        client.record.get(ORCID_ID)
+        client.records.get(ORCID_ID)
     agent = httpx_mock.get_requests()[0].headers["user-agent"]
     assert "mailto:x@example.org" in agent

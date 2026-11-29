@@ -12,7 +12,7 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 
 class _RestModel(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class RestTerm(_RestModel):
@@ -50,7 +50,7 @@ class RestQualifierProperty(_RestModel):
 class RestQualifier(_RestModel):
     """One qualifier or reference part in the REST shape."""
 
-    property: RestQualifierProperty
+    property_id: RestQualifierProperty = Field(alias="property")
     value: RestReferenceValue
 
 
@@ -66,7 +66,9 @@ class RestStatement(_RestModel):
 
     id: str
     rank: str
-    property: RestQualifierProperty | str | None = None
+    property_id: RestQualifierProperty | str | None = Field(
+        default=None, alias="property"
+    )
     value: RestReferenceValue | None = None
     qualifiers: list[RestQualifier] = []
     references: list[RestReference] = []

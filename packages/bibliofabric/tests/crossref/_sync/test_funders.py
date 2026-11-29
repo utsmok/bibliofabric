@@ -78,7 +78,7 @@ def test_include_descendants_applies_to_facets_and_sample(httpx_mock, client):
     httpx_mock.add_response(json=fixture("facet_archive.json"))
     httpx_mock.add_response(json=works_envelope([]))
     scope = client.funders.works("10.13039/100000001", include_descendants=True)
-    facets = scope.facets(facets=("archive",))
+    facets = scope.facets(fields="archive")
     scope.sample(3)
     requests = httpx_mock.get_requests()
     assert len(requests) == 3

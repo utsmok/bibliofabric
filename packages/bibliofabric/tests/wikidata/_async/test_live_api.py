@@ -71,21 +71,19 @@ async def test_iterate_ids_skips_unknown_ids_smoke(live_client):
 
 
 async def test_search_smoke(live_client):
-    page = await live_client.search.search(query="douglas adams", page_size=5)
+    page = await live_client.entities.search(query="douglas adams", page_size=5)
     assert "Q42" in [hit.id for hit in page.results]
     assert page.total is None
 
 
 async def test_rest_search_smoke(live_client):
-    results = await live_client.search.search_items(
-        "Douglas Adams", language="en", limit=2
-    )
-    assert results[0].id == "Q42"
-    assert results[0].display_label.value
+    page = await live_client.items.search("Douglas Adams", language="en", page_size=2)
+    assert page.results[0].id == "Q42"
+    assert page.results[0].display_label.value
 
 
 async def test_claims_smoke(live_client):
-    claims = await live_client.claims.get("Q42", property="P569")
+    claims = await live_client.claims.get("Q42", property_id="P569")
     assert claims["P569"][0].rank == "normal"
 
 
@@ -117,7 +115,7 @@ async def test_rest_properties_and_datatypes_smoke(live_client):
 
 
 async def test_rest_statements_smoke(live_client):
-    statements = await live_client.statements.for_entity("Q42", property="P31")
+    statements = await live_client.statements.for_entity("Q42", property_id="P31")
     assert statements["P31"][0].value.content == "Q5"
 
 
@@ -140,14 +138,14 @@ async def test_sparql_smoke(live_client):
     )
     assert len(posted.results.bindings) == 1
 
-    body = await live_client.sparql.query_text(query, format="csv")
+    body = await live_client.sparql.query_text(query, output_format="csv")
     assert body.splitlines()[0].strip() == "item"
 
 
 async def test_entity_data_smoke(live_client):
     result = await live_client.entity_data.get("Q42")
     assert result.entity is not None and result.entity.id == "Q42"
-    ttl = await live_client.entity_data.get("Q42", format="ttl")
+    ttl = await live_client.entity_data.get("Q42", output_format="ttl")
     assert ttl.document is not None
     assert ttl.document.content_type.startswith("text/turtle")
     negotiated = await live_client.entity_data.negotiate("Q42", accept="text/turtle")
@@ -155,9 +153,9 @@ async def test_entity_data_smoke(live_client):
 
 
 async def test_suggest_smoke(live_client):
-    items = await live_client.search.suggest_items("einstein", language="en", limit=3)
+    items = await live_client.items.suggest("einstein", language="en", page_size=3)
     assert "Q937" in [hit.id for hit in items]
-    props = await live_client.search.suggest_properties("instance", language="en")
+    props = await live_client.properties.suggest("instance", language="en")
     assert props and props[0].id.startswith("P")
 
 
@@ -174,7 +172,7 @@ async def test_utilities_smoke(live_client):
     assert "Q42" in links
     parsed = await live_client.utilities.parse_value(["Q42"], datatype="wikibase-item")
     assert parsed[0].value["id"] == "Q42"
-    suggestions = await live_client.utilities.suggestions(properties=["P31"])
+    suggestions = await live_client.utilities.suggestions(property_ids=["P31"])
     assert suggestions
     report = await live_client.utilities.check_constraints(["Q42"])
     assert report["Q42"]

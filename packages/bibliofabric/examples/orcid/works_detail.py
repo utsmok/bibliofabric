@@ -41,12 +41,11 @@ async def main() -> None:
             for group in employments.affiliation_group:
                 for summary in group.summaries:
                     payload = next(iter(summary.values()), {})
-                    role = payload.get("role-title")
                     org = payload.get("organization") or {}
                     year = (payload.get("start-date") or {}).get("year") or {}
                     print(
                         "employment:",
-                        role,
+                        payload.get("role-title"),
                         "at",
                         org.get("name"),
                         f"(from {year.get('value')})",

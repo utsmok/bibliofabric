@@ -72,10 +72,10 @@ async def test_exists_smoke(live_client):
 
 
 async def test_search_page_smoke(live_client):
-    page = await live_client.search.page(NATURE)
+    page = await live_client.records.search(NATURE)
     assert page.total is not None and page.total > 0
-    assert page.hits
-    hit = page.hits[0]
+    assert page.results
+    hit = page.results[0]
     assert isinstance(hit, SearchHit)
     assert hit.issn == NATURE
     assert hit.title
@@ -83,15 +83,15 @@ async def test_search_page_smoke(live_client):
 
 
 async def test_search_iterate_limit_smoke(live_client):
-    hits = [hit async for hit in live_client.search.iterate("nature", limit=3)]
+    hits = [hit async for hit in live_client.records.iterate("nature", limit=3)]
     assert len(hits) == 3
     assert all(isinstance(hit, SearchHit) for hit in hits)
 
 
 async def test_ltwa_page_smoke(live_client):
-    page = await live_client.ltwa.page(page_size=20)
-    assert page.entries
-    entry = page.entries[0]
+    page = await live_client.ltwa.search(page_size=20)
+    assert page.results
+    entry = page.results[0]
     assert isinstance(entry, LtwaEntry)
     assert entry.word
     assert entry.language

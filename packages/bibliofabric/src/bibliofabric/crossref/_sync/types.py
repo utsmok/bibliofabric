@@ -8,12 +8,12 @@ from urllib.parse import quote
 from pydantic import BaseModel
 
 from ..dialect import CrossrefUnpagedDialect
-from ..models import CrossRefType
+from ..models import CrossrefType
 from .dialect import CrossrefSyncResource
-from .works import ScopedWorksSyncResource
+from .works import WorksSyncResource, scoped_works
 
 
-class TypesSyncResource(CrossrefSyncResource[CrossRefType]):
+class TypesSyncResource(CrossrefSyncResource[CrossrefType]):
     """Typed client for the Crossref ``/types`` routes.
 
     The type list serves no ``query``, ``filter``, ``sort``, or ``select``;
@@ -24,13 +24,20 @@ class TypesSyncResource(CrossrefSyncResource[CrossRefType]):
     """
 
     path = "types"
-    model = CrossRefType
+    model = CrossrefType
     dialect = CrossrefUnpagedDialect
 
-    def works(self, type_id: str | int) -> ScopedWorksSyncResource:
-        """Return a works client bound to ``types/{id}/works``."""
+    def works(self, type_id: str | int) -> WorksSyncResource:
+        """Return a works resource bound to ``types/{id}/works``.
+
+        Repeated calls with the same type id return the same object.
+        """
         type_id = quote(str(type_id).strip(), safe="")
-        return ScopedWorksSyncResource(self._client, path=f"types/{type_id}/works")
+        return scoped_works(
+            self,
+            f"types/{type_id}/works",
+            lambda: WorksSyncResource(self._client, path=f"types/{type_id}/works"),
+        )
 
     def count(
         self,

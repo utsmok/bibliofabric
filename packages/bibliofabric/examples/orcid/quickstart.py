@@ -17,7 +17,7 @@ RECORD = "https://orcid.org/0000-0002-1694-233X"  # URLs and bare ids both work
 
 async def main() -> None:
     async with OrcidClient() as client:
-        record = await client.record.get(RECORD)
+        record = await client.records.get(RECORD)
         person = record.person
         if person is not None and person.name is not None:
             name = person.name
@@ -29,14 +29,14 @@ async def main() -> None:
         if works is not None:
             print(f"works section: {len(works.put_codes())} put codes")
 
-        page = await client.search.search(query="Turing", page_size=5)
+        page = await client.records.search(query="Turing", page_size=5)
         print(f"search num-found: {page.total}")
         for result in page.results:
             identifier = result.orcid_identifier
             if identifier is not None:
                 print(" ", identifier.path)
 
-        async for result in client.search.iterate(
+        async for result in client.records.iterate(
             query="crispr", page_size=5, limit=10
         ):
             identifier = result.orcid_identifier

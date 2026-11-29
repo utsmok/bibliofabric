@@ -25,16 +25,16 @@ async def main() -> None:
         print(entity.id, entity.label() or "(no en label)", "-", entity.description())
 
         # Label and alias search.
-        page = await client.search.search(
-            query="ada lovelace", type="item", page_size=5
+        page = await client.entities.search(
+            query="ada lovelace", entity_type="item", page_size=5
         )
         for hit in page.results:
             print(hit.id, hit.label, "-", hit.description)
 
         # Bounded iteration over search hits (the API pages by `continue`).
         count = 0
-        async for hit in client.search.iterate(
-            query="crispr", type="item", page_size=5, limit=10
+        async for hit in client.entities.iterate(
+            query="crispr", entity_type="item", page_size=5, limit=10
         ):
             count += 1
             print("iterated", hit.id, hit.label)

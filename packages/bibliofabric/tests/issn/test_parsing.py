@@ -6,11 +6,12 @@ import pytest
 
 from bibliofabric import APIError, ConfigurationError, ValidationError
 from bibliofabric.issn import (
+    HasPart,
     IdentifiedBy,
+    IssnRecord,
     LangString,
     LtwaEntry,
     SearchHit,
-    SearchPage,
     TitleValue,
     is_valid_issn,
     parse_issn_l,
@@ -40,6 +41,7 @@ def test_record_keeps_every_typed_field():
     assert record.issn_l == "0028-0836"
     assert record.key_title == "Nature (London)"
     assert record.format == "medium:Print"
+    assert record.medium == "Print"
     assert record.type_dct == "formofmaterial:a"
     assert record.main_title == "Nature."
     assert record.name == ["Nature.", "Nature"]
@@ -114,7 +116,17 @@ def test_issn_l_record():
         "medium:Online",
         "medium:Print",
     ]
+    assert [part.medium for part in cluster.has_part] == ["Online", "Print"]
     assert cluster.raw == ISSN_L
+
+
+def test_medium_property_reads_the_medium_prefix():
+    assert IssnRecord(format="medium:Online Resource").medium == "Online Resource"
+    assert IssnRecord(format="print").medium is None
+    assert IssnRecord(format="medium:").medium is None
+    assert IssnRecord(format=None).medium is None
+    part = HasPart(format="medium:Print")
+    assert part.medium == "Print"
 
 
 def test_record_issn_falls_back_to_identifier():
@@ -230,12 +242,10 @@ def test_require_issn_normalizes_or_raises():
 
 
 def test_parse_search_page_fields():
-    page = parse_search_page(SEARCH_HTML, page=1, page_size=20)
-    assert isinstance(page, SearchPage)
-    assert page.total == 6
-    assert page.page == 1
-    assert [hit.issn for hit in page.hits] == ["0028-0836", "1476-4687"]
-    first = page.hits[0]
+    hits, total = parse_search_page(SEARCH_HTML)
+    assert total == 6
+    assert [hit.issn for hit in hits] == ["0028-0836", "1476-4687"]
+    first = hits[0]
     assert isinstance(first, SearchHit)
     assert first.issn_l == "0028-0836"
     assert first.issn_h == "9048-0007"
@@ -250,7 +260,7 @@ def test_parse_search_page_fields():
     assert first.cancelled_issns == ["0302-2889"]
     assert [medium.label for medium in first.other_media] == ["Online"]
     assert first.other_media[0].href == "/resource/ISSN/1476-4687"
-    second = page.hits[1]
+    second = hits[1]
     assert second.medium == "cr"
     assert second.medium_label == "Online"
     assert second.issn_l == "0028-0836"
@@ -259,15 +269,13 @@ def test_parse_search_page_fields():
 
 def test_parse_search_page_missing_container_raises():
     with pytest.raises(APIError) as error:
-        parse_search_page(
-            "<html><body>no results markup</body></html>", page=1, page_size=20
-        )
+        parse_search_page("<html><body>no results markup</body></html>")
     assert "hits" in str(error.value)
 
 
 def test_parse_search_page_keeps_every_sibling_medium_link():
-    page = parse_search_page(TWO_LINKS_HTML, page=1, page_size=20)
-    hit = page.hits[0]
+    hits = parse_search_page(TWO_LINKS_HTML)[0]
+    hit = hits[0]
     assert hit.detail_path == "/resource/ISSN/0028-0836"
     assert [medium.label for medium in hit.other_media] == [
         "Online",

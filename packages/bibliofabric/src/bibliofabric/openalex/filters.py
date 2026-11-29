@@ -21,15 +21,11 @@ Deprecated and paid filters are deliberately absent:
   and range syntax on ``works_count`` / ``cited_by_count`` (e.g. ``">100"``).
 """
 
-from collections.abc import Sequence
-
 from pydantic import BaseModel, ConfigDict, Field
 
-_SharedConfig = ConfigDict(extra="allow", populate_by_name=True)
+from bibliofabric.filters import FloatFilter, IntFilter, StrFilter
 
-StrFilter = str | Sequence[str] | None
-IntFilter = int | str | Sequence[int | str] | None
-FloatFilter = float | int | str | Sequence[float | int | str] | None
+_SharedConfig = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class WorksFilters(BaseModel):

@@ -9,7 +9,7 @@ from .base import (
     ClinicalTrialNumber,
     ContentDomain,
     Contributor,
-    CrossRefDate,
+    CrossrefDate,
     EntityModel,
     Event,
     FunderRef,
@@ -22,6 +22,7 @@ from .base import (
     Reference,
     RelationObject,
     Resource,
+    Review,
     SafeInt,
     SafeList,
     SafeStr,
@@ -81,19 +82,19 @@ class Work(EntityModel):
     chair: SafeList[Contributor] = Field(default_factory=list)
 
     # Dates
-    issued: CrossRefDate | None = None
-    published: CrossRefDate | None = None
-    published_print: CrossRefDate | None = Field(None, alias="published-print")
-    published_online: CrossRefDate | None = Field(None, alias="published-online")
-    published_other: CrossRefDate | None = Field(None, alias="published-other")
-    created: CrossRefDate | None = None
-    deposited: CrossRefDate | None = None
-    indexed: CrossRefDate | None = None
-    content_created: CrossRefDate | None = Field(None, alias="content-created")
-    content_updated: CrossRefDate | None = Field(None, alias="content-updated")
-    approved: CrossRefDate | None = None
-    posted: CrossRefDate | None = None
-    accepted: CrossRefDate | None = None
+    issued: CrossrefDate | None = None
+    published: CrossrefDate | None = None
+    published_print: CrossrefDate | None = Field(None, alias="published-print")
+    published_online: CrossrefDate | None = Field(None, alias="published-online")
+    published_other: CrossrefDate | None = Field(None, alias="published-other")
+    created: CrossrefDate | None = None
+    deposited: CrossrefDate | None = None
+    indexed: CrossrefDate | None = None
+    content_created: CrossrefDate | None = Field(None, alias="content-created")
+    content_updated: CrossrefDate | None = Field(None, alias="content-updated")
+    approved: CrossrefDate | None = None
+    posted: CrossrefDate | None = None
+    accepted: CrossrefDate | None = None
 
     # Classification
     type: str | None = None
@@ -159,9 +160,12 @@ class Work(EntityModel):
     institution: SafeList[Institution] = Field(default_factory=list)
     degree: SafeList[str] = Field(default_factory=list)
     project: SafeList[dict[str, Any]] = Field(default_factory=list)
+    """Raw ``project`` dicts: no live record carried the field on the
+    2026-11-29 probes (400 recent works plus the peer-review samples, and
+    ``select=project`` is not a valid select), so the shape is not modeled."""
     standards_body: StandardsBody | None = Field(None, alias="standards-body")
-    #: documented in the swagger spec, not yet seen on live probes
-    review: dict | None = None
+    #: Peer-review metadata on review-type works (``type``, ``stage``, ...).
+    review: Review | None = None
 
     @property
     def primary_title(self) -> str:

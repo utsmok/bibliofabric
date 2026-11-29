@@ -6,8 +6,8 @@ the record has none of that kind (verified for ``biography`` and ``emails``
 on 2026-11-27), so the section readers turn a 404 into ``None`` by default.
 """
 
-from collections.abc import Sequence
-from typing import Any, override
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
+from typing import Any, Literal, override
 from urllib.parse import quote
 
 import httpx
@@ -26,6 +26,7 @@ from bibliofabric.exceptions import (
     attached_request,
 )
 from bibliofabric.ids import normalize_orcid
+from bibliofabric.paging import Page
 
 from ..dialect import (
     EXPANDED_SEARCH_MAX_ROWS,
@@ -37,25 +38,33 @@ from ..dialect import (
 from ..models import (
     ActivitiesSummary,
     Addresses,
+    AffiliationItem,
     Biography,
     DistinctionsSection,
+    Education,
     EducationsSection,
     Emails,
+    Employment,
     EmploymentsSection,
     ExpandedResult,
+    ExternalIdentifier,
     ExternalIdentifiers,
     Funding,
     FundingsSection,
     InvitedPositionsSection,
+    Keyword,
     Keywords,
     MembershipsSection,
     OrcidRecord,
+    OtherName,
     OtherNames,
     PeerReview,
     PeerReviewsSection,
     Person,
+    PersonAddress,
     PersonalDetails,
     QualificationsSection,
+    ResearcherUrl,
     ResearcherUrls,
     ResearchResourcesSection,
     ServicesSection,
@@ -63,6 +72,9 @@ from ..models import (
     Work,
     WorksSection,
 )
+
+#: The ``on_error`` values the search resources accept.
+OnError = Literal["raise", "skip"]
 
 
 async def _fetch_model[M: BaseModel](
@@ -79,6 +91,19 @@ async def _fetch_model[M: BaseModel](
         if not_found_ok:
             return None
         raise
+    body = client._parse_body(response)
+    return validate_model(
+        model, body, request=attached_request(response), response=response
+    )
+
+
+async def _fetch_required[M: BaseModel](
+    client: BaseApiClient,
+    path: str,
+    model: type[M],
+) -> M:
+    """Fetch one route and validate the body; a 404 raises ``NotFoundError``."""
+    response = await client.request("GET", path)
     body = client._parse_body(response)
     return validate_model(
         model, body, request=attached_request(response), response=response
@@ -159,21 +184,22 @@ class OrcidResource[E: BaseModel](Resource[E]):
         return quote(normalized, safe="")
 
 
-class RecordResource(OrcidResource[OrcidRecord]):
-    """Client for the record summary route (``/{orcid}/record``).
+class _RecordView(OrcidResource[OrcidRecord]):
+    """The record summary route (``/{orcid}/record``).
 
-    The route serves one record, so the inherited search operations have no
-    upstream counterpart and raise ``ConfigurationError``.
+    Internal view of :class:`RecordsResource`; the route serves one
+    record, so the inherited search operations have no upstream
+    counterpart and raise ``ConfigurationError``.
     """
 
     model = OrcidRecord
     suffix = "record"
 
-    search = unsupported_operation("search", use="client.record.get()")
-    iterate = unsupported_operation("iterate", use="client.record.get()")
-    collect = unsupported_operation("collect", use="client.record.get()")
-    first = unsupported_operation("first", use="client.record.get()")
-    count = unsupported_operation("count", use="client.record.get()")
+    search = unsupported_operation("search", use="records.get()")
+    iterate = unsupported_operation("iterate", use="records.get()")
+    collect = unsupported_operation("collect", use="records.get()")
+    first = unsupported_operation("first", use="records.get()")
+    count = unsupported_operation("count", use="records.get()")
 
     async def representation(self, orcid: str, accept: str = "application/xml") -> str:
         """Return the record in another representation as text.
@@ -266,14 +292,28 @@ class PersonResource(OrcidResource[Person]):
             not_found_ok=True,
         )
 
-    async def item(self, orcid: str, kind: str, put_code: int) -> dict[str, Any]:
-        """Fetch one person item as the parsed JSON object.
+    async def item(
+        self, orcid: str, kind: str, put_code: int
+    ) -> Keyword | OtherName | PersonAddress | ResearcherUrl | ExternalIdentifier:
+        """Fetch one person item as a typed model.
 
         ``kind`` is the route segment of the section: ``address``,
         ``keywords``, ``other-names``, ``researcher-urls``, or
         ``external-identifiers``. The section routes above return the same
         items in their lists.
         """
+        models: dict[
+            str,
+            type[
+                Keyword | OtherName | PersonAddress | ResearcherUrl | ExternalIdentifier
+            ],
+        ] = {
+            "address": PersonAddress,
+            "external-identifiers": ExternalIdentifier,
+            "keywords": Keyword,
+            "other-names": OtherName,
+            "researcher-urls": ResearcherUrl,
+        }
         if kind not in PERSON_ITEM_KINDS:
             raise ConfigurationError(
                 f"kind must be one of {sorted(PERSON_ITEM_KINDS)}, got {kind!r}."
@@ -287,9 +327,14 @@ class PersonResource(OrcidResource[Person]):
                 f"ORCID answered a non-object body for {kind}.",
                 body,
                 response,
-                "person item",
+                models[kind].__name__,
             )
-        return body
+        return validate_model(
+            models[kind],
+            body,
+            request=attached_request(response),
+            response=response,
+        )
 
 
 class ActivitiesResource(OrcidResource[ActivitiesSummary]):
@@ -415,11 +460,9 @@ class ActivitiesResource(OrcidResource[ActivitiesSummary]):
 
     async def work(self, orcid: str, put_code: int) -> Work:
         """Fetch one full work (``/{orcid}/work/{put-code}``)."""
-        work = await _fetch_model(
+        return await _fetch_required(
             self._client, f"{self._base(orcid)}/work/{put_code}", Work
         )
-        assert work is not None
-        return work
 
     async def works_bulk(self, orcid: str, put_codes: Sequence[int]) -> list[Work]:
         """Fetch full works by put code, up to 100 per request.
@@ -470,30 +513,25 @@ class ActivitiesResource(OrcidResource[ActivitiesSummary]):
 
     async def funding(self, orcid: str, put_code: int) -> Funding:
         """Fetch one full funding entry (``/{orcid}/funding/{put-code}``)."""
-        funding = await _fetch_model(
+        return await _fetch_required(
             self._client, f"{self._base(orcid)}/funding/{put_code}", Funding
         )
-        assert funding is not None
-        return funding
 
     async def peer_review(self, orcid: str, put_code: int) -> PeerReview:
         """Fetch one full peer review (``/{orcid}/peer-review/{put-code}``)."""
-        review = await _fetch_model(
+        return await _fetch_required(
             self._client, f"{self._base(orcid)}/peer-review/{put_code}", PeerReview
         )
-        assert review is not None
-        return review
 
     async def affiliation_item(
         self, orcid: str, kind: str, put_code: int
-    ) -> dict[str, Any]:
+    ) -> AffiliationItem:
         """Fetch one qualification, membership, service, or similar item.
 
         ``kind`` is the singular route segment (``qualification``,
         ``membership``, ``service``, ``distinction``, ``invited-position``,
         or ``research-resource``). These single-item routes share the
-        affiliation shape, so the client returns the parsed JSON object
-        instead of one model per kind.
+        affiliation shape, so one model covers them.
         """
         known = {
             "qualification",
@@ -507,15 +545,21 @@ class ActivitiesResource(OrcidResource[ActivitiesSummary]):
             raise ConfigurationError(
                 f"kind must be one of {sorted(known)}, got {kind!r}."
             )
-        return await self._fetch_raw(f"{self._base(orcid)}/{kind}/{put_code}")
+        return await self._fetch_item(
+            AffiliationItem, f"{self._base(orcid)}/{kind}/{put_code}"
+        )
 
-    async def education(self, orcid: str, put_code: int) -> dict[str, Any]:
-        """Fetch one education item (``/{orcid}/education/{put-code}``)."""
-        return await self._fetch_raw(f"{self._base(orcid)}/education/{put_code}")
+    async def education(self, orcid: str, put_code: int) -> Education:
+        """Fetch one full education item (``/{orcid}/education/{put-code}``)."""
+        return await self._fetch_item(
+            Education, f"{self._base(orcid)}/education/{put_code}"
+        )
 
-    async def employment(self, orcid: str, put_code: int) -> dict[str, Any]:
-        """Fetch one employment item (``/{orcid}/employment/{put-code}``)."""
-        return await self._fetch_raw(f"{self._base(orcid)}/employment/{put_code}")
+    async def employment(self, orcid: str, put_code: int) -> Employment:
+        """Fetch one full employment item (``/{orcid}/employment/{put-code}``)."""
+        return await self._fetch_item(
+            Employment, f"{self._base(orcid)}/employment/{put_code}"
+        )
 
     async def representation(
         self, orcid: str, suffix: str, accept: str = "application/xml"
@@ -532,8 +576,8 @@ class ActivitiesResource(OrcidResource[ActivitiesSummary]):
         )
         return response.text
 
-    async def _fetch_raw(self, path: str) -> dict[str, Any]:
-        """Fetch one route and return the parsed JSON object."""
+    async def _fetch_item[M: BaseModel](self, model: type[M], path: str) -> M:
+        """Fetch one single-item route and validate the body into ``model``."""
         response = await self._client.request("GET", path)
         body = self._client._parse_body(response)
         if not isinstance(body, dict):
@@ -541,117 +585,481 @@ class ActivitiesResource(OrcidResource[ActivitiesSummary]):
                 f"ORCID answered a non-object body for {path}.",
                 body,
                 response,
-                "activity item",
+                model.__name__,
             )
-        return body
-
-
-class ExpandedSearchResource(OrcidResource[ExpandedResult]):
-    """Client for the expanded search route (``/expanded-search``).
-
-    The route answers an expanded profile per result (names, emails,
-    institutions). ``rows`` sets the page size and ``start`` the zero-based
-    offset, both through the dialect paging. A query is required and must
-    not be blank. ``get()`` and ``exists()`` have no single-item route and
-    raise ``ConfigurationError``.
-    """
-
-    path = "expanded-search/"
-    dialect = ORCID_SEARCH_DIALECT
-    model = ExpandedResult
-
-    get = unsupported_operation("get", use="client.expanded_search.search()")
-    exists = unsupported_operation("exists", use="client.expanded_search.search()")
-
-    @override
-    async def search(self, filters=None, *, query=None, **kwargs):
-        """Fetch one page of expanded search results (``query`` required)."""
-        _require_query(self, query)
-        return await super().search(filters, query=query, **kwargs)
-
-    @override
-    def iterate(self, filters=None, *, query=None, **kwargs):
-        """Iterate over expanded search results (``query`` required)."""
-        _require_query(self, query)
-        return super().iterate(filters, query=query, **kwargs)
-
-    @override
-    async def count(self, filters=None, *, query=None, **kwargs):
-        """Count expanded search results (``query`` required)."""
-        _require_query(self, query)
-        return await super().count(filters, query=query, **kwargs)
-
-    async def csv(
-        self,
-        query: str,
-        *,
-        fields: Sequence[str] | None = None,
-        rows: int | None = None,
-        start: int | None = None,
-    ) -> str:
-        """Return one page of the CSV search (``/csv-search``) as text.
-
-        The route searches the same index as the expanded search and answers
-        CSV with a header row. ``fields`` picks the columns (the ``fl``
-        parameter, for example ``["orcid", "given-names", "family-name"]``);
-        without it ORCID answers its nine default columns. ``rows`` above
-        ``EXPANDED_SEARCH_MAX_ROWS`` (100) are capped, because a larger page
-        makes Solr fail with HTTP 500.
-        """
-        query = _require_query(self, query)
-        params: dict[str, Any] = {"q": query}
-        if fields:
-            params["fl"] = ",".join(fields)
-        if rows is not None:
-            params["rows"] = min(rows, EXPANDED_SEARCH_MAX_ROWS)
-        if start is not None:
-            params["start"] = start
-        response = await self._client.request(
-            "GET", "csv-search/", params=params, headers={"Accept": "text/csv"}
+        return validate_model(
+            model, body, request=attached_request(response), response=response
         )
-        return response.text
 
 
-class SolrSearchResource(OrcidResource[SolrResult]):
-    """Client for the Solr-compatible search route (``/search``).
+class _SolrSearchView(OrcidResource[SolrResult]):
+    """The Solr-compatible search route (``/search``); see RecordsResource.
 
     The route answers the same Solr index with one ``orcid-identifier`` per
-    result and accepts the same ``rows`` and ``start`` paging. A query is
-    required and must not be blank. ``get()`` and ``exists()`` have no
-    single-item route and raise ``ConfigurationError``.
+    result and pages with ``rows`` and ``start``. ``get()`` and ``exists()``
+    have no single-item route and raise ``ConfigurationError``.
     """
 
     path = "search/"
     dialect = ORCID_SEARCH_DIALECT
     model = SolrResult
 
-    get = unsupported_operation("get", use="client.search.search()")
-    exists = unsupported_operation("exists", use="client.search.search()")
+    get = unsupported_operation("get", use="records.search()")
+    exists = unsupported_operation("exists", use="records.search()")
 
     @override
-    async def search(self, filters=None, *, query=None, **kwargs):
+    async def search(
+        self,
+        filters: BaseModel | Any | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Any | None = None,
+    ) -> Page[SolrResult]:
         """Fetch one page of Solr search results (``query`` required)."""
         _require_query(self, query)
-        return await super().search(filters, query=query, **kwargs)
+        return await super().search(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
 
     @override
-    def iterate(self, filters=None, *, query=None, **kwargs):
+    def iterate(
+        self,
+        filters: BaseModel | Any | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Any | None = None,
+    ) -> AsyncIterator[SolrResult]:
         """Iterate over Solr search results (``query`` required)."""
         _require_query(self, query)
-        return super().iterate(filters, query=query, **kwargs)
+        return super().iterate(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            limit=limit,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=params,
+        )
 
     @override
-    async def count(self, filters=None, *, query=None, **kwargs):
+    async def count(
+        self,
+        filters: BaseModel | Any | None = None,
+        *,
+        query: str | None = None,
+        params: Any | None = None,
+    ) -> int:
         """Count Solr search results (``query`` required)."""
         _require_query(self, query)
-        return await super().count(filters, query=query, **kwargs)
+        return await super().count(filters, query=query, params=params)
+
+
+class _ExpandedSearchView(OrcidResource[ExpandedResult]):
+    """The expanded search routes; see RecordsResource.
+
+    ``/expanded-search`` answers an expanded profile per result (names,
+    emails, institutions) with the same ``rows``/``start`` paging as the
+    Solr route; ``/csv-search`` answers the same index as CSV. ``get()``
+    and ``exists()`` have no single-item route and raise
+    ``ConfigurationError``.
+    """
+
+    path = "expanded-search/"
+    dialect = ORCID_SEARCH_DIALECT
+    model = ExpandedResult
+
+    get = unsupported_operation("get", use="records.expanded_search()")
+    exists = unsupported_operation("exists", use="records.expanded_search()")
+
+    @override
+    async def search(
+        self,
+        filters: BaseModel | Any | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Any | None = None,
+    ) -> Page[ExpandedResult]:
+        """Fetch one page of expanded search results (``query`` required)."""
+        _require_query(self, query)
+        return await super().search(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+
+    @override
+    def iterate(
+        self,
+        filters: BaseModel | Any | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Any | None = None,
+    ) -> AsyncIterator[ExpandedResult]:
+        """Iterate over expanded search results (``query`` required)."""
+        _require_query(self, query)
+        return super().iterate(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            limit=limit,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=params,
+        )
+
+    @override
+    async def count(
+        self,
+        filters: BaseModel | Any | None = None,
+        *,
+        query: str | None = None,
+        params: Any | None = None,
+    ) -> int:
+        """Count expanded search results (``query`` required)."""
+        _require_query(self, query)
+        return await super().count(filters, query=query, params=params)
+
+    async def csv(
+        self,
+        query: str,
+        *,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
+        offset: int | None = None,
+    ) -> str:
+        """Return one page of the CSV search (``/csv-search``) as text.
+
+        The route searches the same index as the expanded search and
+        answers CSV with a header row. ``select`` picks the columns (the
+        ``fl`` parameter, for example ``["orcid", "given-names",
+        "family-name"]``); without it ORCID answers its nine default
+        columns. ``page_size`` above
+        :data:`~bibliofabric.orcid.dialect.EXPANDED_SEARCH_MAX_ROWS` (100)
+        raises ``ConfigurationError``, because a larger page makes Solr
+        fail with HTTP 500.
+        """
+        query = _require_query(self, query)
+        if page_size is not None and page_size > EXPANDED_SEARCH_MAX_ROWS:
+            raise ConfigurationError(
+                f"page_size above {EXPANDED_SEARCH_MAX_ROWS} makes the ORCID "
+                f"CSV search fail with HTTP 500, got {page_size}."
+            )
+        params: dict[str, Any] = {"q": query}
+        if select:
+            params["fl"] = ",".join(select)
+        if page_size is not None:
+            params["rows"] = page_size
+        if offset is not None:
+            params["start"] = offset
+        response = await self._client.request(
+            "GET", "csv-search/", params=params, headers={"Accept": "text/csv"}
+        )
+        return response.text
+
+
+class RecordsResource:
+    """The record of one ORCID iD and the two search routes.
+
+    ``get()``, ``exists()``, and ``representation()`` read the record
+    summary (``/{orcid}/record``). ``search()``, ``iterate()``,
+    ``collect()``, ``first()``, and ``count()`` run the Solr-compatible
+    search (``/search``), which answers one
+    :class:`~bibliofabric.orcid.models.SolrResult` per hit.
+    ``expanded_search()`` and ``iterate_expanded()`` run the expanded
+    search (``/expanded-search``), which answers an
+    :class:`~bibliofabric.orcid.models.ExpandedResult` with profile fields
+    per hit, and ``csv()`` returns one page of the CSV search as text.
+    Every search entry point requires a non-blank ``query``.
+    """
+
+    def __init__(self, client: BaseApiClient) -> None:
+        self._record = _RecordView(client)
+        self._solr = _SolrSearchView(client)
+        self._expanded = _ExpandedSearchView(client)
+
+    async def get(
+        self,
+        id: str | int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> OrcidRecord:
+        """Fetch the record summary of one ORCID iD (``/{orcid}/record``).
+
+        404 raises :class:`bibliofabric.exceptions.NotFoundError`.
+        """
+        return await self._record.get(id, select=select, params=params)
+
+    async def exists(self, id: str | int) -> bool:
+        """Return ``True`` when the record exists; 404 returns ``False``."""
+        return await self._record.exists(id)
+
+    async def representation(self, orcid: str, accept: str = "application/xml") -> str:
+        """Return the record in another representation as text.
+
+        ``application/xml`` is served today; ``application/ld+json`` answers
+        406 on the public API (verified 2026-11-27).
+        """
+        return await self._record.representation(orcid, accept)
+
+    async def search(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> Page[SolrResult]:
+        """Fetch one page of Solr search results (``query`` required)."""
+        return await self._solr.search(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+
+    def iterate(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> AsyncIterator[SolrResult]:
+        """Iterate over Solr search results (``query`` required)."""
+        return self._solr.iterate(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            limit=limit,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=params,
+        )
+
+    async def collect(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        limit: int | None = None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> list[SolrResult]:
+        """Collect all Solr search results into a list (``query`` required)."""
+        return await self._solr.collect(
+            filters,
+            limit=limit,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=params,
+        )
+
+    async def first(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int = 1,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> SolrResult | None:
+        """Return the first Solr search result, or ``None`` (``query`` required)."""
+        return await self._solr.first(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+
+    async def count(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> int:
+        """Count the Solr search results (``query`` required)."""
+        return await self._solr.count(filters, query=query, params=params)
+
+    async def expanded_search(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> Page[ExpandedResult]:
+        """Fetch one page of expanded search results (``query`` required)."""
+        return await self._expanded.search(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+
+    def iterate_expanded(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> AsyncIterator[ExpandedResult]:
+        """Iterate over expanded search results (``query`` required)."""
+        return self._expanded.iterate(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            limit=limit,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
+            params=params,
+        )
+
+    async def csv(
+        self,
+        query: str,
+        *,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
+        offset: int | None = None,
+    ) -> str:
+        """Return one page of the CSV search (``/csv-search``) as text.
+
+        ``select`` picks the columns (the ``fl`` parameter); ``page_size``
+        is capped at 100 and ``offset`` is the zero-based start row. A
+        ``page_size`` above 100 raises ``ConfigurationError``.
+        """
+        return await self._expanded.csv(
+            query, select=select, page_size=page_size, offset=offset
+        )
 
 
 __all__ = [
     "ActivitiesResource",
-    "ExpandedSearchResource",
-    "PersonResource",
-    "RecordResource",
-    "SolrSearchResource",
     "OrcidResource",
+    "PersonResource",
+    "RecordsResource",
 ]

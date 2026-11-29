@@ -7,13 +7,14 @@ from urllib.parse import quote
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request
-from bibliofabric.exceptions import ConfigurationError, ValidationError
+from bibliofabric._async.resources import _check_on_error
+from bibliofabric.exceptions import ValidationError
 from bibliofabric.paging import Page
 
 from ..ids import normalize_community_slug
 from ..models import ZenodoCommunity, ZenodoRecord
-from .dialect import ZenodoResource
 from .records import RecordsResource
+from .resources import ZenodoResource
 
 
 class CommunitiesResource(ZenodoResource[ZenodoCommunity]):
@@ -54,41 +55,19 @@ class CommunitiesResource(ZenodoResource[ZenodoCommunity]):
         the same envelope, so :attr:`Page.meta` carries the records facet
         counts.
         """
-        _check_on_error(on_error)
         slug = quote(self._normalize_id(str(id)), safe="")
-        query_params = self._search_params(
-            filters=filters,
+        scoped = RecordsResource(
+            self._client, path=f"communities/{slug}/records", dialect=self.dialect
+        )
+        return await scoped.search(
+            filters,
             query=query,
             sort=sort,
             page=page,
             page_size=page_size,
-            params=self._with_params(params, all_versions=all_versions),
-        )
-        response = await self._client.request(
-            "GET",
-            f"{self.path.rstrip('/')}/{slug}/records",
-            params=query_params,
-        )
-        body = self._client._parse_body(response)
-        unwrapper = self._client._unwrapper
-        # Community records are ZenodoRecords, not communities, so the
-        # page validates through the records resource client; this keeps the
-        # ``on_error`` handling identical to Resource.search().
-        record_validator = RecordsResource(self._client, dialect=self.dialect)
-        results = record_validator._validate_records(
-            unwrapper.results(body),
             on_error=on_error,
             failures=failures,
-            request=attached_request(response),
-            response=response,
-        )
-        effective_page = page if page is not None else self.dialect.page_start
-        return Page(
-            results=results,
-            total=unwrapper.total(body),
-            next_cursor=None,
-            page=effective_page,
-            meta=unwrapper.meta(body),
+            params=self._merge_params(params, all_versions=all_versions),
         )
 
     async def subcommunities(
@@ -141,13 +120,6 @@ class CommunitiesResource(ZenodoResource[ZenodoCommunity]):
             next_cursor=None,
             page=effective_page,
             meta=unwrapper.meta(body),
-        )
-
-
-def _check_on_error(on_error: OnError) -> None:
-    if on_error not in ("raise", "skip"):
-        raise ConfigurationError(
-            f"on_error must be 'raise' or 'skip', got {on_error!r}."
         )
 
 

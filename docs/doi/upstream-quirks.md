@@ -65,9 +65,9 @@ small HTML body titled "Handle Redirect" whose only link is the data server
 of the agency. The link is
 `https://api.crossref.org/v1/works/{urlencoded doi}/transform` for Crossref,
 `https://data.crosscite.org/{urlencoded doi}` for DataCite, and
-`https://data.medra.org/{urlencoded doi}` for mEDRA. bibliofabric.doi's
-`content()` follows this redirect; `raw()` returns the 302 body itself
-unless redirects are on.
+`https://data.medra.org/{urlencoded doi}` for mEDRA. The typed shortcuts,
+`text()`, and `raw()` follow this redirect by default;
+`raw(..., follow_redirects=False)` returns the 302 body itself.
 
 Without an `Accept` header, with `text/html`, or with `Accept: */*` (verified
 2026-11-28), the 302 points at the publisher landing page instead. The
@@ -105,7 +105,8 @@ before parsing. DataCite JSON reports the publisher as a JSON object
 Content negotiation returns one record at a time; there is no batch form.
 
 An HTTP 204 answer was not observed live on any of the three days.
-bibliofabric.doi returns `None` for it.
+bibliofabric.doi raises `NotFoundError` for it, from `text()` and from the
+typed shortcuts.
 
 ## The Handle REST API
 

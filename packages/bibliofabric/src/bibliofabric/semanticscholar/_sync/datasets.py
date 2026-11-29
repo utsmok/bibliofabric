@@ -18,17 +18,23 @@ class DatasetsSyncResource:
     key and answer HTTP 401 without one.
     """
 
-    def __init__(self, client: BaseApiSyncClient) -> None:
+    def __init__(
+        self, client: BaseApiSyncClient, *, base_url: str | None = None
+    ) -> None:
+        """Build the resource; ``base_url`` defaults to the Datasets API.
+
+        The client passes its ``datasets_base_url`` argument here, so a
+        test can point the whole client at one mock server.
+        """
         self._client = client
+        self._base_url = base_url or SEMANTICSCHOLAR_DATASETS_BASE_URL
 
     def releases(self) -> list[str]:
         """Return every release id (``GET /release``).
 
         The ids are date strings such as ``2026-11-24``, oldest first.
         """
-        response = self._client.request(
-            "GET", f"{SEMANTICSCHOLAR_DATASETS_BASE_URL}/release"
-        )
+        response = self._client.request("GET", f"{self._base_url}/release")
         body = self._client._parse_body(response)
         if not isinstance(body, list):
             raise APIError(
@@ -46,7 +52,7 @@ class DatasetsSyncResource:
         """
         response = self._client.request(
             "GET",
-            f"{SEMANTICSCHOLAR_DATASETS_BASE_URL}/release/{id_path(release_id)}",
+            f"{self._base_url}/release/{id_path(release_id)}",
         )
         body = self._client._parse_body(response)
         release = validate_model(
@@ -58,10 +64,6 @@ class DatasetsSyncResource:
         if release.release_id is None:
             release.release_id = release_id
         return release
-
-    def latest(self) -> Release:
-        """Return the newest release with its dataset summaries."""
-        return self.release("latest")
 
     def dataset(
         self,
@@ -76,8 +78,7 @@ class DatasetsSyncResource:
         """
         response = self._client.request(
             "GET",
-            f"{SEMANTICSCHOLAR_DATASETS_BASE_URL}/release/{id_path(release_id)}"
-            f"/dataset/{id_path(name)}",
+            f"{self._base_url}/release/{id_path(release_id)}/dataset/{id_path(name)}",
         )
         body = self._client._parse_body(response)
         return validate_model(
@@ -101,7 +102,7 @@ class DatasetsSyncResource:
         """
         response = self._client.request(
             "GET",
-            f"{SEMANTICSCHOLAR_DATASETS_BASE_URL}/diffs/{id_path(start_release)}"
+            f"{self._base_url}/diffs/{id_path(start_release)}"
             f"/to/{id_path(end_release)}/{id_path(dataset_name)}",
         )
         body = self._client._parse_body(response)

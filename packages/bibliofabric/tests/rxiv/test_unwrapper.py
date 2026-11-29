@@ -3,7 +3,7 @@
 import pytest
 
 from bibliofabric import APIError
-from bibliofabric.rxiv.unwrapper import RxivUnwrapper, check_status, message
+from bibliofabric.rxiv.unwrapper import RxivUnwrapper, _message, check_status
 
 STATS_BODY = {
     "messages": {
@@ -19,10 +19,10 @@ STATS_BODY = {
 
 
 def test_message_reads_the_first_list_entry_or_the_object():
-    assert message({"messages": [{"status": "ok"}]}) == {"status": "ok"}
-    assert message({"messages": {"status": "ok"}}) == {"status": "ok"}
-    assert message({}) == {}
-    assert message(["not", "a", "dict"]) == {}
+    assert _message({"messages": [{"status": "ok"}]}) == {"status": "ok"}
+    assert _message({"messages": {"status": "ok"}}) == {"status": "ok"}
+    assert _message({}) == {}
+    assert _message(["not", "a", "dict"]) == {}
 
 
 def test_check_status_passes_ok_in_any_capitalization():

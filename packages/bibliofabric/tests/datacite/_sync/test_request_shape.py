@@ -417,3 +417,41 @@ def test_heartbeat_reads_the_plain_text_answer(client, httpx_mock):
         "/heartbeat",
         "/heartbeat",
     ]
+
+
+def test_dois_helpers_forward_the_search_surface(client, httpx_mock):
+    """The scoped dois() helpers declare and forward the search parameters."""
+    httpx_mock.add_response(json=PAGE)
+    client.clients.dois(
+        "cern.zenodo",
+        query="model",
+        sort="created",
+        select=["doi", "title"],
+        page_size=5,
+    )
+    assert dict(last_request(httpx_mock).url.params) == {
+        "client-id": "cern.zenodo",
+        "query": "model",
+        "sort": "created",
+        "fields[dois]": "doi,title",
+        "page[number]": "1",
+        "page[size]": "5",
+    }
+
+
+@pytest.mark.parametrize(
+    ("resource", "sort"),
+    [
+        ("dois", "publicationYear"),
+        ("clients", "title"),
+        ("providers", "title"),
+        ("repositories", "-published"),
+        ("prefixes", "-published"),
+        ("events", "name"),
+    ],
+)
+def test_unknown_sort_raises_without_request(client, httpx_mock, resource, sort):
+    """DataCite silently ignores unknown sort values; the client rejects them."""
+    with pytest.raises(ConfigurationError, match="sort must be one of"):
+        getattr(client, resource).search(sort=sort)
+    assert not httpx_mock.get_requests()

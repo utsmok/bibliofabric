@@ -54,7 +54,7 @@ def test_citations_smoke(live_client):
 
 
 def test_citations_csv_smoke(live_client):
-    rows = live_client.index.citations(CITED, format="csv")
+    rows = live_client.index.citations(CITED, output_format="csv")
     assert [row.oci for row in rows]
     assert rows[0].citing
 
@@ -98,7 +98,7 @@ def test_special_characters_in_the_id_smoke(live_client):
 
 
 def test_filter_and_sort_smoke(live_client):
-    rows = live_client.index.citations(CITED, filter="creation:>2019-12")
+    rows = live_client.index.citations(CITED, filters="creation:>2019-12")
     assert rows
     assert all(row.creation >= "2020" for row in rows)
     ordered = live_client.index.citations(CITED, sort="desc(creation)")
@@ -120,14 +120,14 @@ def test_meta_metadata_multi_id_smoke(live_client):
     assert ids == {"10.1108/jd-12-2013-0166", "10.1016/j.websem.2012.08.001"}
 
 
-def test_meta_author_smoke(live_client):
-    rows = live_client.meta.author(PERSON)
+def test_meta_by_author_smoke(live_client):
+    rows = live_client.meta.by_author(PERSON)
     assert rows
     assert any(PERSON in row.author for row in rows)
 
 
-def test_meta_editor_smoke(live_client):
-    rows = live_client.meta.editor(EDITOR)
+def test_meta_by_editor_smoke(live_client):
+    rows = live_client.meta.by_editor(EDITOR)
     assert rows
     assert any(EDITOR in row.editor for row in rows)
 

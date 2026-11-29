@@ -20,7 +20,7 @@ def test_sync_client_inside_running_loop(httpx_mock, settings):
         with SemanticScholarSyncClient(settings=settings) as client:
             record = client.papers.get("DOI:10.1038/nature12373")
             page = client.papers.search(query="photosynthesis")
-        return record.paperId, page.total
+        return record.paper_id, page.total
 
     paper_id, total = asyncio.run(main())
     assert paper_id == "a5de30adc5c22bc86e8cfabe7fbd07c052d196a8"

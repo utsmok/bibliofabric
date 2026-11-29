@@ -30,7 +30,7 @@ async def main() -> None:
         for answer in await client.agencies(
             ["10.1038/nature12373", "10.5281/zenodo.1238808", "10.9999/nope"]
         ):
-            print(answer.DOI, "->", answer.RA or answer.status)
+            print(answer.doi, "->", answer.agency or answer.status)
 
         item = await client.csl("https://doi.org/10.1038/nature12373")
         print(item.title)
@@ -91,14 +91,13 @@ The proxy has a handful of small routes and no list or search route, so
 | Method | Returns | What it does |
 |---|---|---|
 | `agencies(dois)`, `agency(doi)` | `AgencyAnswer` | Registration agency lookup, one DOI or a batched list |
-| `handle(doi, index=, type=, auth=, cert=)` | `HandleRecord` | The Handle.net record with its values |
+| `handle(doi, index=, value_type=, auth=, cert=)` | `HandleRecord` | The Handle.net record with its values |
 | `landing_url(doi)` | `str` | The `URL` entry of the handle record |
 | `resolve(doi)` | `httpx.Response` | The resolver's 302 for `text/html` |
 | `locations(doi)` | `RedirectLocation` list | Every redirect target, from `?action=showurls` |
-| `content(doi, media_type)` | `CslItem`, `DataciteRecord`, `SchemaOrgThing`, `str`, or `None` | Content negotiation with a typed answer for the three JSON media types |
-| `csl(doi)`, `datacite(doi)`, `schema_org(doi)` | one typed model | Shortcuts for the parsed JSON representations |
-| `text(doi, media_type)` | `str` | BibTeX, RIS, the XML dialects, and formatted citations |
-| `raw(doi, media_type, follow_redirects=)` | `bytes` | The un-parsed bytes of the 302 or of the metadata |
+| `csl(doi)`, `datacite(doi)`, `schema_org(doi)` | one typed model | The parsed JSON representations; raise `NotFoundError` when the agency answers HTTP 204 |
+| `text(doi, media_type)` | `str` | BibTeX, RIS, the XML dialects, and formatted citations; rejects the three JSON media types with `ConfigurationError` |
+| `raw(doi, media_type, follow_redirects=)` | `bytes` | The un-parsed bytes of the metadata, or of the 302 with `follow_redirects=False` |
 
 Errors raise `NotFoundError`, `APIError`, or `ConfigurationError`; see
 [Errors](../guide/errors.md). How the models parse dates, lists, and unknown

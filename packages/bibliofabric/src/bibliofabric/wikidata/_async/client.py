@@ -17,7 +17,6 @@ from .entities import EntitiesResource
 from .entity_data import EntityDataResource
 from .lexemes import LexemesResource
 from .rest_items import ItemsResource, PropertiesResource
-from .search import SearchResource
 from .sitelinks import SitelinksResource
 from .sparql import SparqlResource
 from .statements import StatementsResource
@@ -132,13 +131,8 @@ class WikidataClient(BaseApiClient):
 
     @cached_property
     def entities(self) -> EntitiesResource:
-        """The ``wbgetentities`` resource: get, batch, and iterate ids."""
+        """The ``wbgetentities`` and ``wbsearchentities`` resources."""
         return EntitiesResource(self)
-
-    @cached_property
-    def search(self) -> SearchResource:
-        """The ``wbsearchentities`` and REST search resources."""
-        return SearchResource(self)
 
     @cached_property
     def claims(self) -> ClaimsResource:

@@ -5,18 +5,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from bibliofabric import SafeStr
 
 
-class ListRequest(BaseModel):
-    """The request echo of a paged per-article route (references, citations)."""
-
-    model_config = ConfigDict(extra="allow")
-
-    id: str | None = None
-    source: str | None = None
-    off_set: int | None = Field(None, alias="offSet")
-    page_size: int | None = Field(None, alias="pageSize")
-    semantic_type: str | None = Field(None, alias="semanticType")
-
-
 class Citation(BaseModel):
     """One reference or citation of an article.
 
@@ -48,44 +36,6 @@ class Citation(BaseModel):
     pub_year_iso: str | None = Field(None, alias="pubYearISO")
 
 
-class ReferenceList(BaseModel):
-    """The reference list of a ``/references`` response (``referenceList``)."""
-
-    model_config = ConfigDict(extra="allow")
-
-    reference: list[Citation] | None = None
-
-
-class CitationList(BaseModel):
-    """The citation list of a ``/citations`` response (``citationList``)."""
-
-    model_config = ConfigDict(extra="allow")
-
-    citation: list[Citation] | None = None
-
-
-class ReferencesResponse(BaseModel):
-    """The raw envelope of a ``/{source}/{id}/references`` response."""
-
-    model_config = ConfigDict(extra="allow")
-
-    version: str | None = None
-    hit_count: int | None = Field(None, alias="hitCount")
-    request: ListRequest | None = None
-    reference_list: ReferenceList | None = Field(None, alias="referenceList")
-
-
-class CitationsResponse(BaseModel):
-    """The raw envelope of a ``/{source}/{id}/citations`` response."""
-
-    model_config = ConfigDict(extra="allow")
-
-    version: str | None = None
-    hit_count: int | None = Field(None, alias="hitCount")
-    request: ListRequest | None = None
-    citation_list: CitationList | None = Field(None, alias="citationList")
-
-
 class DatabaseLink(BaseModel):
     """One database cross-reference of an article."""
 
@@ -94,25 +44,6 @@ class DatabaseLink(BaseModel):
     accession_id: str | None = Field(None, alias="accessionId")
     database: str | None = None
     db_name: str | None = Field(None, alias="dbName")
-
-
-class DatabaseLinkList(BaseModel):
-    """The database link list of a ``/databaseLinks`` response."""
-
-    model_config = ConfigDict(extra="allow")
-
-    database_link: list[DatabaseLink] | None = Field(None, alias="databaseLink")
-
-
-class DatabaseLinksResponse(BaseModel):
-    """The raw envelope of a ``/{source}/{id}/databaseLinks`` response."""
-
-    model_config = ConfigDict(extra="allow")
-
-    version: str | None = None
-    hit_count: int | None = Field(None, alias="hitCount")
-    request: ListRequest | None = None
-    database_link_list: DatabaseLinkList | None = Field(None, alias="databaseLinkList")
 
 
 class LinkIdentifier(BaseModel):
@@ -228,15 +159,6 @@ class DataLinkListEnvelope(BaseModel):
     category: list[DataLinkCategory] | None = Field(None, alias="Category")
 
 
-class DataLinksRequest(BaseModel):
-    """The request echo of a ``/datalinks`` response."""
-
-    model_config = ConfigDict(extra="allow")
-
-    id: str | None = None
-    source: str | None = None
-
-
 class DataLinksResponse(BaseModel):
     """The raw envelope of a ``/{source}/{id}/datalinks`` response."""
 
@@ -244,7 +166,6 @@ class DataLinksResponse(BaseModel):
 
     version: str | None = None
     hit_count: int | None = Field(None, alias="hitCount")
-    request: DataLinksRequest | None = None
     data_link_list: DataLinkListEnvelope | None = Field(None, alias="dataLinkList")
 
 
@@ -272,7 +193,6 @@ class LabsLinksResponse(BaseModel):
 
     version: str | None = None
     hit_count: int | None = Field(None, alias="hitCount")
-    request: ListRequest | None = None
     links_count_list: LabsLinksCountList | None = Field(None, alias="linksCountList")
 
 
@@ -317,18 +237,12 @@ class XmlDocument(BaseModel):
 
 __all__ = [
     "Citation",
-    "CitationList",
-    "CitationsResponse",
     "DataLinkCategory",
-    "DataLinkList",
     "DataLinkListEnvelope",
     "DataLinkRecord",
     "DataLinkSection",
-    "DataLinksRequest",
     "DataLinksResponse",
     "DatabaseLink",
-    "DatabaseLinkList",
-    "DatabaseLinksResponse",
     "Evaluation",
     "EvaluationList",
     "EvaluationsResponse",
@@ -341,9 +255,6 @@ __all__ = [
     "LinkSource",
     "LinkTarget",
     "LinkType",
-    "ListRequest",
-    "ReferenceList",
-    "ReferencesResponse",
     "RelationshipType",
     "XmlDocument",
 ]

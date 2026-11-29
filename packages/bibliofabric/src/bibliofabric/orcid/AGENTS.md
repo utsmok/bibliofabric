@@ -7,24 +7,38 @@ generates `src/bibliofabric.orcid/_sync/` and `tests/_sync/`; never hand-edit th
 Pure modules (config, dialect, models, unwrapper) live at the package root.
 
 Resource clients live in `_async/resources.py`. All routes are bound to an
-ORCID iD, so every client overrides `item_path()` to produce
+ORCID iD, so every view overrides `item_path()` to produce
 `/{orcid}/{suffix}` and `normalize_id()` to accept URLs and compact ids via
 `bibliofabric.ids.normalize_orcid`. `ORCID_ITEM_DIALECT` disables paging for
 record-bound routes; `ORCID_SEARCH_DIALECT` maps `rows` to page size and
 `start` to a zero-based offset.
+
+The public surface is `OrcidClient.records` (`RecordsResource`), a plain
+class that composes three private `Resource` views and delegates with
+explicit typed signatures: `_RecordView` (get/exists/representation on
+`/{orcid}/record`), `_SolrSearchView` (`/search/`, typed `SolrResult`),
+and `_ExpandedSearchView` (`/expanded-search/`, typed `ExpandedResult`,
+plus `csv()` which raises `ConfigurationError` for `page_size > 100`).
+Every search entry point requires a non-blank query through
+`_require_query`. `client.person` and `client.activities` are ordinary
+`Resource` subclasses.
 
 The client constructor takes keyword shortcuts `access_token=`,
 `client_id=`, `client_secret=`, and `mailto=`; an explicit value overrides
 the settings entry through `settings.model_copy(update=...)` before auth
 resolution, and a held token still wins over a credential pair.
 
-The record-bound clients (`RecordClient`, `PersonClient`,
-`ActivitiesClient`) disable the inherited search operations with
-`unsupported_operation(..., use="client.<resource>.get()")` so the
-`ConfigurationError` names the call that works. The search clients
-(`ExpandedSearchClient`, `SolrSearchClient`) disable `get()` and `exists()`
-the same way, pointing at `search()`. `batch_get` is disabled through
-`batch_size = 0`, and the shared core message points at `get()` per id.
+Single-item routes return typed models: `activities.work()`/`funding()`/
+`peer_review()` via `_fetch_required` (a null body raises
+`ValidationError`), `education()`/`employment()`/`affiliation_item()` via
+`_fetch_item` into `Education`/`Employment`/`AffiliationItem`, and
+`person.item()` into the model selected by `kind`. The inherited search
+operations on record-bound views are disabled with
+`unsupported_operation(..., use="records.get()")` so the
+`ConfigurationError` names the call that works; the search views disable
+`get()` and `exists()` pointing at `records.search()` /
+`records.expanded_search()`. `batch_get` is disabled through
+`batch_size = 0`.
 
 ## Upstream facts (verified 2026-11-27, about 48 paced requests)
 

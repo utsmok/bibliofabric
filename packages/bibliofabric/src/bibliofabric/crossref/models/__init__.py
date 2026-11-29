@@ -3,7 +3,7 @@
 from .agency import Agency, WorkAgency
 from .base import (
     Contributor,
-    CrossRefDate,
+    CrossrefDate,
     FunderRef,
     IdSafeStr,
     IssnType,
@@ -14,14 +14,14 @@ from .base import (
     UpdateTo,
 )
 from .datacitation import DataCitation, DataCitationEnd
-from .entities import CrossRefType, Funder, Journal, License, Member, Prefix
+from .entities import CrossrefType, Funder, Journal, License, Member, Prefix
 from .work import Work
 
 __all__ = [
     "Agency",
     "Contributor",
-    "CrossRefDate",
-    "CrossRefType",
+    "CrossrefDate",
+    "CrossrefType",
     "DataCitation",
     "DataCitationEnd",
     "Funder",

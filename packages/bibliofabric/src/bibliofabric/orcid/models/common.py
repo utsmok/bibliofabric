@@ -71,7 +71,7 @@ class FuzzyDate(BaseModel):
         return "-".join(parts)
 
 
-class NormalizationError(BaseModel):
+class NormalizationFailure(BaseModel):
     """Why ORCID could not normalize an external identifier.
 
     For example ``{"error-code": "8001", "error-message": "Cannot normalize
@@ -96,7 +96,7 @@ class ExternalId(BaseModel):
     type: SafeStr | None = Field(default=None, alias="external-id-type")
     value: SafeStr | None = Field(default=None, alias="external-id-value")
     normalized: TextValue | None = Field(default=None, alias="external-id-normalized")
-    normalized_error: NormalizationError | None = Field(
+    normalized_error: NormalizationFailure | None = Field(
         default=None, alias="external-id-normalized-error"
     )
     url: TextValue | None = Field(default=None, alias="external-id-url")
@@ -229,7 +229,7 @@ __all__ = [
     "ExternalIds",
     "FuzzyDate",
     "IntValue",
-    "NormalizationError",
+    "NormalizationFailure",
     "Organization",
     "OrganizationAddress",
     "OrcidId",

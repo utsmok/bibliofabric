@@ -3,7 +3,6 @@
 from ._async.client import OpenAireClient
 from ._async.resources import (
     DataSourcesResource,
-    GraphResource,
     LinksResource,
     OrganizationsResource,
     PersonsResource,
@@ -14,7 +13,6 @@ from ._async.resources import (
 from ._sync.client import OpenAireSyncClient
 from ._sync.resources import (
     DataSourcesSyncResource,
-    GraphSyncResource,
     LinksSyncResource,
     OrganizationsSyncResource,
     PersonsSyncResource,
@@ -60,7 +58,6 @@ __all__ = [
     "DataSourcesFilters",
     "DataSource",
     "DataSourcesResource",
-    "GraphResource",
     "LinksFilters",
     "LinksResource",
     "Organization",
@@ -87,7 +84,6 @@ __all__ = [
     "ScholixRelationshipType",
     "ScholixResource",
     "DataSourcesSyncResource",
-    "GraphSyncResource",
     "LinksSyncResource",
     "OrganizationsSyncResource",
     "PersonsSyncResource",

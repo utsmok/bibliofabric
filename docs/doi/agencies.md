@@ -15,7 +15,7 @@ client = DoiClient()
 
 ```python
 answer = await client.agency("10.1038/nature12373")
-print(answer.DOI, "->", answer.RA)
+print(answer.doi, "->", answer.agency)
 ```
 
 ```text
@@ -35,7 +35,7 @@ rules live in [Identifiers](../guide/identifiers.md).
 ```python
 dois = ["10.1038/nature12373", "10.5281/zenodo.1238808", "10.1400/56174"]
 answers = await client.agencies(dois)
-print([(a.DOI, a.RA) for a in answers])
+print([(a.doi, a.agency) for a in answers])
 ```
 
 ```text
@@ -43,8 +43,8 @@ print([(a.DOI, a.RA) for a in answers])
 ```
 
 `agencies()` joins the DOIs with commas into one request. A request holds at
-most 100 DOIs (`bibliofabric.doi.RA_BATCH_SIZE`) and stays under 4000 path
-characters (`bibliofabric.doi.RA_MAX_PATH_CHARS`) counting the `ra/` prefix,
+most 100 DOIs and stays under 4000 path characters counting the `ra/`
+prefix,
 so a list of long DOIs takes more, smaller requests. The result order
 follows the request order across requests.
 
@@ -55,26 +55,26 @@ A longer URL would fail. The proxy answered HTTP 414 (URI Too Long) for a
 
 ```python
 answers = await client.agencies(["10.9999/nope", "not-a-doi"])
-print([(a.DOI, a.status, a.RA) for a in answers])
+print([(a.doi, a.status, a.agency) for a in answers])
 ```
 
 ```text
 [('10.9999/nope', 'DOI does not exist', None), ('not-a-doi', 'Invalid DOI', None)]
 ```
 
-The proxy answers HTTP 200 in every case. A known DOI carries `RA`; an
-unknown or malformed one carries a `status` string instead:
+The proxy answers HTTP 200 in every case. A known DOI carries an
+agency name; an unknown or malformed one carries a `status` string instead:
 
 | Input | Answer |
 |---|---|
-| Known DOI | `RA` is the agency name (`Crossref`, `DataCite`, `mEDRA`, and the other agencies) |
+| Known DOI | `agency` is the agency name (`Crossref`, `DataCite`, `mEDRA`, and the other agencies) |
 | Unregistered DOI | `status` is `DOI does not exist` |
 | Malformed string | `status` is `Invalid DOI` |
 | Unknown prefix | `status` is `Unknown` |
 
-`AgencyAnswer` models both shapes. `RA` is `None` when `status` is set.
-Nothing raises for an unknown or malformed DOI. Decide from `answer.RA` or
-`answer.status`.
+`AgencyAnswer` models both shapes. `agency` is `None` when `status` is set.
+Nothing raises for an unknown or malformed DOI. Decide from `answer.agency`
+or `answer.status`.
 
 Two inputs raise before a request is sent. An empty list raises
 `ConfigurationError`, and so does a blank DOI.
@@ -90,8 +90,8 @@ split the list.
 
 | Field | Content |
 |---|---|
-| `DOI` | The DOI as echoed by the proxy |
-| `RA` | The agency name, or `None` for a status answer |
+| `doi` | The DOI as echoed by the proxy (wire name `DOI`) |
+| `agency` | The agency name, or `None` for a status answer (wire name `RA`) |
 | `status` | The error string, or `None` for a known DOI |
 
 Unknown extra fields pass through (`extra="allow"`). Every entry of the

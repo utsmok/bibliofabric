@@ -20,13 +20,7 @@ from bibliofabric.exceptions import ConfigurationError
 from ..config import OrcidSettings
 from ..dialect import ORCID_API_BASE_URL, ORCID_READ_PUBLIC_SCOPE, ORCID_TOKEN_URL
 from ..unwrapper import OrcidUnwrapper
-from .resources import (
-    ActivitiesSyncResource,
-    ExpandedSearchSyncResource,
-    PersonSyncResource,
-    RecordSyncResource,
-    SolrSearchSyncResource,
-)
+from .resources import ActivitiesSyncResource, PersonSyncResource, RecordsSyncResource
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +66,7 @@ class OrcidSyncClient(BaseApiSyncClient):
 
     Reads need no credentials. The client sends ``Accept: application/json``
     on every request; methods such as
-    :meth:`RecordResource.representation` ask for another representation and
+    :meth:`RecordsResource.representation` ask for another representation and
     return the body as text. A token lifts the public API daily read quota
     from 25,000 to 100,000 reads (registered public API clients only).
     ``settings.access_token`` travels as a bearer header. Without it, a
@@ -136,9 +130,9 @@ class OrcidSyncClient(BaseApiSyncClient):
         return {"Accept": "application/json"}
 
     @cached_property
-    def record(self) -> RecordSyncResource:
-        """The record summary resource."""
-        return RecordSyncResource(self)
+    def records(self) -> RecordsSyncResource:
+        """Record summaries and the two search routes."""
+        return RecordsSyncResource(self)
 
     @cached_property
     def person(self) -> PersonSyncResource:
@@ -149,16 +143,6 @@ class OrcidSyncClient(BaseApiSyncClient):
     def activities(self) -> ActivitiesSyncResource:
         """The activities summary, its sections, and single items."""
         return ActivitiesSyncResource(self)
-
-    @cached_property
-    def expanded_search(self) -> ExpandedSearchSyncResource:
-        """The expanded search route with profile fields per result."""
-        return ExpandedSearchSyncResource(self)
-
-    @cached_property
-    def search(self) -> SolrSearchSyncResource:
-        """The Solr-compatible search route."""
-        return SolrSearchSyncResource(self)
 
 
 __all__ = ["OrcidSyncClient"]

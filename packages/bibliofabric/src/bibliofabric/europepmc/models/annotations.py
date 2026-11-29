@@ -40,24 +40,8 @@ class ArticleAnnotations(BaseModel):
     annotations: list[Annotation] | None = None
 
 
-class AnnotationPage(BaseModel):
-    """One page of a cursor-paged annotations query.
-
-    ``by_entity``, ``by_provider``, ``by_relationship`` and ``by_section``
-    answer this shape; ``next_cursor_mark`` is the cursor to pass back. The
-    API signals exhaustion with ``-1.0``, which the client maps to ``None``.
-    """
-
-    model_config = ConfigDict(extra="allow")
-
-    cursor_mark: float | None = Field(None, alias="cursorMark")
-    next_cursor_mark: float | None = Field(None, alias="nextCursorMark")
-    articles: list[ArticleAnnotations] | None = None
-
-
 __all__ = [
     "Annotation",
-    "AnnotationPage",
     "AnnotationTag",
     "ArticleAnnotations",
 ]

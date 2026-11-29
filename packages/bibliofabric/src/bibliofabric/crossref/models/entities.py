@@ -94,7 +94,7 @@ class Member(EntityModel):
     last_status_check_time: float | None = Field(None, alias="last-status-check-time")
 
 
-class CrossRefType(EntityModel):
+class CrossrefType(EntityModel):
     """A Crossref work type (e.g. ``journal-article``)."""
 
     id: SafeStr | None = None

@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from bibliofabric import SafeList, SafeStr
 
-from .common import NormalizationError, Source
+from .common import NormalizationFailure, Source
 from .values import IntValue, TextValue
 
 
@@ -168,7 +168,7 @@ class ExternalIdentifier(_Element):
     type: SafeStr | None = Field(default=None, alias="external-id-type")
     value: SafeStr | None = Field(default=None, alias="external-id-value")
     normalized: TextValue | None = Field(default=None, alias="external-id-normalized")
-    normalized_error: NormalizationError | None = Field(
+    normalized_error: NormalizationFailure | None = Field(
         default=None, alias="external-id-normalized-error"
     )
     url: TextValue | None = Field(default=None, alias="external-id-url")

@@ -1,20 +1,24 @@
 """Client for the Zenodo vocabularies endpoints."""
 
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 from urllib.parse import quote
 
-import httpx
+from bibliofabric import BaseApiClient, OnError, Page, attached_request, validate_model
+from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
+from bibliofabric.paging import QueryDialect
 
-from bibliofabric import BaseApiClient, Page, attached_request, validate_model
-from bibliofabric.exceptions import APIError, ConfigurationError
-
-from ..dialect import (
-    TOP_LEVEL_VOCABULARIES,
-    ZENODO_MAX_PAGE_SIZE,
-    ZENODO_MAX_RESULT_WINDOW,
-)
+from ..dialect import TOP_LEVEL_VOCABULARIES, ZENODO_DIALECT
 from ..models import ZenodoVocabulary
+from .resources import ZenodoResource
+
+
+class _VocabularyEntries(ZenodoResource[ZenodoVocabulary]):
+    """Resource view of one vocabulary route; ``path`` is bound per name."""
+
+    path = "vocabularies"
+    model = ZenodoVocabulary
+    batch_size = 0
 
 
 class VocabulariesResource:
@@ -25,65 +29,134 @@ class VocabulariesResource:
     The four large ones have their own top-level routes, which the client
     picks for these names: ``funders``, ``awards``, ``affiliations``, and
     ``subjects`` (``/funders`` and so on). Unknown names answer 404. Entries
-    page like a search (``size``, ``page``, ``q``).
+    page like a search (``size``, ``page``, ``q``), so every method binds the
+    vocabulary name to the path of a private resource view and rides the
+    shared resource rails.
+
+    Raises:
+        ConfigurationError: ``name`` or ``id`` is blank, or a page would
+            cross the Elasticsearch ``max_result_window`` of 10,000 entries.
     """
 
-    def __init__(self, client: BaseApiClient) -> None:
+    def __init__(
+        self, client: BaseApiClient, *, dialect: QueryDialect | None = None
+    ) -> None:
         self._client = client
+        self._dialect = dialect if dialect is not None else ZENODO_DIALECT
+
+    def _scoped(self, name: str) -> _VocabularyEntries:
+        """Return a resource view bound to vocabulary ``name``."""
+        return _VocabularyEntries(
+            self._client, path=self._vocab_path(name), dialect=self._dialect
+        )
 
     async def search(
         self,
         name: str,
+        filters: Mapping[str, Any] | None = None,
         *,
         query: str | None = None,
         page: int | None = None,
         page_size: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[ZenodoVocabulary]:
         """Fetch one page of the entries of vocabulary ``name``."""
-        query_params = self._query_params(
-            query=query, page=page, page_size=page_size, params=params
-        )
-        response = await self._client.request(
-            "GET", self._vocab_path(name), params=query_params
-        )
-        body = self._client._parse_body(response)
-        unwrapper = self._client._unwrapper
-        request = attached_request(response)
-        return Page(
-            results=self._entries(
-                unwrapper.results(body), request=request, response=response
-            ),
-            total=unwrapper.total(body),
-            next_cursor=None,
-            page=page if page is not None else 1,
-            meta=unwrapper.meta(body),
+        return await self._scoped(name).search(
+            filters,
+            query=query,
+            page=page,
+            page_size=page_size,
+            on_error=on_error,
+            failures=failures,
+            params=params,
         )
 
     def iterate(
         self,
         name: str,
+        filters: Mapping[str, Any] | None = None,
         *,
         query: str | None = None,
         page_size: int | None = None,
         limit: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
-    ) -> AsyncIterator[ZenodoVocabulary]:
+    ) -> Any:
         """Iterate over every entry of vocabulary ``name``.
 
         ``limit`` stops early; a negative ``limit`` raises
         :class:`ConfigurationError` before any request, and ``limit=0``
         yields nothing without a request.
         """
-        if limit is not None and limit < 0:
-            raise ConfigurationError(f"limit must be non-negative, got {limit}.")
-        return self._iterate(
-            name,
+        return self._scoped(name).iterate(
+            filters,
             query=query,
             page_size=page_size,
             limit=limit,
+            on_error=on_error,
+            failures=failures,
+            on_page=on_page,
             params=params,
         )
+
+    async def collect(
+        self,
+        name: str,
+        filters: Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        page_size: int | None = None,
+        limit: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> list[ZenodoVocabulary]:
+        """Collect every entry of vocabulary ``name``, bounded by ``limit``."""
+        return await self._scoped(name).collect(
+            filters,
+            query=query,
+            page_size=page_size,
+            limit=limit,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+
+    async def first(
+        self,
+        name: str,
+        filters: Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        page_size: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> ZenodoVocabulary | None:
+        """Return the first entry of vocabulary ``name``, or ``None``."""
+        return await self._scoped(name).first(
+            filters,
+            query=query,
+            page_size=page_size,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+
+    async def count(
+        self,
+        name: str,
+        filters: Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> int:
+        """Return the number of entries of vocabulary ``name``."""
+        return await self._scoped(name).count(filters, query=query, params=params)
 
     async def get(self, name: str, id: str) -> ZenodoVocabulary:
         """Return one entry of vocabulary ``name``; 404 raises ``NotFoundError``."""
@@ -110,94 +183,14 @@ class VocabulariesResource:
             response=response,
         )
 
-    async def _iterate(
-        self,
-        name: str,
-        *,
-        query: str | None,
-        page_size: int | None,
-        limit: int | None,
-        params: Mapping[str, Any] | None,
-    ) -> AsyncIterator[ZenodoVocabulary]:
-        """Walk the pages of one vocabulary."""
-        page = 1
-        fetched = 0
-        if limit == 0:
-            return
-        while True:
-            got = await self.search(
-                name,
-                query=query,
-                page=page,
-                page_size=page_size,
-                params=params,
-            )
-            index = 0
-            while index < len(got.results):
-                yield got.results[index]
-                index += 1
-                fetched += 1
-                if limit is not None and fetched >= limit:
-                    return
-            if not got.results or (got.total is not None and fetched >= got.total):
-                return
-            page += 1
+    def _vocab_path(self, name: str) -> str:
+        """Return the route of vocabulary ``name``, URL-encoding it.
 
-    def _entries(
-        self,
-        records: list[Any],
-        *,
-        request: httpx.Request | None = None,
-        response: httpx.Response | None = None,
-    ) -> list[ZenodoVocabulary]:
-        """Validate the entries of one page against the vocabulary model."""
-        return [
-            validate_model(
-                ZenodoVocabulary,
-                record,
-                request=request,
-                response=response,
-            )
-            for record in records
-        ]
-
-    @staticmethod
-    def _query_params(
-        *,
-        query: str | None,
-        page: int | None,
-        page_size: int | None,
-        params: Mapping[str, Any] | None,
-    ) -> dict[str, Any]:
-        """Collect the query string of one vocabulary page request.
-
-        ``size`` clamps to ``ZENODO_MAX_PAGE_SIZE`` like on the record
-        search, and a ``page`` whose offset crosses the search window
-        (``ZENODO_MAX_RESULT_WINDOW``) raises :class:`ConfigurationError`
-        before any request.
+        The four large vocabularies route to their top-level path
+        (``funders`` and so on); anything else goes under
+        ``vocabularies/``. A name that carries a ``/`` would address a
+        different route, so it raises before any request.
         """
-        collected: dict[str, Any] = dict(params) if params else {}
-        if query is not None:
-            collected["q"] = query
-        size = (
-            ZENODO_MAX_PAGE_SIZE
-            if page_size is None
-            else min(page_size, ZENODO_MAX_PAGE_SIZE)
-        )
-        collected["size"] = size
-        effective_page = 1 if page is None else page
-        max_offset = ZENODO_MAX_RESULT_WINDOW - 1
-        offset = (effective_page - 1) * size
-        if offset > max_offset:
-            raise ConfigurationError(
-                f"Requested offset {offset} exceeds the maximum offset ({max_offset})."
-            )
-        if page is not None:
-            collected["page"] = page
-        return collected
-
-    @staticmethod
-    def _vocab_path(name: str) -> str:
         wanted = name.strip()
         if not wanted or "/" in wanted:
             raise ConfigurationError(f"{name!r} is not a Zenodo vocabulary name.")

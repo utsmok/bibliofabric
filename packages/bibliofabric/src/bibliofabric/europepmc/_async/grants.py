@@ -5,7 +5,9 @@ from typing import Any
 from urllib.parse import quote
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
+from bibliofabric._async.resources import walk_pages
 from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.paging import Page
 
 from ..models import GrantRecord, GrantsResponse
 from .resources import GRIST_API_BASE_URL
@@ -27,8 +29,8 @@ class GrantsResource:
 
     async def search(
         self, query: str, *, page: int = 1, params: Mapping[str, Any] | None = None
-    ) -> GrantsResponse:
-        """Search the grants database and return the typed envelope.
+    ) -> Page[GrantRecord]:
+        """Search the grants database and return one typed page.
 
         Args:
             query: Grist query string (free text or a field query such as
@@ -39,10 +41,21 @@ class GrantsResource:
                 string, which breaks Grist).
 
         Returns:
-            The typed envelope with ``hit_count`` (as the API reports it,
-            a string), the request echo, and the grant records.
+            One page of :class:`GrantRecord` objects; ``total`` is the
+            ``hitCount`` the API reports (a JSON string upstream, read as
+            an int). The route pages by page number, so ``next_cursor`` is
+            always ``None``.
         """
-        return await self._get(query, page, params)
+        response = await self._get(query, page, params)
+        records = (
+            response.record_list.record if response.record_list is not None else []
+        ) or []
+        total = (
+            int(response.hit_count)
+            if response.hit_count is not None and response.hit_count.isdigit()
+            else None
+        )
+        return Page(results=records, total=total, page=page)
 
     def iterate(
         self, query: str, *, limit: int | None = None
@@ -57,26 +70,15 @@ class GrantsResource:
         if limit is not None and limit < 0:
             raise ConfigurationError(f"limit must be non-negative, got {limit}.")
 
-        async def _generator() -> AsyncIterator[GrantRecord]:
-            page = 1
-            fetched = 0
-            while True:
-                if limit is not None and fetched >= limit:
-                    return
-                response = await self._get(query, page, None)
-                batch = (
-                    response.record_list.record if response.record_list else []
-                ) or []
-                for record in batch:
-                    yield record
-                    fetched += 1
-                    if limit is not None and fetched >= limit:
-                        return
-                if not batch:
-                    return
-                page += 1
+        async def fetch_page(state: str | None) -> tuple[list[GrantRecord], str | None]:
+            page = int(state) if state is not None else 1
+            response = await self._get(query, page, None)
+            records = (
+                response.record_list.record if response.record_list is not None else []
+            ) or []
+            return records, str(page + 1) if records else None
 
-        return _generator()
+        return walk_pages(fetch_page, lambda record: record, limit=limit)
 
     async def _get(
         self, query: str, page: int, params: Mapping[str, Any] | None

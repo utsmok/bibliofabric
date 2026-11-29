@@ -1,10 +1,26 @@
-"""Pydantic models for Europe PMC search results and their nested structures."""
+"""Pydantic models for Europe PMC article records and their nested structures."""
 
-from typing import Any
-
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from bibliofabric import SafeStr
+
+_YN_TRUE = frozenset({"y", "true"})
+_YN_FALSE = frozenset({"n", "false"})
+
+
+def _yn_to_bool(value: object) -> object:
+    """Map the API's ``"Y"``/``"N"`` flag strings to booleans.
+
+    The API answers these flags as ``"Y"``/``"N"``; any other string fails
+    validation loudly instead of silently turning into ``None``.
+    """
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in _YN_TRUE:
+            return True
+        if lowered in _YN_FALSE:
+            return False
+    return value
 
 
 class AuthorId(BaseModel):
@@ -262,11 +278,24 @@ class KeywordList(BaseModel):
     keyword: list[SafeStr] | None = None
 
 
-class SearchResult(BaseModel):
-    """One Europe PMC search result record.
+class BookOrReportDetails(BaseModel):
+    """The ``bookOrReportDetails`` block of a book or report record."""
+
+    model_config = ConfigDict(extra="allow")
+
+    book_title: str | None = Field(None, alias="bookTitle")
+    publisher: str | None = None
+
+
+class Article(BaseModel):
+    """One Europe PMC article record.
 
     A ``resultType=lite`` record carries the scalar fields; ``resultType=core``
-    fills in the nested structures. Unknown fields are kept (``extra="allow"``).
+    fills in the nested structures. The model backs the search results of
+    ``client.articles`` and ``client.preprints`` and the single records of
+    ``client.articles.get()``. Unknown fields are kept (``extra="allow"``);
+    the ``authors``, ``grants``, and other list properties read the nested
+    wrapper structures as plain lists.
     """
 
     model_config = ConfigDict(extra="allow")
@@ -283,7 +312,7 @@ class SearchResult(BaseModel):
     journal_volume: str | None = Field(None, alias="journalVolume")
     journal_issue: str | None = Field(None, alias="journalIssue")
     journal_issn: str | None = Field(None, alias="journalIssn")
-    book_or_report_details: dict[str, Any] | None = Field(
+    book_or_report_details: BookOrReportDetails | None = Field(
         None, alias="bookOrReportDetails"
     )
     page_info: str | None = Field(None, alias="pageInfo")
@@ -294,24 +323,20 @@ class SearchResult(BaseModel):
     pub_year: str | None = Field(None, alias="pubYear")
     pub_model: str | None = Field(None, alias="pubModel")
     language: str | None = None
-    pub_type_list: list[str] | dict[str, list[str]] | None = Field(
-        None, alias="pubTypeList"
-    )
-    in_epmc: SafeStr | None = Field(None, alias="inEPMC")
-    in_pmc: SafeStr | None = Field(None, alias="inPMC")
-    is_open_access: SafeStr | None = Field(None, alias="isOpenAccess")
-    has_pdf: SafeStr | None = Field(None, alias="hasPDF")
-    has_suppl: SafeStr | None = Field(None, alias="hasSuppl")
-    has_data: SafeStr | None = Field(None, alias="hasData")
-    has_references: SafeStr | None = Field(None, alias="hasReferences")
-    has_book: SafeStr | None = Field(None, alias="hasBook")
-    has_text_mined_terms: SafeStr | None = Field(None, alias="hasTextMinedTerms")
-    has_db_cross_references: SafeStr | None = Field(None, alias="hasDbCrossReferences")
-    has_evaluations: SafeStr | None = Field(None, alias="hasEvaluations")
-    has_labs_links: SafeStr | None = Field(None, alias="hasLabsLinks")
-    has_tm_accession_numbers: SafeStr | None = Field(
-        None, alias="hasTMAccessionNumbers"
-    )
+    pub_type_list: list[str] | None = Field(None, alias="pubTypeList")
+    in_epmc: bool | None = Field(None, alias="inEPMC")
+    in_pmc: bool | None = Field(None, alias="inPMC")
+    is_open_access: bool | None = Field(None, alias="isOpenAccess")
+    has_pdf: bool | None = Field(None, alias="hasPDF")
+    has_suppl: bool | None = Field(None, alias="hasSuppl")
+    has_data: bool | None = Field(None, alias="hasData")
+    has_references: bool | None = Field(None, alias="hasReferences")
+    has_book: bool | None = Field(None, alias="hasBook")
+    has_text_mined_terms: bool | None = Field(None, alias="hasTextMinedTerms")
+    has_db_cross_references: bool | None = Field(None, alias="hasDbCrossReferences")
+    has_evaluations: bool | None = Field(None, alias="hasEvaluations")
+    has_labs_links: bool | None = Field(None, alias="hasLabsLinks")
+    has_tm_accession_numbers: bool | None = Field(None, alias="hasTMAccessionNumbers")
     cited_by_count: int | None = Field(None, alias="citedByCount")
     first_publication_date: str | None = Field(None, alias="firstPublicationDate")
     first_index_date: str | None = Field(None, alias="firstIndexDate")
@@ -338,48 +363,94 @@ class SearchResult(BaseModel):
     auth_man: bool | None = Field(None, alias="authMan")
     nih_auth_man: bool | None = Field(None, alias="nihAuthMan")
     license: str | None = None
-    HitCount: int | None = None
+    hit_count: int | None = Field(None, alias="HitCount")
 
+    @field_validator(
+        "in_epmc",
+        "in_pmc",
+        "is_open_access",
+        "has_pdf",
+        "has_suppl",
+        "has_data",
+        "has_references",
+        "has_book",
+        "has_text_mined_terms",
+        "has_db_cross_references",
+        "has_evaluations",
+        "has_labs_links",
+        "has_tm_accession_numbers",
+        mode="before",
+    )
+    @classmethod
+    def _parse_yn_flags(cls, value: object) -> object:
+        return _yn_to_bool(value)
 
-class SearchRequest(BaseModel):
-    """The request echo that every Europe PMC search response carries."""
+    @field_validator("pub_type_list", mode="before")
+    @classmethod
+    def _unwrap_pub_type_list(cls, value: object) -> object:
+        """Accept the ``{"pubType": [...]}`` dict shape some sources send."""
+        if isinstance(value, dict):
+            return value.get("pubType")
+        return value
 
-    model_config = ConfigDict(extra="allow")
+    @property
+    def authors(self) -> list[Author]:
+        """The authors as a plain list, empty when the record carries none."""
+        return self.author_list.author or [] if self.author_list is not None else []
 
-    query_string: str | None = Field(None, alias="queryString")
-    result_type: str | None = Field(None, alias="resultType")
-    cursor_mark: str | None = Field(None, alias="cursorMark")
-    page_size: int | None = Field(None, alias="pageSize")
-    sort: str | None = None
-    synonym: bool | None = None
+    @property
+    def author_ids(self) -> list[AuthorId]:
+        """The author identifiers as a plain list, empty when absent."""
+        return (
+            self.author_id_list.author_id or []
+            if self.author_id_list is not None
+            else []
+        )
 
+    @property
+    def full_text_urls(self) -> list[FullTextUrl]:
+        """The full text URLs as a plain list, empty when absent."""
+        return (
+            self.full_text_url_list.full_text_url or []
+            if self.full_text_url_list is not None
+            else []
+        )
 
-class SearchResultList(BaseModel):
-    """The result list of a search response (``resultList``)."""
+    @property
+    def mesh_headings(self) -> list[MeshHeading]:
+        """The MeSH headings as a plain list, empty when absent."""
+        return (
+            self.mesh_heading_list.mesh_heading or []
+            if self.mesh_heading_list is not None
+            else []
+        )
 
-    model_config = ConfigDict(extra="allow")
+    @property
+    def chemicals(self) -> list[Chemical]:
+        """The chemicals as a plain list, empty when absent."""
+        return (
+            self.chemical_list.chemical or [] if self.chemical_list is not None else []
+        )
 
-    result: list[SearchResult] | None = None
+    @property
+    def keywords(self) -> list[str]:
+        """The keywords as plain strings, empty when absent."""
+        return self.keyword_list.keyword or [] if self.keyword_list is not None else []
 
+    @property
+    def grants(self) -> list[ArticleGrant]:
+        """The funding grants as a plain list, empty when absent."""
+        return self.grants_list.grant or [] if self.grants_list is not None else []
 
-class SearchResponse(BaseModel):
-    """The raw envelope of a ``/search`` response.
-
-    ``Resource.search()`` returns :class:`Page` objects built from this
-    envelope; the model is exported for callers who want the whole envelope.
-    """
-
-    model_config = ConfigDict(extra="allow")
-
-    version: str | None = None
-    hit_count: int | None = Field(None, alias="hitCount")
-    request: SearchRequest | None = None
-    result_list: SearchResultList | None = Field(None, alias="resultList")
-    next_cursor_mark: str | None = Field(None, alias="nextCursorMark")
-    page_next_cursor_mark: str | None = Field(None, alias="pageNextCursorMark")
+    @property
+    def subsets(self) -> list[Subset]:
+        """The journal subsets as a plain list, empty when absent."""
+        return self.subset_list.subset or [] if self.subset_list is not None else []
 
 
 __all__ = [
+    "Article",
+    "BookOrReportDetails",
     "Author",
     "DataLinksTag",
     "DataLinksTagsList",
@@ -406,8 +477,4 @@ __all__ = [
     "MeshHeadingList",
     "MeshQualifierList",
     "MeshQualifier",
-    "SearchRequest",
-    "SearchResponse",
-    "SearchResult",
-    "SearchResultList",
 ]

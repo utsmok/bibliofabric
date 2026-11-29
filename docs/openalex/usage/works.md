@@ -114,7 +114,7 @@ print(total)
 
 ## Fetch many works at once
 
-`batch_get_by_doi()` and `batch_get_by_openalex_id()` fetch a list of works as pipe-joined OR filters, chunked into groups of 100 (OpenAlex's OR cap) and requested concurrently. Both return a `dict` keyed by the normalized id, and records that do not exist are absent from it. `batch_get(ids, field=..., batch_size=...)` is the generic form for other fields such as `pmid`.
+`batch_get_by_doi()` fetches a list of works as pipe-joined OR filters, chunked into groups of 100 (OpenAlex's OR cap) and requested concurrently. It returns a `dict` keyed by the normalized id, and records that do not exist are absent from it. `batch_get(ids, field=..., batch_size=...)` is the generic form for other fields such as `pmid` or OpenAlex ids (`field="id"`).
 
 ```python
 works = await client.works.batch_get_by_doi(
@@ -162,10 +162,10 @@ For the typed edges with their link types, use [links](links.md) instead.
 
 ## Draw a random sample
 
-`sample(n)` sends `sample=n` (at most 10,000) and an optional `seed` for reproducible draws. `sample()` exists on every resource client; the works version also accepts `corpus`, `include_parts`, `include_pulled`, and `rerank`. `page.total` reports the sample size, not the size of the filtered corpus.
+`sample(sample_size=n)` sends `sample=n` (at most 10,000) and an optional `seed` for reproducible draws. `sample()` exists on every resource client; the works version also accepts `corpus`, `include_parts`, `include_pulled`, and `rerank`. `page.total` reports the sample size, not the size of the filtered corpus.
 
 ```python
-page = await client.works.sample(5, seed=42)
+page = await client.works.sample(sample_size=5, seed=42)
 print(page.total, [work.id for work in page.results])
 ```
 
@@ -178,7 +178,7 @@ print(page.total, [work.id for work in page.results])
 `group_by()` returns `Page[GroupByBucket]`, one bucket per value of a field, up to 200 buckets per call. `group_by()` and its cursor-paged `iterate_group_by()` exist on every resource client. Multi-field group-by (`"type,publication_year"`) nests the deeper dimensions in `bucket.groups`.
 
 ```python
-page = await client.works.group_by("type")
+page = await client.works.group_by(field="type")
 print(page.total, len(page.results))
 for bucket in page.results[:3]:
     print(bucket.key, bucket.count)

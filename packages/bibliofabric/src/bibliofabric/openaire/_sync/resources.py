@@ -16,7 +16,6 @@ from bibliofabric import (
     unsupported_operation,
     validate_model,
 )
-from bibliofabric._sync._concurrency import run_bounded
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.ids import is_doi, normalize_doi, normalize_orcid
 from bibliofabric.paging import Page, QueryDialect
@@ -63,7 +62,7 @@ class GraphSyncResource[E: BaseModel](SyncResource[E]):
     Sends all filter criteria as one V4 ``filter`` expression, validates sort
     fields per entity, serves single-entity ``get()`` through the V3 by-id
     route (V4 has none), enforces offset and OR-list limits client-side, and
-    exposes typed ``facets``/``group_by`` helpers.
+    exposes a typed ``facets`` helper.
     """
 
     dialect: ClassVar[QueryDialect] = GRAPH_DIALECT
@@ -204,32 +203,9 @@ class GraphSyncResource[E: BaseModel](SyncResource[E]):
             if isinstance(buckets, dict)
         }
 
-    def group_by(
-        self,
-        field: str,
-        *,
-        filters: BaseModel | Mapping[str, Any] | None = None,
-        query: str | None = None,
-    ) -> dict[str, int]:
-        """Return counts per value of ``field`` without fetching records.
-
-        ``group_by`` is an aggregation-only mode: the response carries counts
-        and an empty ``results`` list.
-        """
-        cleaned = field.strip()
-        if not cleaned:
-            raise ConfigurationError("group_by() requires a non-empty field name.")
-        page = self.search(
-            filters, query=query, page_size=1, params={"group_by": cleaned}
-        )
-        raw = (page.meta.get("facets") or {}).get(cleaned)
-        if not isinstance(raw, dict):
-            return {}
-        return {value: int(count) for value, count in raw.items()}
-
 
 class DataSourcesSyncResource(GraphSyncResource[DataSource]):
-    """V4 data sources endpoint: search, iterate, count, facets, group_by.
+    """V4 data sources endpoint: search, iterate, count, facets.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
     """
@@ -239,7 +215,7 @@ class DataSourcesSyncResource(GraphSyncResource[DataSource]):
 
 
 class OrganizationsSyncResource(GraphSyncResource[Organization]):
-    """V4 organizations endpoint: search, iterate, count, facets, group_by.
+    """V4 organizations endpoint: search, iterate, count, facets.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
     """
@@ -272,7 +248,7 @@ class OrganizationsSyncResource(GraphSyncResource[Organization]):
 
 
 class PersonsSyncResource(GraphSyncResource[Person]):
-    """V4 persons endpoint: search, iterate, count, facets, group_by.
+    """V4 persons endpoint: search, iterate, count, facets.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
     Batch lookups by ORCID use an OR expression over ``ids.original``.
@@ -280,7 +256,6 @@ class PersonsSyncResource(GraphSyncResource[Person]):
 
     path = "v4/persons"
     model = Person
-    batch_size = 50
 
     def get(
         self,
@@ -311,11 +286,11 @@ class PersonsSyncResource(GraphSyncResource[Person]):
 
     def _record_keys(self, entity: Person, field: str) -> list[str]:
         if field == "ids.original":
-            keys = [normalize_orcid(value) for value in entity.originalId]
+            keys = [normalize_orcid(value) for value in entity.original_ids]
             keys.extend(
                 normalize_orcid(entry.value)
                 for entry in entity.pid
-                if entry.typeCode.lower() == "orcid" and entry.value
+                if entry.type_code.lower() == "orcid" and entry.value
             )
             return list(dict.fromkeys(keys))
         return super()._record_keys(entity, field)
@@ -343,7 +318,7 @@ class PersonsSyncResource(GraphSyncResource[Person]):
 
 
 class ProjectsSyncResource(GraphSyncResource[Project]):
-    """V4 projects endpoint: search, iterate, count, facets, group_by.
+    """V4 projects endpoint: search, iterate, count, facets.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
     """
@@ -364,7 +339,7 @@ class LinksSyncResource(SyncResource[Relation]):
 
     Relation records carry no id and the route has no by-id form, so
     ``get``, ``exists``, and ``batch_get`` raise :class:`ConfigurationError`;
-    reach this route through ``client.research_products.search_links()``.
+    reach this route through ``client.research_products.relations()``.
     """
 
     path = "v3/research-products/links"
@@ -372,15 +347,13 @@ class LinksSyncResource(SyncResource[Relation]):
     dialect = LINKS_DIALECT
     batch_size = 0
 
-    get = unsupported_operation("get", use="client.research_products.search_links()")
-    exists = unsupported_operation(
-        "exists", use="client.research_products.search_links()"
-    )
+    get = unsupported_operation("get", use="client.research_products.relations()")
+    exists = unsupported_operation("exists", use="client.research_products.relations()")
     batch_get = unsupported_operation(
-        "batch_get", use="client.research_products.search_links()"
+        "batch_get", use="client.research_products.relations()"
     )
 
-    def get_relations_info(self) -> list[RelationInfo]:
+    def relation_types(self) -> list[RelationInfo]:
         """Return the relation types the links endpoint can produce."""
         response = self._client.request("GET", f"{self.path}/relations-info")
         payload = self._client._parse_body(response)
@@ -402,7 +375,7 @@ class LinksSyncResource(SyncResource[Relation]):
 
 
 class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
-    """V4 research products endpoint: search, iterate, count, facets, group_by.
+    """V4 research products endpoint: search, iterate, count, facets.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
     Batch lookups use OR expressions over ``id`` and ``ids.doi``.
@@ -421,7 +394,10 @@ class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
             "impulse",
         }
     )
-    batch_size = 50
+
+    def __init__(self, client: BaseApiSyncClient) -> None:
+        super().__init__(client)
+        self._links = LinksSyncResource(client)
 
     def get(
         self,
@@ -449,10 +425,6 @@ class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
                 )
             return record
         return super().get(id, select=select, params=params)
-
-    def __init__(self, client: BaseApiSyncClient, links: LinksSyncResource) -> None:
-        super().__init__(client)
-        self._links = links
 
     def _record_keys(self, entity: ResearchProduct, field: str) -> list[str]:
         if field == "ids.doi":
@@ -492,47 +464,7 @@ class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
             page_size=page_size,
         )
 
-    def get_fields(
-        self,
-        ids: Sequence[str],
-        fields: Sequence[str],
-        *,
-        batch_size: int | None = None,
-        concurrency: int = 4,
-    ) -> list[ResearchProduct]:
-        """Sparse-fetch ``fields`` for known ids in bounded, concurrent chunks.
-
-        Combines the V4 ``select`` parameter with an ``id`` OR-filter (at most
-        50 ids per chunk). The returned records carry only the requested
-        fields; every other model field stays at its default.
-        """
-        selected = [field.strip() for field in fields if field and field.strip()]
-        if not selected:
-            raise ConfigurationError("get_fields() requires at least one field name.")
-        size = self.batch_size if batch_size is None else batch_size
-        if size <= 0 or size > MAX_OR_VALUES:
-            raise ConfigurationError(
-                f"batch_size must be between 1 and {MAX_OR_VALUES}, got {size}."
-            )
-        if concurrency <= 0:
-            raise ConfigurationError(
-                f"concurrency must be positive, got {concurrency}."
-            )
-        wanted = list(
-            dict.fromkeys(norm for raw in ids if (norm := self._normalize_id(raw)))
-        )
-        if not wanted:
-            return []
-        chunks = [wanted[start : start + size] for start in range(0, len(wanted), size)]
-
-        def fetch_chunk(chunk: list[str]) -> list[ResearchProduct]:
-            page = self.search({"id": chunk}, select=selected, page_size=len(chunk))
-            return page.results
-
-        chunk_results = run_bounded(fetch_chunk, chunks, concurrency)
-        return [record for group in chunk_results for record in group]
-
-    def search_links(
+    def relations(
         self,
         filters: LinksFilters | Mapping[str, Any] | None = None,
         *,
@@ -542,7 +474,7 @@ class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
         """Fetch one page of relations from the Graph links route."""
         return self._links.search(filters, page=page, page_size=page_size)
 
-    def iterate_links(
+    def iterate_relations(
         self,
         filters: LinksFilters | Mapping[str, Any] | None = None,
         *,
@@ -566,9 +498,9 @@ class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
             on_page=on_page,
         )
 
-    def get_relations_info(self) -> list[RelationInfo]:
+    def relation_types(self) -> list[RelationInfo]:
         """Return the relation types the links endpoint can produce."""
-        return self._links.get_relations_info()
+        return self._links.relation_types()
 
 
 def _records(payload: Any) -> list[Any]:
@@ -609,8 +541,8 @@ class ScholixSyncResource:
     that shares the Graph client's credentials and settings but throttles
     itself to one request per second (the host sends no rate-limit headers).
 
-    V3 is the default surface. Queries carrying ``linkProvider`` are routed to
-    V2 because V3 silently ignores ``linkProvider``. Queries carrying
+    V3 is the default surface. Queries carrying ``link_provider`` are routed to
+    V2 because V3 silently ignores ``link_provider``. Queries carrying
     ``from_date`` or ``to_date`` raise :class:`ConfigurationError` because V3
     returns zero rows for date filters and V2 silently ignores date parameters.
     """
@@ -650,7 +582,7 @@ class ScholixSyncResource:
         if filters is None:
             return False
         if isinstance(filters, ScholixFilters):
-            return filters.linkProvider is not None
+            return filters.link_provider is not None
         return filters.get("linkProvider") is not None
 
     def _select_target(
@@ -661,7 +593,7 @@ class ScholixSyncResource:
             return self._v2
         return self._v3
 
-    def search_links(
+    def search(
         self,
         filters: ScholixFilters | Mapping[str, Any] | None = None,
         *,
@@ -670,14 +602,14 @@ class ScholixSyncResource:
     ) -> Page[ScholixRelationship]:
         """Fetch one page of links as typed records.
 
-        Queries with ``linkProvider`` route to V2 (V3 silently ignores it);
+        Queries with ``link_provider`` route to V2 (V3 silently ignores it);
         everything else goes to V3. Passing ``from_date`` or ``to_date`` raises
         :class:`ConfigurationError`.
         """
         target = self._select_target(filters)
         return target.search(filters, page=page, page_size=page_size)
 
-    def iterate_links(
+    def iterate(
         self,
         filters: ScholixFilters | Mapping[str, Any] | None = None,
         *,
@@ -689,53 +621,13 @@ class ScholixSyncResource:
     ) -> Iterator[ScholixRelationship]:
         """Iterate over all matching links, 99 per page.
 
-        See :meth:`search_links` for V2/V3 routing rules and date-filter
+        See :meth:`search` for V2/V3 routing rules and date-filter
         rejection. The route has no cursor, so page windows are not pinned; the
         iterator stops on an empty page or when the reported total has been
         fetched.
         """
         target = self._select_target(filters)
         return target.iterate(
-            filters,
-            page_size=page_size,
-            limit=limit,
-            on_error=on_error,
-            failures=failures,
-            on_page=on_page,
-        )
-
-    def search_links_v2(
-        self,
-        filters: ScholixFilters | Mapping[str, Any] | None = None,
-        *,
-        page: int | None = None,
-        page_size: int | None = None,
-    ) -> Page[ScholixRelationship]:
-        """Fetch one page of links from the V2 endpoint.
-
-        Passing ``from_date`` or ``to_date`` raises :class:`ConfigurationError`
-        because V2 silently ignores date parameters.
-        """
-        self._reject_date_filter(filters)
-        return self._v2.search(filters, page=page, page_size=page_size)
-
-    def iterate_links_v2(
-        self,
-        filters: ScholixFilters | Mapping[str, Any] | None = None,
-        *,
-        page_size: int | None = None,
-        limit: int | None = None,
-        on_error: OnError = "raise",
-        failures: list[ValidationError] | None = None,
-        on_page: Callable[[int, str | None], Any] | None = None,
-    ) -> Iterator[ScholixRelationship]:
-        """Iterate over all matching links from the V2 endpoint.
-
-        Passing ``from_date`` or ``to_date`` raises :class:`ConfigurationError`
-        because V2 silently ignores date parameters.
-        """
-        self._reject_date_filter(filters)
-        return self._v2.iterate(
             filters,
             page_size=page_size,
             limit=limit,
@@ -771,7 +663,7 @@ class ScholixSyncResource:
             for entry in _records(payload)
         ]
 
-    def get_kpi(self) -> str:
+    def kpi(self) -> str:
         """Return the Scholexplorer Prometheus KPI document."""
         response = self._client.request("GET", "kpi/getKPI")
         return response.text

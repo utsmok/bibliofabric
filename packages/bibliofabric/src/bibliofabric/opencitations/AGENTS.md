@@ -15,14 +15,13 @@ OpenCitationsClient / OpenCitationsSyncClient   # _async/client.py -> _sync/clie
 | File(s) | Role |
 |---|---|
 | `_async/client.py` | `OpenCitationsClient(BaseApiClient)`. No credentials. `default_headers` sends `Accept: application/json`; a `mailto=` constructor shortcut sets the contact address in the `User-Agent`. Exposes `index` and `meta` as cached properties. |
-| `_async/resources.py` | `IndexClient` and `MetaClient`: one async method per API operation, shared `_row_params()` (require/filter/sort/format validation with matching `sort` parentheses, repeated parameters URL-encoded into the path), the `_fetch_rows()`/`_fetch_count()` helpers (a JSON body that is not a list raises `APIError` with the request and response attached; the CSV check compares the content type case-insensitively), and `sparql()`/`sparql_text()` through `_send_sparql()` (the method is uppercased and must be `GET` or `POST`). |
+| `_async/resources.py` | `IndexResource` and `MetaResource`: one async method per API operation, shared `_row_params()` (require/filters/sort/output_format validation with matching `sort` parentheses, repeated parameters URL-encoded into the path; the Python parameters are `filters` and `output_format`, the wire names stay `filter` and `format`), the `_fetch_rows()`/`_fetch_count()` helpers (a JSON body that is not a list raises `APIError` with the request and response attached; counts return `int`, an empty list counts as `0`; the CSV check compares the content type case-insensitively), and `sparql()`/`sparql_text()` through `_send_sparql()` (the method is uppercased and must be `GET` or `POST`). `MetaResource.by_author()`/`by_editor()` return the works a person authored or edited. |
 | `dialect.py` | Constants: the API base URL, the `index/v2` and `meta/v1` path prefixes, the two SPARQL endpoint URLs, the `__` multi-id separator, the accepted formats, and the identifier scheme sets per API. |
 | `ids.py` | `ParsedIdentifier(scheme, value)`, `parse_identifiers()` for the space-separated `citing`/`cited`/`id` strings, and the `normalize_*` validators that prefix a bare DOI or resolver URL, a bare ORCID iD, and a hyphenated bare ISSN when the operation accepts the scheme, and raise `ConfigurationError` for whitespace and unsupported schemes, returning the identifier percent-encoded for the URL path. `normalize_meta_ids()` splits a packed string only between identifiers it recognizes, so one identifier whose value carries `__` stays whole. |
-| `csvparse.py` | `parse_csv_rows()` reads the `format=csv` tables; the CSV header repeats the JSON field names, so rows validate into the same models. |
-| `unwrapper.py` | `OpenCitationsUnwrapper`: top-level JSON list envelopes, `total` = list length, no cursor, no meta. The resource clients read responses directly; the unwrapper satisfies the `BaseApiClient` constructor. |
+| `csvparse.py` | `parse_csv_rows()` reads the `output_format="csv"` tables; the CSV header repeats the JSON field names, so rows validate into the same models. Internal; not exported. |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
 | `config.py` | `OpenCitationsSettings(BaseApiSettings)`, env prefix `OPENCITATIONS_`, `.env` support, `get_settings()` cached. Defaults: 3 requests per second (documented 180/min), concurrency 3. |
-| `models/` | `Citation` (with `citing_identifiers`/`cited_identifiers` properties), `Count` (coerces the returned string to `int`), `MetadataRecord` (with `identifiers`, `authors`, `editors` properties), `SparqlResult` (with `rows()`), `SparqlHead`, `SparqlResults`, `SparqlBinding`, all `extra="allow"`, SafeStr fields where the API answers strings. |
+| `models/` | `Citation` (with `citing_identifiers`/`cited_identifiers` properties), `Count` (coerces the returned string to `int`), `MetadataRecord` (with `identifiers`, `authors`, `editors` properties), all `extra="allow"`, SafeStr fields where the API answers strings. The SPARQL 1.1 JSON models (`SparqlResult`, `SparqlHead`, `SparqlResults`, `SparqlBinding`, `SparqlBindingValue`) live in the core (`bibliofabric.sparql`) and are re-exported from the package. |
 
 ## Conventions
 
@@ -37,9 +36,13 @@ OpenCitationsClient / OpenCitationsSyncClient   # _async/client.py -> _sync/clie
   because `BaseApiClient.request` types `params` as a mapping without
   repeated keys.
 - An unknown identifier answers HTTP 200. Row operations answer `[]` and
-  return `[]`; `citation()` returns `None`. The count operations answered a
-  zero row (`[{"count": "0"}]`) on 2026-11-28 and `[]` on 2026-11-27, so
-  `citation_count()` and friends return `0` or `None`.
+  return `[]`; `citation()` returns `None`; the count operations return
+  `int` and count an empty answer list as `0` (a zero row was verified on
+  2026-11-28, an empty list on 2026-11-27).
+- Exports: the package re-exports the client pair, the resource pair, the
+  settings class, the row models, the `ids` helpers, and the core SPARQL
+  models. It does not re-export exceptions, `parse_csv_rows`, unwrappers,
+  or dialect constants (N7).
 - Counts arrive as strings (`{"count": "57"}`) and are coerced by `Count`.
 - A JSON body that is not a list raises `APIError` with the request and
   response attached; a row that fails its model raises

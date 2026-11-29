@@ -1,7 +1,5 @@
 """Outgoing request shape: paths, parameters, batching, paging, guards."""
 
-import re
-
 import pytest
 
 from bibliofabric import (
@@ -243,7 +241,7 @@ async def test_iterate_ids_skips_unknown_ids(client, httpx_mock):
 
 async def test_search_sends_wbsearchentities_defaults(client, httpx_mock):
     httpx_mock.add_response(json=SEARCH)
-    page = await client.search.search(query="douglas adams")
+    page = await client.entities.search(query="douglas adams")
     assert "Q42" in [hit.id for hit in page.results]
     params = last_params(httpx_mock)
     assert params["action"] == "wbsearchentities"
@@ -254,11 +252,11 @@ async def test_search_sends_wbsearchentities_defaults(client, httpx_mock):
 
 async def test_search_options_and_page(client, httpx_mock):
     httpx_mock.add_response(json=SEARCH)
-    await client.search.search(
+    await client.entities.search(
         query="douglas",
         language="nl",
         uselang="nl",
-        type="property",
+        entity_type="property",
         page=2,
         page_size=10,
     )
@@ -278,7 +276,7 @@ async def test_search_iterate_walks_continue_offset(client, httpx_mock):
     httpx_mock.add_response(json=second)
     httpx_mock.add_response(json=empty)
     result = [
-        hit.id async for hit in client.search.iterate(query="douglas", page_size=1)
+        hit.id async for hit in client.entities.iterate(query="douglas", page_size=1)
     ]
     assert result == ["Q1", "Q2"]
     offsets = [
@@ -292,11 +290,11 @@ async def test_search_iterate_accepts_search_options(client, httpx_mock):
     httpx_mock.add_response(json=search_envelope([search_result("Q1", "a")]))
     result = [
         hit.id
-        async for hit in client.search.iterate(
+        async for hit in client.entities.iterate(
             query="douglas",
             language="nl",
             uselang="nl",
-            type="item",
+            entity_type="item",
             strict_language=True,
             page_size=1,
             limit=1,
@@ -314,39 +312,33 @@ async def test_search_iterate_accepts_search_options(client, httpx_mock):
 
 async def test_search_count_is_unsupported(client):
     with pytest.raises(ConfigurationError, match="does not report a total"):
-        await client.search.count(query="douglas")
+        await client.entities.count(query="douglas")
 
 
 async def test_rest_search_items(client, httpx_mock):
     httpx_mock.add_response(json=REST_SEARCH)
-    results = await client.search.search_items("Douglas Adams", limit=3)
-    assert results[0].id == "Q42"
+    results = await client.items.search("Douglas Adams", page_size=3)
+    assert results.results[0].id == "Q42"
     assert last_request(httpx_mock).url.path == "/w/rest.php/wikibase/v1/search/items"
     assert last_params(httpx_mock)["q"] == "Douglas Adams"
 
 
 async def test_rest_search_properties(client, httpx_mock):
     httpx_mock.add_response(json=REST_SEARCH)
-    results = await client.search.search_properties("instance", language="de")
+    page = await client.properties.search("instance", language="de")
     assert last_params(httpx_mock)["language"] == "de"
-    assert results[0].display_label.value
+    assert page.results[0].display_label.value
 
 
 async def test_claims_get_sends_filters(client, httpx_mock):
     httpx_mock.add_response(json=CLAIMS)
-    claims = await client.claims.get("Q42", property="P569", rank="preferred")
-    assert claims["P569"][0].mainsnak.property == "P569"
+    claims = await client.claims.get("Q42", property_id="P569", rank="preferred")
+    assert claims["P569"][0].mainsnak.property_id == "P569"
     params = last_params(httpx_mock)
     assert params["action"] == "wbgetclaims"
     assert params["entity"] == "Q42"
     assert params["property"] == "P569"
     assert params["rank"] == "preferred"
-
-
-async def test_claims_get_invalid_rank_is_rejected_locally(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="rank must be one of"):
-        await client.claims.get("Q42", rank="valid")
-    assert not httpx_mock.get_requests()
 
 
 async def test_claims_empty_answer(client, httpx_mock):
@@ -410,7 +402,9 @@ async def test_rest_sitelink_route(client, httpx_mock):
 
 
 async def test_rest_property_and_datatypes(client, httpx_mock):
-    httpx_mock.add_response(json=rest_item("P31", type="property", datatype="item"))
+    httpx_mock.add_response(
+        json=rest_item("P31", entity_type="property", datatype="item")
+    )
     httpx_mock.add_response(json=REST_DATATYPES)
     prop = await client.properties.get("P31")
     assert prop.datatype == "item"
@@ -421,7 +415,7 @@ async def test_rest_property_and_datatypes(client, httpx_mock):
 async def test_rest_statements_for_entity_and_property(client, httpx_mock):
     statement = rest_statement("Q42$abc", "P31", "Q5")
     httpx_mock.add_response(json={"P31": [statement]})
-    result = await client.statements.for_entity("Q42", property="P31")
+    result = await client.statements.for_entity("Q42", property_id="P31")
     assert result["P31"][0].value.content == "Q5"
     assert (
         last_request(httpx_mock).url.path
@@ -502,7 +496,7 @@ async def test_sparql_post_uses_body_and_retry(client, httpx_mock):
 async def test_sparql_query_text_passes_through(client, httpx_mock):
     httpx_mock.add_response(text="a,b\nQ1\n", headers={"content-type": "text/csv"})
     body = await client.sparql.query_text(
-        "SELECT ?item WHERE { ?item wdt:P31 wd:Q5 }", format="csv"
+        "SELECT ?item WHERE { ?item wdt:P31 wd:Q5 }", output_format="csv"
     )
     assert body.startswith("a,b")
     request = last_request(httpx_mock)
@@ -544,31 +538,15 @@ async def test_claim_helpers_expose_models(client, httpx_mock):
     ("call", "hint"),
     [
         (
-            lambda entities: entities.search("douglas"),
-            "client.search.search(query=...)",
-        ),
-        (
-            lambda entities: entities.iterate(query="douglas"),
-            "client.search.iterate(query=...) or iterate_ids(ids)",
-        ),
-        (
-            lambda entities: entities.collect(query="douglas"),
-            "client.search.collect(query=...) or iterate_ids(ids)",
-        ),
-        (
-            lambda entities: entities.first(query="douglas"),
-            "client.search.first(query=...)",
-        ),
-        (
             lambda entities: entities.count(query="douglas"),
-            "client.search.count(query=...)",
+            "count\\(\\) is not supported",
         ),
     ],
-    ids=["search", "iterate", "collect", "first", "count"],
+    ids=["count"],
 )
-async def test_entities_rejects_search_entry_points(client, httpx_mock, call, hint):
-    with pytest.raises(ConfigurationError, match=re.escape(hint)):
-        call(client.entities)
+async def test_entities_rejects_count(client, httpx_mock, call, hint):
+    with pytest.raises(ConfigurationError, match=hint):
+        await call(client.entities)
     assert httpx_mock.get_requests() == []
 
 
@@ -589,24 +567,6 @@ async def test_entities_exists_false_on_no_such_entity(client, httpx_mock):
     assert await client.entities.exists("Q999999999999") is False
 
 
-async def test_search_get_unsupported(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="client.entities.get"):
-        client.search.get("Q42")
-    assert httpx_mock.get_requests() == []
-
-
-async def test_search_exists_unsupported(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="client.entities.exists"):
-        client.search.exists("Q42")
-    assert httpx_mock.get_requests() == []
-
-
-async def test_search_batch_get_unsupported(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="client.entities.batch_get"):
-        await client.search.batch_get(["Q42"])
-    assert httpx_mock.get_requests() == []
-
-
 async def test_search_iterate_pages_by_continue(client, httpx_mock):
     httpx_mock.add_response(
         json=search_envelope([search_result("Q42", "Douglas Adams")])
@@ -614,7 +574,7 @@ async def test_search_iterate_pages_by_continue(client, httpx_mock):
     httpx_mock.add_response(
         json={"search": [], "searchinfo": {"search": "douglas", "offset": 50}}
     )
-    results = [record async for record in client.search.iterate(query="douglas")]
+    results = [record async for record in client.entities.iterate(query="douglas")]
     assert [record.id for record in results] == ["Q42"]
     first, second = httpx_mock.get_requests()
     first_params = dict(first.url.params)

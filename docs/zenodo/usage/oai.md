@@ -52,7 +52,7 @@ print(page.resumption_token.complete_list_size)
 
 ## List records and identifiers
 
-`list_records()` and `list_identifiers()` take a `metadata_prefix` and optional `from_`, `until`, and `set` (dates in `YYYY-MM-DD`, sets like `user-ror-data`). `iterate_records()` and `iterate_identifiers()` follow the resumption tokens until the repository reports the end of the list:
+`list_records()` and `list_identifiers()` take an optional `metadata_prefix` (`oai_dc` by default; Zenodo also serves `datacite`) and optional `from_`, `until`, and `oai_set` (dates in `YYYY-MM-DD`, sets like `user-ror-data`). `iterate_records()` and `iterate_identifiers()` follow the resumption tokens until the repository reports the end of the list:
 
 ```python
 page = await client.oai.list_records("oai_dc", from_="2026-11-20")
@@ -66,7 +66,7 @@ oai:zenodo.org:24234890 oai_dc
 
 ```python
 shown = 0
-async for header in client.oai.iterate_identifiers("oai_dc", set="user-ror-data"):
+async for header in client.oai.iterate_identifiers(oai_set="user-ror-data"):
     print(header.identifier, header.datestamp)
     shown += 1
     if shown == 3:

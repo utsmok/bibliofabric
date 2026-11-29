@@ -24,7 +24,7 @@ def main() -> None:
         for id, paper in found.items():
             print(id, "->", paper.versioned_id, (paper.title or "")[:60])
 
-        total = client.query.count("cat:cs.CL AND au:bengio")
+        total = client.query.count(query="cat:cs.CL AND au:bengio")
         print(f"cs.CL papers by Bengio: {total}")
 
 

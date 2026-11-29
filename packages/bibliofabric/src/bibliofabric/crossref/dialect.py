@@ -89,7 +89,7 @@ CrossrefUnpagedDialect = QueryDialect(
 )
 
 
-def _split_sort(sort: str | Sequence[str]) -> tuple[str, str | None]:
+def split_sort(sort: str | Sequence[str]) -> tuple[str, str | None]:
     """Split a sort request into ``(field, order)``.
 
     Accepts ``"field"``, ``"field:asc"``, or ``"field:desc"``. Crossref takes
@@ -110,7 +110,7 @@ def _split_sort(sort: str | Sequence[str]) -> tuple[str, str | None]:
         raise ConfigurationError(
             f"Crossref accepts a single sort field, got {len(sort)}: {list(sort)!r}."
         )
-    return _split_sort(sort[0])
+    return split_sort(sort[0])
 
 
 def _format_filter_value(value: Any) -> str:
@@ -120,7 +120,7 @@ def _format_filter_value(value: Any) -> str:
     return str(value)
 
 
-def _serialize_filters(filters: Mapping[str, Any]) -> str:
+def serialize_filters(filters: Mapping[str, Any]) -> str:
     """Join filter criteria into Crossref's single ``filter`` parameter.
 
     List values repeat the key (``doi:a,doi:b`` is the OR form; the pipe

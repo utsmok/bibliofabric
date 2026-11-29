@@ -13,35 +13,37 @@ from bibliofabric.semanticscholar import SemanticScholarClient
 
 
 async def run(client: SemanticScholarClient) -> None:
-    papers = await client.papers.batch(
+    papers = await client.papers.batch_get(
         [
             "10.1038/nature12373",  # bare DOI
             "https://doi.org/10.18637/jss.v046.i03",  # resolver URL
             "ARXIV:2106.15928",
             "DOI:10.9999/not-a-real-doi",  # unknown; dropped
         ],
-        fields=["title", "year", "citationCount"],
+        select=["title", "year", "citationCount"],
     )
     print(f"batch found {len(papers)} papers:")
-    for paper in papers:
+    for paper in papers.values():
         print(" ", paper.year, paper.title)
 
-    seed = await client.papers.get("ARXIV:1706.03762", fields=["title", "year"])
-    assert seed.paperId is not None
+    seed = await client.papers.get("ARXIV:1706.03762", select=["title", "year"])
+    assert seed.paper_id is not None
     print("seed:", seed.title)
 
     citing = await client.papers.citations(
-        seed.paperId, fields=["title", "isInfluential"], limit=5
+        seed.paper_id, select=["title", "isInfluential"], page_size=5
     )
     print(f"citing papers fetched: {len(citing.results)}")
     for citation in citing.results:
-        paper = citation.citingPaper
+        paper = citation.citing_paper
         if paper is not None:
             print("  cited by", paper.title)
 
-    references = await client.papers.references(seed.paperId, fields=["title"], limit=5)
+    references = await client.papers.references(
+        seed.paper_id, select=["title"], page_size=5
+    )
     for reference in references.results:
-        paper = reference.citedPaper
+        paper = reference.cited_paper
         if paper is not None:
             print("  cites", paper.title)
 

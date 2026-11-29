@@ -31,7 +31,7 @@ async def main() -> None:
     async with OpenAireClient() as client:
         # get() accepts DOIs (bare or as a resolver URL) and internal ids.
         product = await client.research_products.get("10.1038/nature12373")
-        print(product.mainTitle, product.publicationDate)
+        print(product.main_title, product.publication_date)
 
         page = await client.research_products.search(
             ResearchProductsFilters(type="publication"),
@@ -40,7 +40,7 @@ async def main() -> None:
         )
         print(page.total, "matches")
         for product in page.results:
-            print(" ", product.id, product.mainTitle)
+            print(" ", product.id, product.main_title)
 
         async for project in client.projects.iterate(limit=3):
             print(project.id, project.acronym or project.code)
@@ -73,7 +73,7 @@ from bibliofabric.openaire import OpenAireSyncClient, ResearchProductsFilters
 
 with OpenAireSyncClient() as client:
     product = client.research_products.get("10.1038/nature12373")
-    print(product.mainTitle, product.publicationDate)
+    print(product.main_title, product.publication_date)
 
     page = client.research_products.search(
         ResearchProductsFilters(type="publication"),
@@ -82,7 +82,7 @@ with OpenAireSyncClient() as client:
     )
     print(page.total, "matches")
     for product in page.results:
-        print(" ", product.id, product.mainTitle)
+        print(" ", product.id, product.main_title)
 ```
 
 The output matches the async script above. Use the sync client in scripts,
@@ -95,12 +95,12 @@ the same limits.
 
 | Attribute | Returns | Methods | `get()` accepts |
 |---|---|---|---|
-| `client.research_products` | `ResearchProduct` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`, plus `batch_get_by_doi`, `get_fields`, `by_orcid`, `search_links`, `iterate_links`, `get_relations_info`, `facets`, `group_by` | internal id or DOI |
-| `client.projects` | `Project` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`, `facets`, `group_by` | internal id |
+| `client.research_products` | `ResearchProduct` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`, plus `batch_get_by_doi`, `batch_get(select=...)`, `by_orcid`, `relations`, `iterate_relations`, `relation_types`, `facets` | internal id or DOI |
+| `client.projects` | `Project` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`, `facets` | internal id |
 | `client.organizations` | `Organization` records | the project list plus `find_variants` | internal id |
 | `client.data_sources` | `DataSource` records | the project list | internal id |
 | `client.persons` | `Person` records | the project list plus `batch_get_by_orcid` | internal id or ORCID iD |
-| `client.scholix` | `ScholixRelationship` links | `search_links`, `iterate_links`, `search_links_v2`, `iterate_links_v2`, `list_link_providers`, `list_link_publishers`, `get_kpi` | no `get()` |
+| `client.scholix` | `ScholixRelationship` links | `search`, `iterate`, `list_link_providers`, `list_link_publishers`, `kpi` | no `get()` |
 
 The five Graph resources paginate through `iterate()` (100 per page by
 cursor) and answer `count()` without fetching records. `batch_get` fetches
@@ -116,12 +116,41 @@ Runnable scripts live in
 
 - [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openaire/quickstart.py): DOI lookup, search, and a bounded project iterate.
 - [`sync_quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openaire/sync_quickstart.py): the same calls with the sync client.
-- [`batch_and_fields.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openaire/batch_and_fields.py): batch DOI lookups, sparse field fetches, and one aggregation.
+- [`batch_and_fields.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openaire/batch_and_fields.py): batch DOI lookups, sparse `select` fetches, and one aggregation.
 - [`links_and_scholix.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openaire/links_and_scholix.py): relations through the Graph links route and Scholix.
+
+## Errors and limits
+
+Every error derives from `BibliofabricError`; import them from the package
+root (`from bibliofabric import NotFoundError`):
+
+| Exception | Raised when |
+|---|---|
+| `NotFoundError` | the API answers 404 |
+| `AuthError` | token fetch or authentication fails |
+| `RateLimitError` | the API answers 429 after retries |
+| `TimeoutError` | the request exceeds the timeout |
+| `NetworkError` | connection or DNS failure |
+| `ValidationError` | a response record fails model validation |
+| `ConfigurationError` | invalid client usage, such as an unknown sort field |
+
+`ValidationError` carries the raw record. Pass `on_error="skip"` and a
+`failures` list to `search` or `collect` to keep going past bad records and
+inspect them afterwards.
+
+The core retries transient failures (429, 500, 502, 503, 504, and network
+errors) with exponential backoff and honors `Retry-After`. Client defaults
+follow the [7,200 requests per hour allowance](https://graph.openaire.eu/docs/apis/terms):
+at most 2 requests per second and 4 concurrent requests on the Graph host,
+and 1 request per second on the Scholexplorer host (no rate-limit headers,
+so the client self-throttles). Change them through `OpenAireSettings`
+(`max_requests_per_second`, `max_concurrency`). Set `mailto` in the settings
+to attach your contact address to every V4 request for polite-pool admission;
+V3 routes and the Scholix host reject `mailto`, so the client attaches it to
+V4 requests only.
 
 ## Next
 
 - [Research products](usage/research_products.md): search, filters, batch lookups, and aggregations.
-- [Errors, retries, and rate limits](errors.md): what the client raises and how fast it goes.
-- [Upstream quirks](quirks.md): the caps and silent truncations of the two APIs.
-- [API reference](api.md): every public class generated from the source.
+- [Upstream quirks](upstream-quirks.md): the caps and silent truncations of the two APIs.
+- [API reference](reference.md): every public class generated from the source.

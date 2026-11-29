@@ -16,10 +16,10 @@ from bibliofabric.rxiv import RxivClient
 
 async def main():
     async with RxivClient() as client:
-        versions = await client.details.get("10.1101/339747")
-        print([(v.version, v.date) for v in versions])
+        versions = await client.details.by_doi("10.1101/339747")
+        print([(v.version_number, v.date) for v in versions])
 
-        page = await client.details.search("medrxiv", "2026-11-01", "2026-11-01")
+        page = await client.details.search("2026-11-01", "2026-11-01", server="medrxiv")
         print(page.total, "|", page.results[0].title)
 
         stats = await client.statistics.content("y")
@@ -49,10 +49,10 @@ from bibliofabric.rxiv import RxivSyncClient
 
 def main():
     with RxivSyncClient() as client:
-        versions = client.details.get("10.1101/339747")
-        print([(v.version, v.date) for v in versions])
+        versions = client.details.by_doi("10.1101/339747")
+        print([(v.version_number, v.date) for v in versions])
 
-        page = client.published.search("biorxiv", "2026-11-01", "2026-11-01")
+        page = client.published.search("2026-11-01", "2026-11-01")
         print(page.total, "|", page.results[0].published_doi)
 
 
@@ -73,11 +73,11 @@ These routes page by an offset in the path, so they do not use the generic `sear
 | Attribute | Returns | Methods |
 |---|---|---|
 | `client.details` | `Preprint` | `get(doi, server=)`, `search(server, start, end, cursor=, category=)`, `iterate(...)`, `collect(...)`, `recent(server, posts= or days=)` |
-| `client.published` | `PublishedArticle` | `get(doi, server=)`, `search(server, start, end, cursor=)`, `iterate(...)`, `collect(...)`, `by_publisher(prefix, start, end)`, `iterate_by_publisher(...)`, `biorxiv(start, end)`, `iterate_biorxiv(...)`, `recent(posts= or days=)` |
+| `client.published` | `PublishedArticle` | `by_doi(doi, server=)`, `search(start, end, cursor=)`, `iterate(...)`, `collect(...)`, `first(...)`, `count(...)`, `search_by_publisher(prefix, start, end)`, `iterate_by_publisher(...)`, `search_biorxiv(start, end)`, `iterate_biorxiv(...)`, `recent(posts= or days=)` |
 | `client.funders` | `Preprint` | `search(server, ror_id, start, end, category=)`, `iterate(...)`, `collect(...)` |
 | `client.statistics` | `ContentStatistic` / `UsageStatistic` | `content(interval)`, `usage(server, interval)` |
 
-`server` is `biorxiv` or `medrxiv` everywhere. Dates are `YYYY-MM-DD` strings or `date` and `datetime` objects. `get()` accepts the preprint DOI and, on `published`, the journal DOI too; the DOI may be pasted as a `doi.org` URL or as the content page URL of bioRxiv or medRxiv (for example `https://www.biorxiv.org/content/10.1101/339747v1.full`), version suffix included. A content URL names its server, so the `server` argument of `get()` may stay unset; without it the DOI is looked up on bioRxiv. The helpers `date_range()` and `server_segment()` build path segments if you need them.
+`server` is `biorxiv` or `medrxiv` everywhere. Dates are `YYYY-MM-DD` strings or `date` and `datetime` objects. `by_doi()` accepts the preprint DOI and, on `published`, the journal DOI too; the DOI may be pasted as a `doi.org` URL or as the content page URL of bioRxiv or medRxiv (for example `https://www.biorxiv.org/content/10.1101/339747v1.full`), version suffix included. A content URL names its server, so the `server` argument of `by_doi()` may stay unset; without it the DOI is looked up on bioRxiv. The helpers `date_range()` and `server_segment()` build path segments if you need them.
 
 ## Examples
 

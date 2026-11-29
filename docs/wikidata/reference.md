@@ -1,6 +1,10 @@
+---
+title: Wikidata API reference
+---
+
 # API reference
 
-Generated from the source with mkdocstrings.
+Generated from the source with mkdocstrings. Every path below is the public import path; private plumbing stays out of the pages. The sync twins mirror every async resource under the suffixed name (`EntitiesSyncResource`, `ClaimsSyncResource`, and so on); their pages are identical, so they are not listed again here.
 
 ## Client
 
@@ -10,27 +14,6 @@ Generated from the source with mkdocstrings.
       show_source: false
       members:
         - entities
-        - search
-        - claims
-        - sitelinks
-        - items
-        - properties
-        - statements
-        - entity_data
-        - lexemes
-        - utilities
-        - sparql
-        - request
-
-## Sync client
-
-::: bibliofabric.wikidata.WikidataSyncClient
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - entities
-        - search
         - claims
         - sitelinks
         - items
@@ -49,265 +32,105 @@ Generated from the source with mkdocstrings.
       heading_level: 3
       show_source: false
 
-## Resource clients
+## Resources
 
-The `entities` and `search` resources inherit the generic operations from `bibliofabric.Resource` (`get`, `search`, `iterate`, `collect`, `first`, `count`) through `bibliofabric.wikidata._async.base.WikidataResource`. Only the members that Wikidata changes or adds are shown here.
+The `entities` resource composes a get view (`wbgetentities`) and a search view (`wbsearchentities`) and exposes both verb families on one object; `count()` raises `ConfigurationError` because search answers carry no total.
 
-::: bibliofabric.wikidata._async.entities.EntitiesResource
+::: bibliofabric.wikidata.EntitiesResource
     options:
       heading_level: 3
       show_source: false
       members:
         - get
+        - exists
+        - batch_get
         - iterate_ids
-        - _fetch_batch_chunk
-
-::: bibliofabric.wikidata._async.search.SearchResource
-    options:
-      heading_level: 3
-      show_source: false
-      members:
         - search
+        - iterate
+        - collect
+        - first
         - count
-        - search_items
-        - search_properties
-        - suggest_items
-        - suggest_properties
 
-::: bibliofabric.wikidata._async.claims.ClaimsResource
+::: bibliofabric.wikidata.ClaimsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.sitelinks.SitelinksResource
+::: bibliofabric.wikidata.SitelinksResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.rest_items.ItemsResource
+::: bibliofabric.wikidata.ItemsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.rest_items.PropertiesResource
+::: bibliofabric.wikidata.PropertiesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.statements.StatementsResource
+::: bibliofabric.wikidata.StatementsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.entity_data.EntityDataResource
+::: bibliofabric.wikidata.EntityDataResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.lexemes.LexemesResource
+::: bibliofabric.wikidata.LexemesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.utilities.UtilitiesResource
+::: bibliofabric.wikidata.UtilitiesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.sparql.SparqlResource
-    options:
-      heading_level: 3
-      show_source: false
-
-## Helpers and dialect
-
-::: bibliofabric.wikidata.normalize_wikidata_id
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.dialect
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - ACTION_API_BASE_URL
-        - ACTION_PATH
-        - MAX_IDS_PER_REQUEST
-        - MAX_SEARCH_LIMIT
-        - REST_PREFIX
-        - SPARQL_BASE_URL
-        - SPARQL_PATH
-        - WIKIDATA_DIALECT
-
-::: bibliofabric.wikidata.unwrapper.WikidataUnwrapper
+::: bibliofabric.wikidata.SparqlResource
     options:
       heading_level: 3
       show_source: false
 
 ## Models
 
-The models live in `bibliofabric.wikidata.models` and are re-exported from the top-level package. They are plain Pydantic models with `extra="allow"`.
-
-::: bibliofabric.wikidata.models.Entity
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - label
-        - description
-
-::: bibliofabric.wikidata.models.Term
+::: bibliofabric.wikidata.Entity
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata.models.Claim
+::: bibliofabric.wikidata.EntitySearchResult
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata.models.Snak
+::: bibliofabric.wikidata.Claim
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata.models.DataValue
+::: bibliofabric.wikidata.Snak
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata.models.Reference
+::: bibliofabric.wikidata.EntityDataResult
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata.models.Sitelink
+::: bibliofabric.wikidata.RestSearchResult
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata.models.SitelinkMap
-    options:
-      heading_level: 3
-      show_source: false
+## Helpers
 
-::: bibliofabric.wikidata.models.ClaimsByProperty
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.StatementsByProperty
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestTerm
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestTermResponse
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestLexemeForm
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestLexemeSense
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.ConstraintChecksByProperty
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.EntitySearchResult
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestItem
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - label
-        - description
-
-::: bibliofabric.wikidata.models.RestProperty
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestStatement
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestQualifier
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestReference
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestSitelink
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestSearchResult
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.SparqlResult
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - rows
-
-::: bibliofabric.wikidata.models.SparqlBindingValue
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.EntityDataResult
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.EntityDataDocument
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.RestLexeme
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.ParsedValue
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.PropertySuggestion
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.wikidata.models.CheckedClaim
+::: bibliofabric.wikidata.normalize_wikidata_id
     options:
       heading_level: 3
       show_source: false

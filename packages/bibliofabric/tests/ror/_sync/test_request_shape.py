@@ -62,7 +62,6 @@ def test_search_sends_mapping_filters_and_options(client, httpx_mock):
     httpx_mock.add_response(json=PAGE)
     page = client.organizations.search(
         {"types": ["education", "nonprofit"], "country.country_code": "NL"},
-        query="university",
         advanced="established:[1900 TO 2000]",
         all_status=True,
         page=3,
@@ -73,7 +72,6 @@ def test_search_sends_mapping_filters_and_options(client, httpx_mock):
     assert last_params(httpx_mock) == {
         "filter": "types:education,types:nonprofit,country.country_code:NL",
         "page": "3",
-        "query": "university",
         "query.advanced": "established:[1900 TO 2000]",
         "all_status": "true",
     }
@@ -82,7 +80,7 @@ def test_search_sends_mapping_filters_and_options(client, httpx_mock):
 def test_search_sends_filter_model_with_aliases(client, httpx_mock):
     httpx_mock.add_response(json=PAGE)
     client.organizations.search(
-        OrganizationFilters(status="inactive", country_country_code="NL")
+        OrganizationFilters(status="inactive", country_code="NL")
     )
     assert last_params(httpx_mock) == {
         "filter": "status:inactive,country.country_code:NL",
@@ -267,7 +265,7 @@ def test_collect_and_first_forward_query_options(client, httpx_mock):
     httpx_mock.add_response(json=envelope([organization("021nxhr62")]))
 
     records = client.organizations.collect(
-        query="nsf", advanced='names.value:"NSF"', all_status=True
+        advanced='names.value:"NSF"', all_status=True
     )
     first = client.organizations.first(query="nsf")
 
@@ -280,7 +278,6 @@ def test_collect_and_first_forward_query_options(client, httpx_mock):
     collect_request, first_request = httpx_mock.get_requests()
     assert dict(collect_request.url.params) == {
         "page": "1",
-        "query": "nsf",
         "query.advanced": 'names.value:"NSF"',
         "all_status": "true",
     }
@@ -336,7 +333,7 @@ def test_match_affiliation_rejects_blank_text(client, httpx_mock):
     assert not httpx_mock.get_requests()
 
 
-def test_find_by_external_id_searches_every_spelling(client, httpx_mock):
+def test_by_external_id_searches_every_spelling(client, httpx_mock):
     payload = load_fixture("search_page.json")
     payload["items"] = [
         organization(
@@ -351,9 +348,7 @@ def test_find_by_external_id_searches_every_spelling(client, httpx_mock):
     httpx_mock.add_response(json=payload)
     httpx_mock.add_response(json=envelope([]))
 
-    matches = client.organizations.find_by_external_id(
-        "0000000403998953", id_type="isni"
-    )
+    matches = client.organizations.by_external_id("0000000403998953", id_type="isni")
 
     assert last_params(httpx_mock) == {
         "page": "1",
@@ -365,10 +360,10 @@ def test_find_by_external_id_searches_every_spelling(client, httpx_mock):
         "all_status": "true",
     }
     assert [match.id for match in matches] == ["https://ror.org/006hf6230"]
-    assert client.organizations.find_by_external_id("9999 9999 9999 9999") == []
+    assert client.organizations.by_external_id("9999 9999 9999 9999") == []
 
 
-def test_find_by_external_id_matches_hyphenated_isni(client, httpx_mock):
+def test_by_external_id_matches_hyphenated_isni(client, httpx_mock):
     """A hyphenated ISNI matches records that store the grouped spelling."""
     payload = envelope(
         [
@@ -381,9 +376,7 @@ def test_find_by_external_id_matches_hyphenated_isni(client, httpx_mock):
         ]
     )
     httpx_mock.add_response(json=payload)
-    matches = client.organizations.find_by_external_id(
-        "0000-0004-0399-8953", id_type="isni"
-    )
+    matches = client.organizations.by_external_id("0000-0004-0399-8953", id_type="isni")
     assert last_params(httpx_mock)["query.advanced"] == (
         'external_ids.all:"0000-0004-0399-8953" '
         'OR external_ids.all:"0000 0004 0399 8953" '
@@ -392,7 +385,7 @@ def test_find_by_external_id_matches_hyphenated_isni(client, httpx_mock):
     assert [match.id for match in matches] == ["https://ror.org/006hf6230"]
 
 
-def test_find_by_external_id_respects_id_type(client, httpx_mock):
+def test_by_external_id_respects_id_type(client, httpx_mock):
     payload = envelope(
         [
             organization(
@@ -402,31 +395,29 @@ def test_find_by_external_id_respects_id_type(client, httpx_mock):
     )
     httpx_mock.add_response(json=payload)
     httpx_mock.add_response(json=payload)
-    assert client.organizations.find_by_external_id("q1547084") != []
+    assert client.organizations.by_external_id("q1547084") != []
     assert last_params(httpx_mock)["query.advanced"] == (
         'external_ids.all:"q1547084" OR external_ids.all:"Q1547084"'
     )
-    assert client.organizations.find_by_external_id("Q1547084", id_type="isni") == []
+    assert client.organizations.by_external_id("Q1547084", id_type="isni") == []
 
 
 @pytest.mark.parametrize(
     "value", ["", "  ", 'a"b', "a\\b", "https://ror.org/006hf6230"]
 )
-def test_find_by_external_id_rejects_unsearchable_values(client, httpx_mock, value):
+def test_by_external_id_rejects_unsearchable_values(client, httpx_mock, value):
     with pytest.raises(ConfigurationError):
-        client.organizations.find_by_external_id(value)
+        client.organizations.by_external_id(value)
     assert not httpx_mock.get_requests()
 
 
-def test_find_by_funder_doi_uses_fundref_id(client, httpx_mock):
+def test_by_funder_doi_uses_fundref_id(client, httpx_mock):
     httpx_mock.add_response(json=envelope([load_fixture("organization_funder.json")]))
-    matches = client.organizations.find_by_funder_doi(
-        "https://doi.org/10.13039/100000001"
-    )
+    matches = client.organizations.by_funder_doi("https://doi.org/10.13039/100000001")
     assert last_params(httpx_mock)["query.advanced"] == ('external_ids.all:"100000001"')
     assert [match.id for match in matches] == ["https://ror.org/021nxhr62"]
     with pytest.raises(ValueError, match="Not a Crossref Funder Registry DOI"):
-        client.organizations.find_by_funder_doi("10.1234/abc")
+        client.organizations.by_funder_doi("10.1234/abc")
 
 
 def test_heartbeat_checks_the_api_host(client, httpx_mock):
@@ -485,3 +476,17 @@ def test_mailto_kwarg_rides_user_agent(httpx_mock):
         client.organizations.get("006hf6230")
     request = last_request(httpx_mock)
     assert "mailto:kwarg@example.org" in request.headers["user-agent"]
+
+
+@pytest.mark.parametrize(
+    "operation", ["search", "count", "iterate", "collect", "first"]
+)
+def test_query_with_advanced_raises_without_request(client, httpx_mock, operation):
+    """ROR rejects query and query.advanced in one request, so check before sending."""
+    call = getattr(client.organizations, operation)
+    with pytest.raises(ConfigurationError, match="mutually exclusive"):
+        if operation == "iterate":
+            call(query="q", advanced='names.value:"twente"')
+        else:
+            call(query="q", advanced='names.value:"twente"')
+    assert not httpx_mock.get_requests()

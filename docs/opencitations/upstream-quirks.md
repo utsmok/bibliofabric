@@ -11,8 +11,8 @@ Findings from about 80 requests against the live OpenCitations APIs on 2026-11-2
 ## The result is the whole list
 
 - No operation pages. Every request returns the complete result of the query; one response can reach hundreds of kilobytes (a 658 KB response was cut off once by the network and httpx raised `RemoteProtocolError`; the framework retries network errors).
-- `require`, `filter`, `sort`, `format`, and `json` are server-side row operations that every operation accepts. The verified behavior: `require=creation` dropped one of 57 rows (the one with an empty creation date), `filter=creation:>2019-12` kept 15 of 57, and `sort=desc(creation)` ordered by the string date, so partial dates (`2020`, `2020-03`) sort before full dates within the same year.
-- `format=csv` works as a query parameter. An `Accept: text/csv` header alone does not change the representation; the `format` parameter has priority over the header. The CSV header repeats the JSON field names, so `format="csv"` parses into the same models.
+- `require`, `filter`, `sort`, `format`, and `json` are server-side row operations that every operation accepts; the client methods expose them as `require`, `filters`, `sort`, and `output_format`. The verified behavior: `require=creation` dropped one of 57 rows (the one with an empty creation date), `filter=creation:>2019-12` kept 15 of 57, and `sort=desc(creation)` ordered by the string date, so partial dates (`2020`, `2020-03`) sort before full dates within the same year.
+- `format=csv` works as a query parameter. An `Accept: text/csv` header alone does not change the representation; the `format` parameter has priority over the header. The CSV header repeats the JSON field names, so `output_format="csv"` parses into the same models.
 - The `json=array(...)`/`json=dict(...)` row transformations are documented but not exposed by the client.
 
 ## Identifier handling
@@ -36,7 +36,7 @@ The Meta `/author/{id}` and `/editor/{id}` operations also accept an ORCID witho
 
 ## Unknown identifiers and errors
 
-- An unknown id is not an error. Row operations answer 200 with `[]`. The count operations answered `[]` on 2026-11-27 and a zero row (`[{"count": "0"}]`) on 2026-11-28; the client returns `None` for the first answer and `0` for the second.
+- An unknown id is not an error. Row operations answer 200 with `[]`. The count operations answered `[]` on 2026-11-27 and a zero row (`[{"count": "0"}]`) on 2026-11-28; the client returns `0` for both answers. `citation()` returns `None` when no citation carries the identifier.
 - Rejected parameters answer 400 with a `text/plain` body, not JSON. The framework raises `APIError` for any status of 400 or above, before parsing the body.
 
 ## Routes that do not exist

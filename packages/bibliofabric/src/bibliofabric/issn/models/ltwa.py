@@ -1,6 +1,6 @@
 """Pydantic models for the Title Word Abbreviation table."""
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 _CONFIG = ConfigDict(extra="allow", populate_by_name=True)
 
@@ -19,18 +19,4 @@ class LtwaEntry(BaseModel):
     model_config = _CONFIG
 
 
-class LtwaPage(BaseModel):
-    """One parsed page of the Title Word Abbreviation table."""
-
-    entries: list[LtwaEntry] = Field(default_factory=list)
-    page: int
-    page_size: int
-    search: str | None = None
-    languages: list[str] = Field(default_factory=list)
-    sort: str
-    order: str
-
-    model_config = _CONFIG
-
-
-__all__ = ["LtwaEntry", "LtwaPage"]
+__all__ = ["LtwaEntry"]

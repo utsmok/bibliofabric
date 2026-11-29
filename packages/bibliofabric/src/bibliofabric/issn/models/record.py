@@ -183,6 +183,24 @@ class IssnRecord(BaseModel):
         """The key title of the record, from the ``#KeyTitle`` node."""
         return self._node_value("#KeyTitle", None)
 
+    @property
+    def medium(self) -> str | None:
+        """The medium of the record, from the ``medium:``-prefixed format.
+
+        ``format`` reads ``"medium:Print"`` or ``"medium:Online"``; the
+        property returns the text after the prefix, or ``None`` when the
+        format is absent or uses another prefix.
+        """
+        return self._medium_value(self.format)
+
+    @staticmethod
+    def _medium_value(format: str | None) -> str | None:
+        """Return the text of ``format`` after its ``medium:`` prefix."""
+        if format is None or not format.startswith("medium:"):
+            return None
+        value = format.removeprefix("medium:").strip()
+        return value or None
+
     def _node_value(self, name: str, node_type: str | None) -> str | None:
         """Read ``name`` from the clustered shape or the flat cancelled shape."""
         if isinstance(self.identified_by, dict):
@@ -203,6 +221,11 @@ class HasPart(BaseModel):
     format: str | None = None
     id: str | None = None
     identifier: str | None = None
+
+    @property
+    def medium(self) -> str | None:
+        """The medium of the cluster part, from the ``medium:``-prefixed format."""
+        return IssnRecord._medium_value(self.format)
 
     model_config = _CONFIG
 

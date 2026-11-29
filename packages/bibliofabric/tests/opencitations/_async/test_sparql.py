@@ -85,7 +85,7 @@ async def test_language_tag_and_bnode_terms(client, httpx_mock):
         "type": "literal",
         "value": "Titel",
         "datatype": None,
-        "xml:lang": "de",
+        "xml_lang": "de",
     }
     assert binding["node"].type == "bnode"
 
@@ -146,18 +146,20 @@ async def test_sparql_text_returns_the_raw_body(client, httpx_mock):
     assert text.startswith("<https://w3id.org/oc/index/ci/0601-061203747253>")
 
 
-@pytest.mark.parametrize("format", sorted(ACCEPT_HEADERS))
+@pytest.mark.parametrize("output_format", sorted(ACCEPT_HEADERS))
 async def test_sparql_text_selects_the_accept_header_per_format(
-    client, httpx_mock, format
+    client, httpx_mock, output_format
 ):
     httpx_mock.add_response(text="body")
-    await client.meta.sparql_text(SELECT_QUERY, format=format)
-    assert last_request(httpx_mock).headers["accept"] == ACCEPT_HEADERS[format]
+    await client.meta.sparql_text(SELECT_QUERY, output_format=output_format)
+    assert last_request(httpx_mock).headers["accept"] == ACCEPT_HEADERS[output_format]
 
 
 async def test_sparql_text_post_sends_a_form_body(client, httpx_mock):
     httpx_mock.add_response(text="body")
-    await client.meta.sparql_text(CONSTRUCT_QUERY, format="n-triples", method="POST")
+    await client.meta.sparql_text(
+        CONSTRUCT_QUERY, output_format="n-triples", method="POST"
+    )
     request = last_request(httpx_mock)
     assert request.method == "POST"
     assert request.headers["accept"] == "application/n-triples"
@@ -165,8 +167,8 @@ async def test_sparql_text_post_sends_a_form_body(client, httpx_mock):
 
 
 async def test_a_bad_format_raises_without_request(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="SPARQL format"):
-        await client.index.sparql_text(CONSTRUCT_QUERY, format="rdf")
+    with pytest.raises(ConfigurationError, match="SPARQL output_format"):
+        await client.index.sparql_text(CONSTRUCT_QUERY, output_format="rdf")
     assert not httpx_mock.get_requests()
 
 

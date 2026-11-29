@@ -13,7 +13,7 @@ from bibliofabric.paging import Page
 
 from ..models import Funder, Work
 from .dialect import CrossrefResource
-from .works import ScopedWorksResource
+from .works import WorksResource, scoped_works
 
 
 class FundersResource(CrossrefResource[Funder]):
@@ -42,26 +42,31 @@ class FundersResource(CrossrefResource[Funder]):
 
     def works(
         self, funder_id: str, *, include_descendants: bool = False
-    ) -> ScopedWorksResource:
-        """Return a works client bound to ``funders/{id}/works``.
+    ) -> WorksResource:
+        """Return a works resource bound to ``funders/{id}/works``.
 
         ``funder_id`` is the funder's Funder Registry DOI. The scoped route
         already includes descendants' works; with ``include_descendants=True``
         the funder's own id plus its descendant ids are additionally ORed
         into every request's ``funder`` filter, pinning the result set to
-        the listed ids.
+        the listed ids. Repeated calls with the same arguments return the
+        same resource object.
         """
         funder_id = normalize_doi(funder_id)
         path = f"funders/{quote(funder_id, safe='')}/works"
-        if include_descendants:
-            return FunderWorksResource(
-                self._client, path=path, funders=self, funder_id=funder_id
-            )
-        return ScopedWorksResource(self._client, path=path)
+
+        def build() -> WorksResource:
+            if include_descendants:
+                return FunderWorksResource(
+                    self._client, path=path, funders=self, funder_id=funder_id
+                )
+            return WorksResource(self._client, path=path)
+
+        return scoped_works(self, f"{path}|{include_descendants}", build)
 
 
-class FunderWorksResource(ScopedWorksResource):
-    """Works client that ORs a funder id plus its descendants into the
+class FunderWorksResource(WorksResource):
+    """Works resource that ORs a funder id plus its descendants into the
     ``funder`` filter of every request.
 
     The id set is fetched from the funder record on first use and cached.
@@ -150,27 +155,27 @@ class FunderWorksResource(ScopedWorksResource):
         filters: BaseModel | Mapping[str, Any] | None = None,
         *,
         query: str | None = None,
-        facets: Sequence[str] = ("*",),
+        fields: str | Sequence[str] = ("*",),
         count: int | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> dict[str, dict[str, int]]:
         await self._funder_ids()
         return await super().facets(
-            filters, query=query, facets=facets, count=count, params=params
+            filters, query=query, fields=fields, count=count, params=params
         )
 
     async def sample(
         self,
-        n: int = 100,
-        filters: BaseModel | Mapping[str, Any] | None = None,
+        sample_size: int = 100,
         *,
+        filters: BaseModel | Mapping[str, Any] | None = None,
         query: str | None = None,
         select: Sequence[str] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[Work]:
         await self._funder_ids()
         return await super().sample(
-            n, filters, query=query, select=select, params=params
+            sample_size, filters=filters, query=query, select=select, params=params
         )
 
     def iterate(

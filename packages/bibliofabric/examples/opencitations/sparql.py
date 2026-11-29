@@ -29,7 +29,7 @@ async def main() -> None:
             print(row["citing"], "cites", row["cited"])
 
         # A CONSTRUCT query returns a graph; sparql_text gives the raw body.
-        turtle = await client.meta.sparql_text(META_QUERY, format="turtle")
+        turtle = await client.meta.sparql_text(META_QUERY, output_format="turtle")
         print(turtle[:400])
 
 

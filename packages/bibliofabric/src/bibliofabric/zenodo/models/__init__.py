@@ -8,7 +8,6 @@ from .community import (
     ZenodoDeletionStatus,
 )
 from .oai import (
-    OaiError,
     OaiFormats,
     OaiHeader,
     OaiIdentifiers,
@@ -40,11 +39,11 @@ from .record import (
     ZenodoResourceType,
     ZenodoStats,
     ZenodoVersionInfo,
+    ZenodoVersionParent,
 )
 from .vocabulary import ZenodoVocabulary
 
 __all__ = [
-    "OaiError",
     "OaiFormats",
     "OaiHeader",
     "OaiIdentify",
@@ -80,4 +79,5 @@ __all__ = [
     "ZenodoStats",
     "ZenodoVocabulary",
     "ZenodoVersionInfo",
+    "ZenodoVersionParent",
 ]

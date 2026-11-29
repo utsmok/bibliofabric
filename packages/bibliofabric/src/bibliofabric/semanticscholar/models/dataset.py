@@ -2,12 +2,16 @@
 
 A release is a dated snapshot of the whole Academic Graph. Dataset
 metadata lists the pre-signed file URLs of one release; diffs carry the
-update and delete files between two releases.
+update and delete files between two releases. The service names its
+fields in snake_case, except ``README``, which becomes the ``readme``
+field with the wire name as its alias.
 """
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from bibliofabric import SafeList, SafeStr
+
+_MODEL_CONFIG = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class DatasetSummary(BaseModel):
@@ -15,9 +19,9 @@ class DatasetSummary(BaseModel):
 
     name: SafeStr | None = None
     description: SafeStr | None = None
-    README: SafeStr | None = None
+    readme: SafeStr | None = Field(default=None, alias="README")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class Release(BaseModel):
@@ -29,9 +33,9 @@ class Release(BaseModel):
 
     release_id: SafeStr | None = None
     datasets: SafeList[DatasetSummary] = []
-    README: SafeStr | None = None
+    readme: SafeStr | None = Field(default=None, alias="README")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class DatasetMetadata(BaseModel):
@@ -43,10 +47,10 @@ class DatasetMetadata(BaseModel):
 
     name: SafeStr | None = None
     description: SafeStr | None = None
-    README: SafeStr | None = None
+    readme: SafeStr | None = Field(default=None, alias="README")
     files: SafeList[str] = []
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class DatasetDiff(BaseModel):

@@ -69,7 +69,7 @@ async def test_batch_get_by_doi_rejects_malformed_dois(httpx_mock, client):
 
 async def test_facets_flatten_the_nested_values_shape(httpx_mock, client):
     httpx_mock.add_response(json=fixture("facet_archive.json"))
-    facets = await client.works.facets(query="climate", facets=("archive",))
+    facets = await client.works.facets(query="climate", fields="archive")
     request = httpx_mock.get_requests()[0]
     assert request.url.params["facet"] == "archive:*"
     assert request.url.params["rows"] == "0"
@@ -89,7 +89,7 @@ async def test_facets_flatten_the_nested_values_shape(httpx_mock, client):
 
 async def test_facets_count_caps_values_per_facet(httpx_mock, client):
     httpx_mock.add_response(json=fixture("facet_archive.json"))
-    await client.works.facets(facets=("archive", "type"), count=500)
+    await client.works.facets(fields=("archive", "type"), count=500)
     assert httpx_mock.get_requests()[0].url.params["facet"] == "archive:500,type:500"
 
 

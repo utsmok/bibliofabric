@@ -18,7 +18,7 @@ def test_feed_totals_and_entry_fields():
         entries["http://arxiv.org/abs/hep-th/9711200v3"]
     )
     assert maldacena.arxiv_id == "hep-th/9711200"
-    assert maldacena.version == 3
+    assert maldacena.version_number == 3
     assert maldacena.doi == "10.1023/A:1026654312961"
     assert maldacena.journal_ref == "Adv.Theor.Math.Phys.2:231-252,1998"
     assert maldacena.primary_category == "hep-th"

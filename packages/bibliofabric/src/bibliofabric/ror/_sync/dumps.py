@@ -24,7 +24,7 @@ class DumpsSyncResource:
     def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
-    def list(self, *, limit: int = 5) -> list[RorDump]:
+    def releases(self, *, limit: int = 5) -> list[RorDump]:
         """Return the most recently updated dump releases, at most ``limit``.
 
         Every ROR release is one Zenodo record. The search answers one record

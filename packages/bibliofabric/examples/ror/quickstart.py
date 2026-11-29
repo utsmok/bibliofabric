@@ -17,7 +17,7 @@ async def main() -> None:
         print(organization.id, organization.display_name)
 
         page = await client.organizations.search(
-            OrganizationFilters(country_country_code="NL", types="education"),
+            OrganizationFilters(country_code="NL", types="education"),
             query="twente",
         )
         for organization in page.results:

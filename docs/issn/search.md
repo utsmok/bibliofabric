@@ -1,6 +1,6 @@
 # Free search
 
-The Portal search at `https://portal.issn.org/search` answers a server-rendered HTML page for every `Accept` header and format parameter; there is no machine-readable variant. `client.search` fetches that page and parses the result rows with the standard library, so this resource is a scrape of the public search form, not an API. When the Portal changes its markup, the parser raises `APIError` with a body excerpt instead of returning guesses.
+The Portal search at `https://portal.issn.org/search` answers a server-rendered HTML page for every `Accept` header and format parameter; there is no machine-readable variant. `client.records.search` fetches that page and parses the result rows with the standard library, so this resource is a scrape of the public search form, not an API. When the Portal changes its markup, the parser raises `APIError` with a body excerpt instead of returning guesses.
 
 ```python
 import asyncio
@@ -13,11 +13,11 @@ client = IssnClient()
 
 async def main() -> None:
     async with client:
-        page = await client.search.page("nature", media=["ta"], page_size=20)
+        page = await client.records.search("nature", media=["ta"], page_size=20)
         print("total:", page.total)
-        for hit in page.hits[:5]:
+        for hit in page.results[:5]:
             print(" ", hit.issn, hit.medium, hit.medium_label, "-", hit.title)
-        first = page.hits[0]
+        first = page.results[0]
         print("row fields:", first.issn_l, first.country_label, first.category_label)
 
 
@@ -50,9 +50,9 @@ The parameters mirror the public search form. The `query` argument is required i
 | `media` | `ta` (print), `cr` (online) | Repeatable |
 | `category` | `reg` (confirmed record) | Repeatable |
 | `page`, `page_size` | `page_size` 20, 30, 50, 100 | Defaults 1 and 20 |
-| `sort_field`, `sort_order` | `search score`, `title`, `country`, `issn`; `asc`, `desc` | |
+| `sort` | one value: `search score`, `title`, `country`, or `issn`, with `:asc`/`:desc` | |
 
-Unknown `partner_repositories`, `media`, `category`, or `iso_country` values raise `ConfigurationError` before a request leaves the process; the Portal answers unknown values with an HTML page that carries no result list, so the client rejects them up front. `page_size` must be one of the form values 20, 30, 50, or 100, and `sort_field` and `sort_order` must be Portal values. The same checks run in `iterate` and `count`.
+Unknown `partner_repositories`, `media`, `category`, or `iso_country` values raise `ConfigurationError` before a request leaves the process; the Portal answers unknown values with an HTML page that carries no result list, so the client rejects them up front. `page_size` must be one of the form values 20, 30, 50, or 100, and `sort` must be a Portal field with an optional `:asc`/`:desc` order. The same checks run in `iterate` and `count`.
 
 ## Result rows
 
@@ -75,11 +75,11 @@ Each `SearchHit` carries what the row displays.
 `count()` returns the total of one request, and `iterate()` accepts the same criteria and walks the pages one paced request at a time. It stops at `limit`, on an empty page, or when the `data-hits` total has been reached; `limit=0` yields nothing without a request and a negative limit raises `ConfigurationError`.
 
 ```python
-total = await client.search.count("nature", iso_country=["CHE"])
+total = await client.records.count(query="nature", iso_country=["CHE"])
 print("swiss nature records:", total)
 
 n = 0
-async for hit in client.search.iterate("nature", media=["ta"], limit=25):
+async for hit in client.records.iterate("nature", media=["ta"], limit=25):
     n += 1
 print("iterated:", n)
 ```

@@ -1,8 +1,16 @@
-"""Pydantic models for Semantic Scholar patents."""
+"""Pydantic models for Semantic Scholar patents.
 
-from pydantic import BaseModel, ConfigDict
+Fields use snake_case; each carries the wire name as a validation alias
+(``preferred_ucid`` accepts ``preferredUcid``).
+"""
+
+from datetime import date
+
+from pydantic import BaseModel, ConfigDict, Field
 
 from bibliofabric import SafeList, SafeStr
+
+_MODEL_CONFIG = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class Patent(BaseModel):
@@ -10,63 +18,54 @@ class Patent(BaseModel):
 
     Like papers, patents answer ``ucid`` (plus ``title`` on some routes)
     even without ``fields``; the other fields appear only when asked for
-    in ``fields``. Party names (``inventors``, ``assignees``,
-    ``applicants``) are lists of strings. ``claims`` is the text of the
-    claims, which only the detail route answers.
+    in ``fields`` (the ``select`` argument). Party names (``inventors``,
+    ``assignees``, ``applicants``) are lists of strings. ``claims`` is
+    the text of the claims, which only the detail route answers.
     """
 
     ucid: SafeStr | None = None
-    preferredUcid: SafeStr | None = None
+    preferred_ucid: SafeStr | None = Field(default=None, alias="preferredUcid")
     title: SafeStr | None = None
     abstract: SafeStr | None = None
-    briefSummary: SafeStr | None = None
-    corpusId: int | None = None
-    docNumber: SafeStr | None = None
-    docType: SafeStr | None = None
+    brief_summary: SafeStr | None = Field(default=None, alias="briefSummary")
+    corpus_id: int | None = Field(default=None, alias="corpusId")
+    doc_number: SafeStr | None = Field(default=None, alias="docNumber")
+    doc_type: SafeStr | None = Field(default=None, alias="docType")
     kind: SafeStr | None = None
     office: SafeStr | None = None
-    applicationKey: SafeStr | None = None
-    applicationNumber: SafeStr | None = None
-    applicationUcids: SafeList[str] = []
+    application_key: SafeStr | None = Field(default=None, alias="applicationKey")
+    application_number: SafeStr | None = Field(default=None, alias="applicationNumber")
+    application_ucids: SafeList[str] = Field(default=[], alias="applicationUcids")
     assignees: SafeList[str] = []
     applicants: SafeList[str] = []
     inventors: SafeList[str] = []
-    inventorCountries: SafeList[str] = []
-    cpcCodes: SafeList[str] = []
+    inventor_countries: SafeList[str] = Field(default=[], alias="inventorCountries")
+    cpc_codes: SafeList[str] = Field(default=[], alias="cpcCodes")
     claims: SafeStr | None = None
-    claimCount: int | None = None
-    citedUcids: SafeList[str] = []
-    citedApplicationCount: int | None = None
-    citedForeignCount: int | None = None
-    citedNplCount: int | None = None
-    citedNplResolvedCount: int | None = None
-    citedPaperCorpusIds: SafeList[int] = []
-    citedPatentCount: int | None = None
-    filingDate: SafeStr | None = None
-    filingYear: int | None = None
-    publicationDate: SafeStr | None = None
-    publicationYear: int | None = None
-    indexedAt: SafeStr | None = None
+    claim_count: int | None = Field(default=None, alias="claimCount")
+    cited_ucids: SafeList[str] = Field(default=[], alias="citedUcids")
+    cited_application_count: int | None = Field(
+        default=None, alias="citedApplicationCount"
+    )
+    cited_foreign_count: int | None = Field(default=None, alias="citedForeignCount")
+    cited_npl_count: int | None = Field(default=None, alias="citedNplCount")
+    cited_npl_resolved_count: int | None = Field(
+        default=None, alias="citedNplResolvedCount"
+    )
+    cited_paper_corpus_ids: SafeList[int] = Field(
+        default=[], alias="citedPaperCorpusIds"
+    )
+    cited_patent_count: int | None = Field(default=None, alias="citedPatentCount")
+    filing_date: date | None = Field(default=None, alias="filingDate")
+    filing_year: int | None = Field(default=None, alias="filingYear")
+    publication_date: date | None = Field(default=None, alias="publicationDate")
+    publication_year: int | None = Field(default=None, alias="publicationYear")
+    indexed_at: date | None = Field(default=None, alias="indexedAt")
     source: SafeStr | None = None
-    specificationChars: int | None = None
+    specification_chars: int | None = Field(default=None, alias="specificationChars")
     stage: SafeStr | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
-class PatentCitations(BaseModel):
-    """The envelope of ``/patent/outbound-citations/{paper_id}``.
-
-    ``data`` holds the citing patents, ``total`` their number, and
-    ``next`` the offset of the next page (``None`` on the last page).
-    """
-
-    data: SafeList[Patent] = []
-    total: int | None = None
-    next: int | None = None
-    offset: int | None = None
-
-    model_config = ConfigDict(extra="allow")
-
-
-__all__ = ["Patent", "PatentCitations"]
+__all__ = ["Patent"]

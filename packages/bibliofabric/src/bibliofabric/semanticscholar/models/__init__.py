@@ -23,7 +23,7 @@ from .paper import (
     S2FieldOfStudy,
     Tldr,
 )
-from .patent import Patent, PatentCitations
+from .patent import Patent
 from .snippet import (
     RefMention,
     Sentence,
@@ -52,7 +52,6 @@ __all__ = [
     "Paper",
     "PaperMatch",
     "Patent",
-    "PatentCitations",
     "PublicationVenue",
     "RefMention",
     "Reference",

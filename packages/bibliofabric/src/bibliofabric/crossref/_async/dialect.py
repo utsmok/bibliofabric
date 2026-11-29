@@ -15,14 +15,14 @@ from ..dialect import (
     ITERATE_PAGE_SIZE,
     MAX_OFFSET_WINDOW,
     CrossrefOffsetDialect,
-    _serialize_filters,
-    _split_sort,
+    serialize_filters,
+    split_sort,
 )
 
 
 def _check_cursor_sort(sort: str | Sequence[str]) -> None:
     """Reject publication-date sorts that Crossref forbids with cursors."""
-    field, _ = _split_sort(sort)
+    field, _ = split_sort(sort)
     if field in CURSOR_INCOMPATIBLE_SORTS:
         raise ConfigurationError(
             f"Cursor iteration cannot be combined with sort={field!r}: "
@@ -64,14 +64,14 @@ class CrossrefResource[E: BaseModel](Resource[E]):
             dumped = filters.model_dump(exclude_none=True, by_alias=True)
         else:
             dumped = dict(filters)
-        serialized = _serialize_filters(dumped)
+        serialized = serialize_filters(dumped)
         return {"filter": serialized} if serialized else {}
 
     def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Split ``"field:desc"`` into ``sort=<field>`` plus ``order=<desc>``."""
         if self.dialect.sort_param is None:
             return {}
-        field, order = _split_sort(sort)
+        field, order = split_sort(sort)
         params: dict[str, str] = {self.dialect.sort_param: field}
         if order is not None:
             params["order"] = order
@@ -79,7 +79,7 @@ class CrossrefResource[E: BaseModel](Resource[E]):
 
     def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
         """Encode one batch chunk as ORed repeated filter keys."""
-        return {"filter": _serialize_filters({field: list(values)})}
+        return {"filter": serialize_filters({field: list(values)})}
 
     def _normalize_id(self, value: str | int) -> str:
         """Canonicalize an identifier; member and type ids may be ints."""
@@ -209,7 +209,7 @@ class CrossrefResource[E: BaseModel](Resource[E]):
         """Fetch one list page and wrap it in a :class:`~bibliofabric.paging.Page`."""
         response = await self._client.request("GET", self.path, params=query_params)
         body = self._client._parse_body(response)
-        unwrapper = self._client._unwrapper
+        unwrapper = self._unwrapper
         results = [
             self._validate(record, request=response.request, response=response)
             for record in unwrapper.results(body)

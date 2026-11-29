@@ -47,7 +47,7 @@ The dumps live in the `ror-data` community on Zenodo (concept record 6347574). T
 
 Three details of Zenodo matter for the dump helper (checked on 2026-11-28):
 
-- The search `q=communities:ror-data&type=dataset` answers three records without `all_versions=true`, because Zenodo collapses a release series into its newest version. With `all_versions=true` it answers every release (99 on that day). bibliofabric.ror sends the parameter, so `dumps.list()` returns one record per release.
+- The search `q=communities:ror-data&type=dataset` answers three records without `all_versions=true`, because Zenodo collapses a release series into its newest version. With `all_versions=true` it answers every release (99 on that day). bibliofabric.ror sends the parameter, so `dumps.releases()` returns one record per release.
 - The search orders by last update, not by publication date, so the first hit is not always the newest release. `GET /api/records/6347574` (the concept record) answers 302 to the newest release. bibliofabric.ror reads the concept record for `dumps.latest()`.
 - Callers without a Zenodo account get 25 records per search page. A larger `size` answers 400 (`Page size cannot be greater than 25`). The search route accepts 30 requests per minute for such callers; the 31st answers 429 with `{"message": "30 per 1 minute"}` and a `Retry-After` header. The record route accepts about 133 requests per minute. bibliofabric.ror pages by 25 and paces its Zenodo requests to one every 2 seconds.
 

@@ -13,7 +13,6 @@ from ..config import IssnSettings
 from ..unwrapper import IssnUnwrapper
 from .ltwa import LtwaSyncResource
 from .resources import IssnLSyncResource, RecordsSyncResource
-from .search import SearchSyncResource
 
 logger = logging.getLogger(__name__)
 
@@ -23,8 +22,9 @@ class IssnSyncClient(BaseApiSyncClient):
 
     All wrapped routes are free and need no credentials. The client sends
     ``Accept: application/ld+json`` on every request; the record routes
-    answer JSON-LD through content negotiation and the HTML routes (search,
-    LTWA) answer HTML regardless, which their clients parse.
+    answer JSON-LD through content negotiation and the HTML routes (the
+    Portal search and the LTWA table) answer HTML regardless, which their
+    resources parse.
     """
 
     def __init__(
@@ -68,11 +68,6 @@ class IssnSyncClient(BaseApiSyncClient):
     def issn_l(self) -> IssnLSyncResource:
         """The ``/resource/ISSN-L`` cluster client."""
         return IssnLSyncResource(self)
-
-    @cached_property
-    def search(self) -> SearchSyncResource:
-        """The free search over the HTML result page."""
-        return SearchSyncResource(self)
 
     @cached_property
     def ltwa(self) -> LtwaSyncResource:

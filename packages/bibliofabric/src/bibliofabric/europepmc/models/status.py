@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class ArticleStatusInput(BaseModel):
     """One source and external id pair of a status update query."""
 
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     src: str | None = None
     ext_id: str | None = Field(None, alias="extId")

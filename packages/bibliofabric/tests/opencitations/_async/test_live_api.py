@@ -53,7 +53,7 @@ async def test_citations_smoke(live_client):
 
 
 async def test_citations_csv_smoke(live_client):
-    rows = await live_client.index.citations(CITED, format="csv")
+    rows = await live_client.index.citations(CITED, output_format="csv")
     assert [row.oci for row in rows]
     assert rows[0].citing
 
@@ -97,7 +97,7 @@ async def test_special_characters_in_the_id_smoke(live_client):
 
 
 async def test_filter_and_sort_smoke(live_client):
-    rows = await live_client.index.citations(CITED, filter="creation:>2019-12")
+    rows = await live_client.index.citations(CITED, filters="creation:>2019-12")
     assert rows
     assert all(row.creation >= "2020" for row in rows)
     ordered = await live_client.index.citations(CITED, sort="desc(creation)")
@@ -119,14 +119,14 @@ async def test_meta_metadata_multi_id_smoke(live_client):
     assert ids == {"10.1108/jd-12-2013-0166", "10.1016/j.websem.2012.08.001"}
 
 
-async def test_meta_author_smoke(live_client):
-    rows = await live_client.meta.author(PERSON)
+async def test_meta_by_author_smoke(live_client):
+    rows = await live_client.meta.by_author(PERSON)
     assert rows
     assert any(PERSON in row.author for row in rows)
 
 
-async def test_meta_editor_smoke(live_client):
-    rows = await live_client.meta.editor(EDITOR)
+async def test_meta_by_editor_smoke(live_client):
+    rows = await live_client.meta.by_editor(EDITOR)
     assert rows
     assert any(EDITOR in row.editor for row in rows)
 

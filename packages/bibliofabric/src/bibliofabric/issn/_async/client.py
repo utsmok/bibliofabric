@@ -12,7 +12,6 @@ from ..config import IssnSettings
 from ..unwrapper import IssnUnwrapper
 from .ltwa import LtwaResource
 from .resources import IssnLResource, RecordsResource
-from .search import SearchResource
 
 logger = logging.getLogger(__name__)
 
@@ -22,8 +21,9 @@ class IssnClient(BaseApiClient):
 
     All wrapped routes are free and need no credentials. The client sends
     ``Accept: application/ld+json`` on every request; the record routes
-    answer JSON-LD through content negotiation and the HTML routes (search,
-    LTWA) answer HTML regardless, which their clients parse.
+    answer JSON-LD through content negotiation and the HTML routes (the
+    Portal search and the LTWA table) answer HTML regardless, which their
+    resources parse.
     """
 
     def __init__(
@@ -67,11 +67,6 @@ class IssnClient(BaseApiClient):
     def issn_l(self) -> IssnLResource:
         """The ``/resource/ISSN-L`` cluster client."""
         return IssnLResource(self)
-
-    @cached_property
-    def search(self) -> SearchResource:
-        """The free search over the HTML result page."""
-        return SearchResource(self)
 
     @cached_property
     def ltwa(self) -> LtwaResource:

@@ -1,7 +1,7 @@
 """Affiliation matching and identifier lookup with bibliofabric.ror.
 
 ``match_affiliation`` sends a free-text affiliation string to ROR's matcher;
-``find_by_funder_doi`` and ``find_by_external_id`` search records by Crossref
+``by_funder_doi`` and ``by_external_id`` search records by Crossref
 FundRef, ISNI, GRID, or Wikidata ids.
 
 Run: uv run python packages/bibliofabric/examples/ror/affiliation_matching.py
@@ -34,7 +34,7 @@ async def main() -> None:
             )
 
         # A Crossref Funder Registry DOI finds the ROR record of the funder.
-        for organization in await client.organizations.find_by_funder_doi(
+        for organization in await client.organizations.by_funder_doi(
             "10.13039/100000001"
         ):
             print("funder", organization.id, organization.display_name)

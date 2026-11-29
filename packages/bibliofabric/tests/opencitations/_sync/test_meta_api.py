@@ -56,7 +56,7 @@ def test_metadata_with_require_and_filter(client, httpx_mock):
     rows = client.meta.metadata(
         "doi:10.1108/jd-12-2013-0166",
         require=["title", "author"],
-        filter="title:References",
+        filters="title:References",
     )
     params = last_request(httpx_mock).url.params
     assert params.get_list("require") == ["title", "author"]
@@ -100,12 +100,12 @@ def test_metadata_accepts_bare_dois(client, httpx_mock):
 def test_author_and_editor_person_ids(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture_json("author.json"))
     httpx_mock.add_response(json=load_fixture_json("editor.json"))
-    authored = client.meta.author("orcid:0000-0002-8420-0696")
+    authored = client.meta.by_author("orcid:0000-0002-8420-0696")
     assert last_request(httpx_mock).url.path == (
         "/meta/v1/author/orcid:0000-0002-8420-0696"
     )
     assert last_request(httpx_mock).url.params["format"] == "json"
-    edited = client.meta.editor("orcid:0000-0003-2098-4759")
+    edited = client.meta.by_editor("orcid:0000-0003-2098-4759")
     assert (
         last_request(httpx_mock).url.path == "/meta/v1/editor/orcid:0000-0003-2098-4759"
     )
@@ -116,7 +116,7 @@ def test_author_and_editor_person_ids(client, httpx_mock):
 
 def test_person_id_rejects_document_schemes(client):
     with pytest.raises(ConfigurationError, match="unsupported scheme"):
-        client.meta.author("doi:10.1038/nature12373")
+        client.meta.by_author("doi:10.1038/nature12373")
 
 
 def test_a_metadata_row_that_fails_validation_raises(client, httpx_mock):
@@ -132,7 +132,7 @@ def test_metadata_csv_parses_into_the_same_model(client, httpx_mock):
     )
     rows = client.meta.metadata(
         "doi:10.1007/978-1-4020-9632-7",
-        format="csv",
+        output_format="csv",
         sort="asc(pub_date)",
     )
     url = last_request(httpx_mock).url

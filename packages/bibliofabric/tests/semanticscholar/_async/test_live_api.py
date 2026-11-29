@@ -92,8 +92,8 @@ async def test_get_paper_by_url_smoke(live_client):
 async def test_paper_batch_smoke(live_client):
     pace()
     with anonymous():
-        papers = await live_client.papers.batch(
-            [DOI, "DOI:10.9999/does-not-exist"], fields=["title"]
+        papers = await live_client.papers.batch_get(
+            [DOI, "DOI:10.9999/does-not-exist"], select=["title"]
         )
     assert len(papers) == 1
 
@@ -102,18 +102,20 @@ async def test_citations_smoke(live_client):
     pace()
     with anonymous():
         citations = await live_client.papers.citations(
-            DOI, fields=["title", "isInfluential"], limit=5
+            DOI, select=["title", "isInfluential"], page_size=5
         )
     assert citations.results
-    assert citations.results[0].citingPaper is not None
+    assert citations.results[0].citing_paper is not None
 
 
 async def test_references_smoke(live_client):
     pace()
     with anonymous():
-        references = await live_client.papers.references(DOI, fields=["title"], limit=5)
+        references = await live_client.papers.references(
+            DOI, select=["title"], page_size=5
+        )
     assert references.results
-    assert references.results[0].citedPaper is not None
+    assert references.results[0].cited_paper is not None
     assert references.meta["citingPaperInfo"]["title"] == TITLE
 
 
@@ -140,11 +142,11 @@ async def test_search_match_smoke(live_client):
     pace()
     with anonymous():
         match = await live_client.papers.search_match(
-            TITLE, fields=["title", "year", "externalIds"]
+            TITLE, select=["title", "year", "externalIds"]
         )
     assert match.paper is not None
     assert match.paper.title == TITLE
-    assert match.matchScore is not None and match.matchScore > 0
+    assert match.match_score is not None and match.match_score > 0
 
 
 async def test_autocomplete_smoke(live_client):
@@ -152,7 +154,7 @@ async def test_autocomplete_smoke(live_client):
     with anonymous():
         candidates = await live_client.papers.autocomplete("nanometer scale thermom")
     assert candidates
-    assert candidates[0].id
+    assert candidates[0].paper_id
     assert candidates[0].title
 
 
@@ -160,10 +162,10 @@ async def test_bulk_search_smoke(live_client):
     pace()
     with anonymous():
         page = await live_client.papers.bulk_search(
-            "nanodiamond thermometry", fields=["title", "year"]
+            "nanodiamond thermometry", select=["title", "year"]
         )
     assert page.total is not None and page.total > 0
-    assert page.results[0].paperId
+    assert page.results[0].paper_id
 
 
 async def test_author_get_and_papers_smoke(live_client):
@@ -173,12 +175,12 @@ async def test_author_get_and_papers_smoke(live_client):
             AUTHOR_ID, select=["name", "paperCount"]
         )
         papers = await live_client.authors.papers(
-            AUTHOR_ID, fields=["title", "year"], limit=3
+            AUTHOR_ID, select=["title", "year"], page_size=3
         )
     assert author_record.name == "Oren Etzioni"
-    assert author_record.paperCount is not None and author_record.paperCount > 0
+    assert author_record.paper_count is not None and author_record.paper_count > 0
     assert papers.results
-    assert papers.results[0].paperId
+    assert papers.results[0].paper_id
 
 
 async def test_author_search_smoke(live_client):
@@ -192,18 +194,18 @@ async def test_author_search_smoke(live_client):
 async def test_author_batch_smoke(live_client):
     pace()
     with anonymous():
-        authors = await live_client.authors.batch(
-            [AUTHOR_ID, "999999999"], fields=["name"]
+        authors = await live_client.authors.batch_get(
+            [AUTHOR_ID, "999999999"], select=["name"]
         )
     assert len(authors) == 1
-    assert authors[0].name == "Oren Etzioni"
+    assert authors[AUTHOR_ID].name == "Oren Etzioni"
 
 
 async def test_patent_get_smoke(live_client):
     pace()
     with anonymous():
         patent_record = await live_client.patents.get(
-            PATENT_UCID, fields=["ucid", "title", "inventors", "claims"]
+            PATENT_UCID, select=["ucid", "title", "inventors", "claims"]
         )
     assert patent_record.ucid == PATENT_UCID
     assert patent_record.inventors
@@ -214,7 +216,9 @@ async def test_patent_search_smoke(live_client):
     pace()
     with anonymous():
         patents = await live_client.patents.search(
-            "haptic feedback head mounted display", fields=["ucid", "title"], limit=2
+            query="haptic feedback head mounted display",
+            select=["ucid", "title"],
+            page_size=2,
         )
     assert patents.results
     assert patents.results[0].ucid
@@ -227,27 +231,27 @@ async def test_patent_outbound_citations_smoke(live_client):
     with anonymous():
         try:
             citations = await live_client.patents.outbound_citations(
-                DOI, fields=["ucid", "title"], limit=5
+                DOI, select=["ucid", "title"], page_size=5
             )
         except NotFoundError:
             return
-    assert isinstance(citations.data, list)
+    assert isinstance(citations.results, list)
 
 
 async def test_recommendations_smoke(live_client):
     pace()
     with anonymous():
-        papers = await live_client.recommendations.for_paper(DOI, limit=5)
+        papers = await live_client.recommendations.for_paper(DOI, page_size=5)
     assert papers
-    assert papers[0].paperId
+    assert papers[0].paper_id
 
 
 async def test_recommendations_for_list_smoke(live_client):
     pace()
     with anonymous():
-        papers = await live_client.recommendations.for_list([DOI], limit=3)
+        papers = await live_client.recommendations.for_list([DOI], page_size=3)
     assert papers
-    assert papers[0].paperId
+    assert papers[0].paper_id
 
 
 async def test_dataset_releases_smoke(live_client):
@@ -261,7 +265,7 @@ async def test_dataset_releases_smoke(live_client):
 async def test_dataset_release_latest_smoke(live_client):
     pace()
     with anonymous():
-        release = await live_client.datasets.latest()
+        release = await live_client.datasets.release("latest")
     assert release.release_id is not None and release.release_id.startswith("20")
     assert "papers" in [dataset.name for dataset in release.datasets]
 
@@ -290,4 +294,4 @@ async def test_api_key_smoke():
                 record = await get()
             except AuthError as error:
                 _skip(f"the API rejects the configured key (HTTP {error.status_code})")
-    assert record.paperId
+    assert record.paper_id

@@ -1,6 +1,6 @@
 """The CSV parser reads the format=csv tables of both APIs."""
 
-from bibliofabric.opencitations import parse_csv_rows
+from bibliofabric.opencitations.csvparse import parse_csv_rows
 
 from .conftest import load_fixture
 

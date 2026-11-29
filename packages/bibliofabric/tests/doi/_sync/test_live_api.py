@@ -13,9 +13,7 @@ from bibliofabric import NotFoundError
 from bibliofabric.doi import (
     BIBTEX,
     CSL_JSON,
-    DATACITE_JSON,
     RIS,
-    SCHEMAORG_JSONLD,
     UNIXREF_XML,
     DoiSettings,
     DoiSyncClient,
@@ -38,24 +36,24 @@ def live_client():
 
 def test_agency_smoke(live_client):
     answers = live_client.agencies([CROSSREF_DOI, DATACITE_DOI, MEDRA_DOI])
-    assert [answer.RA for answer in answers] == ["Crossref", "DataCite", "mEDRA"]
+    assert [answer.agency for answer in answers] == ["Crossref", "DataCite", "mEDRA"]
 
 
 def test_agency_unknown_doi_smoke(live_client):
     answer = live_client.agency("10.9999/nope")
-    assert answer.RA is None
+    assert answer.agency is None
     assert answer.status == "DOI does not exist"
 
 
 def test_handle_smoke(live_client):
     record = live_client.handle(CROSSREF_DOI)
-    assert record.responseCode == 1
+    assert record.response_code == 1
     assert record.handle == CROSSREF_DOI
     assert any(value.type == "URL" for value in record.values)
 
 
 def test_handle_filters_smoke(live_client):
-    record = live_client.handle(CROSSREF_DOI, type="URL")
+    record = live_client.handle(CROSSREF_DOI, value_type="URL")
     assert [value.type for value in record.values] == ["URL"]
 
 
@@ -69,28 +67,28 @@ def test_landing_url_smoke(live_client):
 
 
 def test_content_crossref_csl_smoke(live_client):
-    item = live_client.content(CROSSREF_DOI, CSL_JSON)
+    item = live_client.csl(CROSSREF_DOI)
     assert isinstance(item.title, str) and item.title
-    assert item.DOI == CROSSREF_DOI
+    assert item.doi == CROSSREF_DOI
 
 
 def test_content_datacite_smoke(live_client):
-    record = live_client.content(DATACITE_DOI, DATACITE_JSON)
+    record = live_client.datacite(DATACITE_DOI)
     assert record.doi and record.doi.lower() == DATACITE_DOI
-    thing = live_client.content(DATACITE_DOI, SCHEMAORG_JSONLD)
+    thing = live_client.schema_org(DATACITE_DOI)
     assert thing.type == "SoftwareSourceCode"
 
 
 def test_content_text_representations_smoke(live_client):
-    bib = live_client.content(CROSSREF_DOI, BIBTEX)
+    bib = live_client.text(CROSSREF_DOI, BIBTEX)
     assert bib.strip().startswith("@article")
-    ris = live_client.content(CROSSREF_DOI, RIS)
+    ris = live_client.text(CROSSREF_DOI, RIS)
     assert ris.startswith("TY  - JOUR")
 
 
 def test_content_unsupported_type_smoke(live_client):
     with pytest.raises(bibliofabric.exceptions.APIError):
-        live_client.content(DATACITE_DOI, UNIXREF_XML)
+        live_client.text(DATACITE_DOI, UNIXREF_XML)
 
 
 def test_raw_redirect_smoke(live_client):
@@ -126,5 +124,5 @@ def test_handle_special_characters_smoke(live_client):
 
 
 def test_handle_repeated_filters_smoke(live_client):
-    record = live_client.handle(CROSSREF_DOI, type=["URL", "HS_ADMIN"], cert=True)
+    record = live_client.handle(CROSSREF_DOI, value_type=["URL", "HS_ADMIN"], cert=True)
     assert sorted(value.type for value in record.values) == ["HS_ADMIN", "URL"]

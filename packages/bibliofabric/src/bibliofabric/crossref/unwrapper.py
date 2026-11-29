@@ -21,7 +21,30 @@ totals, cursors) surfaces through :meth:`CrossrefUnwrapper.meta`.
 
 from typing import Any
 
+from bibliofabric.exceptions import APIError
 from bibliofabric.unwrap import ResponseUnwrapper
+
+
+def _envelope_int(message: dict[str, Any], key: str) -> int | None:
+    """Read an integer field of ``message`` strictly.
+
+    The beta route has sent booleans and non-numeric strings in its envelope;
+    anything that is not an ``int`` or a digit string raises
+    :class:`bibliofabric.APIError` with the envelope attached instead of
+    coercing the value. The core's unwrap context attaches the request and
+    response of the call that produced the payload.
+    """
+    value = message.get(key)
+    if value is None:
+        return None
+    is_int = isinstance(value, int) and not isinstance(value, bool)
+    is_digit_str = isinstance(value, str) and value.isdecimal()
+    if not (is_int or is_digit_str):
+        raise APIError(
+            f"Crossref /beta/datacitations sent a non-integer {key!r}: {value!r}.",
+            body=message,
+        )
+    return int(value)
 
 
 class CrossrefUnwrapper(ResponseUnwrapper):
@@ -56,3 +79,36 @@ class CrossrefUnwrapper(ResponseUnwrapper):
         meta = dict(self._message(body))
         meta.pop("items", None)
         return meta
+
+
+class DataCitationsUnwrapper(CrossrefUnwrapper):
+    """Unwrapper for the beta ``/beta/datacitations`` route.
+
+    Same ``message`` envelope as the REST API, but the resume state is the
+    0-based ``next-page`` page number (surfaced as ``page.next_cursor``),
+    and the envelope integers are validated strictly: the route has sent
+    booleans and non-numeric strings, and coercing them would silently
+    miscount. A malformed integer raises :class:`bibliofabric.APIError`
+    with the envelope attached; the core's unwrap context adds the request
+    and response of the call that produced it.
+    """
+
+    @staticmethod
+    def _message(body: Any) -> dict[str, Any]:
+        """Require the ``message`` object; the route never answers without one."""
+        message = body.get("message") if isinstance(body, dict) else None
+        if not isinstance(message, dict):
+            raise APIError(
+                "Crossref /beta/datacitations answered without a message object.",
+                body=body,
+            )
+        return message
+
+    def total(self, body: Any) -> int | None:
+        """Extract ``message.total-results`` strictly."""
+        return _envelope_int(self._message(body), "total-results")
+
+    def next_cursor(self, body: Any) -> str | None:
+        """Extract the next 0-based page number from ``message.next-page``."""
+        page = _envelope_int(self._message(body), "next-page")
+        return str(page) if page is not None else None

@@ -25,8 +25,8 @@ def test_search_parses_research_product(httpx_mock, client):
     product = page.results[0]
     assert product.id == record["id"]
     assert product.type == "publication"
-    assert product.mainTitle == record["mainTitle"]
-    assert product.publicationDate == "2026-01-16"
+    assert product.main_title == record["mainTitle"]
+    assert product.publication_date == "2026-01-16"
     assert product.language.label == "French"
 
 
@@ -48,8 +48,8 @@ def test_persons_parse(httpx_mock, client):
     page = client.persons.search()
     person = page.results[0]
     assert person.id.startswith("orcid_______::")
-    assert person.givenName == "Paolo"
-    assert person.pid[0].typeCode == "orcid"
+    assert person.given_name == "Paolo"
+    assert person.pid[0].type_code == "orcid"
 
 
 def test_projects_parse(httpx_mock, client):
@@ -80,15 +80,15 @@ def test_invalid_record_skipped_and_reported(httpx_mock, client):
 
 def test_links_parse_relations(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("links_page.json")))
-    page = client.research_products.search_links()
+    page = client.research_products.relations()
     relation = page.results[0]
-    assert relation.relType is not None
+    assert relation.rel_type is not None
     assert relation.source is not None and relation.target is not None
 
 
 def test_relations_info_parses(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("relations_info.json")))
-    info = client.research_products.get_relations_info()
+    info = client.research_products.relation_types()
     assert info[0].relation == "Cites"
     assert info[0].inverse == "IsCitedBy"
 
@@ -96,7 +96,7 @@ def test_relations_info_parses(httpx_mock, client):
 def test_relations_info_raises_validation_error(httpx_mock, client):
     httpx_mock.add_response(**json_response([{"relation": ["bad-type"]}]))
     with pytest.raises(ValidationError):
-        client.research_products.get_relations_info()
+        client.research_products.relation_types()
 
 
 def test_project_keywords_splitting_and_original_ids():
@@ -111,7 +111,7 @@ def test_project_keywords_splitting_and_original_ids():
         }
     )
     assert p_semi.keywords == ["machine learning", "neural networks", "climate"]
-    assert p_semi.originalIds == ["corda::1"]
+    assert p_semi.original_ids == ["corda::1"]
     assert p_semi.funder_name == "EC"
     assert p_semi.funder_jurisdiction == "EU"
     assert p_semi.start_year == 2022
@@ -148,7 +148,7 @@ def test_organization_links_and_computed_fields():
     assert org.ror_id == "https://ror.org/006hf6230"
     assert org.country_code == "NL"
     assert len(org.links) == 1
-    assert org.links[0].projectTitle == "Test Project"
+    assert org.links[0].project_title == "Test Project"
 
 
 def test_person_context_category_and_orcid_from_pid():
@@ -234,7 +234,7 @@ def test_research_product_geolocation_related_instances_and_computed_fields():
     assert rp.journal_name == "Nature"
     assert rp.author_names == ["Doe, Jane"]
     assert rp.license == "CC-BY-4.0"
-    assert rp.geoLocations[0].point == "52.22,6.89"
+    assert rp.geo_locations[0].point == "52.22,6.89"
     inst_lower = rp.links[0].instances[0]
     inst_camel = rp.links[0].instances[1]
     assert isinstance(inst_lower, RelatedInstance)
@@ -286,10 +286,30 @@ def test_relaxed_refereed_and_citation_impact_classes_accept_unknown_strings():
             "links": [{"instances": [{"refereed": "editorReviewed"}]}],
         }
     )
-    impact = rp.indicators.citationImpact
-    assert impact.influenceClass == "C6"
-    assert impact.citationClass == "top1%"
-    assert impact.popularityClass == "custom"
-    assert impact.impulseClass == "high"
+    impact = rp.indicators.citation_impact
+    assert impact.influence_class == "C6"
+    assert impact.citation_class == "top1%"
+    assert impact.popularity_class == "custom"
+    assert impact.impulse_class == "high"
     assert rp.instances[0].refereed == "openPeerReview"
     assert rp.links[0].instances[0].refereed == "editorReviewed"
+
+
+def test_snake_case_construction_and_clean_dump():
+    """snake_case kwargs construct (populate_by_name) and dumps stay clean (OAI-9)."""
+    rp = ResearchProduct(main_title="Local", publication_date="2024-06-01")
+    assert rp.main_title == "Local"
+    assert rp.publication_year == 2024
+    dumped = rp.model_dump(exclude_none=True)
+    for invented in ("all_dois", "is_open_access", "doi", "author_names"):
+        assert invented not in dumped
+    # Round-trip through the wire alias still parses.
+    again = ResearchProduct.model_validate(dumped)
+    assert again.main_title == "Local"
+
+
+def test_person_original_ids_accepts_both_wire_spellings():
+    singular = Person.model_validate({"id": "p::1", "originalId": ["orcid_______::x"]})
+    plural = Person.model_validate({"id": "p::2", "originalIds": ["orcid_______::x"]})
+    assert singular.original_ids == ["orcid_______::x"]
+    assert plural.original_ids == ["orcid_______::x"]

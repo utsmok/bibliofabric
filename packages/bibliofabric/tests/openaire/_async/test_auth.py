@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from bibliofabric import ConfigurationError
-from bibliofabric.auth import NoAuth, RefreshTokenAuth, StaticTokenAuth
+from bibliofabric.auth import NoAuth, RefreshTokenAuth
 from bibliofabric.openaire import OpenAireClient, OpenAireSettings
 
 from .conftest import TOKEN_URL, json_response, load, make_settings, params_of
@@ -43,22 +43,6 @@ async def test_explicit_auth_strategy_wins(httpx_mock):
         await client.research_products.search()
     assert len(httpx_mock.get_requests()) == 1
     assert "authorization" not in httpx_mock.get_request().headers
-
-
-async def test_deprecated_auth_alias_warns_and_works(httpx_mock):
-    httpx_mock.add_response(**json_response(load("rp_page.json")))
-    settings = make_settings(client_id="cid", client_secret="secret")
-    with pytest.warns(DeprecationWarning, match="auth_strategy"):
-        client = OpenAireClient(settings=settings, auth=StaticTokenAuth("manual-tok"))
-    async with client:
-        await client.research_products.search()
-    assert httpx_mock.get_request().headers["authorization"] == "Bearer manual-tok"
-
-
-async def test_auth_and_auth_strategy_mutually_exclusive():
-    settings = make_settings()
-    with pytest.raises(ConfigurationError, match="not both"):
-        OpenAireClient(settings=settings, auth=NoAuth(), auth_strategy=NoAuth())
 
 
 async def test_partial_oauth_credentials_raise_configuration_error():

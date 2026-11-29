@@ -1,6 +1,10 @@
+---
+title: OpenCitations API reference
+---
+
 # API reference
 
-Generated from the source with mkdocstrings.
+Generated from the source with mkdocstrings. Every path below is the public import path; private plumbing stays out of the page.
 
 ## Client
 
@@ -13,16 +17,7 @@ Generated from the source with mkdocstrings.
         - meta
         - request
 
-## Sync client
-
-::: bibliofabric.opencitations.OpenCitationsSyncClient
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - index
-        - meta
-        - request
+`OpenCitationsSyncClient` is the generated sync twin of `OpenCitationsClient`: same constructor, same `index` and `meta` resources, same method signatures without `async`/`await`. The resource classes below have matching `IndexSyncResource` and `MetaSyncResource` twins.
 
 ## Settings
 
@@ -31,86 +26,38 @@ Generated from the source with mkdocstrings.
       heading_level: 3
       show_source: false
 
-## Resource clients
+The settings inherit `timeout`, `max_retries`, `max_retry_wait`, `max_requests_per_second`, `max_concurrency`, `user_agent`, and `mailto` from `bibliofabric.config.BaseApiSettings`, and set the documented pace of 3 requests per second with a concurrency of 3. Environment variables use the `OPENCITATIONS_` prefix; the APIs need no credentials.
 
-::: bibliofabric.opencitations._async.resources.IndexResource
-    options:
-      heading_level: 3
-      show_source: false
+## Resources
 
-::: bibliofabric.opencitations._async.resources.MetaResource
-    options:
-      heading_level: 3
-      show_source: false
-
-## Dialect and helpers
-
-::: bibliofabric.opencitations.dialect
+::: bibliofabric.opencitations.IndexResource
     options:
       heading_level: 3
       show_source: false
       members:
-        - OPENCITATIONS_API_BASE_URL
-        - INDEX_API_PATH
-        - INDEX_SPARQL_URL
-        - META_API_PATH
-        - META_SPARQL_URL
-        - MULTI_ID_SEPARATOR
-        - FORMATS
-        - INDEX_ID_SCHEMES
-        - META_ID_SCHEMES
-        - PERSON_ID_SCHEMES
+        - citations
+        - references
+        - citation
+        - citation_count
+        - reference_count
+        - venue_citation_count
+        - sparql
+        - sparql_text
 
-::: bibliofabric.opencitations.ids.parse_identifiers
+::: bibliofabric.opencitations.MetaResource
     options:
       heading_level: 3
       show_source: false
-
-::: bibliofabric.opencitations.ids.ParsedIdentifier
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.opencitations.ids.normalize_index_id
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.opencitations.ids.normalize_issn
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.opencitations.ids.normalize_meta_ids
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.opencitations.ids.normalize_person_id
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.opencitations.ids.normalize_oci
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.opencitations.csvparse.parse_csv_rows
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.opencitations.unwrapper.OpenCitationsUnwrapper
-    options:
-      heading_level: 3
-      show_source: false
+      members:
+        - metadata
+        - by_author
+        - by_editor
+        - sparql
+        - sparql_text
 
 ## Models
 
-The models live in `bibliofabric.opencitations.models` and are re-exported from the top-level package. They are plain Pydantic models with `extra="allow"`.
-
-::: bibliofabric.opencitations.models.Citation
+::: bibliofabric.opencitations.Citation
     options:
       heading_level: 3
       show_source: false
@@ -118,12 +65,12 @@ The models live in `bibliofabric.opencitations.models` and are re-exported from 
         - citing_identifiers
         - cited_identifiers
 
-::: bibliofabric.opencitations.models.Count
+::: bibliofabric.opencitations.Count
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.opencitations.models.MetadataRecord
+::: bibliofabric.opencitations.MetadataRecord
     options:
       heading_level: 3
       show_source: false
@@ -132,29 +79,84 @@ The models live in `bibliofabric.opencitations.models` and are re-exported from 
         - authors
         - editors
 
-::: bibliofabric.opencitations.models.SparqlResult
+::: bibliofabric.opencitations.ParsedIdentifier
+    options:
+      heading_level: 3
+      show_source: false
+
+The `sparql()` methods answer with the shared SPARQL models of `bibliofabric.sparql`:
+
+::: bibliofabric.sparql.SparqlResult
     options:
       heading_level: 3
       show_source: false
       members:
         - rows
 
-::: bibliofabric.opencitations.models.SparqlTerm
+::: bibliofabric.sparql.SparqlBindingValue
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.opencitations.models.SparqlHead
+::: bibliofabric.sparql.SparqlBinding
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.opencitations.models.SparqlResults
+::: bibliofabric.sparql.SparqlHead
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.opencitations.models.SparqlBinding
+::: bibliofabric.sparql.SparqlResults
     options:
       heading_level: 3
       show_source: false
+
+## Helpers
+
+::: bibliofabric.opencitations.parse_identifiers
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.opencitations.normalize_index_id
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.opencitations.normalize_meta_ids
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.opencitations.normalize_person_id
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.opencitations.normalize_issn
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.opencitations.normalize_oci
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.opencitations.dialect
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - OPENCITATIONS_API_BASE_URL
+        - INDEX_API_PATH
+        - META_API_PATH
+        - INDEX_SPARQL_URL
+        - META_SPARQL_URL
+        - MULTI_ID_SEPARATOR
+        - FORMATS
+        - INDEX_ID_SCHEMES
+        - META_ID_SCHEMES
+        - PERSON_ID_SCHEMES

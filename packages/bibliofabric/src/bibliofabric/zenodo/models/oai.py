@@ -98,15 +98,6 @@ class OaiRequest(BaseModel):
     model_config = {"extra": "allow"}
 
 
-class OaiError(BaseModel):
-    """An OAI-PMH error (``code`` plus optional text)."""
-
-    code: SafeStr | None = None
-    message: str | None = None
-
-    model_config = {"extra": "allow"}
-
-
 class OaiFormats(BaseModel):
     """The answer of ``ListMetadataFormats``."""
 
@@ -171,7 +162,6 @@ class OaiRecordResponse(BaseModel):
 
 
 __all__ = [
-    "OaiError",
     "OaiFormats",
     "OaiHeader",
     "OaiIdentify",

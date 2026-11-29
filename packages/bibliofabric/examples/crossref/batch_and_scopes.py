@@ -25,9 +25,7 @@ async def main() -> None:
             print(doi, work.primary_title)
         print("missing DOIs are absent:", "10.9999/not-a-real-doi" not in works)
 
-        facets = await client.works.facets(
-            query="crispr", facets=("type-name",), count=5
-        )
+        facets = await client.works.facets(query="crispr", fields="type-name", count=5)
         print(facets["type-name"])
 
         page = await client.journals.works("20493630").search(page_size=3)

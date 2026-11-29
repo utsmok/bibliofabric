@@ -18,7 +18,7 @@ async def main() -> None:
         record = await client.research_products.get(
             "https://doi.org/10.1038/nature12373"
         )
-        print(record.mainTitle, record.doi)
+        print(record.main_title, record.doi)
 
         page = await client.research_products.search(
             ResearchProductsFilters(type="publication"),
@@ -27,7 +27,7 @@ async def main() -> None:
         )
         print(f"{page.total} matches")
         for product in page.results:
-            print(product.id, product.mainTitle)
+            print(product.id, product.main_title)
 
         count = 0
         async for project in client.projects.iterate(limit=10):

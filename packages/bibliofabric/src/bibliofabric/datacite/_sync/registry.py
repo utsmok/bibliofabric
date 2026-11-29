@@ -17,11 +17,11 @@ from urllib.parse import quote
 import httpx
 from pydantic import BaseModel
 
-from bibliofabric import Page, attached_request, validate_model
+from bibliofabric import OnError, Page, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.filters import serialize_filter_params
 
-from ..dialect import dialect_with
+from ..dialect import DATACITE_ACCOUNT_SORT_OPTIONS, dialect_with
 from ..models import (
     DataCiteActivity,
     DataCiteClientPrefix,
@@ -33,8 +33,8 @@ from ..models import (
     DataCiteRepository,
     DataCiteTotals,
 )
-from .dialect import DataCiteSyncResource
 from .dois import ActivitiesSyncResource, DoisSyncResource
+from .resources import DataCiteSyncResource
 
 
 def _totals(
@@ -128,6 +128,7 @@ class ClientsSyncResource(DataCiteSyncResource[DataCiteClientRecord]):
     path = "clients"
     model = DataCiteClientRecord
     dialect = dialect_with("fields[clients]")
+    _sort_options = DATACITE_ACCOUNT_SORT_OPTIONS
 
     def totals(
         self,
@@ -150,7 +151,15 @@ class ClientsSyncResource(DataCiteSyncResource[DataCiteClientRecord]):
         id: str,
         *,
         filters: BaseModel | Mapping[str, Any] | None = None,
-        **kwargs: Any,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> Page[DataCiteDoi]:
         """Return one page of the DOIs registered by this client.
 
@@ -160,7 +169,18 @@ class ClientsSyncResource(DataCiteSyncResource[DataCiteClientRecord]):
         ``client-id`` criterion.
         """
         params = _scoped_dois_filters(self, "client-id", id, filters)
-        return DoisSyncResource(self._client).search(params, **kwargs)
+        return DoisSyncResource(self._client).search(
+            params,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
 
     def activities(
         self, id: str, *, page: int | None = None, page_size: int | None = None
@@ -180,6 +200,7 @@ class ProvidersSyncResource(DataCiteSyncResource[DataCiteProvider]):
     path = "providers"
     model = DataCiteProvider
     dialect = dialect_with("fields[providers]")
+    _sort_options = DATACITE_ACCOUNT_SORT_OPTIONS
 
     def totals(self, *, state: str | None = None) -> list[DataCiteTotals]:
         """Return per-provider DOI production statistics (``/providers/totals``).
@@ -195,7 +216,15 @@ class ProvidersSyncResource(DataCiteSyncResource[DataCiteProvider]):
         id: str,
         *,
         filters: BaseModel | Mapping[str, Any] | None = None,
-        **kwargs: Any,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> Page[DataCiteDoi]:
         """Return one page of the DOIs registered under this provider.
 
@@ -203,7 +232,18 @@ class ProvidersSyncResource(DataCiteSyncResource[DataCiteProvider]):
         criterion.
         """
         params = _scoped_dois_filters(self, "provider-id", id, filters)
-        return DoisSyncResource(self._client).search(params, **kwargs)
+        return DoisSyncResource(self._client).search(
+            params,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
 
     def activities(
         self, id: str, *, page: int | None = None, page_size: int | None = None
@@ -227,13 +267,22 @@ class RepositoriesSyncResource(DataCiteSyncResource[DataCiteRepository]):
     path = "repositories"
     model = DataCiteRepository
     dialect = dialect_with("fields[repositories]")
+    _sort_options = DATACITE_ACCOUNT_SORT_OPTIONS
 
     def dois(
         self,
         id: str,
         *,
         filters: BaseModel | Mapping[str, Any] | None = None,
-        **kwargs: Any,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> Page[DataCiteDoi]:
         """Return one page of the DOIs registered by this repository.
 
@@ -241,7 +290,18 @@ class RepositoriesSyncResource(DataCiteSyncResource[DataCiteRepository]):
         criterion.
         """
         params = _scoped_dois_filters(self, "client-id", id, filters)
-        return DoisSyncResource(self._client).search(params, **kwargs)
+        return DoisSyncResource(self._client).search(
+            params,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
 
 
 class PrefixesSyncResource(DataCiteSyncResource[DataCitePrefix]):
@@ -250,6 +310,7 @@ class PrefixesSyncResource(DataCiteSyncResource[DataCitePrefix]):
     path = "prefixes"
     model = DataCitePrefix
     dialect = dialect_with("fields[prefixes]")
+    _sort_options = DATACITE_ACCOUNT_SORT_OPTIONS
 
     def totals(self, client_id: str | Sequence[str]) -> list[DataCiteTotals]:
         """Return DOI production statistics per prefix of one client.
@@ -274,7 +335,15 @@ class PrefixesSyncResource(DataCiteSyncResource[DataCitePrefix]):
         id: str,
         *,
         filters: BaseModel | Mapping[str, Any] | None = None,
-        **kwargs: Any,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> Page[DataCiteDoi]:
         """Return one page of the DOIs registered under this prefix.
 
@@ -282,7 +351,18 @@ class PrefixesSyncResource(DataCiteSyncResource[DataCitePrefix]):
         criterion.
         """
         params = _scoped_dois_filters(self, "prefix", id, filters)
-        return DoisSyncResource(self._client).search(params, **kwargs)
+        return DoisSyncResource(self._client).search(
+            params,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
 
 
 class ClientPrefixesSyncResource(DataCiteSyncResource[DataCiteClientPrefix]):

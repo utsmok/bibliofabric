@@ -76,7 +76,7 @@ async def test_iterate_stops_at_limit(httpx_mock, client):
 
 async def test_links_default_page_window(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("links_page.json")))
-    page = await client.research_products.search_links()
+    page = await client.research_products.relations()
     params = params_of(httpx_mock.get_request())
     request = httpx_mock.get_request()
     assert request.url.path == "/v3/research-products/links"
@@ -87,7 +87,7 @@ async def test_links_default_page_window(httpx_mock, client):
 
 async def test_links_explicit_page_and_size(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("links_page.json")))
-    await client.research_products.search_links(page=3, page_size=50)
+    await client.research_products.relations(page=3, page_size=50)
     params = params_of(httpx_mock.get_request())
     assert params["page"] == "3"
     assert params["pageSize"] == "50"
@@ -98,7 +98,7 @@ async def test_links_iterate_stops_on_empty_page(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("links_page.json")))
     httpx_mock.add_response(**json_response(empty))
     collected = [
-        relation async for relation in client.research_products.iterate_links()
+        relation async for relation in client.research_products.iterate_relations()
     ]
     assert len(collected) == 1
     assert len(httpx_mock.get_requests()) == 2

@@ -25,7 +25,7 @@ def live_client():
 
 
 def test_search_by_doi(live_client):
-    page = live_client.search.search(
+    page = live_client.articles.search(
         query="DOI:10.1038/nature12373", result_type="lite", page_size=1
     )
     assert page.total == 1
@@ -36,7 +36,7 @@ def test_search_by_doi(live_client):
 def test_search_cursor_iteration(live_client):
     records = [
         record
-        for record in live_client.search.iterate(
+        for record in live_client.articles.iterate(
             query="nanodiamond AND OPEN_ACCESS:Y",
             result_type="lite",
             page_size=25,
@@ -113,14 +113,14 @@ def test_preprints(live_client):
 
 
 def test_search_post_and_iteration(live_client):
-    page = live_client.search.search_post(
+    page = live_client.articles.search_post(
         query="DOI:10.1038/nature12373", result_type="lite", page_size=1
     )
     assert page.total == 1
     assert page.results[0].id == "23903748"
     records = [
         record
-        for record in live_client.search.iterate_post(
+        for record in live_client.articles.iterate_post(
             query="nanodiamond AND OPEN_ACCESS:Y",
             result_type="lite",
             page_size=25,
@@ -142,7 +142,7 @@ def test_status_updates(live_client):
 def test_sync_client_smoke(live_client):
     settings = live_client.settings
     with EuropePmcSyncClient(settings=settings) as client:
-        page = client.search.search(
+        page = client.articles.search(
             query="DOI:10.1038/nature12373", result_type="lite", page_size=1
         )
         assert page.total == 1

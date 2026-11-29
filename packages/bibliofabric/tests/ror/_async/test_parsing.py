@@ -132,12 +132,12 @@ async def test_search_page_meta_carries_facets(client, httpx_mock):
 
 
 def test_filter_model_accepts_both_spellings():
-    filters = OrganizationFilters(country_country_code="NL")
+    filters = OrganizationFilters(country_code="NL")
     assert filters.model_dump(by_alias=True, exclude_none=True) == {
         "country.country_code": "NL"
     }
     by_alias = OrganizationFilters.model_validate({"country.country_code": "NL"})
-    assert by_alias.country_country_code == "NL"
+    assert by_alias.country_code == "NL"
     extra = OrganizationFilters.model_validate({"bogus": 1})
     assert extra.model_dump(by_alias=True, exclude_none=True) == {"bogus": 1}
 

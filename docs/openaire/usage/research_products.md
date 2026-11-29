@@ -1,6 +1,6 @@
 # Research products
 
-`client.research_products` queries `/v4/research-products` and `/v3/research-products/{id}`. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus DOI batch lookups, author lookup, sparse fetches, and aggregations. All criteria go into one V4 `filter` expression; the [search guide](../../guide/search.md) explains the shared `search()` parameters.
+`client.research_products` queries `/v4/research-products` and `/v3/research-products/{id}`. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus DOI batch lookups, author lookup, sparse `select` fetches, and aggregations. All criteria go into one V4 `filter` expression; the [search guide](../../guide/search.md) explains the shared `search()` parameters.
 
 ```python
 from bibliofabric.openaire import OpenAireClient, ResearchProductsFilters
@@ -21,7 +21,7 @@ page = await client.research_products.search(
 )
 print(page.total, "matches")
 for product in page.results:
-    print(" ", product.id, product.mainTitle)
+    print(" ", product.id, product.main_title)
 ```
 
 ```text
@@ -53,7 +53,7 @@ filters = ResearchProductsFilters(
 page = await client.research_products.search(filters, page_size=5)
 ```
 
-Dotted aliases mirror the API field names: `ids_doi` sends `ids.doi`, `authorships_author_orcid` sends `authorships.author.orcid`. Plain dictionaries work the same way, so `search({"type": "dataset", "language": "!ger"})` is equivalent. The [filter models](../api.md#filter-models) list every field.
+Dotted aliases mirror the API field names: `ids_doi` sends `ids.doi`, `authorships_author_orcid` sends `authorships.author.orcid`. Plain dictionaries work the same way, so `search({"type": "dataset", "language": "!ger"})` is equivalent. The [filter models](../reference.md#filters) list every field.
 
 ## Page through every match
 
@@ -98,7 +98,7 @@ found = await client.research_products.batch_get_by_doi(
     ["https://doi.org/10.1038/nature12373", "10.7717/peerj.4375"]
 )
 for doi, product in sorted(found.items()):
-    print(doi, "->", product.mainTitle)
+    print(doi, "->", product.main_title)
 ```
 
 ```text
@@ -106,18 +106,18 @@ for doi, product in sorted(found.items()):
 10.7717/peerj.4375 -> THE STATE OF OA: A LARGE-SCALE ANALYSIS OF THE PREVALENCE AND IMPACT OF OPEN ACCESS ARTICLES
 ```
 
-`batch_get(ids)` does the same for internal ids. For records you already know by id, `get_fields()` combines an `id` OR-filter with the V4 `select` parameter, so that the response carries only the fields you ask for:
+`batch_get(ids)` does the same for internal ids. To fetch only some fields of records you already know by id, pass `select` to `batch_get`, so that the response carries just those fields:
 
 ```python
-records = await client.research_products.get_fields(
+records = await client.research_products.batch_get(
     [
         "doi_dedup___::f1fa2076e55135dec9460db8704912d7",
         "doi_dedup___::8f77c3be57b463ad4ce83ec39d41d94c",
     ],
-    ["id", "mainTitle", "type"],
+    select=["id", "mainTitle", "type"],
 )
-for record in records:
-    print(record.type, record.id, record.mainTitle)
+for record in records.values():
+    print(record.type, record.id, record.main_title)
 ```
 
 ```text
@@ -134,7 +134,7 @@ Records carry only the requested fields, so this is the cheap way to enrich loca
 ```python
 works = await client.research_products.by_orcid("0000-0001-6966-0814", limit=3)
 for product in works:
-    print(product.mainTitle)
+    print(product.main_title)
 ```
 
 ```text
@@ -145,10 +145,10 @@ MetaboLights: Metabolomics data repository and the metabolomics workbench query
 
 ## Counts and aggregations
 
-`group_by()` fetches no records and returns counts per value. `facets()` requests records plus aggregations, so bound it with `page_size`:
+`facets()` returns facet counts per field (`{field: {value: count}}`). It requests records plus aggregations, so bound it with `page_size`:
 
 ```python
-counts = await client.research_products.group_by("type")
+facets = await client.research_products.facets("type")
 print(counts)
 
 facets = await client.research_products.facets("type", "language", page_size=1)
@@ -160,8 +160,8 @@ print(facets["language"])
 {'English': 176378981, 'Undetermined': 163771136, 'Japanese': 13058961}
 ```
 
-`group_by` totals come from a different aggregation path than a plain search, so treat them as a distribution (see [upstream quirks](../quirks.md)). Only some fields are facetable; an unknown name answers HTTP 400.
+Facet totals come from a different aggregation path than a plain search, so treat them as a distribution (see [upstream quirks](../upstream-quirks.md)). Only some fields are facetable; an unknown name answers HTTP 400.
 
 ## Relations between products
 
-`search_links()`, `iterate_links()`, and `get_relations_info()` use the separate Graph links route; see [Links](links.md).
+`relations()`, `iterate_relations()`, and `relation_types()` use the separate Graph links route; see [Links](links.md).

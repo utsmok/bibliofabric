@@ -17,10 +17,12 @@ from bibliofabric.arxiv import ArxivClient
 async def main():
     async with ArxivClient() as client:
         paper = await client.query.get("1706.03762")
-        print(paper.title, f"(v{paper.version}, {paper.primary_category})")
+        print(paper.title, f"(v{paper.version_number}, {paper.primary_category})")
         print(paper.pdf_url)
 
-        page = await client.query.search("au:maldacena AND cat:hep-th", page_size=3)
+        page = await client.query.search(
+            query="au:maldacena AND cat:hep-th", page_size=3
+        )
         print(f"{page.total} matches")
         for record in page.results:
             print(record.arxiv_id, record.title)
@@ -40,7 +42,7 @@ https://arxiv.org/pdf/1706.03762v7
 1410.6753 The symmetry and simplicity of the laws of physics and the Higgs boson
 ```
 
-The search total and hits move as arXiv ingests new papers, so your numbers may differ.
+The search total and hits move as arXiv ingests new papers, so your numbers may differ. `search()` takes one `sort` value such as `"submitted_date:desc"` (`relevance`, `submitted_date`, `updated`, with `:asc`/`:desc`).
 
 ## Sync quick start
 
@@ -53,9 +55,9 @@ from bibliofabric.arxiv import ArxivSyncClient
 def main():
     with ArxivSyncClient() as client:
         paper = client.query.get("1706.03762")
-        print(paper.title, f"(v{paper.version}, {paper.primary_category})")
+        print(paper.title, f"(v{paper.version_number}, {paper.primary_category})")
 
-        total = client.query.count("cat:q-bio.PE")
+        total = client.query.count(query="cat:q-bio.PE")
         print(f"{total} q-bio.PE papers")
 
 
@@ -75,9 +77,9 @@ The count reflects the live index on 2026-11-29 and moves over time. When to pre
 
 | Attribute | Returns | Methods |
 |---|---|---|
-| `client.query` | `ArxivEntry` | `search`, `iterate`, `collect`, `first`, `get`, `batch_get`, `count` |
+| `client.query` | `ArxivEntry` | `search`, `iterate`, `collect`, `first`, `get`, `exists`, `batch_get`, `count` |
 
-There are no server-side filters or `select`, because the API has one query string and an `id_list`. The helpers `clause()`, `date_range()`, and `combine()` build query strings; `parse_feed()` and `ArxivUnwrapper` expose the raw feed for custom parsing. `client.query.get()` accepts new-style ids (`1706.03762`), old-style ids (`hep-th/9711200`), versions (`1706.03762v1`), and the `arXiv:` and `https://arxiv.org/abs/` forms.
+There are no server-side filters or `select`, because the API has one query string and an `id_list`. The helpers `clause()`, `date_range()`, and `combine()` build query strings; `parse_feed()` exposes the raw feed for custom parsing. `client.query.get()` accepts new-style ids (`1706.03762`), old-style ids (`hep-th/9711200`), versions (`1706.03762v1`), and the `arXiv:` and `https://arxiv.org/abs/` forms.
 
 ## Examples
 

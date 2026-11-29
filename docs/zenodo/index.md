@@ -73,7 +73,7 @@ The output is the same as the async script. When to use which client is covered 
 |---|---|---|---|
 | `client.records` | `ZenodoRecord` | `get`, `search`, `iterate`, `collect`, `first`, `count`; `batch_get` is disabled | `versions()`, `latest()`, `files()`, `download_file()`, `communities()`, `export()` |
 | `client.communities` | `ZenodoCommunity` | `get`, `search`, `iterate`, `collect`, `first`, `count`; `batch_get` is disabled | `records()` searches the records of one community, `subcommunities()` lists its children |
-| `client.vocabularies` | `ZenodoVocabulary` | `search(name)`, `iterate(name)`, `get(name, id)` | None; a plain helper, not a resource client |
+| `client.vocabularies` | `ZenodoVocabulary` | `search(name)`, `iterate(name)`, `collect(name)`, `first(name)`, `count(name)`, `get(name, id)` | the four large vocabularies route to their top-level paths automatically |
 | `client.oai` | OAI-PMH answer models | None of the common methods | `identify()`, `list_metadata_formats()`, `list_sets()`, `list_identifiers()`, `list_records()`, `get_record()`, `iterate_records()`, `iterate_identifiers()` |
 
 `search()`, `iterate()`, `collect()`, `first()`, and `count()` on records and community records accept `all_versions=True` and the query helpers from `bibliofabric.zenodo.filters`. Paging is page-based, with a cap of 10,000 results per search; the details are in [paging](../guide/paging.md) and [search](../guide/search.md).

@@ -1,21 +1,14 @@
+---
+title: DOAJ API reference
+---
+
 # API reference
 
-Generated from the source with mkdocstrings.
+Generated from the source with mkdocstrings. Every path below is the public import path; private plumbing stays out of the pages. The sync twins mirror every async resource under the suffixed name (`JournalsSyncResource`, `ArticlesSyncResource`); their pages are identical, so they are not listed again here.
 
 ## Client
 
 ::: bibliofabric.doaj.DoajClient
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - journals
-        - articles
-        - request
-
-## Sync client
-
-::: bibliofabric.doaj.DoajSyncClient
     options:
       heading_level: 3
       show_source: false

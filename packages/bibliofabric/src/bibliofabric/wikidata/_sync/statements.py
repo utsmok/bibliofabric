@@ -28,7 +28,7 @@ class StatementsSyncResource:
         self,
         id: str,
         *,
-        property: str | None = None,
+        property_id: str | None = None,
     ) -> StatementsByProperty:
         """Return the statements of an item or property, keyed by property id.
 
@@ -37,8 +37,8 @@ class StatementsSyncResource:
                 statements routes serve these two entity kinds only, so any
                 other id raises ``ConfigurationError`` before a request is
                 sent.
-            property: Restrict to one property id through the ``property``
-                query parameter of the ``/statements`` route.
+            property_id: Restrict to one property id through the
+                ``property`` query parameter of the ``/statements`` route.
         """
         normalized = normalize_wikidata_id(id)
         if normalized[0] == "Q":
@@ -52,8 +52,8 @@ class StatementsSyncResource:
                 "(wbgetentities)."
             )
         request_params = (
-            {"property": normalize_wikidata_id(property)}
-            if property is not None
+            {"property": normalize_wikidata_id(property_id)}
+            if property_id is not None
             else None
         )
         response = self._client.request(
@@ -70,10 +70,10 @@ class StatementsSyncResource:
                 response=response,
             )
         result: StatementsByProperty = {}
-        for property_id, records in body.items():
+        for key, records in body.items():
             if not isinstance(records, list):
                 continue
-            result[property_id] = [
+            result[key] = [
                 validate_model(
                     RestStatement,
                     record,

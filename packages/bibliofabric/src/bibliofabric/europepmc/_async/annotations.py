@@ -7,8 +7,9 @@ import httpx
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
+from bibliofabric.paging import Page
 
-from ..models import AnnotationPage, ArticleAnnotations
+from ..models import ArticleAnnotations
 from .resources import ANNOTATIONS_API_BASE_URL
 
 AnnotationType = str
@@ -42,8 +43,8 @@ class AnnotationsResource:
         self,
         article_ids: str | list[str],
         *,
-        type: str | None = None,
-        sub_type: str | None = None,
+        annotation_type: str | None = None,
+        annotation_sub_type: str | None = None,
         section: str | None = None,
         provider: str | None = None,
     ) -> list[ArticleAnnotations]:
@@ -60,10 +61,10 @@ class AnnotationsResource:
         """
         ids = ",".join(article_ids) if isinstance(article_ids, list) else article_ids
         params: dict[str, str] = {"articleIds": ids, "format": _JSON_FORMAT}
-        if type:
-            params["type"] = type
-        if sub_type:
-            params["subType"] = sub_type
+        if annotation_type:
+            params["type"] = annotation_type
+        if annotation_sub_type:
+            params["subType"] = annotation_sub_type
         if section:
             params["section"] = section
         if provider:
@@ -91,19 +92,20 @@ class AnnotationsResource:
         self,
         entity: str,
         *,
-        filter: str | None = None,
+        filter_query: str | None = None,
         cursor: float | str | None = None,
         page_size: int | None = None,
-    ) -> AnnotationPage:
+    ) -> Page[ArticleAnnotations]:
         """Return the articles annotated with ``entity`` (cursor paged).
 
-        ``cursor`` takes ``next_cursor_mark`` of the previous page; ``None``
+        ``cursor`` takes ``next_cursor`` of the previous page; ``None``
         starts at the first page. The API reports exhaustion by repeating a
-        cursor of ``-1.0``, which maps to ``next_cursor_mark=None``.
+        cursor of ``-1.0``, which maps to ``next_cursor=None``. Pass
+        ``page.next_cursor`` back unchanged; it is a ``str`` here.
         """
         return await self._paged(
             "/annotationsByEntity",
-            {"entity": entity, "filter": filter},
+            {"entity": entity, "filter": filter_query},
             cursor,
             page_size,
         )
@@ -112,10 +114,10 @@ class AnnotationsResource:
         self,
         provider: str,
         *,
-        filter: str | None = None,
+        filter_query: str | None = None,
         cursor: float | str | None = None,
         page_size: int | None = None,
-    ) -> AnnotationPage:
+    ) -> Page[ArticleAnnotations]:
         """Return the annotations of one provider (cursor paged).
 
         ``provider`` is a provider name such as ``"Europe PMC"``,
@@ -123,7 +125,7 @@ class AnnotationsResource:
         """
         return await self._paged(
             "/annotationsByProvider",
-            {"provider": provider, "filter": filter},
+            {"provider": provider, "filter": filter_query},
             cursor,
             page_size,
         )
@@ -133,17 +135,17 @@ class AnnotationsResource:
         first_entity: str,
         second_entity: str,
         *,
-        filter: str | None = None,
+        filter_query: str | None = None,
         cursor: float | str | None = None,
         page_size: int | None = None,
-    ) -> AnnotationPage:
+    ) -> Page[ArticleAnnotations]:
         """Return articles whose annotations relate two entities (cursor paged)."""
         return await self._paged(
             "/annotationsByRelationship",
             {
                 "firstEntity": first_entity,
                 "secondEntity": second_entity,
-                "filter": filter,
+                "filter": filter_query,
             },
             cursor,
             page_size,
@@ -152,25 +154,31 @@ class AnnotationsResource:
     async def by_section(
         self,
         *,
-        type: str | None = None,
-        sub_type: str | None = None,
+        annotation_type: str | None = None,
+        annotation_sub_type: str | None = None,
         section: str | None = None,
-        filter: str | None = None,
+        filter_query: str | None = None,
         cursor: float | str | None = None,
         page_size: int | None = None,
-    ) -> AnnotationPage:
+    ) -> Page[ArticleAnnotations]:
         """Return annotations filtered by type, subtype, and article section.
 
         This route is large: without filters it covers the whole annotation
-        store. Always pass at least ``type``, ``sub_type``, or ``section``.
+        store. Always pass at least ``annotation_type``, ``annotation_sub_type``,
+        or ``section``.
         """
-        if type is None and sub_type is None and section is None:
+        if annotation_type is None and annotation_sub_type is None and section is None:
             raise ConfigurationError(
                 "annotations by section needs a type, sub_type, or section filter."
             )
         return await self._paged(
             "/annotationsBySectionAndOrType",
-            {"type": type, "subType": sub_type, "section": section, "filter": filter},
+            {
+                "type": annotation_type,
+                "subType": annotation_sub_type,
+                "section": section,
+                "filter": filter_query,
+            },
             cursor,
             page_size,
         )
@@ -189,8 +197,13 @@ class AnnotationsResource:
         selectors: Mapping[str, str | None],
         cursor: float | str | None,
         page_size: int | None,
-    ) -> AnnotationPage:
-        """Send one paged annotations query and map the envelope to a model."""
+    ) -> Page[ArticleAnnotations]:
+        """Send one paged annotations query and map the envelope to a page.
+
+        The API reports exhaustion by repeating a cursor of ``-1.0``, which
+        maps to ``next_cursor=None``; otherwise ``next_cursor`` is the
+        stringified ``nextCursorMark`` to pass back as ``cursor=``.
+        """
         params: dict[str, Any] = {**selectors, "format": _JSON_FORMAT}
         if cursor is not None:
             params["cursorMark"] = str(cursor)
@@ -198,15 +211,29 @@ class AnnotationsResource:
             params["pageSize"] = page_size
         response = await self._get(path, params)
         body = self._client._parse_body(response)
-        page = validate_model(
-            AnnotationPage,
-            body,
-            request=attached_request(response),
-            response=response,
+        records = body.get("articles") if isinstance(body, dict) else None
+        article_list = records if isinstance(records, list) else []
+        results = [
+            validate_model(
+                ArticleAnnotations,
+                record,
+                request=attached_request(response),
+                response=response,
+            )
+            for record in article_list
+        ]
+        next_cursor_mark = (
+            body.get("nextCursorMark") if isinstance(body, dict) else None
         )
-        if page.next_cursor_mark is not None and page.next_cursor_mark < 0:
-            page.next_cursor_mark = None
-        return page
+        exhausted = (
+            next_cursor_mark is None
+            or not isinstance(next_cursor_mark, (int, float))
+            or next_cursor_mark < 0
+        )
+        return Page(
+            results=results,
+            next_cursor=None if exhausted else str(next_cursor_mark),
+        )
 
 
 __all__ = ["AnnotationsResource", "AnnotationType"]

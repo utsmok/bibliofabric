@@ -8,7 +8,7 @@ from .entity import Entity
 
 
 class _MiscModel(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class EntityDataDocument(_MiscModel):
@@ -62,9 +62,9 @@ class Constraint(_MiscModel):
 
     id: str
     type: str
-    typeLabel: str | None = None
+    type_label: str | None = Field(default=None, alias="typeLabel")
     link: str | None = None
-    discussLink: str | None = None
+    discuss_link: str | None = Field(default=None, alias="discussLink")
 
 
 class ConstraintCheckResult(_MiscModel):

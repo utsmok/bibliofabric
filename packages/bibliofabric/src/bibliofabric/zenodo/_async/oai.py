@@ -67,8 +67,8 @@ class _OaiErrorInfo:
 class OaiResource:
     """Client for the six OAI-PMH verbs of Zenodo.
 
-    ``list_records`` and ``list_identifiers`` accept ``from``, ``until``,
-    ``set``, and ``resumption_token``; the ``iterate_records`` and
+    ``list_records`` and ``list_identifiers`` accept ``from_``, ``until``,
+    ``oai_set``, and ``resumption_token``; the ``iterate_records`` and
     ``iterate_identifiers`` helpers follow the resumption tokens until the
     repository reports the end of the list.
     """
@@ -140,24 +140,24 @@ class OaiResource:
 
     async def list_identifiers(
         self,
-        metadata_prefix: str,
+        metadata_prefix: str = "oai_dc",
         *,
         from_: str | None = None,
         until: str | None = None,
-        set: str | None = None,
+        oai_set: str | None = None,
         resumption_token: str | None = None,
     ) -> OaiIdentifiers:
         """Return one page of record headers.
 
         With ``resumption_token`` the request sends only ``verb`` and
         ``resumptionToken``, as OAI-PMH 2.0 requires; ``from_``, ``until``,
-        and ``set`` select the first page.
+        and ``oai_set`` select the first page.
         """
         prefix = self._prefix(metadata_prefix)
         params = (
             _without_nones(resumptionToken=resumption_token)
             if resumption_token is not None
-            else self._list_params(prefix, from_=from_, until=until, set=set)
+            else self._list_params(prefix, from_=from_, until=until, oai_set=oai_set)
         )
         root = self._parse(await self._fetch("ListIdentifiers", params))
         error = self._error(root)
@@ -178,24 +178,24 @@ class OaiResource:
 
     async def list_records(
         self,
-        metadata_prefix: str,
+        metadata_prefix: str = "oai_dc",
         *,
         from_: str | None = None,
         until: str | None = None,
-        set: str | None = None,
+        oai_set: str | None = None,
         resumption_token: str | None = None,
     ) -> OaiRecords:
         """Return one page of records with raw metadata payloads.
 
         With ``resumption_token`` the request sends only ``verb`` and
         ``resumptionToken``, as OAI-PMH 2.0 requires; ``from_``, ``until``,
-        and ``set`` select the first page.
+        and ``oai_set`` select the first page.
         """
         prefix = self._prefix(metadata_prefix)
         params = (
             _without_nones(resumptionToken=resumption_token)
             if resumption_token is not None
-            else self._list_params(prefix, from_=from_, until=until, set=set)
+            else self._list_params(prefix, from_=from_, until=until, oai_set=oai_set)
         )
         root = self._parse(await self._fetch("ListRecords", params))
         error = self._error(root)
@@ -216,7 +216,7 @@ class OaiResource:
         )
 
     async def get_record(
-        self, identifier: str, metadata_prefix: str
+        self, identifier: str, metadata_prefix: str = "oai_dc"
     ) -> OaiRecordResponse:
         """Return one record by its OAI identifier (``oai:zenodo.org:<id>``)."""
         wanted = identifier.strip()
@@ -240,11 +240,11 @@ class OaiResource:
 
     async def iterate_records(
         self,
-        metadata_prefix: str,
+        metadata_prefix: str = "oai_dc",
         *,
         from_: str | None = None,
         until: str | None = None,
-        set: str | None = None,
+        oai_set: str | None = None,
     ) -> AsyncIterator[OaiRecord]:
         """Yield every record that matches, following resumption tokens."""
         token: str | None = None
@@ -253,7 +253,7 @@ class OaiResource:
                 metadata_prefix,
                 from_=from_,
                 until=until,
-                set=set,
+                oai_set=oai_set,
                 resumption_token=token,
             )
             index = 0
@@ -266,11 +266,11 @@ class OaiResource:
 
     async def iterate_identifiers(
         self,
-        metadata_prefix: str,
+        metadata_prefix: str = "oai_dc",
         *,
         from_: str | None = None,
         until: str | None = None,
-        set: str | None = None,
+        oai_set: str | None = None,
     ) -> AsyncIterator[OaiHeader]:
         """Yield every record header that matches, following resumption tokens."""
         token: str | None = None
@@ -279,7 +279,7 @@ class OaiResource:
                 metadata_prefix,
                 from_=from_,
                 until=until,
-                set=set,
+                oai_set=oai_set,
                 resumption_token=token,
             )
             index = 0
@@ -298,14 +298,14 @@ class OaiResource:
         *,
         from_: str | None,
         until: str | None,
-        set: str | None,
+        oai_set: str | None,
     ) -> dict[str, str]:
         """Validate and collect the shared ``List*`` query parameters."""
         params = {"metadataPrefix": OaiResource._prefix(metadata_prefix)}
         params.update(
             {
                 name: value
-                for name, value in (("from", from_), ("until", until), ("set", set))
+                for name, value in (("from", from_), ("until", until), ("set", oai_set))
                 if value is not None
             }
         )

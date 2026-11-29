@@ -16,7 +16,6 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
-    computed_field,
 )
 
 from bibliofabric import SafeList, SafeStr
@@ -62,7 +61,7 @@ class Author(BaseModel):
     """Represents an author of a research product."""
 
     id: str | None = None
-    fullName: SafeStr = ""
+    full_name: SafeStr = Field(default="", alias="fullName")
     rank: int | None = None
     name: SafeStr = ""
     surname: SafeStr = ""
@@ -93,13 +92,13 @@ class CitationImpact(BaseModel):
     """
 
     influence: float | None = None
-    influenceClass: str | None = None
-    citationCount: int | None = None
-    citationClass: str | None = None
+    influence_class: str | None = Field(default=None, alias="influenceClass")
+    citation_count: int | None = Field(default=None, alias="citationCount")
+    citation_class: str | None = Field(default=None, alias="citationClass")
     popularity: float | None = None
-    popularityClass: str | None = None
+    popularity_class: str | None = Field(default=None, alias="popularityClass")
     impulse: float | None = None
-    impulseClass: str | None = None
+    impulse_class: str | None = Field(default=None, alias="impulseClass")
 
     model_config = ConfigDict(extra="allow")
 
@@ -126,8 +125,12 @@ SafeUsageCounts = Annotated[
 class Indicator(BaseModel):
     """Container for the impact indicators of a research product."""
 
-    citationImpact: SafeCitationImpact = Field(default_factory=CitationImpact)
-    usageCounts: SafeUsageCounts = Field(default_factory=UsageCounts)
+    citation_impact: SafeCitationImpact = Field(
+        default_factory=CitationImpact, alias="citationImpact"
+    )
+    usage_counts: SafeUsageCounts = Field(
+        default_factory=UsageCounts, alias="usageCounts"
+    )
 
     model_config = ConfigDict(extra="allow")
 
@@ -142,7 +145,9 @@ class AccessRight(BaseModel):
 
     code: SafeStr = ""
     label: SafeStr = ""
-    openAccessRoute: OpenAccessRouteType | None = None
+    open_access_route: OpenAccessRouteType | None = Field(
+        default=None, alias="openAccessRoute"
+    )
     scheme: SafeStr = ""
 
     model_config = ConfigDict(extra="allow")
@@ -166,19 +171,27 @@ class Instance(BaseModel):
     """A specific instance or manifestation of a research product."""
 
     pids: SafeList[Pid] = Field(default_factory=list)
-    alternateIdentifiers: SafeList[Pid] = Field(default_factory=list)
+    alternate_identifiers: SafeList[Pid] = Field(
+        default_factory=list, alias="alternateIdentifiers"
+    )
     license: str | None = None
-    accessRight: SafeAccessRight = Field(default_factory=AccessRight)
+    access_right: SafeAccessRight = Field(
+        default_factory=AccessRight, alias="accessRight"
+    )
     type: SafeStr = ""
     urls: SafeList[str] = Field(default_factory=list)
-    articleProcessingCharge: ArticleProcessingCharge | None = None
-    publicationDate: str | None = None
+    article_processing_charge: ArticleProcessingCharge | None = Field(
+        default=None, alias="articleProcessingCharge"
+    )
+    publication_date: str | None = Field(default=None, alias="publicationDate")
     refereed: RefereedType | None = None
-    hostedBy: SafeCfHbKeyValue = Field(default_factory=CfHbKeyValue)
-    collectedFrom: SafeCfHbKeyValue = Field(default_factory=CfHbKeyValue)
+    hosted_by: SafeCfHbKeyValue = Field(default_factory=CfHbKeyValue, alias="hostedBy")
+    collected_from: SafeCfHbKeyValue = Field(
+        default_factory=CfHbKeyValue, alias="collectedFrom"
+    )
     distributionLocation: str | None = None
-    instanceId: str | None = None
-    embargoEndDate: str | None = None
+    instance_id: str | None = Field(default=None, alias="instanceId")
+    embargo_end_date: str | None = Field(default=None, alias="embargoEndDate")
 
     model_config = ConfigDict(extra="allow")
 
@@ -211,15 +224,15 @@ class Container(BaseModel):
 
     edition: str | None = None
     iss: str | None = None
-    issnLinking: str | None = None
-    issnOnline: str | None = None
-    issnPrinted: str | None = None
+    issn_linking: str | None = Field(default=None, alias="issnLinking")
+    issn_online: str | None = Field(default=None, alias="issnOnline")
+    issn_printed: str | None = Field(default=None, alias="issnPrinted")
     name: SafeStr = ""
     sp: str | None = None
     ep: str | None = None
     vol: str | None = None
-    conferencePlace: str | None = None
-    conferenceDate: str | None = None
+    conference_place: str | None = Field(default=None, alias="conferencePlace")
+    conference_date: str | None = Field(default=None, alias="conferenceDate")
 
     model_config = ConfigDict(extra="allow")
 
@@ -250,8 +263,8 @@ class EoscIfGuideline(BaseModel):
 class DeclaredAffiliation(BaseModel):
     """ROR/OpenOrg identifiers for a person's declared affiliation."""
 
-    rorId: str | None = None
-    openOrgId: str | None = None
+    ror_id: str | None = Field(default=None, alias="rorId")
+    open_org_id: str | None = Field(default=None, alias="openOrgId")
 
     model_config = ConfigDict(extra="allow")
 
@@ -293,7 +306,7 @@ class RelatedInstance(BaseModel):
         default_factory=list,
         validation_alias=AliasChoices("pid", "pids"),
     )
-    alternateIdentifier: SafeList[TypedPid] = Field(
+    alternate_identifier: SafeList[TypedPid] = Field(
         default_factory=list,
         validation_alias=AliasChoices("alternateIdentifier", "alternateIdentifiers"),
     )
@@ -328,7 +341,7 @@ class RelatedRecord(BaseModel):
     description: SafeStr = ""
     dateofacceptance: str | None = None
     publisher: SafeStr = ""
-    codeRepositoryUrl: str | None = None
+    code_repository_url: str | None = Field(default=None, alias="codeRepositoryUrl")
     resulttype: str | None = None
     instances: SafeList[RelatedInstance] = Field(default_factory=list)
     officialname: SafeStr = ""
@@ -338,19 +351,25 @@ class RelatedRecord(BaseModel):
     legalname: SafeStr = ""
     legalshortname: SafeStr = ""
     country: SafeCodeLabel = Field(default_factory=CodeLabel)
-    projectTitle: str | None = None
+    project_title: str | None = Field(default=None, alias="projectTitle")
     code: str | None = None
     acronym: str | None = None
     contracttype: SafeCodeLabel = Field(default_factory=CodeLabel)
     funding: SafeFundingHierarchy = Field(default_factory=FundingHierarchy)
-    validationDate: str | None = None
-    startDate: str | None = None
-    endDate: str | None = None
-    givenName: SafeStr = ""
-    familyName: SafeStr = ""
-    personRoleInProject: str | None = None
-    declaredAffiliation: SafeList[DeclaredAffiliation] = Field(default_factory=list)
-    affiliationsTimeline: SafeList[CodeLabel] = Field(default_factory=list)
+    validation_date: str | None = Field(default=None, alias="validationDate")
+    start_date: str | None = Field(default=None, alias="startDate")
+    end_date: str | None = Field(default=None, alias="endDate")
+    given_name: SafeStr = Field(default="", alias="givenName")
+    family_name: SafeStr = Field(default="", alias="familyName")
+    person_role_in_project: str | None = Field(
+        default=None, alias="personRoleInProject"
+    )
+    declared_affiliation: SafeList[DeclaredAffiliation] = Field(
+        default_factory=list, alias="declaredAffiliation"
+    )
+    affiliations_timeline: SafeList[CodeLabel] = Field(
+        default_factory=list, alias="affiliationsTimeline"
+    )
 
     model_config = ConfigDict(extra="allow")
 
@@ -371,7 +390,7 @@ class ProductProject(BaseModel):
 class ProductOrganization(BaseModel):
     """A related organization in ``ResearchProduct.organizations`` (1.5.0 shape)."""
 
-    legalName: SafeStr = ""
+    legal_name: SafeStr = Field(default="", alias="legalName")
     acronym: SafeStr = ""
     id: str | None = None
     pids: SafeList[Pid] = Field(default_factory=list)
@@ -400,57 +419,69 @@ class ResearchProduct(BaseEntity):
     ``id`` from ``BaseEntity``.
     """
 
-    originalIds: SafeList[str] = Field(default_factory=list)
+    original_ids: SafeList[str] = Field(default_factory=list, alias="originalIds")
     pids: SafeList[Pid] = Field(default_factory=list)
     type: ResearchProductType | None = None
-    mainTitle: SafeStr = ""
-    subTitle: SafeStr = ""
-    otherTitles: SafeList[str] = Field(default_factory=list)
+    main_title: SafeStr = Field(default="", alias="mainTitle")
+    sub_title: SafeStr = Field(default="", alias="subTitle")
+    other_titles: SafeList[str] = Field(default_factory=list, alias="otherTitles")
     authors: SafeList[Author] = Field(default_factory=list)
-    bestAccessRight: SafeBestAccessRight = Field(default_factory=BestAccessRight)
+    best_access_right: SafeBestAccessRight = Field(
+        default_factory=BestAccessRight, alias="bestAccessRight"
+    )
     countries: SafeList[CodeLabel] = Field(default_factory=list)
     descriptions: SafeList[str] = Field(default_factory=list)
-    publicationDate: str | None = None
+    publication_date: str | None = Field(default=None, alias="publicationDate")
     publisher: SafeStr = ""
-    embargoEndDate: str | None = None
+    embargo_end_date: str | None = Field(default=None, alias="embargoEndDate")
     contributors: SafeList[str] = Field(default_factory=list)
     sources: SafeList[str] = Field(default_factory=list)
     formats: SafeList[str] = Field(default_factory=list)
     coverages: SafeList[str] = Field(default_factory=list)
-    dateOfCollection: str | None = None
-    lastUpdateTimeStamp: int | None = None
+    date_of_collection: str | None = Field(default=None, alias="dateOfCollection")
+    last_update_time_stamp: int | None = Field(
+        default=None, alias="lastUpdateTimeStamp"
+    )
     indicators: SafeIndicator = Field(default_factory=Indicator)
     instances: SafeList[Instance] = Field(default_factory=list)
     language: SafeLanguage = Field(default_factory=Language)
     subjects: SafeList[Subject] = Field(default_factory=list)
     container: SafeContainer = Field(default_factory=Container)
-    geoLocations: SafeList[GeoLocation] = Field(default_factory=list)
+    geo_locations: SafeList[GeoLocation] = Field(
+        default_factory=list, alias="geoLocations"
+    )
 
     # Open Access fields
-    isGreen: bool | None = None
+    is_green: bool | None = Field(default=None, alias="isGreen")
     green: bool | None = None
-    isInDiamondJournal: bool | None = None
-    inDiamondJournal: bool | None = None
-    openAccessColor: str | None = None
-    publiclyFunded: bool | None = None
-    eoscIfGuidelines: SafeList[EoscIfGuideline] = Field(default_factory=list)
+    is_in_diamond_journal: bool | None = Field(default=None, alias="isInDiamondJournal")
+    in_diamond_journal: bool | None = Field(default=None, alias="inDiamondJournal")
+    open_access_color: str | None = Field(default=None, alias="openAccessColor")
+    publicly_funded: bool | None = Field(default=None, alias="publiclyFunded")
+    eosc_if_guidelines: SafeList[EoscIfGuideline] = Field(
+        default_factory=list, alias="eoscIfGuidelines"
+    )
 
     # Subtype-specific fields (Software)
-    codeRepositoryUrl: str | None = None
-    documentationUrls: SafeList[str] = Field(default_factory=list)
-    programmingLanguage: str | None = None
+    code_repository_url: str | None = Field(default=None, alias="codeRepositoryUrl")
+    documentation_urls: SafeList[str] = Field(
+        default_factory=list, alias="documentationUrls"
+    )
+    programming_language: str | None = Field(default=None, alias="programmingLanguage")
 
     # Subtype-specific fields (Dataset)
     size: str | None = None
     version: str | None = None
 
     # Subtype-specific fields (Other)
-    contactPeople: SafeList[str] = Field(default_factory=list)
-    contactGroups: SafeList[str] = Field(default_factory=list)
+    contact_people: SafeList[str] = Field(default_factory=list, alias="contactPeople")
+    contact_groups: SafeList[str] = Field(default_factory=list, alias="contactGroups")
     tools: SafeList[str] = Field(default_factory=list)
 
     # Relationship fields
-    collectedFrom: SafeList[CfHbKeyValue] = Field(default_factory=list)
+    collected_from: SafeList[CfHbKeyValue] = Field(
+        default_factory=list, alias="collectedFrom"
+    )
     projects: SafeList[ProductProject] = Field(default_factory=list)
     organizations: SafeList[ProductOrganization] = Field(default_factory=list)
     communities: SafeList[ProductCommunity] = Field(default_factory=list)
@@ -458,68 +489,59 @@ class ResearchProduct(BaseEntity):
 
     # ── Computed fields ─────────────────────────────────────────────────
 
-    @computed_field
     @property
     def doi(self) -> str | None:
         """First DOI from the pids list."""
         return extract_pid_by_scheme(self.pids, "doi")
 
-    @computed_field
     @property
     def all_dois(self) -> list[str]:
         """All DOI values from the pids list."""
         return extract_all_pids_by_scheme(self.pids, "doi")
 
-    @computed_field
     @property
     def is_open_access(self) -> bool:
         """True when the best access right is OPEN."""
-        return self.bestAccessRight.label.upper() == "OPEN"
+        return self.best_access_right.label.upper() == "OPEN"
 
-    @computed_field
     @property
     def open_access_url(self) -> str | None:
         """URL of the first instance whose access right is OPEN."""
         for inst in self.instances:
             if (
-                inst.accessRight
-                and inst.accessRight.label
-                and inst.accessRight.label.upper() == "OPEN"
+                inst.access_right
+                and inst.access_right.label
+                and inst.access_right.label.upper() == "OPEN"
                 and inst.urls
             ):
                 return inst.urls[0]
         return None
 
-    @computed_field
     @property
     def citation_count(self) -> int | None:
         """Citation count from indicators, if available."""
-        return self.indicators.citationImpact.citationCount
+        return self.indicators.citation_impact.citation_count
 
-    @computed_field
     @property
     def publication_year(self) -> int | None:
-        """Year parsed from publicationDate."""
-        if self.publicationDate:
+        """Year parsed from publication_date."""
+        if self.publication_date:
             try:
-                return int(self.publicationDate[:4])
+                return int(self.publication_date[:4])
             except ValueError:
                 return None
         return None
 
-    @computed_field
     @property
     def journal_name(self) -> str | None:
         """Container / journal name, or None when empty."""
         return self.container.name or None
 
-    @computed_field
     @property
     def author_names(self) -> list[str]:
         """Non-empty full names of all authors."""
-        return [a.fullName for a in self.authors if a.fullName]
+        return [a.full_name for a in self.authors if a.full_name]
 
-    @computed_field
     @property
     def license(self) -> str | None:
         """First non-empty license string found across instances."""
@@ -530,8 +552,8 @@ class ResearchProduct(BaseEntity):
 
     def __str__(self) -> str:
         parts = []
-        if self.mainTitle:
-            parts.append(self.mainTitle[:80])
+        if self.main_title:
+            parts.append(self.main_title[:80])
         if self.publication_year:
             parts.append(f"({self.publication_year})")
         if self.doi:

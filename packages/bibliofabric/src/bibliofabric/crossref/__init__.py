@@ -8,7 +8,7 @@ from ._async.licenses import LicensesResource
 from ._async.members import MembersResource
 from ._async.prefixes import PrefixesResource
 from ._async.types import TypesResource
-from ._async.works import ScopedWorksResource, WorksResource
+from ._async.works import WorksResource
 from ._sync.client import CrossrefSyncClient
 from ._sync.datacitations import DataCitationsSyncResource
 from ._sync.funders import FundersSyncResource, FunderWorksSyncResource
@@ -17,14 +17,14 @@ from ._sync.licenses import LicensesSyncResource
 from ._sync.members import MembersSyncResource
 from ._sync.prefixes import PrefixesSyncResource
 from ._sync.types import TypesSyncResource
-from ._sync.works import ScopedWorksSyncResource, WorksSyncResource
+from ._sync.works import WorksSyncResource
 from .config import CrossrefSettings
 from .filters import FunderFilters, MemberFilters, WorksFilters
 from .models import (
     Agency,
     Contributor,
-    CrossRefDate,
-    CrossRefType,
+    CrossrefDate,
+    CrossrefType,
     DataCitation,
     DataCitationEnd,
     Funder,
@@ -43,8 +43,8 @@ from .models import (
 __all__ = [
     "Agency",
     "Contributor",
-    "CrossRefDate",
-    "CrossRefType",
+    "CrossrefDate",
+    "CrossrefType",
     "DataCitation",
     "DataCitationEnd",
     "DataCitationsResource",
@@ -64,7 +64,6 @@ __all__ = [
     "MembersResource",
     "Prefix",
     "PrefixesResource",
-    "ScopedWorksResource",
     "CrossrefClient",
     "CrossrefSettings",
     "CrossrefSyncClient",
@@ -75,7 +74,6 @@ __all__ = [
     "LicensesSyncResource",
     "MembersSyncResource",
     "PrefixesSyncResource",
-    "ScopedWorksSyncResource",
     "TypesSyncResource",
     "WorksSyncResource",
     "TypesResource",

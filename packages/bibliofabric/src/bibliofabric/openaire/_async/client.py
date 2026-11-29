@@ -2,7 +2,6 @@
 
 import functools
 import logging
-import warnings
 from collections.abc import Mapping
 from typing import Any
 
@@ -22,7 +21,6 @@ from ..config import OpenAireSettings
 from ..unwrapper import OpenAireUnwrapper, ScholixUnwrapper
 from .resources import (
     DataSourcesResource,
-    LinksResource,
     OrganizationsResource,
     PersonsResource,
     ProjectsResource,
@@ -31,6 +29,9 @@ from .resources import (
 )
 
 logger = logging.getLogger(__name__)
+
+_V4_PREFIX = "v4/"
+"""Routes under this prefix accept ``mailto``; V3 and Scholix routes reject it."""
 
 
 def _resolve_auth(settings: OpenAireSettings) -> AuthStrategy:
@@ -80,7 +81,6 @@ class OpenAireClient(BaseApiClient):
     def __init__(
         self,
         settings: OpenAireSettings | None = None,
-        auth: AuthStrategy | None = None,
         *,
         auth_strategy: AuthStrategy | None = None,
         base_url: str | None = None,
@@ -97,24 +97,8 @@ class OpenAireClient(BaseApiClient):
         reads ``OPENAIRE_*`` environment variables and ``.env``. Keyword
         overrides (``base_url``, ``scholix_base_url``, ``mailto``,
         ``client_id``, ``client_secret``, ``refresh_token``) take precedence
-        over ``settings``. Pass ``auth_strategy`` for a custom auth strategy
-        (``auth`` is a deprecated alias).
+        over ``settings``. Pass ``auth_strategy`` for a custom auth strategy.
         """
-        if auth is not None and auth_strategy is not None:
-            raise ConfigurationError(
-                "Pass either 'auth_strategy' or the deprecated 'auth' parameter, "
-                "not both."
-            )
-        if auth is not None:
-            warnings.warn(
-                "The 'auth' parameter is deprecated; use 'auth_strategy' instead.",
-                DeprecationWarning,
-                stacklevel=2,
-            )
-            explicit_auth: AuthStrategy | None = auth
-        else:
-            explicit_auth = auth_strategy
-
         resolved = resolve_settings(
             settings,
             OpenAireSettings,
@@ -125,9 +109,7 @@ class OpenAireClient(BaseApiClient):
             client_secret=client_secret,
             refresh_token=refresh_token,
         )
-        strategy = (
-            explicit_auth if explicit_auth is not None else _resolve_auth(resolved)
-        )
+        strategy = auth_strategy or _resolve_auth(resolved)
         super().__init__(
             base_url=resolved.base_url,
             settings=resolved,
@@ -170,9 +152,10 @@ class OpenAireClient(BaseApiClient):
         configured contact address is attached to ``v4/`` requests only.
         """
         effective_params: Mapping[str, Any] | None = params
-        if path.lstrip("/").startswith("v4/") and self._settings.mailto:
+        default = self._default_params(path)
+        if default:
             if params is None:
-                effective_params = {"mailto": self._settings.mailto}
+                effective_params = default
             elif isinstance(params, Mapping):
                 if "mailto" not in params:
                     effective_params = {"mailto": self._settings.mailto, **params}
@@ -193,14 +176,20 @@ class OpenAireClient(BaseApiClient):
             follow_redirects=follow_redirects,
         )
 
-    @functools.cached_property
-    def _links(self) -> LinksResource:
-        return LinksResource(self)
+    def _default_params(self, path: str) -> dict[str, str] | None:
+        """Default query parameters for ``path``: the polite-pool ``mailto``.
+
+        V4 routes admit the contact address; V3 routes and the Scholix host
+        reject it, so they get none.
+        """
+        if not path.lstrip("/").startswith(_V4_PREFIX) or not self._settings.mailto:
+            return None
+        return {"mailto": self._settings.mailto}
 
     @functools.cached_property
     def research_products(self) -> ResearchProductsResource:
-        """Search, iterate, and batch-fetch research products; links helpers."""
-        return ResearchProductsResource(self, self._links)
+        """Search, iterate, and batch-fetch research products; relations."""
+        return ResearchProductsResource(self)
 
     @functools.cached_property
     def projects(self) -> ProjectsResource:
@@ -224,7 +213,7 @@ class OpenAireClient(BaseApiClient):
 
     @functools.cached_property
     def scholix(self) -> ScholixResource:
-        """Search Scholix links on the Scholexplorer host (V3, V2 for linkProvider)."""
+        """Search Scholix links on the Scholexplorer host (V3, V2 for link_provider)."""
         return ScholixResource(self._scholix_api)
 
     async def aclose(self) -> None:

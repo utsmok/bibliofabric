@@ -51,7 +51,7 @@ with OpenCitationsSyncClient() as client:
     citation = client.index.citation("oci:06101801781-06180334099")
     print(citation.oci, citation.creation)
 
-    authored = client.meta.author("0000-0002-8420-0696")
+    authored = client.meta.by_author("0000-0002-8420-0696")
     print(len(authored), authored[0].title)
 ```
 
@@ -70,9 +70,9 @@ Neither API pages, so the resources carry one method per upstream operation inst
 | Attribute | Returns | Methods |
 |---|---|---|
 | `client.index` | `Citation` rows, `int` counts | `citations()`, `references()`, `citation(oci)`, `citation_count()`, `reference_count()`, `venue_citation_count()`, `sparql()`, `sparql_text()` |
-| `client.meta` | `MetadataRecord` rows | `metadata(ids)`, `author()`, `editor()`, `sparql()`, `sparql_text()` |
+| `client.meta` | `MetadataRecord` rows | `metadata(ids)`, `by_author()`, `by_editor()`, `sparql()`, `sparql_text()` |
 
-Row operations accept `require`, `filter`, `sort`, and `format="csv"`. `metadata()` takes a list of identifiers and packs them into one request. An unknown identifier is not an error. Row operations return `[]`, and counts return `0` or `None`.
+Row operations accept `require`, `filters`, `sort`, and `output_format="csv"`. `metadata()` takes a list of identifiers and packs them into one request. An unknown identifier is not an error: row operations return `[]`, the count methods return `0`, and `citation()` returns `None`.
 
 ## Examples
 

@@ -49,7 +49,7 @@ def test_get_accepts_the_printed_word_form(client, httpx_mock):
     assert request.url.path == f"/resource/ISSN/{ISSN}"
 
 
-def test_blocked_routes_name_the_search_resource(client, httpx_mock):
+def test_blocked_routes_name_the_records_resource(client, httpx_mock):
     blocked = [
         ("search", {}),
         ("iterate", {}),
@@ -58,12 +58,12 @@ def test_blocked_routes_name_the_search_resource(client, httpx_mock):
         ("count", {}),
     ]
     for name, kwargs in blocked:
-        with pytest.raises(ConfigurationError, match="client\\.search\\."):
-            getattr(client.records, name)(**kwargs)
+        with pytest.raises(ConfigurationError, match="records\\."):
+            getattr(client.issn_l, name)(**kwargs)
     assert httpx_mock.get_requests() == []
 
 
 def test_batch_get_raises_and_sends_no_request(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="batch_get is disabled"):
+    with pytest.raises(ConfigurationError, match="get\\(\\) per ISSN"):
         client.records.batch_get([ISSN])
     assert httpx_mock.get_requests() == []

@@ -12,7 +12,7 @@ Generated from the source with mkdocstrings.
         - query
         - _default_headers
 
-The sync client `ArxivSyncClient` and its `QuerySyncClient` mirror the async classes method for method.
+The sync client `ArxivSyncClient` and its `QuerySyncResource` mirror the async classes method for method.
 
 ## Query client
 
@@ -74,10 +74,9 @@ The sync client `ArxivSyncClient` and its `QuerySyncClient` mirror the async cla
 | Name | Value | Meaning |
 |---|---|---|
 | `ARXIV_API_BASE_URL` | `https://export.arxiv.org/api` | Base URL; `/query` below it is the one read route |
-| `DEFAULT_PAGE_SIZE` | 10 | Default `page_size` of `search()`, as on the API |
-| `MAX_RESULTS_PER_PAGE` | 2000 | Largest `page_size` one request may ask for |
-| `MAX_TOTAL_RESULTS` | 30000 | Reach of one query through `start` and `max_results` |
-| `SORT_BY` | `relevance`, `lastUpdatedDate`, `submittedDate` | Values of the `sortBy` parameter |
-| `SORT_ORDER` | `ascending`, `descending` | Values of the `sortOrder` parameter |
-| `BATCH_SIZE` | 100 | Ids per `id_list` request in `batch_get()` and `iterate()` |
+| `ARXIV_DEFAULT_PAGE_SIZE` | 10 | Default `page_size` of `search()`, as on the API |
+| `ARXIV_MAX_RESULTS_PER_PAGE` | 2000 | Largest `page_size` one request may ask for |
+| `ARXIV_MAX_TOTAL_RESULTS` | 30000 | Reach of one query through `offset` and `max_results` |
+| `ARXIV_BATCH_SIZE` | 100 | Ids per `id_list` request in `batch_get()` and `iterate()` |
+| `ARXIV_ITERATE_PAGE_SIZE` | 100 | Page size `iterate()` uses when the caller passes none |
 | `ERROR_ID_PREFIXES` | `http://arxiv.org/api/errors`, `https://arxiv.org/api/errors` | Entry `id` prefixes that mark an error feed |

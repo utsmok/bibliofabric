@@ -22,11 +22,11 @@ async def main() -> None:
         cluster = await client.issn_l.get("1476-4687")
         print([(p.identifier, p.format) for p in cluster.has_part])
 
-        page = await client.search.page("0028-0836")
-        print(page.total, [(h.issn, h.title) for h in page.hits])
+        page = await client.records.search("0028-0836")
+        print(page.total, [(h.issn, h.title) for h in page.results])
 
-        table = await client.ltwa.page(search="journal", languages=["eng"])
-        print(table.entries[0])
+        table = await client.ltwa.search(query="journal", languages=["eng"])
+        print(table.results[0])
 
 
 asyncio.run(main())
@@ -52,7 +52,7 @@ with IssnSyncClient() as client:
     record = client.records.get("0028-0836")
     print(record.title, "-", record.format)
 
-    for hit in client.search.iterate("open access", limit=3):
+    for hit in client.records.iterate("open access", limit=3):
         print(hit.issn, "-", hit.title)
 ```
 
@@ -67,10 +67,9 @@ Nature. - medium:Print
 
 | Attribute | Returns | Methods |
 |---|---|---|
-| `client.records` | `IssnRecord` | `get`, `raw`, `exists`; the inherited `search`, `iterate`, `collect`, `first`, and `count` raise `ConfigurationError` naming the `client.search` method to use instead, and `batch_get` raises `ConfigurationError` because the Portal has no list route |
+| `client.records` | `IssnRecord` for `get`, `SearchHit` for search | `get`, `raw`, `exists`, `search`, `iterate`, `collect`, `first`, `count`; `batch_get` raises `ConfigurationError` because the Portal has no batch route |
 | `client.issn_l` | `IssnLRecord` | `get`, `raw`, `exists` (accept any member ISSN of a cluster), plus `download_table()` |
-| `client.search` | `SearchPage` of `SearchHit` | `page`, `iterate`, `count`; a scrape of the Portal's HTML result page |
-| `client.ltwa` | `LtwaPage` of `LtwaEntry` | `page`, `iterate`; a scrape of the abbreviation table |
+| `client.ltwa` | `Page` of `LtwaEntry` | `search`, `iterate`, `collect`, `first`; `count` is not supported; a scrape of the abbreviation table |
 
 Top-level helpers: `is_valid_issn(value)` checks the check digit, `require_issn(value)` normalizes any identifier spelling or raises `ConfigurationError`, and `iter_issn_to_issn_l(path)` and `iter_issn_l_clusters(path)` stream the downloaded ISSN-L table.
 

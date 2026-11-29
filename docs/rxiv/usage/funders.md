@@ -13,7 +13,7 @@ client = RxivClient()
 `search()` returns one page of the preprint versions that declare the funder, within a date range. `iterate()` and `collect()` walk the whole range, and `category` narrows by subject category.
 
 ```python
-page = await client.funders.search("biorxiv", "01cwqze88", "2025-05-01", "2025-06-30")
+page = await client.funders.search("01cwqze88", "2025-05-01", "2025-06-30")
 print(page.total, "|", page.results[0].doi)
 ```
 
@@ -40,7 +40,7 @@ An unknown ROR id arrives with HTTP 200 and the message `funder value not found`
 
 ```python
 preprints = await client.funders.collect(
-    "biorxiv", "01cwqze88", "2025-05-01", "2025-06-30", limit=200
+    "01cwqze88", "2025-05-01", "2025-06-30", limit=200
 )
 print(len(preprints))
 ```

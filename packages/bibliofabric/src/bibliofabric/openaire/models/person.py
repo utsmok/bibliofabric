@@ -3,7 +3,7 @@
 Reference: https://api.openaire.eu/graph/v3/persons
 """
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 from bibliofabric import SafeList, SafeStr
 
@@ -16,8 +16,8 @@ class PersonTopic(BaseModel):
 
     value: str | None = None
     scheme: str | None = Field(default=None, alias="schema")
-    fromYear: str | None = None
-    toYear: str | None = None
+    from_year: str | None = Field(default=None, alias="fromYear")
+    to_year: str | None = Field(default=None, alias="toYear")
 
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
@@ -64,34 +64,37 @@ class Context(BaseModel):
 class Person(BaseEntity):
     """Model representing an OpenAIRE Person entity.
 
-    Captures names, identifiers (``pid`` items are ``{value, typeCode,
-    typeLabel}``, e.g. ORCID), biography, topics, measures, context, and
+    Captures names, identifiers (``pid`` items are ``{value, type_code,
+    type_label}``, e.g. ORCID), biography, topics, measures, context, and
     co-authors. Inherits the ``id`` field from ``BaseEntity``.
 
     Reference: https://graph.openaire.eu/docs/api/entities/person
     """
 
-    originalId: SafeList[str] = Field(default_factory=list)
+    original_ids: SafeList[str] = Field(
+        default_factory=list,
+        validation_alias=AliasChoices("originalId", "originalIds"),
+    )
     pid: SafeList[TypedPid] = Field(default_factory=list)
-    givenName: SafeStr = ""
-    familyName: SafeStr = ""
-    alternativeNames: SafeList[str] = Field(default_factory=list)
+    given_name: SafeStr = Field(default="", alias="givenName")
+    family_name: SafeStr = Field(default="", alias="familyName")
+    alternative_names: SafeList[str] = Field(
+        default_factory=list, alias="alternativeNames"
+    )
     biography: SafeStr = ""
     subject: SafeList[PersonTopic] = Field(default_factory=list)
     indicator: SafeList[Measure] = Field(default_factory=list)
     context: SafeList[Context] = Field(default_factory=list)
     consent: bool | None = None
-    coAuthors: SafeList[str] = Field(default_factory=list)
+    co_authors: SafeList[str] = Field(default_factory=list, alias="coAuthors")
 
-    @computed_field
     @property
     def orcid(self) -> str | None:
-        return extract_orcid(self.originalId, self.id, self.pid)
+        return extract_orcid(self.original_ids, self.id, self.pid)
 
-    @computed_field
     @property
     def full_name(self) -> str:
-        parts = [n for n in (self.givenName, self.familyName) if n]
+        parts = [n for n in (self.given_name, self.family_name) if n]
         return " ".join(parts)
 
     def __str__(self) -> str:

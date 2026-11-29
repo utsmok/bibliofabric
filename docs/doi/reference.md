@@ -1,13 +1,14 @@
-# API reference
+---
+title: DOI System API reference
+---
 
-Generated from the source with mkdocstrings.
+Generated from the source with mkdocstrings. Everything below imports from
+`bibliofabric.doi`.
 
 ## Client
 
 ::: bibliofabric.doi.DoiClient
     options:
-      heading_level: 3
-      show_source: false
       members:
         - agencies
         - agency
@@ -15,159 +16,76 @@ Generated from the source with mkdocstrings.
         - landing_url
         - resolve
         - locations
-        - content
+        - text
         - csl
         - datacite
         - schema_org
-        - text
         - raw
 
-## Sync client
-
-::: bibliofabric.doi.DoiSyncClient
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - agencies
-        - agency
-        - handle
-        - landing_url
-        - resolve
-        - locations
-        - content
-        - csl
-        - datacite
-        - schema_org
-        - text
-        - raw
+Every member above also exists on `DoiSyncClient`, the synchronous twin;
+see [Async and sync clients](../guide/async-sync.md).
 
 ## Settings
 
 ::: bibliofabric.doi.DoiSettings
     options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.doi.config
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - DEFAULT_MAX_CONCURRENCY
-        - DEFAULT_MAX_REQUESTS_PER_SECOND
-        - DEFAULT_TIMEOUT
-        - get_settings
+      members: []
 
 ## Models
 
-::: bibliofabric.doi.models.AgencyAnswer
+The models are plain Pydantic classes with aliases for the wire names
+(`DOI`, `RA`, `responseCode`, `URL`, `container-title`, and the JSON-LD
+`@`-keys), so both attribute styles read and build a model.
+
+::: bibliofabric.doi.AgencyAnswer
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.doi.models.HandleRecord
+::: bibliofabric.doi.HandleRecord
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.doi.models.HandleValue
+::: bibliofabric.doi.HandleValue
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.doi.models.HandleValueData
+::: bibliofabric.doi.HandleValueData
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.doi.models.HandleAdminValue
+::: bibliofabric.doi.HandleAdminValue
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.doi.models.CslItem
+::: bibliofabric.doi.CslItem
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.doi.models.DataciteRecord
+::: bibliofabric.doi.DataciteRecord
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.doi.models.SchemaOrgThing
+::: bibliofabric.doi.SchemaOrgThing
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-::: bibliofabric.doi.models.RedirectLocation
+::: bibliofabric.doi.RedirectLocation
     options:
-      heading_level: 3
-      show_source: false
+      members: []
 
-## Media types
+## Helpers
 
-::: bibliofabric.doi.media_types
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - CSL_JSON
-        - DATACITE_JSON
-        - DATACITE_XML
-        - SCHEMAORG_JSONLD
-        - UNIXREF_XML
-        - UNIXSD_XML
-        - ONIX_DOI_XML
-        - BIBTEX
-        - RIS
-        - BIBLIOGRAPHY
-        - RDF_XML
-        - TURTLE
-        - JSON_MEDIA_TYPES
-        - AGENCY_SUPPORT
-        - MEDIA_TYPES
-
-## Dialect and helpers
-
-::: bibliofabric.doi.dialect
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - DOI_BASE_URL
-        - RA_BATCH_SIZE
-        - RA_MAX_PATH_CHARS
+The media type constants `CSL_JSON`, `DATACITE_JSON`, `DATACITE_XML`,
+`SCHEMAORG_JSONLD`, `UNIXREF_XML`, `UNIXSD_XML`, `ONIX_DOI_XML`, `BIBTEX`,
+`RIS`, `BIBLIOGRAPHY`, `RDF_XML`, `TURTLE`, and the tuples
+`JSON_MEDIA_TYPES`, `AGENCY_SUPPORT`, and `MEDIA_TYPES` all export from
+`bibliofabric.doi`; the [metadata page](metadata.md#the-media-type-catalog)
+tabulates them.
 
 ::: bibliofabric.doi.normalize_doi
     options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.doi.doi_path
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.doi.ra_chunks
-    options:
-      heading_level: 3
-      show_source: false
+      members: []
 
 ::: bibliofabric.doi.strip_doi_form
     options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.doi.parse_locations
-    options:
-      heading_level: 3
-      show_source: false
-
-## Exceptions
-
-Exceptions are re-exported from bibliofabric; see its documentation for
-details. `bibliofabric.doi` exports `APIError`, `AuthError`,
-`BibliofabricError`, `ConfigurationError`, `NetworkError`, `NotFoundError`,
-`RateLimitError`, `TimeoutError`, and `ValidationError`.
+      members: []

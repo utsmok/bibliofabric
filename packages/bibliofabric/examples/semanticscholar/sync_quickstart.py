@@ -16,7 +16,7 @@ def run(client: SemanticScholarSyncClient) -> None:
 
     page = client.papers.search(
         query="protein folding",
-        fields=["title", "year"],
+        select=["title", "year"],
         page_size=5,
     )
     print(f"search total: {page.total}")

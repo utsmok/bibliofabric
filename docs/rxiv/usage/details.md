@@ -10,11 +10,11 @@ client = RxivClient()
 
 ## Get every version of one preprint
 
-`get()` returns all versions, oldest first. It accepts the preprint DOI, a `doi.org` URL, and the content page URL of bioRxiv or medRxiv with its version suffix (for example `https://www.biorxiv.org/content/10.1101/339747v1`); the client strips the suffix because the API answers a version-suffixed DOI with `DOI not recognizable`. An unknown DOI raises `NotFoundError`. The DOI is percent-escaped in the path, so DOIs with parentheses also work.
+`by_doi()` returns all versions, oldest first. It accepts the preprint DOI, a `doi.org` URL, and the content page URL of bioRxiv or medRxiv with its version suffix (for example `https://www.biorxiv.org/content/10.1101/339747v1`); the client strips the suffix because the API answers a version-suffixed DOI with `DOI not recognizable`. An unknown DOI raises `NotFoundError`. The DOI is percent-escaped in the path, so DOIs with parentheses also work.
 
 ```python
-versions = await client.details.get("10.1101/339747")
-print([(v.version, v.date) for v in versions])
+versions = await client.details.by_doi("10.1101/339747")
+print([(v.version_number, v.date) for v in versions])
 ```
 
 ```text
@@ -28,7 +28,7 @@ Pass `server="medrxiv"` to look on medRxiv instead of bioRxiv. A bioRxiv or medR
 `search()` returns one page of the versions posted between two dates. Dates are `YYYY-MM-DD` strings or `date` and `datetime` objects; a date that does not exist raises `ConfigurationError` before a request. `category` filters by subject category, written with spaces or underscores (`cell biology`). `page.next_cursor` is the offset of the next page.
 
 ```python
-page = await client.details.search("medrxiv", "2026-11-01", "2026-11-01")
+page = await client.details.search("2026-11-01", "2026-11-01", server="medrxiv")
 print(page.total, "|", page.results[0].title[:60])
 ```
 
@@ -54,7 +54,7 @@ print([(p.doi, p.category, p.published_doi) for p in preprints])
 `recent()` wraps the two cursorless upstream forms: `posts=N` (the N newest versions, which answers in one page of up to 30) and `days=N` (everything of the last N days, which can answer hundreds of records at once). These forms take no cursor, so the page carries `next_cursor=None` and `total=None`.
 
 ```python
-recent = await client.details.recent("biorxiv", posts=5)
+recent = await client.details.recent(posts=5)
 print(len(recent.results), recent.next_cursor)
 ```
 

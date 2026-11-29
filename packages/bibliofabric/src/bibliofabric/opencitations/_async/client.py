@@ -10,7 +10,6 @@ from bibliofabric.config import resolve_settings
 
 from ..config import OpenCitationsSettings
 from ..dialect import OPENCITATIONS_API_BASE_URL
-from ..unwrapper import OpenCitationsUnwrapper
 from .resources import IndexResource, MetaResource
 
 logger = logging.getLogger(__name__)
@@ -25,7 +24,7 @@ class OpenCitationsClient(BaseApiClient):
     it to count unique users; the token travels in an ``authorization``
     header, and this client does not manage one. To send one, pass a
     prepared ``httpx.AsyncClient`` that carries the header. The client
-    sends ``Accept: application/json`` on every request; ``format="csv"``
+    sends ``Accept: application/json`` on every request; ``output_format="csv"``
     selects the CSV representation regardless of that header. The two
     SPARQL endpoints live on a second host and share the request pacing.
     """
@@ -52,7 +51,6 @@ class OpenCitationsClient(BaseApiClient):
         super().__init__(
             base_url=base_url or OPENCITATIONS_API_BASE_URL,
             settings=resolved,
-            unwrapper=OpenCitationsUnwrapper(),
             http_client=http_client,
         )
         logger.debug("%s initialized.", type(self).__name__)

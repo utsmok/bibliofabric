@@ -3,10 +3,12 @@
 Every field is optional and ``extra="allow"`` keeps fields the API adds.
 The API sends numbers as strings in places (``version``, ``total``), and
 ``"NA"`` or the empty string where a value is missing; the models keep the
-raw values, the properties read them, and the statistics models normalize
-the missing markers to ``None`` before validation.
+raw values and the properties read them. Dates validate into
+:class:`datetime.date` and the statistics counts into ``int``, with the
+missing markers normalized to ``None`` before validation.
 """
 
+import datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -35,6 +37,21 @@ def _stat_value(value: Any) -> Any:
     return value
 
 
+def _date_value(value: Any) -> Any:
+    """Parse an ISO ``YYYY-MM-DD`` stamp into a :class:`datetime.date`.
+
+    A missing-value marker becomes ``None``; any other text fails
+    validation, so a format change surfaces instead of hiding in a string
+    field. The API sends the dates without a time part.
+    """
+    if value is None:
+        return None
+    text = str(value).strip()
+    if text.lower() in _MISSING_MARKERS:
+        return None
+    return datetime.date.fromisoformat(text)
+
+
 class FunderDeclaration(BaseModel):
     """One funding declaration of a preprint (``funder`` route only)."""
 
@@ -59,7 +76,7 @@ class Preprint(BaseModel):
     authors: SafeStr | None = None
     author_corresponding: SafeStr | None = None
     author_corresponding_institution: SafeStr | None = None
-    date: SafeStr | None = None
+    date: datetime.date | None = None
     version: SafeStr | None = None
     type: SafeStr | None = None
     license: SafeStr | None = None
@@ -71,6 +88,11 @@ class Preprint(BaseModel):
     funder: SafeList[FunderDeclaration] = []
 
     model_config = ConfigDict(extra="allow")
+
+    @field_validator("date", mode="before")
+    @classmethod
+    def _parse_date(cls, value: Any) -> Any:
+        return _date_value(value)
 
     @property
     def author_list(self) -> list[str]:
@@ -104,13 +126,18 @@ class PublishedArticle(BaseModel):
     preprint_title: SafeStr | None = None
     preprint_authors: SafeStr | None = None
     preprint_category: SafeStr | None = None
-    preprint_date: SafeStr | None = None
-    published_date: SafeStr | None = None
+    preprint_date: datetime.date | None = None
+    published_date: datetime.date | None = None
     preprint_abstract: SafeStr | None = None
     preprint_author_corresponding: SafeStr | None = None
     preprint_author_corresponding_institution: SafeStr | None = None
 
     model_config = ConfigDict(extra="allow")
+
+    @field_validator("preprint_date", "published_date", mode="before")
+    @classmethod
+    def _parse_dates(cls, value: Any) -> Any:
+        return _date_value(value)
 
     @property
     def preprint(self) -> str | None:
@@ -132,7 +159,7 @@ class ContentStatistic(BaseModel):
     """
 
     month: SafeStr | None = None
-    year: int | str | None = None
+    year: int | None = None
     new_papers: int | None = None
     new_papers_cumulative: int | None = None
     revised_papers: int | None = None
@@ -162,7 +189,7 @@ class UsageStatistic(BaseModel):
     """
 
     month: SafeStr | None = None
-    year: int | str | None = None
+    year: int | None = None
     abstract_views: int | None = None
     full_text_views: int | None = None
     pdf_downloads: int | None = None

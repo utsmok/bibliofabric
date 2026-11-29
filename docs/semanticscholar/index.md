@@ -1,3 +1,7 @@
+---
+title: Semantic Scholar
+---
+
 # Semantic Scholar
 
 The Semantic Scholar client (`bibliofabric.semanticscholar`) is a Python client for the [Semantic Scholar Academic Graph API](https://api.semanticscholar.org/api-docs/graph), the [Recommendations API](https://api.semanticscholar.org/api-docs/recommendations), and the [Datasets API](https://api.semanticscholar.org/api-docs/datasets). It covers papers, authors, citations, recommendations, patents, snippets, and the weekly dataset releases. Every call returns a typed Pydantic model, and the client paces itself at 1 request per second. It ships an async client and a generated sync twin with the same API. Install follows the [setup guide](../guide/setup.md).
@@ -18,21 +22,21 @@ async def main():
     async with SemanticScholarClient() as client:
         paper = await client.papers.get(
             "DOI:10.1038/nature12373",
-            fields=["title", "year", "citationCount"],
+            select=["title", "year", "citationCount"],
         )
-        print(paper.title, paper.year, paper.citationCount)
+        print(paper.title, paper.year, paper.citation_count)
 
-        papers = await client.papers.batch(
+        papers = await client.papers.batch_get(
             ["DOI:10.1038/nature12373", "ARXIV:2106.15928"],
-            fields=["title", "year"],
+            select=["title", "year"],
         )
-        print(len(papers), [p.year for p in papers])
+        print(len(papers), [p.year for p in papers.values()])
 
 
 asyncio.run(main())
 ```
 
-`get()` accepts every documented paper id form (`DOI:`, `ARXIV:`, `PMID:`, `CorpusId:`, and others) plus DOI resolver URLs and semanticscholar.org paper URLs, which reduce to their trailing id. Without `fields` the API answers the paper id only, so the examples select fields. `batch()` fetches up to 500 papers per POST. The script prints:
+`get()` accepts every documented paper id form (`DOI:`, `ARXIV:`, `PMID:`, `CorpusId:`, and others) plus DOI resolver URLs and semanticscholar.org paper URLs, which reduce to their trailing id. Without `select` the API answers the paper id only, so the examples select fields. `select` names the returned fields with the API's own names and travels as the `fields` query parameter. `batch_get()` fetches up to 500 papers per POST and returns a dict keyed by the requested id; unknown ids answer `null` and are dropped. The script prints:
 
 ```text
 Nanometer scale thermometry in a living cell 2013 1847
@@ -49,15 +53,15 @@ from bibliofabric.semanticscholar import SemanticScholarSyncClient
 with SemanticScholarSyncClient() as client:
     paper = client.papers.get(
         "DOI:10.1038/nature12373",
-        fields=["title", "year", "citationCount"],
+        select=["title", "year", "citationCount"],
     )
-    print(paper.title, paper.year, paper.citationCount)
+    print(paper.title, paper.year, paper.citation_count)
 
-    papers = client.papers.batch(
+    papers = client.papers.batch_get(
         ["DOI:10.1038/nature12373", "ARXIV:2106.15928"],
-        fields=["title", "year"],
+        select=["title", "year"],
     )
-    print(len(papers), [p.year for p in papers])
+    print(len(papers), [p.year for p in papers.values()])
 ```
 
 The output is the same as the async script. When to use which client is covered in [async or sync](../guide/async-sync.md).
@@ -66,14 +70,14 @@ The output is the same as the async script. When to use which client is covered 
 
 | Attribute | Returns | Common methods | Client-specific methods |
 |---|---|---|---|
-| `client.papers` | `Paper` | `get`, `search`, `iterate`, `collect`, `first`, `count`; `batch_get` is disabled | `batch()` (up to 500 ids), `bulk_search()`, `bulk_iterate()`, `citations()`, `references()`, `authors()`, `autocomplete()`, `search_match()` |
-| `client.authors` | `Author` | `get`, `search`, `iterate`, `collect`, `first`, `count`; `batch_get` is disabled | `papers()` lists an author's papers, `batch()` (up to 1000 ids) |
+| `client.papers` | `Paper` | `get`, `search`, `iterate`, `collect`, `first`, `count`, `exists`, `batch_get` | `bulk_search()`, `bulk_iterate()`, `citations()`, `references()`, `authors()`, `autocomplete()`, `search_match()` |
+| `client.authors` | `Author` | `get`, `search`, `iterate`, `collect`, `first`, `count`, `exists`, `batch_get` | `papers()` lists an author's papers |
 | `client.recommendations` | `Paper` | None of the common methods | `for_paper()`, `for_list()` |
-| `client.datasets` | `Release`, `DatasetMetadata` | None of the common methods | `releases()`, `release()`, `latest()`, `dataset()`, `diffs()` |
+| `client.datasets` | `Release`, `DatasetMetadata` | None of the common methods | `releases()`, `release()`, `dataset()`, `diffs()` |
 | `client.snippets` | `SnippetSearchResult` | None of the common methods | `search()` |
-| `client.patents` | `Patent` | None of the common methods | `get()`, `search()`, `outbound_citations()` |
+| `client.patents` | `Patent` | `get`, `search`, `iterate`, `collect`, `first`, `count` | `outbound_citations()`; `batch_get` is disabled |
 
-Paper and author searches accept the typed `PaperSearchFilters`, and `fields=` selects the returned fields everywhere (the same lists `select` accepts). Errors and the shared-pool 429s are covered in [errors](../guide/errors.md).
+`iterate()` and `collect()` on papers and authors follow the bulk continuation tokens by default, so a harvest is not capped at the 10,000-record window of the relevance search; pass `via="search"` to page offsets instead. Models use snake_case field names (`paper_id`, `citation_count`) and also accept the API's camelCase wire names. Paper and author searches accept the typed `PaperSearchFilters` (`min_citation_count`, `year`, and so on). Errors and the shared-pool 429s are covered in [errors](../guide/errors.md).
 
 ## Examples
 
@@ -87,6 +91,6 @@ Runnable scripts live in
 
 ## Next
 
-- [Papers](papers.md): the id forms, search, bulk search, batch, and the citation graph.
+- [Papers](usage/papers.md): the id forms, search, bulk search, batch, and the citation graph.
 - [Upstream quirks](upstream-quirks.md): key-gated fields, batch shapes, and the contended anonymous pool.
 - The [API reference](reference.md), generated from the source.

@@ -18,28 +18,28 @@ def last_request(httpx_mock):
 async def test_agency_of_one_doi(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("ra_crossref.json"))
     answer = await client.agency("10.1038/nature12373")
-    assert answer.DOI == "10.1038/nature12373"
-    assert answer.RA == "Crossref"
+    assert answer.doi == "10.1038/nature12373"
+    assert answer.agency == "Crossref"
     assert answer.status is None
     assert last_request(httpx_mock).url.path == "/ra/10.1038/nature12373"
 
 
 async def test_agency_of_a_medra_doi(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("ra_medra.json"))
-    assert (await client.agency("10.1400/56174")).RA == "mEDRA"
+    assert (await client.agency("10.1400/56174")).agency == "mEDRA"
 
 
 async def test_agency_accepts_doi_urls(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("ra_datacite.json"))
     answer = await client.agency("https://doi.org/10.5281/zenodo.1238808")
-    assert answer.RA == "DataCite"
+    assert answer.agency == "DataCite"
     assert last_request(httpx_mock).url.path == "/ra/10.5281/zenodo.1238808"
 
 
 async def test_agencies_of_many_dois_join_with_commas(client, httpx_mock):
     httpx_mock.add_response(json=PAIR)
     answers = await client.agencies(["10.1038/nature12373", "10.5281/zenodo.1238808"])
-    assert [answer.RA for answer in answers] == ["Crossref", "DataCite"]
+    assert [answer.agency for answer in answers] == ["Crossref", "DataCite"]
     path = last_request(httpx_mock).url.path
     assert path == "/ra/10.1038/nature12373,10.5281/zenodo.1238808"
 
@@ -71,7 +71,7 @@ async def test_agencies_encode_non_ascii_dois_as_utf8(client, httpx_mock):
 async def test_agency_of_unknown_doi_is_a_status_answer(client, httpx_mock):
     httpx_mock.add_response(json=UNKNOWN)
     answer = await client.agency("10.9999/nope")
-    assert answer.RA is None
+    assert answer.agency is None
     assert answer.status == "DOI does not exist"
 
 
@@ -110,7 +110,7 @@ async def test_agencies_sends_invalid_strings_for_the_status_answer(client, http
     """``/ra/`` answers malformed strings itself; nothing is rejected client-side."""
     httpx_mock.add_response(json=INVALID)
     answer = (await client.agencies(["https://doi.org/not-a-doi"]))[0]
-    assert answer.DOI == "not-a-doi"
+    assert answer.doi == "not-a-doi"
     assert answer.status == "Invalid DOI"
     assert httpx_mock.get_requests()[0].url.path == "/ra/not-a-doi"
 

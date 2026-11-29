@@ -1,6 +1,6 @@
 # Data sources
 
-`client.data_sources` queries `/v4/datasources` and returns `DataSource` records: journals, repositories, aggregators, and CRIS systems that feed the Graph. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus the aggregation helpers `facets` and `group_by`.
+`client.data_sources` queries `/v4/datasources` and returns `DataSource` records: journals, repositories, aggregators, and CRIS systems that feed the Graph. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus the aggregation helper `facets`.
 
 ```python
 from bibliofabric.openaire import OpenAireClient, DataSourcesFilters
@@ -25,13 +25,13 @@ for source in page.results:
   fairsharing_::8d2355364e9a2ba1f82f975414937b43 | InfraNode | datarepository::unknown Data Repository
 ```
 
-Filter fields live in `DataSourcesFilters` (`type`, `subject`, `jurisdiction`, `compatibility_name`, `eosc_datasource_type`, `country`, and more). On 2026-11-29, `type` and `jurisdiction` filters returned zero rows even for values copied from live records, while `country` and plain queries worked (see [upstream quirks](../quirks.md)); prefer a query until that changes.
+Filter fields live in `DataSourcesFilters` (`type`, `subject`, `jurisdiction`, `compatibility_name`, `eosc_datasource_type`, `country`, and more). On 2026-11-29, `type` and `jurisdiction` filters returned zero rows even for values copied from live records, while `country` and plain queries worked (see [upstream quirks](../upstream-quirks.md)); prefer a query until that changes.
 
 ## Get one data source
 
 ```python
 source = await client.data_sources.get("opendoar____::d91d1b4d82419de8a614abce9cc0e6d4")
-print(source.officialName, "|", source.openaireCompatibility, "|", source.websiteUrl)
+print(source.official_name, "|", source.openaire_compatibility, "|", source.website_url)
 ```
 
 ```text

@@ -17,7 +17,7 @@ from bibliofabric import APIError, attached_request
 _STATISTICS_SUFFIX = "content statistics"
 
 
-def message(body: Any) -> dict[str, Any]:
+def _message(body: Any) -> dict[str, Any]:
     """Return the first ``messages`` object, or an empty dict."""
     messages = body.get("messages") if isinstance(body, dict) else None
     if isinstance(messages, list) and messages and isinstance(messages[0], dict):
@@ -33,13 +33,13 @@ def check_status(body: Any, *, response: httpx.Response | None = None) -> None:
     request the API rejected; the raised error carries ``request`` and
     ``response`` when they are known.
     """
-    status = str(message(body).get("status") or "").strip()
+    status = str(_message(body).get("status") or "").strip()
     lowered = status.lower()
     if lowered == "ok" or (lowered.startswith("no ") and "found" in lowered):
         return
     raise APIError(
         f"The bioRxiv API rejected the request: {status!r}.",
-        body=message(body),
+        body=_message(body),
         request=attached_request(response),
         response=response,
     )
@@ -73,7 +73,7 @@ class RxivUnwrapper:
 
     def total(self, body: Any) -> int | None:
         """Return ``messages[0].total`` (sent as a string or a number)."""
-        return _as_int(message(body).get("total"))
+        return _as_int(_message(body).get("total"))
 
     def next_cursor(self, body: Any) -> str | None:
         """Return ``cursor + count`` while records remain, else ``None``.
@@ -84,7 +84,7 @@ class RxivUnwrapper:
         is no next page. Without a ``total``, iteration continues; the
         routes stop on the first empty page.
         """
-        info = message(body)
+        info = _message(body)
         total = self.total(body)
         cursor, count = _as_int(info.get("cursor")), _as_int(info.get("count"))
         if cursor is None or cursor < 0 or not count or count <= 0:
@@ -96,7 +96,7 @@ class RxivUnwrapper:
 
     def meta(self, body: Any) -> dict[str, Any]:
         """Return the ``messages`` object."""
-        return dict(message(body))
+        return dict(_message(body))
 
 
 def _as_int(value: Any) -> int | None:
@@ -106,4 +106,4 @@ def _as_int(value: Any) -> int | None:
     return int(value) if isinstance(value, str) and value.isdigit() else None
 
 
-__all__ = ["RxivUnwrapper", "check_status", "message"]
+__all__ = ["RxivUnwrapper", "check_status"]

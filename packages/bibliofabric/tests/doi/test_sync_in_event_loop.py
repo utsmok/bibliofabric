@@ -20,7 +20,7 @@ def test_sync_client_inside_running_loop(httpx_mock, settings):
         with DoiSyncClient(settings=settings) as client:
             answer = client.agency("10.1038/nature12373")
             record = client.handle("10.1038/nature12373")
-        return answer.RA, record.handle
+        return answer.agency, record.handle
 
     agency, handle = asyncio.run(main())
     assert agency == "Crossref"

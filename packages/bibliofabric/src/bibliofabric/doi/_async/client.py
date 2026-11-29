@@ -28,7 +28,6 @@ from ..models import (
     RedirectLocation,
     SchemaOrgThing,
 )
-from ..unwrapper import DoiUnwrapper
 from ..xmlparse import parse_locations
 
 logger = logging.getLogger(__name__)
@@ -43,10 +42,12 @@ class DoiClient(BaseApiClient):
     The proxy needs no credentials. It resolves DOIs (``resolve``,
     ``locations``), looks up registration agencies (``/ra/``), serves
     Handle.net records (``/api/handles/``), and negotiates metadata
-    representations on plain DOI URLs (``content``, ``raw``).
+    representations on plain DOI URLs (``text``, ``raw``, and the typed
+    shortcuts ``csl``, ``datacite``, ``schema_org``).
 
-    Redirects stay off by default so a caller can inspect the resolver's
-    302 response. :meth:`content` turns them on for the request it sends.
+    The negotiation requests follow the resolver's redirect to the
+    registration agency's data server by default; :meth:`resolve` keeps
+    redirects off so a caller can inspect the resolver's 302 response.
     """
 
     def __init__(
@@ -71,7 +72,6 @@ class DoiClient(BaseApiClient):
         super().__init__(
             base_url=base_url or DOI_BASE_URL,
             settings=resolved,
-            unwrapper=DoiUnwrapper(),
             http_client=http_client,
         )
         logger.debug("%s initialized.", type(self).__name__)
@@ -141,16 +141,17 @@ class DoiClient(BaseApiClient):
         doi: str,
         *,
         index: int | Sequence[int] | None = None,
-        type: str | Sequence[str] | None = None,
+        value_type: str | Sequence[str] | None = None,
         auth: bool = False,
         cert: bool = False,
     ) -> HandleRecord:
         """Return the Handle.net record of a DOI.
 
         Sends ``GET /api/handles/{doi}`` and validates the answer into
-        :class:`~bibliofabric.doi.models.HandleRecord`. ``index`` and ``type``
-        restrict the returned values; each takes one value or a list, and
-        the proxy answers the values that match any of them. ``auth=True``
+        :class:`~bibliofabric.doi.models.HandleRecord`. ``index`` and
+        ``value_type`` restrict the returned values; each takes one value
+        or a list, and the proxy answers the values that match any of
+        them. ``auth=True``
         bypasses the proxy cache and asks the primary handle server;
         ``cert=True`` asks for an authenticated answer from it. An unknown
         DOI answers HTTP 404, which raises
@@ -159,7 +160,8 @@ class DoiClient(BaseApiClient):
         :class:`bibliofabric.exceptions.APIError`.
         """
         params: list[tuple[str, str]] = []
-        for key, values in (("index", index), ("type", type)):
+        selectors = (("index", index, "index"), ("type", value_type, "value_type"))
+        for key, values, label in selectors:
             if values is None:
                 continue
             if isinstance(values, int | str):
@@ -168,13 +170,13 @@ class DoiClient(BaseApiClient):
                 entries = values
             else:
                 raise ConfigurationError(
-                    f"handle() {key} takes one value or a list of values, "
+                    f"handle() {label} takes one value or a list of values, "
                     f"got {values!r}."
                 )
             for value in entries:
                 if isinstance(value, bool) or not str(value).strip():
                     raise ConfigurationError(
-                        f"handle() {key} entries must be non-empty strings "
+                        f"handle() {label} entries must be non-empty strings "
                         f"or integer indexes, got {value!r}."
                     )
                 params.append((key, str(value).strip()))
@@ -212,8 +214,8 @@ class DoiClient(BaseApiClient):
             request=attached_request(response),
             response=response,
         )
-        if record.responseCode not in (1, 200):
-            message = f"responseCode {record.responseCode}"
+        if record.response_code not in (1, 200):
+            message = f"responseCode {record.response_code}"
             if record.message:
                 message = f"{message}: {record.message}"
             raise APIError(
@@ -276,34 +278,80 @@ class DoiClient(BaseApiClient):
         )
         return parse_locations(response)
 
-    async def content(
-        self, doi: str, media_type: str
-    ) -> CslItem | DataciteRecord | SchemaOrgThing | str | None:
-        """Return the negotiated metadata representation for a DOI.
+    async def text(self, doi: str, media_type: str) -> str:
+        """Return a negotiated representation as text.
 
         Sends ``GET https://doi.org/{doi}`` with the given ``Accept`` header
         and follows the resolver's redirect to the registration agency's
-        data server. The three JSON media types parse into typed models
-        (:class:`~bibliofabric.doi.models.CslItem` for
-        :data:`~bibliofabric.doi.media_types.CSL_JSON`,
-        :class:`~bibliofabric.doi.models.DataciteRecord` for
-        :data:`~bibliofabric.doi.media_types.DATACITE_JSON`,
-        :class:`~bibliofabric.doi.models.SchemaOrgThing` for
-        :data:`~bibliofabric.doi.media_types.SCHEMAORG_JSONLD`); every other media
-        type (BibTeX, RIS, the XML dialects, a formatted citation) returns
-        as text. The answer is ``None`` when the agency reports 204, which
-        means that no metadata is available. A media type the agency does
-        not answer raises :class:`bibliofabric.exceptions.APIError` with
-        its HTTP 406. The client compares the answered ``Content-Type``
-        with the requested media type; a server that answers another type,
-        such as a publisher HTML page, raises
-        :class:`bibliofabric.exceptions.APIError` instead of returning
-        foreign content. Media type parameters (``; charset=utf-8``, a
-        ``; q=`` weight) do not take part in the comparison.
+        data server. BibTeX, RIS, the XML dialects, and a formatted citation
+        come back as text. A JSON media type raises
+        :class:`bibliofabric.exceptions.ConfigurationError`, because those
+        parse into typed models; use :meth:`csl`, :meth:`datacite`, or
+        :meth:`schema_org` for them. The agency answering HTTP 204 (no
+        metadata available) raises
+        :class:`bibliofabric.exceptions.NotFoundError`. A media type the
+        agency does not answer raises
+        :class:`bibliofabric.exceptions.APIError` with its HTTP 406. The
+        client compares the answered ``Content-Type`` with the requested
+        media type; a server that answers another type, such as a publisher
+        HTML page, raises :class:`bibliofabric.exceptions.APIError` instead
+        of returning foreign content. Media type parameters
+        (``; charset=utf-8``, a ``; q=`` weight) do not take part in the
+        comparison.
         """
-        response = await self._negotiated(doi, media_type, follow_redirects=True)
+        if _base_media_type(media_type) in {CSL_JSON, DATACITE_JSON, SCHEMAORG_JSONLD}:
+            raise ConfigurationError(
+                f"{media_type!r} parses into a typed model; use csl(), "
+                "datacite(), or schema_org() instead of text()."
+            )
+        response = await self._negotiated(doi, media_type)
+        self._check_negotiated(doi, media_type, response)
+        return response.text
+
+    async def csl(self, doi: str) -> CslItem:
+        """Return the CSL JSON record of a DOI.
+
+        A shortcut for the CSL JSON media type with a typed answer; see
+        :meth:`text` for the request shape and the error behavior.
+        """
+        return await self._json_content(doi, CSL_JSON, CslItem)
+
+    async def datacite(self, doi: str) -> DataciteRecord:
+        """Return the DataCite JSON record of a DOI.
+
+        A shortcut for the DataCite JSON media type with a typed answer;
+        see :meth:`text` for the request shape and the error behavior.
+        """
+        return await self._json_content(doi, DATACITE_JSON, DataciteRecord)
+
+    async def schema_org(self, doi: str) -> SchemaOrgThing:
+        """Return the schema.org JSON-LD document of a DOI.
+
+        A shortcut for the schema.org JSON-LD media type with a typed
+        answer; see :meth:`text` for the request shape and the error
+        behavior.
+        """
+        return await self._json_content(doi, SCHEMAORG_JSONLD, SchemaOrgThing)
+
+    async def _json_content[E: BaseModel](
+        self, doi: str, media_type: str, model: type[E]
+    ) -> E:
+        """Request one JSON media type and return its validated model."""
+        response = await self._negotiated(doi, media_type)
+        self._check_negotiated(doi, media_type, response)
+        return validate_model(
+            model,
+            self._parse_body(response),
+            request=attached_request(response),
+            response=response,
+        )
+
+    def _check_negotiated(
+        self, doi: str, media_type: str, response: httpx.Response
+    ) -> None:
+        """Raise when the negotiation answered HTTP 204 or a foreign type."""
         if response.status_code == httpx.codes.NO_CONTENT:
-            return None
+            raise NotFoundError(f"{doi} answered no {media_type} metadata (HTTP 204).")
         requested = _base_media_type(media_type)
         answered = _base_media_type(response.headers.get("content-type", ""))
         if answered and answered != requested:
@@ -313,106 +361,21 @@ class DoiClient(BaseApiClient):
                 request=attached_request(response),
                 response=response,
             )
-        request = attached_request(response)
-        if requested == CSL_JSON:
-            return validate_model(
-                CslItem, self._parse_body(response), request=request, response=response
-            )
-        if requested == DATACITE_JSON:
-            return validate_model(
-                DataciteRecord,
-                self._parse_body(response),
-                request=request,
-                response=response,
-            )
-        if requested == SCHEMAORG_JSONLD:
-            return validate_model(
-                SchemaOrgThing,
-                self._parse_body(response),
-                request=request,
-                response=response,
-            )
-        return response.text
-
-    async def csl(self, doi: str) -> CslItem:
-        """Return the CSL JSON record of a DOI.
-
-        A shortcut for ``content(doi, CSL_JSON)`` with a typed answer; see
-        :meth:`content` for the request shape and the error behavior.
-        """
-        return await self._json_content(doi, CSL_JSON, CslItem)
-
-    async def datacite(self, doi: str) -> DataciteRecord:
-        """Return the DataCite JSON record of a DOI.
-
-        A shortcut for ``content(doi, DATACITE_JSON)`` with a typed answer;
-        see :meth:`content` for the request shape and the error behavior.
-        """
-        return await self._json_content(doi, DATACITE_JSON, DataciteRecord)
-
-    async def schema_org(self, doi: str) -> SchemaOrgThing:
-        """Return the schema.org JSON-LD document of a DOI.
-
-        A shortcut for ``content(doi, SCHEMAORG_JSONLD)`` with a typed
-        answer; see :meth:`content` for the request shape and the error
-        behavior.
-        """
-        return await self._json_content(doi, SCHEMAORG_JSONLD, SchemaOrgThing)
-
-    async def text(self, doi: str, media_type: str) -> str:
-        """Return a negotiated representation as text.
-
-        BibTeX, RIS, the XML dialects, and a formatted citation come back
-        as text; this is ``content(doi, media_type)`` without the union
-        answer. A JSON media type raises
-        :class:`bibliofabric.exceptions.ConfigurationError`, because those
-        parse into typed models; use :meth:`csl`, :meth:`datacite`, or
-        :meth:`schema_org` for them.
-        """
-        if _base_media_type(media_type) in {CSL_JSON, DATACITE_JSON, SCHEMAORG_JSONLD}:
-            raise ConfigurationError(
-                f"{media_type!r} parses into a typed model; use csl(), "
-                "datacite(), or schema_org() instead of text()."
-            )
-        body = await self.content(doi, media_type)
-        if body is None:
-            raise NotFoundError(f"{doi} answered no {media_type} metadata (HTTP 204).")
-        if not isinstance(body, str):
-            raise APIError(
-                f"{doi} answered {type(body).__name__} for the requested "
-                f"{media_type!r}."
-            )
-        return body
-
-    async def _json_content[E: BaseModel](
-        self, doi: str, media_type: str, model: type[E]
-    ) -> E:
-        """Request one JSON media type and return its validated model."""
-        body = await self.content(doi, media_type)
-        if body is None:
-            raise NotFoundError(f"{doi} answered no {media_type} metadata (HTTP 204).")
-        if not isinstance(body, model):
-            # content() validates the body against the media type, so this
-            # only guards the union of :meth:`content` against a change.
-            raise ConfigurationError(
-                f"{doi} answered {type(body).__name__} for the requested "
-                f"{media_type!r}."
-            )
-        return body
 
     async def raw(
         self,
         doi: str,
         media_type: str,
         *,
-        follow_redirects: bool | None = None,
+        follow_redirects: bool = True,
     ) -> bytes:
         """Return the un-parsed bytes of a negotiated representation.
 
-        ``follow_redirects=None`` keeps the client setting (off), so the
-        bytes are the resolver's 302 body ("Handle Redirect"); pass
-        ``follow_redirects=True`` to receive the agency's metadata bytes.
-        To read the ``Location`` header of the 302, use :meth:`resolve`.
+        The request follows the resolver's redirect by default, so the
+        bytes are the agency's metadata answer; pass
+        ``follow_redirects=False`` to receive the resolver's 302 body
+        ("Handle Redirect"). To read the ``Location`` header of the 302,
+        use :meth:`resolve`.
         """
         response = await self._negotiated(
             doi, media_type, follow_redirects=follow_redirects
@@ -420,7 +383,7 @@ class DoiClient(BaseApiClient):
         return response.content
 
     async def _negotiated(
-        self, doi: str, media_type: str, *, follow_redirects: bool | None
+        self, doi: str, media_type: str, *, follow_redirects: bool = True
     ) -> httpx.Response:
         """Send one content negotiation request with an ``Accept`` header."""
         media_type = media_type.strip()

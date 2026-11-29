@@ -15,7 +15,7 @@ from ..dialect import ROR_PAGE_SIZE
 from ..dump import compact_external_id
 from ..filters import external_id_query
 from ..models import AffiliationMatch, Organization
-from .dialect import RorSyncResource
+from .resources import RorSyncResource
 
 _FUNDREF = "fundref"
 
@@ -26,6 +26,15 @@ def _check_page_size(page_size: int | None) -> None:
         raise ConfigurationError(
             "OrganizationsResource does not support a page size (ROR returns "
             f"{ROR_PAGE_SIZE} records per page); do not pass page_size."
+        )
+
+
+def _check_query_args(query: str | None, advanced: str | None) -> None:
+    """Reject the combination ROR rejects upstream (verified 2026-11-28)."""
+    if query is not None and advanced is not None:
+        raise ConfigurationError(
+            "query and advanced are mutually exclusive: ROR rejects a request "
+            "that carries both the query and the query.advanced parameter."
         )
 
 
@@ -72,9 +81,10 @@ class OrganizationsSyncResource(RorSyncResource[Organization]):
         Raises:
             ConfigurationError: ``page_size``, ``sort``, ``select``, or
                 ``cursor`` is set. ROR has no such parameter, so the client
-                sends no request.
+                sends no request. A query together with an ``advanced`` query is rejected the same way (ROR accepts one of the two).
         """
         _check_page_size(page_size)
+        _check_query_args(query, advanced)
         return super().search(
             filters,
             query=query,
@@ -85,7 +95,7 @@ class OrganizationsSyncResource(RorSyncResource[Organization]):
             cursor=cursor,
             on_error=on_error,
             failures=failures,
-            params=self._with_query_options(
+            params=self._query_options(
                 params, advanced=advanced, all_status=all_status
             ),
         )
@@ -120,9 +130,10 @@ class OrganizationsSyncResource(RorSyncResource[Organization]):
         Raises:
             ConfigurationError: ``page_size``, ``sort``, ``select``, or
                 ``cursor`` is set. ROR has no such parameter, so the client
-                sends no request.
+                sends no request. A query together with an ``advanced`` query is rejected the same way (ROR accepts one of the two).
         """
         _check_page_size(page_size)
+        _check_query_args(query, advanced)
         return super().iterate(
             filters,
             query=query,
@@ -134,7 +145,7 @@ class OrganizationsSyncResource(RorSyncResource[Organization]):
             on_error=on_error,
             failures=failures,
             on_page=on_page,
-            params=self._with_query_options(
+            params=self._query_options(
                 params, advanced=advanced, all_status=all_status
             ),
         )
@@ -230,10 +241,11 @@ class OrganizationsSyncResource(RorSyncResource[Organization]):
 
         ROR has no count-only route, so this fetches one full page.
         """
+        _check_query_args(query, advanced)
         return super().count(
             filters,
             query=query,
-            params=self._with_query_options(
+            params=self._query_options(
                 params, advanced=advanced, all_status=all_status
             ),
         )
@@ -260,7 +272,7 @@ class OrganizationsSyncResource(RorSyncResource[Organization]):
             for record in self._client._unwrapper.results(body)
         ]
 
-    def find_by_external_id(
+    def by_external_id(
         self,
         value: str,
         *,
@@ -295,10 +307,10 @@ class OrganizationsSyncResource(RorSyncResource[Organization]):
                 matches.append(organization)
         return matches
 
-    def find_by_funder_doi(self, doi: str) -> list[Organization]:
+    def by_funder_doi(self, doi: str) -> list[Organization]:
         """Return the organizations registered under a Crossref funder DOI.
 
         ``doi`` is a Crossref Funder Registry DOI such as
         ``10.13039/100000001``; the search uses its FundRef id.
         """
-        return self.find_by_external_id(fundref_id_from_doi(doi), id_type=_FUNDREF)
+        return self.by_external_id(fundref_id_from_doi(doi), id_type=_FUNDREF)

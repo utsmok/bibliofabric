@@ -9,14 +9,14 @@ class Identifier(BaseModel):
     """An identifier with id, scheme, and url."""
 
     id: str | None = None
-    idScheme: str | None = None
-    idUrl: str | None = None
+    id_scheme: str | None = Field(default=None, alias="idScheme")
+    id_url: str | None = Field(default=None, alias="idUrl")
 
     model_config = ConfigDict(extra="allow")
 
 
 class EntityRef(BaseModel):
-    """Named entity with identifiers (authors, collectedFrom)."""
+    """Named entity with identifiers (authors, collected_from)."""
 
     name: SafeStr = ""
     identifiers: SafeList[Identifier] = Field(default_factory=list)
@@ -29,11 +29,13 @@ class Node(BaseModel):
 
     title: SafeStr = ""
     type: str | None = None
-    instanceType: str | None = None
-    publicationDate: str | None = None
+    instance_type: str | None = Field(default=None, alias="instanceType")
+    publication_date: str | None = Field(default=None, alias="publicationDate")
     identifiers: SafeList[Identifier] = Field(default_factory=list)
     authors: SafeList[EntityRef] = Field(default_factory=list)
-    collectedFrom: SafeList[EntityRef] = Field(default_factory=list)
+    collected_from: SafeList[EntityRef] = Field(
+        default_factory=list, alias="collectedFrom"
+    )
 
     model_config = ConfigDict(extra="allow")
 
@@ -43,7 +45,7 @@ class RelType(BaseModel):
 
     name: str | None = None
     type: str | None = None
-    typeSchema: str | None = None
+    type_schema: str | None = Field(default=None, alias="typeSchema")
 
     model_config = ConfigDict(extra="allow")
 
@@ -53,7 +55,7 @@ class Relation(BaseModel):
 
     source: Node | None = None
     target: Node | None = None
-    relType: RelType | None = None
+    rel_type: RelType | None = Field(default=None, alias="relType")
     provenance: SafeList[str] = Field(default_factory=list)
 
     model_config = ConfigDict(extra="allow")

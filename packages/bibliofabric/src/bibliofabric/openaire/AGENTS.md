@@ -12,17 +12,20 @@ src/bibliofabric/openaire/
   __init__.py           # Public exports (async + sync clients, resources, filters, models)
   _async/               # Single source of truth for I/O modules
     client.py           # OpenAireClient(BaseApiClient): auth resolution, two hosts,
-                        # resources as cached properties, mailto on V4 requests
+                        # resources as cached properties, mailto on v4/ routes via _default_params
     resources.py        # GraphResource, entity resources, LinksResource, ScholixResource
                         # ResearchProductsResource.get and PersonsResource.get accept
                         # DOI- and ORCID-shaped ids, resolving through ids.doi /
                         # ids.original filters and raising NotFoundError on no match;
                         # batch_get_by_doi/batch_get_by_orcid take any Sequence[str];
+                        # sparse fetches are batch_get(ids, select=[...]);
+                        # ResearchProductsResource exposes relations(),
+                        # iterate_relations(), and relation_types() over LinksResource;
                         # LinksResource.get/exists/batch_get raise ConfigurationError
-                        # (relation records carry no id; use search_links())
+                        # (relation records carry no id; use relations())
   _sync/                # Generated sync twins (scripts/unasync.py; never edit by hand)
     client.py           # OpenAireSyncClient(BaseApiSyncClient)
-    resources.py        # SyncGraphResource, Sync*Resource
+    resources.py        # GraphSyncResource and the other XSyncResource twins
   config.py             # OpenAireSettings(BaseApiSettings), env prefix OPENAIRE_
   dialect.py            # GRAPH_DIALECT (max_page_size=100, offset cap 10_000, OR cap 50),
                         # LINKS_DIALECT and SCHOLIX_DIALECT (0-indexed, cap 99)
@@ -37,8 +40,8 @@ Both hosts share credentials: `refresh_token` resolves to
 `RefreshTokenAuth`, and `client_id` + `client_secret` resolve
 to `ClientCredentialsAuth` against the Keycloak token endpoint (setting only one
 raises `ConfigurationError`), otherwise `NoAuth`. An explicit `auth_strategy=`
-strategy wins (`auth=` is a deprecated alias). The Scholix host runs on a second
-internal client throttled to 1 request per second.
+strategy wins. The Scholix host runs on a second internal client throttled to
+1 request per second.
 
 Iteration over graph entities defaults to 100 per page
 (`GRAPH_DIALECT.iterate_page_size`) and stops when the API stops returning
@@ -62,7 +65,7 @@ Conventional commits, `uv` only, no AI attribution.
 
 ## Upstream behavior to remember
 
-See `docs/openaire/quirks.md` for the full list. The ones that bite during
+See `docs/openaire/upstream-quirks.md` for the full list. The ones that bite during
 development: V4 `page_size` is capped at 100 (offset paging capped at
 `max_offset=10_000`, OR lists capped at 50 values per field), Scholix
 V3 silently ignores `linkProvider` (routed to V2) and `from_date`/`to_date`
@@ -70,3 +73,25 @@ filters raise `ConfigurationError` immediately (V3 returns zero rows and V2
 ignores them), the links and Scholix routes silently truncate page sizes ≥ 100
 to 10 results, pages there are not pinned, and V3 by-id paths 404 when the
 `::` in identifiers is percent-encoded.
+
+## Conventions (normative)
+
+Follow the redesign conventions N1 to N10 (`local://redesign.md`) and the
+review conventions C1 to C8 (`local://review-g1.md`):
+
+- C1/N2 sync twins are suffix style (`ScholixSyncResource`, `OpenAireSyncClient`);
+  `scripts/unasync.py` derives them, so never edit `_sync/` by hand.
+- C2/N7 exports: client, sync twin, settings, resource classes and their twins,
+  filter models, record models, and domain helpers (`relations.py`). No
+  exceptions, `Page`, `get_settings`, unwrappers, dialect objects, or the
+  `GraphResource` base.
+- C3/N9 models are snake_case with the wire name as `alias`; convenience
+  accessors are plain `@property` (never `@computed_field`).
+- C5 `unsupported_operation()` for unsupported entry points.
+- C6 aggregations: `facets(*fields)` returns `{field: {value: count}}`; there
+  is no `group_by` (deleted; it duplicated `facets`).
+- C7 `filters` is the first positional parameter, keyword-only everywhere else.
+- C8 filter models keep `extra="allow"` so unknown upstream filters keep working.
+- X-12 helper visibility: pure helpers ship publicly only when a user needs them
+  for model data the client does not precompute (openalex `reconstruct_abstract`);
+  otherwise keep them private (`_helpers.py`).

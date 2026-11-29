@@ -13,9 +13,9 @@ client = IssnClient()
 
 async def main() -> None:
     async with client:
-        page = await client.ltwa.page(search="journal", languages=["eng"])
-        print("page size:", len(page.entries))
-        for entry in page.entries[:3]:
+        page = await client.ltwa.search(query="journal", languages=["eng"])
+        print("page size:", len(page.results))
+        for entry in page.results[:3]:
             print(" ", entry.word, "->", entry.abbreviation, f"({entry.language})")
 
 
@@ -36,18 +36,18 @@ page size: 7
 | `search` | free text | Filters by word text |
 | `languages` | ISO 639-2 codes, for example `ger`, `fra` | Repeatable |
 | `page`, `page_size` | any page; 20 default | `page_size` must be 20, 30, 50, or 100 |
-| `sort` | `word`, `abbreviation` | Default `word` |
+| `sort` | one value: `word` or `abbreviation`, with `:asc`/`:desc` | Default `word:asc` |
 | `order` | `asc`, `desc` | Default `asc` |
 
-The client validates the options before a request. `page_size` must be one of the sizes the table serves (20, 30, 50, or 100); any other value makes the Portal answer a page with an error alert and no rows. `sort` and `order` must be Portal values. Rejected values raise `ConfigurationError` instead of a request.
+The client validates the options before a request. `page_size` must be one of the sizes the table serves (20, 30, 50, or 100); any other value makes the Portal answer a page with an error alert and no rows. `sort` must be a Portal field with an optional `:asc`/`:desc` order. Rejected values raise `ConfigurationError` instead of a request.
 
 ## Rows
 
 Each `LtwaEntry` holds `word`, `abbreviation`, and `language`. The Portal renders an empty abbreviation cell as the literal text `None`; the parser maps that cell to `None`.
 
 ```python
-page = await client.ltwa.page(search="bio", languages=["ger"], page_size=20)
-empty = [e for e in page.entries if e.abbreviation is None]
+page = await client.ltwa.search(query="bio", languages=["ger"], page_size=20)
+empty = [e for e in page.results if e.abbreviation is None]
 print("rows without abbreviation:", len(empty))
 ```
 
@@ -61,7 +61,7 @@ The page carries no total, so `client.ltwa.iterate(...)` stops on the first page
 
 ```python
 n = 0
-async for entry in client.ltwa.iterate(search="bio", languages=["ger"], limit=5):
+async for entry in client.ltwa.iterate(query="bio", languages=["ger"], limit=5):
     n += 1
     print("iter", entry.word, "->", entry.abbreviation or "(none)")
 print("iterated:", n)

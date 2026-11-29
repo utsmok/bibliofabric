@@ -1,5 +1,7 @@
 """Outgoing request shape: paths, query-in-path, paging, identifier lookups."""
 
+import logging
+
 import pytest
 
 from bibliofabric import ConfigurationError, NotFoundError, ValidationError
@@ -174,7 +176,7 @@ async def test_bad_records_are_reported(client, httpx_mock):
 
 async def test_get_journal_by_record_id(client, httpx_mock):
     httpx_mock.add_response(json=JOURNAL_RECORD)
-    record = await client.journals.get_by_id(JOURNAL_RECORD["id"])
+    record = await client.journals.get(JOURNAL_RECORD["id"])
     assert record.title == "PLoS ONE"
     assert record.es_type == "journal"
     assert record.admin is not None and record.admin.in_doaj is True
@@ -184,7 +186,7 @@ async def test_get_journal_by_record_id(client, httpx_mock):
 
 async def test_get_article_by_record_id(client, httpx_mock):
     httpx_mock.add_response(json=ARTICLE_RECORD)
-    record = await client.articles.get_by_id(ARTICLE_RECORD["id"])
+    record = await client.articles.get(ARTICLE_RECORD["id"])
     assert record.doi == "10.3389/fpubh.2020.00115"
     assert record.es_type == "article"
     assert record.admin is not None
@@ -193,17 +195,17 @@ async def test_get_article_by_record_id(client, httpx_mock):
     assert last_path(httpx_mock) == f"/api/v4/articles/{ARTICLE_RECORD['id']}"
 
 
-async def test_get_by_id_missing_record_raises(client, httpx_mock):
+async def test_get_record_missing_record_raises(client, httpx_mock):
     httpx_mock.add_response(status_code=404, json={"status": "not_found"})
     with pytest.raises(NotFoundError):
-        await client.articles.get_by_id("0")
+        await client.articles.get("0")
 
 
-async def test_get_by_id_requires_an_id(client, httpx_mock):
+async def test_get_record_requires_an_id(client, httpx_mock):
     with pytest.raises(ConfigurationError, match="non-empty id"):
-        await client.journals.get_by_id("")
+        await client.journals.get("")
     with pytest.raises(ConfigurationError, match="non-empty id"):
-        await client.articles.get_by_id("   ")
+        await client.articles.get("   ")
     assert not httpx_mock.get_requests()
 
 
@@ -230,10 +232,10 @@ async def test_batch_get_is_disabled(client):
         await client.articles.batch_get(["10.3389/fpubh.2020.00115"])
 
 
-async def test_get_by_id_rejects_a_body_that_is_not_an_object(client, httpx_mock):
+async def test_get_record_rejects_a_body_that_is_not_an_object(client, httpx_mock):
     httpx_mock.add_response(json=["not", "a", "record"])
     with pytest.raises(ValidationError, match="without a JSON object") as info:
-        await client.journals.get_by_id("5714a995-9d9c-4d0e-8f7a-1")
+        await client.journals.get("5714a995-9d9c-4d0e-8f7a-1")
     assert info.value.response is not None
     assert info.value.response.status_code == 200
     assert info.value.raw == ["not", "a", "record"]
@@ -243,3 +245,33 @@ async def test_search_raises_on_a_failed_record(client, httpx_mock):
     httpx_mock.add_response(json=envelope([{"id": "no-bibjson"}]))
     with pytest.raises(ValidationError, match="bibjson"):
         await client.journals.search(on_error="raise")
+
+
+async def test_iterate_stops_cleanly_at_the_1000_record_cap(client, httpx_mock, caplog):
+    page_records = [journal(f"id{index:03d}") for index in range(50)]
+    for page_number in range(1, 21):
+        httpx_mock.add_response(
+            json=envelope(page_records, total=1500, page=page_number, page_size=50)
+        )
+    with caplog.at_level(logging.WARNING, logger="bibliofabric.doaj._async.base"):
+        records = [
+            record async for record in client.journals.iterate(query="*", page_size=50)
+        ]
+    assert len(records) == 1000
+    assert len(httpx_mock.get_requests()) == 20
+    assert any("1000-record cap" in record.message for record in caplog.records)
+
+
+async def test_iterate_reraises_unrelated_configuration_errors(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([{"id": "no-bibjson"}]))
+    with pytest.raises(ValidationError):
+        _ = [record async for record in client.journals.iterate(query="*")]
+
+
+async def test_iterate_limit_below_the_cap(client, httpx_mock):
+    httpx_mock.add_response(
+        json=envelope([journal("a"), journal("b")], total=1500, page_size=50)
+    )
+    records = [record async for record in client.journals.iterate(query="*", limit=2)]
+    assert len(records) == 2
+    assert len(httpx_mock.get_requests()) == 1

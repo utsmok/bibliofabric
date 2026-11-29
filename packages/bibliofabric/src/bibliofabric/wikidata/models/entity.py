@@ -8,7 +8,7 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 class _WikidataModel(BaseModel):
     """Base for all Wikidata models; unknown fields are kept, not dropped."""
 
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
 class Term(_WikidataModel):
@@ -50,7 +50,7 @@ class Snak(_WikidataModel):
     """One claim, qualifier, or reference snak."""
 
     snaktype: str
-    property: str
+    property_id: str = Field(alias="property")
     hash: str | None = None
     datavalue: DataValue | None = None
     datatype: str | None = None

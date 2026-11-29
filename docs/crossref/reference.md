@@ -1,70 +1,123 @@
 # API reference
 
-## Async client
+The public surface lives in `bibliofabric.crossref`. Everything below is
+importable from there; deeper modules are implementation details.
 
-::: bibliofabric.crossref._async.client
+## Client
+
+::: bibliofabric.crossref.CrossrefClient
     options:
-      members:
-        - CrossrefClient
+      heading_level: 3
+      show_source: false
 
-## Sync client
-
-::: bibliofabric.crossref._sync.client
+::: bibliofabric.crossref.CrossrefSyncClient
     options:
-      members:
-        - CrossrefSyncClient
+      heading_level: 3
+      show_source: false
+
+`CrossrefSyncClient` is the generated sync twin of `CrossrefClient`: same
+constructor, same resource attributes, same method signatures without
+`async`/`await`. The resource classes below have matching `...SyncResource`
+twins.
 
 ## Settings
 
-::: bibliofabric.crossref.config
+::: bibliofabric.crossref.CrossrefSettings
     options:
-      members:
-        - CrossrefSettings
-        - get_settings
+      heading_level: 3
+      show_source: false
 
-## Async resources
+## Resources
 
-::: bibliofabric.crossref._async.works
-::: bibliofabric.crossref._async.journals
-::: bibliofabric.crossref._async.funders
-::: bibliofabric.crossref._async.members
-::: bibliofabric.crossref._async.types
-::: bibliofabric.crossref._async.prefixes
-::: bibliofabric.crossref._async.licenses
-::: bibliofabric.crossref._async.datacitations
+::: bibliofabric.crossref.WorksResource
+    options:
+      heading_level: 3
+      show_source: false
 
-## Sync resources
+::: bibliofabric.crossref.FunderWorksResource
+    options:
+      heading_level: 3
+      show_source: false
 
-::: bibliofabric.crossref._sync.works
-::: bibliofabric.crossref._sync.journals
-::: bibliofabric.crossref._sync.funders
-::: bibliofabric.crossref._sync.members
-::: bibliofabric.crossref._sync.types
-::: bibliofabric.crossref._sync.prefixes
-::: bibliofabric.crossref._sync.licenses
-::: bibliofabric.crossref._sync.datacitations
+::: bibliofabric.crossref.FundersResource
+    options:
+      heading_level: 3
+      show_source: false
 
-## Resource base classes
+::: bibliofabric.crossref.JournalsResource
+    options:
+      heading_level: 3
+      show_source: false
 
-::: bibliofabric.crossref._async.dialect
-::: bibliofabric.crossref._sync.dialect
+::: bibliofabric.crossref.MembersResource
+    options:
+      heading_level: 3
+      show_source: false
 
-## Dialects
+::: bibliofabric.crossref.TypesResource
+    options:
+      heading_level: 3
+      show_source: false
 
-::: bibliofabric.crossref.dialect
+::: bibliofabric.crossref.PrefixesResource
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.crossref.LicensesResource
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.crossref.DataCitationsResource
+    options:
+      heading_level: 3
+      show_source: false
 
 ## Filters
 
-::: bibliofabric.crossref.filters
+::: bibliofabric.crossref.WorksFilters
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.crossref.FunderFilters
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.crossref.MemberFilters
+    options:
+      heading_level: 3
+      show_source: false
 
 ## Models
 
-::: bibliofabric.crossref.models.base
-::: bibliofabric.crossref.models.work
-::: bibliofabric.crossref.models.entities
-::: bibliofabric.crossref.models.agency
-::: bibliofabric.crossref.models.datacitation
+::: bibliofabric.crossref.Work
+    options:
+      heading_level: 3
+      show_source: false
 
-## Exceptions
+::: bibliofabric.crossref.DataCitation
+    options:
+      heading_level: 3
+      show_source: false
 
-Exceptions are re-exported from bibliofabric; see its documentation for details. `bibliofabric.crossref` exports `APIError`, `AuthError`, `BibliofabricError`, `ConfigurationError`, `NetworkError`, `NotFoundError`, `RateLimitError`, `TimeoutError`, and `ValidationError`, plus `Page`.
+The remaining models (`Agency`, `Journal`, `Funder`, `Member`, `Prefix`,
+`License`, `LicenseRef`, `FunderRef`, `Contributor`, `UpdateTo`,
+`WorkAgency`, `CrossrefDate`, `CrossrefType`, `IssnType`,
+`DataCitationEnd`) are imported from `bibliofabric.crossref` and documented
+through the resource and model fields above.
+
+## Helpers
+
+::: bibliofabric.crossref.dialect
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - CrossrefDialect
+        - CrossrefOffsetDialect
+        - CrossrefUnpagedDialect
+        - serialize_filters
+        - split_sort

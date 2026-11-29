@@ -77,7 +77,7 @@ def test_entity_model_parses_fixture():
 def test_claim_fixture_parses():
     claims = CLAIMS["claims"]["P569"]
     parsed = Claim.model_validate(claims[0])
-    assert parsed.mainsnak.property == "P569"
+    assert parsed.mainsnak.property_id == "P569"
 
 
 def test_sparql_result_parses_fixture():

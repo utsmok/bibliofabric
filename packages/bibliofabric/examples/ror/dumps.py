@@ -17,7 +17,7 @@ def main() -> None:
         if latest.zip_file is not None:
             print("zip:", latest.zip_file.key, latest.zip_file.size, "bytes")
 
-        for dump in client.dumps.list(limit=3):
+        for dump in client.dumps.releases(limit=3):
             print("release", dump.version, dump.publication_date, dump.doi)
 
 

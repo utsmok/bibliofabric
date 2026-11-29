@@ -59,13 +59,13 @@ async def test_minted_token_reads_a_record():
     if settings is None:
         _skip("set ORCID_CLIENT_ID and ORCID_CLIENT_SECRET to mint a token")
     async with OrcidClient(settings=settings) as client:
-        record = await client.record.get(ORCID_ID)
+        record = await client.records.get(ORCID_ID)
     assert record.orcid_identifier is not None
     assert record.orcid_identifier.path == ORCID_ID
 
 
 async def test_record_smoke(live_client):
-    record = await live_client.record.get(ORCID_ID)
+    record = await live_client.records.get(ORCID_ID)
     assert record.orcid_identifier.path == ORCID_ID
     assert record.person.name.family_name.text == "Hickey"
     assert record.activities_summary.works.put_codes()
@@ -74,7 +74,7 @@ async def test_record_smoke(live_client):
 async def test_record_exists_and_not_found_smoke(live_client):
     assert await live_client.record.exists(ORCID_ID) is True
     with pytest.raises(NotFoundError):
-        await live_client.record.get("0000-0000-0000-0000")
+        await live_client.records.get("0000-0000-0000-0000")
 
 
 async def test_person_sections_smoke(live_client):

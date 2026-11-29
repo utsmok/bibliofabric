@@ -69,13 +69,13 @@ fits scripts, notebooks, and threads; see
 
 | Attribute | Returns | Methods | `get()` accepts |
 |---|---|---|---|
-| `client.journals` | `Journal` records | `get`, `exists`, `get_by_id`, `search`, `iterate`, `collect`, `first`, `count`, `download_csv` | ISSN (grouped, compact, `ISSN 1234-5678`, Portal URL, or `doaj.org/toc/` URL) |
-| `client.articles` | `Article` records | `get`, `exists`, `get_by_id`, `search`, `iterate`, `collect`, `first`, `count` | DOI (bare or URL) |
+| `client.journals` | `Journal` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `download_csv` | ISSN (grouped, compact, `ISSN 1234-5678`, Portal URL, or `doaj.org/toc/` URL), or a record id and `doaj.org/journal/` URL |
+| `client.articles` | `Article` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | DOI (bare or URL), or a record id and `doaj.org/article/` URL |
 
 DOAJ carries the query in the path and has no listing route, so every read
 goes through a search. `batch_get` raises `ConfigurationError` on both
-resources because the API has no multi-id route; the message names
-`get_by_id()`, which reads one record per call. One query reaches at most
+resources because the API has no multi-id route; call `get()` per id. One
+query reaches at most
 1,000 records; for the whole journal registry use `download_csv()`, which
 streams the public CSV export of every journal. `select=` raises
 `ConfigurationError` on both resources because DOAJ has no field selection.

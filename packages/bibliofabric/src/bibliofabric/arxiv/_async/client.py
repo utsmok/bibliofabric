@@ -11,7 +11,7 @@ from bibliofabric.config import resolve_settings
 from ..config import ArxivSettings
 from ..dialect import ARXIV_API_BASE_URL
 from ..unwrapper import ArxivUnwrapper
-from .query import QueryResource
+from .query import QueryResource, _parse_feed
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +56,10 @@ class ArxivClient(BaseApiClient):
     def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the Atom representation."""
         return {"Accept": "application/atom+xml"}
+
+    def _parse_body(self, response: httpx.Response) -> dict:
+        """Parse the Atom feed of ``response`` into a dict of feed parts."""
+        return _parse_feed(response)
 
     @cached_property
     def query(self) -> QueryResource:

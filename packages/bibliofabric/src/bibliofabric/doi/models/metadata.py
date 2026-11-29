@@ -16,8 +16,8 @@ class CslItem(BaseModel):
 
     id: str | None = None
     type: str | None = None
-    DOI: str | None = None
-    URL: str | None = None
+    doi: str | None = Field(default=None, alias="DOI")
+    url: str | None = Field(default=None, alias="URL")
     title: str | None = None
     container_title: str | None = Field(default=None, alias="container-title")
 

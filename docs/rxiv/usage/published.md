@@ -1,6 +1,6 @@
 # Published articles
 
-`client.published` reads the `pubs`, `publisher`, and `pub` routes and returns `PublishedArticle` models, 100 records per page. Each record links one preprint to the journal article it became, with `preprint_doi`, `published_doi`, `published_journal`, `preprint_title`, `preprint_category`, and the dates of both. The `by_publisher` and `biorxiv` routes cover bioRxiv only. Later blocks reuse the `client` from the first block.
+`client.published` reads the `pubs`, `publisher`, and `pub` routes and returns `PublishedArticle` models, 100 records per page. Each record links one preprint to the journal article it became, with `preprint_doi`, `published_doi`, `published_journal`, `preprint_title`, `preprint_category`, and the dates of both. The `search_by_publisher` and `search_biorxiv` routes cover bioRxiv only. Later blocks reuse the `client` from the first block.
 
 ```python
 from bibliofabric.rxiv import RxivClient
@@ -13,9 +13,9 @@ client = RxivClient()
 `get()` accepts both the preprint DOI and the published DOI, plus a `doi.org` or bioRxiv/medRxiv content page URL, and returns the link records. A DOI without a link raises `NotFoundError`.
 
 ```python
-page = await client.published.search("biorxiv", "2026-11-01", "2026-11-01")
+page = await client.published.search("2026-11-01", "2026-11-01")
 sample = page.results[0]
-links = await client.published.get(sample.published_doi)
+links = await client.published.by_doi(sample.published_doi)
 print(
     links[0].preprint_doi, "->", links[0].published_doi, "|", links[0].published_journal
 )
@@ -34,7 +34,7 @@ and some of those resolve only through the published DOI.
 `search()` returns one page of the preprints published as articles between two dates; `iterate()` and `collect()` walk the whole window:
 
 ```python
-page = await client.published.search("biorxiv", "2026-11-01", "2026-11-01")
+page = await client.published.search("2026-11-01", "2026-11-01")
 print(page.total)
 ```
 
@@ -44,10 +44,12 @@ print(page.total)
 
 ## List one publisher's articles
 
-`by_publisher(prefix, start, end)` lists bioRxiv preprints published under a publisher DOI prefix, and `iterate_by_publisher()` walks the whole range:
+`search_by_publisher(prefix, start, end)` lists bioRxiv preprints published under a publisher DOI prefix, and `iterate_by_publisher()` walks the whole range:
 
 ```python
-page = await client.published.by_publisher("10.15252", "2026-11-01", "2026-11-03")
+page = await client.published.search_by_publisher(
+    "10.15252", "2026-11-01", "2026-11-03"
+)
 print(page.total, len(page.results))
 ```
 
@@ -59,7 +61,7 @@ The `total` field is absent on this route, so `page.total` is `None`; read `page
 
 ## The bioRxiv-only pub route and the newest articles
 
-`biorxiv(start, end)` reads the older `pub` route, which returns fewer fields. `recent(posts= or days=)` wraps its cursorless forms for the most recently published articles:
+`search_biorxiv(start, end)` reads the older `pub` route, which returns fewer fields. `recent(posts= or days=)` wraps its cursorless forms for the most recently published articles:
 
 ```python
 recent = await client.published.recent(posts=3)

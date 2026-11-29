@@ -1,6 +1,6 @@
 # Crossref
 
-The Crossref client (`bibliofabric.crossref`) covers the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/): works, journals, funders, members, types, prefixes, and licenses, plus the beta [data citations](data-citations.md) route. Every call returns typed Pydantic models, and every async class has a sync twin.
+The Crossref client (`bibliofabric.crossref`) covers the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/): works, journals, funders, members, types, prefixes, and licenses, plus the beta [data citations](usage/data-citations.md) route. Every call returns typed Pydantic models, and every async class has a sync twin.
 
 ## Credentials
 
@@ -89,15 +89,15 @@ The output is the same as the async script's.
 | `client.journals` | `Journal` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `dois_by_year`, `works(issn)` |
 | `client.funders` | `Funder` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `descendants`, `works(funder_id, include_descendants=)` |
 | `client.members` | `Member` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `works(id)` |
-| `client.types` | `CrossRefType` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` (one unpaged fetch) | `works(type_id)` |
+| `client.types` | `CrossrefType` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` (one unpaged fetch) | `works(type_id)` |
 | `client.prefixes` | `Prefix` | `get`, `exists` only; `search`, `count`, `iterate` raise `ConfigurationError` | `works(prefix)` |
 | `client.licenses` | `License` | `search`, `iterate`, `collect`, `first`, `count`; `get`, `exists` raise `ConfigurationError` | none |
-| `client.data_citations` | `DataCitation` (beta) | `search`, `iterate`, `collect`, `first`, `count` | 0-based page numbers; see [data citations](data-citations.md) |
+| `client.data_citations` | `DataCitation` (beta) | `search`, `iterate`, `collect`, `first`, `count` | 0-based page numbers; see [data citations](usage/data-citations.md) |
 
 `batch_get` works on `client.works` and on the scoped works resources such
 as `client.journals.works(issn)`. Crossref has no `id` filter on the other
 routes, so `batch_get` there raises `ConfigurationError` before any request
-goes out. See [works](works.md) for the shared list methods and
+goes out. See [works](usage/works.md) for the shared list methods and
 [paging](../guide/paging.md) for how `iterate`, `collect`, `first`, and
 `count` behave.
 
@@ -111,7 +111,7 @@ Runnable scripts live in
 
 ## Next
 
-- [Works](works.md): search, filters, paging, batch lookup, retractions, facets, scoped routes.
-- [Errors, retries, rate limits](errors.md).
+- [Works](usage/works.md): search, filters, paging, batch lookup, retractions, facets, scoped routes.
+- [Errors, retries, rate limits](quirks.md#exceptions).
 - [Crossref quirks](quirks.md): live API behavior the client defends against.
 - [API reference](reference.md).

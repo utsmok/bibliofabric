@@ -62,27 +62,22 @@ async def test_persons_search(live_client):
 
 
 async def test_links_search(live_client):
-    page = await live_client.research_products.search_links(
+    page = await live_client.research_products.relations(
         LinksFilters(sourcePid="10.1038/nature12373"), page_size=1
     )
     assert page.total is not None
 
 
 async def test_relations_info(live_client):
-    info = await live_client.research_products.get_relations_info()
+    info = await live_client.research_products.relation_types()
     assert info and info[0].relation
 
 
 async def test_scholix_links(live_client):
-    page = await live_client.scholix.search_links(
+    page = await live_client.scholix.search(
         ScholixFilters(sourcePid="10.1038/nature12373"), page_size=1
     )
     assert page.results
-
-
-async def test_group_by(live_client):
-    counts = await live_client.research_products.group_by("type")
-    assert counts.get("publication")
 
 
 async def test_by_orcid(live_client):
@@ -97,12 +92,10 @@ async def test_find_variants(live_client):
 
 
 async def test_get_fields(live_client):
-    records = await live_client.research_products.get_fields(
-        [RP_ID], ["id", "mainTitle"]
-    )
-    assert records and records[0].id == RP_ID
+    records = await live_client.research_products.batch_get([RP_ID], select=["id"])
+    assert records and records[RP_ID].id == RP_ID
 
 
 async def test_relation_vocabulary_matches_live(live_client):
-    for info in await live_client.research_products.get_relations_info():
+    for info in await live_client.research_products.relation_types():
         assert relation_inverse(info.relation) == info.inverse

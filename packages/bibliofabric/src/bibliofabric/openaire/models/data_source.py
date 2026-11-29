@@ -3,7 +3,7 @@
 Reference: https://graph.openaire.eu/docs/data-model/entities/data-source
 """
 
-from pydantic import Field, computed_field
+from pydantic import Field
 
 from bibliofabric import SafeList, SafeStr
 
@@ -25,15 +25,17 @@ class DataSource(BaseEntity):
     Inherits the ``id`` field from ``BaseEntity``.
     """
 
-    originalIds: SafeList[str] = Field(default_factory=list)
+    original_ids: SafeList[str] = Field(default_factory=list, alias="originalIds")
     pids: SafeList[Pid] = Field(default_factory=list)
     type: SafePid = Field(default_factory=Pid)
-    openaireCompatibility: str | None = None
-    officialName: SafeStr = ""
-    englishName: SafeStr = ""
-    websiteUrl: str | None = None
-    logoUrl: str | None = None
-    dateOfValidation: str | None = None
+    openaire_compatibility: str | None = Field(
+        default=None, alias="openaireCompatibility"
+    )
+    official_name: SafeStr = Field(default="", alias="officialName")
+    english_name: SafeStr = Field(default="", alias="englishName")
+    website_url: str | None = Field(default=None, alias="websiteUrl")
+    logo_url: str | None = Field(default=None, alias="logoUrl")
+    date_of_validation: str | None = Field(default=None, alias="dateOfValidation")
     description: SafeStr = ""
     subjects: SafeList[str] = Field(default_factory=list)
     languages: SafeList[str] = Field(default_factory=list)
@@ -53,7 +55,9 @@ class DataSource(BaseEntity):
     journal: SafeContainer = Field(default_factory=Container)
     # Harvesting endpoints (e.g. OAI-PMH base URL), added upstream in 1.5.0.
     endpoints: SafeList[str] = Field(default_factory=list)
-    collectedFrom: SafeList[SafeCfHbKeyValue] = Field(default_factory=list)
+    collected_from: SafeList[SafeCfHbKeyValue] = Field(
+        default_factory=list, alias="collectedFrom"
+    )
     thematic: bool | None = None
     eoscdatasourcetype: SafeCodeLabel = Field(default_factory=CodeLabel)
     jurisdiction: SafeCodeLabel = Field(default_factory=CodeLabel)
@@ -61,13 +65,12 @@ class DataSource(BaseEntity):
     openaireCompatibilityId: str | None = None
     links: SafeList[RelatedRecord] = Field(default_factory=list)
 
-    @computed_field
     @property
     def type_name(self) -> str | None:
         return self.type.value or None
 
     def __str__(self) -> str:
-        name = self.officialName or self.englishName
+        name = self.official_name or self.english_name
         if name:
             return name
         return f"DataSource(id={self.id!r})"

@@ -11,7 +11,6 @@ The async client. `IssnSyncClient` exposes the same API synchronously.
 |---|---|---|
 | `records` | property | `RecordsResource` for `/resource/ISSN/{issn}` |
 | `issn_l` | property | `IssnLResource` for `/resource/ISSN-L/{issn}` |
-| `search` | property | `SearchResource` for the HTML search |
 | `ltwa` | property | `LtwaResource` for the LTWA table |
 | `_default_headers` | property | `{"Accept": "application/ld+json"}` |
 
@@ -30,11 +29,14 @@ Both share the same shape; the model differs.
 | `raw(id)` | `dict` | The untouched JSON-LD node |
 | `exists(id)` | `bool` | `GET` based; `False` on 404 |
 
-The Portal has no list routes for these resources, so the inherited
+The Portal has no list routes for the ISSN-L resource, so its inherited
 `search`, `iterate`, `collect`, `first`, and `count` methods raise
-`ConfigurationError` naming the `client.search` method that works instead,
+`ConfigurationError` naming the `client.records` method that works instead,
 and `batch_get` raises `ConfigurationError`. Both happen before any HTTP
-call.
+call. `client.records` composes the JSON-LD node route with the Portal HTML
+search: its `search`, `iterate`, `collect`, `first`, and `count` work, and
+its `batch_get` raises `ConfigurationError` because the Portal has no batch
+route.
 
 `IssnLResource.download_table(dest)` streams the public ISSN-L table zip to
 `dest` and returns the path. It writes a temporary file next to `dest` and
@@ -50,20 +52,29 @@ Identifiers normalize through `require_issn`; invalid values raise
 `NotFoundError`. A node the models cannot read raises `ValidationError`
 with the request and response attached.
 
-## SearchResource
+## RecordsResource (search half)
+
+The `client.records` search verbs scrape the Portal HTML result page; see
+the [search page](search.md) for parameters.
 
 | Method | Returns | Notes |
 |---|---|---|
-| `page(query, ...)` | `SearchPage` | One page of parsed rows; see the [search page](search.md) for parameters |
+| `search(query, ...)` | `Page` of `SearchHit` | One page; `page.meta["page_size"]` echoes the request |
 | `iterate(query, ...)` | async iterator of `SearchHit` | Walks pages; stops at `limit`, an empty page, or the total |
-| `count(query, ...)` | `int` or `None` | The `data-hits` total |
+| `collect(query, ...)` | list of `SearchHit` | `iterate()` with a bound |
+| `first(query, ...)` | `SearchHit` or `None` | One request for a page of 20 hits |
+| `count(query, ...)` | `int` | The `data-hits` total, 0 when absent |
+| `batch_get` | raises | `ConfigurationError`; use `get()` per ISSN |
 
 ## LtwaResource
 
 | Method | Returns | Notes |
 |---|---|---|
-| `page(...)` | `LtwaPage` | One table page; at most 100 rows |
+| `search(...)` | `Page` of `LtwaEntry` | One table page; `meta` echoes `page_size`, `sort`, `order`; `total` is `None` |
 | `iterate(...)` | async iterator of `LtwaEntry` | Walks pages; stops on the first empty page |
+| `collect(...)` | list of `LtwaEntry` | `iterate()` with a bound |
+| `first(...)` | `LtwaEntry` or `None` | One request for a page of 20 rows |
+| `count`, `batch_get` | raise | `ConfigurationError`; the table carries no total and no record route |
 
 ## Models
 
@@ -74,13 +85,12 @@ with the request and response attached.
   ISSN lists. Extra keys stay reachable, `raw` holds the node.
 - `IssnLRecord`: one ISSN-L node with `hasPart` entries (`HasPart`:
   `format`, `id`, `identifier`) and the `issn_l` property.
-- `SearchPage`: `total`, `page`, `page_size`, `hits`.
+- `IssnRecord.medium` and `HasPart.medium` return the text after the
+  `medium:` prefix of the `format` field.
 - `SearchHit`: `issn`, `issn_l`, `issn_h`, `title`, `detail_path`,
   `medium`, `medium_label`, `country`, `country_label`, `category`,
   `category_label`, `cancelled_issns`, `other_media`.
 - `OtherMedium`: `label`, `href`.
-- `LtwaPage`: `entries`, `page`, `page_size`, `search`, `languages`,
-  `sort`, `order`.
 - `LtwaEntry`: `word`, `abbreviation`, `language`.
 - `IdentifiedBy`, `LangString`, `TitleValue`, `IsPartOf`,
   `RecordProvenance`, `GenerationActivity`, `RecordAttribution`: the nested
@@ -95,10 +105,9 @@ with the request and response attached.
 | `parse_issn_record(node, response=)` | Validate one record node, setting `raw`; errors carry the response |
 | `parse_issn_l(node, response=)` | Validate one ISSN-L node, setting `raw`; errors carry the response |
 | `record_issn(record)` | Normalized ISSN of a record, or raise `ValidationError` |
-| `parse_search_page(html, page=, page_size=, response=)` | Parse one search result page; a missing container raises `APIError` |
+| `parse_search_page(html, response=)` | Parse one search result page into `(hits, total)`; a missing container raises `APIError` |
 | `parse_ltwa_page(html)` | Parse one LTWA table page |
 | `IssnSettings`, `get_settings()` | Settings with the `ISSN_` prefix |
 | `ISSN_L_TABLE_URL` | Default URL of the public ISSN-L table zip |
-| `IssnUnwrapper` | Envelope handler: the JSON-LD node is the item; no totals or cursor |
 | `iter_issn_to_issn_l(zip_path)` | Stream `IssnLink(issn, issn_l, medium)` rows from the ISSN-L table |
 | `iter_issn_l_clusters(zip_path)` | Stream `(issn_l, issns)` pairs from the ISSN-L table |

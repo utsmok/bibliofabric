@@ -2,7 +2,7 @@
 
 ``ZENODO_DIALECT`` tells bibliofabric how Zenodo names its query parameters.
 The resource-client base that consumes these constants lives in
-:mod:`bibliofabric.zenodo._async.dialect` (its sync twin is generated from it).
+:mod:`bibliofabric.zenodo._async.resources` (its sync twin is generated from it).
 """
 
 from bibliofabric.paging import QueryDialect

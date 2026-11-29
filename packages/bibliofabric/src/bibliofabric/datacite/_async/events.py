@@ -1,8 +1,8 @@
 """Client for the DataCite ``/events`` endpoint."""
 
-from ..dialect import dialect_with
+from ..dialect import DATACITE_EVENT_SORT_OPTIONS, dialect_with
 from ..models import DataCiteEvent
-from .dialect import DataCiteResource
+from .resources import DataCiteResource
 
 
 class EventsResource(DataCiteResource[DataCiteEvent]):
@@ -16,6 +16,7 @@ class EventsResource(DataCiteResource[DataCiteEvent]):
     path = "events"
     model = DataCiteEvent
     dialect = dialect_with("fields[events]")
+    _sort_options = DATACITE_EVENT_SORT_OPTIONS
 
 
 __all__ = ["EventsResource"]

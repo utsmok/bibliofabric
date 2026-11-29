@@ -1,4 +1,4 @@
-"""Batch DOI lookups, sparse field fetches, and one aggregation.
+"""Batch DOI lookups, sparse fetches via select, and one aggregation.
 
 Run with `uv run python packages/bibliofabric/examples/openaire/batch_and_fields.py`.
 Anonymous access works for read-only calls; set OPENAIRE_CLIENT_ID and
@@ -21,20 +21,21 @@ async def main() -> None:
             ]
         )
         for doi, product in sorted(found.items()):
-            print(doi, "->", product.mainTitle)
+            print(doi, "->", product.main_title)
 
         # Sparse fetch: only the requested fields come back filled in.
         ids = [product.id for product in found.values()]
-        records = await client.research_products.get_fields(
-            ids, ["id", "mainTitle", "type"]
+        records = await client.research_products.batch_get(
+            ids, select=["id", "mainTitle", "type"]
         )
-        for record in records:
-            print(record.type, record.id, record.mainTitle)
+        for record in records.values():
+            print(record.type, record.id, record.main_title)
 
-        # Aggregation without fetching records: counts per product type.
-        counts = await client.research_products.group_by(
-            "type", query="graph neural networks"
+        # Aggregations: facet counts per product type.
+        facets = await client.research_products.facets(
+            "type", query="graph neural networks", page_size=1
         )
+        counts = facets["type"]
         for value, total in sorted(counts.items(), key=lambda item: -item[1]):
             print(f"{value}: {total}")
 

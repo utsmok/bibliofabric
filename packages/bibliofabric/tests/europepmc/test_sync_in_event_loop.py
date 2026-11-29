@@ -17,7 +17,7 @@ def test_sync_client_inside_running_loop(httpx_mock, settings):
     async def main():
         assert asyncio.get_running_loop()  # we really are on a loop
         with EuropePmcSyncClient(settings=settings) as client:
-            page = client.search.search(query="cancer", result_type="lite")
+            page = client.articles.search(query="cancer", result_type="lite")
         return page.total, page.results[0].id
 
     total, record_id = asyncio.run(main())

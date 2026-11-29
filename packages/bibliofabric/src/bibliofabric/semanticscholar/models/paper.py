@@ -1,34 +1,42 @@
-"""Pydantic models for Semantic Scholar papers, citations, and references."""
+"""Pydantic models for Semantic Scholar papers, citations, and references.
 
+Fields use snake_case; each carries the wire name as a validation alias
+(``paper_id`` accepts ``paperId``), so fixtures and ``model_dump(by_alias=
+True)`` round-trips keep working.
+"""
+
+from datetime import date
 from typing import Any
 
 import httpx
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from bibliofabric import SafeList, SafeStr, validate_model
 
 from .author import Author
 
+_MODEL_CONFIG = ConfigDict(extra="allow", populate_by_name=True)
+
 
 class ExternalIds(BaseModel):
     """The paper's identifiers in external catalogs.
 
-    ``CorpusId`` is the integer Semantic Scholar corpus id; the others use
+    ``corpus_id`` is the integer Semantic Scholar corpus id; the others use
     the catalog's own spelling (for example ``ArXiv`` and ``MAG`` carry
     strings). Fields the paper lacks are ``None``.
     """
 
-    ACL: SafeStr | None = None
-    ArXiv: SafeStr | None = None
-    MAG: SafeStr | None = None
-    PubMed: SafeStr | None = None
-    PubMedCentral: SafeStr | None = None
-    DBLP: SafeStr | None = None
-    CorpusId: int | None = None
-    DOI: SafeStr | None = None
-    Medline: SafeStr | None = None
+    acl: SafeStr | None = Field(default=None, alias="ACL")
+    arxiv: SafeStr | None = Field(default=None, alias="ArXiv")
+    mag: SafeStr | None = Field(default=None, alias="MAG")
+    pubmed: SafeStr | None = Field(default=None, alias="PubMed")
+    pubmed_central: SafeStr | None = Field(default=None, alias="PubMedCentral")
+    dblp: SafeStr | None = Field(default=None, alias="DBLP")
+    corpus_id: int | None = Field(default=None, alias="CorpusId")
+    doi: SafeStr | None = Field(default=None, alias="DOI")
+    medline: SafeStr | None = Field(default=None, alias="Medline")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class Journal(BaseModel):
@@ -38,7 +46,7 @@ class Journal(BaseModel):
     volume: SafeStr | None = None
     pages: SafeStr | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class OpenAccessPdf(BaseModel):
@@ -49,7 +57,7 @@ class OpenAccessPdf(BaseModel):
     license: SafeStr | None = None
     disclaimer: SafeStr | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class Tldr(BaseModel):
@@ -58,7 +66,7 @@ class Tldr(BaseModel):
     model: SafeStr | None = None
     text: SafeStr | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class Embedding(BaseModel):
@@ -67,7 +75,7 @@ class Embedding(BaseModel):
     model: SafeStr | None = None
     vector: SafeList[float] = []
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class S2FieldOfStudy(BaseModel):
@@ -76,7 +84,7 @@ class S2FieldOfStudy(BaseModel):
     category: SafeStr | None = None
     source: SafeStr | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class PublicationVenue(BaseModel):
@@ -88,7 +96,7 @@ class PublicationVenue(BaseModel):
     alternate_names: SafeList[str] = []
     url: SafeStr | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class Paper(BaseModel):
@@ -96,46 +104,54 @@ class Paper(BaseModel):
 
     The API returns ``paperId`` (plus ``title`` and ``year`` on some
     routes) even without ``fields``; every other field appears only when
-    the caller asks for it in ``fields``. ``embedding`` and
-    ``openAccessDoi`` need an API key; keyless requests that ask for them
-    answer HTTP 400.
+    the caller asks for it in ``fields`` (the ``select`` argument).
+    ``embedding`` and ``openAccessDoi`` need an API key; keyless requests
+    that ask for them answer HTTP 400.
     """
 
-    paperId: SafeStr | None = None
-    corpusId: int | None = None
-    externalIds: ExternalIds | None = None
+    paper_id: SafeStr | None = Field(default=None, alias="paperId")
+    corpus_id: int | None = Field(default=None, alias="corpusId")
+    external_ids: ExternalIds | None = Field(default=None, alias="externalIds")
     url: SafeStr | None = None
     title: SafeStr | None = None
     abstract: SafeStr | None = None
     venue: SafeStr | None = None
-    publicationVenue: PublicationVenue | None = None
+    publication_venue: PublicationVenue | None = Field(
+        default=None, alias="publicationVenue"
+    )
     year: int | None = None
-    referenceCount: int | None = None
-    citationCount: int | None = None
-    influentialCitationCount: int | None = None
-    isOpenAccess: bool | None = None
-    openAccessPdf: OpenAccessPdf | None = None
-    openAccessDoi: SafeStr | None = None
-    fieldsOfStudy: SafeList[str] = []
-    s2FieldsOfStudy: SafeList[S2FieldOfStudy] = []
-    publicationTypes: SafeList[str] = []
-    publicationDate: SafeStr | None = None
+    reference_count: int | None = Field(default=None, alias="referenceCount")
+    citation_count: int | None = Field(default=None, alias="citationCount")
+    influential_citation_count: int | None = Field(
+        default=None, alias="influentialCitationCount"
+    )
+    is_open_access: bool | None = Field(default=None, alias="isOpenAccess")
+    open_access_pdf: OpenAccessPdf | None = Field(default=None, alias="openAccessPdf")
+    open_access_doi: SafeStr | None = Field(default=None, alias="openAccessDoi")
+    fields_of_study: SafeList[str] = Field(default=[], alias="fieldsOfStudy")
+    s2_fields_of_study: SafeList[S2FieldOfStudy] = Field(
+        default=[], alias="s2FieldsOfStudy"
+    )
+    publication_types: SafeList[str] = Field(default=[], alias="publicationTypes")
+    publication_date: date | None = Field(default=None, alias="publicationDate")
     journal: Journal | None = None
     authors: SafeList[Author] = []
-    citationStyles: Any = None
-    textAvailability: Any = None
+    citation_styles: dict[str, Any] | None = Field(default=None, alias="citationStyles")
+    text_availability: dict[str, Any] | None = Field(
+        default=None, alias="textAvailability"
+    )
     tldr: Tldr | None = None
     embedding: Embedding | None = None
-    citations: SafeList[Any] = []
-    references: SafeList[Any] = []
-    matchScore: float | None = None
+    citations: SafeList["Paper"] = []
+    references: SafeList["Paper"] = []
+    match_score: float | None = Field(default=None, alias="matchScore")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
     @property
     def doi(self) -> str | None:
-        """The DOI from ``externalIds``, or ``None`` when the paper has none."""
-        return self.externalIds.DOI if self.externalIds is not None else None
+        """The DOI from ``external_ids``, or ``None`` when the paper has none."""
+        return self.external_ids.doi if self.external_ids is not None else None
 
 
 class CitationContext(BaseModel):
@@ -149,31 +165,35 @@ class CitationContext(BaseModel):
     contexts: SafeList[str] = []
     intents: SafeList[str] = []
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class Citation(BaseModel):
     """One edge of ``/paper/{id}/citations``: the citing paper plus contexts."""
 
-    citingPaper: Paper | None = None
+    citing_paper: Paper | None = Field(default=None, alias="citingPaper")
     contexts: SafeList[str] = []
-    contextsWithIntent: SafeList[CitationContext] = []
+    contexts_with_intent: SafeList[CitationContext] = Field(
+        default=[], alias="contextsWithIntent"
+    )
     intents: SafeList[str] = []
-    isInfluential: bool | None = None
+    is_influential: bool | None = Field(default=None, alias="isInfluential")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class Reference(BaseModel):
     """One edge of ``/paper/{id}/references``: the cited paper plus contexts."""
 
-    citedPaper: Paper | None = None
+    cited_paper: Paper | None = Field(default=None, alias="citedPaper")
     contexts: SafeList[str] = []
-    contextsWithIntent: SafeList[CitationContext] = []
+    contexts_with_intent: SafeList[CitationContext] = Field(
+        default=[], alias="contextsWithIntent"
+    )
     intents: SafeList[str] = []
-    isInfluential: bool | None = None
+    is_influential: bool | None = Field(default=None, alias="isInfluential")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class AutocompletePaper(BaseModel):
@@ -181,9 +201,9 @@ class AutocompletePaper(BaseModel):
 
     id: SafeStr | None = None
     title: SafeStr | None = None
-    authorsYear: SafeStr | None = None
+    authors_year: SafeStr | None = Field(default=None, alias="authorsYear")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
 
 class PaperMatch(BaseModel):
@@ -193,9 +213,9 @@ class PaperMatch(BaseModel):
     """
 
     paper: Paper | None = None
-    matchScore: float | None = None
+    match_score: float | None = Field(default=None, alias="matchScore")
 
-    model_config = ConfigDict(extra="allow")
+    model_config = _MODEL_CONFIG
 
     @classmethod
     def from_record(
@@ -215,7 +235,7 @@ class PaperMatch(BaseModel):
         fields = {key: value for key, value in record.items() if key != "matchScore"}
         return cls(
             paper=validate_model(Paper, fields, request=request, response=response),
-            matchScore=record.get("matchScore"),
+            match_score=record.get("matchScore"),
         )
 
 
@@ -235,5 +255,6 @@ __all__ = [
     "Tldr",
 ]
 
-# Author.papers forward-references Paper; resolve it now that Paper exists.
+# Author.papers and Paper.citations forward-reference Paper; resolve both now.
 Author.model_rebuild(_types_namespace={"Paper": Paper})
+Paper.model_rebuild(_types_namespace={"Paper": Paper})

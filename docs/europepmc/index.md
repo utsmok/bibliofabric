@@ -14,7 +14,7 @@ from bibliofabric.europepmc import EuropePmcClient
 
 async def main() -> None:
     async with EuropePmcClient() as client:
-        page = await client.search.search(
+        page = await client.articles.search(
             query="DOI:10.1038/nature12373", result_type="core", page_size=1
         )
         article = page.results[0]
@@ -44,7 +44,7 @@ Quantum dot nano thermometers reveal heterogeneous local temperature maps in liv
 from bibliofabric.europepmc import EuropePmcSyncClient
 
 with EuropePmcSyncClient() as client:
-    page = client.search.search(
+    page = client.articles.search(
         query="DOI:10.1038/nature12373", result_type="core", page_size=1
     )
     article = page.results[0]
@@ -63,14 +63,13 @@ references: 22
 
 | Attribute | Resource | Common methods | Client-specific methods |
 |---|---|---|---|
-| `client.search` | `/search` and `/fields` | `search`, `iterate`, `collect`, `first`, `count`; `get`, `exists`, and `batch_get` raise `ConfigurationError` | `search_post`, `iterate_post`, `fields` |
-| `client.articles` | Article record and per-article routes | `get`, `exists`; `search`, `iterate`, `collect`, `first`, `count`, and `batch_get` raise `ConfigurationError` | `full_text_xml`, `book_xml`, `supplementary_files`, `references`, `citations`, `database_links`, `data_links`, `labs_links`, `status_updates`, `evaluations` |
+| `client.articles` | `/search`, `/article/{source}/{id}`, and the per-article routes | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists`; `batch_get` raises `ConfigurationError` | `search_post`, `iterate_post`, `index_terms`, `full_text_xml`, `book_xml`, `supplementary_files`, `references`, `citations`, `database_links`, `data_links`, `labs_links`, `status_updates`, `evaluations` |
 | `client.annotations` | Annotations API | none of the common methods | `by_article_ids`, `by_entity`, `by_provider`, `by_relationship`, `by_section` |
-| `client.grants` | Grants (Grist) API | none of the common methods | `search`, `iterate` |
+| `client.grants` | Grants (Grist) API | `iterate` | `search`, with `Page[GrantRecord]` results |
 | `client.profiles` | `/profile` and `/fields` | none of the common methods | `profile`, `fields` |
 | `client.preprints` | `/search` scoped to `SRC:PPR` | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists`; `batch_get` raises `ConfigurationError` | `search_post`, `iterate_post` |
 
-Methods a resource does not support raise `ConfigurationError` before any request. The shared behavior of `search`, `iterate`, `collect`, `first`, and `count` is described in [Paging](../guide/paging.md), and `search(query=...)` query strings in [Search](../guide/search.md).
+Search results are `Article` records; `result_type` picks the record shape (`idlist`, `lite`, `core`). Methods a resource does not support raise `ConfigurationError` before any request. The shared behavior of `search`, `iterate`, `collect`, `first`, and `count` is described in [Paging](../guide/paging.md), and `search(query=...)` query strings in [Search](../guide/search.md).
 
 ## Examples
 
@@ -82,7 +81,8 @@ Runnable scripts live in [`packages/bibliofabric/examples/europepmc/`](https://g
 
 ## Next
 
-- [Search](search.md) covers the query string, record shapes, sorting, and cursor paging.
-- [Articles](articles.md) covers article records, full text, references, citations, and links.
+- [Articles](articles.md) covers searching, article records, full text, references, citations, and links.
+- [Annotations](annotations.md) covers the text-mined annotations API.
+- [Grants, profiles, and preprints](grants-profiles-preprints.md) covers the grants API, the profile endpoint, and the preprint subset.
 - [Upstream quirks](upstream-quirks.md) lists where the live API differs from its documentation.
 - The [API reference](reference.md) is generated from the source.

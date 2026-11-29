@@ -20,7 +20,7 @@ def main() -> None:
             print("no citation carries that OCI")
 
         # A bare ORCID iD gains its orcid: prefix.
-        authored = client.meta.author("0000-0002-8420-0696")
+        authored = client.meta.by_author("0000-0002-8420-0696")
         print(f"{len(authored)} works authored by that person, first rows:")
         for record in authored[:3]:
             print(" ", record.pub_date, record.title)

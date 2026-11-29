@@ -1,7 +1,5 @@
 """Client for the OpenAlex authors endpoint."""
 
-from collections.abc import Sequence
-
 from ..models import Author
 from .dialect import OpenAlexResource
 
@@ -11,9 +9,3 @@ class AuthorsResource(OpenAlexResource[Author]):
 
     path = "authors"
     model = Author
-
-    async def batch_get_by_openalex_id(
-        self, ids: Sequence[str], *, batch_size: int | None = None
-    ) -> dict[str, Author]:
-        """Fetch authors by OpenAlex id (bare ``A...`` or full URL)."""
-        return await self.batch_get(ids, field="id", batch_size=batch_size)

@@ -16,7 +16,7 @@ client = DoiClient()
 
 ```python
 record = await client.handle("10.1038/nature12373")
-print(record.handle, record.responseCode)
+print(record.handle, record.response_code)
 for value in record.values:
     print(value.index, value.type, value.data.format)
 ```
@@ -43,21 +43,20 @@ print(record.values[0].data.value)
 https://onlinelibrary.wiley.com/doi/10.1002/(SICI)1097-4636(199823)43:3<338::AID-JBM16>3.0.CO;2-B
 ```
 
-An unknown DOI answers HTTP 404 (`responseCode` 100), which raises
-`NotFoundError`. A record that exists but has no values answers
-`responseCode` 200 with an empty `values` list. A filter that matches no
-value answers the same way. An HTTP 200 body whose `responseCode` is neither
-1 nor 200 is an upstream failure and raises `APIError` with the response
-attached.
+An unknown DOI answers HTTP 404, which raises `NotFoundError`. A record
+that exists but has no values answers with `response_code` 200 and an empty
+`values` list. A filter that matches no value answers the same way. An HTTP
+200 body whose `response_code` is neither 1 nor 200 is an upstream failure
+and raises `APIError` with the response attached.
 
 ## Filter the values
 
 ```python
-url_only = await client.handle("10.1038/nature12373", type="URL")
-print(url_only.responseCode, [v.index for v in url_only.values])
+url_only = await client.handle("10.1038/nature12373", value_type="URL")
+print(url_only.response_code, [v.index for v in url_only.values])
 
 fresh = await client.handle("10.1038/nature12373", auth=True)
-print(fresh.responseCode, len(fresh.values), "values")
+print(fresh.response_code, len(fresh.values), "values")
 ```
 
 ```text
@@ -65,8 +64,9 @@ print(fresh.responseCode, len(fresh.values), "values")
 1 3 values
 ```
 
-`type` and `index` restrict the returned values. Each takes one value or a
-list, as in `index=[1, 100]` or `type=["URL", "HS_ADMIN"]`. A list is sent
+`value_type` and `index` restrict the returned values. Each takes one value
+or a list, as in `index=[1, 100]` or `value_type=["URL", "HS_ADMIN"]`. A
+list is sent
 as repeated parameters, and the proxy returns the values that match any of
 them. A blank entry raises `ConfigurationError` before a request is sent,
 and so does a boolean such as `index=True`, because the proxy would receive
@@ -144,7 +144,7 @@ unknown DOI answers 404, which raises `NotFoundError`.
 
 | Field | Content |
 |---|---|
-| `responseCode` | 1 success, 100 handle not found, 200 values not found |
+| `response_code` | 1 success, 100 handle not found, 200 values not found (wire name `responseCode`) |
 | `handle` | The DOI as echoed by the proxy |
 | `values` | List of `HandleValue` entries |
 | `message` | Error explanation, on failures |

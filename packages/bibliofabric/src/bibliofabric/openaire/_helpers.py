@@ -40,11 +40,11 @@ def extract_orcid(
     entity_id: str | None,
     pids: Sequence[TypedPid] | None = None,
 ) -> str | None:
-    """Extract an ORCID from ``originalId``, ``pid``, or an OpenAIRE entity ID.
+    """Extract an ORCID from ``original_ids``, ``pid``, or an OpenAIRE entity ID.
 
     OpenAIRE person IDs sometimes look like ``orcid_______::0000-0002-...``.
-    The ``originalId`` list may contain bare ORCID strings, and ``pid`` entries
-    carry ``{"typeCode": "orcid", "value": "0000-0002-..."}``.
+    The ``original_ids`` list may contain bare ORCID strings, and ``pid`` entries
+    carry ``{"type_code": "orcid", "value": "0000-0002-..."}``.
     """
     if original_ids:
         for oid in original_ids:
@@ -53,7 +53,7 @@ def extract_orcid(
                 return m.group(0)
     if pids:
         for entry in pids:
-            if entry.typeCode.lower() == "orcid" and entry.value:
+            if entry.type_code.lower() == "orcid" and entry.value:
                 m = _ORCID_RE.search(entry.value)
                 if m:
                     return m.group(0)

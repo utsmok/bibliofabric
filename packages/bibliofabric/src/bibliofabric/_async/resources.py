@@ -255,6 +255,15 @@ class Resource[E: BaseModel]:
         """
         return self.path
 
+    def _batch_chunk_cap(self) -> int:
+        """Return the most ids one ``batch_get`` chunk may carry.
+
+        The default fetches a chunk as one search page, so the cap is
+        ``dialect.max_page_size``. A resource whose ``_fetch_batch_chunk``
+        uses a dedicated batch route overrides this with that route's limit.
+        """
+        return self.dialect.max_page_size
+
     async def _fetch_batch_chunk(
         self,
         field: str,
@@ -635,7 +644,7 @@ class Resource[E: BaseModel]:
 
         Ids are normalized with :meth:`_normalize_id` and deduplicated, split
         into chunks of at most ``batch_size`` (the resource's ``batch_size``
-        cap and ``dialect.max_page_size`` apply either way), fetched
+        and :meth:`_batch_chunk_cap` apply either way), fetched
         concurrently, and returned keyed by normalized id. ``concurrency``
         further caps the tasks in flight; ``None`` keeps only the client's
         limiter bound. ``params`` merges into each chunk's query parameters.
@@ -673,7 +682,7 @@ class Resource[E: BaseModel]:
             if concurrency is None
             else concurrency
         )
-        effective_size = min(size, self.dialect.max_page_size)
+        effective_size = min(size, self._batch_chunk_cap())
         keys = list(dict.fromkeys(self._normalize_id(value) for value in ids))
         if not keys:
             return {}

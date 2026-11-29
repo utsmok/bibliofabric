@@ -27,7 +27,6 @@ COMMUNITY_PAYLOAD = load_fixture("community.json")
 COMMUNITIES_PAGE = load_fixture("communities_page.json")
 COMMUNITY_RECORDS_PAGE = load_fixture("community_records_page.json")
 NOT_FOUND = load_fixture("notfound.json")
-ERROR_SORT = load_fixture("error_sort.json")
 
 
 def last_request(httpx_mock):
@@ -121,10 +120,11 @@ def test_unsupported_options_raise_without_request(client, httpx_mock, kwargs):
     assert not httpx_mock.get_requests()
 
 
-def test_error_status_raises_api_error_with_message(client, httpx_mock):
-    httpx_mock.add_response(json=ERROR_SORT, status_code=400)
-    with pytest.raises(Exception, match="A validation error occurred"):
+def test_unknown_sort_raises_without_request(client, httpx_mock):
+    """Zenodo answers an unknown sort with HTTP 400; the client checks first."""
+    with pytest.raises(ConfigurationError, match="sort must be one of"):
         client.records.search(query="zenodo", sort="bogus")
+    assert not httpx_mock.get_requests()
 
 
 def test_count_reads_hits_total(client, httpx_mock):
@@ -204,7 +204,7 @@ def test_latest_requests_versions_latest(client, httpx_mock):
 def test_files_reads_the_files_route(client, httpx_mock):
     httpx_mock.add_response(json=FILES_LISTING)
     files = client.records.files(RECORD_ID)
-    assert files.keys == ["v2.16-2026-11-19-ror-data.zip"]
+    assert files.filenames == ["v2.16-2026-11-19-ror-data.zip"]
     assert last_request(httpx_mock).url.path == f"/api/records/{RECORD_ID}/files"
 
 

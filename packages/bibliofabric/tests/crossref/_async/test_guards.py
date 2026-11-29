@@ -4,7 +4,7 @@ import pytest
 
 from bibliofabric import ConfigurationError
 from bibliofabric.crossref import FunderFilters, MemberFilters
-from bibliofabric.crossref._async.works import _WorksListResource
+from bibliofabric.crossref._async.works import WorksResource
 
 from .conftest import works_envelope
 
@@ -75,24 +75,30 @@ async def test_members_accept_their_own_filters(httpx_mock, client):
 
 async def test_prefixes_has_no_list_route(client):
     for call in (client.prefixes.search, client.prefixes.count):
-        with pytest.raises(ConfigurationError, match="no /prefixes list route"):
+        with pytest.raises(
+            ConfigurationError, match=r"Use get\(prefix\) or works\(prefix\) instead"
+        ):
             await call()
-    with pytest.raises(ConfigurationError, match="no /prefixes list route"):
+    with pytest.raises(
+        ConfigurationError, match=r"Use get\(prefix\) or works\(prefix\) instead"
+    ):
         [item async for item in client.prefixes.iterate()]
 
 
 async def test_batch_get_is_disabled_outside_works(httpx_mock, client):
     # Crossref has no ``id`` filter on these routes and answers 400, so the
-    # call must fail before any request goes out.
+    # call must fail before any request goes out. Prefixes and licenses have
+    # no id route at all, so their stubs name the list methods instead.
     for call in (
         client.journals.batch_get,
         client.funders.batch_get,
         client.members.batch_get,
         client.types.batch_get,
-        client.prefixes.batch_get,
-        client.licenses.batch_get,
     ):
         with pytest.raises(ConfigurationError, match="batch_get is disabled"):
+            await call(["1932-6203"])
+    for call in (client.prefixes.batch_get, client.licenses.batch_get):
+        with pytest.raises(ConfigurationError, match=r"does not support batch_get\(\)"):
             await call(["1932-6203"])
     assert httpx_mock.get_requests() == []
 
@@ -130,26 +136,25 @@ async def test_non_works_routes_reject_cursor(httpx_mock, client, resource_name)
 
 
 async def test_licenses_has_no_single_item_route(httpx_mock, client):
-    with pytest.raises(ConfigurationError, match="no /licenses/\\{id\\} route"):
+    with pytest.raises(ConfigurationError, match=r"Use search\(\) or iterate\(\)"):
         await client.licenses.get("https://creativecommons.org/licenses/by/4.0/")
-    with pytest.raises(ConfigurationError, match="no /licenses/\\{id\\} route"):
+    with pytest.raises(ConfigurationError, match=r"Use search\(\) or iterate\(\)"):
         await client.licenses.exists("https://creativecommons.org/licenses/by/4.0/")
     assert httpx_mock.get_requests() == []
 
 
-async def test_licenses_batch_get_names_the_list_methods(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match=r"Use search\(\) or iterate\(\)"):
-        await client.licenses.batch_get(
-            ["https://creativecommons.org/licenses/by/4.0/"]
-        )
-    assert httpx_mock.get_requests() == []
-
-
-def test_scoped_works_omits_single_work_methods(client):
+async def test_scoped_works_refuses_single_work_methods(client):
     scope = client.journals.works("2049-3630")
-    assert isinstance(client.works, _WorksListResource)
-    assert isinstance(scope, _WorksListResource)
-    for name in ("get", "exists", "agency", "latest_version", "_item_path"):
-        assert not hasattr(scope, name)
+    assert isinstance(client.works, WorksResource)
+    assert isinstance(scope, WorksResource)
+    # CR-4: repeated calls with the same arguments return the same object.
+    assert scope is client.journals.works("2049-3630")
+    assert (
+        client.funders.works("10.13039/100000001", include_descendants=True)
+        is not scope
+    )
+    assert scope is not client.works
     for name in ("get", "exists", "agency", "latest_version"):
         assert hasattr(client.works, name)
+        with pytest.raises(ConfigurationError, match="single works only"):
+            await getattr(scope, name)("10.1234/x")

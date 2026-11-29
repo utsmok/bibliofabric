@@ -130,6 +130,22 @@ class Article(BaseModel):
                 found.append(identifier.id)
         return found
 
+    @property
+    def year(self) -> str | None:
+        """The publication year of the article."""
+        return self.bibjson.year
+
+    @property
+    def abstract(self) -> str | None:
+        """The abstract of the article."""
+        return self.bibjson.abstract
+
+    @property
+    def journal_title(self) -> str | None:
+        """The title of the journal that published the article."""
+        journal = self.bibjson.journal
+        return journal.title if journal is not None else None
+
 
 __all__ = [
     "Article",

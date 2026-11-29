@@ -14,7 +14,7 @@ Later blocks reuse this `client`. In your own scripts, open it with
 ## List releases and download one
 
 ```python
-dumps = await client.dumps.list(limit=3)
+dumps = await client.dumps.releases(limit=3)
 for dump in dumps:
     print(dump.version, dump.publication_date, dump.doi)
 ```

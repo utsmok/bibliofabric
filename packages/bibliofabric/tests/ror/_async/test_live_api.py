@@ -62,9 +62,7 @@ async def test_search_smoke(live_client):
 
 async def test_search_filters_advanced_and_all_status_smoke(live_client):
     page = await live_client.organizations.search(
-        OrganizationFilters(
-            types=["education", "nonprofit"], country_country_code="NL"
-        ),
+        OrganizationFilters(types=["education", "nonprofit"], country_code="NL"),
         advanced="established:[1900 TO 2000]",
         all_status=True,
     )
@@ -116,11 +114,11 @@ async def test_match_affiliation_smoke(live_client):
     assert chosen[0].organization.id == UNIVERSITY_OF_TWENTE
 
 
-async def test_find_by_external_id_smoke(live_client):
+async def test_by_external_id_smoke(live_client):
     isni = load_fixture("organization.json")["external_ids"][2]["all"][0]
-    found = await live_client.organizations.find_by_external_id(isni, id_type="isni")
+    found = await live_client.organizations.by_external_id(isni, id_type="isni")
     assert [record.id for record in found] == [UNIVERSITY_OF_TWENTE]
-    nsf = await live_client.organizations.find_by_funder_doi("10.13039/100000001")
+    nsf = await live_client.organizations.by_funder_doi("10.13039/100000001")
     assert [record.id for record in nsf] == [NSF]
 
 
@@ -130,7 +128,7 @@ async def test_heartbeat_smoke(live_client):
 
 async def test_dumps_list_smoke(live_client):
     """Every release is one Zenodo record; a search without ``all_versions`` answers three."""
-    dumps = await live_client.dumps.list(limit=3)
+    dumps = await live_client.dumps.releases(limit=3)
     assert len(dumps) == 3
     assert len({dump.record_id for dump in dumps}) == 3
     assert all(dump.version for dump in dumps)

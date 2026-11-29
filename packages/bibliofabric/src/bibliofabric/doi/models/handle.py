@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class HandleAdminValue(BaseModel):
@@ -57,9 +57,9 @@ class HandleRecord(BaseModel):
     means values not found, which arrives as HTTP 200 with no ``values``.
     """
 
-    responseCode: int
+    response_code: int = Field(alias="responseCode")
     handle: str | None = None
     values: list[HandleValue] = []
     message: str | None = None
 
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", populate_by_name=True)

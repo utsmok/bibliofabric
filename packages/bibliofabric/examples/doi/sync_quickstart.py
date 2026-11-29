@@ -9,7 +9,7 @@ from bibliofabric.doi import DoiSyncClient
 def main() -> None:
     with DoiSyncClient() as client:
         record = client.handle("10.1038/nature12373")
-        print("handle", record.handle, "responseCode", record.responseCode)
+        print("handle", record.handle, "response_code", record.response_code)
         for value in record.values:
             print(" ", value.index, value.type, value.data.format)
 

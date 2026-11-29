@@ -106,7 +106,8 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   the valid names in the error message.
 - `annotationsBySectionAndOrType` without any filter returns the whole
   annotation store (a test request with only `section=Methods` answered
-  about 24 MB). The client requires `type`, `sub_type`, or `section`.
+  about 24 MB). The client requires `annotation_type`, `annotation_sub_type`,
+  or `section`.
 
 ## Grants (Grist) API
 

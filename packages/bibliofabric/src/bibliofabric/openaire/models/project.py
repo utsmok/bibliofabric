@@ -13,7 +13,6 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
-    computed_field,
     field_validator,
 )
 
@@ -48,10 +47,12 @@ SafeFundingStream = Annotated[
 class Funding(BaseModel):
     """Flat funding entry in ``Project.fundings[]``."""
 
-    fundingStream: SafeFundingStream = Field(default_factory=FundingStream)
+    funding_stream: SafeFundingStream = Field(
+        default_factory=FundingStream, alias="fundingStream"
+    )
     jurisdiction: str | None = None
     name: SafeStr = ""
-    shortName: SafeStr = ""
+    short_name: SafeStr = Field(default="", alias="shortName")
 
     model_config = ConfigDict(extra="allow")
 
@@ -60,8 +61,8 @@ class Grant(BaseModel):
     """Grant amounts for a project (``Project.granted``)."""
 
     currency: SafeStr = ""
-    fundedAmount: float | None = None
-    totalCost: float | None = None
+    funded_amount: float | None = Field(default=None, alias="fundedAmount")
+    total_cost: float | None = Field(default=None, alias="totalCost")
 
     model_config = ConfigDict(extra="allow")
 
@@ -96,57 +97,59 @@ class Project(BaseEntity):
     Inherits the ``id`` field from ``BaseEntity``.
     """
 
-    originalIds: SafeList[str] = Field(default_factory=list)
+    original_ids: SafeList[str] = Field(default_factory=list, alias="originalIds")
     code: str | None = None
     acronym: SafeStr = ""
     title: SafeStr = ""
-    callIdentifier: str | None = None
+    call_identifier: str | None = Field(default=None, alias="callIdentifier")
     fundings: SafeList[Funding] = Field(default_factory=list)
     funding: SafeFundingHierarchy = Field(default_factory=FundingHierarchy)
     granted: SafeGrant = Field(default_factory=Grant)
-    h2020Programmes: SafeList[H2020Programme] = Field(default_factory=list)
+    h2020_programmes: SafeList[H2020Programme] = Field(
+        default_factory=list, alias="h2020Programmes"
+    )
     keywords: SafeList[str] = Field(default_factory=list)
-    openAccessMandateForDataset: bool | None = None
-    openAccessMandateForPublications: bool | None = None
+    open_access_mandate_for_dataset: bool | None = Field(
+        default=None, alias="openAccessMandateForDataset"
+    )
+    open_access_mandate_for_publications: bool | None = Field(
+        default=None, alias="openAccessMandateForPublications"
+    )
     # Dates are kept as strings: parts may be missing or null.
-    startDate: str | None = None
-    endDate: str | None = None
+    start_date: str | None = Field(default=None, alias="startDate")
+    end_date: str | None = Field(default=None, alias="endDate")
     subjects: SafeList[str] = Field(default_factory=list)
     summary: SafeStr = ""
-    websiteUrl: str | None = None
+    website_url: str | None = Field(default=None, alias="websiteUrl")
     links: SafeList[ProjectLink] = Field(default_factory=list)
 
-    @computed_field
     @property
     def funder_name(self) -> str | None:
         if self.fundings:
             f = self.fundings[0]
-            return f.shortName or f.name or None
+            return f.short_name or f.name or None
         return None
 
-    @computed_field
     @property
     def funder_jurisdiction(self) -> str | None:
         if self.fundings:
             return self.fundings[0].jurisdiction
         return None
 
-    @computed_field
     @property
     def start_year(self) -> int | None:
-        if self.startDate:
+        if self.start_date:
             try:
-                return int(self.startDate[:4])
+                return int(self.start_date[:4])
             except ValueError:
                 return None
         return None
 
-    @computed_field
     @property
     def end_year(self) -> int | None:
-        if self.endDate:
+        if self.end_date:
             try:
-                return int(self.endDate[:4])
+                return int(self.end_date[:4])
             except ValueError:
                 return None
         return None

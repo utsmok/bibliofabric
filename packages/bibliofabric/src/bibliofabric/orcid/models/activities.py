@@ -276,6 +276,23 @@ class Funding(_Element):
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
+class Education(_AffiliationElement):
+    """One full education entry, as answered by the single-item route."""
+
+
+class Employment(_AffiliationElement):
+    """One full employment entry, as answered by the single-item route."""
+
+
+class AffiliationItem(_AffiliationElement):
+    """One full item of the other affiliation-style single-item routes.
+
+    The qualification, membership, service, distinction, invited-position,
+    and research-resource routes answer the same shape as the education
+    and employment items.
+    """
+
+
 class PeerReviewSummary(_Element):
     """One peer review summary (fields modeled loosely; extra keys kept)."""
 
@@ -451,11 +468,14 @@ class OrcidRecord(BaseModel):
 
 
 __all__ = [
+    "AffiliationItem",
     "ActivitiesSummary",
     "DistinctionSummary",
     "DistinctionsSection",
+    "Education",
     "EducationSummary",
     "EducationsSection",
+    "Employment",
     "EmploymentSummary",
     "EmploymentsSection",
     "Funding",

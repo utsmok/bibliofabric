@@ -42,9 +42,10 @@ async def test_search_and_count_smoke(live_client):
 
 async def test_batch_get_and_iterate_smoke(live_client):
     found = await live_client.query.batch_get(["1706.03762v1", "hep-th/9711200"])
-    assert found["1706.03762v1"].version == 1
+    assert found["1706.03762v1"].version_number == 1
     assert found["hep-th/9711200"].arxiv_id == "hep-th/9711200"
     records = [
-        record async for record in live_client.query.iterate("au:maldacena", limit=3)
+        record
+        async for record in live_client.query.iterate(query="au:maldacena", limit=3)
     ]
     assert len(records) == 3

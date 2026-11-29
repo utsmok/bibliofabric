@@ -41,10 +41,10 @@ A single string is split only where every part is a `scheme:value` pair, so one 
 
 ## Find what a person authored or edited
 
-`author(id)` returns the entities the person authored, and `editor(id)` the entities they edited. The identifier is an ORCID (`orcid:0000-0002-8420-0696`; a bare iD gains the prefix) or the OpenCitations id of a responsible entity (`omid:ra/0601`):
+`by_author(id)` returns the entities the person authored, and `by_editor(id)` the entities they edited. The identifier is an ORCID (`orcid:0000-0002-8420-0696`; a bare iD gains the prefix) or the OpenCitations id of a responsible entity (`omid:ra/0601`):
 
 ```python
-works = await client.meta.author("orcid:0000-0002-8420-0696")
+works = await client.meta.by_author("orcid:0000-0002-8420-0696")
 print(len(works))
 for record in works[:3]:
     print(record.pub_date, record.title)
@@ -57,11 +57,11 @@ for record in works[:3]:
 2021-06-09 Classes Of Errors In DOI Names (Data Management Plan)
 ```
 
-A person who edited nothing in Meta answers with an empty list; `editor()` returns `[]` for the ORCID above.
+A person who edited nothing in Meta answers with an empty list; `by_editor()` returns `[]` for the ORCID above.
 
 ## Shape the rows
 
-All three methods accept the same `require`, `filter`, `sort`, and `format` parameters as the Index API; the parameters are covered in [Index API](index-api.md#shape-the-rows). `format="csv"` parses into `MetadataRecord` rows like the JSON form.
+All three methods accept the same `require`, `filters`, `sort`, and `output_format` parameters as the Index API; the parameters are covered in [Index API](index-api.md#shape-the-rows). `output_format="csv"` parses into `MetadataRecord` rows like the JSON form.
 
 ## Query the SPARQL endpoint
 

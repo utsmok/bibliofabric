@@ -16,17 +16,17 @@ from typing import Any, Literal, TypeAlias
 from pydantic import BaseModel, ConfigDict, Field
 
 from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.filters import IntFilter, StrFilter
 
 from .dialect import MAX_OR_VALUES
 
 V4_ENTITY_TYPES = Literal["publication", "dataset", "software", "other"]
 V4_PROJECT_STATUS = Literal["completed", "ongoing", "planned"]
 
+# Shared value unions come from the core; ``DateFilter`` stays client-local.
 # Plain ``TypeAlias`` assignments, not ``type`` statements: pydantic builds a
 # schema from a PEP 695 alias only from 2.10 on, and the declared floor is 2.9.
-StrFilter: TypeAlias = str | Sequence[str]
 DateFilter: TypeAlias = date | str
-NumericFilter: TypeAlias = int | str | Sequence[int | str]
 
 
 def encode_filter_value(value: Any, *, field: str | None = None) -> str:
@@ -223,9 +223,9 @@ class ProjectsFilters(GraphFilters):
     to_start_date: DateFilter | None = None
     from_end_date: DateFilter | None = None
     to_end_date: DateFilter | None = None
-    start_year: NumericFilter | None = None
-    end_year: NumericFilter | None = None
-    active_year: NumericFilter | None = None
+    start_year: IntFilter | None = None
+    end_year: IntFilter | None = None
+    active_year: IntFilter | None = None
     organizations_id: StrFilter | None = Field(default=None, alias="organizations.id")
     organizations_name: StrFilter | None = Field(
         default=None, alias="organizations.name"
@@ -301,36 +301,48 @@ class LinksFilters(BaseModel):
     each attribute maps to one query parameter.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    sourcePid: str | None = Field(
-        default=None, description="Source persistent identifier, e.g. a DOI"
+    source_pid: str | None = Field(
+        default=None,
+        alias="sourcePid",
+        description="Source persistent identifier, e.g. a DOI",
     )
-    targetPid: str | None = Field(
-        default=None, description="Target persistent identifier"
+    target_pid: str | None = Field(
+        default=None,
+        alias="targetPid",
+        description="Target persistent identifier",
     )
-    sourcePublisher: str | None = Field(
-        default=None, description="Source publisher name"
+    source_publisher: str | None = Field(
+        default=None,
+        alias="sourcePublisher",
+        description="Source publisher name",
     )
-    targetPublisher: str | None = Field(
-        default=None, description="Target publisher name"
+    target_publisher: str | None = Field(
+        default=None,
+        alias="targetPublisher",
+        description="Target publisher name",
     )
-    sourceType: V4_ENTITY_TYPES | None = None
-    targetType: V4_ENTITY_TYPES | None = None
+    source_type: V4_ENTITY_TYPES | None = Field(default=None, alias="sourceType")
+    target_type: V4_ENTITY_TYPES | None = Field(default=None, alias="targetType")
     relation: str | None = Field(
         default=None, description="Relationship type, e.g. IsSupplementTo"
     )
-    fromDate: DateFilter | None = Field(default=None, description="YYYY or YYYY-MM-DD")
-    toDate: DateFilter | None = Field(default=None, description="YYYY or YYYY-MM-DD")
+    from_date: DateFilter | None = Field(
+        default=None, alias="from", description="YYYY or YYYY-MM-DD"
+    )
+    to_date: DateFilter | None = Field(
+        default=None, alias="to", description="YYYY or YYYY-MM-DD"
+    )
 
 
 class ScholixFilters(BaseModel):
     """Query parameters for the Scholexplorer ``Links`` endpoints (V3 and V2).
 
-    One of ``sourcePid``, ``targetPid``, ``sourcePublisher``,
-    ``targetPublisher``, ``sourceType``, or ``targetType`` is required.
-    ``linkProvider`` is supported on V2 only (V3 silently ignores it), so
-    queries carrying ``linkProvider`` are routed to V2 automatically.
+    One of ``source_pid``, ``target_pid``, ``source_publisher``,
+    ``target_publisher``, ``source_type``, or ``target_type`` is required.
+    ``link_provider`` is supported on V2 only (V3 silently ignores it), so
+    queries carrying ``link_provider`` are routed to V2 automatically.
     ``from_date``/``to_date`` are rejected by :class:`ScholixResource` with
     :class:`ConfigurationError` because V3 returns zero rows for them and V2
     silently ignores them (see ``docs/openaire/quirks.md``).
@@ -338,14 +350,18 @@ class ScholixFilters(BaseModel):
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    sourcePid: str | None = None
-    targetPid: str | None = None
-    sourcePublisher: str | None = None
-    targetPublisher: str | None = None
-    sourceType: Literal["Publication", "Dataset", "Software", "Other"] | None = None
-    targetType: Literal["Publication", "Dataset", "Software", "Other"] | None = None
+    source_pid: str | None = Field(default=None, alias="sourcePid")
+    target_pid: str | None = Field(default=None, alias="targetPid")
+    source_publisher: str | None = Field(default=None, alias="sourcePublisher")
+    target_publisher: str | None = Field(default=None, alias="targetPublisher")
+    source_type: Literal["Publication", "Dataset", "Software", "Other"] | None = Field(
+        default=None, alias="sourceType"
+    )
+    target_type: Literal["Publication", "Dataset", "Software", "Other"] | None = Field(
+        default=None, alias="targetType"
+    )
     relation: str | None = None
-    linkProvider: str | None = None
+    link_provider: str | None = Field(default=None, alias="linkProvider")
     from_date: DateFilter | None = Field(
         default=None, alias="from", description="YYYY or YYYY-MM-DD"
     )
@@ -359,7 +375,7 @@ __all__ = [
     "DateFilter",
     "GraphFilters",
     "LinksFilters",
-    "NumericFilter",
+    "IntFilter",
     "OrganizationsFilters",
     "PersonsFilters",
     "ProjectsFilters",

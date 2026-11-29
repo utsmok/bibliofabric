@@ -18,7 +18,6 @@ from .entities import EntitiesSyncResource
 from .entity_data import EntityDataSyncResource
 from .lexemes import LexemesSyncResource
 from .rest_items import ItemsSyncResource, PropertiesSyncResource
-from .search import SearchSyncResource
 from .sitelinks import SitelinksSyncResource
 from .sparql import SparqlSyncResource
 from .statements import StatementsSyncResource
@@ -133,13 +132,8 @@ class WikidataSyncClient(BaseApiSyncClient):
 
     @cached_property
     def entities(self) -> EntitiesSyncResource:
-        """The ``wbgetentities`` resource: get, batch, and iterate ids."""
+        """The ``wbgetentities`` and ``wbsearchentities`` resources."""
         return EntitiesSyncResource(self)
-
-    @cached_property
-    def search(self) -> SearchSyncResource:
-        """The ``wbsearchentities`` and REST search resources."""
-        return SearchSyncResource(self)
 
     @cached_property
     def claims(self) -> ClaimsSyncResource:

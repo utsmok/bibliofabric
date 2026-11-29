@@ -53,7 +53,7 @@ def test_citations_sends_repeated_params_and_encoded_values(client, httpx_mock):
     client.index.citations(
         "doi:10.1108/jd-12-2013-0166",
         require=["creation", "timespan"],
-        filter="creation:>2019-12",
+        filters="creation:>2019-12",
         sort="desc(creation)",
     )
     params = last_request(httpx_mock).url.params
@@ -68,7 +68,7 @@ def test_citations_csv_parses_into_the_same_model(client, httpx_mock):
         text=load_fixture("citations.csv"),
         headers={"content-type": "text/csv; charset=utf-8"},
     )
-    rows = client.index.citations("doi:10.1108/jd-12-2013-0166", format="csv")
+    rows = client.index.citations("doi:10.1108/jd-12-2013-0166", output_format="csv")
     assert params_of(last_request(httpx_mock))["format"] == "csv"
     assert rows[0].oci == "06012708740-06180334099"
     assert rows[0].journal_sc == "no"
@@ -93,7 +93,7 @@ def test_references_csv_parses_into_the_same_model(client, httpx_mock):
         text=load_fixture("references.csv"),
         headers={"content-type": "text/csv"},
     )
-    rows = client.index.references("doi:10.7717/peerj-cs.421", format="csv")
+    rows = client.index.references("doi:10.7717/peerj-cs.421", output_format="csv")
     assert params_of(last_request(httpx_mock))["format"] == "csv"
     assert [row.timespan for row in rows] == ["P2Y5M21D", "P0Y3M6D"]
 
@@ -153,9 +153,9 @@ def test_citation_count_reads_a_zero_row(client, httpx_mock):
     assert client.index.citation_count("doi:10.9999/nonexistent.000") == 0
 
 
-def test_citation_count_of_an_empty_list_is_none(client, httpx_mock):
+def test_citation_count_of_an_empty_list_is_zero(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture_json("empty.json"))
-    assert client.index.citation_count("doi:10.9999/nonexistent.000") is None
+    assert client.index.citation_count("doi:10.9999/nonexistent.000") == 0
 
 
 def test_reference_count_and_venue_count_paths(client, httpx_mock):
@@ -199,25 +199,25 @@ def test_a_text_csv_content_type_answers_csv_rows(client, httpx_mock):
         text=load_fixture("citations.csv"),
         headers={"content-type": "Text/CSV"},
     )
-    rows = client.index.citations("doi:10.1108/jd-12-2013-0166", format="csv")
+    rows = client.index.citations("doi:10.1108/jd-12-2013-0166", output_format="csv")
     assert rows[0].oci == "06012708740-06180334099"
 
 
 def test_a_json_content_type_of_a_csv_request_is_json(client, httpx_mock):
     """Without the CSV content type, the body parses as JSON rows."""
     httpx_mock.add_response(json=[])
-    rows = client.index.citations("doi:10.1108/jd-12-2013-0166", format="csv")
+    rows = client.index.citations("doi:10.1108/jd-12-2013-0166", output_format="csv")
     assert rows == []
 
 
 @pytest.mark.parametrize(
     ("kwargs", "fragment"),
     [
-        ({"format": "xml"}, "format"),
+        ({"output_format": "xml"}, "output_format"),
         ({"sort": "creation"}, "sort"),
         ({"sort": "sideways(creation)"}, "sort"),
         ({"sort": "asc(creation"}, "sort"),
-        ({"filter": [""]}, "non-empty"),
+        ({"filters": [""]}, "non-empty"),
         ({"require": "  "}, "non-empty"),
     ],
 )

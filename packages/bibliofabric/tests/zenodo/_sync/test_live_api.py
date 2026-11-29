@@ -138,7 +138,7 @@ def test_latest_smoke(live_client):
 def test_files_smoke(live_client):
     files = live_client.records.files(ROR_RECORD)
     assert files.enabled is True
-    assert files.keys == ["v2.16-2026-11-19-ror-data.zip"]
+    assert files.filenames == ["v2.16-2026-11-19-ror-data.zip"]
 
 
 def test_download_file_smoke(live_client, tmp_path):

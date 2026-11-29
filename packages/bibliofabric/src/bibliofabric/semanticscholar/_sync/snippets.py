@@ -25,16 +25,16 @@ class SnippetsSyncResource:
         self,
         query: str,
         *,
-        fields: Sequence[str] | None = None,
-        limit: int | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> SnippetSearchResult:
         """Return the snippets that match ``query`` best.
 
         Each match carries the snippet text, its annotations, a
-        ``score``, and a minimal paper record. ``fields`` picks parts of
+        ``score``, and a minimal paper record. ``select`` picks parts of
         the snippet, such as ``snippet.text`` or
-        ``snippet.annotations.sentences``. The default limit is 10 and
+        ``snippet.annotations.sentences``. The default page size is 10 and
         the API maximum is 1000. ``params`` adds query parameters the
         method does not name, such as ``paperIds``, ``authors``,
         ``year``, or ``venue``.
@@ -43,10 +43,10 @@ class SnippetsSyncResource:
         if not text:
             raise ConfigurationError("query must be a non-empty string.")
         query_params: dict[str, Any] = {"query": text, **(params or {})}
-        if fields:
-            query_params["fields"] = ",".join(fields)
-        if limit is not None:
-            query_params["limit"] = limit
+        if select:
+            query_params["fields"] = ",".join(select)
+        if page_size is not None:
+            query_params["limit"] = page_size
         response = self._client.request("GET", "snippet/search", params=query_params)
         body = self._client._parse_body(response)
         return validate_model(

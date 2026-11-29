@@ -124,7 +124,7 @@ The file list embedded in a record carries `key`, `size`, and `checksum`. The fu
 
 ```python
 files = await client.records.files(24650262)
-print(files.keys)
+print(files.filenames)
 print(files.entries[0].mimetype)
 ```
 
@@ -154,10 +154,10 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Export a citation
 
-`export()` returns one record version in an export format as text. `RECORD_EXPORT_FORMATS` lists the twelve formats that answered on 2026-11-28 (`bibtex`, `csl`, `datacite-json`, `dcat-ap`, and others). An unknown format answers 404:
+`export()` takes the format as `output_format`. `RECORD_EXPORT_FORMATS` lists the twelve formats that answered on 2026-11-28 (`bibtex`, `csl`, `datacite-json`, `dcat-ap`, and others), and a name outside the list raises `ConfigurationError` before the request:
 
 ```python
-bibtex = await client.records.export(24650262, "bibtex")
+bibtex = await client.records.export(24650262, output_format="bibtex")
 print(bibtex.splitlines()[0])
 print(len(bibtex), "characters")
 ```

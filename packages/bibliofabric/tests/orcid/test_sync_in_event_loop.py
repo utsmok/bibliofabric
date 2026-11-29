@@ -18,8 +18,8 @@ def test_sync_client_inside_running_loop(httpx_mock, settings):
     async def main():
         assert asyncio.get_running_loop()  # we really are on a loop
         with OrcidSyncClient(settings=settings) as client:
-            record = client.record.get(ORCID_ID)
-            page = client.expanded_search.search(
+            record = client.records.get(ORCID_ID)
+            page = client.records.expanded_search(
                 query="family-name:Kucsko", page_size=2
             )
         identifier = record.orcid_identifier

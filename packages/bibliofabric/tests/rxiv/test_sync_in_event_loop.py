@@ -17,7 +17,7 @@ def test_sync_client_inside_running_loop(httpx_mock, settings):
     async def main():
         assert asyncio.get_running_loop()
         with RxivSyncClient(settings=settings) as client:
-            return client.details.get("10.1101/339747")
+            return client.details.by_doi("10.1101/339747")
 
     versions = asyncio.run(main())
     assert len(versions) == 4

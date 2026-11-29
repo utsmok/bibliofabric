@@ -77,21 +77,19 @@ nav:
           - Persons: openaire/usage/persons.md
           - Links: openaire/usage/links.md
           - Scholix: openaire/usage/scholix.md
-          - Errors: openaire/errors.md
-          - Upstream quirks: openaire/quirks.md
-          - API reference: openaire/api.md
+          - Upstream quirks: openaire/upstream-quirks.md
+          - API reference: openaire/reference.md
       - Crossref:
           - Quick start: crossref/index.md
-          - Works: crossref/works.md
-          - Journals: crossref/journals.md
-          - Funders: crossref/funders.md
-          - Members: crossref/members.md
-          - Types: crossref/types.md
-          - Prefixes: crossref/prefixes.md
-          - Licenses: crossref/licenses.md
-          - Data citations (beta): crossref/data-citations.md
-          - Errors: crossref/errors.md
-          - Upstream quirks: crossref/quirks.md
+          - Works: crossref/usage/works.md
+          - Journals: crossref/usage/journals.md
+          - Funders: crossref/usage/funders.md
+          - Members: crossref/usage/members.md
+          - Types: crossref/usage/types.md
+          - Prefixes: crossref/usage/prefixes.md
+          - Licenses: crossref/usage/licenses.md
+          - Data citations (beta): crossref/usage/data-citations.md
+          - Errors and quirks: crossref/quirks.md
           - API reference: crossref/reference.md
       - ROR:
           - Quick start: ror/index.md
@@ -134,24 +132,23 @@ nav:
           - API reference: doi/reference.md
       - Semantic Scholar:
           - Quick start: semanticscholar/index.md
-          - Papers: semanticscholar/papers.md
-          - Authors: semanticscholar/authors.md
-          - Recommendations: semanticscholar/recommendations.md
-          - Datasets: semanticscholar/datasets.md
-          - Snippets and patents: semanticscholar/other-routes.md
+          - Papers: semanticscholar/usage/papers.md
+          - Authors: semanticscholar/usage/authors.md
+          - Recommendations: semanticscholar/usage/recommendations.md
+          - Datasets: semanticscholar/usage/datasets.md
+          - Snippets and patents: semanticscholar/usage/other-routes.md
           - Upstream quirks: semanticscholar/upstream-quirks.md
           - API reference: semanticscholar/reference.md
       - ORCID:
           - Quick start: orcid/index.md
-          - Records: orcid/records.md
-          - Person: orcid/person.md
-          - Activities: orcid/activities.md
-          - Search: orcid/search.md
+          - Records: orcid/usage/records.md
+          - Person: orcid/usage/person.md
+          - Activities: orcid/usage/activities.md
+          - Search: orcid/usage/search.md
           - Upstream quirks: orcid/upstream-quirks.md
           - API reference: orcid/reference.md
       - Europe PMC:
           - Quick start: europepmc/index.md
-          - Search: europepmc/search.md
           - Articles: europepmc/articles.md
           - Annotations: europepmc/annotations.md
           - Grants, profiles, and preprints: europepmc/grants-profiles-preprints.md
@@ -159,13 +156,13 @@ nav:
           - API reference: europepmc/reference.md
       - Wikidata:
           - Quick start: wikidata/index.md
-          - Entities: wikidata/entities.md
-          - Search: wikidata/search.md
-          - Claims and statements: wikidata/claims.md
-          - Site links: wikidata/sitelinks.md
-          - Lexemes: wikidata/lexemes.md
-          - SPARQL: wikidata/sparql.md
-          - Utility modules: wikidata/utilities.md
+          - Entities: wikidata/usage/entities.md
+          - Search: wikidata/usage/search.md
+          - Claims and statements: wikidata/usage/claims.md
+          - Site links: wikidata/usage/sitelinks.md
+          - Lexemes: wikidata/usage/lexemes.md
+          - SPARQL: wikidata/usage/sparql.md
+          - Utility modules: wikidata/usage/utilities.md
           - Upstream quirks: wikidata/upstream-quirks.md
           - API reference: wikidata/reference.md
       - DOAJ:

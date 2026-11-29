@@ -12,9 +12,7 @@ from bibliofabric import NotFoundError
 from bibliofabric.doi import (
     BIBTEX,
     CSL_JSON,
-    DATACITE_JSON,
     RIS,
-    SCHEMAORG_JSONLD,
     UNIXREF_XML,
     DoiClient,
     DoiSettings,
@@ -37,24 +35,24 @@ async def live_client():
 
 async def test_agency_smoke(live_client):
     answers = await live_client.agencies([CROSSREF_DOI, DATACITE_DOI, MEDRA_DOI])
-    assert [answer.RA for answer in answers] == ["Crossref", "DataCite", "mEDRA"]
+    assert [answer.agency for answer in answers] == ["Crossref", "DataCite", "mEDRA"]
 
 
 async def test_agency_unknown_doi_smoke(live_client):
     answer = await live_client.agency("10.9999/nope")
-    assert answer.RA is None
+    assert answer.agency is None
     assert answer.status == "DOI does not exist"
 
 
 async def test_handle_smoke(live_client):
     record = await live_client.handle(CROSSREF_DOI)
-    assert record.responseCode == 1
+    assert record.response_code == 1
     assert record.handle == CROSSREF_DOI
     assert any(value.type == "URL" for value in record.values)
 
 
 async def test_handle_filters_smoke(live_client):
-    record = await live_client.handle(CROSSREF_DOI, type="URL")
+    record = await live_client.handle(CROSSREF_DOI, value_type="URL")
     assert [value.type for value in record.values] == ["URL"]
 
 
@@ -68,28 +66,28 @@ async def test_landing_url_smoke(live_client):
 
 
 async def test_content_crossref_csl_smoke(live_client):
-    item = await live_client.content(CROSSREF_DOI, CSL_JSON)
+    item = await live_client.csl(CROSSREF_DOI)
     assert isinstance(item.title, str) and item.title
-    assert item.DOI == CROSSREF_DOI
+    assert item.doi == CROSSREF_DOI
 
 
 async def test_content_datacite_smoke(live_client):
-    record = await live_client.content(DATACITE_DOI, DATACITE_JSON)
+    record = await live_client.datacite(DATACITE_DOI)
     assert record.doi and record.doi.lower() == DATACITE_DOI
-    thing = await live_client.content(DATACITE_DOI, SCHEMAORG_JSONLD)
+    thing = await live_client.schema_org(DATACITE_DOI)
     assert thing.type == "SoftwareSourceCode"
 
 
 async def test_content_text_representations_smoke(live_client):
-    bib = await live_client.content(CROSSREF_DOI, BIBTEX)
+    bib = await live_client.text(CROSSREF_DOI, BIBTEX)
     assert bib.strip().startswith("@article")
-    ris = await live_client.content(CROSSREF_DOI, RIS)
+    ris = await live_client.text(CROSSREF_DOI, RIS)
     assert ris.startswith("TY  - JOUR")
 
 
 async def test_content_unsupported_type_smoke(live_client):
     with pytest.raises(bibliofabric.exceptions.APIError):
-        await live_client.content(DATACITE_DOI, UNIXREF_XML)
+        await live_client.text(DATACITE_DOI, UNIXREF_XML)
 
 
 async def test_raw_redirect_smoke(live_client):
@@ -125,5 +123,7 @@ async def test_handle_special_characters_smoke(live_client):
 
 
 async def test_handle_repeated_filters_smoke(live_client):
-    record = await live_client.handle(CROSSREF_DOI, type=["URL", "HS_ADMIN"], cert=True)
+    record = await live_client.handle(
+        CROSSREF_DOI, value_type=["URL", "HS_ADMIN"], cert=True
+    )
     assert sorted(value.type for value in record.values) == ["HS_ADMIN", "URL"]

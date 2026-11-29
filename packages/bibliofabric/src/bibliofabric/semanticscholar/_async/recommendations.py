@@ -21,15 +21,21 @@ class RecommendationsResource:
     the anonymous pool.
     """
 
-    def __init__(self, client: BaseApiClient) -> None:
+    def __init__(self, client: BaseApiClient, *, base_url: str | None = None) -> None:
+        """Build the resource; ``base_url`` defaults to the Recommendations API.
+
+        The client passes its ``recommendations_base_url`` argument here, so
+        a test can point the whole client at one mock server.
+        """
         self._client = client
+        self._base_url = base_url or SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL
 
     async def for_paper(
         self,
         id: str,
         *,
-        fields: Sequence[str] | None = None,
-        limit: int | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> list[Paper]:
         """Return papers related to ``id`` (``GET /papers/forpaper/{id}``).
@@ -40,13 +46,13 @@ class RecommendationsResource:
         (``recent``, the default, or ``all-cs``).
         """
         query_params: dict[str, Any] = dict(params or {})
-        if fields:
-            query_params["fields"] = ",".join(fields)
-        if limit is not None:
-            query_params["limit"] = limit
+        if select:
+            query_params["fields"] = ",".join(select)
+        if page_size is not None:
+            query_params["limit"] = page_size
         response = await self._client.request(
             "GET",
-            f"{SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL}/papers/forpaper/{id_path(id)}",
+            f"{self._base_url}/papers/forpaper/{id_path(id)}",
             params=query_params or None,
         )
         body = self._client._parse_body(response)
@@ -57,8 +63,8 @@ class RecommendationsResource:
         positive_paper_ids: Sequence[str],
         negative_paper_ids: Sequence[str] = (),
         *,
-        fields: Sequence[str] | None = None,
-        limit: int | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
     ) -> list[Paper]:
         """Return recommendations for a list of papers (``POST /papers/``).
 
@@ -71,13 +77,13 @@ class RecommendationsResource:
                 "at least one positive or negative paper id is required."
             )
         params: dict[str, Any] = {}
-        if fields:
-            params["fields"] = ",".join(fields)
-        if limit is not None:
-            params["limit"] = limit
+        if select:
+            params["fields"] = ",".join(select)
+        if page_size is not None:
+            params["limit"] = page_size
         response = await self._client.request(
             "POST",
-            f"{SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL}/papers/",
+            f"{self._base_url}/papers/",
             params=params or None,
             json={
                 "positivePaperIds": list(positive_paper_ids),

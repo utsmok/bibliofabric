@@ -112,10 +112,10 @@ def test_max_requests_per_second_overrides_default_rate_limits(monkeypatch):
     ):
         monkeypatch.delenv(var, raising=False)
     assert CrossrefSettings(_env_file=None).rate_limits == {
-        "single": 10.0,
-        "list": 3.0,
+        "single": 5.0,
+        "list": 1.0,
         "datacitations": 3.0,
-    }
+    }  # public pool: no credentials set
     assert (
         CrossrefSettings(_env_file=None, max_requests_per_second=None).rate_limits == {}
     )

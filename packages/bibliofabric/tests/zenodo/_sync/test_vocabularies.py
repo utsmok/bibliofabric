@@ -68,7 +68,7 @@ def test_search_sends_the_default_size(client, httpx_mock):
     httpx_mock.add_response(json=vocab_envelope([], total=0))
     client.vocabularies.search(VOCAB_NAME)
     params = dict(httpx_mock.get_requests()[-1].url.params)
-    assert params == {"size": "25"}
+    assert params == {"page": "1", "size": "25"}
 
 
 def test_search_rejects_deep_pages_without_request(client, httpx_mock):
@@ -115,3 +115,15 @@ def test_invalid_subcommunity_input(client, httpx_mock):
     with pytest.raises(ConfigurationError):
         client.communities.subcommunities("")
     assert httpx_mock.get_requests() == []
+
+
+def test_count_reads_total_without_walking(client, httpx_mock):
+    httpx_mock.add_response(json=vocab_envelope([], total=43))
+    assert client.vocabularies.count(VOCAB_NAME) == 43
+    assert httpx_mock.get_requests()[-1].url.params["size"] == "1"
+
+
+def test_first_returns_one_entry(client, httpx_mock):
+    httpx_mock.add_response(json=vocab_envelope([vocab_entry()], total=9))
+    entry = client.vocabularies.first(VOCAB_NAME)
+    assert entry is not None

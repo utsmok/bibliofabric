@@ -7,13 +7,9 @@ are accepted through ``extra="allow"`` and serialized with their literal
 name.
 """
 
-from collections.abc import Sequence
-
 from pydantic import BaseModel, ConfigDict, Field
 
-StrFilter = str | Sequence[str] | None
-IdFilter = str | int | Sequence[str | int] | None
-IntFilter = int | str | None
+from bibliofabric.filters import IdFilter, IntFilter, StrFilter
 
 
 class _CrossrefFilters(BaseModel):

@@ -67,23 +67,23 @@ def test_get_article_smoke(live_client):
     assert record.bibjson.author
 
 
-def test_get_by_id_smoke(live_client):
+def test_get_record_smoke(live_client):
     journal = live_client.journals.get(PLOS_ONE_ISSN)
     assert journal.id is not None
-    full = live_client.journals.get_by_id(journal.id)
+    full = live_client.journals.get(journal.id)
     assert full.title == "PLoS ONE"
     assert full.es_type == "journal"
     assert full.admin is not None and full.admin.in_doaj is True
 
     article = live_client.articles.get(HUNGER_DOI)
     assert article.id is not None
-    full_article = live_client.articles.get_by_id(article.id)
+    full_article = live_client.articles.get(article.id)
     assert full_article.doi == HUNGER_DOI
     assert full_article.es_type == "article"
     assert full_article.admin is not None and full_article.admin.in_doaj is True
 
     with pytest.raises(NotFoundError):
-        live_client.articles.get_by_id("0")
+        live_client.articles.get("0")
 
 
 def test_get_article_missing_doi_smoke(live_client):

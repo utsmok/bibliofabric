@@ -5,13 +5,13 @@ from pydantic import ValidationError
 
 from bibliofabric.datacite import (
     DATACITE_API_BASE_URL,
-    DATACITE_DIALECT,
     DataCiteDoi,
     DataCiteEvent,
     DoiFilters,
     ProviderFilters,
-    Publisher,
 )
+from bibliofabric.datacite.dialect import DATACITE_DIALECT
+from bibliofabric.datacite.models import Publisher
 from bibliofabric.filters import serialize_filter_params
 
 from .conftest import doi_resource, plain_resource

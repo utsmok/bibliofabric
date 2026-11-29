@@ -18,7 +18,9 @@ from ..conftest import (
 async def test_annotations_by_article_ids(httpx_mock, client):
     httpx_mock.add_response(json=[article_annotation()])
 
-    records = await client.annotations.by_article_ids("MED:23903748", type="Chemicals")
+    records = await client.annotations.by_article_ids(
+        "MED:23903748", annotation_type="Chemicals"
+    )
 
     request = httpx_mock.get_requests()[0]
     assert str(request.url).startswith(ANNOTATIONS_BASE_URL)
@@ -45,8 +47,8 @@ async def test_annotations_by_entity(httpx_mock, client):
     assert request.url.path == "/europepmc/annotations_api/annotationsByEntity"
     assert request.url.params["entity"] == "aspirin"
     assert request.url.params["pageSize"] == "2"
-    assert page.articles[0].ext_id == "23903748"
-    assert page.next_cursor_mark == 265.731278071
+    assert page.results[0].ext_id == "23903748"
+    assert page.next_cursor == "265.731278071"
 
 
 async def test_annotations_by_provider(httpx_mock, client):
@@ -67,7 +69,7 @@ async def test_annotations_by_relationship(httpx_mock, client):
 
 async def test_annotations_by_section(httpx_mock, client):
     httpx_mock.add_response(json=annotation_page())
-    await client.annotations.by_section(type="Diseases")
+    await client.annotations.by_section(annotation_type="Diseases")
     request = httpx_mock.get_requests()[0]
     assert request.url.path == (
         "/europepmc/annotations_api/annotationsBySectionAndOrType"
@@ -83,7 +85,7 @@ async def test_annotations_by_section_needs_a_filter(client):
 async def test_annotations_exhausted_cursor_is_none(httpx_mock, client):
     httpx_mock.add_response(json=annotation_page(nextCursorMark=-1.0))
     page = await client.annotations.by_entity("aspirin")
-    assert page.next_cursor_mark is None
+    assert page.next_cursor is None
 
 
 async def test_grants_search(httpx_mock, client):
@@ -98,8 +100,8 @@ async def test_grants_search(httpx_mock, client):
         == "/europepmc/GristAPI/rest/get/query=malaria&format=json&page=2"
     )
     assert "pageSize" not in str(request.url)
-    assert response.hit_count == "1739"
-    record = response.record_list.record[0]
+    assert response.total == 1739
+    record = response.results[0]
     assert record.grant.funder.name == "Wellcome Trust"
 
 
@@ -116,7 +118,7 @@ async def test_profile_returns_counts(httpx_mock, client):
 async def test_annotations_by_section_accepts_sub_type_only(httpx_mock, client):
     httpx_mock.add_response(json=annotation_page())
 
-    await client.annotations.by_section(sub_type="Diseases")
+    await client.annotations.by_section(annotation_sub_type="Diseases")
 
     request = httpx_mock.get_requests()[0]
     assert request.url.params["subType"] == "Diseases"

@@ -2,25 +2,24 @@
 """Resource base shared by the Semantic Scholar resources.
 
 The Academic Graph names its query parameters close to the bibliofabric
-defaults: ``query`` for free text, ``limit`` for page size, ``offset`` for
-paging, and ``fields`` for field selection, so the shared
+defaults: ``query`` for free text, ``limit`` for page size, ``offset``
+for paging, and ``fields`` for field selection, so the shared
 :class:`SEMANTICSCHOLAR_DIALECT` needs few overrides. The other
 adjustments live here: record ids keep their prefix and case
 (``DOI:10.1/x``, ``ARXIV:2106.15928``) and travel percent-encoded as one
-path segment on every route, ``batch_get`` is disabled because the API
-batches through POST, and ``exists()`` uses ``GET`` because the gateway
-answers ``HEAD`` with 405.
+path segment on every route, ``batch_get`` posts ``{path}/batch`` bodies
+(the API batches records only through POST), and ``exists()`` uses
+``GET`` because the gateway answers ``HEAD`` with 405.
 """
 
 from collections.abc import Mapping, Sequence
-from typing import Any, override
+from typing import Any, ClassVar, override
 from urllib.parse import quote
 
 import httpx
 from pydantic import BaseModel
 
 from bibliofabric import (
-    OnError,
     SyncResource,
     attached_request,
     validate_model,
@@ -29,7 +28,6 @@ from bibliofabric.exceptions import (
     APIError,
     ConfigurationError,
     NotFoundError,
-    ValidationError,
 )
 from bibliofabric.paging import Page
 
@@ -99,8 +97,8 @@ def fetch_list_page[E: BaseModel](
     path: str,
     model: type[E],
     *,
-    fields: Sequence[str] | None = None,
-    limit: int | None = None,
+    select: Sequence[str] | None = None,
+    page_size: int | None = None,
     offset: int | None = None,
     query: str | None = None,
     extra_params: Mapping[str, Any] | None = None,
@@ -108,14 +106,15 @@ def fetch_list_page[E: BaseModel](
     """Fetch one ``{data, next, offset}`` page from a sub-list route.
 
     The citations, references, author-papers, and patent-search routes
-    share this envelope. ``total`` exists only on search routes; this
-    helper reports ``None`` when the envelope lacks it.
+    share this envelope. ``select`` travels as the API's ``fields``
+    parameter and ``page_size`` as ``limit``. ``total`` exists only on
+    search routes; this helper reports ``None`` when the envelope lacks it.
     """
     params: dict[str, Any] = dict(extra_params or {})
-    if fields:
-        params["fields"] = ",".join(fields)
-    if limit is not None:
-        params["limit"] = limit
+    if select:
+        params["fields"] = ",".join(select)
+    if page_size is not None:
+        params["limit"] = page_size
     if offset is not None:
         params["offset"] = offset
     if query is not None:
@@ -140,9 +139,27 @@ def fetch_list_page[E: BaseModel](
 
 
 class SemanticScholarSyncResource[E: BaseModel](SyncResource[E]):
-    """Base client for Academic Graph resources: dialect and id handling."""
+    """Base client for Academic Graph resources: dialect and id handling.
+
+    ``batch_get`` sends the records of each chunk as one
+    ``POST {path}/batch`` body of ``{"ids": [...]}``. The record model has
+    no ``id`` field, so ``id_field`` names the field the results are
+    keyed by (``paper_id``, ``author_id``); ``batch_get(field="id")``
+    resolves it through :meth:`_record_keys`.
+    """
 
     dialect = SEMANTICSCHOLAR_DIALECT
+    id_field: ClassVar[str] = "id"
+
+    @override
+    def _batch_chunk_cap(self) -> int:
+        """Cap ``batch_get`` chunks at the POST route's id limit.
+
+        The search dialect caps pages at 100 records, but the POST batch
+        route accepts far more ids per call; ``batch_size`` (500 papers,
+        1000 authors) is the API limit.
+        """
+        return self.batch_size
 
     @override
     def _search_params(
@@ -175,8 +192,11 @@ class SemanticScholarSyncResource[E: BaseModel](SyncResource[E]):
             and offset + size >= SEARCH_WINDOW_MAX
         ):
             raise ConfigurationError(
-                f"Requested offset {offset} with page size {size} reaches the "
-                f"API cap: offset + limit must stay below {SEARCH_WINDOW_MAX}."
+                f"Semantic Scholar caps {self._search_path(None)} at "
+                f"offset + page size < {SEARCH_WINDOW_MAX} "
+                f"(requested {offset} + {size}); narrow the filters or use "
+                "the bulk token route where the API provides one "
+                "(papers: iterate()/bulk_iterate())."
             )
         return query_params
 
@@ -186,22 +206,50 @@ class SemanticScholarSyncResource[E: BaseModel](SyncResource[E]):
         return strip_site_url(value)
 
     @override
-    def batch_get(
+    def _record_keys(self, entity: E, field: str) -> list[str]:
+        """Key records by ``id_field`` when the caller leaves ``field="id"``."""
+        return super()._record_keys(entity, self.id_field if field == "id" else field)
+
+    @override
+    def _fetch_batch_chunk(
         self,
-        ids: Sequence[str],
+        field: str,
+        chunk: list[str],
         *,
-        field: str = "id",
         select: Sequence[str] | None = None,
-        batch_size: int | None = None,
-        concurrency: int | None = None,
-        on_error: OnError = "raise",
-        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
-    ) -> dict[str, E]:
-        """Not supported; the API batches records only through ``batch()``."""
-        raise ConfigurationError(
-            f"{type(self).__name__}.batch_get is disabled; use batch(ids=...) instead."
+    ) -> tuple[list[dict[str, Any]], httpx.Response]:
+        """POST one ``{path}/batch`` chunk; ``field`` is only recorded.
+
+        The route answers a bare array; ``batch_get`` owns deduplication,
+        chunking, concurrency, validation, and keying. ``select`` travels
+        as the API's ``fields`` query parameter, and ``params`` merges
+        into the query string of each chunk. ``field`` is not sent: the
+        POST body carries ids, and ``batch_get`` keys the results through
+        :meth:`_record_keys`.
+        """
+        del field  # only names the key field; see the docstring
+        if not all(item.strip() for item in chunk):
+            raise ConfigurationError("Each id must be a non-empty string.")
+        query_params: dict[str, Any] = dict(params or {})
+        if select is not None:
+            if self.dialect.select_param is None:
+                raise ConfigurationError(
+                    f"{type(self).__name__} does not support field selection "
+                    "(dialect.select_param is None)."
+                )
+            if select:
+                query_params[self.dialect.select_param] = ",".join(select)
+        response = self._client.request(
+            "POST",
+            f"{self.path}/batch",
+            params=query_params or None,
+            json={"ids": chunk},
+            retry=True,
         )
+        body = self._client._parse_body(response)
+        records = batch_records(response, body, f"{self.path}/batch")
+        return records, response
 
     @override
     def exists(self, id: str | int) -> bool:

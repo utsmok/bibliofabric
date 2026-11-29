@@ -3,8 +3,9 @@
 Content negotiation turns a plain DOI URL into a metadata endpoint. Send an
 `Accept` header to `GET https://doi.org/{doi}`, and the resolver redirects
 to the data server of the registration agency, which answers the metadata in
-the requested format. `client.content()` sends the request, follows the
-redirect, and parses the answer. Later blocks reuse this `client`.
+the requested format. The typed shortcuts and `text()` send the request,
+follow the redirect, and parse or return the answer. Later blocks reuse this
+`client`.
 
 ```python
 from bibliofabric.doi import BIBTEX, CSL_JSON, DoiClient
@@ -27,9 +28,11 @@ in Nature
 
 Three shortcuts return one representation with a typed answer and no union.
 `client.csl(doi)` returns a `CslItem`, `client.datacite(doi)` a
-`DataciteRecord`, and `client.schema_org(doi)` a `SchemaOrgThing`. The
-general method `client.content(doi, media_type)` returns the parsed model
-for a JSON media type and the text for every other type.
+`DataciteRecord`, and `client.schema_org(doi)` a `SchemaOrgThing`. There is
+no general JSON method: `client.text(doi, media_type)` rejects the three
+JSON media types with `ConfigurationError`, because they parse into these
+models. Both the shortcuts and `text()` raise `NotFoundError` when the
+agency answers HTTP 204 (no metadata available) for the DOI.
 
 ## Get DataCite and schema.org records
 
@@ -72,7 +75,8 @@ print(bibtex)
 
 `client.text(doi, media_type)` returns any non-JSON representation as text.
 Passing a JSON media type to `text()` raises `ConfigurationError`, because
-those parse into typed models.
+those parse into typed models; use `csl()`, `datacite()`, or `schema_org()`
+for them.
 
 ## The media type catalog
 
@@ -105,20 +109,21 @@ Crossref DOI with `SCHEMAORG_JSONLD`. The status is 406 in most cases.
 
 ## How the answer is parsed
 
-`content()` parses the three JSON media types into models. `CSL_JSON`
-becomes a `CslItem`, `DATACITE_JSON` a `DataciteRecord`, and
-`SCHEMAORG_JSONLD` a `SchemaOrgThing`. Every other media type returns its
-text unchanged (BibTeX, RIS, the XML dialects, formatted citations).
+The shortcuts parse the three JSON media types into models. `csl()` returns
+a `CslItem`, `datacite()` a `DataciteRecord`, and `schema_org()` a
+`SchemaOrgThing`. `text()` returns every other media type as text unchanged
+(BibTeX, RIS, the XML dialects, formatted citations).
 
 A media type may carry parameters. The client reads the type before the
-semicolon, so `f"{CSL_JSON}; charset=utf-8"` parses like `CSL_JSON`.
+semicolon, so `text(doi, f"{BIBTEX}; q=1")` negotiates like plain `BIBTEX`.
 
-`content()` also compares the answered `Content-Type` with the requested
-media type, again without parameters. A DOI without a metadata server
-redirects to the publisher's HTML page; answering that page for a BibTeX
-request raises `APIError` instead of returning HTML as metadata.
+Both `text()` and the shortcuts compare the answered `Content-Type` with the
+requested media type, again without parameters. A DOI without a metadata
+server redirects to the publisher's HTML page; answering that page for a
+BibTeX request raises `APIError` instead of returning HTML as metadata.
 
-When the agency answers HTTP 204, `content()` returns `None`.
+When the agency answers HTTP 204 (no metadata available), `text()` and the
+shortcuts raise `NotFoundError`.
 
 ## Get the raw bytes
 
@@ -126,25 +131,27 @@ When the agency answers HTTP 204, `content()` returns `None`.
 body = await client.raw("10.1038/nature12373", CSL_JSON)
 print(body[:60])
 
-payload = await client.raw("10.1038/nature12373", CSL_JSON, follow_redirects=True)
+payload = await client.raw("10.1038/nature12373", CSL_JSON, follow_redirects=False)
 print(payload[:60])
 ```
 
 ```text
-b'<html><head><title>Handle Redirect</title></head>\n<body><a h'
 b'{"indexed":{"date-parts":[[2026,11,27]],"date-time":"2026-11'
+b'<html><head><title>Handle Redirect</title></head>\n<body><a h'
 ```
 
-With the default setting, `raw()` returns the body of the resolver's 302, a
-small HTML page titled "Handle Redirect" that links to the data server of
-the agency. Pass `follow_redirects=True` to receive the bytes of the
-metadata itself. The method returns bytes only. To read the `Location`
-header of the redirect, call `resolve()`. Crossref re-indexes its records,
-so the metadata bytes you see will differ from the ones above.
+`raw()` follows the resolver's redirect by default, so the bytes are the
+agency's metadata answer. Pass `follow_redirects=False` to receive the body
+of the resolver's 302 itself, a small HTML page titled "Handle Redirect"
+that links to the data server of the agency. To read the `Location` header
+of the redirect, call `resolve()`. The method returns bytes only, and it
+does not check the answered `Content-Type` the way `text()` and the
+shortcuts do. Crossref re-indexes its records, so the metadata bytes you
+see will differ from the ones above.
 
-The `DOI_FOLLOW_REDIRECTS` setting is off by default. `content()` always
-follows the redirect, and `raw()` follows it only when the setting is on or
-you pass `follow_redirects=True`.
+The `DOI_FOLLOW_REDIRECTS` setting is off by default. The negotiation
+methods ignore it and follow the redirect per request; `raw()` is the one
+with the per-call switch.
 
 ## Reference pages
 

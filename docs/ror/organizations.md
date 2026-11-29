@@ -78,11 +78,11 @@ print(page.total, "matches")
 243 matches
 ```
 
-ROR has no sort, field selection, cursor, or page-size parameters. Passing `sort=`, `select=`, `cursor=`, or `page_size=` raises `ConfigurationError` without a request.
+ROR has no sort, field selection, cursor, or page-size parameters. Passing `sort=`, `select=`, `cursor=`, or `page_size=` raises `ConfigurationError` without a request, and so does passing `query` and `advanced` together: ROR rejects that combination.
 
 ## Filters
 
-Filters travel in one `filter` parameter as `key:value` pairs. A list value repeats its key, which means OR, and different keys are joined with commas, which means AND. Pass a plain dict or the `OrganizationFilters` model; the model accepts the dot notation of the API (`country.country_code`) and the Python attribute name (`country_country_code`).
+Filters travel in one `filter` parameter as `key:value` pairs. A list value repeats its key, which means OR, and different keys are joined with commas, which means AND. Pass a plain dict or the `OrganizationFilters` model; the model accepts the dot notation of the API (`country.country_code`) and the Python attribute name (`country_code`).
 
 | Key | Matches |
 |---|---|
@@ -137,10 +137,10 @@ University of Twente
 ## Identifier lookup and the funder crosswalk
 
 ```python
-nsf = await client.organizations.find_by_funder_doi("10.13039/100000001")
+nsf = await client.organizations.by_funder_doi("10.13039/100000001")
 print([o.display_name for o in nsf])
 
-ut = await client.organizations.find_by_external_id("Q1547084", id_type="wikidata")
+ut = await client.organizations.by_external_id("Q1547084", id_type="wikidata")
 print([o.display_name for o in ut])
 ```
 
@@ -149,9 +149,9 @@ print([o.display_name for o in ut])
 ['University of Twente']
 ```
 
-`find_by_external_id()` searches `external_ids.all` through `query.advanced`, and ROR matches the stored spelling exactly, so it tries every spelling ROR may keep: an ISNI in its grouped, compact, and hyphenated form, and a Wikidata id in upper case. `id_type` restricts the result to one scheme (`fundref`, `grid`, `isni`, `wikidata`). The lookup includes inactive and withdrawn records, because a withdrawn record can still be the target of a crosswalk. ROR cannot search a value that contains a double quote, a backslash, or a colon, so pass the bare id; anything else raises `ConfigurationError`.
+`by_external_id()` searches `external_ids.all` through `query.advanced`, and ROR matches the stored spelling exactly, so it tries every spelling ROR may keep: an ISNI in its grouped, compact, and hyphenated form, and a Wikidata id in upper case. `id_type` restricts the result to one scheme (`fundref`, `grid`, `isni`, `wikidata`). The lookup includes inactive and withdrawn records, because a withdrawn record can still be the target of a crosswalk. ROR cannot search a value that contains a double quote, a backslash, or a colon, so pass the bare id; anything else raises `ConfigurationError`.
 
-`find_by_funder_doi()` runs the same lookup for a Crossref Funder Registry DOI. `fundref_id_from_doi()` and `fundref_doi_from_id()` convert between the DOI and the bare FundRef id:
+`by_funder_doi()` runs the same lookup for a Crossref Funder Registry DOI. `fundref_id_from_doi()` and `fundref_doi_from_id()` convert between the DOI and the bare FundRef id:
 
 ```python
 from bibliofabric.ror import fundref_doi_from_id, fundref_id_from_doi

@@ -10,10 +10,11 @@ from bibliofabric.exceptions import ValidationError
 from ..dialect import (
     DATACITE_MAX_NUMBERED_RESULTS,
     DATACITE_MAX_PAGE_SIZE,
+    DATACITE_SORT_OPTIONS,
     dialect_with,
 )
 from ..models import DataCiteActivity, DataCiteDoi
-from .dialect import DataCiteDoiResource
+from .resources import DataCiteDoiResource
 
 
 def _activity_pages(
@@ -60,6 +61,7 @@ class DoisResource(DataCiteDoiResource[DataCiteDoi]):
     path = "dois"
     model = DataCiteDoi
     dialect = dialect_with("fields[dois]")
+    _sort_options = DATACITE_SORT_OPTIONS
 
     async def activities(self, doi: str) -> list[DataCiteActivity]:
         """Return the provenance activities of one DOI, newest first.

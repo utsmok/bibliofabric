@@ -15,33 +15,31 @@ def params(request: httpx.Request) -> dict[str, str]:
 
 def test_collect_returns_every_record(client, httpx_mock):
     httpx_mock.add_response(text=feed(entry("1v1") + entry("2v1"), total=2))
-    records = client.query.collect("all:electron")
+    records = client.query.collect(query="all:electron")
     assert [record.versioned_id for record in records] == ["1v1", "2v1"]
     assert len(httpx_mock.get_requests()) == 1
 
 
 def test_collect_stops_at_the_limit(client, httpx_mock):
     httpx_mock.add_response(text=feed(entry("1v1") + entry("2v1"), total=50))
-    records = client.query.collect("all:electron", limit=2)
+    records = client.query.collect(query="all:electron", limit=2)
     assert [record.versioned_id for record in records] == ["1v1", "2v1"]
     assert len(httpx_mock.get_requests()) == 1
 
 
 def test_collect_with_limit_zero_sends_no_request(client, httpx_mock):
-    assert client.query.collect("all:electron", limit=0) == []
+    assert client.query.collect(query="all:electron", limit=0) == []
     assert httpx_mock.get_requests() == []
 
 
 def test_collect_rejects_a_negative_limit(client):
     with pytest.raises(ConfigurationError, match="limit"):
-        client.query.collect("all:electron", limit=-1)
+        client.query.collect(query="all:electron", limit=-1)
 
 
 def test_first_asks_for_one_result_and_passes_the_sort(client, httpx_mock):
     httpx_mock.add_response(text=feed(entry("1706.03762v7"), total=5))
-    record = client.query.first(
-        "cat:cs.CL", sort_by="submittedDate", sort_order="descending"
-    )
+    record = client.query.first(query="cat:cs.CL", sort="submitted_date:desc")
     assert record is not None
     assert record.arxiv_id == "1706.03762"
     query = params(httpx_mock.get_requests()[-1])
@@ -52,4 +50,4 @@ def test_first_asks_for_one_result_and_passes_the_sort(client, httpx_mock):
 
 def test_first_returns_none_on_an_empty_feed(client, httpx_mock):
     httpx_mock.add_response(text=feed(total=0))
-    assert client.query.first("all:nothing") is None
+    assert client.query.first(query="all:nothing") is None

@@ -4,7 +4,7 @@ from urllib.parse import quote
 
 from ..models import Member
 from .dialect import CrossrefResource
-from .works import ScopedWorksResource
+from .works import WorksResource, scoped_works
 
 
 class MembersResource(CrossrefResource[Member]):
@@ -18,7 +18,14 @@ class MembersResource(CrossrefResource[Member]):
     model = Member
     supports_filter = True
 
-    def works(self, member_id: str | int) -> ScopedWorksResource:
-        """Return a works client bound to ``members/{id}/works``."""
+    def works(self, member_id: str | int) -> WorksResource:
+        """Return a works resource bound to ``members/{id}/works``.
+
+        Repeated calls with the same member id return the same object.
+        """
         member_id = quote(str(member_id).strip(), safe="")
-        return ScopedWorksResource(self._client, path=f"members/{member_id}/works")
+        return scoped_works(
+            self,
+            f"members/{member_id}/works",
+            lambda: WorksResource(self._client, path=f"members/{member_id}/works"),
+        )

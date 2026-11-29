@@ -2,10 +2,13 @@
 
 from .activities import (
     ActivitiesSummary,
+    AffiliationItem,
     DistinctionsSection,
     DistinctionSummary,
+    Education,
     EducationsSection,
     EducationSummary,
+    Employment,
     EmploymentsSection,
     EmploymentSummary,
     Funding,
@@ -45,7 +48,7 @@ from .common import (
     ExternalId,
     ExternalIds,
     FuzzyDate,
-    NormalizationError,
+    NormalizationFailure,
     OrcidId,
     Organization,
     OrganizationAddress,
@@ -76,9 +79,10 @@ from .search import (
     SolrResult,
     SolrSearchEnvelope,
 )
-from .values import IntValue, TextValue, text
+from .values import IntValue, TextValue
 
 __all__ = [
+    "AffiliationItem",
     "Addresses",
     "Amount",
     "Biography",
@@ -89,10 +93,12 @@ __all__ = [
     "DisambiguatedOrganization",
     "DistinctionSummary",
     "DistinctionsSection",
+    "Education",
     "EducationSummary",
     "EducationsSection",
     "Email",
     "Emails",
+    "Employment",
     "EmploymentSummary",
     "EmploymentsSection",
     "ExpandedResult",
@@ -115,7 +121,7 @@ __all__ = [
     "MembershipSummary",
     "MembershipsSection",
     "Name",
-    "NormalizationError",
+    "NormalizationFailure",
     "Organization",
     "OrganizationAddress",
     "OrcidId",
@@ -148,5 +154,4 @@ __all__ = [
     "WorkGroup",
     "WorkSummary",
     "WorksSection",
-    "text",
 ]

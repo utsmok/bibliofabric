@@ -83,6 +83,12 @@ print("first:", first.doi, first.publicationYear)
 print("envelope meta:", page.meta["meta"])
 ```
 
+DataCite silently ignores a `sort` value it does not know, so the client
+rejects one before sending: `sort=` outside `DATACITE_SORT_OPTIONS` raises
+`ConfigurationError`. The account and prefix routes accept their own set
+(`DATACITE_ACCOUNT_SORT_OPTIONS`) and `/events` another
+(`DATACITE_EVENT_SORT_OPTIONS`).
+
 ```text
 1011 total; 5 on the page
 first: 10.5281/zenodo.24636016 2026
