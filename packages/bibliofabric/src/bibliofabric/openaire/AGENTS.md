@@ -8,7 +8,7 @@ dialect, typed filter models, response unwrapping, and pydantic models.
 ## Layout
 
 ```
-src/bibliofabric.openaire/
+src/bibliofabric/openaire/
   __init__.py           # Public exports (async + sync clients, resources, filters, models)
   _async/               # Single source of truth for I/O modules
     client.py           # OpenAireClient(BaseApiClient): auth resolution, two hosts,
@@ -41,7 +41,7 @@ Iteration over graph entities defaults to 100 per page
 ## Commands
 
 Tooling is shared at the workspace root (see the root `AGENTS.md`). After
-editing anything under `src/bibliofabric.openaire/_async/` or `tests/_async/`, regenerate
+editing anything under `src/bibliofabric/openaire/_async/` or `tests/_async/`, regenerate
 the sync twins:
 
 ```bash

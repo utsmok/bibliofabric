@@ -1,4 +1,3 @@
-# bibliofabric.openaire/models/organization.py
 """Pydantic models for representing OpenAIRE Organization entities.
 
 Reference: https://graph.openaire.eu/docs/data-model/entities/organization

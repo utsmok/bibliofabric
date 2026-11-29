@@ -49,12 +49,12 @@ CrossrefClient (_async/client.py, extends bibliofabric.BaseApiClient)
 ## Project Structure
 
 ```
-src/bibliofabric.crossref/
+src/bibliofabric/crossref/
   config.py, dialect.py, filters.py, unwrapper.py
   _async/                # single source of truth for I/O (client, dialect, resources)
   _sync/                 # generated sync twins (run scripts/unasync.py)
   models/                # base (shared safe types), work, entities, agency, datacitation
-tests/
+tests (`tests/crossref/`)
   _async/                # pytest-httpx behavior suite + test_live_api.py
   _sync/                 # generated sync twins of tests/_async/
   fixtures/              # trimmed live payloads

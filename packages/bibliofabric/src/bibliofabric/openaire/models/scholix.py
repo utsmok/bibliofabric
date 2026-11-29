@@ -1,4 +1,3 @@
-# bibliofabric.openaire/models/scholix.py
 """Pydantic models for representing Scholix (Scholarly Link Exchange) data.
 
 Models for the Scholexplorer API V2 and V3 response schema. V1 support was

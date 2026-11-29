@@ -1,4 +1,3 @@
-# bibliofabric.openaire/models/project.py
 """Pydantic models for representing OpenAIRE Project entities and related structures.
 
 This module defines the Pydantic model for an OpenAIRE Project,

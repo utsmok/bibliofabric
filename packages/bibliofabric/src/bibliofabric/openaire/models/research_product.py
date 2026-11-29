@@ -1,4 +1,3 @@
-# bibliofabric.openaire/models/research_product.py
 """Pydantic models for representing OpenAIRE Research Product entities.
 
 This module defines the Pydantic model for an OpenAIRE Research Product,

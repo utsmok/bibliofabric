@@ -40,6 +40,7 @@ Pass `rerank=True` to reorder the top 100 of a relevance-sorted search (it costs
 ```python
 page = await client.works.search(query="photosynthesis", rerank=True)
 page.meta["reranked"]  # True when OpenAlex reranked the results
+page.meta.get("rerank_reason")  # why reranking was skipped, e.g. "search_busy"
 ```
 
 ## Iterating over all matches

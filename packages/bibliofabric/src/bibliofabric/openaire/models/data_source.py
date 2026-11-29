@@ -1,4 +1,3 @@
-# bibliofabric.openaire/models/data_source.py
 """Pydantic models for representing OpenAIRE Data Source entities.
 
 Reference: https://graph.openaire.eu/docs/data-model/entities/data-source

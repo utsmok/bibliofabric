@@ -76,7 +76,10 @@ async def test_rerank_smoke(live_client):
     page = await live_client.works.search(
         query="open peer review", rerank=True, select=["id"]
     )
-    assert page.meta.get("reranked") is True
+    # OpenAlex always answers with `reranked`; when the reranker did not run
+    # (it is capacity-limited) it explains why in `rerank_reason`.
+    assert "reranked" in page.meta
+    assert page.meta["reranked"] or page.meta.get("rerank_reason")
 
 
 async def test_oa_pdf_urls_smoke(live_client):

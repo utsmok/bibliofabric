@@ -1,4 +1,3 @@
-# bibliofabric.openaire/models/person.py
 """Pydantic models for representing OpenAIRE Person entities.
 
 Reference: https://api.openaire.eu/graph/v3/persons

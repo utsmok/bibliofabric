@@ -102,7 +102,9 @@ class WorksSyncClient(OpenAlexResourceSyncClient[Work]):
 
         ``rerank=True`` reorders the top 100 of a relevance-sorted search
         (costs 10 extra credits and requires the relevance sort a ``query``
-        gives you); ``page.meta["reranked"]`` reports whether it applied.
+        gives you); ``page.meta["reranked"]`` reports whether it applied, and
+        when it did not, ``page.meta["rerank_reason"]`` says why (for example
+        ``"search_busy"``).
         """
         extra = _merge_works_params(
             params,
