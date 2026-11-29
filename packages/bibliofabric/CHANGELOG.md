@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-29
+
 This release redesigns the public API in one step. Code written for 0.9
 needs changes; the list below names every rename. No old name is kept as an
 alias.
