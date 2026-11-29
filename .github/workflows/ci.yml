@@ -41,7 +41,7 @@ jobs:
         run: uv run ruff format --check
 
       - name: Type check with ty
-        run: uv run ty check packages/bibliofabric/src packages/bibliofabric/tests tests scripts/unasync.py
+        run: uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py
 
       - name: Check generated sync code
         run: uv run python scripts/unasync.py --check

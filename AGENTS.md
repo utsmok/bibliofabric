@@ -57,7 +57,7 @@ uv run pytest packages/bibliofabric/tests/openalex   # one client's suite
 uv run pytest -m live_api                         # live API smoke tests (needs credentials in .env)
 uv run ruff check                                 # lint the package, tests/, and scripts/
 uv run ruff format --check                        # formatting gate
-uv run ty check packages/bibliofabric/src packages/bibliofabric/tests tests scripts/unasync.py   # type gate
+uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py   # type gate
 uv run python scripts/unasync.py --check          # verify generated _sync/ twins are fresh
 uv run python scripts/unasync.py                  # regenerate _sync/ twins after _async/ edits
 uv run mkdocs build --strict                      # docs gate

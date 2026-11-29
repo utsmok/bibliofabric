@@ -73,7 +73,7 @@ repository root:
 uv sync --all-packages --all-groups               # install the package plus dev/docs groups
 uv run pytest                                     # every test suite (live tests deselected)
 uv run ruff check                                 # lint
-uv run ty check packages/bibliofabric/src packages/bibliofabric/tests tests scripts/unasync.py  # type gate
+uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py  # type gate
 uv run python scripts/unasync.py --check          # verify generated _sync/ twins are fresh
 uv run mkdocs serve                               # docs preview
 ```
