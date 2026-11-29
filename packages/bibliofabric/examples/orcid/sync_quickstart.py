@@ -1,7 +1,7 @@
 """The sync client: record, person details, and search without asyncio.
 
 ``OrcidSyncClient`` is generated from the async client and exposes the
-same resources. It starts its own event loop, so it also works inside a
+same resources. It never starts an event loop, so it also works inside a
 running loop, in Jupyter, and in threads.
 
 Run: uv run python packages/bibliofabric/examples/orcid/sync_quickstart.py

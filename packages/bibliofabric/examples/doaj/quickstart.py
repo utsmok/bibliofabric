@@ -23,7 +23,7 @@ async def main() -> None:
         for row in page.results:
             print(" ", row.issns, row.title)
 
-        async for journal in client.journals.iterate(query="title:phenology", limit=10):
+        async for journal in client.journals.iterate(query="title:ecology", limit=10):
             print("iterated", journal.issns, journal.title)
 
 

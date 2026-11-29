@@ -1,7 +1,7 @@
 """The sync client: the same calls as ``quickstart.py`` without asyncio.
 
 ``SemanticScholarSyncClient`` is generated from the async client and
-exposes the same resources. It starts its own event loop, so it also works
+exposes the same resources. It never starts an event loop, so it also works
 inside a running loop, in Jupyter, and in threads.
 
 Run: uv run python packages/bibliofabric/examples/semanticscholar/sync_quickstart.py
