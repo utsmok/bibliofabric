@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from typing import cast
 
 from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric.exceptions import APIError
 
 from ..dialect import ACTION_PATH
 from ..ids import normalize_wikidata_id
@@ -55,6 +56,13 @@ class SitelinksSyncClient:
             request_params["sitefilter"] = joined
         response = self._client.request("GET", ACTION_PATH, params=request_params)
         body = self._client.parse_json(response)
+        if not isinstance(body, dict):
+            raise APIError(
+                f"The wbgetentities route answered {type(body).__name__} instead "
+                "of a JSON object.",
+                request=attached_request(response),
+                response=response,
+            )
         unwrapper = cast(WikidataUnwrapper, self._client.unwrapper)
         unwrapper.results(
             body, request=attached_request(response), response=response

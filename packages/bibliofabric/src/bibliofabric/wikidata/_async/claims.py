@@ -3,7 +3,7 @@
 from typing import cast
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import ACTION_PATH
 from ..ids import normalize_wikidata_id
@@ -60,10 +60,17 @@ class ClaimsClient:
             request_params["rank"] = rank
         response = await self._client.request("GET", ACTION_PATH, params=request_params)
         body = self._client.parse_json(response)
+        if not isinstance(body, dict):
+            raise APIError(
+                f"The wbgetclaims route answered {type(body).__name__} instead "
+                "of a JSON object.",
+                request=attached_request(response),
+                response=response,
+            )
         cast(WikidataUnwrapper, self._client.unwrapper).results(
             body, request=attached_request(response), response=response
         )  # raises on soft errors
-        claims = body.get("claims") if isinstance(body, dict) else None
+        claims = body.get("claims")
         if not isinstance(claims, dict):
             return {}
         result: ClaimsByProperty = {}

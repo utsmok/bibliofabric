@@ -257,6 +257,21 @@ async def test_ratelimited_error_body_raises_rate_limit_error(client, httpx_mock
         await client.utilities.available_badges()
 
 
+@pytest.mark.parametrize(
+    ("call", "route"),
+    [
+        (lambda c: c.claims.get("Q42"), "wbgetclaims"),
+        (lambda c: c.sitelinks.get("Q42"), "wbgetentities"),
+        (lambda c: c.statements.for_entity("Q42"), "REST statements route"),
+    ],
+)
+async def test_non_object_body_raises_api_error(client, httpx_mock, call, route):
+    """A JSON array body raises instead of reading as an empty answer."""
+    httpx_mock.add_response(json=["not", "an", "object"])
+    with pytest.raises(APIError, match=route):
+        await call(client)
+
+
 async def test_format_entities_chunks_at_50_ids(client, httpx_mock):
     ids = [f"Q{index}" for index in range(1, 52)]
     httpx_mock.add_response(json={"wbformatentities": {}, "success": 1})

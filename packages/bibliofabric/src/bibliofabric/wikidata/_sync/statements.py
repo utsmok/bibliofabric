@@ -4,7 +4,7 @@
 from urllib.parse import quote
 
 from bibliofabric import SyncBaseApiClient, attached_request, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import REST_PREFIX
 from ..ids import normalize_wikidata_id
@@ -63,7 +63,12 @@ class StatementsSyncClient:
         )
         body = self._client.parse_json(response)
         if not isinstance(body, dict):
-            return {}
+            raise APIError(
+                f"The REST statements route answered {type(body).__name__} "
+                "instead of a JSON object.",
+                request=attached_request(response),
+                response=response,
+            )
         result: StatementsByProperty = {}
         for property_id, records in body.items():
             if not isinstance(records, list):

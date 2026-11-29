@@ -24,7 +24,8 @@ def load_fixture(name: str) -> dict:
 
 @pytest.fixture
 def settings():
-    """Fast, deterministic settings: no throttle, no retries."""
+    """Fast, deterministic settings: no throttle, no retries, and every
+    optional field explicit so exported variables cannot leak in."""
     return WikidataSettings(
         _env_file=None,
         max_requests_per_second=1_000_000.0,
@@ -33,6 +34,8 @@ def settings():
         max_retries=0,
         max_retry_wait=0.05,
         timeout=5.0,
+        connect_timeout=None,
+        follow_redirects=False,
         user_agent="wikidata-tests",
         mailto=None,
     )
