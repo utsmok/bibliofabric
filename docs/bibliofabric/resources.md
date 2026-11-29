@@ -39,9 +39,9 @@ class Works(ResourceClient[Work]):
 On the default `on_error="raise"` path, `search()`, `batch_get()`, and
 `iterate()` bulk-validate each page or chunk with a lazily cached
 `TypeAdapter(list[E])` per subclass, falling back to per-record validation only
-when a record fails so `ValidationError.raw` still attaches the offending
+when a record fails so that `ValidationError.raw` still attaches the offending
 record. A record with none of the keys the model declares counts as a
-validation failure too: it raises on the default path and lands in
+validation failure too. It raises on the default path and lands in
 `failures` with `on_error="skip"`.
 
 An error the unwrapper raises from the parsed body (an `APIError` for a wrong

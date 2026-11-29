@@ -1,7 +1,7 @@
 # Awards
 
-`client.awards` talks to the `/awards` endpoint and returns `Award` models:
-grants verified against funding sources. The first block creates the
+`client.awards` talks to the `/awards` endpoint and returns `Award` models.
+Awards are grants verified against funding sources. The first block creates the
 `client` that every later block on this page reuses.
 
 ```python

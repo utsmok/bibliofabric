@@ -38,8 +38,7 @@ print(page.total, "unassigned prefixes")
 535 unassigned prefixes
 ```
 
-`PrefixFilters` covers `state`, `client_id`, `provider_id`,
-`consortium_id`, and `year`.
+`PrefixFilters` covers `state`, `client_id`, `provider_id`, and `year`.
 
 ## Read the DOIs of one prefix
 

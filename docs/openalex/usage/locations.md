@@ -1,14 +1,12 @@
 # Locations
 
-`client.locations` talks to the `/locations` endpoint and returns `LocationRecord` models. This is OpenAlex's per-copy index: one row per copy of a work at one source, which makes it useful for OA-copy hunting and repository-harvest audits. Later blocks reuse the `client` from the first block.
+`client.locations` talks to the `/locations` endpoint and returns `LocationRecord` models. The endpoint holds one row per copy of a work at one source, which makes it useful for OA-copy hunting and repository-harvest audits. Later blocks reuse the `client` from the first block.
 
 ```python
 from bibliofabric.openalex import OpenAlexClient
 
 client = OpenAlexClient()
 ```
-
-Later blocks reuse this `client`.
 
 ```python
 page = await client.locations.search({"doi": "10.7717/peerj.4375"})

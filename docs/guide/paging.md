@@ -3,9 +3,9 @@
 Every resource exposes the same paging tools: `search()` returns one typed
 `Page`, `iterate()` walks every match, and `collect()`, `first()`, and
 `count()` build on `iterate()`. The examples here use
-[OpenAlex](../openalex/index.md), which pages with cursors. The snippets
-assume an async context; see [Async and sync clients](async-sync.md) if you
-work in a notebook or a script.
+[OpenAlex](../openalex/index.md), which pages with cursors. The examples on
+this page run in an async context; if you work in a notebook or a script,
+see [Async and sync clients](async-sync.md).
 
 ## Get one page of results
 

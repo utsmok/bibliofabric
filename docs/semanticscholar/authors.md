@@ -19,7 +19,9 @@ print(author.authorId, author.name, author.hIndex, author.paperCount)
 
 ## Get one author
 
-`get()` takes the bare Semantic Scholar author id. Without `fields` (the same list `select` accepts) the API answers with `authorId` only, and `externalIds` and `papers` are key-gated upstream: a keyless request that asks for them answers HTTP 400. An unknown id raises `NotFoundError`; `exists()` returns `False` for one:
+`get()` takes the bare Semantic Scholar author id. Without `fields` (the same list `select` accepts) the API answers with
+`authorId` only, and `externalIds` and `papers` are key-gated upstream. A
+keyless request that asks for them answers HTTP 400. An unknown id raises `NotFoundError`; `exists()` returns `False` for one:
 
 ```python
 print(await client.authors.exists("1741101"))

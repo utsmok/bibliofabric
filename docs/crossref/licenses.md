@@ -2,7 +2,7 @@
 
 `client.licenses` covers the `/licenses` list route, which lists the license URIs Crossref records carry. Crossref has no single-license route, so `licenses.get()` and `licenses.exists()` raise `ConfigurationError`.
 
-The route accepts no `query`: on 2026-11-29 every query returned a total of 0 while the plain list served about 30,000 entries. Call `search()` without a query and filter the results yourself, or use the `license.url`, `license.version`, and `license.delay` filters on works (see [Works](works.md#filter-works)).
+The route accepts no `query`. On 2026-11-29 every query returned a total of 0 while the plain list served about 30,000 entries. Call `search()` without a query and filter the results yourself, or use the `license.url`, `license.version`, and `license.delay` filters on works (see [Works](works.md#filter-works)).
 
 ```python
 import asyncio

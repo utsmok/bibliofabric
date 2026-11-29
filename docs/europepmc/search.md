@@ -1,6 +1,6 @@
 # Search
 
-`client.search` talks to the `/search` endpoint. Every method sends `format=json` and returns a `Page` whose records are `SearchResult` models. This page assumes the client from the first block; later blocks reuse it.
+`client.search` talks to the `/search` endpoint. Every method sends `format=json` and returns a `Page` whose records are `SearchResult` models. The examples on this page use the client from the first block; later blocks reuse it.
 
 ```python
 import asyncio
@@ -47,7 +47,7 @@ for record in page.results:
 42883136 MED
 ```
 
-An invalid `resultType` is a trap: the route answers HTTP 200 with an XML `errorBean` body, and the client raises that answer as `APIError`. The synonym flag expands query terms with MeSH synonyms: `search(query="cancer", synonym=True)`.
+The route answers an invalid `resultType` with HTTP 200 and an XML `errorBean` body, and the client raises that answer as `APIError`. The synonym flag expands query terms with MeSH synonyms, for example `search(query="cancer", synonym=True)`.
 
 ## Sort results
 

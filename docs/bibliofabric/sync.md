@@ -18,7 +18,7 @@ directly.
 
 Use the async variant inside `asyncio` applications (web servers, harvesters
 with concurrent requests). Use the sync twin in scripts, notebooks, and code
-that runs inside a running event loop: the sync path uses `httpx.Client`,
+that runs inside a running event loop. The sync path uses `httpx.Client`,
 `time.sleep`, and threads, and never starts or touches an event loop.
 
 ## Example

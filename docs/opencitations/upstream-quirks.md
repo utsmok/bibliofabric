@@ -5,7 +5,7 @@ Findings from about 80 requests against the live OpenCitations APIs on 2026-11-2
 ## Limits and access
 
 - Both APIs document a rate limit of 180 requests per minute per IP address (3 per second). No rate-limit headers are sent, so the limit cannot be read from responses; the client paces at 3 requests per second by default.
-- Both API documentations ask applications to send an [OpenCitations Access Token](https://opencitations.net/accesstoken) in the `authorization` header. The token is free, optional, and lets OpenCitations count unique users. Neither documentation ties it to a higher limit. The client sends no token and manages none; a caller can pass a prepared `httpx.AsyncClient` that carries the header (verified offline).
+- Both API docs ask applications to send an [OpenCitations Access Token](https://opencitations.net/accesstoken) in the `authorization` header. The token is free, optional, and lets OpenCitations count unique users. Neither documentation ties it to a higher limit. The client sends no token and manages none; a caller can pass a prepared `httpx.AsyncClient` that carries the header (verified offline).
 - `https://opencitations.net/index/v2/...` (without the `api.` host) answers 403. The canonical host is `https://api.opencitations.net`, which is the client default. The Retrieval API routes (`https://opencitations.net/index/api/v2/citations/...`) answer 200 on the www host but are a different, undocumented service; the client does not use them.
 
 ## The result is the whole list
@@ -21,7 +21,7 @@ Index path ids must carry a scheme prefix. The documented shape is `(omid|doi|pm
 
 Meta metadata accepts more schemes than the Index API: the documented shape also allows `openalex`, `pmid`, and `pmcid`, and `openalex:W2159974629` answered 200 with the Nature 12373 metadata (verified 2026-11-27). Several identifiers in one request are only a Meta feature: `/meta/v1/metadata/{a}__{b}` answered with one row per id (verified 2026-11-27). The Index operations document no multi-id form, and `citations/doi:A__doi:B` answered `[]` even though both ids have citations, so the Index client sends one id per request.
 
-The `/citation/{oci}` operation wants the bare `first-second` numbers without the `oci:` prefix, and the client strips an optional prefix. Citing and cited rows pack several schemes into one space-separated string; the live data carries `omid:`, `doi:`, `openalex:`, and `pmid:` (verified 2026-11-27).
+The `/citation/{oci}` operation takes the bare `first-second` numbers without the `oci:` prefix, and the client strips an optional prefix. Citing and cited rows pack several schemes into one space-separated string; the live data carries `omid:`, `doi:`, `openalex:`, and `pmid:` (verified 2026-11-27).
 
 The server percent-decodes the path before it looks up the identifier. The SICI DOI `10.1002/(SICI)1097-4636(199823)43:3<338::AID-JBM16>3.0.CO;2-B` answered the same count when its parentheses, angle brackets, and semicolon arrived percent-encoded and when some of them arrived raw (verified 2026-11-28). httpx cuts a path at the first `#` or `?`, so the client percent-encodes every character of an identifier other than `/` and `:`.
 
@@ -45,9 +45,9 @@ The Index operations `/metadata/{id}`, `/citation-count-and-year/{id}`, `/citati
 
 ## SPARQL endpoints
 
-Each dataset has a SPARQL endpoint: `https://sparql.opencitations.net/index` and `https://sparql.opencitations.net/meta`. The landing page at `https://sparql.opencitations.net/` lists both; the REST API documentations do not mention them.
+Each dataset has a SPARQL endpoint: `https://sparql.opencitations.net/index` and `https://sparql.opencitations.net/meta`. The landing page at `https://sparql.opencitations.net/` lists both; the REST API docs do not mention them.
 
-The endpoints answer SPARQL 1.1 Query Results XML unless the `Accept` header asks for another representation. `application/sparql-results+json` returns the JSON form with one addition: a `meta` member that carries `query-time-ms` and `result-size-total`, which the `SparqlResult` model keeps. `application/sparql-results+xml`, `text/csv`, `text/tab-separated-values`, `text/turtle`, and `application/n-triples` select the other representations. An `Accept` type the endpoint does not serve answers 406. A CONSTRUCT query that asks for `application/sparql-results+json` answers Turtle.
+The endpoints answer SPARQL 1.1 Query Results XML unless the `Accept` header requests another representation. `application/sparql-results+json` returns the JSON form with one addition: a `meta` member that carries `query-time-ms` and `result-size-total`, which the `SparqlResult` model keeps. `application/sparql-results+xml`, `text/csv`, `text/tab-separated-values`, `text/turtle`, and `application/n-triples` select the other representations. An `Accept` type the endpoint does not serve answers 406. A CONSTRUCT query that requests `application/sparql-results+json` answers Turtle.
 
 A query travels in the `query` parameter of a GET request, in the form body of a POST request, or in an `application/sparql-query` body of a POST request. The client sends the `query` parameter by default and a form body for `method="POST"`.
 

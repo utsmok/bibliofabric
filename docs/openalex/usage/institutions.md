@@ -8,8 +8,6 @@ from bibliofabric.openalex import OpenAlexClient
 client = OpenAlexClient()
 ```
 
-Later blocks reuse this `client`.
-
 ```python
 institution = await client.institutions.get("I193662353")
 print(institution.id, "|", institution.display_name)

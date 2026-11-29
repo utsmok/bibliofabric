@@ -1,6 +1,6 @@
 # Annotations
 
-`client.annotations` talks to the annotations API at `https://www.ebi.ac.uk/europepmc/annotations_api`, a separate service from the REST web services. It serves text-mined annotations: named entities recognized in article sections, linked to ontology terms. This page assumes the client from the first block; later blocks reuse it.
+`client.annotations` talks to the annotations API at `https://www.ebi.ac.uk/europepmc/annotations_api`, a separate service from the REST web services. It serves text-mined annotations, named entities recognized in article sections and linked to ontology terms. The examples on this page use the client from the first block; later blocks reuse it.
 
 ```python
 import asyncio
@@ -26,7 +26,7 @@ records: 1
 nitrogen ['nitrogen']
 ```
 
-`by_article_ids()` takes one article id or a list (comma-joined into the `articleIds` parameter) and returns one `ArticleAnnotations` record per article. The optional filters are `type` (an annotation type such as `Chemicals`, `Diseases`, or `Taxonomy`), `sub_type`, `section` (a JATS section such as `Methods`), and `provider`. An article the API knows but that carries no annotations of that type is absent from the answer list, as `PMC:PMC4221854` is above.
+`by_article_ids()` takes one article id or a list (comma-joined into the `articleIds` parameter) and returns one `ArticleAnnotations` record per article. The optional filters are `type` (an annotation type such as `Chemicals`, `Diseases`, or `Taxonomy`), `sub_type`, `section` (a JATS section such as `Methods`), and `provider`. An article that exists in Europe PMC but carries no annotations of that type is absent from the answer list, as `PMC:PMC4221854` is above.
 
 ## Find articles annotated with an entity
 

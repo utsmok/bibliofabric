@@ -3,7 +3,7 @@
 The ORCID client (`bibliofabric.orcid`) reads public researcher profiles
 from the [ORCID Public API v3.0](https://info.orcid.org/documentation/integration-guide/public-api/):
 the record summary, the person section with its sub-sections, the
-activities summary with its twelve sections and single items, and two
+activities summary with its eleven sections and single items, and two
 search routes over the registry index. Every call returns typed Pydantic
 models, and an async client ships with a generated sync twin that exposes
 the same methods.
@@ -76,7 +76,7 @@ Thomas B. Hickey
 ## Sync quick start
 
 `OrcidSyncClient` is generated from the async client and has the same
-methods without `async` and `await`. It starts its own event loop, so it
+methods without `async` and `await`. It never touches an event loop, so it
 also works inside a running loop, in Jupyter, and in threads; see
 [When to use the sync client](../guide/async-sync.md).
 
@@ -114,7 +114,7 @@ at once.
 |---|---|---|
 | `client.record` | `OrcidRecord`, the whole record summary | `representation(orcid)` for XML |
 | `client.person` | `Person` and its sub-sections | `personal_details()`, `biography()`, `emails()`, and five more readers |
-| `client.activities` | `ActivitiesSummary` and its twelve sections | one reader per section, `work()`, `works_bulk()`, `funding()`, `peer_review()`, `affiliation_item()`, `representation()` |
+| `client.activities` | `ActivitiesSummary` and its eleven sections | one reader per section, `work()`, `works_bulk()`, `funding()`, `peer_review()`, `affiliation_item()`, `representation()` |
 | `client.expanded_search` | `ExpandedResult` profiles | `csv()` over the same index |
 | `client.search` | `SolrResult`, iDs only | |
 

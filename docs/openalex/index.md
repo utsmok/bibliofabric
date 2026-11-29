@@ -78,7 +78,7 @@ def main():
 main()
 ```
 
-This printed the same five lines as the async script when we ran it. The search total changes as OpenAlex reindexes, so your number may differ. When to prefer which client is covered in [async and sync](../guide/async-sync.md).
+The sync script printed the same title, match count, and three results as the async script when we ran it. The search total changes as OpenAlex reindexes, so your number may differ. When to prefer which client is covered in [async and sync](../guide/async-sync.md).
 
 ## What the client offers
 

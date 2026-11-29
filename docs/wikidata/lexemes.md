@@ -1,6 +1,7 @@
 # Lexemes
 
-`client.lexemes` reads lexemes through the WikibaseLexeme REST API at `/w/rest.php/wikibaselexeme/v0`. A lexeme bundles the forms of a word and the senses of those forms. This page assumes the client from the first block; later blocks reuse it.
+`client.lexemes` reads lexemes through the WikibaseLexeme REST API at `/w/rest.php/wikibaselexeme/v0`. A lexeme bundles the forms of a word and the senses of those forms. The examples on this page use the client from the first block; later
+blocks reuse it.
 
 ```python
 import asyncio
@@ -35,13 +36,19 @@ The output above trims the glosses dict, which carries senses in eleven language
 
 ## Forms and senses come inside the lexeme
 
-There are no per-form or per-sense routes: `/entities/forms/{id}` and `/entities/senses/{id}` answer `rest-no-match`, so forms and senses always arrive inside the lexeme payload. The same prefix rule applies to the lexeme route itself: the path exists only under `wikibaselexeme/v0`, and the same path under `wikibase/v1` answers 404.
+There are no per-form or per-sense routes. `/entities/forms/{id}` and
+`/entities/senses/{id}` answer `rest-no-match`, so forms and senses always
+arrive inside the lexeme payload. The same prefix rule applies to the lexeme
+route itself. The path exists only under `wikibaselexeme/v0`, and the same
+path under `wikibase/v1` answers 404.
 
 The methods accept `L` ids only; a `Q`, `P`, or `M` id raises `ConfigurationError` before any request.
 
 ## Lexemes through wbgetentities
 
-`client.entities` reads lexemes too, with the Action API payload shape: `lexical_category` and `language` arrive as nested claim objects, and forms and senses appear as claims.
+`client.entities` reads lexemes too, with the Action API payload shape, where
+`lexical_category` and `language` arrive as nested claim objects and forms
+and senses appear as claims.
 
 ```python
 entity = await client.entities.get("L2", select=["claims", "labels"])

@@ -1,6 +1,6 @@
 """Fetch a work, count a query, and grab one page of results.
 
-Run: uv run packages/bibliofabric/examples/openalex/quickstart.py
+Run: uv run python packages/bibliofabric/examples/openalex/quickstart.py
 """
 
 import asyncio

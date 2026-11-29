@@ -14,11 +14,15 @@ Layer 3: Canonical Entity Fusion (working name: bibliocanon)
          license governance, SQLite/DuckDB cache, lossy exporters
                               ▲
 Layer 2: Modular Single-Source Client Libraries
-         Original: bibliofabric.openaire (OpenAIRE), bibliofabric.openalex (OpenAlex), bibliofabric.crossref (Crossref)
-         Wave 1 (built, not yet released): ROR v2, Zenodo, DataCite,
+         Merged in 0.9.0: bibliofabric.openaire (OpenAIRE),
+                  bibliofabric.openalex (OpenAlex),
+                  bibliofabric.crossref (Crossref)
+         Wave 1 (built): ROR v2, Zenodo, DataCite,
                   OpenCitations, DOI RA/ConNeg, Semantic Scholar, ORCID v3,
                   Europe PMC, Wikidata, DOAJ v4, ISSN Portal
-         Wave 2:  Domain indexes, repositories, funder APIs, protocol adapters
+         Wave 2 (built): arXiv, bioRxiv and medRxiv
+         Wave 2 (planned): Domain indexes, repositories, funder APIs,
+                  protocol adapters
                               ▲
 Layer 1: bibliofabric Core Framework
          Async + generated sync HTTP, auth, retries, throttling, paging,
@@ -48,9 +52,9 @@ replaced by the **Crossref Data Citation API** (`/beta/datacitations/`,
 targeting GA late 2026). **Retraction Watch** data is now integrated into
 Crossref REST (`updated-by` / `update-type:retraction` with
 `source: retraction-watch`) alongside a daily GitLab CSV
-(`crossref/retraction-watch-data`). Crossref's **Open Funder Registry** is
-formally transitioning into **ROR** (2024 to 2026); keep `/funders` for legacy
-`10.13039/...` → ROR crosswalks.
+(`crossref/retraction-watch-data`). The Crossref **Open Funder Registry** is
+formally transitioning into **ROR** (2024 to 2026); keep `/funders` for the
+legacy `10.13039/...` to ROR crosswalks.
 
 **ROR v2:** API and schema **v1 were sunset in late 2025**. **ROR v2**
 (`api.ror.org/v2/organizations`, with v2.1 adding continents, domains,

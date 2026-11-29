@@ -1,6 +1,6 @@
 # Grants, profiles, and preprints
 
-This page covers three smaller resources: the grants (Grist) API, the profile endpoint, and the preprint-scoped search. It assumes the client from the first block; later blocks reuse it.
+It covers three smaller resources: the grants (Grist) API, the profile endpoint, and the preprint-scoped search. The examples on this page use the client from the first block; later blocks reuse it.
 
 ```python
 import asyncio
@@ -45,7 +45,7 @@ grant: 346897 Wellcome Trust
 iterated: 3
 ```
 
-The repeated id comes from the upstream page: the Grist service lists the same grant record more than once inside a page, and the client passes records through unchanged. On 2026-11-29 the field query `ga:Wellcome Trust`, which older documentation suggests, answered `hit_count: "0"`, while free-text queries worked; see [upstream quirks](upstream-quirks.md).
+The repeated id comes from the upstream page. The Grist service lists the same grant record more than once inside a page, and the client passes records through unchanged. On 2026-11-29 the field query `ga:Wellcome Trust`, which older documentation suggests, answered `hit_count: "0"`, while free-text queries worked; see [upstream quirks](upstream-quirks.md).
 
 ## Profile a query
 
@@ -73,7 +73,7 @@ The query is a Europe PMC query string, usually an author query such as `'AUTH:"
 
 ## Search preprints only
 
-Europe PMC indexes preprints under the `PPR` source. `client.preprints` is the search resource scoped to that source: it wraps every query in `SRC:PPR AND (...)`, with the caller query parenthesized so its `OR` branches stay inside the scope. Every entry point applies the scope, including `count()`, `search_post()`, and `iterate_post()`.
+Europe PMC indexes preprints under the `PPR` source. `client.preprints` is the search resource scoped to that source. It wraps every query in `SRC:PPR AND (...)`, with the caller query parenthesized so that its `OR` branches stay inside the scope. Every entry point applies the scope, including `count()`, `search_post()`, and `iterate_post()`.
 
 ```python
 page = await client.preprints.search(query="nanodiamond", page_size=3)

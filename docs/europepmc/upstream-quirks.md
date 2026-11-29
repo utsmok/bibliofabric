@@ -37,7 +37,7 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   carries `<message>Article is not either Open Access article or a valid
   NBK/PM ID</message>` and `<isOpenAccess>N</isOpenAccess>` for a book
   without open access XML. The client raises `NotFoundError` on that shape.
-- XML routes need `Accept: application/xml` (or anything but JSON):
+- XML routes need `Accept: application/xml` (or anything but JSON).
   `fullTextXML` answers 406 to `Accept: application/json`. The client
   overrides the per-request header.
 - `references`, `citations`, and `databaseLinks` page with `page` and
@@ -82,8 +82,8 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   queried, found, without update, with update, and `articlesNotFound`.
   Articles with updates carry `src`, `ext_ID`, `title`, `firstPublishDate`,
   `statusUpdates` (for example `["PUBLISHED_VERSION_AVAILABLE"]`), and
-  `links` (`SELF`, `PUBLISHED_ARTICLE`; the `href` values can literally start
-  with `"null"`, as in `nullMED/35166174`).
+  `links` (`SELF`, `PUBLISHED_ARTICLE`; the `href` values can start with
+  `"null"`, as in `nullMED/35166174`).
 - The route returns data only for articles the status monitor tracks.
   8 requests over 2026-11-27: 25 recent `PPR` records and 40 random `PMC`
   records answered 0 updates; 30 `PPR` records from 2020 answered 14 with
@@ -111,7 +111,7 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
 ## Grants (Grist) API
 
 - The query endpoint is `https://www.ebi.ac.uk/europepmc/GristAPI/rest/get/query=<q>&format=json&page=N`.
-  The parameters must be glued to the path with `&`. With a `?` query string
+  The parameters must be appended to the path with `&`. With a `?` query string
   (`...query=malaria?format=json`) the route content-negotiates and answers
   406 for `Accept: application/json`, and answers XML otherwise; the
   `format=json` parameter is ignored in that position.

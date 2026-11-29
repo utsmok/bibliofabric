@@ -34,7 +34,8 @@ A missing record raises `NotFoundError`; `exists()` returns `False` for one inst
 
 ## Search with filters
 
-`search()` returns one `Page`. `query` is an Elasticsearch query string; build the clauses with the helpers from `bibliofabric.zenodo` so the values are quoted correctly. `filters` take a plain mapping such as `{"type": "dataset"}`.
+`search()` returns one `Page`. `query` is an Elasticsearch query string; build the clauses with the helpers from `bibliofabric.zenodo` so that the
+values are quoted correctly. `filters` take a plain mapping such as `{"type": "dataset"}`.
 
 ```python
 from bibliofabric.zenodo import all_of, community, phrase
@@ -88,7 +89,10 @@ async for record in client.records.iterate(query="galaxy", page_size=25, limit=3
 7850935 Protein Structure Files and Galaxy Workflows for Conducting Molecular Dynamics Simulations of Flavivirus Helicases -- Output Files
 ```
 
-Deep paging stops at the Elasticsearch window of 10,000 results: the client rejects a page whose `page * page_size` crosses the window with `ConfigurationError` before sending. Paging mechanics are in [paging](../../guide/paging.md).
+Deep paging stops at the Elasticsearch window of 10,000 results. The client
+rejects a page whose `page * page_size` crosses the window with
+`ConfigurationError` before sending. Paging mechanics are in
+[paging](../../guide/paging.md).
 
 ## Versions and the latest version
 

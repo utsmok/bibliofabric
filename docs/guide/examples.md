@@ -2,7 +2,7 @@
 
 Every client ships runnable scripts under
 `packages/bibliofabric/examples/<client>/`. Each script is a short,
-complete program that prints what it does, so you can read a workflow and
+complete program that prints what it does, so that you can read a workflow and
 run it in one command.
 
 ## Run a script
@@ -111,7 +111,7 @@ this page.
 
 | Script | What it prints | Credentials |
 |---|---|---|
-| `quickstart.py` | A record's name, its works put codes, a search page, and a bounded id iteration | Token optional; reads work without |
+| `quickstart.py` | A record's name, its works put codes, a search page, and a bounded id iteration | Token optional; reads work without credentials |
 | `works_detail.py` | The works section's put codes, full works fetched in bulk, and one single fetch | Token optional |
 | `sync_quickstart.py` | Record, person details, and an expanded search without asyncio | Token optional |
 

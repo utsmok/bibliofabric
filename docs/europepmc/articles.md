@@ -1,6 +1,6 @@
 # Articles
 
-`client.articles` covers the article record and its sibling routes: full text, supplementary files, references, citations, database links, data links, labs links, status updates, and community evaluations. This page assumes the client from the first block; later blocks reuse it.
+`client.articles` covers the article record and its sibling routes: full text, supplementary files, references, citations, database links, data links, labs links, status updates, and community evaluations. The examples on this page use the client from the first block; later blocks reuse it.
 
 ```python
 import asyncio
@@ -31,7 +31,7 @@ first author ORCID: 0000-0002-4189-3154
 exists: True
 ```
 
-`get()` requests `resultType=core`. A miss behaves in two ways: an unknown source code or an id the database does not know answers HTTP 200 with an error payload or an empty record, and the client raises `ValidationError` for both. `exists()` sends `GET` (the gateway answers `HEAD` with 405) and returns `False` when the answer is a `NotFoundError`.
+`get()` requests `resultType=core`. A miss behaves in two ways: an unknown source code or an id missing from the database answers HTTP 200 with an error payload or an empty record, and the client raises `ValidationError` for both. `exists()` sends `GET` (the gateway answers `HEAD` with 405) and returns `False` when the answer is a `NotFoundError`.
 
 ## Fetch full text and supplementary files
 
@@ -50,7 +50,7 @@ JATS chars: 174929
 book chars: 23511
 ```
 
-Both methods return an `XmlDocument` around the answer text; typed JATS parsing is out of scope. Only open access articles have full text: a miss answers HTTP 404, or HTTP 200 with a small `fullTextXMLBean` wrapper document, and the client raises `NotFoundError` for both. A `<message>` element inside a real JATS document is content and never triggers that error. The XML routes need `Accept: application/xml`, which the client sends per request.
+Both methods return an `XmlDocument` around the answer text; typed JATS parsing is out of scope. Only open access articles have full text. A miss answers HTTP 404, or HTTP 200 with a small `fullTextXMLBean` wrapper document, and the client raises `NotFoundError` for either answer. A `<message>` element inside a real JATS document is content and never triggers that error. The XML routes need `Accept: application/xml`, which the client sends per request.
 
 `supplementary_files()` returns the ZIP bundle of an article as bytes, with
 `include_inline_image=True` to add the article's inline images. The client
@@ -74,7 +74,7 @@ with zipfile.ZipFile(io.BytesIO(bundle)) as archive:
 
 ## List references and citations
 
-Both routes page with `page` and `pageSize` and return `Citation` records. `total` is the list size of the article.
+Both routes page with `page` and `pageSize` and return `Citation` records. `total` is the number of references or citations of the article.
 
 ```python
 references = await client.articles.references("MED:23903748", page_size=5)
@@ -140,7 +140,7 @@ with update: 1
 update: PPR324115 ['PUBLISHED_VERSION_AVAILABLE']
 ```
 
-Articles without updates are counted in `metrics` and do not appear in the answer list, so an empty list is a normal answer: recent journal articles and most recent preprints carry no updates.
+Articles without updates are counted in `metrics` and do not appear in the answer list, so an empty list is a normal answer. Recent journal articles and most preprints carry no updates.
 
 ## Read community evaluations
 

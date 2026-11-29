@@ -30,7 +30,6 @@ def main() -> None:
         if title:
             print("title:", title)
 
-        # Not every article has full text: the API answers 404 for a miss.
         try:
             client.articles.full_text_xml("PMC:PMC0000000")
         except NotFoundError as error:

@@ -8,8 +8,6 @@ from bibliofabric.openalex import OpenAlexClient
 client = OpenAlexClient()
 ```
 
-Later blocks reuse this `client`.
-
 ```python
 funder = await client.funders.get("F4320306100")
 print(funder.id, "|", funder.display_name)
@@ -53,4 +51,4 @@ Nederlandse Organisatie voor Wetenschappelijk Onderzoek
 ZonMw
 ```
 
-The grant-era names are gone upstream: the live API returns `awards_count` (not `grants_count`), and `works_api_url` no longer appears on funder objects. For the grants themselves, use [awards](awards.md). The other shared operations behave as on every resource; see [works](works.md).
+The grant-era names are gone upstream. The live API returns `awards_count` (not `grants_count`), and `works_api_url` no longer appears on funder objects. For the grants themselves, use [awards](awards.md). The other shared operations behave as on every resource; see [works](works.md).

@@ -9,7 +9,7 @@ client = DoajClient()
 ```
 
 Later blocks reuse this `client`. In your own scripts, open it with
-`async with DoajClient() as client:` so the HTTP session closes. The sync
+`async with DoajClient() as client:` so that the HTTP session closes. The sync
 twin `DoajSyncClient` runs the same calls without `await`.
 
 ## Get one journal by ISSN

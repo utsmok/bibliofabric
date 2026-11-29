@@ -1,6 +1,9 @@
 # Statistics
 
-`client.statistics` reads the `sum` and `usage` routes. `content(interval)` returns `ContentStatistic` records: new and revised papers per period. `usage(server, interval)` returns `UsageStatistic` records: abstract views, full-text views, and PDF downloads. `interval` is `"m"` (monthly) or `"y"` (yearly), and the API rejects anything else with `ConfigurationError` before a request. Later blocks reuse the `client` from the first block.
+`client.statistics` reads the `sum` and `usage` routes. `content(interval)`
+returns `ContentStatistic` records of new and revised papers per period.
+`usage(server, interval)` returns `UsageStatistic` records: abstract views,
+full-text views, and PDF downloads. `interval` is `"m"` (monthly) or `"y"` (yearly), and the API rejects anything else with `ConfigurationError` before a request. Later blocks reuse the `client` from the first block.
 
 ```python
 from bibliofabric.rxiv import RxivClient
@@ -63,4 +66,5 @@ print(
 2026-08-01 | abstract 1801187 | full text 1313216 | pdf 2321945
 ```
 
-These answers are small single lists, so there is no paging: `content()` and `usage()` return plain lists, not `Page` objects. The routes name their payload `bioRxiv content statistics` or `medRxiv content statistics` instead of `collection`, and their `messages` is an object, not a list; see [upstream quirks](../upstream-quirks.md).
+These answers are small single lists, so there is no paging. `content()` and
+`usage()` return plain lists, not `Page` objects. The routes name their payload `bioRxiv content statistics` or `medRxiv content statistics` instead of `collection`, and their `messages` is an object, not a list; see [upstream quirks](../upstream-quirks.md).

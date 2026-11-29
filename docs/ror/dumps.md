@@ -9,7 +9,7 @@ client = RorClient()
 ```
 
 Later blocks reuse this `client`. In your own scripts, open it with
-`async with RorClient() as client:` so the HTTP session closes.
+`async with RorClient() as client:` so that the HTTP session closes.
 
 ## List releases and download one
 

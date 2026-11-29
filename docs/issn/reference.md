@@ -35,10 +35,10 @@ call.
 
 `IssnLClient.download_table(dest)` streams the public ISSN-L table zip to
 `dest` and returns the path. It writes a temporary file next to `dest` and
-moves it into place at the end, so an interrupted download leaves no
+moves it into place at the end, so that an interrupted download leaves no
 partial file, and it follows a client `base_url` override.
 
-`IssnLClient.get`, `raw` and `exists` accept the ISSN-L value or any ISSN
+`IssnLClient.get`, `raw`, and `exists` accept the ISSN-L value or any ISSN
 of the cluster; a member ISSN resolves through the record route (one extra
 request) because the Portal serves the route only under the ISSN-L value.
 

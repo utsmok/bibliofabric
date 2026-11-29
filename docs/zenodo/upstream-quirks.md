@@ -90,7 +90,7 @@ parentheses, percent signs, and dashes work when URL-quoted; bibliofabric.zenodo
 quotes the key and downloads through the atomic core helper, so an
 interrupted download leaves no partial file.
 
-Some `metadata` fields moved into typed blocks: `resource_type` is
+Some `metadata` fields moved into typed blocks. `resource_type` is
 `{"id": ..., "title": ..., "type": "dataset"}` and `license` is
 `{"id": "cc-zero"}`. `creators[].affiliation` is `null` on newer records.
 

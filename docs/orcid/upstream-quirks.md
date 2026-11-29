@@ -60,7 +60,7 @@ noted.
   block with `source-orcid` and/or `source-client-id`, so provenance
   survives grouping.
 - All iD-carrying methods accept the URL form, the compact 16-digit form,
-  and the bare hyphenated iD; all three were answered with the same
+  and the bare hyphenated iD; the API answered all three with the same
   record on 2026-11-29.
 
 ## Search

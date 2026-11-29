@@ -87,7 +87,7 @@ uv run python scripts/unasync.py --check   # what CI and pre-commit run
 
 Tests live in `tests/<client>/_async/` and must not import `asyncio` either;
 write concurrency tests with `run_bounded` and the `_concurrency` primitives
-so the generated `tests/_sync/` copy runs unchanged. A test that only makes
+so that the generated `tests/_sync/` copy runs unchanged. A test that only makes
 sense for the sync variant (for example calling the sync client inside a
 running event loop) lives in `tests/<client>/` outside `_async/` and is not
 generated.

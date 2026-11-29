@@ -41,8 +41,8 @@ naming conventions (`FooClient` → `FooSyncClient`, `WorksResource` →
 
 ## 2. Configuration (`BaseApiSettings`)
 
-Subclass `BaseApiSettings` with a unique `env_prefix` so environment variables
-never collide across clients, and expose an `lru_cache`-backed
+Subclass `BaseApiSettings` with a unique `env_prefix` so that environment
+variables never collide across clients, and expose an `lru_cache`-backed
 `get_settings()`:
 
 ```python
@@ -351,18 +351,18 @@ hook receives `None` for `count()` without a query and for batch chunks.
 Validation and `on_error`: on the default `on_error="raise"` path,
 `search()`, `iterate()`, and `batch_get()` bulk-validate each page and chunk
 with a lazily cached `TypeAdapter(list[E])` per subclass, falling back to
-per-record validation only on error so `ValidationError.raw` still carries
+per-record validation only on error so that `ValidationError.raw` still carries
 the offending payload. Callers can pass `on_error="skip"` and a `failures=[]`
 list to collect bad records without aborting a harvest.
 
 For custom endpoints outside `get()` and `search()`, validate payloads with
 `validate_model(Model, data, request=response.request, response=response)`,
-so Pydantic errors consistently raise `bibliofabric.ValidationError`.
+so that Pydantic errors consistently raise `bibliofabric.ValidationError`.
 
 ## 8. Exports (`__init__.py`)
 
-Re-export both async and generated sync classes from your package root so users
-never import from `_async` or `_sync` directly:
+Re-export both async and generated sync classes from your package root so that
+users never import from `_async` or `_sync` directly:
 
 ```python
 from ._async.client import ExampleClient

@@ -76,7 +76,7 @@ A value that fails the check digit raises `ConfigurationError` before a request 
 | `has_cancelled_issn_l`, `has_incorrect_issn` | `hasCancelledISSN-L`, `hasIncorrectISSN` | Related ISSN lists |
 | `main_entity_of` | `mainEntityOf` | Record status, modification date, ISSN centre attribution, creation activity |
 
-Cancelled records answer a much smaller node with `@context`, `id`, `identifiedBy` and `mainEntityOf` only. The flat identifier node then carries `cancelledInFavorOf` and the status `idStatus:Cancelled`; the same model covers both shapes, and `record.issn` works for both.
+Cancelled records answer a much smaller node with `@context`, `id`, `identifiedBy`, and `mainEntityOf` only. The flat identifier node then carries `cancelledInFavorOf` and the status `idStatus:Cancelled`; the same model covers both shapes, and `record.issn` works for both.
 
 ```python
 cancelled = await client.records.get("0302-2889")
@@ -119,7 +119,7 @@ cluster issn-l: 0028-0836
 
 ## The ISSN-L table
 
-The ISSN Centre publishes the whole ISSN to ISSN-L mapping as a zip at `/public/issnltables.zip` (about 27 MB zipped and 2.6 million ISSNs on 2026-11-28). `client.issn_l.download_table()` streams it to a file and writes a temporary file next to the destination first, so an interrupted download leaves no partial file in place. Two readers stream the members without unpacking the zip:
+The ISSN Centre publishes the whole ISSN to ISSN-L mapping as a zip at `/public/issnltables.zip` (about 27 MB zipped and 2.6 million ISSNs on 2026-11-28). `client.issn_l.download_table()` streams it to a file and writes a temporary file next to the destination first, so that an interrupted download leaves no partial file in place. Two readers stream the members without unpacking the zip:
 
 ```python
 from bibliofabric.issn import iter_issn_l_clusters, iter_issn_to_issn_l

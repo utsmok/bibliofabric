@@ -87,7 +87,7 @@ The output is the same as the async script's.
 |---|---|---|---|
 | `client.works` | `Work` | `get`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get` | `exists`, `agency`, `latest_version`, `batch_get_by_doi`, `facets`, `sample`; `Work.retractions`, `Work.is_retracted` |
 | `client.journals` | `Journal` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `dois_by_year`, `works(issn)` |
-| `client.funders` | `Funder` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `descendants`, `works(doi, include_descendants=)` |
+| `client.funders` | `Funder` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `descendants`, `works(funder_id, include_descendants=)` |
 | `client.members` | `Member` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `works(id)` |
 | `client.types` | `CrossRefType` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` (one unpaged fetch) | `works(type_id)` |
 | `client.prefixes` | `Prefix` | `get`, `exists` only; `search`, `count`, `iterate` raise `ConfigurationError` | `works(prefix)` |

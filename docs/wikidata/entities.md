@@ -1,6 +1,7 @@
 # Entities
 
-`client.entities` wraps the `wbgetentities` module of the MediaWiki Action API. It returns one entity, a batch, or a long id list, typed as `Entity`. This page assumes the client from the first block; later blocks reuse it.
+`client.entities` wraps the `wbgetentities` module of the MediaWiki Action API. It returns one entity, a batch, or a long id list, typed as `Entity`. The examples on this page use the client from the first block; later
+blocks reuse it.
 
 ```python
 import asyncio
@@ -33,7 +34,9 @@ exists: True
 
 The output above trims the description, which ends with the years Douglas Adams lived. Upstream quirk: Q42 currently answers no English label in any read shape, so `entity.label()` returns `None`; see [upstream quirks](upstream-quirks.md).
 
-The id accepts `Q`, `P`, and `L` ids in any letter case, the wiki URL form, and the entity URL form. The prefix letter is required: a bare number such as `"42"` raises `ConfigurationError` because the entity type would be guessed, and `M` (MediaInfo) ids are rejected. An id the API rejects raises `NotFoundError`.
+The id accepts `Q`, `P`, and `L` ids in any letter case, the wiki URL form, and the entity URL form. The prefix letter is required. A bare number such as `"42"` raises
+`ConfigurationError` because the entity type would be guessed, and `M`
+(MediaInfo) ids are rejected. An id the API rejects raises `NotFoundError`.
 
 Pass entity parts with `select=` (mapped to the API's `props` parameter) and the remaining parameters through `params`:
 
@@ -74,7 +77,11 @@ batch P31 instance of
 batch Q42 (no en label)
 ```
 
-With `redirects=yes` (the default), a redirect id answers with the entity of its target: the API keys the `entities` member by the target and reports the mapping in its `redirects` member. The client reads that member, so the redirected entity stays in the result under the id you asked for, and its `id` attribute carries the target id.
+With `redirects=yes` (the default), a redirect id answers with the entity
+of its target. The API keys the `entities` member by the target and reports
+the mapping in its `redirects` member. The client reads that member, so the
+redirected entity stays in the result under the id you asked for, and its
+`id` attribute carries the target id.
 
 ## Iterate a long id list
 
@@ -120,7 +127,9 @@ content_type: text/turtle chars: 733963
 
 `get()` returns an `EntityDataResult`. For `format="json"` (the default) the `entity` field carries the parsed `Entity`, in the same shape as `wbgetentities`. For `jsonld`, `rdf`, `nt`, `ttl`, and `n3` the `document` field carries an `EntityDataDocument` with the raw `text` and the answered `content_type`. Other suffixes answer 415, so `format` is validated on the client side. `revision=` serves an old revision id; an unknown revision answers 404. A redirect id answers with the entity of its target, resolved through the payload's `redirects` member, and `result.id` stays the id you asked for.
 
-`negotiate()` walks the content-negotiation route: `/entity/{id}` on the configured host answers 303 to `Special:EntityData` based on the `Accept` header, and the client follows the redirect.
+`negotiate()` walks the content-negotiation route. `/entity/{id}` on the
+configured host answers 303 to `Special:EntityData` based on the `Accept`
+header, and the client follows the redirect.
 
 ```python
 document = await client.entity_data.negotiate("Q42", accept="text/turtle")

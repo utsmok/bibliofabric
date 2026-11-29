@@ -77,7 +77,7 @@ The count reflects the live index on 2026-11-29 and moves over time. When to pre
 |---|---|---|
 | `client.query` | `ArxivEntry` | `search`, `iterate`, `collect`, `first`, `get`, `batch_get`, `count` |
 
-There are no server-side filters or `select`: the API has one query string and an `id_list`. The helpers `clause()`, `date_range()`, and `combine()` build query strings; `parse_feed()` and `ArxivUnwrapper` expose the raw feed for custom parsing. `client.query.get()` accepts new-style ids (`1706.03762`), old-style ids (`hep-th/9711200`), versions (`1706.03762v1`), and the `arXiv:` and `https://arxiv.org/abs/` forms.
+There are no server-side filters or `select`, because the API has one query string and an `id_list`. The helpers `clause()`, `date_range()`, and `combine()` build query strings; `parse_feed()` and `ArxivUnwrapper` expose the raw feed for custom parsing. `client.query.get()` accepts new-style ids (`1706.03762`), old-style ids (`hep-th/9711200`), versions (`1706.03762v1`), and the `arXiv:` and `https://arxiv.org/abs/` forms.
 
 ## Examples
 

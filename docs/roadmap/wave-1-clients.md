@@ -80,7 +80,7 @@ Before starting new packages, two high-value additions belong in existing
 packages.
 
 `bibliofabric.crossref` gains a resource client for the Crossref Data
-Citation API (`/beta/datacitations/` → GA late 2026), replacing the sunset
+Citation API (`/beta/datacitations/`, GA late 2026), replacing the sunset
 Event Data API, and typed helpers for the Retraction Watch records embedded
 in Crossref `/works` (`updated-by` / `update-type:retraction` with
 `source: retraction-watch`).
@@ -122,8 +122,8 @@ Upstream quirks:
   `?affiliation=...` (mid-2026 default `single_search`), trusting entries with
   `chosen: true`.
 - Provide an optional Zenodo JSON dump loader (~115k records) for offline
-  `<1 ms` lookups and legacy Crossref Funder ID (`10.13039/...`) → ROR
-  crosswalks.
+  `<1 ms` lookups and legacy Crossref Funder ID to ROR
+  crosswalks (`10.13039/...`).
 - Verified 2026-11-27: the dump holds about 152,000 records. A rejected
   request (unknown filter key, page above 500, malformed `query.advanced`)
   answers HTTP 200 with an `errors` body. `query` and `query.advanced`

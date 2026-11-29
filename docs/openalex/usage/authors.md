@@ -8,8 +8,6 @@ from bibliofabric.openalex import OpenAlexClient
 client = OpenAlexClient()
 ```
 
-Later blocks reuse this `client`.
-
 ```python
 author = await client.authors.get("A5089275346")
 print(author.id, "|", author.display_name)

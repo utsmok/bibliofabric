@@ -1,6 +1,7 @@
 # Utility modules
 
-`client.utilities` wraps the small read modules of the Action API: `wbavailablebadges`, `wbformatentities`, `wbformatvalue`, `wbparsevalue`, `wbsgetsuggestions`, and `wbcheckconstraints`. Every method raises on an HTTP 200 error body instead of returning an empty answer: `no-such-entity` becomes `NotFoundError`, `ratelimited` becomes `RateLimitError`, and every other error envelope becomes `APIError`. This page assumes the client from the first block; later blocks reuse it.
+`client.utilities` wraps the small read modules of the Action API: `wbavailablebadges`, `wbformatentities`, `wbformatvalue`, `wbparsevalue`, `wbsgetsuggestions`, and `wbcheckconstraints`. Every method raises on an HTTP 200 error body instead of returning an empty answer: `no-such-entity` becomes `NotFoundError`, `ratelimited` becomes `RateLimitError`, and every other error envelope becomes `APIError`. The examples on this page use the client from the first block; later
+blocks reuse it.
 
 ```python
 import asyncio
@@ -53,7 +54,9 @@ print(html)
 hello
 ```
 
-`parse_value()` goes the other way: it parses serialized values against a datatype and returns `ParsedValue` records with the `raw` input, the parsed `value`, and the value `type`.
+`parse_value()` goes the other way. It parses serialized values against a
+datatype and returns `ParsedValue` records with the `raw` input, the parsed
+`value`, and the value `type`.
 
 ```python
 parsed = await client.utilities.parse_value(["Q42"], datatype="wikibase-item")

@@ -68,7 +68,7 @@ Nanometre-scale thermometry in a living cell
 
 In a Jupyter cell you can also `await` the async client directly, because
 the cell runs inside the loop. The how-to pages on this site write their
-snippets in that form: they create a `client` once and then `await` calls
+snippets in that form. They create a `client` once and then `await` calls
 at the top level. To run such a snippet as a script, wrap it in
 `async def main()` and call `asyncio.run(main())`, as the quick start does.
 

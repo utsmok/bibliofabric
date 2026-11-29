@@ -35,9 +35,9 @@ is issued. All live tests run without a key.
 `GET /paper/{id}?fields=openAccessDoi` keyless answers HTTP 400 with
 `{"error": "Unrecognized or unsupported fields: [openAccessDoi]"}`. The
 same happens for `embedding`, and on the author routes for
-`normalizedAffiliations` and `aliases` (2026-11-28). The fields exist and
-are documented; they are only served to keys with the right access.
-bibliofabric.semanticscholar models these fields and lets the API decide.
+`normalizedAffiliations` and `aliases` (2026-11-28). The fields exist and are documented; they are only served to keys with the
+right access. bibliofabric.semanticscholar models these fields and sends
+them to the API.
 
 ## Paper ids
 
@@ -50,7 +50,7 @@ bibliofabric.semanticscholar models these fields and lets the API decide.
 - `PMCID:PMC4221854` answered 404 twice even though the same paper's
   `externalIds` lists that PubMedCentral id. `PubMedCentral:` was not
   verifiable for the same reason. bibliofabric.semanticscholar passes all id forms
-  through unchanged; the API decides what it accepts.
+  through unchanged; a form the API does not accept answers 404.
 - Unknown ids answer HTTP 404 with `{"error": "Paper with id ... not
   found"}`, which the client maps to `NotFoundError`.
 
@@ -74,12 +74,12 @@ client chunks automatically.
   whose `offset + page size` reaches 10,000 with `ConfigurationError`.
 - `/paper/search/bulk` answers `{total, token, data}` and returns up to
   1000 records per call; the route takes no `limit` parameter.
-  Continuation works: the opaque `token` was passed back and the next
+  Continuation works. The opaque `token` was passed back and the next
   1000-record page came back with a fresh token on 2026-11-27. The last
   page answers `"token": null`, which ends `bulk_iterate()`. If the API
   answers the same token twice, `bulk_iterate()` raises `APIError`
   instead of looping.
-- The relevance-search route is the hardest to reach without a key: it
+- The relevance-search route is the hardest to reach without a key. It
   stayed at 429 through the 2026-11-27 study window (10 attempts), and on
   2026-11-29 a single attempt out of eight answered 200 with
   `{total, offset, next, data}`. The envelope matches the documentation.
@@ -105,7 +105,9 @@ shape varies.
 
 The recommendations routes live on their own base URL (`/recommendations/v1`). `GET /papers/forpaper/{id}` and `POST /papers/` both answered 200 keyless on 2026-11-27 and again on 2026-11-29, and answer `{"recommendedPapers": [...]}`. A body without that key raises `APIError` with the response attached.
 
-The datasets routes also have their own base URL (`/datasets/v1`). `GET /release` answered a plain array of release id strings (207 releases on 2026-11-29, from `2022-05-10`), and `GET /release/latest` answered `{release_id, datasets: [...]}` (11 datasets on 2026-11-24). The old `/datasets/v1/datasets` route answers 404; it is gone. `GET /release/latest/dataset/abstracts` answered HTTP 401 keyless, so dataset file listings and diffs need an API key, and the framework raises `AuthError` for the status. The client sends the requests anyway and lets the API decide. A release list that is not a JSON array raises `APIError`.
+The datasets routes also have their own base URL (`/datasets/v1`). `GET /release` answered a plain array of release id strings (207 releases on 2026-11-29, from `2022-05-10`), and `GET /release/latest` answered `{release_id, datasets: [...]}` (11 datasets on 2026-11-24). The old `/datasets/v1/datasets` route answers 404; it is gone. `GET /release/latest/dataset/abstracts` answered HTTP 401 keyless, so dataset file listings and diffs need an API key, and the framework raises
+`AuthError` for the status. The client sends the requests anyway and reports
+the API's error. A release list that is not a JSON array raises `APIError`.
 
 ## Model field names
 

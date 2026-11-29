@@ -8,7 +8,7 @@ the working directory, so the same code runs with and without credentials.
 ## How a client finds its settings
 
 Calling `OpenAlexClient()` with no arguments builds an `OpenAlexSettings`
-object. That object reads `OPENALEX_`-prefixed environment variables and a
+The settings object reads `OPENALEX_`-prefixed environment variables and a
 `.env` file in the working directory. Real environment variables win over
 `.env`, and constructor arguments win over both:
 
@@ -55,14 +55,14 @@ client's settings reference states the value. Three more fields exist on the
 base class for special cases (`connect_timeout`, `follow_redirects`, and
 `rate_limits`); they are documented in the core settings reference.
 
-Retries, rate limits, and the exceptions these fields govern are covered in
+Retries, rate limits, and the exceptions that these fields govern are covered in
 [Errors and retries](errors.md).
 
 ## All sixteen clients
 
-Verified by importing every subpackage and reading each settings class's
-`model_fields` and `model_config`. No API in the list requires credentials;
-the optional ones raise no error when unset, but the API may answer slower
+The table comes from importing every subpackage and reading each settings
+class's `model_fields` and `model_config`. No API in the list requires
+credentials; the optional ones raise no error when unset, but the API may answer slower
 or with lower rate limits.
 
 | Subpackage | Async client | Sync client | Settings class | Prefix | Credentials |

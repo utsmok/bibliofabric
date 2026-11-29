@@ -1,9 +1,9 @@
 # Identifiers
 
-Every client accepts the identifier spellings people actually paste: `get()`
+Every client accepts the identifier spellings that people actually paste: `get()`
 calls take resolver URLs, prefixed forms, and bare identifiers. The
 `bibliofabric` package also exports normalizers, one function per identifier
-type, so you can canonicalize identifiers before you compare or key records.
+type, so that you can canonicalize identifiers before you compare or key records.
 This page shows each normalizer with its real result and lists which clients
 accept which identifier in `get()`.
 
@@ -160,8 +160,8 @@ document the accepted spellings and the quirks.
 | ISNI | No `get()` route; `find_by_external_id` on [ROR](../ror/organizations.md) |
 | GND, VIAF | No client route; search Wikidata for the property that carries them |
 
-The spelling a client accepts is not always the full set the normalizer
-accepts. OpenAlex, for example, takes bare ISSNs and `issn:` values for
+The spelling that a client accepts is not always the full set that the
+normalizer accepts. OpenAlex, for example, takes bare ISSNs and `issn:` values for
 sources but not Portal URLs, so normalize once and pass the bare form when
 you chain clients:
 

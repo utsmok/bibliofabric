@@ -24,9 +24,9 @@ client lists the few resources where the API has no route for one of them.
 | `batch_get(ids)` | a dict keyed by id | the last chunk |
 
 When an API has no route for a method, the call raises `ConfigurationError`
-before any request goes out. Europe PMC serves each article by id and has no
-article search, so the call fails at once with a message that names the
-method:
+before any request goes out. Europe PMC serves each article by id, and its
+search route lives on the separate `client.search` resource, so the call
+fails at once with a message that names the method:
 
 ```python
 from bibliofabric import ConfigurationError
@@ -72,8 +72,8 @@ credentials of all sixteen clients.
 
 ## Identifiers in the form you have them
 
-`get()` accepts a bare identifier and its common URL form, so you can pass a
-DOI copied from a browser. The normalizers in `bibliofabric` clean identifiers
+`get()` accepts a bare identifier and its common URL form, so that you can
+pass a DOI copied from a browser. The normalizers in `bibliofabric` clean identifiers
 that arrive in other forms, such as an ORCID iD from a spreadsheet or an ISSN
 without its hyphen:
 
@@ -99,7 +99,7 @@ that each client accepts.
 Calls return Pydantic models, so `work.primary_title` is a string or `None`,
 `work.is_referenced_by_count` is an integer, and dates arrive as `datetime`
 objects. Your editor completes the attribute names, and a `ValidationError`
-tells you when the API answered with a field the model doesn't know.
+tells you when the API answered with a field that the model doesn't know.
 [Results and models](results.md) shows what the models parse and how to
 serialize them.
 

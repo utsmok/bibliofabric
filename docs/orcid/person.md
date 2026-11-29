@@ -26,7 +26,7 @@ other names: ['Thom Hickey']
 ```
 
 Every element carries `put-code`, `path`, `visibility`, and its
-`source`, so you can tell a researcher-asserted claim from one imported
+`source`, so that you can tell a researcher-asserted claim from one imported
 by a client (`source.source_client_id`).
 
 ## Read one sub-section

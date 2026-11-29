@@ -9,7 +9,7 @@ client = OpenAireClient()
 ```
 
 Later blocks reuse this `client`. In your own scripts, open it with
-`async with OpenAireClient() as client:` so the HTTP session closes.
+`async with OpenAireClient() as client:` so that the HTTP session closes.
 
 ```python
 page = await client.scholix.search_links(
@@ -50,7 +50,7 @@ print(page.total, "links")
 
 `search_links_v2()` and `iterate_links_v2()` force the V2 endpoint directly.
 
-Passing `from_date` or `to_date` raises `ConfigurationError` before a request goes out: V3 returns zero rows for date filters and V2 silently ignores date parameters. Filter results by `link_publication_date` client-side, or query Graph V4 research products with `from_publication_date` and `to_publication_date`.
+Passing `from_date` or `to_date` raises `ConfigurationError` before a request goes out. V3 returns zero rows for date filters and V2 silently ignores date parameters. Filter results by `link_publication_date` client-side, or query Graph V4 research products with `from_publication_date` and `to_publication_date`.
 
 ## Providers and publishers
 

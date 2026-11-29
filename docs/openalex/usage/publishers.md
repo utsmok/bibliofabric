@@ -1,14 +1,12 @@
 # Publishers
 
-`client.publishers` talks to the `/publishers` endpoint and returns `Publisher` models. Publisher hierarchies are trees: `lineage` lists the ancestors nearest first, and `hierarchy_level` selects top-level publishers (0) or their children. Later blocks reuse the `client` from the first block.
+`client.publishers` talks to the `/publishers` endpoint and returns `Publisher` models. Publisher hierarchies are trees. `lineage` lists the ancestors nearest first, and `hierarchy_level` selects top-level publishers (0) or their children. Later blocks reuse the `client` from the first block.
 
 ```python
 from bibliofabric.openalex import OpenAlexClient
 
 client = OpenAlexClient()
 ```
-
-Later blocks reuse this `client`.
 
 ```python
 publisher = await client.publishers.get("P4310319900")

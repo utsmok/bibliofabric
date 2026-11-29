@@ -3,8 +3,6 @@
 The Index API v2 (`https://api.opencitations.net/index/v2`) stores who cites whom. `client.index` exposes one method per documented operation; every method sends one GET and returns the complete result. Later blocks on this page reuse the `client` created here.
 
 ```python
-import asyncio
-
 from bibliofabric.opencitations import OpenCitationsClient
 
 client = OpenCitationsClient()
@@ -24,11 +22,11 @@ print(row.cited_identifiers[:2])
 
 ## Get citations and references
 
-`citations(id)` returns the incoming citations of one entity: every row records a reference in which the entity is cited. `references(id)` returns the outgoing references. Each `Citation` row carries `oci`, the space-separated `citing` and `cited` identifier strings (also parsed into `citing_identifiers` and `cited_identifiers`), the `creation` date (which may be partial, `2013-07`), the `timespan` duration (which may be negative), and the `"yes"`/`"no"` self-citation flags `journal_sc` and `author_sc`.
+`citations(id)` returns the incoming citations of one entity. Every row records a reference in which the entity is cited. `references(id)` returns the outgoing references. Each `Citation` row carries `oci`, the space-separated `citing` and `cited` identifier strings (also parsed into `citing_identifiers` and `cited_identifiers`), the `creation` date (which may be partial, `2013-07`), the `timespan` duration (which may be negative), and the `"yes"`/`"no"` self-citation flags `journal_sc` and `author_sc`.
 
 `id` is a prefixed identifier. The Index API accepts `doi:`, `omid:`, `pmid:`, `issn:`, and `isbn:`. A bare DOI or resolver URL (`10.1038/nature12373`, `https://doi.org/10.1038/nature12373`) and a hyphenated bare ISSN gain their prefix in the client; anything else, including `openalex:` ids, raises `ConfigurationError` before a request is sent.
 
-An unknown identifier is not an error: the API answers 200 with `[]` and the method returns an empty list. The client percent-encodes the identifier for the URL path, so a DOI that contains `#`, `?`, parentheses, or angle brackets arrives whole.
+An unknown identifier is not an error. The API answers 200 with `[]`, and the method returns an empty list. The client percent-encodes the identifier for the URL path, so a DOI that contains `#`, `?`, parentheses, or angle brackets arrives whole.
 
 ## Look up one citation by OCI
 

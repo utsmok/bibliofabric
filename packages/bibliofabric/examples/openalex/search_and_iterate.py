@@ -1,6 +1,6 @@
 """Filter models, scoped search, and cursor iteration.
 
-Run: uv run packages/bibliofabric/examples/openalex/search_and_iterate.py  (a key is needed for iterate)
+Run: uv run python packages/bibliofabric/examples/openalex/search_and_iterate.py  (a key is needed for iterate)
 """
 
 import asyncio

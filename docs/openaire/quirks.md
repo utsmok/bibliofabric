@@ -24,7 +24,7 @@ OpenAire enforces all three caps client-side (`GRAPH_DIALECT.max_page_size = 100
   date value. `/v2/Links` has no `from`/`to` parameters at all and silently
   ignores them (returning unfiltered links). Passing `from_date` or `to_date`
   to Scholix search or iterate methods raises `ConfigurationError` immediately
-  so callers never receive silent zero-row or unfiltered results; filter results
+  so that callers never receive silent zero-row or unfiltered results; filter results
   by `link_publication_date` client-side instead, or query Graph V4 research
   products with `from_publication_date` / `to_publication_date`.
 

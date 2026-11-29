@@ -93,8 +93,8 @@ read the next page.
 
 ## Discover the schema
 
-Introspection is open, so you can list the fields of the `Query` type and
-their arguments instead of guessing.
+Introspection is open, so that you can list the fields of the `Query`
+type and their arguments instead of guessing.
 
 ```python
 schema = await client.graphql.query("{ __schema { queryType { fields { name } } } }")

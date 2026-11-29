@@ -13,7 +13,7 @@ client = RorClient()
 ```
 
 Later blocks reuse this `client`. In your own scripts, open it with
-`async with RorClient() as client:` so the HTTP session closes. The sync
+`async with RorClient() as client:` so that the HTTP session closes. The sync
 twin `RorSyncClient` runs the same calls without `await`.
 
 ## Get one record

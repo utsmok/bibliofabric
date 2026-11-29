@@ -14,9 +14,13 @@ All Action API errors, soft and hard, answer with HTTP 200 and an `{"error": {co
 
 - `wbgetentities` accepts at most 50 ids per request (`toomanyvalues`, lowlimit 50). `batch_get()` and `iterate_ids()` chunk at 50.
 - Unknown ids answer in two ways (verified 2026-11-28). An item id above the highest item number, and an unknown form or sense id, fail the whole `wbgetentities` request with `no-such-entity`, and the error body names the id as `id`. A deleted or never-used item id below that number (`Q54446106`), and an unknown lexeme or property id, answer with success and a `{"id": ..., "missing": ""}` stub. `get()` raises `NotFoundError` for both. `batch_get()` leaves stub ids out of its result and raises for a rejected request; `iterate_ids()` with `on_error="skip"` drops and records both kinds.
-- `redirects` accepts `yes` and `no` (default `yes`); the values `0`, `1`, and the empty string answer `badvalue`. With `redirects=no` a redirect id answers as a stub entity (`info` only). With `redirects=yes` a redirect id answers with the entity of its target: the `entities` member is keyed by the target id, and a separate `redirects` member maps each requested id to its target. bibliofabric.wikidata reads that member, so `batch_get()` keys the entity under the id you asked for and `entity_data.get()` reports the requested id in `result.id`.
+- `redirects` accepts `yes` and `no` (default `yes`); the values `0`, `1`, and the empty string answer `badvalue`. With `redirects=no` a redirect id answers as a stub entity (`info` only). With `redirects=yes` a redirect id answers with the entity of its target.
+  The `entities` member is keyed by the target id, and a separate `redirects`
+  member maps each requested id to its target. bibliofabric.wikidata reads that member, so `batch_get()` keys the entity under the id you asked for and `entity_data.get()` reports the requested id in `result.id`.
 - `wbgetclaims`'s `rank` accepts `deprecated`, `normal`, and `preferred`. The value `valid` answers `badvalue`, so `ClaimsClient` rejects it before sending.
-- `wbsearchentities` reports no total: `searchinfo` carries `search` and `offset` only. `count()` is therefore not supported, and `iterate()` walks `continue` offsets until an empty page.
+- `wbsearchentities` reports no total. `searchinfo` carries `search` and
+  `offset` only. `count()` is therefore not supported, and `iterate()` walks
+  `continue` offsets until an empty page.
 - `wbformatentities` returns HTML links per id; `wbparsevalue` parses values against a `datatype`; `wbavailablebadges` takes no `titles` or `site` parameters (it warns and returns all badges).
 - Multi-value parameters accept pipe-joined values (`ids=Q42|P31`); bibliofabric.wikidata joins sequences with `|`.
 
@@ -24,14 +28,21 @@ All Action API errors, soft and hard, answer with HTTP 200 and an `{"error": {co
 
 - `wiki/Special:EntityData/{id}.{format}` serves the full entity per format: `json` (200 `application/json`, same shape as `wbgetentities`), `jsonld`, `rdf`, `nt`, `ttl`, and `n3`. The suffixes `nquads`, `trig`, and `svg` answer 415.
 - `revision=<old revid>` serves that revision; an unknown revision answers 404 with an HTML page, an invalid id answers 400 with `Invalid ID: ...`. The route works for items, properties, and lexemes (`L2.json`).
-- `Special:EntityData?ids=Q42|Q5&format=json` answers HTML: the `ids` parameter is not a JSON route, so the client fetches one entity per request.
+- `Special:EntityData?ids=Q42|Q5&format=json` answers HTML. The `ids`
+  parameter is not a JSON route, so the client fetches one entity per
+  request.
 - `https://www.wikidata.org/entity/Q42` answers 303 to `Special:EntityData/Q42.ttl` under `Accept: text/turtle`; `client.entity_data.negotiate()` follows that redirect.
-- `https://query.wikidata.org/bigdata/ld/wd/Q42`, `.ttl`, and `.jsonld` all answer 404 (verified 2026-11-28): the linked-data endpoint of the query service is gone.
+- `https://query.wikidata.org/bigdata/ld/wd/Q42`, `.ttl`, and `.jsonld` all
+  answer 404 (verified 2026-11-28). The linked-data endpoint of the query
+  service is gone.
 
 ## REST suggest and lexeme routes (verified 2026-11-28)
 
 - `/suggest/items` and `/suggest/properties` answer the same result shape as `/search/items` (match type can be `alias`). The query parameter is `q`; `search=` answers 400 `parameter-validation-failed`.
-- The lexeme routes live only under `/w/rest.php/wikibaselexeme/v0`: `/entities/lexemes/L2` answers 200 with `{id, lemmas, lexical_category, language, statements, forms, senses}`, where `lexical_category` and `language` are bare item ids. The same path under `wikibase/v1` answers 404, and `/entities/forms/{id}` and `/entities/senses/{id}` answer `rest-no-match`.
+- The lexeme routes live only under `/w/rest.php/wikibaselexeme/v0`.
+  `/entities/lexemes/L2` answers 200 with `{id, lemmas, lexical_category,
+  language, statements, forms, senses}`, where `lexical_category` and
+  `language` are bare item ids. The same path under `wikibase/v1` answers 404, and `/entities/forms/{id}` and `/entities/senses/{id}` answer `rest-no-match`.
 
 ## Action utility modules (verified 2026-11-27/28)
 
@@ -44,7 +55,15 @@ All Action API errors, soft and hard, answer with HTTP 200 and an `{"error": {co
 
 ## Term data on 2026-11-27
 
-The item Q42 answered with no English label in any read shape (Action API with and without `languages=en`, REST item payload, and the REST `/labels/en` route), while `wbsearchentities` still matched it on the English label and the English description answered normally. The two helpers behave differently in that case: the model helper `Entity.label()` returns `None` when the label map has no entry, and the REST route `client.items.label()` raises `NotFoundError` because the route answers 404 `resource-not-found` (re-verified 2026-11-29). Neither helper falls back to another language; the `_with_fallback` routes do.
+The item Q42 answered with no English label in any read shape (Action API
+with and without `languages=en`, REST item payload, and the REST
+`/labels/en` route), while `wbsearchentities` still matched it on the English
+label and the English description answered normally. The two helpers behave
+differently in that case. The model helper `Entity.label()` returns `None`
+when the label map has no entry, and the REST route `client.items.label()`
+raises `NotFoundError` because the route answers 404 `resource-not-found`
+(re-verified 2026-11-29). Neither helper falls back to another language; the
+`_with_fallback` routes do.
 
 ## REST API paths
 
@@ -54,7 +73,10 @@ The `_fields` query parameter that the OpenAPI document lists for the entity GET
 
 The `labels_with_language_fallback` and `descriptions_with_language_fallback` routes answer HTTP 307 when another language serves the term (a request for `simple` redirected to the fallback chain). The term methods follow redirects.
 
-The REST statement payload differs from the Action API claim: `property` arrives as a `{id, data_type}` object in entity payloads and as a string in the per-statement route, and value `content` is absent for `somevalue` and `novalue` snaks. The models accept both shapes. Lexemes live under a separate prefix (`/w/rest.php/wikibaselexeme/v0`), where `client.lexemes.get()` reads one lexeme. `wbgetentities` reads lexemes by id too.
+The REST statement payload differs from the Action API claim. `property`
+arrives as a `{id, data_type}` object in entity payloads and as a string in
+the per-statement route, and value `content` is absent for `somevalue` and
+`novalue` snaks. The models accept both shapes. Lexemes live under a separate prefix (`/w/rest.php/wikibaselexeme/v0`), where `client.lexemes.get()` reads one lexeme. `wbgetentities` reads lexemes by id too.
 
 ## SPARQL query service
 

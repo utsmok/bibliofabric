@@ -1,6 +1,6 @@
 # OpenCitations
 
-The OpenCitations client (`bibliofabric.opencitations`) is a Python client for the [OpenCitations Index API v2](https://opencitations.net/index/api/v2) and the [Meta API v1](https://opencitations.net/meta/api/v1), plus the SPARQL endpoint of each dataset. The Index API answers who cites whom; the Meta API answers the bibliographic metadata behind those citations. Every call returns typed Pydantic models, and the client validates the prefixed identifiers before a request is sent. It ships an async client and a generated sync twin with the same API. Install follows the [setup guide](../guide/setup.md).
+The OpenCitations client (`bibliofabric.opencitations`) is a Python client for the [OpenCitations Index API v2](https://opencitations.net/index/api/v2) and the [Meta API v1](https://opencitations.net/meta/api/v1), plus the SPARQL endpoint of each dataset. The Index API records who cites whom; the Meta API holds the bibliographic metadata behind those citations. Every call returns typed Pydantic models, and the client validates the prefixed identifiers before a request is sent. It ships an async client and a generated sync twin with the same API. Install follows the [setup guide](../guide/setup.md).
 
 ## Credentials
 
@@ -29,7 +29,7 @@ async def main():
 asyncio.run(main())
 ```
 
-A bare DOI works; the client adds the `doi:` prefix. Every operation answers with the complete result, because neither API pages. The script prints:
+A bare DOI works; the client adds the `doi:` prefix. Every operation returns the complete result, because neither API pages. The script prints:
 
 ```text
 57 06012708740-06180334099
@@ -72,7 +72,7 @@ Neither API pages, so the resources carry one method per upstream operation inst
 | `client.index` | `Citation` rows, `int` counts | `citations()`, `references()`, `citation(oci)`, `citation_count()`, `reference_count()`, `venue_citation_count()`, `sparql()`, `sparql_text()` |
 | `client.meta` | `MetadataRecord` rows | `metadata(ids)`, `author()`, `editor()`, `sparql()`, `sparql_text()` |
 
-Row operations accept `require`, `filter`, `sort`, and `format="csv"`. `metadata()` takes a list of identifiers and packs them into one request. An unknown identifier is not an error: row operations answer `[]`, counts answer `0` or `None`.
+Row operations accept `require`, `filter`, `sort`, and `format="csv"`. `metadata()` takes a list of identifiers and packs them into one request. An unknown identifier is not an error. Row operations return `[]`, and counts return `0` or `None`.
 
 ## Examples
 

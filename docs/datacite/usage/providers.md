@@ -31,8 +31,8 @@ DATACITE | DataCite | direct_member | EMEA
 ```
 
 `memberType` distinguishes `direct_member`, `consortium`,
-`consortium_organization`, and `for_profit` members, and `rorId` carries
-the provider's ROR identifier when one exists.
+`consortium_organization`, `member_only`, and `developer` members, and
+`rorId` carries the provider's ROR identifier when one exists.
 
 ## Search providers
 
@@ -52,7 +52,7 @@ print(page.total, "EMEA consortia; first:", page.results[0].symbol)
 ```
 
 `ProviderFilters` covers `member_type`, `region`, `organization_type`,
-`focus_area`, `non_profit_status`, `consortium_id`, and `year`.
+`focus_area`, `has_required_contacts`, `consortium_id`, and `year`.
 
 ## Read the DOIs of one provider
 

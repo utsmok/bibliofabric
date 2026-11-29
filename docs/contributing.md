@@ -17,7 +17,8 @@ uv sync --all-packages --all-groups
 uv run pre-commit install
 ```
 
-This installs `bibliofabric` in editable mode along with the `dev` (`pytest`,
+The `uv sync` command installs `bibliofabric` in editable mode along with
+the `dev` (`pytest`,
 `pytest-asyncio`, `pytest-httpx`, `ruff`, `ty`, `unasync`) and `docs`
 (`mkdocs`, `mkdocs-material`, `mkdocstrings`) dependency groups. The
 `pre-commit install` command installs the hook that runs

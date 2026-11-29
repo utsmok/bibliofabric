@@ -47,7 +47,7 @@ total: 520 | page: 2
 
 `institution_name` is a list, and many records carry none. A page past
 the total answers an empty result list with the total intact. Keep
-`page_size` at 100 or below: a larger `rows` value makes the server
+`page_size` at 100 or below. A larger `rows` value makes the server
 answer HTTP 500 with a Solr exception (verified 2026-11-27).
 
 `iterate()` walks pages until `limit` records are read.

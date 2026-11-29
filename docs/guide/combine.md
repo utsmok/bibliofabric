@@ -9,7 +9,7 @@ output the run produced. Which identifier each `get()` accepts is listed in
 ## Follow one DOI through three citation indexes
 
 Crossref gives the published record, OpenAlex adds citation counts and open
-access flags, and OpenCitations reports what its citation index knows about
+access flags, and OpenCitations reports what its citation index holds for
 the same paper. All three accept the DOI, and the resolver URL form works
 for all of them.
 
@@ -117,10 +117,10 @@ client to the chain.
 
 ## Trace one journal from its ISSN
 
-The ISSN Portal knows the title and its ISSN-L cluster, DOAJ says whether
+The ISSN Portal stores the title and its ISSN-L cluster, DOAJ says whether
 the journal is open access, and OpenAlex sources reports how many works it
 indexes. The Portal URL normalizes to the bare ISSN once, and the bare form
-works everywhere downstream, which is the form OpenAlex sources expects.
+works everywhere downstream, which is the form that OpenAlex sources accepts.
 
 ```python
 import asyncio

@@ -53,7 +53,8 @@ the model reference lists them all.
 
 `dois(id)` runs a `/dois` search filtered by `client-id`, the same request
 the `/clients/{id}/dois` route serves. Every `search()` keyword argument
-forwards, so you can add `query`, `sort`, `select`, and `filters=` on top.
+forwards, so that you can add `query`, `sort`, `select`, and `filters=` on
+top.
 
 ```python
 dois = await client.clients.dois("cern.zenodo", page_size=3)

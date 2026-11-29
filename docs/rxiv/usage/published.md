@@ -25,7 +25,9 @@ print(
 10.64898/2026.03.19.712977 -> 10.1111/pce.71008 | Plant, Cell & Environment
 ```
 
-Note that `get()` wants the DOI the API knows. BioRxiv posts from 2026 on carry new `10.64898/...` preprint DOIs, and some of those resolve only through the published DOI.
+Note that `get()` sends the DOI you pass unchanged, so use a DOI the API
+resolves. BioRxiv posts from 2026 on carry new `10.64898/...` preprint DOIs,
+and some of those resolve only through the published DOI.
 
 ## List publications in a date window
 

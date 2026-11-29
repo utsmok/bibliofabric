@@ -1,6 +1,7 @@
 # Claims and statements
 
-Wikidata serves statements in two shapes: the Action API shape through `client.claims`, and the Wikibase REST shape through `client.statements`. This page assumes the client from the first block; later blocks reuse it.
+Wikidata serves statements in two shapes: the Action API shape through `client.claims`, and the Wikibase REST shape through `client.statements`. The examples on this page use the client from the first block; later
+blocks reuse it.
 
 ```python
 import asyncio
@@ -34,7 +35,9 @@ Each `Claim` carries `mainsnak`, `rank`, `qualifiers` (a dict of property id to 
 
 ## Get the REST statements of an entity
 
-`client.statements` reads the same statements through the Wikibase REST API, typed as `RestStatement`. REST values are typed: `property` is a `{id, data_type}` object and `value` is a `{type, content}` object, with `content` set to `None` for `somevalue` and `novalue` snaks.
+`client.statements` reads the same statements through the Wikibase REST API, typed as `RestStatement`. REST values are typed. `property` is a `{id, data_type}` object and `value`
+is a `{type, content}` object, with `content` set to `None` for `somevalue`
+and `novalue` snaks.
 
 ```python
 statements = await client.statements.for_entity("Q42", property="P31")

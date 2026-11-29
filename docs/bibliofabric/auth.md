@@ -2,7 +2,7 @@
 
 Auth strategies implement the `AuthStrategy` protocol:
 `async_authenticate()` / `authenticate()` mutate the outgoing `httpx.Request`,
-and `async_close()` / `close()` release resources idempotently so a single
+and `async_close()` / `close()` release resources idempotently so that a single
 strategy instance works with both async and sync clients.
 
 | Strategy | Use case |

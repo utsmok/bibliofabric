@@ -9,7 +9,7 @@ client = OpenAireClient()
 ```
 
 Later blocks reuse this `client`. In your own scripts, open it with
-`async with OpenAireClient() as client:` so the HTTP session closes.
+`async with OpenAireClient() as client:` so that the HTTP session closes.
 
 ```python
 page = await client.projects.search(
@@ -29,7 +29,7 @@ for project in page.results:
   corda_____he::a4d55894818476b03fbeb92fa10feed5 | QNattyNet | Quantum-Native Communication Networks: from Quantum Message to Quantum Functioning
 ```
 
-The `funder` filter matches the full grant id form and returns no rows for `EC`; `funder_short_name` matches the short name and is what you want for the European Commission. Filter fields live in `ProjectsFilters` (`funder_short_name`, `funding_stream_id`, `country`, `start_year`, `organizations_id`, and more); unknown fields are rejected by pydantic.
+The `funder` filter matches the full grant id form and returns no rows for `EC`; `funder_short_name` matches the short name, so use it for the European Commission. Filter fields live in `ProjectsFilters` (`funder_short_name`, `funding_stream_id`, `country`, `start_year`, `organizations_id`, and more); unknown fields are rejected by pydantic.
 
 ## Sort projects
 
@@ -49,8 +49,8 @@ for project in page.results:
 100010414___::02f3125cd0aa77204ed8d7d361b67c6f 2023-01-01 EJPRD-2023-1
 ```
 
-Records whose dates tie keep upstream order, so equal `startDate` rows are
-not stable across runs.
+Rows whose dates tie keep whatever order the upstream returns, so equal
+`startDate` rows are not stable across runs.
 
 ## Get one project
 

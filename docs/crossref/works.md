@@ -152,7 +152,7 @@ retracted: 10.1016/0014-5793(92)81355-p True
 retraction entries: [('10.1016/0014-5793(94)80593-8', 'retraction-watch')]
 ```
 
-`Work.retractions` lists the notice DOIs and `Work.is_retracted` reports whether the work is currently retracted. A Crossmark update chain can also carry a `reinstatement` entry: the publisher withdrew the retraction and reinstated the work. A reinstatement dated after the newest retraction cancels it, so `is_retracted` returns `False` for a work that was retracted and later reinstated; the notices stay listed in `retractions`. With no reinstatement entry, any retraction reports the work as retracted.
+`Work.retractions` lists the notice DOIs and `Work.is_retracted` reports whether the work is currently retracted. A Crossmark update chain can also carry a `reinstatement` entry, which means the publisher withdrew the retraction and reinstated the work. A reinstatement dated after the newest retraction cancels it, so `is_retracted` returns `False` for a work that was retracted and later reinstated; the notices stay listed in `retractions`. With no reinstatement entry, any retraction reports the work as retracted.
 
 The retraction notices themselves are works with `update-to` entries. Search them with the `update_type` filter, as the example above does.
 

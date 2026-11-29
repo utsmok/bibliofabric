@@ -8,8 +8,6 @@ from bibliofabric.openalex import OpenAlexClient
 client = OpenAlexClient()
 ```
 
-Later blocks reuse this `client`.
-
 ```python
 topic = await client.topics.get("T10100")
 print(topic.id, "|", topic.display_name)

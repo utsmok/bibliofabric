@@ -9,7 +9,7 @@ client = OpenAireClient()
 ```
 
 Later blocks reuse this `client`. In your own scripts, open it with
-`async with OpenAireClient() as client:` so the HTTP session closes.
+`async with OpenAireClient() as client:` so that the HTTP session closes.
 
 ```python
 page = await client.research_products.search_links(

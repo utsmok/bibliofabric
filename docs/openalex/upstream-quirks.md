@@ -21,7 +21,7 @@ Highlights per entity:
 
 Two spec errors are more than omissions:
 
-- `content_url` in the spec is a nullable string; the live API returns `content_urls`, an object with `pdf` and `grobid_xml` keys. Wrong name and wrong type. OpenAlex models `Work.content_urls` as an object.
+- `content_url` in the spec is a nullable string; the live API returns `content_urls`, an object with `pdf` and `grobid_xml` keys. The spec has the wrong name and the wrong type. OpenAlex models `Work.content_urls` as an object.
 - The funder spec still says `grants_count`; the live API returns `awards_count`. OpenAlex models `Funder.awards_count`.
 
 OpenAlex's models use `extra="allow"` everywhere, so fields that are missing from the spec and from the models still survive parsing.
@@ -39,5 +39,5 @@ OpenAlex's models use `extra="allow"` everywhere, so fields that are missing fro
 - `funded_outputs` on awards returns raw OpenAlex work URLs as strings, while sibling relationships such as `funder` return structured objects.
 - Source `ids` no longer include a `fatcat` key. The removal was undocumented.
 - Filter names and entity field names often differ (`best_oa_location` field vs `best_open_version` filter; `open_access.is_oa` field vs top-level `is_oa` filter). The filter models encode the filter names, not the field names.
-- The polite pool is gone: since February 2026 OpenAlex ignores `mailto` and meters unkeyed traffic at $0.10/day per IP. See [errors, retries, and rate limits](errors.md).
+- The polite pool is gone. Since February 2026 OpenAlex ignores `mailto` and meters unkeyed traffic at $0.10/day per IP. See [errors, retries, and rate limits](errors.md).
 - The API has no version in its base URL and no changelog; breaking changes (field renames, removals) happen silently. Trust the live API over any static schema.

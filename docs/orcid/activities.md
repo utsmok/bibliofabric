@@ -12,7 +12,7 @@ top-level `await`, and the first block creates the `client` and the
 
 Works, fundings, and research resources group their summaries in `group`
 lists. The affiliation-style sections (employments, educations,
-memberships, and six more) use `affiliation-group[].summaries[]`, where
+memberships, and four more) use `affiliation-group[].summaries[]`, where
 each summary is wrapped as `{"education-summary": {...}}` and so on.
 Peer reviews nest three levels, `group[].peer-review-group[].peer-review-summary[]`.
 Every section model has a `put_codes()` helper that collects the put
@@ -109,8 +109,8 @@ for work in full:
 
 ## Read the other sections
 
-Every section has a reader with the same contract: the section model, or
-`None` when the record has none of that kind.
+Every section has a reader with the same contract. It returns the section
+model, or `None` when the record has none of that kind.
 
 | Method | Section | Element model |
 |---|---|---|

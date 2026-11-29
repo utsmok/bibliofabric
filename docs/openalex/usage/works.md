@@ -8,8 +8,6 @@ from bibliofabric.openalex import OpenAlexClient
 client = OpenAlexClient()
 ```
 
-Later blocks reuse this `client`.
-
 ```python
 work = await client.works.get("W2741809807")
 print(work.title, f"({work.publication_year})")
@@ -67,7 +65,7 @@ Common `WorksFilters` fields include `publication_year`, `is_oa`, `doi`, `cites`
 
 ## Corpus controls
 
-Three works-only query parameters select which records answer. They travel as arguments, not filters:
+Three works-only query parameters select which records the search returns. They travel as arguments, not filters:
 
 ```python
 page = await client.works.search(filters, corpus="expansion")

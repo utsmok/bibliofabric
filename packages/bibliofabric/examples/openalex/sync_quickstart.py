@@ -1,6 +1,6 @@
 """The sync client: the same calls without asyncio.
 
-Run: uv run packages/bibliofabric/examples/openalex/sync_quickstart.py
+Run: uv run python packages/bibliofabric/examples/openalex/sync_quickstart.py
 """
 
 from bibliofabric.openalex import OpenAlexSyncClient

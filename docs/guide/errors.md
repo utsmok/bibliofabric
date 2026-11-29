@@ -77,10 +77,10 @@ client uses jittered exponential backoff with the same cap. When the last
 attempt still fails, the exception reaches your code, and `RateLimitError`
 carries the last `Retry-After` value in `.retry_after`.
 
-Pass `retry=False` to disable retries for one call, or `retry=True` to retry
-a non-idempotent call such as a read-only `POST` batch request. For clients
-with OAuth tokens, a 401 triggers one automatic token refresh and retry
-before `AuthError` is raised.
+Pass `retry=False` to `client.request()` to disable retries for one call,
+or `retry=True` to retry a non-idempotent call such as a read-only `POST`
+batch request. For clients with OAuth tokens, a 401 triggers one automatic
+token refresh and retry before `AuthError` is raised.
 
 ## Skip bad records during a harvest
 
@@ -150,7 +150,7 @@ requests in flight, and `rate_limits` assigns a pace to a class of requests
 that a client routes separately, such as OpenAlex semantic search or OpenAIRE
 Scholix. Set a class to `None` to remove its cap.
 
-Three clients have limits the API controls, and their pages document the
+Three clients have limits that the API controls, and their pages document the
 details: [Crossref](../crossref/errors.md) (polite pool and
 `CROSSREF_MAILTO`), [OpenAlex](../openalex/errors.md) (keyed access and the
 daily budget 429), and [OpenAIRE](../openaire/errors.md) (anonymous versus
@@ -184,6 +184,6 @@ first message: Input should be a valid list
 ```
 
 A `get()` call raises the same exception, with the request and response
-attached, when the answer carries none of the keys the model declares. What
+attached, when the answer carries none of the keys that the model declares. What
 the models accept and where the raw JSON lives on a model is covered in
 [Results and models](results.md).

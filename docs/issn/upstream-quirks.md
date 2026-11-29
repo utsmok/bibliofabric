@@ -34,7 +34,7 @@ defaults to one request per second.
   `mainEntityOf`, `mainTitle`, `name`, `spatial`, `title`, `type`,
   `typeDct`, `url`. Cancelled records answer only `@context`, `id`,
   `identifiedBy`, `mainEntityOf`.
-- Identifier nodes cluster under `#ISSN`, `#ISSN-L` and `#KeyTitle` keys.
+- Identifier nodes cluster under `#ISSN`, `#ISSN-L`, and `#KeyTitle` keys.
   Key titles carry language tags of the `und-Latn` shape. Cancelled records
   answer one flat identifier node with `cancelledInFavorOf` instead.
 - Observed `format` values are `medium:Print` and `medium:Online`;
@@ -70,7 +70,7 @@ defaults to one request per second.
 
 - `/ltwa` renders the table with `page`, `page_size`, `order`, `sort` plus
   the form fields `search` and `languages` (ISO 639-2 codes).
-- The LTWA table only serves its form page sizes: 20, 30, 50 and 100 return
+- The LTWA table only serves its form page sizes: 20, 30, 50, and 100 return
   rows while 5 and 19 answer a page with an error alert and no table
   (probed 2026-11-29). The same holds for the search result list: a
   `page_size` outside 20/30/50/100 answers a page without a result list.

@@ -40,7 +40,10 @@ Each `DatasetSummary` carries `name`, `description`, and the latest documented s
 
 ## File URLs and diffs need a key
 
-`dataset()` returns one dataset of one release with its temporary pre-signed download links, and `diffs()` returns the files to apply between two releases. Both routes answer HTTP 401 keyless, which the client raises as `AuthError`; it sends the request anyway and lets the API decide:
+`dataset()` returns one dataset of one release with its temporary pre-signed
+download links, and `diffs()` returns the files to apply between two
+releases. Both routes answer HTTP 401 keyless; the client sends the request
+anyway and raises `AuthError` for that status:
 
 ```python
 dataset = await client.datasets.dataset("abstracts")

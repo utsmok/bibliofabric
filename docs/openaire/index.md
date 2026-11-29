@@ -64,7 +64,7 @@ Nanometre-scale thermometry in a living cell 2013-07-31
 
 Output captured on 2026-11-29. The project ids in the last three lines are
 unlinked records that the Graph serves first for an unfiltered `iterate()`;
-[projects guide](usage/projects.md) shows how to narrow them.
+the [projects guide](usage/projects.md) shows how to narrow them.
 
 ## Sync quick start
 

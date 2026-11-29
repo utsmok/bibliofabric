@@ -2,7 +2,7 @@
 
 `BaseApiSettings` is a [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)
 model holding the client's tunables. Subclass it per API, set an `env_prefix`
-so the environment variables cannot collide across libraries, and add
+so that the environment variables cannot collide across libraries, and add
 API-specific fields.
 
 ```python

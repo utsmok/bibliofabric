@@ -2,7 +2,7 @@
 
 This catalog evaluates scholarly literature, citation graph, preprint, research
 data, software, open-access, and research-integrity APIs against 2025 to 2026
-platform status and `bibliofabric` 0.7 capabilities.
+platform status and `bibliofabric` 0.9 capabilities.
 
 Priority tiers:
 

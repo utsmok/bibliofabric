@@ -103,11 +103,11 @@ The headers describe the last response only. Under concurrent requests, read the
 
 ## Client-side pacing
 
-OpenAlex spaces requests to a default of 10 per second with at most 5 concurrent requests, and caps `search.semantic` requests to 1 per second via its `"semantic"` rate class. Change these with `OPENALEX_MAX_REQUESTS_PER_SECOND`, `OPENALEX_MAX_CONCURRENCY`, and `OPENALEX_RATE_LIMITS`.
+The client spaces requests at a default of 10 per second with at most 5 concurrent requests, and caps `search.semantic` requests at 1 per second through the `"semantic"` rate class. Change these with `OPENALEX_MAX_REQUESTS_PER_SECOND`, `OPENALEX_MAX_CONCURRENCY`, and `OPENALEX_RATE_LIMITS`.
 
 ## Keyless 401s
 
-The most common 401 is cursor paging without a key. OpenAlex replaces the opaque upstream body with an `AuthError` that names the fix: get a free key and set `OPENALEX_API_KEY`, or pass `api_key=` to `OpenAlexClient`. A keyed client keeps the upstream message. We saw this message on 2026-11-29 from a keyless client that iterated past its first page:
+The most common 401 is cursor paging without a key. OpenAlex replaces the opaque upstream body with an `AuthError` that names the fix. Get a free key and set `OPENALEX_API_KEY`, or pass `api_key=` to `OpenAlexClient`. A keyed client keeps the upstream message. We saw this message on 2026-11-29 from a keyless client that iterated past its first page:
 
 ```text
 OpenAlex rejected this request with 401. Keyless access cannot use cursor paging past the

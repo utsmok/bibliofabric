@@ -9,7 +9,7 @@ client = OpenAireClient()
 ```
 
 Later blocks reuse this `client`. In your own scripts, open it with
-`async with OpenAireClient() as client:` so the HTTP session closes.
+`async with OpenAireClient() as client:` so that the HTTP session closes.
 
 ```python
 page = await client.organizations.search(
@@ -30,7 +30,7 @@ for org in page.results:
 The keyword search matches name fragments, so variants and merged records
 come before the canonical `University of Twente` record
 (`openorgs____::604881198363fedbb5d5478f465305f2`). `pending_org_::` records
-are kept on purpose: they carry organization-project links that the
+are kept on purpose. They carry organization-project links that the
 canonical merged record lost. Decide yourself whether to keep them when you
 process results.
 
@@ -68,7 +68,7 @@ openorgs____::46d088020355cac53b9e53a23f13a685 | Universiteit Leiden, Faculteit 
 openorgs____::5051dc5a570e109474ca2f2d846ebe37 | Max Planck University of Twente Center for Complex Fluid Dynamics
 ```
 
-This is the quick way to map several spellings of the same institution onto records. Merge the `pending_org_::` records yourself.
+`find_variants()` is the quick way to map several spellings of the same institution onto records. Merge the `pending_org_::` records yourself.
 
 ## Counts
 

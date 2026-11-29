@@ -8,8 +8,6 @@ from bibliofabric.openalex import OpenAlexClient
 client = OpenAlexClient()
 ```
 
-Later blocks reuse this `client`.
-
 ```python
 keyword = await client.keywords.get("photosynthesis")
 print(keyword.id, "|", keyword.display_name)

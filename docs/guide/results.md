@@ -1,8 +1,8 @@
 # Results and models
 
 Every call returns a Pydantic model, not a dictionary. The models map the
-API's JSON keys to typed attributes, coerce the values a record happens to
-omit, and keep the raw payload reachable when you need it. This page shows
+API's JSON keys to typed attributes, fill defaults for the values that a
+record omits, and keep the raw payload reachable when you need it. This page shows
 what you get back from a call, what the models parse for you, and how to
 serialize a result.
 
@@ -53,7 +53,7 @@ models, and repeated values arrive as lists of models, such as the eight
 `work.is_retracted` is `False`, never the string `"false"` or a missing key.
 
 Most date fields are strings exactly as the API sends them
-(`work.publication_date` is `"2013-07-31"`). The few fields a model types as
+(`work.publication_date` is `"2013-07-31"`). The few fields that a model types as
 `datetime`, such as `link_publication_date` on OpenAIRE Scholix links, come
 back as `datetime` objects.
 

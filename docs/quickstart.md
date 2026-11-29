@@ -46,7 +46,7 @@ Three things happened. `CrossrefClient()` created the client and read its
 settings from the environment. `client.works` is the resource for Crossref
 works, and `get()` fetched one work by DOI. The call returned a `Work` model
 with typed attributes, so your editor completes `primary_title` and
-`is_referenced_by_count`, and a value the API left out is `None` instead of a
+`is_referenced_by_count`, and a value that the API left out is `None` instead of a
 missing key.
 
 `get()` also accepts the DOI as a URL. `client.works.get("https://doi.org/10.1038/nature12373")`
@@ -125,7 +125,7 @@ Nanometre-scale thermometry in a living cell
 
 Calls raise typed exceptions. A missing record raises `NotFoundError`, a rate
 limit raises `RateLimitError`, and an expired key raises `AuthError`. Each
-exception carries the request and the response, so you can log what the API
+exception carries the request and the response, so that you can log what the API
 answered.
 
 ```python

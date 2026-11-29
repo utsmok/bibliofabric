@@ -1,6 +1,7 @@
 # Search
 
-`client.search` wraps `wbsearchentities` and the REST search routes. This page assumes the client from the first block; later blocks reuse it.
+`client.search` wraps `wbsearchentities` and the REST search routes. The examples on this page use the client from the first block; later
+blocks reuse it.
 
 ```python
 import asyncio

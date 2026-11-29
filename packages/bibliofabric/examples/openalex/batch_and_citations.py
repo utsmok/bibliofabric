@@ -1,6 +1,6 @@
 """Batch retrieval by DOI and the citation-graph helpers.
 
-Run: uv run packages/bibliofabric/examples/openalex/batch_and_citations.py
+Run: uv run python packages/bibliofabric/examples/openalex/batch_and_citations.py
 """
 
 import asyncio

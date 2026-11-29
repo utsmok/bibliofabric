@@ -1,6 +1,7 @@
 # SPARQL
 
-`client.sparql` talks to the SPARQL query service at `https://query.wikidata.org/sparql`. The service is a second host, so it runs on its own client instance behind the resource; the main client paces both hosts through one shared rate limiter. This page assumes the client from the first block; later blocks reuse it.
+`client.sparql` talks to the SPARQL query service at `https://query.wikidata.org/sparql`. The service is a second host, so it runs on its own client instance behind the resource; the main client paces both hosts through one shared rate limiter. The examples on this page use the client from the first block; later
+blocks reuse it.
 
 ```python
 import asyncio

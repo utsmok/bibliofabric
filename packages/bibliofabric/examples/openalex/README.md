@@ -3,10 +3,10 @@
 Plain scripts against the current API. Run them from the repository root:
 
 ```bash
-uv run packages/bibliofabric/examples/openalex/quickstart.py
-uv run packages/bibliofabric/examples/openalex/sync_quickstart.py
-uv run packages/bibliofabric/examples/openalex/search_and_iterate.py   # iteration past the first page needs an API key
-uv run packages/bibliofabric/examples/openalex/batch_and_citations.py
+uv run python packages/bibliofabric/examples/openalex/quickstart.py
+uv run python packages/bibliofabric/examples/openalex/sync_quickstart.py
+uv run python packages/bibliofabric/examples/openalex/search_and_iterate.py   # iteration past the first page needs an API key
+uv run python packages/bibliofabric/examples/openalex/batch_and_citations.py
 ```
 
 The quickstart and sync scripts stay inside one cursor page, so they run

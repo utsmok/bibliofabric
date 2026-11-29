@@ -9,7 +9,7 @@ client = OpenAireClient()
 ```
 
 Later blocks reuse this `client`. In your own scripts, open it with
-`async with OpenAireClient() as client:` so the HTTP session closes.
+`async with OpenAireClient() as client:` so that the HTTP session closes.
 
 ```python
 page = await client.research_products.search(
@@ -106,7 +106,7 @@ for doi, product in sorted(found.items()):
 10.7717/peerj.4375 -> THE STATE OF OA: A LARGE-SCALE ANALYSIS OF THE PREVALENCE AND IMPACT OF OPEN ACCESS ARTICLES
 ```
 
-`batch_get(ids)` does the same for internal ids. For records you already know by id, `get_fields()` combines an `id` OR-filter with the V4 `select` parameter, so the response carries only the fields you ask for:
+`batch_get(ids)` does the same for internal ids. For records you already know by id, `get_fields()` combines an `id` OR-filter with the V4 `select` parameter, so that the response carries only the fields you ask for:
 
 ```python
 records = await client.research_products.get_fields(
