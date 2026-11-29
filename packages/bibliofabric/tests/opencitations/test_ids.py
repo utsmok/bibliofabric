@@ -47,9 +47,17 @@ def test_normalize_index_id_accepts_documented_schemes():
     assert normalize_index_id("PMID:23903748") == "pmid:23903748"
 
 
-def test_normalize_index_id_rejects_bare_doi():
+def test_normalize_index_id_accepts_a_bare_doi_and_url():
+    assert normalize_index_id("10.1038/nature12373") == "doi:10.1038/nature12373"
+    assert (
+        normalize_index_id(" https://doi.org/10.1038/Nature12373 ")
+        == "doi:10.1038/nature12373"
+    )
+
+
+def test_normalize_index_id_rejects_a_bare_id_without_a_bare_form():
     with pytest.raises(Exception, match="scheme:value"):
-        normalize_index_id("10.1038/nature12373")
+        normalize_index_id("23903748")
 
 
 def test_normalize_index_id_rejects_openalex():
@@ -73,11 +81,24 @@ def test_normalize_meta_ids_accepts_packed_string():
     assert normalize_meta_ids("doi:a__omid:br/1") == "doi:a__omid:br/1"
 
 
+def test_normalize_meta_ids_splits_packed_bare_dois():
+    assert (
+        normalize_meta_ids("10.1234/foo__10.5678/bar")
+        == "doi:10.1234/foo__doi:10.5678/bar"
+    )
+
+
 def test_normalize_meta_ids_keeps_one_identifier_with_a_double_underscore():
-    """A DOI suffix may carry ``__``; only ``scheme:value`` pairs are split."""
+    """A DOI suffix may carry ``__``; only unambiguous identifiers are split."""
     assert normalize_meta_ids("doi:10.1234/foo__bar") == "doi:10.1234/foo__bar"
+    assert normalize_meta_ids("10.1234/foo__bar") == "doi:10.1234/foo__bar"
     assert (
         normalize_meta_ids("doi:10.1234/foo__omid:br/1") == "doi:10.1234/foo__omid:br/1"
+    )
+    assert normalize_meta_ids("10.1038/nature12373") == "doi:10.1038/nature12373"
+    assert (
+        normalize_meta_ids("https://doi.org/10.1038/nature12373")
+        == "doi:10.1038/nature12373"
     )
 
 
@@ -109,6 +130,19 @@ def test_normalize_person_id_accepts_orcid_and_omid():
     assert normalize_person_id("omid:ra/0601") == "omid:ra/0601"
 
 
+def test_normalize_person_id_accepts_a_bare_orcid():
+    assert normalize_person_id("0000-0002-8420-0696") == "orcid:0000-0002-8420-0696"
+    assert (
+        normalize_person_id("https://orcid.org/0000-0002-8420-0696")
+        == "orcid:0000-0002-8420-0696"
+    )
+
+
+def test_normalize_person_id_rejects_a_bare_omid():
+    with pytest.raises(Exception, match="scheme:value"):
+        normalize_person_id("ra/0601")
+
+
 def test_normalize_person_id_rejects_document_schemes():
     with pytest.raises(Exception, match="unsupported scheme"):
         normalize_person_id("doi:10.1038/nature12373")
@@ -116,6 +150,7 @@ def test_normalize_person_id_rejects_document_schemes():
 
 def test_normalize_issn_requires_the_issn_scheme():
     assert normalize_issn("issn:0138-9130") == "issn:0138-9130"
+    assert normalize_issn("0138-9130") == "issn:0138-9130"
     with pytest.raises(Exception, match="doi"):
         normalize_issn("doi:10.1038/nature12373")
 

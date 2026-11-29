@@ -17,13 +17,13 @@ Findings from about 80 requests against the live OpenCitations APIs on 2026-11-2
 
 ## Identifier handling
 
-- Index path ids must carry a scheme prefix. The documented shape is `(omid|doi|pmid|issn|isbn):(.+)`. A bare DOI and an `openalex:` id answer 400 with a plain-text body such as `HTTP status code 400: the value '10.1108/jd-12-2013-0166' is not valid for parameter 'id' in operation '/index/v2/citations/{id}'. Example: /index/v2/citations/doi:10.1108/jd-12-2013-0166`. The client rejects both shapes before a request is sent; a 400 that slips through raises `APIError`.
+- Index path ids must carry a scheme prefix. The documented shape is `(omid|doi|pmid|issn|isbn):(.+)`. A bare DOI and an `openalex:` id answer 400 with a plain-text body such as `HTTP status code 400: the value '10.1108/jd-12-2013-0166' is not valid for parameter 'id' in operation '/index/v2/citations/{id}'. Example: /index/v2/citations/doi:10.1108/jd-12-2013-0166`. The client prefixes a bare DOI, resolver URL, or hyphenated ISSN before the request and rejects the remaining shapes with `ConfigurationError`; a 400 that slips through raises `APIError`.
 - Meta metadata accepts more schemes than the Index API: the documented shape also allows `openalex`, `pmid`, and `pmcid`, and `openalex:W2159974629` answered 200 with the Nature 12373 metadata (verified 2026-11-27).
 - Several identifiers in one request are only a Meta feature. `/meta/v1/metadata/{a}__{b}` answered with one row per id (verified 2026-11-27). The Index operations document no multi-id form; `citations/doi:A__doi:B` answered `[]` even though both ids have citations, so the Index client sends one id per request.
 - The `/citation/{oci}` operation wants the bare `first-second` numbers without the `oci:` prefix. The client strips an optional prefix.
 - Citing and cited rows pack several schemes into one space-separated string. The live data carries `omid:`, `doi:`, `openalex:`, and `pmid:` (verified 2026-11-27).
 - The server percent-decodes the path before it looks up the identifier. The SICI DOI `10.1002/(SICI)1097-4636(199823)43:3<338::AID-JBM16>3.0.CO;2-B` answered the same count when its parentheses, angle brackets, and semicolon arrived percent-encoded and when some of them arrived raw (verified 2026-11-28). httpx cuts a path at the first `#` or `?`, so the client percent-encodes every character of an identifier other than `/` and `:`.
-- The Meta `/author/{id}` and `/editor/{id}` operations also accept an ORCID without the `orcid:` prefix, according to their documented shape. The client requires the prefix, as it does for every identifier.
+- The Meta `/author/{id}` and `/editor/{id}` operations also accept an ORCID without the `orcid:` prefix, according to their documented shape. The client prefixes a bare ORCID iD (with or without the orcid.org wrapper) itself; other bare forms raise `ConfigurationError`, as they do for every identifier.
 
 ## Values that differ from the documentation
 

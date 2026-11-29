@@ -62,4 +62,5 @@ with OpenCitationsSyncClient() as client:
 - [Index API](index-api.md) covers citations, references, counts, the row-shaping parameters, and the SPARQL endpoints of both datasets.
 - [Meta API](meta-api.md) covers metadata, authors, editors, and multi-id requests.
 - [Upstream quirks](upstream-quirks.md) lists what the live APIs do differently from their documentation, with the dates each fact was verified.
+- Runnable scripts live in [examples/opencitations](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/opencitations): a quickstart for the async client, the same with the sync twin, and SPARQL queries against both datasets.
 - The [API reference](reference.md) is generated from the source.

@@ -40,6 +40,18 @@ def test_citations_request_and_rows(client, httpx_mock):
     assert rows[0].cited_identifiers[1].scheme == "doi"
 
 
+def test_a_bare_doi_or_url_is_prefixed_for_the_api(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture_json("empty.json"))
+    httpx_mock.add_response(json=load_fixture_json("empty.json"))
+    client.index.citations("10.1038/nature12373")
+    client.index.citations("https://doi.org/10.1038/Nature12373")
+    paths = [request.url.path for request in httpx_mock.get_requests()]
+    assert paths == [
+        "/index/v2/citations/doi:10.1038/nature12373",
+        "/index/v2/citations/doi:10.1038/nature12373",
+    ]
+
+
 def test_citations_sends_repeated_params_and_encoded_values(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture_json("empty.json"))
     client.index.citations(
@@ -221,7 +233,7 @@ def test_bad_row_parameters_raise_without_request(client, httpx_mock, kwargs, fr
 
 @pytest.mark.parametrize(
     ("id", "fragment"),
-    [("10.1108/jd-12-2013-0166", "scheme:value"), ("openalex:W1", "openalex")],
+    [("23903748", "scheme:value"), ("openalex:W1", "openalex")],
 )
 def test_unprefixed_ids_raise_without_request(client, httpx_mock, id, fragment):
     with pytest.raises(ConfigurationError, match=fragment):

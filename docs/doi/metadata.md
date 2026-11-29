@@ -13,6 +13,8 @@ async with DoiClient() as client:
     print(bib)
 ```
 
+The shortcuts return one representation with a typed answer and no union: `client.csl(doi)` returns a `CslItem`, `client.datacite(doi)` a `DataciteRecord`, `client.schema_org(doi)` a `SchemaOrgThing`, and `client.text(doi, media_type)` returns any non-JSON representation as text. Passing a JSON media type to `text()` raises `ConfigurationError`.
+
 ## The media type catalog
 
 Import the strings from `bibliofabric.doi.media_types` instead of typing them by hand:

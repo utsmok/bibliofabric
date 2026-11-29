@@ -13,6 +13,12 @@ from dataclasses import dataclass
 from urllib.parse import quote
 
 from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.ids import (
+    is_doi,
+    normalize_doi,
+    normalize_issn as bare_issn,
+    normalize_orcid,
+)
 
 from .dialect import (
     INDEX_ID_SCHEMES,
@@ -23,6 +29,14 @@ from .dialect import (
 
 #: Shape of a single Open Citation Identifier value, ``first-second``.
 _OCI_SHAPE = re.compile(r"[0-9]+-[0-9]+")
+
+#: Shape of a bare ORCID iD as :func:`bibliofabric.ids.normalize_orcid` returns it.
+_ORCID_SHAPE = re.compile(r"\d{4}-\d{4}-\d{4}-\d{3}[0-9X]")
+
+#: Shape of a bare, already hyphenated ISSN. A run of eight digits without
+#: the hyphens is not recognized, because it is indistinguishable from a
+#: bare PubMed id.
+_ISSN_SHAPE = re.compile(r"\d{4}-\d{3}[0-9X]")
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,13 +77,39 @@ def parse_identifiers(text: str) -> list[ParsedIdentifier]:
     return identifiers
 
 
+def _recognize_bare(identifier: str, schemes: frozenset[str]) -> str | None:
+    """Return the ``scheme:value`` form of a bare identifier, or ``None``.
+
+    Called only for values that do not already carry an accepted
+    ``scheme:`` prefix. A DOI may be bare (``10.1038/nature12373``) or
+    wrapped in a resolver URL (``https://doi.org/10.1038/nature12373``);
+    an ORCID iD may be bare or wrapped in an orcid.org URL; an ISSN must
+    already carry its hyphens. Only these three forms are recognized, and
+    only when ``schemes`` accepts the scheme; a bare ``pmid`` or
+    ``openalex`` id stays rejected, because digits or a ``W``-number alone
+    do not say which scheme they belong to.
+    """
+    if "doi" in schemes and is_doi(identifier):
+        return f"doi:{normalize_doi(identifier)}"
+    if "orcid" in schemes:
+        orcid = normalize_orcid(identifier)
+        if _ORCID_SHAPE.fullmatch(orcid):
+            return f"orcid:{orcid}"
+    if "issn" in schemes and _ISSN_SHAPE.fullmatch(identifier):
+        return f"issn:{bare_issn(identifier)}"
+    return None
+
+
 def _require_prefixed(value: str, *, schemes: frozenset[str], usage: str) -> str:
     """Return ``value`` as a percent-encoded ``scheme:value`` path segment.
 
     The identifier travels in the URL path, so characters with a syntactic
     meaning are encoded; a DOI that contains ``#`` or ``?`` would otherwise
-    cut the path short. Raises :class:`ConfigurationError` for blanks,
-    whitespace, a missing prefix, and a scheme the operation rejects.
+    cut the path short. A value that already carries an accepted scheme is
+    taken as written. A bare DOI, ORCID iD, or hyphenated ISSN the scheme
+    set accepts is prefixed first (see :func:`_recognize_bare`). Raises
+    :class:`ConfigurationError` for blanks, whitespace, and a scheme the
+    operation rejects.
     """
     identifier = value.strip()
     if not identifier:
@@ -79,22 +119,35 @@ def _require_prefixed(value: str, *, schemes: frozenset[str], usage: str) -> str
             f"OpenCitations {usage} must not contain whitespace, got {value!r}."
         )
     scheme, separator, id_value = identifier.partition(":")
+    if separator and id_value and scheme.lower() in schemes:
+        # The scheme prefix and the identifier keep their separators (``:``
+        # and ``/``) because the routes are written for them, as in
+        # ``/citations/doi:10.1038/nature12373`` and ``/author/omid:ra/0601``.
+        return quote(f"{scheme.lower()}:{id_value}", safe="/:")
+    bare = _recognize_bare(identifier, schemes)
+    if bare is not None:
+        return quote(bare, safe="/:")
     if not separator or not scheme or not id_value:
         raise ConfigurationError(
             f"OpenCitations {usage} must be prefixed as 'scheme:value' "
-            f"(for example 'doi:10.1038/nature12373'), got {value!r}."
+            f"(for example 'doi:10.1038/nature12373'); a bare DOI, ORCID iD, "
+            f"or ISSN is accepted and prefixed, got {value!r}."
         )
-    if scheme.lower() not in schemes:
-        accepted = ", ".join(sorted(schemes))
-        raise ConfigurationError(
-            f"OpenCitations {usage} uses unsupported scheme {scheme!r}; "
-            f"accepted schemes are: {accepted}. The API answers 400 for "
-            f"other schemes, including bare ids."
-        )
-    # The scheme prefix and the identifier keep their separators (``:`` and
-    # ``/``) because the routes are written for them, as in
-    # ``/citations/doi:10.1038/nature12373`` and ``/author/omid:ra/0601``.
-    return quote(f"{scheme.lower()}:{id_value}", safe="/:")
+    accepted = ", ".join(sorted(schemes))
+    raise ConfigurationError(
+        f"OpenCitations {usage} uses unsupported scheme {scheme!r}; "
+        f"accepted schemes are: {accepted}. The API answers 400 for "
+        f"other schemes, including bare ids of those schemes."
+    )
+
+
+def _is_one_identifier(part: str, schemes: frozenset[str]) -> bool:
+    """Whether ``part`` stands for one identifier: a ``scheme:value`` pair,
+    or a bare DOI, ORCID iD, or ISSN the scheme set accepts."""
+    if _recognize_bare(part, schemes) is not None:
+        return True
+    scheme, separator, value = part.partition(":")
+    return bool(separator and scheme and value)
 
 
 def normalize_index_id(value: str) -> str:
@@ -102,8 +155,10 @@ def normalize_index_id(value: str) -> str:
 
     Accepts the schemes the Index API documents (``omid``, ``doi``,
     ``pmid``, ``issn``, ``isbn``) and returns the identifier percent-encoded.
-    Raises :class:`ConfigurationError` for a bare id or an unsupported
-    scheme, which the API would answer with 400.
+    A bare DOI or resolver URL (``10.1038/nature12373``,
+    ``https://doi.org/10.1038/nature12373``) gains its ``doi:`` prefix; a
+    bare ISSN gains ``issn:``. Raises :class:`ConfigurationError` for
+    anything else, which the API would answer with 400.
     """
     return _require_prefixed(value, schemes=INDEX_ID_SCHEMES, usage="index id")
 
@@ -112,18 +167,21 @@ def normalize_meta_ids(value: str | Sequence[str]) -> str:
     """Validate Meta identifiers and join them with the ``__`` separator.
 
     Accepts one identifier or a list of them. A string is split on the
-    ``__`` separator only where every part is a ``scheme:value`` pair, so a
-    single DOI whose suffix carries ``__`` stays one identifier (the API
-    packs several ids into one request; ``doi:10.1234/a__b`` is one DOI,
-    while ``doi:10.1234/a__doi:10.2/b`` is a request of two). Each
-    identifier must use a scheme the Meta ``/metadata`` operation
-    documents, and comes back percent-encoded. Raises
-    :class:`ConfigurationError` otherwise.
+    ``__`` separator only where every part is one identifier (a
+    ``scheme:value`` pair or a bare DOI), so a single DOI whose suffix
+    carries ``__`` stays one identifier (the API packs several ids into one
+    request; ``doi:10.1234/a__b`` is one DOI, while
+    ``doi:10.1234/a__doi:10.2/b`` is a request of two). Each identifier
+    must use a scheme the Meta ``/metadata`` operation documents, and comes
+    back percent-encoded; a bare DOI or resolver URL gains its ``doi:``
+    prefix. Raises :class:`ConfigurationError` otherwise.
     """
     parts = value.split(MULTI_ID_SEPARATOR) if isinstance(value, str) else list(value)
     if not parts:
         raise ConfigurationError("OpenCitations meta ids must be non-empty.")
-    if isinstance(value, str) and any(":" not in part for part in parts):
+    if isinstance(value, str) and not all(
+        _is_one_identifier(part, META_ID_SCHEMES) for part in parts
+    ):
         parts = [value]
     validated = [
         _require_prefixed(part, schemes=META_ID_SCHEMES, usage="meta id")
@@ -135,13 +193,18 @@ def normalize_meta_ids(value: str | Sequence[str]) -> str:
 def normalize_person_id(value: str) -> str:
     """Validate a Meta person identifier (``orcid:...`` or ``omid:ra/...``).
 
+    A bare ORCID iD or an orcid.org URL (``0000-0002-1825-0097``,
+    ``https://orcid.org/0000-0002-1825-0097``) gains its ``orcid:`` prefix.
     Raises :class:`ConfigurationError` for any other scheme.
     """
     return _require_prefixed(value, schemes=PERSON_ID_SCHEMES, usage="person id")
 
 
 def normalize_issn(value: str) -> str:
-    """Validate that ``value`` is an ``issn:`` id, as the venue count route needs."""
+    """Validate that ``value`` is an ``issn:`` id, as the venue count route needs.
+
+    A bare ISSN (``0138-9130``) gains its ``issn:`` prefix.
+    """
     return _require_prefixed(value, schemes=frozenset({"issn"}), usage="venue id")
 
 

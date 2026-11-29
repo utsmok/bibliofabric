@@ -14,13 +14,13 @@ The Doi client ships in bibliofabric 0.9.0 and newer. Requires Python 3.12 or ne
 
 ```python
 import asyncio
-from bibliofabric.doi import CSL_JSON, DoiClient
+from bibliofabric.doi import DoiClient
 
 
 async def main():
     async with DoiClient() as client:
         print(await client.agency("10.1038/nature12373"))
-        item = await client.content("10.1038/nature12373", CSL_JSON)
+        item = await client.csl("10.1038/nature12373")
         print(item.title)
         print(await client.landing_url("10.1038/nature12373"))
 
@@ -33,11 +33,11 @@ asyncio.run(main())
 The generated `DoiSyncClient` has the same methods without `async` and `await`:
 
 ```python
-from bibliofabric.doi import CSL_JSON, DoiSyncClient
+from bibliofabric.doi import DoiSyncClient
 
 with DoiSyncClient() as client:
     record = client.handle("10.1038/nature12373")
-    item = client.content("10.1038/nature12373", CSL_JSON)
+    item = client.csl("10.1038/nature12373")
     print(item.title)
 ```
 
@@ -50,4 +50,5 @@ with DoiSyncClient() as client:
 - [Registration agencies](agencies.md) covers the `/ra/` lookup, single and batched.
 - [Handles](handles.md) covers the handle records, the landing URLs, the redirect of a DOI, and its redirect targets.
 - [Metadata](metadata.md) covers content negotiation and its media types.
+- Runnable scripts live in [examples/doi](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/doi): a quickstart for agencies and metadata, the same with the sync twin, and a tour of the content-negotiation formats.
 - The [API reference](reference.md) is generated from the source, and [upstream quirks](upstream-quirks.md) lists what the live service does, verified on 2026-11-27 and 2026-11-28.

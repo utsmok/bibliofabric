@@ -6,9 +6,10 @@ from collections.abc import Sequence
 from urllib.parse import urlencode
 
 import httpx
+from pydantic import BaseModel
 
 from bibliofabric import SyncBaseApiClient, attached_request, validate_model
-from bibliofabric.exceptions import APIError, ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 
 from ..config import DoiSettings, get_settings
 from ..dialect import (
@@ -328,6 +329,72 @@ class DoiSyncClient(SyncBaseApiClient):
                 response=response,
             )
         return response.text
+
+    def csl(self, doi: str) -> CslItem:
+        """Return the CSL JSON record of a DOI.
+
+        A shortcut for ``content(doi, CSL_JSON)`` with a typed answer; see
+        :meth:`content` for the request shape and the error behavior.
+        """
+        return self._json_content(doi, CSL_JSON, CslItem)
+
+    def datacite(self, doi: str) -> DataciteRecord:
+        """Return the DataCite JSON record of a DOI.
+
+        A shortcut for ``content(doi, DATACITE_JSON)`` with a typed answer;
+        see :meth:`content` for the request shape and the error behavior.
+        """
+        return self._json_content(doi, DATACITE_JSON, DataciteRecord)
+
+    def schema_org(self, doi: str) -> SchemaOrgThing:
+        """Return the schema.org JSON-LD document of a DOI.
+
+        A shortcut for ``content(doi, SCHEMAORG_JSONLD)`` with a typed
+        answer; see :meth:`content` for the request shape and the error
+        behavior.
+        """
+        return self._json_content(doi, SCHEMAORG_JSONLD, SchemaOrgThing)
+
+    def text(self, doi: str, media_type: str) -> str:
+        """Return a negotiated representation as text.
+
+        BibTeX, RIS, the XML dialects, and a formatted citation come back
+        as text; this is ``content(doi, media_type)`` without the union
+        answer. A JSON media type raises
+        :class:`bibliofabric.exceptions.ConfigurationError`, because those
+        parse into typed models; use :meth:`csl`, :meth:`datacite`, or
+        :meth:`schema_org` for them.
+        """
+        if _base_media_type(media_type) in {CSL_JSON, DATACITE_JSON, SCHEMAORG_JSONLD}:
+            raise ConfigurationError(
+                f"{media_type!r} parses into a typed model; use csl(), "
+                "datacite(), or schema_org() instead of text()."
+            )
+        body = self.content(doi, media_type)
+        if body is None:
+            raise NotFoundError(f"{doi} answered no {media_type} metadata (HTTP 204).")
+        if not isinstance(body, str):
+            raise APIError(
+                f"{doi} answered {type(body).__name__} for the requested "
+                f"{media_type!r}."
+            )
+        return body
+
+    def _json_content[E: BaseModel](
+        self, doi: str, media_type: str, model: type[E]
+    ) -> E:
+        """Request one JSON media type and return its validated model."""
+        body = self.content(doi, media_type)
+        if body is None:
+            raise NotFoundError(f"{doi} answered no {media_type} metadata (HTTP 204).")
+        if not isinstance(body, model):
+            # content() validates the body against the media type, so this
+            # only guards the union of :meth:`content` against a change.
+            raise ConfigurationError(
+                f"{doi} answered {type(body).__name__} for the requested "
+                f"{media_type!r}."
+            )
+        return body
 
     def raw(
         self,

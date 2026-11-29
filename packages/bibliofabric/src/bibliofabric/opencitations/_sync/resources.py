@@ -282,9 +282,10 @@ class IndexSyncClient:
 
         Every row records a reference in which ``cited`` identifies the
         entity. ``id`` is a prefixed identifier (``doi:``, ``omid:``,
-        ``pmid:``, ``issn:``, or ``isbn:``); an unknown identifier answers
-        with an empty list. ``require`` drops rows whose field is empty,
-        ``filter`` keeps matching rows, ``sort`` orders them, and
+        ``pmid:``, ``issn:``, or ``isbn:``); a bare DOI or ISSN, and a
+        ``https://doi.org/`` URL, gains its prefix. An unknown identifier
+        answers with an empty list. ``require`` drops rows whose field is
+        empty, ``filter`` keeps matching rows, ``sort`` orders them, and
         ``format="csv"`` asks the server for the CSV representation.
         """
         path = f"{INDEX_API_PATH}/citations/{normalize_index_id(id)}"
@@ -424,7 +425,8 @@ class MetaSyncClient:
 
         ``ids`` is one prefixed identifier or a list of them; the accepted
         schemes are ``doi``, ``issn``, ``isbn``, ``omid``, ``openalex``,
-        ``pmid``, and ``pmcid``. Several identifiers are packed into one
+        ``pmid``, and ``pmcid``. A bare DOI or a ``https://doi.org/`` URL
+        gains its prefix. Several identifiers are packed into one
         request with the ``__`` separator, and one answer row comes back
         per identifier found. An unknown identifier contributes no row.
         """
@@ -444,7 +446,8 @@ class MetaSyncClient:
         """Return the entities the person with this identifier authored.
 
         ``id`` is ``orcid:0000-0002-8420-0696`` or the OpenCitations id of
-        a responsible entity (``omid:ra/0601``).
+        a responsible entity (``omid:ra/0601``). A bare ORCID iD, with or
+        without the ``https://orcid.org/`` wrapper, gains its prefix.
         """
         path = f"{META_API_PATH}/author/{normalize_person_id(id)}"
         params = _row_params(require=require, filter=filter, sort=sort, format=format)

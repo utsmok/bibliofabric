@@ -19,7 +19,7 @@ print(
 print(row.creation, row.timespan, row.journal_sc, row.author_sc)
 ```
 
-`id` is a prefixed identifier. The Index API accepts `doi:`, `omid:`, `pmid:`, `issn:`, and `isbn:`; the client rejects anything else, including bare DOIs and `openalex:` ids, with `ConfigurationError` before a request is sent. The model fields:
+`id` is a prefixed identifier. The Index API accepts `doi:`, `omid:`, `pmid:`, `issn:`, and `isbn:`. A bare DOI or resolver URL (`10.1038/nature12373`, `https://doi.org/10.1038/nature12373`) and a hyphenated bare ISSN gain their prefix in the client; anything else, including `openalex:` ids, raises `ConfigurationError` before a request is sent. The model fields:
 
 | Field | Meaning |
 |---|---|
