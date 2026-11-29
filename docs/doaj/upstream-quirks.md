@@ -14,7 +14,7 @@ The API answers `(page - 1) * pageSize + pageSize <= 1000` and rejects anything 
 
 ## The query lives in the path
 
-The search query is a path segment. A missing query is not allowed as an empty segment; `*` (URL-encoded `%2A`) works as match-all on both resources. `bibliofabric` carries queries as query parameters by default, so bibliofabric.doaj overrides `search_path()`.
+The search query is a path segment. A missing query is not allowed as an empty segment; `*` (URL-encoded `%2A`) works as match-all on both resources. `bibliofabric` carries queries as query parameters by default, so bibliofabric.doaj overrides `_search_path()`.
 
 ## Query syntax
 

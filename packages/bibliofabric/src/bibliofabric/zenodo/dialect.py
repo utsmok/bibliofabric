@@ -10,7 +10,7 @@ from bibliofabric.paging import QueryDialect
 #: Base URL of the Zenodo REST API.
 ZENODO_API_BASE_URL = "https://zenodo.org/api"
 
-#: OAI-PMH endpoint of the same repository. ``OaiClient`` derives the URL
+#: OAI-PMH endpoint of the same repository. ``OaiResource`` derives the URL
 #: from the client's ``base_url`` host; the constant documents the default.
 ZENODO_OAI_BASE_URL = "https://zenodo.org/oai2d"
 

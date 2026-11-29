@@ -7,9 +7,8 @@ no credentials. Each test fetches the same real record its fixture in
 
 import pytest
 
+from bibliofabric import ConfigurationError, NotFoundError
 from bibliofabric.ror import (
-    ConfigurationError,
-    NotFoundError,
     OrganizationFilters,
     RorClient,
     RorSettings,

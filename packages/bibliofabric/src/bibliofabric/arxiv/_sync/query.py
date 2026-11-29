@@ -9,14 +9,18 @@ from typing import Any
 import httpx
 
 from bibliofabric import (
+    BaseApiSyncClient,
     OnError,
     Page,
-    SyncBaseApiClient,
     ValidationError,
     attached_request,
     validate_model,
 )
-from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
+from bibliofabric.exceptions import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+)
 from bibliofabric.ids import normalize_arxiv
 
 from ..atom import parse_feed
@@ -29,7 +33,7 @@ from ..dialect import (
 )
 from ..models import ArxivEntry
 
-#: Ids per ``id_list`` request in :meth:`QueryClient.batch_get`; keeps the
+#: Ids per ``id_list`` request in :meth:`QueryResource.batch_get`; keeps the
 #: URL short.
 BATCH_SIZE = 100
 
@@ -40,7 +44,7 @@ _VERSION_SUFFIX = re.compile(r"v\d+$")
 _VALID_ON_ERROR = frozenset({"raise", "skip"})
 
 
-class QuerySyncClient:
+class QuerySyncResource:
     """Search and look up papers through ``/api/query``.
 
     ``query`` is the arXiv search syntax (``ti:transformer AND cat:cs.CL``,
@@ -49,7 +53,7 @@ class QuerySyncClient:
     version as an :class:`ArxivEntry`.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
     def search(
@@ -62,7 +66,7 @@ class QuerySyncClient:
         start: int = 0,
         page_size: int = DEFAULT_PAGE_SIZE,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> Page[ArxivEntry]:
         """Return one page of results.
 
@@ -90,12 +94,12 @@ class QuerySyncClient:
         )
         body, response = self._fetch(params)
         entries = _validate(
-            self._client.unwrapper.results(body),
+            self._client._unwrapper.results(body),
             response=response,
             on_error=on_error,
             failures=failures,
         )
-        unwrapper = self._client.unwrapper
+        unwrapper = self._client._unwrapper
         return Page(
             results=entries,
             total=unwrapper.total(body),
@@ -114,7 +118,7 @@ class QuerySyncClient:
         page_size: int = 100,
         limit: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> Iterator[ArxivEntry]:
         """Yield every result, page by page, up to ``limit`` or 30,000.
 
@@ -153,7 +157,7 @@ class QuerySyncClient:
                         page_size=size,
                     )
                 )
-                records = self._client.unwrapper.results(body)
+                records = self._client._unwrapper.results(body)
                 for record in records:
                     entry = _validate_one(
                         record, response=response, on_error=on_error, failures=failures
@@ -162,7 +166,7 @@ class QuerySyncClient:
                         yield entry
                 start += len(records)
                 wanted -= len(records)
-                total = self._client.unwrapper.total(body)
+                total = self._client._unwrapper.total(body)
                 if (
                     not records
                     or len(records) < size
@@ -191,7 +195,7 @@ class QuerySyncClient:
         ids: Sequence[str],
         *,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> dict[str, ArxivEntry]:
         """Return the papers for many ids, keyed by the normalized input id.
 
@@ -243,7 +247,7 @@ class QuerySyncClient:
         page_size: int = 100,
         limit: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> list[ArxivEntry]:
         """Collect ``iterate()`` output into a list, optionally bounded."""
         return [
@@ -268,7 +272,7 @@ class QuerySyncClient:
         sort_by: str | None = None,
         sort_order: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> ArxivEntry | None:
         """Return the first matching entry, or ``None`` when there is none."""
         results = self.collect(
@@ -384,7 +388,7 @@ def _validate(
     *,
     response: httpx.Response,
     on_error: OnError,
-    failures: list[tuple[dict[str, Any], Exception]] | None,
+    failures: list[ValidationError] | None,
 ) -> list[ArxivEntry]:
     """Validate entry dicts; with ``on_error="skip"`` drop and record bad ones."""
     validated = (
@@ -399,7 +403,7 @@ def _validate_one(
     *,
     response: httpx.Response,
     on_error: OnError,
-    failures: list[tuple[dict[str, Any], Exception]] | None,
+    failures: list[ValidationError] | None,
 ) -> ArxivEntry | None:
     """Validate one entry dict; ``None`` when skipped under ``on_error="skip"``."""
     try:
@@ -410,8 +414,8 @@ def _validate_one(
         if on_error == "raise":
             raise
         if failures is not None:
-            failures.append((record, error))
+            failures.append(error)
         return None
 
 
-__all__ = ["BATCH_SIZE", "QuerySyncClient"]
+__all__ = ["BATCH_SIZE", "QuerySyncResource"]

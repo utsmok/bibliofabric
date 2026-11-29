@@ -138,7 +138,7 @@ All findings in this section were observed live on 2026-11-29.
 - A miss on `GET /article/{source}/{id}` does not answer 404: an unknown
   source code (`XXX:123`) and an unknown PubMed id (`MED:999999999`)
   answer HTTP 200, with an `errCode`/`errMsg` payload and an empty record
-  respectively. `ArticlesClient.get()` raises `ValidationError` for both;
+  respectively. `ArticlesResource.get()` raises `ValidationError` for both;
   only the XML routes answer 404 and raise `NotFoundError`.
 
 ## Rate limits

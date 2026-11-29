@@ -3,19 +3,16 @@
 
 import pytest
 
+from bibliofabric import APIError, ConfigurationError, Page, RateLimitError
 from bibliofabric.openalex import (
-    APIError,
     AwardsFilters,
-    ConfigurationError,
     FundersFilters,
     InstitutionsFilters,
     KeywordsFilters,
     LinksFilters,
     LocationsFilters,
     OpenAlexSyncClient,
-    Page,
     PublishersFilters,
-    RateLimitError,
     SourcesFilters,
     TopicsFilters,
     WorksFilters,
@@ -383,7 +380,7 @@ def test_client_request_forwards_retry_policy(settings, httpx_mock):
 
 
 def test_on_response_captures_rate_limit_headers(client, httpx_mock):
-    assert client.last_rate_limit_headers == {}
+    assert client._last_rate_limit_headers == {}
     httpx_mock.add_response(
         json=entity("W1"),
         headers={
@@ -394,14 +391,14 @@ def test_on_response_captures_rate_limit_headers(client, httpx_mock):
         },
     )
     client.works.get("W1")
-    captured = client.last_rate_limit_headers
+    captured = client._last_rate_limit_headers
     assert captured == {
         "x-ratelimit-limit": "100",
         "x-ratelimit-remaining": "99",
         "x-ratelimit-credits-remaining": "1000",
     }
     captured["x-ratelimit-remaining"] = "mutated"
-    assert client.last_rate_limit_headers["x-ratelimit-remaining"] == "99"
+    assert client._last_rate_limit_headers["x-ratelimit-remaining"] == "99"
 
     httpx_mock.add_response(
         status_code=429,
@@ -410,11 +407,11 @@ def test_on_response_captures_rate_limit_headers(client, httpx_mock):
     )
     with pytest.raises(RateLimitError):
         client.works.search()
-    assert client.last_rate_limit_headers == {"x-ratelimit-remaining": "0"}
+    assert client._last_rate_limit_headers == {"x-ratelimit-remaining": "0"}
 
     httpx_mock.add_response(json=entity("W2"))
     client.works.get("W2")
-    assert client.last_rate_limit_headers == {}
+    assert client._last_rate_limit_headers == {}
 
 
 def test_group_by_sends_group_by_param(client, httpx_mock):

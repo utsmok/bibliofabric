@@ -6,17 +6,18 @@ from functools import cached_property
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
+from bibliofabric.config import resolve_settings
 
-from ..config import OpenCitationsSettings, get_settings
+from ..config import OpenCitationsSettings
 from ..dialect import OPENCITATIONS_API_BASE_URL
 from ..unwrapper import OpenCitationsUnwrapper
-from .resources import IndexSyncClient, MetaSyncClient
+from .resources import IndexSyncResource, MetaSyncResource
 
 logger = logging.getLogger(__name__)
 
 
-class OpenCitationsSyncClient(SyncBaseApiClient):
+class OpenCitationsSyncClient(BaseApiSyncClient):
     """Client for the OpenCitations Index API v2, the Meta API v1, and SPARQL.
 
     The APIs need no credentials. The documented limit is 180 requests per
@@ -48,9 +49,7 @@ class OpenCitationsSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, OpenCitationsSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or OPENCITATIONS_API_BASE_URL,
             settings=resolved,
@@ -60,19 +59,19 @@ class OpenCitationsSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @cached_property
-    def index(self) -> IndexSyncClient:
+    def index(self) -> IndexSyncResource:
         """The Index API resource client (citations, references, counts, SPARQL)."""
-        return IndexSyncClient(self)
+        return IndexSyncResource(self)
 
     @cached_property
-    def meta(self) -> MetaSyncClient:
+    def meta(self) -> MetaSyncResource:
         """The Meta API resource client (metadata, authors, editors, SPARQL)."""
-        return MetaSyncClient(self)
+        return MetaSyncResource(self)
 
 
 __all__ = ["OpenCitationsSyncClient"]

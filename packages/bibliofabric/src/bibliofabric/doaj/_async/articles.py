@@ -7,10 +7,10 @@ from bibliofabric.exceptions import ConfigurationError, NotFoundError
 
 from ..filters import doi_query
 from ..models import Article
-from .base import DoajResourceClient
+from .base import DoajResource
 
 
-class ArticlesClient(DoajResourceClient[Article]):
+class ArticlesResource(DoajResource[Article]):
     """Client for the ``/search/articles`` route.
 
     The route indexes about 14 million articles, but like the journals
@@ -51,4 +51,4 @@ class ArticlesClient(DoajResourceClient[Article]):
         return page.results[0]
 
 
-__all__ = ["ArticlesClient"]
+__all__ = ["ArticlesResource"]

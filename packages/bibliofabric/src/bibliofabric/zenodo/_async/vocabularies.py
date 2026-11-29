@@ -17,7 +17,7 @@ from ..dialect import (
 from ..models import ZenodoVocabulary
 
 
-class VocabulariesClient:
+class VocabulariesResource:
     """Client for the vocabulary routes.
 
     A vocabulary is a reference list. Most live under ``/vocabularies/{name}``
@@ -47,8 +47,8 @@ class VocabulariesClient:
         response = await self._client.request(
             "GET", self._vocab_path(name), params=query_params
         )
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         request = attached_request(response)
         return Page(
             results=self._entries(
@@ -94,7 +94,7 @@ class VocabulariesClient:
             "GET",
             f"{self._vocab_path(name)}/{quote(wanted, safe='')}",
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise APIError(
                 f"The vocabulary route answered {type(body).__name__} instead "
@@ -102,7 +102,7 @@ class VocabulariesClient:
                 request=attached_request(response),
                 response=response,
             )
-        entry = self._client.unwrapper.item(body)
+        entry = self._client._unwrapper.item(body)
         return validate_model(
             ZenodoVocabulary,
             entry,
@@ -206,4 +206,4 @@ class VocabulariesClient:
         return f"vocabularies/{quote(wanted, safe='')}"
 
 
-__all__ = ["VocabulariesClient"]
+__all__ = ["VocabulariesResource"]

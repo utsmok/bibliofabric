@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.doi import APIError, ConfigurationError, ValidationError
+from bibliofabric import APIError, ConfigurationError, ValidationError
 
 from ..conftest import load_fixture
 

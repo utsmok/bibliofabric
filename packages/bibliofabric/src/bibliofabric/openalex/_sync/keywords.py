@@ -2,10 +2,10 @@
 """Client for the OpenAlex keywords endpoint."""
 
 from ..models import Keyword
-from .dialect import OpenAlexResourceSyncClient
+from .dialect import OpenAlexSyncResource
 
 
-class KeywordsSyncClient(OpenAlexResourceSyncClient[Keyword]):
+class KeywordsSyncResource(OpenAlexSyncResource[Keyword]):
     """Client for the ``/keywords`` endpoint."""
 
     path = "keywords"

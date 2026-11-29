@@ -3,10 +3,10 @@
 
 import pytest
 
+from bibliofabric import Page
 from bibliofabric.openalex import (
     GroupByBucket,
     LocationRecord,
-    Page,
     Work,
     reconstruct_abstract,
 )

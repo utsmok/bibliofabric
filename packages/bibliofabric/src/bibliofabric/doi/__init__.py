@@ -1,17 +1,5 @@
 """bibliofabric.doi: Python interface for the DOI System proxy at doi.org."""
 
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
 from ._async.client import DoiClient
 from ._sync.client import DoiSyncClient
 from .config import (
@@ -19,7 +7,6 @@ from .config import (
     DEFAULT_MAX_REQUESTS_PER_SECOND,
     DEFAULT_TIMEOUT,
     DoiSettings,
-    get_settings,
 )
 from .dialect import (
     DOI_BASE_URL,
@@ -62,14 +49,10 @@ from .xmlparse import parse_locations
 
 __all__ = [
     "AGENCY_SUPPORT",
-    "APIError",
     "AgencyAnswer",
-    "AuthError",
     "BIBLIOGRAPHY",
     "BIBTEX",
-    "BibliofabricError",
     "CSL_JSON",
-    "ConfigurationError",
     "CslItem",
     "DATACITE_JSON",
     "DATACITE_XML",
@@ -87,24 +70,18 @@ __all__ = [
     "DoiSyncClient",
     "JSON_MEDIA_TYPES",
     "MEDIA_TYPES",
-    "NetworkError",
-    "NotFoundError",
     "ONIX_DOI_XML",
     "RA_BATCH_SIZE",
     "RA_MAX_PATH_CHARS",
     "RDF_XML",
     "RIS",
-    "RateLimitError",
     "RedirectLocation",
     "SCHEMAORG_JSONLD",
     "SchemaOrgThing",
-    "TimeoutError",
     "TURTLE",
     "UNIXREF_XML",
     "UNIXSD_XML",
-    "ValidationError",
     "doi_path",
-    "get_settings",
     "normalize_doi",
     "parse_locations",
     "ra_chunks",

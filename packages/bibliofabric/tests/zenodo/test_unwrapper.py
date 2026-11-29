@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import APIError
+from bibliofabric import APIError
 from bibliofabric.zenodo.unwrapper import ZenodoUnwrapper
 
 

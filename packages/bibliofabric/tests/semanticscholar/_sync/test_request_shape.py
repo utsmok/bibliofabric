@@ -6,15 +6,17 @@ from functools import partial
 
 import pytest
 
-from bibliofabric.semanticscholar import (
+from bibliofabric import (
     APIError,
     AuthError,
     ConfigurationError,
     NotFoundError,
+    ValidationError,
+)
+from bibliofabric.semanticscholar import (
     PaperSearchFilters,
     SemanticScholarSettings,
     SemanticScholarSyncClient,
-    ValidationError,
 )
 
 from ..conftest import (

@@ -7,16 +7,17 @@ import httpx
 from pydantic import SecretStr
 
 from bibliofabric import BaseApiClient, HeaderAuth
+from bibliofabric.config import resolve_settings
 
-from ..config import SemanticScholarSettings, get_settings
+from ..config import SemanticScholarSettings
 from ..dialect import SEMANTICSCHOLAR_GRAPH_BASE_URL
 from ..unwrapper import SemanticScholarUnwrapper
-from .authors import AuthorsClient
-from .datasets import DatasetsClient
-from .papers import PapersClient
-from .patents import PatentsClient
-from .recommendations import RecommendationsClient
-from .snippets import SnippetsClient
+from .authors import AuthorsResource
+from .datasets import DatasetsResource
+from .papers import PapersResource
+from .patents import PatentsResource
+from .recommendations import RecommendationsResource
+from .snippets import SnippetsResource
 
 logger = logging.getLogger(__name__)
 
@@ -67,14 +68,12 @@ class SemanticScholarClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        effective_settings = settings or get_settings()
-        overrides: dict[str, str | SecretStr] = {}
-        if api_key is not None:
-            overrides["api_key"] = SecretStr(api_key)
-        if mailto is not None:
-            overrides["mailto"] = mailto
-        if overrides:
-            effective_settings = effective_settings.model_copy(update=overrides)
+        effective_settings = resolve_settings(
+            settings,
+            SemanticScholarSettings,
+            mailto=mailto,
+            api_key=SecretStr(api_key) if api_key is not None else None,
+        )
         super().__init__(
             base_url=base_url or SEMANTICSCHOLAR_GRAPH_BASE_URL,
             settings=effective_settings,
@@ -85,34 +84,34 @@ class SemanticScholarClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @cached_property
-    def papers(self) -> PapersClient:
+    def papers(self) -> PapersResource:
         """The papers resource client."""
-        return PapersClient(self)
+        return PapersResource(self)
 
     @cached_property
-    def authors(self) -> AuthorsClient:
+    def authors(self) -> AuthorsResource:
         """The authors resource client."""
-        return AuthorsClient(self)
+        return AuthorsResource(self)
 
     @cached_property
-    def recommendations(self) -> RecommendationsClient:
+    def recommendations(self) -> RecommendationsResource:
         """The recommendations client (its own base URL)."""
-        return RecommendationsClient(self)
+        return RecommendationsResource(self)
 
     @cached_property
-    def datasets(self) -> DatasetsClient:
+    def datasets(self) -> DatasetsResource:
         """The datasets client (its own base URL)."""
-        return DatasetsClient(self)
+        return DatasetsResource(self)
 
     @cached_property
-    def snippets(self) -> SnippetsClient:
+    def snippets(self) -> SnippetsResource:
         """The snippet search client."""
-        return SnippetsClient(self)
+        return SnippetsResource(self)
 
     @cached_property
-    def patents(self) -> PatentsClient:
+    def patents(self) -> PatentsResource:
         """The patents client."""
-        return PatentsClient(self)
+        return PatentsResource(self)
 
 
 __all__ = ["SemanticScholarClient"]

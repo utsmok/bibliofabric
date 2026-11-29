@@ -4,7 +4,7 @@
 from collections.abc import Sequence
 from typing import Any
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 
@@ -12,7 +12,7 @@ from ..models import Patent, PatentCitations
 from .resources import fetch_list_page, id_path
 
 
-class PatentsSyncClient:
+class PatentsSyncResource:
     """Client for the ``/patent`` routes.
 
     All three routes answered without an API key on 2026-11-28.
@@ -20,7 +20,7 @@ class PatentsSyncClient:
     lists.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
     def get(self, ucid: str, *, fields: Sequence[str] | None = None) -> Patent:
@@ -33,7 +33,7 @@ class PatentsSyncClient:
         """
         params: dict[str, Any] | None = {"fields": ",".join(fields)} if fields else None
         response = self._client.request("GET", f"patent/{id_path(ucid)}", params=params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             Patent,
             body,
@@ -94,7 +94,7 @@ class PatentsSyncClient:
             f"patent/outbound-citations/{id_path(paper_id)}",
             params=params or None,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             PatentCitations,
             body,
@@ -103,4 +103,4 @@ class PatentsSyncClient:
         )
 
 
-__all__ = ["PatentsSyncClient"]
+__all__ = ["PatentsSyncResource"]

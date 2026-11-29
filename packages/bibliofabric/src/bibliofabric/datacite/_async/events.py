@@ -1,12 +1,11 @@
 """Client for the DataCite ``/events`` endpoint."""
 
 from ..dialect import dialect_with
-from ..filters import EventFilters
 from ..models import DataCiteEvent
-from .dialect import DataCiteResourceClient
+from .dialect import DataCiteResource
 
 
-class EventsClient(DataCiteResourceClient[DataCiteEvent]):
+class EventsResource(DataCiteResource[DataCiteEvent]):
     """Client for the ``/events`` endpoint.
 
     Events are the citation graph DataCite records between identifiers;
@@ -17,7 +16,6 @@ class EventsClient(DataCiteResourceClient[DataCiteEvent]):
     path = "events"
     model = DataCiteEvent
     dialect = dialect_with("fields[events]")
-    filters_model = EventFilters
 
 
-__all__ = ["EventsClient"]
+__all__ = ["EventsResource"]

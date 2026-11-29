@@ -11,7 +11,7 @@ MAX_RESULTS_PER_PAGE = 2000
 #: per the API documentation.
 MAX_TOTAL_RESULTS = 30_000
 
-#: Default page size of :meth:`QueryClient.search`, as on the API.
+#: Default page size of :meth:`QueryResource.search`, as on the API.
 DEFAULT_PAGE_SIZE = 10
 
 #: Values of the ``sortBy`` parameter.

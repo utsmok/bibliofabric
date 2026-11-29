@@ -4,8 +4,6 @@ Loaded from environment variables prefixed with ``WIKIDATA_`` and a
 ``.env`` file in the working directory.
 """
 
-from functools import lru_cache
-
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
@@ -58,7 +56,6 @@ class WikidataSettings(BaseApiSettings):
     rate_limits: dict[str, float | None] = Field(default_factory=_default_rate_limits)
 
 
-@lru_cache
 def get_settings() -> WikidataSettings:
     """Return the process-wide settings, loaded once from the environment."""
     return WikidataSettings()

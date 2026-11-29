@@ -3,14 +3,13 @@
 
 import pytest
 
+from bibliofabric import APIError, ValidationError
 from bibliofabric.ror import (
     AffiliationMatch,
-    APIError,
     Organization,
     OrganizationFilters,
     RorDump,
     RorSyncClient,
-    ValidationError,
 )
 
 from ..conftest import load_fixture
@@ -187,7 +186,7 @@ def test_affiliation_match_from_real_payload():
 def test_client_exposes_resources(settings):
     client = RorSyncClient(settings=settings)
     assert client.base_url == "https://api.ror.org/v2"
-    assert client.default_headers == {"Accept": "application/json"}
+    assert client._default_headers == {"Accept": "application/json"}
     assert client.organizations.path == "organizations"
     assert client.organizations is client.organizations
     assert client.dumps is client.dumps
@@ -248,4 +247,4 @@ def test_envelope_without_items_list_raises_api_error(
 
 def test_total_without_number_of_results_is_none(client):
     """``number_of_results`` absent from an object reads as an unknown total."""
-    assert client.unwrapper.total({"items": []}) is None
+    assert client._unwrapper.total({"items": []}) is None

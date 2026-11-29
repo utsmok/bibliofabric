@@ -3,7 +3,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import ConfigurationError, ValidationError
+from bibliofabric import ConfigurationError, ValidationError
 
 from .conftest import fixture, work, works_envelope
 

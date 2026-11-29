@@ -62,7 +62,7 @@ def _validate_search_options(
         )
 
 
-class SearchClient:
+class SearchResource:
     """Typed client for the Portal free search.
 
     Reads the HTML result page: the rows of one page come from
@@ -292,4 +292,4 @@ class SearchClient:
             page_number += 1
 
 
-__all__ = ["SearchClient"]
+__all__ = ["SearchResource"]

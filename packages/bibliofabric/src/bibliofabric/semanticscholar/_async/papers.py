@@ -7,7 +7,12 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request, validate_model
-from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
+from bibliofabric.exceptions import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+)
 from bibliofabric.paging import Page
 
 from ..dialect import PAPER_BATCH_MAX_IDS
@@ -21,7 +26,7 @@ from ..models import (
     Reference,
 )
 from .resources import (
-    SemanticScholarResourceClient,
+    SemanticScholarResource,
     batch_records,
     fetch_list_page,
     id_path,
@@ -61,7 +66,7 @@ def normalize_paper_id(value: str) -> str:
     return text
 
 
-class PapersClient(SemanticScholarResourceClient[Paper]):
+class PapersResource(SemanticScholarResource[Paper]):
     """Client for the ``/paper`` routes.
 
     ``get``, ``search``, ``iterate``, ``collect``, ``first``, ``count``,
@@ -78,7 +83,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
     batch_size = PAPER_BATCH_MAX_IDS
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Normalize DOI resolver and site URLs; other ids stay verbatim."""
         return normalize_paper_id(strip_site_url(value))
 
@@ -103,7 +108,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         )
 
     @override
-    def search_path(self, query: str | None) -> str:
+    def _search_path(self, query: str | None) -> str:
         """Return ``paper/search``; the query always travels on the search route."""
         return "paper/search"
 
@@ -119,7 +124,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
         fields: Sequence[str] | None = None,
     ) -> Page[Paper]:
@@ -154,7 +159,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         ids; those entries are dropped. Requests chunk at 500 ids (the
         API maximum) and are sent with retries.
         """
-        cleaned = [self.normalize_id(raw_id) for raw_id in ids]
+        cleaned = [self._normalize_id(raw_id) for raw_id in ids]
         if not all(cleaned):
             raise ConfigurationError("Each id must be a non-empty string.")
         results: list[Paper] = []
@@ -171,7 +176,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
                 json={"ids": chunk},
                 retry=True,
             )
-            body = self._client.parse_json(response)
+            body = self._client._parse_body(response)
             results.extend(
                 validate_model(
                     Paper,
@@ -228,8 +233,8 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         response = await self._client.request(
             "GET", "paper/search/bulk", params=query_params
         )
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         results = self._validate_records(
             unwrapper.results(body),
             on_error="raise",
@@ -322,7 +327,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         """
         return await fetch_list_page(
             self._client,
-            f"paper/{id_path(self.normalize_id(id))}/citations",
+            f"paper/{id_path(self._normalize_id(id))}/citations",
             Citation,
             fields=fields,
             limit=limit,
@@ -345,7 +350,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         """
         return await fetch_list_page(
             self._client,
-            f"paper/{id_path(self.normalize_id(id))}/references",
+            f"paper/{id_path(self._normalize_id(id))}/references",
             Reference,
             fields=fields,
             limit=limit,
@@ -363,7 +368,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         """Fetch one page of the authors of ``id``."""
         return await fetch_list_page(
             self._client,
-            f"paper/{id_path(self.normalize_id(id))}/authors",
+            f"paper/{id_path(self._normalize_id(id))}/authors",
             Author,
             fields=fields,
             limit=limit,
@@ -382,7 +387,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         response = await self._client.request(
             "GET", "paper/autocomplete", params={"query": text}
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return [
             validate_model(
                 AutocompletePaper,
@@ -390,7 +395,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
                 request=attached_request(response),
                 response=response,
             )
-            for record in self._client.unwrapper.results(body)
+            for record in self._client._unwrapper.results(body)
         ]
 
     async def search_match(
@@ -416,10 +421,10 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         response = await self._client.request(
             "GET", "paper/search/match", params=params
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         records = [
             record
-            for record in self._client.unwrapper.results(body)
+            for record in self._client._unwrapper.results(body)
             if isinstance(record, dict)
         ]
         if not records:

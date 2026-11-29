@@ -6,12 +6,13 @@ from functools import cached_property
 import httpx
 
 from bibliofabric import BaseApiClient
+from bibliofabric.config import resolve_settings
 
-from ..config import IssnSettings, get_settings
+from ..config import IssnSettings
 from ..unwrapper import IssnUnwrapper
-from .ltwa import LtwaClient
-from .resources import IssnLClient, RecordsClient
-from .search import SearchClient
+from .ltwa import LtwaResource
+from .resources import IssnLResource, RecordsResource
+from .search import SearchResource
 
 logger = logging.getLogger(__name__)
 
@@ -43,9 +44,7 @@ class IssnClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, IssnSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or "https://portal.issn.org",
             settings=resolved,
@@ -55,29 +54,29 @@ class IssnClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON-LD representation."""
         return {"Accept": "application/ld+json"}
 
     @cached_property
-    def records(self) -> RecordsClient:
+    def records(self) -> RecordsResource:
         """The ``/resource/ISSN`` record client."""
-        return RecordsClient(self)
+        return RecordsResource(self)
 
     @cached_property
-    def issn_l(self) -> IssnLClient:
+    def issn_l(self) -> IssnLResource:
         """The ``/resource/ISSN-L`` cluster client."""
-        return IssnLClient(self)
+        return IssnLResource(self)
 
     @cached_property
-    def search(self) -> SearchClient:
+    def search(self) -> SearchResource:
         """The free search over the HTML result page."""
-        return SearchClient(self)
+        return SearchResource(self)
 
     @cached_property
-    def ltwa(self) -> LtwaClient:
+    def ltwa(self) -> LtwaResource:
         """The list of Title Word Abbreviations."""
-        return LtwaClient(self)
+        return LtwaResource(self)
 
 
 __all__ = ["IssnClient"]

@@ -2,12 +2,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import (
-    APIError,
-    ConfigurationError,
-    NotFoundError,
-    ValidationError,
-)
+from bibliofabric import APIError, ConfigurationError, NotFoundError, ValidationError
 
 from ..conftest import load_fixture
 

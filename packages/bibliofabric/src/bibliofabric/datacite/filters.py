@@ -13,8 +13,7 @@ another route accepts does not carry over: for example ``prefix=`` filters
 ``/dois`` but is ignored on ``/clients``.
 """
 
-from collections.abc import Mapping, Sequence
-from typing import Any
+from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -204,35 +203,6 @@ class EventFilters(BaseModel):
     publication_year: _StrFilter = Field(None, alias="publication-year")
 
 
-def serialize_filter_params(
-    filters: BaseModel | Mapping[str, Any] | None,
-) -> dict[str, str]:
-    """Convert filter criteria into DataCite query parameters.
-
-    Each criterion becomes its own parameter. A sequence value joins with
-    commas (DataCite reads that as ``OR``); ``None`` values are dropped.
-    """
-    if filters is None:
-        return {}
-    if isinstance(filters, BaseModel):
-        dumped = filters.model_dump(exclude_none=True, by_alias=True)
-    else:
-        dumped = {key: value for key, value in filters.items() if value is not None}
-    params: dict[str, str] = {}
-    for key, value in dumped.items():
-        if isinstance(value, bool):
-            params[str(key)] = str(value).lower()
-        elif isinstance(value, str):
-            params[str(key)] = value
-        elif isinstance(value, Sequence) and not isinstance(value, bytes):
-            values = list(value)
-            if values:
-                params[str(key)] = ",".join(str(item) for item in values)
-        else:
-            params[str(key)] = str(value)
-    return params
-
-
 __all__ = [
     "ClientFilters",
     "ClientPrefixFilters",
@@ -242,5 +212,4 @@ __all__ = [
     "ProviderFilters",
     "ProviderPrefixFilters",
     "RepositoryFilters",
-    "serialize_filter_params",
 ]

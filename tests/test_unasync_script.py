@@ -62,7 +62,7 @@ class BaseApiClient(Settings):
         return None
 
 
-class ResourceClient(Settings):
+class SampleClient(Settings):
     """Core resource."""
 '''
 
@@ -149,10 +149,10 @@ def test_class_renames_stay_inside_their_unit(tmp_path: Path) -> None:
 
     twins = _generated(root)
     src = "packages/bibliofabric/src/bibliofabric"
-    # The core keeps its plain ``Sync`` prefix and does not swallow the clients.
+    # The core twins use the suffix rule and do not swallow the clients.
     core = twins[f"{src}/_sync/base.py"]
-    assert "class SyncBaseApiClient(Settings):" in core
-    assert "class SyncResourceClient(Settings):" in core
+    assert "class BaseApiSyncClient(Settings):" in core
+    assert "class SampleSyncClient(Settings):" in core
     # alpha defines ``Shared`` in an ``_async`` source, so its twin renames it.
     alpha = twins[f"{src}/alpha/_sync/client.py"]
     assert "class AlphaSyncClient(Holder):" in alpha

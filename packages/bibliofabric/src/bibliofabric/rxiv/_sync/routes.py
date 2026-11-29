@@ -18,7 +18,7 @@ from urllib.parse import quote
 import httpx
 from pydantic import BaseModel
 
-from bibliofabric import Page, SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, Page, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_doi, normalize_ror
 
@@ -47,17 +47,17 @@ _RXIV_URL = re.compile(
 )
 
 
-class _RoutesClient:
+class _RoutesResource:
     """Shared request, paging, and validation helpers."""
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
     def _fetch(
         self, path: str, params: Mapping[str, Any] | None = None
     ) -> tuple[Any, httpx.Response]:
         response = self._client.request("GET", path, params=params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         check_status(body, response=response)
         return body, response
 
@@ -68,7 +68,7 @@ class _RoutesClient:
         request = attached_request(response)
         return [
             validate_model(model, record, request=request, response=response)
-            for record in self._client.unwrapper.results(body)
+            for record in self._client._unwrapper.results(body)
         ]
 
     def _page[M: BaseModel](
@@ -82,7 +82,7 @@ class _RoutesClient:
         paged: bool = True,
     ) -> Page[M]:
         body, response = self._fetch(path, params)
-        unwrapper = self._client.unwrapper
+        unwrapper = self._client._unwrapper
         request = attached_request(response)
         return Page(
             results=[
@@ -104,7 +104,7 @@ class _RoutesClient:
         cursor: int | None = 0
         while cursor is not None:
             body, response = self._fetch(path_at(cursor), params)
-            unwrapper = self._client.unwrapper
+            unwrapper = self._client._unwrapper
             request = attached_request(response)
             for record in unwrapper.results(body):
                 yield validate_model(model, record, request=request, response=response)
@@ -197,7 +197,7 @@ def _ror(ror_id: str) -> str:
     return wanted
 
 
-class DetailsSyncClient(_RoutesClient):
+class DetailsSyncResource(_RoutesResource):
     """Preprint metadata from the ``details`` routes (30 records per page)."""
 
     def get(self, doi: str, *, server: str | None = None) -> list[Preprint]:
@@ -298,7 +298,7 @@ class DetailsSyncClient(_RoutesClient):
         )
 
 
-class PublishedSyncClient(_RoutesClient):
+class PublishedSyncResource(_RoutesResource):
     """Preprints and the journal articles they became (100 records per page)."""
 
     def get(self, doi: str, *, server: str | None = None) -> list[PublishedArticle]:
@@ -417,7 +417,7 @@ def _doi_prefix(prefix: str) -> str:
     return wanted
 
 
-class FundersSyncClient(_RoutesClient):
+class FundersSyncResource(_RoutesResource):
     """Preprints with a funding declaration of one funder (100 per page).
 
     The funder is a ROR id; the route covers posts from 2025-04-10 on, when
@@ -480,7 +480,7 @@ class FundersSyncClient(_RoutesClient):
         )
 
 
-class StatisticsSyncClient(_RoutesClient):
+class StatisticsSyncResource(_RoutesResource):
     """Content and usage statistics per month (``m``) or year (``y``)."""
 
     def content(self, interval: str = "m") -> list[ContentStatistic]:
@@ -501,8 +501,8 @@ def _interval(interval: str) -> str:
 
 
 __all__ = [
-    "DetailsSyncClient",
-    "FundersSyncClient",
-    "PublishedSyncClient",
-    "StatisticsSyncClient",
+    "DetailsSyncResource",
+    "FundersSyncResource",
+    "PublishedSyncResource",
+    "StatisticsSyncResource",
 ]

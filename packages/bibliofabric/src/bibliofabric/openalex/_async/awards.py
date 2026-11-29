@@ -1,10 +1,10 @@
 """Client for the OpenAlex awards endpoint."""
 
 from ..models import Award
-from .dialect import OpenAlexResourceClient
+from .dialect import OpenAlexResource
 
 
-class AwardsClient(OpenAlexResourceClient[Award]):
+class AwardsResource(OpenAlexResource[Award]):
     """Client for the ``/awards`` endpoint."""
 
     path = "awards"

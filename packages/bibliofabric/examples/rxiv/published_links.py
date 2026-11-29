@@ -9,7 +9,7 @@ bound, so a small window costs one or two requests.
 
 import asyncio
 
-from bibliofabric.exceptions import NotFoundError
+from bibliofabric import NotFoundError
 from bibliofabric.rxiv import RxivClient
 
 # An unknown DOI raises NotFoundError; see the try block below.

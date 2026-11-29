@@ -3,8 +3,8 @@
 import pytest
 from pydantic import BaseModel, Field, ValidationError as PydanticValidationError
 
+from bibliofabric import ConfigurationError
 from bibliofabric.config import BaseApiSettings
-from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.ids import (
     is_doi,
     normalize_arxiv,

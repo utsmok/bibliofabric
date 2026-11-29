@@ -9,11 +9,11 @@ from pydantic import BaseModel
 
 from ..dialect import CrossrefUnpagedDialect
 from ..models import CrossRefType
-from .dialect import CrossrefResourceSyncClient
-from .works import SyncScopedWorksResource
+from .dialect import CrossrefSyncResource
+from .works import ScopedWorksSyncResource
 
 
-class SyncTypesResource(CrossrefResourceSyncClient[CrossRefType]):
+class TypesSyncResource(CrossrefSyncResource[CrossRefType]):
     """Typed client for the Crossref ``/types`` routes.
 
     The type list serves no ``query``, ``filter``, ``sort``, or ``select``;
@@ -27,10 +27,10 @@ class SyncTypesResource(CrossrefResourceSyncClient[CrossRefType]):
     model = CrossRefType
     dialect = CrossrefUnpagedDialect
 
-    def works(self, type_id: str | int) -> SyncScopedWorksResource:
+    def works(self, type_id: str | int) -> ScopedWorksSyncResource:
         """Return a works client bound to ``types/{id}/works``."""
         type_id = quote(str(type_id).strip(), safe="")
-        return SyncScopedWorksResource(self._client, path=f"types/{type_id}/works")
+        return ScopedWorksSyncResource(self._client, path=f"types/{type_id}/works")
 
     def count(
         self,
@@ -42,7 +42,7 @@ class SyncTypesResource(CrossrefResourceSyncClient[CrossRefType]):
         """Return the total number of Crossref work types (single unpaged fetch)."""
         query_params = self._search_params(filters=filters, query=query, params=params)
         response = self._client.request("GET", self.path, params=query_params or None)
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         total = unwrapper.total(body)
         return total if total is not None else len(unwrapper.results(body))

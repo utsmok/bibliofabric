@@ -15,7 +15,7 @@ bibliofabric.arxiv is an async + generated-sync Python client for the arXiv API.
 | `dialect.py` | Base URL, page size limits, sort values |
 | `config.py` | `ArxivSettings` (`ARXIV_` prefix), 1/3 request per second, concurrency 1 |
 
-`QueryClient` does not subclass `ResourceClient`: the API answers XML and pages by `start` offset, so the client parses the feed itself and builds `Page` objects. `iterate()` validates entry by entry instead of re-yielding a list, because the generated sync twin would otherwise trip ruff's `UP028`.
+`QueryResource` does not subclass `Resource`: the API answers XML and pages by `start` offset, so the client parses the feed itself and builds `Page` objects. `iterate()` validates entry by entry instead of re-yielding a list, because the generated sync twin would otherwise trip ruff's `UP028`.
 
 ## Upstream facts (verified 2026-11-28)
 

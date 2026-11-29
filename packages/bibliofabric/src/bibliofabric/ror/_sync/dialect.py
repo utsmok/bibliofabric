@@ -12,7 +12,7 @@ from typing import Any, override
 
 from pydantic import BaseModel
 
-from bibliofabric import SyncResourceClient
+from bibliofabric import SyncResource
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_ror
 
@@ -51,20 +51,20 @@ def serialize_filter_params(
     return {"filter": ",".join(parts)} if parts else {}
 
 
-class RorResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
+class RorSyncResource[E: BaseModel](SyncResource[E]):
     """Base client for ROR resources: filter serialization and id normalization."""
 
     dialect = ROR_DIALECT
 
     @override
-    def build_filter_params(
+    def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
     ) -> dict[str, str]:
         """Convert filter criteria into ROR's single ``filter`` parameter."""
         return serialize_filter_params(filters)
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the bare lowercase ROR id.
 
         ``https://ror.org/006hf6230``, ``ror.org/006hf6230``, and
@@ -85,7 +85,7 @@ class RorResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
         return True
 
     @staticmethod
-    def with_query_options(
+    def _with_query_options(
         params: Mapping[str, Any] | None,
         *,
         advanced: str | None,
@@ -100,4 +100,4 @@ class RorResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
         return merged
 
 
-__all__ = ["RorResourceSyncClient", "serialize_filter_params"]
+__all__ = ["RorSyncResource"]

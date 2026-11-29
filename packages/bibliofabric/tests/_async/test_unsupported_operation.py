@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from bibliofabric import (
     BaseApiClient,
     ConfigurationError,
-    ResourceClient,
+    Resource,
     unsupported_operation,
 )
 from bibliofabric.paging import QueryDialect
@@ -18,7 +18,7 @@ class _Item(BaseModel):
     id: str = ""
 
 
-class _ReadOnly(ResourceClient[_Item]):
+class _ReadOnly(Resource[_Item]):
     path = "items"
     model = _Item
     dialect: ClassVar[QueryDialect]

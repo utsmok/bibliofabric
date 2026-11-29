@@ -4,7 +4,7 @@
 from collections.abc import Sequence
 from typing import cast
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError
 
 from ..dialect import ACTION_PATH
@@ -13,7 +13,7 @@ from ..models import Sitelink, SitelinkMap
 from ..unwrapper import WikidataUnwrapper
 
 
-class SitelinksSyncClient:
+class SitelinksSyncResource:
     """Client for the site links of an item.
 
     Site links travel inside ``wbgetentities`` payloads; this client reads
@@ -21,7 +21,7 @@ class SitelinksSyncClient:
     of the entity.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Build the resource client on a ``WikidataClient``."""
         self._client = client
 
@@ -55,7 +55,7 @@ class SitelinksSyncClient:
             joined = sites if isinstance(sites, str) else "|".join(sites)
             request_params["sitefilter"] = joined
         response = self._client.request("GET", ACTION_PATH, params=request_params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise APIError(
                 f"The wbgetentities route answered {type(body).__name__} instead "
@@ -63,7 +63,7 @@ class SitelinksSyncClient:
                 request=attached_request(response),
                 response=response,
             )
-        unwrapper = cast(WikidataUnwrapper, self._client.unwrapper)
+        unwrapper = cast(WikidataUnwrapper, self._client._unwrapper)
         unwrapper.results(
             body, request=attached_request(response), response=response
         )  # raises on soft errors
@@ -85,4 +85,4 @@ class SitelinksSyncClient:
         }
 
 
-__all__ = ["SitelinksSyncClient"]
+__all__ = ["SitelinksSyncResource"]

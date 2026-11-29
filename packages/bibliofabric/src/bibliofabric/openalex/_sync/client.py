@@ -13,31 +13,32 @@ from typing import Any
 import httpx
 from pydantic import BaseModel
 
-from bibliofabric import SyncBaseApiClient, validate_model
+from bibliofabric import BaseApiSyncClient, validate_model
 from bibliofabric.auth import (
     AuthStrategy,
     NoAuth,
     QueryParameterAuth,
     StaticTokenAuth,
 )
+from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import AuthError, ConfigurationError
 
-from ..config import AuthScheme, OpenAlexSettings, get_settings
+from ..config import AuthScheme, OpenAlexSettings
 from ..dialect import AUTOCOMPLETE_ENTITY_TYPES, OPENALEX_API_BASE_URL
 from ..models import AutocompleteResult, RateLimitStatus
 from ..unwrapper import OpenAlexUnwrapper
-from .authors import AuthorsSyncClient
-from .awards import AwardsSyncClient
+from .authors import AuthorsSyncResource
+from .awards import AwardsSyncResource
 from .dialect import serialize_filter_params
-from .funders import FundersSyncClient
-from .institutions import InstitutionsSyncClient
-from .keywords import KeywordsSyncClient
-from .links import LinksSyncClient
-from .locations import LocationsSyncClient
-from .publishers import PublishersSyncClient
-from .sources import SourcesSyncClient
-from .topics import TopicsSyncClient
-from .works import WorksSyncClient
+from .funders import FundersSyncResource
+from .institutions import InstitutionsSyncResource
+from .keywords import KeywordsSyncResource
+from .links import LinksSyncResource
+from .locations import LocationsSyncResource
+from .publishers import PublishersSyncResource
+from .sources import SourcesSyncResource
+from .topics import TopicsSyncResource
+from .works import WorksSyncResource
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +47,7 @@ _TOO_MANY_REQUESTS = 429
 _VALID_AUTH_SCHEMES = frozenset({"query", "bearer"})
 
 
-class OpenAlexSyncClient(SyncBaseApiClient):
+class OpenAlexSyncClient(BaseApiSyncClient):
     """Client for the OpenAlex API.
 
     Credentials resolve in the constructor: an explicit ``api_key`` argument
@@ -84,9 +85,7 @@ class OpenAlexSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved_settings = settings or get_settings()
-        if mailto is not None:
-            resolved_settings = resolved_settings.model_copy(update={"mailto": mailto})
+        resolved_settings = resolve_settings(settings, OpenAlexSettings, mailto=mailto)
         raw_key = resolved_settings.api_key if api_key is None else api_key
         key = raw_key or None
         scheme = resolved_settings.auth_scheme if auth_scheme is None else auth_scheme
@@ -100,8 +99,6 @@ class OpenAlexSyncClient(SyncBaseApiClient):
                 )
             auth = self._resolve_auth(key, scheme)
             keyless = not key
-        self._keyless = keyless
-        self._last_rate_limit_headers: dict[str, str] = {}
         super().__init__(
             base_url=base_url or OPENALEX_API_BASE_URL,
             settings=resolved_settings,
@@ -110,15 +107,17 @@ class OpenAlexSyncClient(SyncBaseApiClient):
             http_client=http_client,
         )
         logger.debug("%s initialized (keyless=%s).", type(self).__name__, keyless)
+        self._keyless = keyless
+        self._rate_headers: dict[str, str] = {}
 
     @property
-    def last_rate_limit_headers(self) -> dict[str, str]:
-        """Return ``x-ratelimit-*`` headers captured from the most recent response."""
-        return dict(self._last_rate_limit_headers)
+    def _last_rate_limit_headers(self) -> dict[str, str]:
+        """``x-ratelimit-*`` headers captured from the most recent response."""
+        return dict(self._rate_headers)
 
-    def on_response(self, response: httpx.Response) -> None:
+    def _on_response(self, response: httpx.Response) -> None:
         """Capture OpenAlex ``x-ratelimit-*`` headers from the latest response."""
-        self._last_rate_limit_headers = {
+        self._rate_headers = {
             key.lower(): value
             for key, value in response.headers.items()
             if key.lower().startswith("x-ratelimit-")
@@ -133,7 +132,7 @@ class OpenAlexSyncClient(SyncBaseApiClient):
             return StaticTokenAuth(api_key)
         return QueryParameterAuth("api_key", api_key)
 
-    def rate_class(self, request: httpx.Request) -> str:
+    def _rate_class(self, request: httpx.Request) -> str:
         """Route ``search.semantic`` requests to the 1 req/s ``semantic`` class."""
         if "search.semantic" in request.url.params:
             return "semantic"
@@ -191,7 +190,7 @@ class OpenAlexSyncClient(SyncBaseApiClient):
                 ) from error
             raise
 
-    def is_retryable(self, response: httpx.Response) -> bool:
+    def _is_retryable(self, response: httpx.Response) -> bool:
         """Veto retries for 429s whose ``reason`` is ``daily_budget``.
 
         A daily-budget 429 will not succeed before the UTC midnight reset,
@@ -204,7 +203,7 @@ class OpenAlexSyncClient(SyncBaseApiClient):
                 body = None
             if isinstance(body, dict) and body.get("reason") == "daily_budget":
                 return False
-        return super().is_retryable(response)
+        return super()._is_retryable(response)
 
     # --- non-entity endpoints ------------------------------------------
 
@@ -233,7 +232,7 @@ class OpenAlexSyncClient(SyncBaseApiClient):
         params: dict[str, str] = {"q": query}
         params.update(serialize_filter_params(filters))
         response = self.request("GET", path, params=params)
-        body = self.parse_json(response)
+        body = self._parse_body(response)
         rows = body.get("results") if isinstance(body, dict) else None
         return [
             validate_model(
@@ -251,7 +250,7 @@ class OpenAlexSyncClient(SyncBaseApiClient):
         Free, costs no credits; useful as a guard before large jobs.
         """
         response = self.request("GET", "rate-limit")
-        body = self.parse_json(response)
+        body = self._parse_body(response)
         return validate_model(
             RateLimitStatus,
             body,
@@ -262,56 +261,56 @@ class OpenAlexSyncClient(SyncBaseApiClient):
     # --- entity resources -----------------------------------------------
 
     @cached_property
-    def works(self) -> WorksSyncClient:
+    def works(self) -> WorksSyncResource:
         """The works resource client."""
-        return WorksSyncClient(self)
+        return WorksSyncResource(self)
 
     @cached_property
-    def authors(self) -> AuthorsSyncClient:
+    def authors(self) -> AuthorsSyncResource:
         """The authors resource client."""
-        return AuthorsSyncClient(self)
+        return AuthorsSyncResource(self)
 
     @cached_property
-    def sources(self) -> SourcesSyncClient:
+    def sources(self) -> SourcesSyncResource:
         """The sources resource client."""
-        return SourcesSyncClient(self)
+        return SourcesSyncResource(self)
 
     @cached_property
-    def institutions(self) -> InstitutionsSyncClient:
+    def institutions(self) -> InstitutionsSyncResource:
         """The institutions resource client."""
-        return InstitutionsSyncClient(self)
+        return InstitutionsSyncResource(self)
 
     @cached_property
-    def topics(self) -> TopicsSyncClient:
+    def topics(self) -> TopicsSyncResource:
         """The topics resource client."""
-        return TopicsSyncClient(self)
+        return TopicsSyncResource(self)
 
     @cached_property
-    def keywords(self) -> KeywordsSyncClient:
+    def keywords(self) -> KeywordsSyncResource:
         """The keywords resource client."""
-        return KeywordsSyncClient(self)
+        return KeywordsSyncResource(self)
 
     @cached_property
-    def publishers(self) -> PublishersSyncClient:
+    def publishers(self) -> PublishersSyncResource:
         """The publishers resource client."""
-        return PublishersSyncClient(self)
+        return PublishersSyncResource(self)
 
     @cached_property
-    def funders(self) -> FundersSyncClient:
+    def funders(self) -> FundersSyncResource:
         """The funders resource client."""
-        return FundersSyncClient(self)
+        return FundersSyncResource(self)
 
     @cached_property
-    def awards(self) -> AwardsSyncClient:
+    def awards(self) -> AwardsSyncResource:
         """The awards resource client."""
-        return AwardsSyncClient(self)
+        return AwardsSyncResource(self)
 
     @cached_property
-    def locations(self) -> LocationsSyncClient:
+    def locations(self) -> LocationsSyncResource:
         """The locations resource client (the per-copy index)."""
-        return LocationsSyncClient(self)
+        return LocationsSyncResource(self)
 
     @cached_property
-    def links(self) -> LinksSyncClient:
+    def links(self) -> LinksSyncResource:
         """The links resource client (typed one-hop work edges)."""
-        return LinksSyncClient(self)
+        return LinksSyncResource(self)

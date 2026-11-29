@@ -9,7 +9,7 @@ from bibliofabric.exceptions import ConfigurationError
 from ..models import SnippetSearchResult
 
 
-class SnippetsClient:
+class SnippetsResource:
     """Client for the ``/snippet/search`` route.
 
     Snippet search needs an API key with snippet access; keyless
@@ -49,7 +49,7 @@ class SnippetsClient:
         response = await self._client.request(
             "GET", "snippet/search", params=query_params
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             SnippetSearchResult,
             body,
@@ -58,4 +58,4 @@ class SnippetsClient:
         )
 
 
-__all__ = ["SnippetsClient"]
+__all__ = ["SnippetsResource"]

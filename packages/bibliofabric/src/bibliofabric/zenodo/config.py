@@ -4,10 +4,7 @@ Loaded from environment variables prefixed with ``ZENODO_`` and a
 ``.env`` file in the working directory.
 """
 
-from functools import lru_cache
-from typing import Self
-
-from pydantic import Field, model_validator
+from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
@@ -58,23 +55,9 @@ class ZenodoSettings(BaseApiSettings):
     reads work without it.
     """
 
-    @model_validator(mode="after")
-    def _sync_rate_limits_with_explicit_pace(self) -> Self:
-        """Drop the per-class limits when the caller sets the overall pace alone.
-
-        ``ZenodoSettings(max_requests_per_second=None)`` then disables pacing
-        for every request class, including ``search``, unless ``rate_limits``
-        is passed as well.
-        """
-        if (
-            "max_requests_per_second" in self.model_fields_set
-            and "rate_limits" not in self.model_fields_set
-        ):
-            self.rate_limits = {}
-        return self
+    uniform_pace_clears_rate_limits = True
 
 
-@lru_cache
 def get_settings() -> ZenodoSettings:
     """Return the process-wide settings, loaded once from the environment."""
     return ZenodoSettings()

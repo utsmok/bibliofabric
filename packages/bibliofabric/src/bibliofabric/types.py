@@ -2,8 +2,9 @@
 
 ``SafeStr`` coerces ``None`` to ``""``. ``SafeList`` coerces ``None`` to ``[]``,
 strips null entries from lists, and turns a scalar string into a single-element
-list instead of a character list. Coercion runs before pydantic validation, so
-defaults still apply when the API omits the field.
+list instead of a character list. ``SafeInt`` coerces ``None`` to ``0``.
+Coercion runs before pydantic validation, so defaults still apply when the API
+omits the field.
 """
 
 from collections.abc import Iterable
@@ -36,4 +37,12 @@ scalar strings into ``[value]``."""
 SafeStr = Annotated[str, BeforeValidator(_safe_str_value)]
 """String field that coerces ``None`` to ``""``."""
 
-__all__ = ["SafeList", "SafeStr"]
+
+def _safe_int_value(value: Any) -> Any:
+    return 0 if value is None else value
+
+
+SafeInt = Annotated[int, BeforeValidator(_safe_int_value)]
+"""Integer field that coerces ``None`` to ``0``."""
+
+__all__ = ["SafeInt", "SafeList", "SafeStr"]

@@ -12,7 +12,7 @@ import argparse
 import asyncio
 from pathlib import Path
 
-from bibliofabric.exceptions import NotFoundError
+from bibliofabric import NotFoundError
 from bibliofabric.issn import IssnClient, iter_issn_to_issn_l, require_issn
 
 #: Nature print, a valid lowercase check digit, an unregistered ISSN.

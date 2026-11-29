@@ -9,7 +9,7 @@ from ..dialect import SPARQL_BASE_URL, SPARQL_PATH
 from ..models import SparqlResult
 
 if TYPE_CHECKING:
-    from .client import WikidataQueryClient
+    from .client import _WikidataQueryClient
 
 _ACCEPT_FORMATS = {
     "json": "application/sparql-results+json",
@@ -20,11 +20,11 @@ _ACCEPT_FORMATS = {
 }
 
 
-class SparqlClient:
+class SparqlResource:
     """Client for SPARQL SELECT, ASK, and CONSTRUCT queries.
 
     The query service is a second host, so the
-    :class:`WikidataQueryClient` behind this resource is a second API
+    :class:`_WikidataQueryClient` behind this resource is a second API
     client instance. It shares the settings object and the rate limiter with
     the main client: SPARQL requests run in the ``sparql`` rate class, Action
     API and REST requests in the ``default`` class, and one limiter inside
@@ -35,7 +35,7 @@ class SparqlClient:
     :class:`~bibliofabric.exceptions.APIError` with the text as the body.
     """
 
-    def __init__(self, query_client: "WikidataQueryClient") -> None:
+    def __init__(self, query_client: "_WikidataQueryClient") -> None:
         """Build the resource client on the second-host query client."""
         self._client = query_client
 
@@ -53,7 +53,7 @@ class SparqlClient:
         response = await self._send(query, method="GET", timeout=timeout)
         return validate_model(
             SparqlResult,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
@@ -73,7 +73,7 @@ class SparqlClient:
         response = await self._send(query, method="POST", timeout=timeout)
         return validate_model(
             SparqlResult,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
@@ -142,4 +142,4 @@ class SparqlClient:
         )
 
 
-__all__ = ["SparqlClient"]
+__all__ = ["SparqlResource"]

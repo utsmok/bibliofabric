@@ -17,7 +17,7 @@ All Action API errors, soft and hard, answer with HTTP 200 and an `{"error": {co
 - `redirects` accepts `yes` and `no` (default `yes`); the values `0`, `1`, and the empty string answer `badvalue`. With `redirects=no` a redirect id answers as a stub entity (`info` only). With `redirects=yes` a redirect id answers with the entity of its target.
   The `entities` member is keyed by the target id, and a separate `redirects`
   member maps each requested id to its target. bibliofabric.wikidata reads that member, so `batch_get()` keys the entity under the id you asked for and `entity_data.get()` reports the requested id in `result.id`.
-- `wbgetclaims`'s `rank` accepts `deprecated`, `normal`, and `preferred`. The value `valid` answers `badvalue`, so `ClaimsClient` rejects it before sending.
+- `wbgetclaims`'s `rank` accepts `deprecated`, `normal`, and `preferred`. The value `valid` answers `badvalue`, so `ClaimsResource` rejects it before sending.
 - `wbsearchentities` reports no total. `searchinfo` carries `search` and
   `offset` only. `count()` is therefore not supported, and `iterate()` walks
   `continue` offsets until an empty page.

@@ -7,7 +7,7 @@ lexeme entity route exists; per-form and per-sense routes answer
 ``rest-no-match``, so forms and senses come inside the lexeme payload.
 """
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import REST_LEXEME_PREFIX
@@ -15,10 +15,10 @@ from ..ids import normalize_wikidata_id
 from ..models import RestLexeme
 
 
-class LexemesSyncClient:
+class LexemesSyncResource:
     """Client for the REST lexeme routes."""
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Build the resource client on a ``WikidataClient``."""
         self._client = client
 
@@ -36,10 +36,10 @@ class LexemesSyncClient:
         )
         return validate_model(
             RestLexeme,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
 
 
-__all__ = ["LexemesSyncClient"]
+__all__ = ["LexemesSyncResource"]

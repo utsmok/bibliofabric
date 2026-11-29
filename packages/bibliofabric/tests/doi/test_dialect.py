@@ -2,8 +2,8 @@
 
 import pytest
 
+from bibliofabric import ConfigurationError
 from bibliofabric.doi import RA_MAX_PATH_CHARS, normalize_doi, ra_chunks, strip_doi_form
-from bibliofabric.exceptions import ConfigurationError
 
 
 def test_ra_chunks_counts_the_ra_prefix_in_the_budget():

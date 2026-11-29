@@ -11,8 +11,8 @@ from bibliofabric.datacite import (
     DoiFilters,
     ProviderFilters,
     Publisher,
-    serialize_filter_params,
 )
+from bibliofabric.filters import serialize_filter_params
 
 from .conftest import doi_resource, plain_resource
 

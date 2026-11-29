@@ -1,44 +1,30 @@
 """bibliofabric.datacite: Python interface for the DataCite REST API."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
 from ._async.client import DataCiteClient
-from ._async.dialect import serialize_filter_params
-from ._async.dois import ActivitiesClient, DoisClient
-from ._async.events import EventsClient
-from ._async.graphql import GraphqlClient
+from ._async.dois import ActivitiesResource, DoisResource
+from ._async.events import EventsResource
+from ._async.graphql import GraphqlResource
 from ._async.registry import (
-    ClientPrefixesClient,
-    ClientsClient,
-    PrefixesClient,
-    ProviderPrefixesClient,
-    ProvidersClient,
-    RepositoriesClient,
+    ClientPrefixesResource,
+    ClientsResource,
+    PrefixesResource,
+    ProviderPrefixesResource,
+    ProvidersResource,
+    RepositoriesResource,
 )
 from ._sync.client import DataCiteSyncClient
-from ._sync.dois import ActivitiesSyncClient, DoisSyncClient
-from ._sync.events import EventsSyncClient
-from ._sync.graphql import GraphqlSyncClient
+from ._sync.dois import ActivitiesSyncResource, DoisSyncResource
+from ._sync.events import EventsSyncResource
+from ._sync.graphql import GraphqlSyncResource
 from ._sync.registry import (
-    ClientPrefixesSyncClient,
-    ClientsSyncClient,
-    PrefixesSyncClient,
-    ProviderPrefixesSyncClient,
-    ProvidersSyncClient,
-    RepositoriesSyncClient,
+    ClientPrefixesSyncResource,
+    ClientsSyncResource,
+    PrefixesSyncResource,
+    ProviderPrefixesSyncResource,
+    ProvidersSyncResource,
+    RepositoriesSyncResource,
 )
-from .config import DataCiteSettings, get_settings
+from .config import DataCiteSettings
 from .dialect import (
     DATACITE_API_BASE_URL,
     DATACITE_DIALECT,
@@ -97,19 +83,15 @@ from .models import (
 )
 
 __all__ = [
-    "ActivitiesClient",
-    "ActivitiesSyncClient",
+    "ActivitiesResource",
+    "ActivitiesSyncResource",
     "Affiliation",
-    "APIError",
-    "AuthError",
-    "BibliofabricError",
     "ClientFilters",
     "ClientPrefixFilters",
-    "ClientPrefixesClient",
-    "ClientPrefixesSyncClient",
-    "ClientsClient",
-    "ClientsSyncClient",
-    "ConfigurationError",
+    "ClientPrefixesResource",
+    "ClientPrefixesSyncResource",
+    "ClientsResource",
+    "ClientsSyncResource",
     "Container",
     "Contributor",
     "Creator",
@@ -120,50 +102,43 @@ __all__ = [
     "Date",
     "Description",
     "DoiFilters",
-    "DoisClient",
-    "DoisSyncClient",
+    "DoisResource",
+    "DoisSyncResource",
     "EventFilters",
-    "EventsClient",
-    "EventsSyncClient",
+    "EventsResource",
+    "EventsSyncResource",
     "FacetCount",
     "FundingReference",
     "GeoLocation",
     "GeoLocationBox",
     "GeoPoint",
-    "GraphqlClient",
-    "GraphqlSyncClient",
-    "get_settings",
+    "GraphqlResource",
+    "GraphqlSyncResource",
     "Identifier",
     "Issn",
     "JsonApiIdentifier",
     "JsonApiRelationship",
     "NameIdentifier",
-    "NetworkError",
-    "NotFoundError",
     "OverTime",
-    "Page",
     "PrefixFilters",
-    "PrefixesClient",
-    "PrefixesSyncClient",
+    "PrefixesResource",
+    "PrefixesSyncResource",
     "ProviderFilters",
     "ProviderPrefixFilters",
-    "ProviderPrefixesClient",
-    "ProviderPrefixesSyncClient",
-    "ProvidersClient",
-    "ProvidersSyncClient",
+    "ProviderPrefixesResource",
+    "ProviderPrefixesSyncResource",
+    "ProvidersResource",
+    "ProvidersSyncResource",
     "Publisher",
-    "RateLimitError",
     "RelatedIdentifier",
     "RelatedItem",
     "RelatedItemIdentifier",
-    "RepositoriesClient",
-    "RepositoriesSyncClient",
+    "RepositoriesResource",
+    "RepositoriesSyncResource",
     "RepositoryFilters",
     "resource_ids",
     "Rights",
-    "serialize_filter_params",
     "Subject",
-    "TimeoutError",
     "Title",
     "DataCiteActivity",
     "DataCiteClient",
@@ -176,10 +151,9 @@ __all__ = [
     "DataCiteProvider",
     "DataCiteProviderPrefix",
     "DataCiteRepository",
-    "DataCiteResource",
     "DataCiteSettings",
     "DataCiteSyncClient",
+    "DataCiteResource",
     "DataCiteTotals",
     "Types",
-    "ValidationError",
 ]

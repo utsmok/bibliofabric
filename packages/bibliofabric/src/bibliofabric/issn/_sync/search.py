@@ -11,7 +11,7 @@ from typing import Any
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import (
@@ -63,7 +63,7 @@ def _validate_search_options(
         )
 
 
-class SearchSyncClient:
+class SearchSyncResource:
     """Typed client for the Portal free search.
 
     Reads the HTML result page: the rows of one page come from
@@ -73,7 +73,7 @@ class SearchSyncClient:
     JSON variant of ``/search`` (verified 2026-11-27).
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Store the shared :class:`BaseApiClient` (rate limiting, headers)."""
         self._client = client
 
@@ -293,4 +293,4 @@ class SearchSyncClient:
             page_number += 1
 
 
-__all__ = ["SearchSyncClient"]
+__all__ = ["SearchSyncResource"]

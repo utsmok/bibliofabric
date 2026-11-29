@@ -7,17 +7,50 @@ env_file=".env", extra="ignore")``). Add API-specific fields on the subclass.
 
 import math
 from importlib.metadata import PackageNotFoundError, distribution
+from typing import Any, ClassVar, Self
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def resolve_settings[S: BaseApiSettings](
+    settings: S | None,
+    settings_cls: type[S],
+    *,
+    mailto: str | None = None,
+    **overrides: Any,
+) -> S:
+    """Resolve a settings instance for a client constructor.
+
+    Uses ``settings`` when given, else builds ``settings_cls()`` from the
+    environment. Each keyword override whose value is not ``None`` replaces
+    the settings field of the same name via ``model_copy``, so an explicit
+    constructor argument always wins over the environment. Settings are
+    frozen: the copy is a new instance.
+    """
+    resolved = settings if settings is not None else settings_cls()
+    updates = {
+        key: value
+        for key, value in {"mailto": mailto, **overrides}.items()
+        if value is not None
+    }
+    if updates:
+        return resolved.model_copy(update=updates)
+    return resolved
 
 
 class BaseApiSettings(BaseSettings):
     """Tunable client behavior, loaded from environment variables and ``.env``."""
 
     model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", frozen=True
     )
+
+    uniform_pace_clears_rate_limits: ClassVar[bool] = False
+    """Opt-in flag: when ``True``, an explicit ``max_requests_per_second``
+    without an explicit ``rate_limits`` clears the per-class map so the
+    uniform pace applies to every request class. Clients with default
+    per-class caps set this to ``True``."""
 
     timeout: float = Field(default=30.0, gt=0)
     connect_timeout: float | None = Field(default=None, gt=0)
@@ -30,11 +63,11 @@ class BaseApiSettings(BaseSettings):
     """Requests per second of the ``"default"`` rate class."""
     max_concurrency: int = Field(default=10, gt=0)
     rate_limits: dict[str, float | None] = Field(default_factory=dict)
-    """Requests per second per rate class (D-19).
+    """Requests per second per rate class.
 
     The ``"default"`` class comes from :attr:`max_requests_per_second`; keys
     here add further classes (for example ``{"single": 10.0, "list": 3.0}``)
-    that a client's overridden ``rate_class`` assigns per request. Setting a
+    that a client's overridden ``_rate_class`` assigns per request. Setting a
     class to ``None`` disables pacing for that class. Each class gets its own
     minimum-interval gate; the concurrency bound is shared.
     """
@@ -55,13 +88,32 @@ class BaseApiSettings(BaseSettings):
     def _validate_rate_limits(
         cls, value: dict[str, float | None]
     ) -> dict[str, float | None]:
-        for rate_class, rate in value.items():
+        for _rate_class, rate in value.items():
             if rate is not None and (not math.isfinite(rate) or rate <= 0):
                 raise ValueError(
-                    f"rate_limits[{rate_class!r}] must be positive and finite or None, "
+                    f"rate_limits[{_rate_class!r}] must be positive and finite or None, "
                     f"got {rate!r}"
                 )
         return value
+
+    @model_validator(mode="after")
+    def _clear_rate_limits_for_uniform_pace(self) -> Self:
+        """Honor an explicit uniform pace when ``rate_limits`` is unset.
+
+        Applies only on classes that set
+        ``uniform_pace_clears_rate_limits = True``. Setting
+        ``max_requests_per_second`` (including ``None``) without also passing
+        ``rate_limits`` clears the per-class map, so every request class falls
+        back to the ``"default"`` class and the uniform pace.
+        """
+        if not type(self).uniform_pace_clears_rate_limits:
+            return self
+        if (
+            "max_requests_per_second" in self.model_fields_set
+            and "rate_limits" not in self.model_fields_set
+        ):
+            object.__setattr__(self, "rate_limits", {})
+        return self
 
     def effective_user_agent(self) -> str:
         """Return ``user_agent`` or the default built from package metadata.
@@ -103,4 +155,4 @@ class BaseApiSettings(BaseSettings):
         return f"{client}/{version}"
 
 
-__all__ = ["BaseApiSettings"]
+__all__ = ["BaseApiSettings", "resolve_settings"]

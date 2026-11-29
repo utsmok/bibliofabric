@@ -5,8 +5,6 @@ file in the working directory. The Portal needs no credentials; every read
 route used here is free.
 """
 
-from functools import lru_cache
-
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
@@ -42,7 +40,6 @@ class IssnSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
 
 
-@lru_cache
 def get_settings() -> IssnSettings:
     """Return the process-wide settings, loaded once from the environment."""
     return IssnSettings()

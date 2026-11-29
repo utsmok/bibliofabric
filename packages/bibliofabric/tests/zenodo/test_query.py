@@ -2,8 +2,8 @@
 
 import pytest
 
+from bibliofabric import ConfigurationError
 from bibliofabric.zenodo import (
-    ConfigurationError,
     all_of,
     any_of,
     community,

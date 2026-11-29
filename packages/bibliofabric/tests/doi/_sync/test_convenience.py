@@ -3,15 +3,14 @@
 
 import pytest
 
+from bibliofabric import ConfigurationError, NotFoundError
 from bibliofabric.doi import (
     BIBTEX,
     CSL_JSON,
     DATACITE_JSON,
     SCHEMAORG_JSONLD,
-    ConfigurationError,
     CslItem,
     DataciteRecord,
-    NotFoundError,
     SchemaOrgThing,
 )
 

@@ -6,14 +6,9 @@ from typing import Any
 import httpx
 import pytest
 
+from bibliofabric import APIError, AuthError, ConfigurationError
 from bibliofabric.auth import NoAuth
-from bibliofabric.openalex import (
-    APIError,
-    AuthError,
-    ConfigurationError,
-    OpenAlexClient,
-    OpenAlexSettings,
-)
+from bibliofabric.openalex import OpenAlexClient, OpenAlexSettings
 
 from ..conftest import entity
 
@@ -148,8 +143,8 @@ async def test_rate_class_routes_semantic_search(client):
     semantic = httpx.Request(
         "GET", "https://api.openalex.org/works?search.semantic=embeddings"
     )
-    assert client.rate_class(normal) == "default"
-    assert client.rate_class(semantic) == "semantic"
+    assert client._rate_class(normal) == "default"
+    assert client._rate_class(semantic) == "semantic"
 
 
 async def test_mailto_kwarg_lands_in_user_agent(settings, httpx_mock):

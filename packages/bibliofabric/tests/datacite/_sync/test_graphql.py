@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from bibliofabric.exceptions import APIError, ConfigurationError
+from bibliofabric import APIError, ConfigurationError
 
 QUERY = '{ work(id: "https://doi.org/10.5438/0012") { doi titles { title } } }'
 REJECTED = {

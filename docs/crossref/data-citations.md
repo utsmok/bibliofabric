@@ -87,4 +87,4 @@ Crossref marks the route as beta, so its envelope can be malformed. A response w
 
 ## Rate limits
 
-The route runs in its own Crossref pool. On 2026-11-28 it answered `x-api-pool: datacitations`, `x-rate-limit: 3`, and `x-concurrency-limit: 3` with and without `mailto`. The client sends these requests in the `datacitations` rate class at 3 requests per second for every credential type; change it through `CROSSREF_RATE_LIMITS`. The singular `x-rate-limit` header is captured into `client.last_rate_limit_headers` like the other pool headers.
+The route runs in its own Crossref pool. On 2026-11-28 it answered `x-api-pool: datacitations`, `x-rate-limit: 3`, and `x-concurrency-limit: 3` with and without `mailto`. The client sends these requests in the `datacitations` rate class at 3 requests per second for every credential type; change it through `CROSSREF_RATE_LIMITS`. The singular `x-rate-limit` header is captured into `client._last_rate_limit_headers` like the other pool headers.

@@ -21,11 +21,16 @@ from pydantic import BaseModel
 
 from bibliofabric import (
     OnError,
-    SyncResourceClient,
+    SyncResource,
     attached_request,
     validate_model,
 )
-from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
+from bibliofabric.exceptions import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+)
 from bibliofabric.paging import Page
 
 from ..dialect import SEARCH_WINDOW_MAX, SEMANTICSCHOLAR_DIALECT
@@ -116,8 +121,8 @@ def fetch_list_page[E: BaseModel](
     if query is not None:
         params["query"] = query
     response = client.request("GET", path, params=params)
-    body = client.parse_json(response)
-    unwrapper = client.unwrapper
+    body = client._parse_body(response)
+    unwrapper = client._unwrapper
     records = unwrapper.results(body)
     results = [
         validate_model(
@@ -134,7 +139,7 @@ def fetch_list_page[E: BaseModel](
     )
 
 
-class SemanticScholarResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
+class SemanticScholarSyncResource[E: BaseModel](SyncResource[E]):
     """Base client for Academic Graph resources: dialect and id handling."""
 
     dialect = SEMANTICSCHOLAR_DIALECT
@@ -176,7 +181,7 @@ class SemanticScholarResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
         return query_params
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Unwrap site URLs; every other id keeps its prefix and case."""
         return strip_site_url(value)
 
@@ -188,9 +193,10 @@ class SemanticScholarResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
         field: str = "id",
         select: Sequence[str] | None = None,
         batch_size: int | None = None,
-        concurrency: int = 4,
+        concurrency: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> dict[str, E]:
         """Not supported; the API batches records only through ``batch()``."""
         raise ConfigurationError(
@@ -211,7 +217,7 @@ class SemanticScholarResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
 
 
 __all__ = [
-    "SemanticScholarResourceSyncClient",
+    "SemanticScholarSyncResource",
     "batch_records",
     "fetch_list_page",
     "id_path",

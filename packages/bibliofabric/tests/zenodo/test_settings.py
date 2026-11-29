@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.zenodo import ZenodoSettings, get_settings
+from bibliofabric.zenodo import ZenodoSettings
 
 PREFIX_VARS = [
     "ZENODO_API_TOKEN",
@@ -66,15 +66,6 @@ def test_unrelated_prefix_is_ignored(monkeypatch):
     monkeypatch.setenv("ZENODOX_MAX_CONCURRENCY", "1")
     monkeypatch.setenv("OPENALEX_MAX_CONCURRENCY", "1")
     assert ZenodoSettings().max_concurrency == 5
-
-
-def test_get_settings_is_cached(monkeypatch):
-    monkeypatch.setenv("ZENODO_MAX_CONCURRENCY", "2")
-    get_settings.cache_clear()
-    assert get_settings().max_concurrency == 2
-    monkeypatch.setenv("ZENODO_MAX_CONCURRENCY", "3")
-    assert get_settings().max_concurrency == 2
-    get_settings.cache_clear()
 
 
 def test_user_agent_names_the_package():

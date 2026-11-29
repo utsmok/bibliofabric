@@ -20,9 +20,8 @@ Generated from the source with mkdocstrings.
         - events
         - graphql
         - heartbeat
-        - get_settings
         - request
-        - is_retryable
+        - _is_retryable
 
 ## Sync client
 
@@ -42,9 +41,8 @@ Generated from the source with mkdocstrings.
         - events
         - graphql
         - heartbeat
-        - get_settings
         - request
-        - is_retryable
+        - _is_retryable
 
 The sync twins of the resource clients are exported from the package root
 (``DoisSyncClient``, ``ClientsSyncClient``, and so on). They mirror the
@@ -57,41 +55,27 @@ async resource clients method for method.
       heading_level: 3
       show_source: false
 
-::: bibliofabric.datacite.get_settings
-    options:
-      heading_level: 3
-      show_source: false
-
 ## Resource clients
 
 Each resource client inherits the generic operations from
-`bibliofabric.ResourceClient` (`get`, `exists`, `search`, `iterate`,
+`bibliofabric.Resource` (`get`, `exists`, `search`, `iterate`,
 `collect`, `first`, `count`, `batch_get`) through
-`bibliofabric.datacite._async.dialect.DataCiteResourceClient`. Only class-specific
+`bibliofabric.datacite._async.dialect.DataCiteResource`. Only class-specific
 members are shown here.
 
-::: bibliofabric.datacite._async.dois.DoisClient
+::: bibliofabric.datacite._async.dois.DoisResource
     options:
       heading_level: 3
       show_source: false
       members:
         - activities
 
-::: bibliofabric.datacite._async.dois.ActivitiesClient
+::: bibliofabric.datacite._async.dois.ActivitiesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.datacite._async.registry.ClientsClient
-    options:
-      heading_level: 3
-      show_source: false
-      members:
-        - activities
-        - dois
-        - totals
-
-::: bibliofabric.datacite._async.registry.ProvidersClient
+::: bibliofabric.datacite._async.registry.ClientsResource
     options:
       heading_level: 3
       show_source: false
@@ -100,14 +84,23 @@ members are shown here.
         - dois
         - totals
 
-::: bibliofabric.datacite._async.registry.RepositoriesClient
+::: bibliofabric.datacite._async.registry.ProvidersResource
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - activities
+        - dois
+        - totals
+
+::: bibliofabric.datacite._async.registry.RepositoriesResource
     options:
       heading_level: 3
       show_source: false
       members:
         - dois
 
-::: bibliofabric.datacite._async.registry.PrefixesClient
+::: bibliofabric.datacite._async.registry.PrefixesResource
     options:
       heading_level: 3
       show_source: false
@@ -115,22 +108,22 @@ members are shown here.
         - dois
         - totals
 
-::: bibliofabric.datacite._async.registry.ClientPrefixesClient
+::: bibliofabric.datacite._async.registry.ClientPrefixesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.datacite._async.registry.ProviderPrefixesClient
+::: bibliofabric.datacite._async.registry.ProviderPrefixesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.datacite._async.events.EventsClient
+::: bibliofabric.datacite._async.events.EventsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.datacite._async.graphql.GraphqlClient
+::: bibliofabric.datacite._async.graphql.GraphqlResource
     options:
       heading_level: 3
       show_source: false
@@ -192,12 +185,12 @@ and allows extra fields.
         - DATACITE_MAX_NUMBERED_RESULTS
         - DATACITE_DIALECT
 
-::: bibliofabric.datacite._async.dialect.DataCiteResourceClient
+::: bibliofabric.datacite.DataCiteResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.datacite.filters.serialize_filter_params
+::: bibliofabric.filters.serialize_filter_params
     options:
       heading_level: 3
       show_source: false

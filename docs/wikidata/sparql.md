@@ -77,7 +77,7 @@ http://www.wikidata.org/entity/Q378619
 
 ## One pace for two hosts
 
-`WikidataClient` owns one rate limiter built from `WikidataSettings`. `client.sparql` builds a `WikidataQueryClient` for `query.wikidata.org` that shares the settings object and the limiter with the main client. Requests are paced by rate class inside that shared limiter: Action API and REST requests use the `default` class (2 requests per second by default), SPARQL requests use the `sparql` class (one query every 2 seconds by default), and one concurrency bound covers both hosts. The two clients together therefore never exceed the pace the settings describe.
+`WikidataClient` owns one rate limiter built from `WikidataSettings`. `client.sparql` builds a `_WikidataQueryClient` for `query.wikidata.org` that shares the settings object and the limiter with the main client. Requests are paced by rate class inside that shared limiter: Action API and REST requests use the `default` class (2 requests per second by default), SPARQL requests use the `sparql` class (one query every 2 seconds by default), and one concurrency bound covers both hosts. The two clients together therefore never exceed the pace the settings describe.
 
 ## Errors
 

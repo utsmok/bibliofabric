@@ -3,7 +3,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
+from bibliofabric import APIError, ConfigurationError, ValidationError
 
 from ..conftest import (
     ANNOTATIONS_BASE_URL,

@@ -12,7 +12,7 @@ an invalid id 400 with ``Invalid ID: ...``.
 
 from typing import Any
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..ids import normalize_wikidata_id
@@ -52,10 +52,10 @@ def _redirected_entity(body: Any, requested: str) -> dict[str, Any] | None:
     return record if isinstance(record, dict) else None
 
 
-class EntityDataSyncClient:
+class EntityDataSyncResource:
     """Client for ``Special:EntityData`` and the ``/entity/{id}`` resolver."""
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Build the resource client on a ``WikidataClient``."""
         self._client = client
 
@@ -95,7 +95,7 @@ class EntityDataSyncClient:
         )
         content_type = response.headers.get("content-type", "").split(";")[0].strip()
         if format == JSON_FORMAT:
-            body = self._client.parse_json(response)
+            body = self._client._parse_body(response)
             record = _redirected_entity(body, normalized)
             entity = (
                 validate_model(
@@ -157,4 +157,4 @@ class EntityDataSyncClient:
         )
 
 
-__all__ = ["EntityDataSyncClient"]
+__all__ = ["EntityDataSyncResource"]

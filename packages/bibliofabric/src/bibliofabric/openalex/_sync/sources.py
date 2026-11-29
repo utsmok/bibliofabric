@@ -2,10 +2,10 @@
 """Client for the OpenAlex sources endpoint."""
 
 from ..models import Source
-from .dialect import OpenAlexResourceSyncClient
+from .dialect import OpenAlexSyncResource
 
 
-class SourcesSyncClient(OpenAlexResourceSyncClient[Source]):
+class SourcesSyncResource(OpenAlexSyncResource[Source]):
     """Client for the ``/sources`` endpoint."""
 
     path = "sources"

@@ -2,13 +2,9 @@
 
 import pytest
 
-from bibliofabric.exceptions import APIError, NotFoundError
-from bibliofabric.wikidata import (
-    Claim,
-    Entity,
-    SparqlResult,
-    WikidataUnwrapper,
-)
+from bibliofabric import APIError, NotFoundError
+from bibliofabric.wikidata import Claim, Entity, SparqlResult
+from bibliofabric.wikidata.unwrapper import WikidataUnwrapper
 
 from .conftest import load_fixture
 

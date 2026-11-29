@@ -23,9 +23,9 @@ Generated from the source with mkdocstrings.
         - autocomplete
         - rate_limit
         - request
-        - on_response
-        - last_rate_limit_headers
-        - is_retryable
+        - _on_response
+        - _last_rate_limit_headers
+        - _is_retryable
 
 ## Sync client
 
@@ -48,9 +48,9 @@ Generated from the source with mkdocstrings.
         - autocomplete
         - rate_limit
         - request
-        - on_response
-        - last_rate_limit_headers
-        - is_retryable
+        - _on_response
+        - _last_rate_limit_headers
+        - _is_retryable
 
 The sync twins of the resource clients are exported from the package root
 (`WorksSyncClient`, `AuthorsSyncClient`, and so on). They mirror the
@@ -71,12 +71,12 @@ async resource clients method for method.
 ## Resource clients
 
 Each resource client inherits the generic operations from
-`bibliofabric.ResourceClient` (`get`, `search`, `iterate`,
+`bibliofabric.Resource` (`get`, `search`, `iterate`,
 `collect`, `first`, `count`, `batch_get`) through
-`bibliofabric.openalex._async.dialect.OpenAlexResourceClient`. Only class-specific members are
+`bibliofabric.openalex._async.dialect.OpenAlexResource`. Only class-specific members are
 shown here.
 
-::: bibliofabric.openalex._async.works.WorksClient
+::: bibliofabric.openalex._async.works.WorksResource
     options:
       heading_level: 3
       show_source: false
@@ -90,21 +90,21 @@ shown here.
         - referenced
         - oa_pdf_urls
 
-::: bibliofabric.openalex._async.authors.AuthorsClient
+::: bibliofabric.openalex._async.authors.AuthorsResource
     options:
       heading_level: 3
       show_source: false
       members:
         - batch_get_by_openalex_id
 
-::: bibliofabric.openalex._async.locations.LocationsClient
+::: bibliofabric.openalex._async.locations.LocationsResource
     options:
       heading_level: 3
       show_source: false
       members:
-        - normalize_id
+        - _normalize_id
 
-::: bibliofabric.openalex._async.links.LinksClient
+::: bibliofabric.openalex._async.links.LinksResource
     options:
       heading_level: 3
       show_source: false
@@ -184,7 +184,7 @@ keys and allows extra fields.
         - MAX_BASIC_PAGING_RESULTS
         - MAX_SAMPLE_SIZE
 
-::: bibliofabric.openalex._async.dialect.OpenAlexResourceClient
+::: bibliofabric.openalex._async.dialect.OpenAlexResource
     options:
       heading_level: 3
       show_source: false

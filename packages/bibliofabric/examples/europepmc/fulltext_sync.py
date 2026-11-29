@@ -5,8 +5,8 @@ Run: uv run python packages/bibliofabric/examples/europepmc/fulltext_sync.py
 
 import re
 
+from bibliofabric import NotFoundError
 from bibliofabric.europepmc import EuropePmcSyncClient
-from bibliofabric.exceptions import NotFoundError
 
 OA_PMCID = "PMC13810549"  # XML routes take the bare accession (no source).
 

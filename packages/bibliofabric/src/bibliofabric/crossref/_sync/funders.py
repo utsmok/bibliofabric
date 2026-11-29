@@ -7,18 +7,17 @@ from urllib.parse import quote
 
 from pydantic import BaseModel
 
-from bibliofabric import OnError, SyncBaseApiClient
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import BaseApiSyncClient, OnError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.ids import normalize_doi
 from bibliofabric.paging import Page
 
-from ..filters import FunderFilters
 from ..models import Funder, Work
-from .dialect import CrossrefResourceSyncClient
-from .works import SyncScopedWorksResource
+from .dialect import CrossrefSyncResource
+from .works import ScopedWorksSyncResource
 
 
-class SyncFundersResource(CrossrefResourceSyncClient[Funder]):
+class FundersSyncResource(CrossrefSyncResource[Funder]):
     """Typed client for the Crossref ``/funders`` routes.
 
     Accepts plain ``query`` plus the ``location`` filter.
@@ -26,10 +25,9 @@ class SyncFundersResource(CrossrefResourceSyncClient[Funder]):
 
     path = "funders"
     model = Funder
-    filters_model = FunderFilters
     supports_filter = True
 
-    def normalize_id(self, value: str | int) -> str:
+    def _normalize_id(self, value: str | int) -> str:
         """Return the bare lowercase funder DOI."""
         return normalize_doi(str(value))
 
@@ -45,7 +43,7 @@ class SyncFundersResource(CrossrefResourceSyncClient[Funder]):
 
     def works(
         self, funder_id: str, *, include_descendants: bool = False
-    ) -> SyncScopedWorksResource:
+    ) -> ScopedWorksSyncResource:
         """Return a works client bound to ``funders/{id}/works``.
 
         ``funder_id`` is the funder's Funder Registry DOI. The scoped route
@@ -57,13 +55,13 @@ class SyncFundersResource(CrossrefResourceSyncClient[Funder]):
         funder_id = normalize_doi(funder_id)
         path = f"funders/{quote(funder_id, safe='')}/works"
         if include_descendants:
-            return SyncFunderWorksResource(
+            return FunderWorksSyncResource(
                 self._client, path=path, funders=self, funder_id=funder_id
             )
-        return SyncScopedWorksResource(self._client, path=path)
+        return ScopedWorksSyncResource(self._client, path=path)
 
 
-class SyncFunderWorksResource(SyncScopedWorksResource):
+class FunderWorksSyncResource(ScopedWorksSyncResource):
     """Works client that ORs a funder id plus its descendants into the
     ``funder`` filter of every request.
 
@@ -74,10 +72,10 @@ class SyncFunderWorksResource(SyncScopedWorksResource):
 
     def __init__(
         self,
-        client: SyncBaseApiClient,
+        client: BaseApiSyncClient,
         *,
         path: str,
-        funders: SyncFundersResource,
+        funders: FundersSyncResource,
         funder_id: str,
     ) -> None:
         super().__init__(client, path=path)
@@ -92,11 +90,11 @@ class SyncFunderWorksResource(SyncScopedWorksResource):
             self._ids = [self._funder_id, *record.descendants]
         return self._ids
 
-    def build_filter_params(
+    def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
     ) -> dict[str, str]:
         if self._ids is None:
-            return super().build_filter_params(filters)
+            return super()._build_filter_params(filters)
         if isinstance(filters, BaseModel):
             merged = filters.model_dump(exclude_none=True, by_alias=True)
         elif filters is None:
@@ -108,7 +106,7 @@ class SyncFunderWorksResource(SyncScopedWorksResource):
                 "Pass filters['funder'] or include_descendants=True, not both."
             )
         merged["funder"] = self._ids
-        return super().build_filter_params(merged)
+        return super()._build_filter_params(merged)
 
     def search(
         self,
@@ -121,7 +119,7 @@ class SyncFunderWorksResource(SyncScopedWorksResource):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[Work]:
         self._funder_ids()

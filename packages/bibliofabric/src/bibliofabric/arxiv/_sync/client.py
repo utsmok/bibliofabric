@@ -6,17 +6,18 @@ from functools import cached_property
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
+from bibliofabric.config import resolve_settings
 
-from ..config import ArxivSettings, get_settings
+from ..config import ArxivSettings
 from ..dialect import ARXIV_API_BASE_URL
 from ..unwrapper import ArxivUnwrapper
-from .query import QuerySyncClient
+from .query import QuerySyncResource
 
 logger = logging.getLogger(__name__)
 
 
-class ArxivSyncClient(SyncBaseApiClient):
+class ArxivSyncClient(BaseApiSyncClient):
     """Client for the arXiv API (``https://export.arxiv.org/api``).
 
     The API needs no credentials and answers Atom XML, which the client
@@ -43,9 +44,7 @@ class ArxivSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, ArxivSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or ARXIV_API_BASE_URL,
             settings=resolved,
@@ -55,14 +54,14 @@ class ArxivSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the Atom representation."""
         return {"Accept": "application/atom+xml"}
 
     @cached_property
-    def query(self) -> QuerySyncClient:
+    def query(self) -> QuerySyncResource:
         """The ``/query`` route: search, lookup by id, and paging."""
-        return QuerySyncClient(self)
+        return QuerySyncResource(self)
 
 
 __all__ = ["ArxivSyncClient"]

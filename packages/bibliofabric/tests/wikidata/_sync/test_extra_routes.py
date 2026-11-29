@@ -6,7 +6,7 @@ EntityData, REST suggest, lexeme REST, and the Action utility modules.
 
 import pytest
 
-from bibliofabric.exceptions import APIError, ConfigurationError, RateLimitError
+from bibliofabric import APIError, ConfigurationError, RateLimitError
 from bibliofabric.wikidata import WikidataSyncClient
 
 from ..conftest import load_fixture

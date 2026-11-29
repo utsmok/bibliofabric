@@ -5,11 +5,8 @@ from urllib.parse import parse_qsl
 import pytest
 from pydantic import SecretStr
 
-from bibliofabric.orcid import (
-    ConfigurationError,
-    NotFoundError,
-    OrcidClient,
-)
+from bibliofabric import ConfigurationError, NotFoundError
+from bibliofabric.orcid import OrcidClient
 
 from ..conftest import (
     ORCID_ID,

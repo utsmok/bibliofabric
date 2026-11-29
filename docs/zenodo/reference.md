@@ -14,7 +14,7 @@ Generated from the source with mkdocstrings.
         - vocabularies
         - oai
         - request
-        - rate_class
+        - _rate_class
 
 ## Sync client
 
@@ -49,11 +49,11 @@ mirror the async resource clients method for method.
 ## Resource clients
 
 Each resource client inherits the generic operations from
-`bibliofabric.ResourceClient` (`get`, `search`, `iterate`, `collect`,
-`first`, `count`) through `bibliofabric.zenodo._async.dialect.ZenodoResourceClient`.
+`bibliofabric.Resource` (`get`, `search`, `iterate`, `collect`,
+`first`, `count`) through `bibliofabric.zenodo._async.dialect.ZenodoResource`.
 Only the members that Zenodo changes or adds are shown here.
 
-::: bibliofabric.zenodo._async.records.ZenodoRecordsClient
+::: bibliofabric.zenodo._async.records.RecordsResource
     options:
       heading_level: 3
       show_source: false
@@ -71,7 +71,7 @@ Only the members that Zenodo changes or adds are shown here.
         - communities
         - export
 
-::: bibliofabric.zenodo._async.communities.ZenodoCommunitiesClient
+::: bibliofabric.zenodo._async.communities.CommunitiesResource
     options:
       heading_level: 3
       show_source: false
@@ -79,17 +79,17 @@ Only the members that Zenodo changes or adds are shown here.
         - records
         - subcommunities
 
-::: bibliofabric.zenodo._async.vocabularies.VocabulariesClient
+::: bibliofabric.zenodo._async.vocabularies.VocabulariesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.zenodo._async.oai.OaiClient
+::: bibliofabric.zenodo._async.oai.OaiResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.zenodo._async.dialect.ZenodoResourceClient
+::: bibliofabric.zenodo._async.dialect.ZenodoResource
     options:
       heading_level: 3
       show_source: false

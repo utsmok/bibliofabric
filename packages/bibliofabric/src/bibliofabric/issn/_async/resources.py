@@ -14,7 +14,7 @@ from typing import Any, override
 import httpx
 from pydantic import BaseModel
 
-from bibliofabric import ResourceClient, unsupported_operation
+from bibliofabric import Resource, unsupported_operation
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 
 from ..dialect import (
@@ -27,14 +27,14 @@ from ..models import IssnLRecord, IssnRecord
 from ..parser import parse_issn_l, parse_issn_record
 
 
-class IssnResourceClient[E: BaseModel](ResourceClient[E]):
+class IssnResource[E: BaseModel](Resource[E]):
     """Base client for the Portal record routes: id normalization and raw reads."""
 
     dialect = ISSN_ITEM_DIALECT
     batch_size = 0
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the hyphenated uppercase ISSN (``00280836`` to ``0028-0836``)."""
         return require_issn(value)
 
@@ -42,8 +42,8 @@ class IssnResourceClient[E: BaseModel](ResourceClient[E]):
         self, id: str | int, params: Mapping[str, Any] | None = None
     ) -> tuple[dict[str, Any], httpx.Response]:
         """Return the JSON-LD node of ``id`` together with the response."""
-        response = await self._client.request("GET", self.item_path(id), params=params)
-        return self._client.parse_json(response), response
+        response = await self._client.request("GET", self._item_path(id), params=params)
+        return self._client._parse_body(response), response
 
     async def raw(
         self, id: str | int, params: Mapping[str, Any] | None = None
@@ -84,7 +84,7 @@ class IssnResourceClient[E: BaseModel](ResourceClient[E]):
             )
 
 
-class RecordsClient(IssnResourceClient[IssnRecord]):
+class RecordsResource(IssnResource[IssnRecord]):
     """Client for the ``/resource/ISSN/{issn}`` record route."""
 
     path = "resource/ISSN"
@@ -110,7 +110,7 @@ class RecordsClient(IssnResourceClient[IssnRecord]):
         return parse_issn_record(node, response=response)
 
 
-class IssnLClient(IssnResourceClient[IssnLRecord]):
+class IssnLResource(IssnResource[IssnLRecord]):
     """Client for the ``/resource/ISSN-L/{issn}`` record route.
 
     ``get``, ``raw`` and ``exists`` accept the ISSN-L value itself or any
@@ -150,7 +150,7 @@ class IssnLClient(IssnResourceClient[IssnLRecord]):
         Raises :class:`NotFoundError` when the record route does not know
         ``id`` either, or when the record carries no ``#ISSN-L`` node.
         """
-        record = await RecordsClient(self._client).get(id)
+        record = await RecordsResource(self._client).get(id)
         if record.issn_l is None:
             raise NotFoundError(f"The ISSN Portal lists no ISSN-L cluster for {id!r}.")
         return record.issn_l
@@ -196,4 +196,4 @@ class IssnLClient(IssnResourceClient[IssnLRecord]):
         )
 
 
-__all__ = ["IssnLClient", "RecordsClient", "IssnResourceClient"]
+__all__ = ["IssnLResource", "RecordsResource", "IssnResource"]

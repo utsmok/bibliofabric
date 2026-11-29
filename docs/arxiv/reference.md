@@ -10,13 +10,13 @@ Generated from the source with mkdocstrings.
       show_source: false
       members:
         - query
-        - default_headers
+        - _default_headers
 
 The sync client `ArxivSyncClient` and its `QuerySyncClient` mirror the async classes method for method.
 
 ## Query client
 
-::: bibliofabric.arxiv.QueryClient
+::: bibliofabric.arxiv.QueryResource
     options:
       heading_level: 3
       show_source: false
@@ -38,21 +38,9 @@ The sync client `ArxivSyncClient` and its `QuerySyncClient` mirror the async cla
       heading_level: 3
       show_source: false
 
-## Unwrapper
-
-::: bibliofabric.arxiv.ArxivUnwrapper
-    options:
-      heading_level: 3
-      show_source: false
-
 ## Settings
 
 ::: bibliofabric.arxiv.ArxivSettings
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.arxiv.get_settings
     options:
       heading_level: 3
       show_source: false

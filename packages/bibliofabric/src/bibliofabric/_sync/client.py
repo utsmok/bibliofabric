@@ -20,6 +20,7 @@ from uuid import uuid4
 
 import httpx
 import tenacity
+from pydantic import BaseModel
 from tenacity import Retrying, stop_after_attempt, wait_random_exponential
 
 from ..auth import AuthStrategy, NoAuth
@@ -32,8 +33,10 @@ from ..exceptions import (
     NotFoundError,
     RateLimitError,
     TimeoutError,
+    attached_request,
+    validate_model,
 )
-from ..unwrap import ResponseUnwrapper
+from ..unwrap import NullUnwrapper, ResponseUnwrapper
 from ..utils import sanitize_headers, sanitize_url
 from ._concurrency import Limiter
 
@@ -158,7 +161,7 @@ def _write_body(response: httpx.Response, target: Path) -> None:
             handle.write(chunk)
 
 
-class SyncBaseApiClient:
+class BaseApiSyncClient:
     """Generic HTTP client; subclass per API with base_url and unwrapper."""
 
     def __init__(
@@ -166,14 +169,14 @@ class SyncBaseApiClient:
         *,
         base_url: str,
         settings: BaseApiSettings,
-        unwrapper: ResponseUnwrapper,
+        unwrapper: ResponseUnwrapper | None = None,
         auth: AuthStrategy | None = None,
         http_client: httpx.Client | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._settings = settings
         self._auth: AuthStrategy = auth if auth is not None else NoAuth()
-        self._unwrapper = unwrapper
+        self._unwrapper = unwrapper if unwrapper is not None else NullUnwrapper()
         rate_limits: dict[str, float | None] = {
             "default": settings.max_requests_per_second
         }
@@ -190,17 +193,12 @@ class SyncBaseApiClient:
         return self._base_url
 
     @property
-    def unwrapper(self) -> ResponseUnwrapper:
-        """The response unwrapper this client was built with."""
-        return self._unwrapper
-
-    @property
     def settings(self) -> BaseApiSettings:
         """The settings this client was built with."""
         return self._settings
 
     @property
-    def default_headers(self) -> Mapping[str, str]:
+    def _default_headers(self) -> Mapping[str, str]:
         """Headers sent with every request; per-call ``headers`` entries win.
 
         Override to pin one representation for a whole API, for example
@@ -260,7 +258,7 @@ class SyncBaseApiClient:
             headers={"User-Agent": self._settings.effective_user_agent()},
         )
 
-    def rate_class(self, request: httpx.Request) -> str:
+    def _rate_class(self, request: httpx.Request) -> str:
         """Return the request's rate class for the limiter.
 
         The default puts every request in the ``"default"`` class, paced at
@@ -269,13 +267,13 @@ class SyncBaseApiClient:
         """
         return "default"
 
-    def on_response(self, response: httpx.Response) -> None:
+    def _on_response(self, response: httpx.Response) -> None:
         """Hook invoked after every HTTP response, before status errors raise.
 
         Override to inspect rate-limit headers, response timings, or telemetry.
         """
 
-    def is_retryable(self, response: httpx.Response) -> bool:
+    def _is_retryable(self, response: httpx.Response) -> bool:
         """Whether a response should be retried.
 
         Override to veto retries for statuses the default treats as transient,
@@ -310,10 +308,10 @@ class SyncBaseApiClient:
             return True
         if isinstance(exception, APIError):
             response = exception.response
-            return response is not None and self.is_retryable(response)
+            return response is not None and self._is_retryable(response)
         return False
 
-    def parse_json(self, response: httpx.Response) -> Any:
+    def _parse_body(self, response: httpx.Response) -> Any:
         """Decode a JSON response body, raising :class:`APIError` on invalid JSON."""
         try:
             return response.json()
@@ -334,6 +332,112 @@ class SyncBaseApiClient:
             extensions=dict(request.extensions),
         )
 
+    def _send_and_map(
+        self,
+        template: httpx.Request,
+        *,
+        streaming: bool,
+        follow_redirects: bool | None = None,
+        timeout: Any = httpx.USE_CLIENT_DEFAULT,
+        refresh_auth: bool = True,
+    ) -> Generator[tuple[httpx.Response, bool]]:
+        """Authenticate, pace, send one attempt, and map the result.
+
+        Shared by :meth:`request` and :meth:`stream`: it clones and
+        authenticates ``template``, logs the sanitized send, applies the
+        limiter, follows redirects (``streaming`` picks the streamed send),
+        maps the httpx exception families to typed errors, logs the
+        response, and invokes :meth:`_on_response`. A 401 whose token can be
+        invalidated yields ``(response, True)`` so the caller retries once
+        with a fresh token; an error status raises the mapped
+        :class:`BibliofabricError`; otherwise it yields ``(response,
+        False)``. For ``streaming=True`` the response stays open while the
+        caller consumes the yielded body.
+        """
+        follow = (
+            httpx.USE_CLIENT_DEFAULT if follow_redirects is None else follow_redirects
+        )
+        request = self._clone_request(template)
+        self._auth.authenticate(request)
+        logger.debug(
+            "Sending request: %s %s",
+            request.method,
+            self._sanitize_url(request.url),
+        )
+        logger.debug("Request headers: %s", self._sanitize_headers(request.headers))
+        self._limiter.acquire(self._rate_class(request))
+        try:
+            if streaming:
+                with self._stream_following(
+                    request, template, follow, timeout
+                ) as response:
+                    for item in self._map_attempt(
+                        request, response, streaming=True, refresh_auth=refresh_auth
+                    ):
+                        yield item
+            else:
+                response = self._send_following(request, template, follow)
+                for item in self._map_attempt(
+                    request, response, streaming=False, refresh_auth=refresh_auth
+                ):
+                    yield item
+        except httpx.TooManyRedirects as error:
+            raise NetworkError(
+                f"Exceeded the redirect limit for {self._sanitize_url(request.url)}.",
+                request=request,
+                redacted_query_params=self._redacted_query_params,
+            ) from error
+        except httpx.TimeoutException as error:
+            raise TimeoutError(
+                f"Request timed out: {self._sanitize_url(request.url)}",
+                request=request,
+                redacted_query_params=self._redacted_query_params,
+            ) from error
+        except httpx.RequestError as error:
+            raise NetworkError(
+                f"Request failed for {self._sanitize_url(request.url)}: "
+                f"{self._sanitize_url(error)}",
+                request=request,
+                redacted_query_params=self._redacted_query_params,
+            ) from error
+        finally:
+            self._limiter.release()
+
+    def _map_attempt(
+        self,
+        request: httpx.Request,
+        response: httpx.Response,
+        *,
+        streaming: bool,
+        refresh_auth: bool,
+    ) -> Generator[tuple[httpx.Response, bool]]:
+        """Log, inspect, and map one sent response; yield ``(response, refresh)``."""
+        logger.debug(
+            "Received response: %s for %s",
+            response.status_code,
+            self._sanitize_url(request.url),
+        )
+        self._on_response(response)
+        if (
+            response.status_code == HTTPStatus.UNAUTHORIZED
+            and refresh_auth
+            and self._invalidate_auth_token(request)
+        ):
+            logger.debug(
+                "Received 401 for %s; invalidating cached token and retrying once",
+                self._sanitize_url(request.url),
+            )
+            yield response, True
+            return
+        if response.status_code >= HTTPStatus.BAD_REQUEST:
+            if streaming:
+                response.read()
+            raise _error_for_status(
+                response,
+                redacted_query_params=self._redacted_query_params,
+            )
+        yield response, False
+
     def _send_once(
         self, template: httpx.Request, *, follow_redirects: bool | None = None
     ) -> httpx.Response:
@@ -344,64 +448,20 @@ class SyncBaseApiClient:
         hop so a hop that changes the origin never carries anything the auth
         strategy added (see :meth:`_redirect_request`).
         """
-        follow = (
-            httpx.USE_CLIENT_DEFAULT if follow_redirects is None else follow_redirects
-        )
         for attempt in range(2):
-            request = self._clone_request(template)
-            self._auth.authenticate(request)
-            logger.debug(
-                "Sending request: %s %s",
-                request.method,
-                self._sanitize_url(request.url),
+            send = self._send_and_map(
+                template,
+                streaming=False,
+                follow_redirects=follow_redirects,
+                refresh_auth=attempt == 0,
             )
-            logger.debug("Request headers: %s", self._sanitize_headers(request.headers))
-            self._limiter.acquire(self.rate_class(request))
             try:
-                response = self._send_following(request, template, follow)
-            except httpx.TooManyRedirects as error:
-                raise NetworkError(
-                    f"Exceeded the redirect limit for {self._sanitize_url(request.url)}.",
-                    request=request,
-                    redacted_query_params=self._redacted_query_params,
-                ) from error
-            except httpx.TimeoutException as error:
-                raise TimeoutError(
-                    f"Request timed out: {self._sanitize_url(request.url)}",
-                    request=request,
-                    redacted_query_params=self._redacted_query_params,
-                ) from error
-            except httpx.RequestError as error:
-                raise NetworkError(
-                    f"Request failed for {self._sanitize_url(request.url)}: "
-                    f"{self._sanitize_url(error)}",
-                    request=request,
-                    redacted_query_params=self._redacted_query_params,
-                ) from error
+                for response, refresh in send:
+                    if refresh:
+                        break
+                    return response
             finally:
-                self._limiter.release()
-            logger.debug(
-                "Received response: %s for %s",
-                response.status_code,
-                self._sanitize_url(request.url),
-            )
-            self.on_response(response)
-            if (
-                response.status_code == HTTPStatus.UNAUTHORIZED
-                and attempt == 0
-                and self._invalidate_auth_token(request)
-            ):
-                logger.debug(
-                    "Received 401 for %s; invalidating cached token and retrying once",
-                    self._sanitize_url(request.url),
-                )
-                continue
-            if response.status_code >= HTTPStatus.BAD_REQUEST:
-                raise _error_for_status(
-                    response,
-                    redacted_query_params=self._redacted_query_params,
-                )
-            return response
+                send.close()
         raise RuntimeError(
             "Unreachable: token refresh loop exhausted"
         )  # pragma: no cover
@@ -507,16 +567,16 @@ class SyncBaseApiClient:
     def _effective_headers(
         self, headers: Mapping[str, str] | None
     ) -> dict[str, str] | None:
-        """Return ``headers`` with ``default_headers`` and the client UA rule applied.
+        """Return ``headers`` with ``_default_headers`` and the client UA rule applied.
 
-        Precedence: per-call ``headers``, then ``default_headers``, then the
+        Precedence: per-call ``headers``, then ``_default_headers``, then the
         fallback ``User-Agent`` injected for a caller-owned client whose UA is
-        missing or ``python-httpx/...``. Applying ``default_headers`` before
+        missing or ``python-httpx/...``. Applying ``_default_headers`` before
         the fallback keeps a ``User-Agent`` pinned there authoritative instead
         of silently dropping it.
         """
         request_headers = dict(headers) if headers is not None else None
-        defaults = self.default_headers
+        defaults = self._default_headers
         if defaults:
             overrides = {key.lower() for key in request_headers or {}}
             request_headers = {
@@ -612,16 +672,13 @@ class SyncBaseApiClient:
 
         Yields the open :class:`httpx.Response` for incremental consumption (for
         example downloading Zenodo files or large dumps). Calls
-        :meth:`on_response` before raising typed errors on status >= 400, and
+        :meth:`_on_response` before raising typed errors on status >= 400, and
         refreshes cached OAuth tokens once on HTTP 401. ``follow_redirects``
         overrides ``settings.follow_redirects`` for this call, as in
         :meth:`request`: when a redirect changes the origin, the next hop
         carries nothing the auth strategy added (headers or query parameters).
         """
         effective_timeout = httpx.USE_CLIENT_DEFAULT if timeout is None else timeout
-        follow = (
-            httpx.USE_CLIENT_DEFAULT if follow_redirects is None else follow_redirects
-        )
         for attempt in range(2):
             request = self._http_client.build_request(
                 method,
@@ -631,68 +688,21 @@ class SyncBaseApiClient:
                 timeout=effective_timeout,
             )
             template = self._clone_request(request)
-            self._auth.authenticate(request)
-            logger.debug(
-                "Sending request: %s %s",
-                request.method,
-                self._sanitize_url(request.url),
+            send = self._send_and_map(
+                template,
+                streaming=True,
+                follow_redirects=follow_redirects,
+                timeout=effective_timeout,
+                refresh_auth=attempt == 0,
             )
-            logger.debug("Request headers: %s", self._sanitize_headers(request.headers))
-            should_retry_auth = False
-            self._limiter.acquire(self.rate_class(request))
             try:
-                try:
-                    with self._stream_following(
-                        request, template, follow, effective_timeout
-                    ) as response:
-                        logger.debug(
-                            "Received response: %s for %s",
-                            response.status_code,
-                            self._sanitize_url(request.url),
-                        )
-                        self.on_response(response)
-                        if (
-                            response.status_code == HTTPStatus.UNAUTHORIZED
-                            and attempt == 0
-                            and self._invalidate_auth_token(request)
-                        ):
-                            logger.debug(
-                                "Received 401 for %s; invalidating cached token and retrying once",
-                                self._sanitize_url(request.url),
-                            )
-                            should_retry_auth = True
-                        elif response.status_code >= HTTPStatus.BAD_REQUEST:
-                            response.read()
-                            raise _error_for_status(
-                                response,
-                                redacted_query_params=self._redacted_query_params,
-                            )
-                        else:
-                            yield response
-                            return
-                except httpx.TooManyRedirects as error:
-                    raise NetworkError(
-                        f"Exceeded the redirect limit for {self._sanitize_url(request.url)}.",
-                        request=request,
-                        redacted_query_params=self._redacted_query_params,
-                    ) from error
-                except httpx.TimeoutException as error:
-                    raise TimeoutError(
-                        f"Request timed out: {self._sanitize_url(request.url)}",
-                        request=request,
-                        redacted_query_params=self._redacted_query_params,
-                    ) from error
-                except httpx.RequestError as error:
-                    raise NetworkError(
-                        f"Request failed for {self._sanitize_url(request.url)}: "
-                        f"{self._sanitize_url(error)}",
-                        request=request,
-                        redacted_query_params=self._redacted_query_params,
-                    ) from error
+                for response, refresh in send:
+                    if refresh:
+                        break
+                    yield response
+                    return
             finally:
-                self._limiter.release()
-            if not should_retry_auth:
-                return
+                send.close()
 
     @contextmanager
     def _stream_following(
@@ -764,8 +774,23 @@ class SyncBaseApiClient:
                 headers=headers,
                 follow_redirects=follow_redirects,
             ) as response:
-                _write_body(response, temp)
-            temp.replace(target)
+                try:
+                    _write_body(response, temp)
+                except httpx.TimeoutException as error:
+                    raise TimeoutError(
+                        f"Download timed out: {self._sanitize_url(response.request.url)}",
+                        request=response.request,
+                        redacted_query_params=self._redacted_query_params,
+                    ) from error
+                except httpx.RequestError as error:
+                    raise NetworkError(
+                        f"Download interrupted while streaming "
+                        f"{self._sanitize_url(response.request.url)}: "
+                        f"{self._sanitize_url(error)}",
+                        request=response.request,
+                        redacted_query_params=self._redacted_query_params,
+                    ) from error
+                temp.replace(target)
         except BaseException:
             temp.unlink(missing_ok=True)
             raise
@@ -795,7 +820,41 @@ class SyncBaseApiClient:
             retry=retry,
             follow_redirects=follow_redirects,
         )
-        return self.parse_json(response)
+        return self._parse_body(response)
+
+    def _fetch_model[M: BaseModel](
+        self,
+        model: type[M],
+        path: str,
+        *,
+        params: Mapping[str, Any] | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+        retry: bool | None = None,
+        follow_redirects: bool | None = None,
+    ) -> M:
+        """GET ``path``, parse the body, and validate it into ``model``.
+
+        Shortcut for hand-rolled endpoints that fetch one JSON document and
+        validate it; the request and response of the call are attached to a
+        raised :class:`ValidationError`. ``_parse_body`` decodes the body, so
+        an overriding decoder (for example XML) applies here too.
+        """
+        response = self.request(
+            "GET",
+            path,
+            params=params,
+            headers=headers,
+            timeout=timeout,
+            retry=retry,
+            follow_redirects=follow_redirects,
+        )
+        return validate_model(
+            model,
+            self._parse_body(response),
+            request=attached_request(response),
+            response=response,
+        )
 
     def close(self) -> None:
         """Close the HTTP client when owned, and the auth strategy's resources."""

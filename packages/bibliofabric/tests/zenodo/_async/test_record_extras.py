@@ -3,9 +3,9 @@
 import logging
 
 import pytest
-from pydantic import ValidationError as PydanticValidationError
 
-from bibliofabric.zenodo import RECORD_EXPORT_FORMATS, ConfigurationError
+from bibliofabric import ConfigurationError, ValidationError
+from bibliofabric.zenodo import RECORD_EXPORT_FORMATS
 
 from ..conftest import (
     COMMUNITY_SLUG,
@@ -56,8 +56,9 @@ async def test_large_vocabularies_use_their_top_level_route(client, httpx_mock, 
 async def test_community_records_skip_collects_invalid_records(
     client, httpx_mock, caplog
 ):
-    """``on_error="skip"`` behaves like ResourceClient.search(): it logs a
-    warning and records the pydantic error, not a wrapped one."""
+    """``on_error="skip"`` behaves like Resource.search(): it logs a
+    warning and records a :class:`ValidationError` carrying the raw
+    record."""
     broken = record(metadata="not-an-object")
     httpx_mock.add_response(json=envelope([record(), broken], total=2))
     failures: list = []
@@ -66,8 +67,8 @@ async def test_community_records_skip_collects_invalid_records(
             COMMUNITY_SLUG, on_error="skip", failures=failures
         )
     assert len(page.results) == 1
-    assert [raw for raw, _ in failures] == [broken]
-    assert isinstance(failures[0][1], PydanticValidationError)
+    assert [failure.raw for failure in failures] == [broken]
+    assert isinstance(failures[0], ValidationError)
     assert any(
         "Skipping record" in entry.message and entry.levelno == logging.WARNING
         for entry in caplog.records

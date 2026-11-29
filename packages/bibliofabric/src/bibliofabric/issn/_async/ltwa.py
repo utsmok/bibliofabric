@@ -52,7 +52,7 @@ def _sequence(values: Sequence[str] | None) -> Sequence[str]:
     return values
 
 
-class LtwaClient:
+class LtwaResource:
     """Typed client for the list of Title Word Abbreviations.
 
     Reads the HTML table of ``https://portal.issn.org/ltwa``: :meth:`page`
@@ -176,4 +176,4 @@ class LtwaClient:
             page_number += 1
 
 
-__all__ = ["LtwaClient"]
+__all__ = ["LtwaResource"]

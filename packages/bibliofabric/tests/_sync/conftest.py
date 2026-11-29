@@ -12,7 +12,7 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from bibliofabric import SyncBaseApiClient, SyncResourceClient
+from bibliofabric import BaseApiSyncClient, SyncResource
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.ids import normalize_doi
 from bibliofabric.paging import QueryDialect
@@ -85,7 +85,7 @@ CURSOR_DIALECT = QueryDialect(
 )
 
 
-class Widgets(SyncResourceClient[Widget]):
+class Widgets(SyncResource[Widget]):
     path = "works"
     model = Widget
     dialect: ClassVar[QueryDialect]
@@ -109,7 +109,7 @@ class CursorWidgets(Widgets):
 
 
 class DoiWidgets(CursorWidgets):
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         return normalize_doi(value)
 
 
@@ -143,10 +143,10 @@ class FakeSettings(BaseApiSettings):
 def make_client(httpx_mock: Any):
     """Build a BaseApiClient whose HTTP traffic goes through pytest-httpx."""
 
-    def _make(**kwargs: Any) -> SyncBaseApiClient:
+    def _make(**kwargs: Any) -> BaseApiSyncClient:
         http = httpx.Client(base_url=BASE_URL)
         kwargs.setdefault("settings", FakeSettings())
-        return SyncBaseApiClient(
+        return BaseApiSyncClient(
             base_url=BASE_URL,
             unwrapper=FakeUnwrapper(),
             http_client=http,

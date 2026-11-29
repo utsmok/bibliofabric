@@ -79,7 +79,7 @@ class WorksFilters(BaseModel):
     )
 
     # Search filters. Deprecated upstream in favor of the ``search`` /
-    # ``search.*`` parameters (see WorksClient.search_scoped); still served.
+    # ``search.*`` parameters (see WorksResource.search_scoped); still served.
     title_search: StrFilter = Field(None, alias="title.search")
     abstract_search: StrFilter = Field(None, alias="abstract.search")
     fulltext_search: StrFilter = Field(None, alias="fulltext.search")

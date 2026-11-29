@@ -10,7 +10,7 @@ from ..ids import normalize_wikidata_id
 from ..models import RestStatement, StatementsByProperty
 
 
-class StatementsClient:
+class StatementsResource:
     """Client for the REST statement routes.
 
     Statements exist in two shapes. This client serves the REST shape
@@ -60,7 +60,7 @@ class StatementsClient:
             f"{REST_PREFIX}/entities/{segment}/{normalized}/statements",
             params=request_params,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise APIError(
                 f"The REST statements route answered {type(body).__name__} "
@@ -99,10 +99,10 @@ class StatementsClient:
         )
         return validate_model(
             RestStatement,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
 
 
-__all__ = ["StatementsClient"]
+__all__ = ["StatementsResource"]

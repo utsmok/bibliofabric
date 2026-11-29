@@ -3,7 +3,7 @@
 
 from typing import cast
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import ACTION_PATH
@@ -14,7 +14,7 @@ from ..unwrapper import WikidataUnwrapper
 _VALID_RANKS = frozenset({"deprecated", "normal", "preferred"})
 
 
-class ClaimsSyncClient:
+class ClaimsSyncResource:
     """Client for the claims of one entity via ``wbgetclaims``.
 
     For full entity payloads with claims included, prefer
@@ -22,7 +22,7 @@ class ClaimsSyncClient:
     one entity by property and rank.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Build the resource client on a ``WikidataClient``."""
         self._client = client
 
@@ -60,7 +60,7 @@ class ClaimsSyncClient:
         if rank is not None:
             request_params["rank"] = rank
         response = self._client.request("GET", ACTION_PATH, params=request_params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise APIError(
                 f"The wbgetclaims route answered {type(body).__name__} instead "
@@ -68,7 +68,7 @@ class ClaimsSyncClient:
                 request=attached_request(response),
                 response=response,
             )
-        cast(WikidataUnwrapper, self._client.unwrapper).results(
+        cast(WikidataUnwrapper, self._client._unwrapper).results(
             body, request=attached_request(response), response=response
         )  # raises on soft errors
         claims = body.get("claims")
@@ -91,4 +91,4 @@ class ClaimsSyncClient:
         return result
 
 
-__all__ = ["ClaimsSyncClient"]
+__all__ = ["ClaimsSyncResource"]

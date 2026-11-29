@@ -41,32 +41,32 @@ Generated from the source with mkdocstrings.
 
 ## Resource clients
 
-::: bibliofabric.europepmc.SearchClient
+::: bibliofabric.europepmc.SearchResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.europepmc.ArticlesClient
+::: bibliofabric.europepmc.ArticlesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.europepmc.AnnotationsClient
+::: bibliofabric.europepmc.AnnotationsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.europepmc.GrantsClient
+::: bibliofabric.europepmc.GrantsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.europepmc.ProfilesClient
+::: bibliofabric.europepmc.ProfilesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.europepmc.PreprintsClient
+::: bibliofabric.europepmc.PreprintsResource
     options:
       heading_level: 3
       show_source: false
@@ -156,16 +156,6 @@ Generated from the source with mkdocstrings.
       show_source: false
 
 ::: bibliofabric.europepmc.PPR_SOURCE
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.europepmc.get_settings
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.europepmc.EuropePmcUnwrapper
     options:
       heading_level: 3
       show_source: false

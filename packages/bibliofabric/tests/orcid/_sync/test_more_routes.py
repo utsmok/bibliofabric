@@ -3,7 +3,7 @@
 
 import pytest
 
-from bibliofabric.orcid import ConfigurationError, ValidationError
+from bibliofabric import ConfigurationError, ValidationError
 
 from ..conftest import ORCID_ID, load_fixture
 

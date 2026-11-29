@@ -13,7 +13,7 @@ from xml.etree.ElementTree import ParseError as XmlParseError
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
 from bibliofabric.exceptions import (
     APIError,
     ConfigurationError,
@@ -55,7 +55,7 @@ OAI_ERROR_STATUS = 422
 NOT_FOUND_ERROR_CODES = frozenset({"idDoesNotExist"})
 
 
-class SyncOaiErrorInfo:
+class _OaiErrorInfo:
     """Internal carrier for an OAI error code and message."""
 
     __slots__ = ("code", "message")
@@ -65,7 +65,7 @@ class SyncOaiErrorInfo:
         self.message = message
 
 
-class OaiSyncClient:
+class OaiSyncResource:
     """Client for the six OAI-PMH verbs of Zenodo.
 
     ``list_records`` and ``list_identifiers`` accept ``from``, ``until``,
@@ -74,7 +74,7 @@ class OaiSyncClient:
     repository reports the end of the list.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
     def identify(self) -> OaiIdentifyResponse:
@@ -296,7 +296,7 @@ class OaiSyncClient:
         set: str | None,
     ) -> dict[str, str]:
         """Validate and collect the shared ``List*`` query parameters."""
-        params = {"metadataPrefix": OaiSyncClient._prefix(metadata_prefix)}
+        params = {"metadataPrefix": OaiSyncResource._prefix(metadata_prefix)}
         params.update(
             {
                 name: value
@@ -348,16 +348,16 @@ class OaiSyncClient:
             ) from error
 
     @staticmethod
-    def _error(root: ElementTree.Element) -> SyncOaiErrorInfo | None:
+    def _error(root: ElementTree.Element) -> _OaiErrorInfo | None:
         """Return the ``error`` element of the answer, if any."""
         element = root.find(f"{OAI_NAMESPACE}error")
         if element is None:
             return None
         code = element.get("code") or ""
-        return SyncOaiErrorInfo(code=code, message=(element.text or "").strip())
+        return _OaiErrorInfo(code=code, message=(element.text or "").strip())
 
     def _raise_for_error(
-        self, root: ElementTree.Element, error: SyncOaiErrorInfo | None = None
+        self, root: ElementTree.Element, error: _OaiErrorInfo | None = None
     ) -> None:
         """Map an OAI error code to a bibliofabric exception."""
         wanted = error if error is not None else self._error(root)
@@ -444,8 +444,8 @@ class OaiSyncClient:
         return OaiResumptionToken(
             token=(found.text or "").strip(),
             expiration_date=found.get("expirationDate"),
-            complete_list_size=OaiSyncClient._int(found.get("completeListSize")),
-            cursor=OaiSyncClient._int(found.get("cursor")),
+            complete_list_size=OaiSyncResource._int(found.get("completeListSize")),
+            cursor=OaiSyncResource._int(found.get("cursor")),
         )
 
     @staticmethod
@@ -460,4 +460,4 @@ def _without_nones(**params: str | None) -> dict[str, str]:
     return {name: value for name, value in params.items() if value is not None}
 
 
-__all__ = ["OAI_NAMESPACE", "OAI_PATH", "OaiSyncClient", "SyncOaiErrorInfo"]
+__all__ = ["OAI_NAMESPACE", "OAI_PATH", "OaiSyncResource"]

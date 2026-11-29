@@ -2,7 +2,7 @@
 """Resource clients for the ORCID Public API routes.
 
 Paths are ``/{orcid}/{section}``, so every resource client overrides
-:meth:`item_path` to put the ORCID iD first. Section routes answer 404 when
+:meth:`_item_path` to put the ORCID iD first. Section routes answer 404 when
 the record has none of that kind (verified for ``biography`` and ``emails``
 on 2026-11-27), so the section readers turn a 404 into ``None`` by default.
 """
@@ -15,8 +15,8 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import (
-    SyncBaseApiClient,
-    SyncResourceClient,
+    BaseApiSyncClient,
+    SyncResource,
     unsupported_operation,
     validate_model,
 )
@@ -67,7 +67,7 @@ from ..models import (
 
 
 def _fetch_model[M: BaseModel](
-    client: SyncBaseApiClient,
+    client: BaseApiSyncClient,
     path: str,
     model: type[M],
     *,
@@ -80,13 +80,13 @@ def _fetch_model[M: BaseModel](
         if not_found_ok:
             return None
         raise
-    body = client.parse_json(response)
+    body = client._parse_body(response)
     return validate_model(
         model, body, request=attached_request(response), response=response
     )
 
 
-def _require_query(client: SyncResourceClient[Any], query: str | None) -> str:
+def _require_query(client: SyncResource[Any], query: str | None) -> str:
     """Return ``query``; raise when it is missing or blank."""
     if query is None or not query.strip():
         raise ConfigurationError(
@@ -112,7 +112,7 @@ def _payload_error(
     )
 
 
-class OrcidResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
+class OrcidSyncResource[E: BaseModel](SyncResource[E]):
     """Base client for ORCID resources: ORCID iD normalization and paths.
 
     Every route is bound to one ORCID iD or is a search, so ``batch_get()``
@@ -124,14 +124,14 @@ class OrcidResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
     batch_size = 0
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the hyphenated ORCID iD (URLs and compact forms accepted)."""
         return normalize_orcid(value)
 
     @override
-    def item_path(self, id: str | int) -> str:
+    def _item_path(self, id: str | int) -> str:
         """Return ``/{orcid}/{suffix}`` for the record-bound route."""
-        orcid = self.normalize_id(str(id))
+        orcid = self._normalize_id(str(id))
         if not orcid:
             raise ConfigurationError(
                 f"{type(self).__name__} requires a non-blank ORCID iD."
@@ -152,7 +152,7 @@ class OrcidResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
 
     def _base(self, orcid: str) -> str:
         """Return the URL-encoded, normalized ORCID iD path segment."""
-        normalized = self.normalize_id(orcid)
+        normalized = self._normalize_id(orcid)
         if not normalized:
             raise ConfigurationError(
                 f"{type(self).__name__} requires a non-blank ORCID iD."
@@ -160,7 +160,7 @@ class OrcidResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
         return quote(normalized, safe="")
 
 
-class RecordSyncClient(OrcidResourceSyncClient[OrcidRecord]):
+class RecordSyncResource(OrcidSyncResource[OrcidRecord]):
     """Client for the record summary route (``/{orcid}/record``).
 
     The route serves one record, so the inherited search operations have no
@@ -183,12 +183,12 @@ class RecordSyncClient(OrcidResourceSyncClient[OrcidRecord]):
         406 on the public API (verified 2026-11-27).
         """
         response = self._client.request(
-            "GET", self.item_path(orcid), headers={"Accept": accept}
+            "GET", self._item_path(orcid), headers={"Accept": accept}
         )
         return response.text
 
 
-class PersonSyncClient(OrcidResourceSyncClient[Person]):
+class PersonSyncResource(OrcidSyncResource[Person]):
     """Client for the person section and its sub-section routes.
 
     The routes serve one person, so the inherited search operations have no
@@ -280,7 +280,7 @@ class PersonSyncClient(OrcidResourceSyncClient[Person]):
                 f"kind must be one of {sorted(PERSON_ITEM_KINDS)}, got {kind!r}."
             )
         response = self._client.request("GET", f"{self._base(orcid)}/{kind}/{put_code}")
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise _payload_error(
                 f"ORCID answered a non-object body for {kind}.",
@@ -291,7 +291,7 @@ class PersonSyncClient(OrcidResourceSyncClient[Person]):
         return body
 
 
-class ActivitiesSyncClient(OrcidResourceSyncClient[ActivitiesSummary]):
+class ActivitiesSyncResource(OrcidSyncResource[ActivitiesSummary]):
     """Client for the activities summary, its sections, and single items.
 
     Section readers return ``None`` when the record has none of that kind;
@@ -440,7 +440,7 @@ class ActivitiesSyncClient(OrcidResourceSyncClient[ActivitiesSummary]):
                 str(code) for code in codes[start : start + WORKS_BULK_MAX]
             )
             response = self._client.request("GET", f"{self._base(orcid)}/works/{chunk}")
-            body = self._client.parse_json(response)
+            body = self._client._parse_body(response)
             entries = body.get("bulk") if isinstance(body, dict) else None
             if not isinstance(entries, list):
                 raise _payload_error(
@@ -528,7 +528,7 @@ class ActivitiesSyncClient(OrcidResourceSyncClient[ActivitiesSummary]):
     def _fetch_raw(self, path: str) -> dict[str, Any]:
         """Fetch one route and return the parsed JSON object."""
         response = self._client.request("GET", path)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise _payload_error(
                 f"ORCID answered a non-object body for {path}.",
@@ -539,7 +539,7 @@ class ActivitiesSyncClient(OrcidResourceSyncClient[ActivitiesSummary]):
         return body
 
 
-class ExpandedSearchSyncClient(OrcidResourceSyncClient[ExpandedResult]):
+class ExpandedSearchSyncResource(OrcidSyncResource[ExpandedResult]):
     """Client for the expanded search route (``/expanded-search``).
 
     The route answers an expanded profile per result (names, emails,
@@ -605,7 +605,7 @@ class ExpandedSearchSyncClient(OrcidResourceSyncClient[ExpandedResult]):
         return response.text
 
 
-class SolrSearchSyncClient(OrcidResourceSyncClient[SolrResult]):
+class SolrSearchSyncResource(OrcidSyncResource[SolrResult]):
     """Client for the Solr-compatible search route (``/search``).
 
     The route answers the same Solr index with one ``orcid-identifier`` per
@@ -641,10 +641,10 @@ class SolrSearchSyncClient(OrcidResourceSyncClient[SolrResult]):
 
 
 __all__ = [
-    "ActivitiesSyncClient",
-    "ExpandedSearchSyncClient",
-    "PersonSyncClient",
-    "RecordSyncClient",
-    "SolrSearchSyncClient",
-    "OrcidResourceSyncClient",
+    "ActivitiesSyncResource",
+    "ExpandedSearchSyncResource",
+    "PersonSyncResource",
+    "RecordSyncResource",
+    "SolrSearchSyncResource",
+    "OrcidSyncResource",
 ]

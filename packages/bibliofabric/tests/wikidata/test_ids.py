@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import ConfigurationError
 from bibliofabric.wikidata import normalize_wikidata_id
 
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import NotFoundError
+from bibliofabric import NotFoundError
 from bibliofabric.opencitations.unwrapper import OpenCitationsUnwrapper
 
 from .conftest import citation

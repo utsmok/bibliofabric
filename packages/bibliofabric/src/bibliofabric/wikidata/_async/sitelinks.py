@@ -12,7 +12,7 @@ from ..models import Sitelink, SitelinkMap
 from ..unwrapper import WikidataUnwrapper
 
 
-class SitelinksClient:
+class SitelinksResource:
     """Client for the site links of an item.
 
     Site links travel inside ``wbgetentities`` payloads; this client reads
@@ -54,7 +54,7 @@ class SitelinksClient:
             joined = sites if isinstance(sites, str) else "|".join(sites)
             request_params["sitefilter"] = joined
         response = await self._client.request("GET", ACTION_PATH, params=request_params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise APIError(
                 f"The wbgetentities route answered {type(body).__name__} instead "
@@ -62,7 +62,7 @@ class SitelinksClient:
                 request=attached_request(response),
                 response=response,
             )
-        unwrapper = cast(WikidataUnwrapper, self._client.unwrapper)
+        unwrapper = cast(WikidataUnwrapper, self._client._unwrapper)
         unwrapper.results(
             body, request=attached_request(response), response=response
         )  # raises on soft errors
@@ -84,4 +84,4 @@ class SitelinksClient:
         }
 
 
-__all__ = ["SitelinksClient"]
+__all__ = ["SitelinksResource"]

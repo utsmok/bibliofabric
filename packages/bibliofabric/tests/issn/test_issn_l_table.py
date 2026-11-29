@@ -4,12 +4,8 @@ import zipfile
 
 import pytest
 
-from bibliofabric.issn import (
-    ConfigurationError,
-    IssnLink,
-    iter_issn_l_clusters,
-    iter_issn_to_issn_l,
-)
+from bibliofabric import ConfigurationError
+from bibliofabric.issn import IssnLink, iter_issn_l_clusters, iter_issn_to_issn_l
 
 TO_ISSN_L = (
     "ISSN\tISSN-L\n"

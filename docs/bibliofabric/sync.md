@@ -6,8 +6,8 @@ single source of truth; the sync twins are generated from it with
 
 | Async | Sync | What it is |
 |---|---|---|
-| `BaseApiClient` | `SyncBaseApiClient` | HTTP lifecycle: retries, pacing, auth, error mapping |
-| `ResourceClient` | `SyncResourceClient` | typed per-endpoint operations (`get`, `search`, `iterate`, `batch_get`) |
+| `BaseApiClient` | `BaseApiSyncClient` | HTTP lifecycle: retries, pacing, auth, error mapping |
+| `Resource` | `SyncResource` | typed per-endpoint operations (`get`, `search`, `iterate`, `batch_get`) |
 | `FooClient` | `FooSyncClient` | a concrete client entry point |
 
 Everything the package root exports is exported for both variants; import from

@@ -5,13 +5,8 @@ from typing import Any
 import httpx
 import pytest
 
-from bibliofabric.zenodo import (
-    APIError,
-    ConfigurationError,
-    NotFoundError,
-    ZenodoClient,
-    ZenodoSettings,
-)
+from bibliofabric import APIError, ConfigurationError, NotFoundError
+from bibliofabric.zenodo import ZenodoClient, ZenodoSettings
 
 from ..conftest import (
     COMMUNITY_SLUG,
@@ -329,7 +324,7 @@ async def test_rate_class_separates_the_search_routes(settings):
     async with ZenodoClient(settings=settings) as client:
         for path in ("/api/records", "/api/communities/ror-data/records"):
             request = httpx.Request("GET", f"https://zenodo.org{path}")
-            assert client.rate_class(request) == "search"
+            assert client._rate_class(request) == "search"
         for path in (
             "/api/records/24378467",
             "/api/records/24378467/versions",
@@ -341,7 +336,7 @@ async def test_rate_class_separates_the_search_routes(settings):
             "/oai2d",
         ):
             request = httpx.Request("GET", f"https://zenodo.org{path}")
-            assert client.rate_class(request) == "default"
+            assert client._rate_class(request) == "default"
 
 
 async def test_rate_class_follows_the_base_url_path(settings):
@@ -350,13 +345,13 @@ async def test_rate_class_follows_the_base_url_path(settings):
         settings=settings, base_url="https://example.org/rdm/api"
     ) as client:
         assert (
-            client.rate_class(
+            client._rate_class(
                 httpx.Request("GET", "https://example.org/rdm/api/records")
             )
             == "search"
         )
         assert (
-            client.rate_class(httpx.Request("GET", "https://example.org/api/records"))
+            client._rate_class(httpx.Request("GET", "https://example.org/api/records"))
             == "default"
         )
 

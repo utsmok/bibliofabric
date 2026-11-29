@@ -11,18 +11,18 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from bibliofabric import ResourceClient
+from bibliofabric import Resource
 
 from ..dialect import ZENODO_DIALECT
 
 
-class ZenodoResourceClient[E: BaseModel](ResourceClient[E]):
+class ZenodoResource[E: BaseModel](Resource[E]):
     """Base client for Zenodo resources: the shared query dialect."""
 
     dialect = ZENODO_DIALECT
 
     @staticmethod
-    def with_params(
+    def _with_params(
         params: Mapping[str, Any] | None,
         *,
         all_versions: bool = False,
@@ -34,4 +34,4 @@ class ZenodoResourceClient[E: BaseModel](ResourceClient[E]):
         return merged
 
 
-__all__ = ["ZenodoResourceClient"]
+__all__ = ["ZenodoResource"]

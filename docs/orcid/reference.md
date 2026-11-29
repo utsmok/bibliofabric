@@ -14,7 +14,7 @@ Generated from the source with mkdocstrings.
         - activities
         - expanded_search
         - search
-        - default_headers
+        - _default_headers
         - request
 
 ## Sync client
@@ -29,7 +29,7 @@ Generated from the source with mkdocstrings.
         - activities
         - expanded_search
         - search
-        - default_headers
+        - _default_headers
         - request
 
 ## Settings
@@ -39,49 +39,44 @@ Generated from the source with mkdocstrings.
       heading_level: 3
       show_source: false
 
-::: bibliofabric.orcid.get_settings
-    options:
-      heading_level: 3
-      show_source: false
-
 ## Resource clients
 
-Each resource client inherits the generic operations of `bibliofabric.ResourceClient` where the ORCID routes can serve them. The record-bound clients (`RecordClient`, `PersonClient`, `ActivitiesClient`) support `get()` and `exists()`; their inherited `search()`, `iterate()`, `collect()`, `first()`, and `count()` raise `ConfigurationError`, because every ORCID route is bound to one ORCID iD. The search clients (`ExpandedSearchClient`, `SolrSearchClient`) support `search()`, `iterate()`, `collect()`, `first()`, and `count()`; their `get()` and `exists()` raise `ConfigurationError`. `batch_get()` is disabled on every resource client (`batch_size = 0`), and both search clients require a non-blank `query`. Only the members that ORCID adds are shown here.
+Each resource client inherits the generic operations of `bibliofabric.Resource` where the ORCID routes can serve them. The record-bound clients (`RecordResource`, `PersonResource`, `ActivitiesResource`) support `get()` and `exists()`; their inherited `search()`, `iterate()`, `collect()`, `first()`, and `count()` raise `ConfigurationError`, because every ORCID route is bound to one ORCID iD. The search clients (`ExpandedSearchResource`, `SolrSearchResource`) support `search()`, `iterate()`, `collect()`, `first()`, and `count()`; their `get()` and `exists()` raise `ConfigurationError`. `batch_get()` is disabled on every resource client (`batch_size = 0`), and both search clients require a non-blank `query`. Only the members that ORCID adds are shown here.
 
-::: bibliofabric.orcid._async.resources.RecordClient
+::: bibliofabric.orcid._async.resources.RecordResource
     options:
       heading_level: 3
       show_source: false
       members:
         - representation
 
-::: bibliofabric.orcid._async.resources.PersonClient
+::: bibliofabric.orcid._async.resources.PersonResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.orcid._async.resources.ActivitiesClient
+::: bibliofabric.orcid._async.resources.ActivitiesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.orcid._async.resources.ExpandedSearchClient
+::: bibliofabric.orcid._async.resources.ExpandedSearchResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.orcid._async.resources.SolrSearchClient
+::: bibliofabric.orcid._async.resources.SolrSearchResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.orcid._async.resources.OrcidResourceClient
+::: bibliofabric.orcid._async.resources.OrcidResource
     options:
       heading_level: 3
       show_source: false
       members:
-        - normalize_id
-        - item_path
+        - _normalize_id
+        - _item_path
         - exists
 
 ## Record and section models
@@ -165,13 +160,6 @@ below are the entry points callers hold most often.
 ## Dialect
 
 ::: bibliofabric.orcid.dialect
-    options:
-      heading_level: 3
-      show_source: false
-
-## Unwrapper
-
-::: bibliofabric.orcid.OrcidUnwrapper
     options:
       heading_level: 3
       show_source: false

@@ -33,12 +33,12 @@ Generated from the source with mkdocstrings.
 
 ## Resource clients
 
-::: bibliofabric.opencitations._async.resources.IndexClient
+::: bibliofabric.opencitations._async.resources.IndexResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.opencitations._async.resources.MetaClient
+::: bibliofabric.opencitations._async.resources.MetaResource
     options:
       heading_level: 3
       show_source: false

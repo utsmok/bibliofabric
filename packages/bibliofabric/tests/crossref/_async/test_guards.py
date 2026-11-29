@@ -2,9 +2,9 @@
 
 import pytest
 
+from bibliofabric import ConfigurationError
 from bibliofabric.crossref import FunderFilters, MemberFilters
 from bibliofabric.crossref._async.works import _WorksListResource
-from bibliofabric.exceptions import ConfigurationError
 
 from .conftest import works_envelope
 
@@ -149,7 +149,7 @@ def test_scoped_works_omits_single_work_methods(client):
     scope = client.journals.works("2049-3630")
     assert isinstance(client.works, _WorksListResource)
     assert isinstance(scope, _WorksListResource)
-    for name in ("get", "exists", "agency", "latest_version", "item_path"):
+    for name in ("get", "exists", "agency", "latest_version", "_item_path"):
         assert not hasattr(scope, name)
     for name in ("get", "exists", "agency", "latest_version"):
         assert hasattr(client.works, name)

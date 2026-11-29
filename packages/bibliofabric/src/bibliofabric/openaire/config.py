@@ -1,7 +1,5 @@
 """Settings for the OpenAire client, loaded from the environment or ``.env``."""
 
-from functools import lru_cache
-
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
@@ -43,7 +41,7 @@ class OpenAireSettings(BaseApiSettings):
     refresh_token: str | None = Field(default=None, repr=False)
     token_url: str = DEFAULT_TOKEN_URL
 
-    # D-15: OpenAIRE allows about 7200 requests per rolling hour.
+    # OpenAIRE allows about 7200 requests per rolling hour.
     max_requests_per_second: float | None = 2.0
     max_concurrency: int = 4
 
@@ -51,7 +49,6 @@ class OpenAireSettings(BaseApiSettings):
     scholix_max_requests_per_second: float | None = 1.0
 
 
-@lru_cache
 def get_settings() -> OpenAireSettings:
     """Return the process-wide settings instance, loaded from the environment."""
     return OpenAireSettings()

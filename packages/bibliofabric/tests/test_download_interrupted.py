@@ -9,8 +9,8 @@ import pytest
 from bibliofabric import (
     BaseApiClient,
     BaseApiSettings,
+    BaseApiSyncClient,
     NetworkError,
-    SyncBaseApiClient,
 )
 
 BASE_URL = "https://files.test"
@@ -82,7 +82,7 @@ def test_sync_download_discards_partial_file_when_the_stream_breaks(
         return httpx.Response(200, stream=_BrokenSyncStream())
 
     http = httpx.Client(base_url=BASE_URL, transport=httpx.MockTransport(handler))
-    client = SyncBaseApiClient(
+    client = BaseApiSyncClient(
         base_url=BASE_URL,
         settings=_settings(),
         unwrapper=_Unwrapper(),

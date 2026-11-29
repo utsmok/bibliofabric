@@ -4,8 +4,6 @@ Loaded from environment variables prefixed with ``ORCID_`` and a ``.env``
 file in the working directory.
 """
 
-from functools import lru_cache
-
 from pydantic import Field, SecretStr
 from pydantic_settings import SettingsConfigDict
 
@@ -52,7 +50,6 @@ class OrcidSettings(BaseApiSettings):
     client_secret: SecretStr | None = None
 
 
-@lru_cache
 def get_settings() -> OrcidSettings:
     """Return the process-wide settings, loaded once from the environment."""
     return OrcidSettings()

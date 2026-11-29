@@ -19,24 +19,25 @@ from bibliofabric.auth import (
     QueryParameterAuth,
     StaticTokenAuth,
 )
+from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import AuthError, ConfigurationError
 
-from ..config import AuthScheme, OpenAlexSettings, get_settings
+from ..config import AuthScheme, OpenAlexSettings
 from ..dialect import AUTOCOMPLETE_ENTITY_TYPES, OPENALEX_API_BASE_URL
 from ..models import AutocompleteResult, RateLimitStatus
 from ..unwrapper import OpenAlexUnwrapper
-from .authors import AuthorsClient
-from .awards import AwardsClient
+from .authors import AuthorsResource
+from .awards import AwardsResource
 from .dialect import serialize_filter_params
-from .funders import FundersClient
-from .institutions import InstitutionsClient
-from .keywords import KeywordsClient
-from .links import LinksClient
-from .locations import LocationsClient
-from .publishers import PublishersClient
-from .sources import SourcesClient
-from .topics import TopicsClient
-from .works import WorksClient
+from .funders import FundersResource
+from .institutions import InstitutionsResource
+from .keywords import KeywordsResource
+from .links import LinksResource
+from .locations import LocationsResource
+from .publishers import PublishersResource
+from .sources import SourcesResource
+from .topics import TopicsResource
+from .works import WorksResource
 
 logger = logging.getLogger(__name__)
 
@@ -83,9 +84,7 @@ class OpenAlexClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved_settings = settings or get_settings()
-        if mailto is not None:
-            resolved_settings = resolved_settings.model_copy(update={"mailto": mailto})
+        resolved_settings = resolve_settings(settings, OpenAlexSettings, mailto=mailto)
         raw_key = resolved_settings.api_key if api_key is None else api_key
         key = raw_key or None
         scheme = resolved_settings.auth_scheme if auth_scheme is None else auth_scheme
@@ -99,8 +98,6 @@ class OpenAlexClient(BaseApiClient):
                 )
             auth = self._resolve_auth(key, scheme)
             keyless = not key
-        self._keyless = keyless
-        self._last_rate_limit_headers: dict[str, str] = {}
         super().__init__(
             base_url=base_url or OPENALEX_API_BASE_URL,
             settings=resolved_settings,
@@ -109,15 +106,17 @@ class OpenAlexClient(BaseApiClient):
             http_client=http_client,
         )
         logger.debug("%s initialized (keyless=%s).", type(self).__name__, keyless)
+        self._keyless = keyless
+        self._rate_headers: dict[str, str] = {}
 
     @property
-    def last_rate_limit_headers(self) -> dict[str, str]:
-        """Return ``x-ratelimit-*`` headers captured from the most recent response."""
-        return dict(self._last_rate_limit_headers)
+    def _last_rate_limit_headers(self) -> dict[str, str]:
+        """``x-ratelimit-*`` headers captured from the most recent response."""
+        return dict(self._rate_headers)
 
-    def on_response(self, response: httpx.Response) -> None:
+    def _on_response(self, response: httpx.Response) -> None:
         """Capture OpenAlex ``x-ratelimit-*`` headers from the latest response."""
-        self._last_rate_limit_headers = {
+        self._rate_headers = {
             key.lower(): value
             for key, value in response.headers.items()
             if key.lower().startswith("x-ratelimit-")
@@ -132,7 +131,7 @@ class OpenAlexClient(BaseApiClient):
             return StaticTokenAuth(api_key)
         return QueryParameterAuth("api_key", api_key)
 
-    def rate_class(self, request: httpx.Request) -> str:
+    def _rate_class(self, request: httpx.Request) -> str:
         """Route ``search.semantic`` requests to the 1 req/s ``semantic`` class."""
         if "search.semantic" in request.url.params:
             return "semantic"
@@ -190,7 +189,7 @@ class OpenAlexClient(BaseApiClient):
                 ) from error
             raise
 
-    def is_retryable(self, response: httpx.Response) -> bool:
+    def _is_retryable(self, response: httpx.Response) -> bool:
         """Veto retries for 429s whose ``reason`` is ``daily_budget``.
 
         A daily-budget 429 will not succeed before the UTC midnight reset,
@@ -203,7 +202,7 @@ class OpenAlexClient(BaseApiClient):
                 body = None
             if isinstance(body, dict) and body.get("reason") == "daily_budget":
                 return False
-        return super().is_retryable(response)
+        return super()._is_retryable(response)
 
     # --- non-entity endpoints ------------------------------------------
 
@@ -232,7 +231,7 @@ class OpenAlexClient(BaseApiClient):
         params: dict[str, str] = {"q": query}
         params.update(serialize_filter_params(filters))
         response = await self.request("GET", path, params=params)
-        body = self.parse_json(response)
+        body = self._parse_body(response)
         rows = body.get("results") if isinstance(body, dict) else None
         return [
             validate_model(
@@ -250,7 +249,7 @@ class OpenAlexClient(BaseApiClient):
         Free, costs no credits; useful as a guard before large jobs.
         """
         response = await self.request("GET", "rate-limit")
-        body = self.parse_json(response)
+        body = self._parse_body(response)
         return validate_model(
             RateLimitStatus,
             body,
@@ -261,56 +260,56 @@ class OpenAlexClient(BaseApiClient):
     # --- entity resources -----------------------------------------------
 
     @cached_property
-    def works(self) -> WorksClient:
+    def works(self) -> WorksResource:
         """The works resource client."""
-        return WorksClient(self)
+        return WorksResource(self)
 
     @cached_property
-    def authors(self) -> AuthorsClient:
+    def authors(self) -> AuthorsResource:
         """The authors resource client."""
-        return AuthorsClient(self)
+        return AuthorsResource(self)
 
     @cached_property
-    def sources(self) -> SourcesClient:
+    def sources(self) -> SourcesResource:
         """The sources resource client."""
-        return SourcesClient(self)
+        return SourcesResource(self)
 
     @cached_property
-    def institutions(self) -> InstitutionsClient:
+    def institutions(self) -> InstitutionsResource:
         """The institutions resource client."""
-        return InstitutionsClient(self)
+        return InstitutionsResource(self)
 
     @cached_property
-    def topics(self) -> TopicsClient:
+    def topics(self) -> TopicsResource:
         """The topics resource client."""
-        return TopicsClient(self)
+        return TopicsResource(self)
 
     @cached_property
-    def keywords(self) -> KeywordsClient:
+    def keywords(self) -> KeywordsResource:
         """The keywords resource client."""
-        return KeywordsClient(self)
+        return KeywordsResource(self)
 
     @cached_property
-    def publishers(self) -> PublishersClient:
+    def publishers(self) -> PublishersResource:
         """The publishers resource client."""
-        return PublishersClient(self)
+        return PublishersResource(self)
 
     @cached_property
-    def funders(self) -> FundersClient:
+    def funders(self) -> FundersResource:
         """The funders resource client."""
-        return FundersClient(self)
+        return FundersResource(self)
 
     @cached_property
-    def awards(self) -> AwardsClient:
+    def awards(self) -> AwardsResource:
         """The awards resource client."""
-        return AwardsClient(self)
+        return AwardsResource(self)
 
     @cached_property
-    def locations(self) -> LocationsClient:
+    def locations(self) -> LocationsResource:
         """The locations resource client (the per-copy index)."""
-        return LocationsClient(self)
+        return LocationsResource(self)
 
     @cached_property
-    def links(self) -> LinksClient:
+    def links(self) -> LinksResource:
         """The links resource client (typed one-hop work edges)."""
-        return LinksClient(self)
+        return LinksResource(self)

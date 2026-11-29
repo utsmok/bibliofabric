@@ -1,20 +1,23 @@
 """Query building, iteration, count, and batch_get across the three dialects."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
 import httpx
 import pytest
 from pydantic import BaseModel, ConfigDict, Field
 
-from bibliofabric import BaseApiClient, QueryParameterAuth, ResourceClient
-from bibliofabric.exceptions import (
+from bibliofabric import (
     APIError,
+    BaseApiClient,
     ConfigurationError,
     NotFoundError,
+    Page,
+    QueryParameterAuth,
+    Resource,
     ValidationError,
 )
-from bibliofabric.paging import Page, QueryDialect
+from bibliofabric.paging import QueryDialect
 
 from .conftest import (
     BASE_URL,
@@ -126,11 +129,11 @@ async def test_search_on_error_skip_and_raise(httpx_mock, make_client):
         json=_json_page([{"id": "w1"}, {"title": 123}], total=2),
     )
     client = make_client()
-    failures: list[tuple[dict[str, Any], Exception]] = []
+    failures: list[ValidationError] = []
     page = await PageWidgets(client).search(on_error="skip", failures=failures)
     assert [widget.id for widget in page.results] == ["w1"]
     assert len(failures) == 1
-    assert failures[0][0] == {"title": 123}
+    assert failures[0].raw == {"title": 123}
 
     with pytest.raises(ConfigurationError, match="on_error"):
         await PageWidgets(client).search(on_error=cast(Any, "ignore"))
@@ -280,7 +283,7 @@ async def test_iterate_cursor_on_error_skip_and_raise(httpx_mock, make_client):
         json=_json_page([{"id": "w1"}, {"title": 123}], total=1),
     )
     client = make_client()
-    failures: list[tuple[dict, Exception]] = []
+    failures: list[ValidationError] = []
     collected = [
         widget
         async for widget in CursorWidgets(client).iterate(
@@ -289,7 +292,7 @@ async def test_iterate_cursor_on_error_skip_and_raise(httpx_mock, make_client):
     ]
     assert [widget.id for widget in collected] == ["w1"]
     assert len(failures) == 1
-    assert failures[0][0] == {"title": 123}
+    assert failures[0].raw == {"title": 123}
 
     httpx_mock.add_response(
         url=f"{BASE_URL}/works?pageSize=2&cursor=*",
@@ -331,7 +334,7 @@ async def test_iterate_pages_on_error_skip_stops_at_total(httpx_mock, make_clien
         json=_json_page([{"id": "w1"}, {"title": 123}], total=2),
     )
     client = make_client()
-    failures: list[tuple[dict[str, Any], Exception]] = []
+    failures: list[ValidationError] = []
     collected = await PageWidgets(client).collect(
         page_size=2, on_error="skip", failures=failures
     )
@@ -434,10 +437,10 @@ class _PathQueryWidgets(Widgets):
 
     dialect = _PATH_QUERY_DIALECT
 
-    def default_params(self) -> dict[str, str]:
+    def _default_params(self) -> dict[str, str]:
         return {"format": "json"}
 
-    def search_path(self, query: str | None) -> str:
+    def _search_path(self, query: str | None) -> str:
         return f"works/search/{query or '*'}"
 
 
@@ -487,8 +490,8 @@ async def test_default_params_and_search_path_hooks(httpx_mock, make_client):
 
     # The defaults are no-ops, and a query is still rejected when nothing sends it.
     plain = PageWidgets(client)
-    assert plain.search_path("foo") == "works"
-    assert dict(plain.default_params()) == {}
+    assert plain._search_path("foo") == "works"
+    assert dict(plain._default_params()) == {}
 
     class _NoQueryWidgets(Widgets):
         dialect = _PATH_QUERY_DIALECT
@@ -529,13 +532,13 @@ async def test_batch_get_empty_on_error_skip_and_caps_chunk_size(
         url=f"{BASE_URL}/works?id=w1&id=w2&pageSize=2",
         json=_json_page([{"id": "w1"}, {"title": 123}]),
     )
-    failures: list[tuple[dict[str, Any], Exception]] = []
+    failures: list[ValidationError] = []
     result = await CursorWidgets(client).batch_get(
         ["w1", "w2"], on_error="skip", failures=failures
     )
     assert set(result) == {"w1"}
     assert len(failures) == 1
-    assert failures[0][0] == {"title": 123}
+    assert failures[0].raw == {"title": 123}
 
     # Chunk size is capped at dialect.max_page_size so no results are dropped.
     small_dialect = QueryDialect(
@@ -593,8 +596,8 @@ async def test_batch_get_keys_multi_valued_records_by_requested_id(
     )
 
     class MultiDoiWidgets(DoiWidgets):
-        def record_keys(self, entity: Widget, field: str) -> list[str]:
-            return [self.normalize_id(doi) for doi in ("10.1/a", "10.1/B")]
+        def _record_keys(self, entity: Widget, field: str) -> list[str]:
+            return [self._normalize_id(doi) for doi in ("10.1/a", "10.1/B")]
 
     client = make_client()
     result = await MultiDoiWidgets(client).batch_get(["10.1/b"], field="doi")
@@ -773,6 +776,7 @@ async def test_fetch_batch_chunk_override_for_post_batch(httpx_mock, make_client
             chunk: list[str],
             *,
             select: Sequence[str] | None = None,
+            params: Mapping[str, Any] | None = None,
         ) -> tuple[list[dict[str, Any]], httpx.Response]:
             params = {"fields": ",".join(select)} if select else None
             response = await self._client.request(
@@ -782,7 +786,9 @@ async def test_fetch_batch_chunk_override_for_post_batch(httpx_mock, make_client
                 json={"ids": chunk},
                 retry=True,
             )
-            records = self._client.unwrapper.results(self._client.parse_json(response))
+            records = self._client._unwrapper.results(
+                self._client._parse_body(response)
+            )
             return records, response
 
     httpx_mock.add_response(
@@ -798,7 +804,7 @@ async def test_fetch_batch_chunk_override_for_post_batch(httpx_mock, make_client
         json=_json_page([{"id": "w3", "title": "C"}]),
     )
     client = make_client()
-    failures: list[tuple[dict[str, Any], Exception]] = []
+    failures: list[ValidationError] = []
     result = await PostBatchWidgets(client).batch_get(
         [" w1 ", "w2", "w1", "w3"],
         select=["id", "title"],
@@ -807,7 +813,7 @@ async def test_fetch_batch_chunk_override_for_post_batch(httpx_mock, make_client
     )
     assert set(result) == {"w1", "w3"}
     assert len(failures) == 1
-    assert failures[0][0] == {"title": 123}
+    assert failures[0].raw == {"title": 123}
     assert len(httpx_mock.get_requests(method="POST")) == 2
 
 
@@ -817,7 +823,7 @@ async def test_bulk_list_adapter_cached_per_subclass_and_preserves_raw_error(
     class OtherWidget(BaseModel):
         code: int
 
-    class OtherWidgets(ResourceClient[OtherWidget]):
+    class OtherWidgets(Resource[OtherWidget]):
         path = "others"
         model = OtherWidget
         dialect = PageWidgets.dialect
@@ -881,7 +887,7 @@ class _WildcardPathWidgets(Widgets):
 
     dialect = _PATH_QUERY_DIALECT
 
-    def search_path(self, query: str | None) -> str:
+    def _search_path(self, query: str | None) -> str:
         return f"works/search/{query or '*'}"
 
 
@@ -890,14 +896,14 @@ class _StrictPathWidgets(Widgets):
 
     dialect = _PATH_QUERY_DIALECT
 
-    def search_path(self, query: str | None) -> str:
+    def _search_path(self, query: str | None) -> str:
         if query is None:
             raise ConfigurationError("this route has no wildcard form")
         return f"works/search/{query}"
 
 
 async def test_search_path_override_accepts_empty_query(httpx_mock, make_client):
-    # The override check must not call search_path(None) or compare paths, so
+    # The override check must not call _search_path(None) or compare paths, so
     # a subclass that maps the empty query to a wildcard stays usable.
     httpx_mock.add_response(
         url=f"{BASE_URL}/works/search/*?pageSize=25&page=1",
@@ -911,7 +917,7 @@ async def test_search_path_override_accepts_empty_query(httpx_mock, make_client)
 async def test_search_path_override_tolerates_search_path_none_raising(
     httpx_mock, make_client
 ):
-    # A subclass whose search_path(None) raises must not break valid queries.
+    # A subclass whose _search_path(None) raises must not break valid queries.
     httpx_mock.add_response(
         url=f"{BASE_URL}/works/search/foo?pageSize=25&page=1",
         json=_json_page([{"id": "w1"}], total=1),
@@ -929,7 +935,7 @@ class _Aliased(BaseModel):
     pub_year: str | None = Field(default=None, validation_alias="pubYear")
 
 
-class _AliasedWidgets(ResourceClient[_Aliased]):
+class _AliasedWidgets(Resource[_Aliased]):
     path = "works"
     model = _Aliased
 
@@ -940,7 +946,7 @@ class _Opaque(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
-class _OpaqueWidgets(ResourceClient[_Opaque]):
+class _OpaqueWidgets(Resource[_Opaque]):
     path = "works"
     model = _Opaque
 
@@ -983,11 +989,11 @@ async def test_search_treats_foreign_records_as_validation_failures(
     assert excinfo.value.raw == {"foo": "bar"}
 
     httpx_mock.add_response(url=f"{BASE_URL}/works?pageSize=25&page=1", json=body)
-    failures: list[tuple[dict, Exception]] = []
+    failures: list[ValidationError] = []
     page = await PageWidgets(client).search(on_error="skip", failures=failures)
     assert [widget.id for widget in page.results] == ["w1"]
     assert len(failures) == 1
-    assert failures[0][0] == {"foo": "bar"}
+    assert failures[0].raw == {"foo": "bar"}
 
 
 class _StrictUnwrapper:

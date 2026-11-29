@@ -1,24 +1,11 @@
 """bibliofabric.arxiv: Python interface for the arXiv API."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
 from ._async.client import ArxivClient
-from ._async.query import BATCH_SIZE, QueryClient
+from ._async.query import BATCH_SIZE, QueryResource
 from ._sync.client import ArxivSyncClient
-from ._sync.query import QuerySyncClient
+from ._sync.query import QuerySyncResource
 from .atom import parse_feed
-from .config import ArxivSettings, get_settings
+from .config import ArxivSettings
 from .dialect import (
     ARXIV_API_BASE_URL,
     DEFAULT_PAGE_SIZE,
@@ -29,38 +16,25 @@ from .dialect import (
 )
 from .models import ArxivAuthor, ArxivEntry, ArxivLink
 from .queries import clause, combine, date_range
-from .unwrapper import ArxivUnwrapper
 
 __all__ = [
     "ARXIV_API_BASE_URL",
-    "APIError",
     "ArxivClient",
     "ArxivSettings",
     "ArxivSyncClient",
-    "ArxivUnwrapper",
     "ArxivAuthor",
     "ArxivEntry",
     "ArxivLink",
-    "AuthError",
     "BATCH_SIZE",
-    "BibliofabricError",
-    "ConfigurationError",
     "DEFAULT_PAGE_SIZE",
     "MAX_RESULTS_PER_PAGE",
     "MAX_TOTAL_RESULTS",
-    "NetworkError",
-    "NotFoundError",
-    "Page",
-    "QueryClient",
-    "QuerySyncClient",
-    "RateLimitError",
+    "QueryResource",
+    "QuerySyncResource",
     "SORT_BY",
     "SORT_ORDER",
-    "TimeoutError",
-    "ValidationError",
     "clause",
     "combine",
     "date_range",
-    "get_settings",
     "parse_feed",
 ]

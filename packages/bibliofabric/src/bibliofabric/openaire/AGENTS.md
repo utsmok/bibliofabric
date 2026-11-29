@@ -21,7 +21,7 @@ src/bibliofabric/openaire/
                         # LinksResource.get/exists/batch_get raise ConfigurationError
                         # (relation records carry no id; use search_links())
   _sync/                # Generated sync twins (scripts/unasync.py; never edit by hand)
-    client.py           # OpenAireSyncClient(SyncBaseApiClient)
+    client.py           # OpenAireSyncClient(BaseApiSyncClient)
     resources.py        # SyncGraphResource, Sync*Resource
   config.py             # OpenAireSettings(BaseApiSettings), env prefix OPENAIRE_
   dialect.py            # GRAPH_DIALECT (max_page_size=100, offset cap 10_000, OR cap 50),

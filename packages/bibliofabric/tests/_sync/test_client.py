@@ -13,7 +13,20 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 
-from bibliofabric import BasicAuth, RefreshTokenAuth, SyncBaseApiClient, validate_model
+from bibliofabric import (
+    APIError,
+    AuthError,
+    BaseApiSyncClient,
+    BasicAuth,
+    ConfigurationError,
+    NetworkError,
+    NotFoundError,
+    RateLimitError,
+    RefreshTokenAuth,
+    TimeoutError,
+    ValidationError,
+    validate_model,
+)
 from bibliofabric._sync import _concurrency
 from bibliofabric.auth import (
     ClientCredentialsAuth,
@@ -22,23 +35,13 @@ from bibliofabric.auth import (
     QueryParameterAuth,
     StaticTokenAuth,
 )
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
 
 from .conftest import BASE_URL, FakeSettings, FakeUnwrapper, Widget, Widgets
 
 
-class _Veto429Client(SyncBaseApiClient):
-    def is_retryable(self, response: httpx.Response) -> bool:
-        return response.status_code != 429 and super().is_retryable(response)
+class _Veto429Client(BaseApiSyncClient):
+    def _is_retryable(self, response: httpx.Response) -> bool:
+        return response.status_code != 429 and super()._is_retryable(response)
 
 
 def test_error_status_mapping(httpx_mock, make_client):
@@ -237,7 +240,7 @@ def test_get_json_and_invalid_json_raises_api_error(httpx_mock, make_client):
 def test_injected_http_client_without_base_url_and_lifecycle(httpx_mock):
     httpx_mock.add_response(url=f"{BASE_URL}/ping", json={"ok": True})
     shared = httpx.Client()
-    client = SyncBaseApiClient(
+    client = BaseApiSyncClient(
         base_url=BASE_URL,
         settings=FakeSettings(user_agent="custom-agent/2.0"),
         unwrapper=FakeUnwrapper(),
@@ -256,7 +259,7 @@ def test_injected_http_client_without_base_url_and_lifecycle(httpx_mock):
 
 def test_owned_http_client_closed_by_context_manager(httpx_mock):
     httpx_mock.add_response(url=f"{BASE_URL}/ping", json={"ok": True})
-    with SyncBaseApiClient(
+    with BaseApiSyncClient(
         base_url=BASE_URL,
         settings=FakeSettings(),
         unwrapper=FakeUnwrapper(),
@@ -474,7 +477,7 @@ def test_owned_http_client_limits_redirects_and_connect_timeout(monkeypatch):
 
     monkeypatch.setattr(httpx, "Limits", spy_limits)
 
-    client_default = SyncBaseApiClient(
+    client_default = BaseApiSyncClient(
         base_url=BASE_URL,
         settings=FakeSettings(max_concurrency=4),
         unwrapper=FakeUnwrapper(),
@@ -489,7 +492,7 @@ def test_owned_http_client_limits_redirects_and_connect_timeout(monkeypatch):
     finally:
         client_default.close()
 
-    client_custom = SyncBaseApiClient(
+    client_custom = BaseApiSyncClient(
         base_url=BASE_URL,
         settings=FakeSettings(
             timeout=45.0,
@@ -762,8 +765,8 @@ def test_custom_auth_redaction_in_logs_and_errors(httpx_mock, make_client, caplo
 def test_on_response_hook_and_stream(httpx_mock):
     observed: list[tuple[int, str | None]] = []
 
-    class _ObservingClient(SyncBaseApiClient):
-        def on_response(self, response: httpx.Response) -> None:
+    class _ObservingClient(BaseApiSyncClient):
+        def _on_response(self, response: httpx.Response) -> None:
             observed.append(
                 (response.status_code, response.headers.get("X-RateLimit-Remaining"))
             )
@@ -841,9 +844,9 @@ def test_stream_refreshes_token_once_on_401(httpx_mock, make_client):
     client.close()
 
 
-class _AcceptPinnedClient(SyncBaseApiClient):
+class _AcceptPinnedClient(BaseApiSyncClient):
     @property
-    def default_headers(self) -> Mapping[str, str]:
+    def _default_headers(self) -> Mapping[str, str]:
         return {"Accept": "application/vnd.orcid+json"}
 
 
@@ -870,7 +873,7 @@ def test_default_headers_sent_and_overridden_per_call(httpx_mock, make_client):
     # A per-call header replaces the default instead of duplicating it.
     assert xml.headers.get_list("accept") == ["application/xml"]
     assert streamed.headers["Accept"] == "application/vnd.orcid+json"
-    assert dict(make_client().default_headers) == {}
+    assert dict(make_client()._default_headers) == {}
 
 
 def test_redirect_loop_raises_network_error(httpx_mock, make_client, tmp_path):
@@ -918,7 +921,7 @@ def test_follow_redirects_overrides_the_setting_per_call(httpx_mock, make_client
             url=f"{BASE_URL}/resolve", status_code=302, headers=redirect
         )
     httpx_mock.add_response(url=f"{BASE_URL}/landing", json={"landed": True})
-    following = SyncBaseApiClient(
+    following = BaseApiSyncClient(
         base_url=BASE_URL,
         settings=FakeSettings(max_retries=0, follow_redirects=True),
         unwrapper=FakeUnwrapper(),
@@ -932,9 +935,9 @@ def test_follow_redirects_overrides_the_setting_per_call(httpx_mock, make_client
         following.close()
 
 
-class _UAPinnedClient(SyncBaseApiClient):
+class _UAPinnedClient(BaseApiSyncClient):
     @property
-    def default_headers(self) -> Mapping[str, str]:
+    def _default_headers(self) -> Mapping[str, str]:
         return {"User-Agent": "family-client/1.0"}
 
 

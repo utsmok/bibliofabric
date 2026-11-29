@@ -1,33 +1,20 @@
 """bibliofabric.rxiv: Python interface for the bioRxiv and medRxiv API."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
 from ._async.client import RxivClient
 from ._async.routes import (
-    DetailsClient,
-    FundersClient,
-    PublishedClient,
-    StatisticsClient,
+    DetailsResource,
+    FundersResource,
+    PublishedResource,
+    StatisticsResource,
 )
 from ._sync.client import RxivSyncClient
 from ._sync.routes import (
-    DetailsSyncClient,
-    FundersSyncClient,
-    PublishedSyncClient,
-    StatisticsSyncClient,
+    DetailsSyncResource,
+    FundersSyncResource,
+    PublishedSyncResource,
+    StatisticsSyncResource,
 )
-from .config import RxivSettings, get_settings
+from .config import RxivSettings
 from .dialect import (
     BIORXIV_API_BASE_URL,
     DETAILS_PAGE_SIZE,
@@ -44,44 +31,31 @@ from .models import (
     PublishedArticle,
     UsageStatistic,
 )
-from .unwrapper import RxivUnwrapper, check_status, message
 
 __all__ = [
-    "APIError",
-    "AuthError",
     "BIORXIV_API_BASE_URL",
-    "BibliofabricError",
-    "ConfigurationError",
     "ContentStatistic",
     "DETAILS_PAGE_SIZE",
-    "DetailsClient",
-    "DetailsSyncClient",
+    "DetailsResource",
+    "DetailsSyncResource",
     "FunderDeclaration",
-    "FundersClient",
-    "FundersSyncClient",
-    "NetworkError",
-    "NotFoundError",
+    "FundersResource",
+    "FundersSyncResource",
     "PUBLISHED_PAGE_SIZE",
-    "Page",
     "Preprint",
     "RxivClient",
     "RxivSettings",
     "RxivSyncClient",
-    "RxivUnwrapper",
     "PublishedArticle",
-    "PublishedClient",
-    "PublishedSyncClient",
-    "RateLimitError",
+    "PublishedResource",
+    "PublishedSyncResource",
     "SERVERS",
     "STATISTICS_INTERVALS",
-    "StatisticsClient",
-    "StatisticsSyncClient",
-    "TimeoutError",
+    "StatisticsResource",
+    "StatisticsSyncResource",
     "UsageStatistic",
-    "ValidationError",
     "check_status",
     "date_range",
-    "get_settings",
     "message",
     "server_segment",
 ]

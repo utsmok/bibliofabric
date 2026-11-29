@@ -42,13 +42,6 @@ Generated from the source with mkdocstrings.
         - sparql
         - request
 
-## Query client
-
-::: bibliofabric.wikidata.WikidataQueryClient
-    options:
-      heading_level: 3
-      show_source: false
-
 ## Settings
 
 ::: bibliofabric.wikidata.WikidataSettings
@@ -58,9 +51,9 @@ Generated from the source with mkdocstrings.
 
 ## Resource clients
 
-The `entities` and `search` resources inherit the generic operations from `bibliofabric.ResourceClient` (`get`, `search`, `iterate`, `collect`, `first`, `count`) through `bibliofabric.wikidata._async.base.WikidataResourceClient`. Only the members that Wikidata changes or adds are shown here.
+The `entities` and `search` resources inherit the generic operations from `bibliofabric.Resource` (`get`, `search`, `iterate`, `collect`, `first`, `count`) through `bibliofabric.wikidata._async.base.WikidataResource`. Only the members that Wikidata changes or adds are shown here.
 
-::: bibliofabric.wikidata._async.entities.EntitiesClient
+::: bibliofabric.wikidata._async.entities.EntitiesResource
     options:
       heading_level: 3
       show_source: false
@@ -69,7 +62,7 @@ The `entities` and `search` resources inherit the generic operations from `bibli
         - iterate_ids
         - _fetch_batch_chunk
 
-::: bibliofabric.wikidata._async.search.SearchClient
+::: bibliofabric.wikidata._async.search.SearchResource
     options:
       heading_level: 3
       show_source: false
@@ -81,47 +74,47 @@ The `entities` and `search` resources inherit the generic operations from `bibli
         - suggest_items
         - suggest_properties
 
-::: bibliofabric.wikidata._async.claims.ClaimsClient
+::: bibliofabric.wikidata._async.claims.ClaimsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.sitelinks.SitelinksClient
+::: bibliofabric.wikidata._async.sitelinks.SitelinksResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.rest_items.ItemsClient
+::: bibliofabric.wikidata._async.rest_items.ItemsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.rest_items.PropertiesClient
+::: bibliofabric.wikidata._async.rest_items.PropertiesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.statements.StatementsClient
+::: bibliofabric.wikidata._async.statements.StatementsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.entity_data.EntityDataClient
+::: bibliofabric.wikidata._async.entity_data.EntityDataResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.lexemes.LexemesClient
+::: bibliofabric.wikidata._async.lexemes.LexemesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.utilities.UtilitiesClient
+::: bibliofabric.wikidata._async.utilities.UtilitiesResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.wikidata._async.sparql.SparqlClient
+::: bibliofabric.wikidata._async.sparql.SparqlResource
     options:
       heading_level: 3
       show_source: false

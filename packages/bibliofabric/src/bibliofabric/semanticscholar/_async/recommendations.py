@@ -13,7 +13,7 @@ from ..models import Paper
 from .resources import id_path
 
 
-class RecommendationsClient:
+class RecommendationsResource:
     """Client for the ``/recommendations/v1`` routes.
 
     Both routes answer ``{"recommendedPapers": [...]}`` and work without an
@@ -49,7 +49,7 @@ class RecommendationsClient:
             f"{SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL}/papers/forpaper/{id_path(id)}",
             params=query_params or None,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return self._parse(response, body)
 
     async def for_list(
@@ -85,7 +85,7 @@ class RecommendationsClient:
             },
             retry=True,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return self._parse(response, body)
 
     def _parse(self, response: httpx.Response, body: Any) -> list[Paper]:
@@ -114,4 +114,4 @@ class RecommendationsClient:
         ]
 
 
-__all__ = ["RecommendationsClient"]
+__all__ = ["RecommendationsResource"]

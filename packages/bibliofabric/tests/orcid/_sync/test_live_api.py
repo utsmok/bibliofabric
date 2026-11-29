@@ -13,7 +13,8 @@ from typing import NoReturn, cast
 
 import pytest
 
-from bibliofabric.orcid import NotFoundError, OrcidSettings, OrcidSyncClient
+from bibliofabric import NotFoundError
+from bibliofabric.orcid import OrcidSettings, OrcidSyncClient
 
 from ..conftest import ORCID_ID, load_fixture
 

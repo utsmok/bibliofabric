@@ -2,6 +2,7 @@
 
 import pytest
 
+from bibliofabric import APIError, ConfigurationError, ValidationError
 from bibliofabric.doi import (
     BIBTEX,
     CSL_JSON,
@@ -9,12 +10,9 @@ from bibliofabric.doi import (
     RIS,
     SCHEMAORG_JSONLD,
     UNIXREF_XML,
-    APIError,
-    ConfigurationError,
     CslItem,
     DataciteRecord,
     SchemaOrgThing,
-    ValidationError,
 )
 
 from ..conftest import load_fixture

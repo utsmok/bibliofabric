@@ -2,7 +2,7 @@
 
 Paging behavior is declared once per API in a frozen `QueryDialect` and shared
 by all resource clients of that API (or overridden per instance via
-`ResourceClient(..., dialect=...)`).
+`Resource(..., dialect=...)`).
 
 ```python
 from bibliofabric import QueryDialect

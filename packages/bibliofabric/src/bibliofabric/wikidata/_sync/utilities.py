@@ -13,7 +13,7 @@ and the multi-id parameters chunk at the Action API's 50-value limit.
 import json
 from typing import Any, cast
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import MAX_IDS_PER_REQUEST
@@ -29,10 +29,10 @@ from ..unwrapper import WikidataUnwrapper
 ACTION_PATH = "w/api.php"
 
 
-class UtilitiesSyncClient:
+class UtilitiesSyncResource:
     """Client for the Action API utility read modules."""
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Build the resource client on a ``WikidataClient``."""
         self._client = client
 
@@ -48,8 +48,8 @@ class UtilitiesSyncClient:
             ACTION_PATH,
             params={"action": action, "format": "json", **params},
         )
-        body = self._client.parse_json(response)
-        cast(WikidataUnwrapper, self._client.unwrapper)._raise_errors(
+        body = self._client._parse_body(response)
+        cast(WikidataUnwrapper, self._client._unwrapper)._raise_errors(
             body, request=attached_request(response), response=response
         )
         return body, response
@@ -227,4 +227,4 @@ class UtilitiesSyncClient:
         return report
 
 
-__all__ = ["UtilitiesSyncClient"]
+__all__ = ["UtilitiesSyncResource"]

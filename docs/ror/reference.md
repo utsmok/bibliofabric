@@ -13,7 +13,7 @@ Generated from the source with mkdocstrings.
         - dumps
         - request
         - heartbeat
-        - rate_class
+        - _rate_class
 
 ## Sync client
 
@@ -26,7 +26,7 @@ Generated from the source with mkdocstrings.
         - dumps
         - request
         - heartbeat
-        - rate_class
+        - _rate_class
 
 ## Settings
 
@@ -37,9 +37,9 @@ Generated from the source with mkdocstrings.
 
 ## Resource clients
 
-Each resource client inherits the generic operations from `bibliofabric.ResourceClient` (`get`, `search`, `iterate`, `collect`, `first`, `count`) through `bibliofabric.ror._async.dialect.RorResourceClient`. Only the members that ROR changes or adds are shown here.
+Each resource client inherits the generic operations from `bibliofabric.Resource` (`get`, `search`, `iterate`, `collect`, `first`, `count`) through `bibliofabric.ror._async.dialect.RorResource`. Only the members that ROR changes or adds are shown here.
 
-::: bibliofabric.ror._async.organizations.OrganizationsClient
+::: bibliofabric.ror._async.organizations.OrganizationsResource
     options:
       heading_level: 3
       show_source: false
@@ -53,17 +53,17 @@ Each resource client inherits the generic operations from `bibliofabric.Resource
         - find_by_external_id
         - find_by_funder_doi
 
-::: bibliofabric.ror._async.dialect.RorResourceClient
+::: bibliofabric.ror._async.dialect.RorResource
     options:
       heading_level: 3
       show_source: false
       members:
-        - build_filter_params
-        - normalize_id
+        - _build_filter_params
+        - _normalize_id
         - exists
-        - with_query_options
+        - _with_query_options
 
-::: bibliofabric.ror._async.dumps.DumpsClient
+::: bibliofabric.ror._async.dumps.DumpsResource
     options:
       heading_level: 3
       show_source: false

@@ -1,9 +1,6 @@
 """Client wiring: constructor shortcuts and credential headers."""
 
-from bibliofabric.semanticscholar import (
-    SemanticScholarClient,
-    SemanticScholarSettings,
-)
+from bibliofabric.semanticscholar import SemanticScholarClient, SemanticScholarSettings
 
 from ..conftest import load_fixture
 

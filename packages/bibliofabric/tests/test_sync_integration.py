@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from bibliofabric import BaseApiSettings, SyncBaseApiClient
+from bibliofabric import BaseApiSettings, BaseApiSyncClient
 from bibliofabric._sync import _concurrency
 
 
@@ -28,8 +28,8 @@ class _Unwrapper:
         return {}
 
 
-def make_sync_client() -> SyncBaseApiClient:
-    return SyncBaseApiClient(
+def make_sync_client() -> BaseApiSyncClient:
+    return BaseApiSyncClient(
         base_url="https://loop.test/api",
         settings=BaseApiSettings(),
         unwrapper=_Unwrapper(),

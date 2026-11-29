@@ -42,7 +42,7 @@ For auth strategies that expose `invalidate_token()` (`ClientCredentialsAuth`,
 `RefreshTokenAuth`), HTTP 401 triggers one automatic token invalidation and
 retry before raising `AuthError`.
 
-To veto retries, override `is_retryable(response)` on the client. A non-
+To veto retries, override `_is_retryable(response)` on the client. A non-
 retryable 429 surfaces immediately as `RateLimitError`:
 
 ```python
@@ -52,7 +52,7 @@ from bibliofabric import BaseApiClient
 
 
 class FooClient(BaseApiClient):
-    def is_retryable(self, response: httpx.Response) -> bool:
+    def _is_retryable(self, response: httpx.Response) -> bool:
         if response.status_code == 429:
             try:
                 body = response.json()
@@ -60,17 +60,17 @@ class FooClient(BaseApiClient):
                 body = None
             if isinstance(body, dict) and body.get("reason") == "daily_budget":
                 return False
-        return super().is_retryable(response)
+        return super()._is_retryable(response)
 ```
 
-Override `on_response(response)` to inspect every HTTP response (including
+Override `_on_response(response)` to inspect every HTTP response (including
 rate-limit headers or timings) before error statuses are raised.
 
 ## Limits
 
 Three settings throttle the client: `max_requests_per_second` sets the
 `"default"` rate class, `rate_limits` adds per-class rates (routed via
-`rate_class(request)`), and `max_concurrency` bounds requests in flight
+`_rate_class(request)`), and `max_concurrency` bounds requests in flight
 (default 10) and sizes the owned `httpx` connection pool. Set a class rate to
 `None` to disable spacing for that class. The limiter reserves each caller's
 pacing slot and sleeps before acquiring a concurrency slot, so waiting callers

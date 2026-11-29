@@ -10,9 +10,9 @@ from urllib.parse import quote
 from pydantic import BaseModel
 
 from bibliofabric import (
+    BaseApiSyncClient,
     OnError,
-    SyncBaseApiClient,
-    SyncResourceClient,
+    SyncResource,
     unsupported_operation,
     validate_model,
 )
@@ -28,12 +28,8 @@ from ..dialect import (
     SCHOLIX_DIALECT,
 )
 from ..filters import (
-    DataSourcesFilters,
     GraphFilters,
     LinksFilters,
-    OrganizationsFilters,
-    PersonsFilters,
-    ProjectsFilters,
     ResearchProductsFilters,
     ScholixFilters,
     encode_filter_mapping,
@@ -61,7 +57,7 @@ def _orcid_shaped(value: str) -> bool:
     return bool(_ORCID_PATTERN.fullmatch(normalize_orcid(value)))
 
 
-class SyncGraphResource[E: BaseModel](SyncResourceClient[E]):
+class GraphSyncResource[E: BaseModel](SyncResource[E]):
     """Base for the five V4 entity endpoints.
 
     Sends all filter criteria as one V4 ``filter`` expression, validates sort
@@ -73,7 +69,7 @@ class SyncGraphResource[E: BaseModel](SyncResourceClient[E]):
     dialect: ClassVar[QueryDialect] = GRAPH_DIALECT
     sort_fields: ClassVar[frozenset[str]] = frozenset({"relevance"})
 
-    def build_filter_params(
+    def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
     ) -> dict[str, str]:
         """Convert filter criteria into the single V4 ``filter`` parameter.
@@ -94,7 +90,7 @@ class SyncGraphResource[E: BaseModel](SyncResourceClient[E]):
         expression = encode_filter_mapping(dumped)
         return {"filter": expression} if expression else {}
 
-    def format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
+    def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Validate sort fields against the entity's allowed fields.
 
         Accepts ``"citation_count:desc"`` or a list of such entries; the
@@ -130,7 +126,7 @@ class SyncGraphResource[E: BaseModel](SyncResourceClient[E]):
             return {}
         return {self.dialect.sort_param: ",".join(normalized)}
 
-    def build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
         """Encode one batch chunk as a V4 OR expression: ``field:a|b|c``."""
         if len(values) > MAX_OR_VALUES:
             raise ConfigurationError(
@@ -139,16 +135,16 @@ class SyncGraphResource[E: BaseModel](SyncResourceClient[E]):
             )
         return {"filter": f"{field}:{'|'.join(values)}"}
 
-    def item_path(self, id: str | int) -> str:
+    def _item_path(self, id: str | int) -> str:
         """Return the V3 by-id path for ``id``; V4 has no by-id route.
 
         Colons stay unencoded: the V3 by-id routes expect the raw
         ``prefix::suffix`` identifiers and reject the percent-encoded form.
         """
-        normalized = self.normalize_id(str(id))
+        normalized = self._normalize_id(str(id))
         if not normalized:
             raise ConfigurationError(
-                f"{type(self).__name__}.item_path requires a non-empty id."
+                f"{type(self).__name__}._item_path requires a non-empty id."
             )
         entity = self.path.partition("/")[2]
         return f"v3/{entity}/{quote(normalized, safe=':')}"
@@ -232,7 +228,7 @@ class SyncGraphResource[E: BaseModel](SyncResourceClient[E]):
         return {value: int(count) for value, count in raw.items()}
 
 
-class SyncDataSourcesResource(SyncGraphResource[DataSource]):
+class DataSourcesSyncResource(GraphSyncResource[DataSource]):
     """V4 data sources endpoint: search, iterate, count, facets, group_by.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
@@ -240,10 +236,9 @@ class SyncDataSourcesResource(SyncGraphResource[DataSource]):
 
     path = "v4/datasources"
     model = DataSource
-    filters_model = DataSourcesFilters
 
 
-class SyncOrganizationsResource(SyncGraphResource[Organization]):
+class OrganizationsSyncResource(GraphSyncResource[Organization]):
     """V4 organizations endpoint: search, iterate, count, facets, group_by.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
@@ -251,7 +246,6 @@ class SyncOrganizationsResource(SyncGraphResource[Organization]):
 
     path = "v4/organizations"
     model = Organization
-    filters_model = OrganizationsFilters
 
     def find_variants(
         self,
@@ -277,7 +271,7 @@ class SyncOrganizationsResource(SyncGraphResource[Organization]):
         return list(found.values())
 
 
-class SyncPersonsResource(SyncGraphResource[Person]):
+class PersonsSyncResource(GraphSyncResource[Person]):
     """V4 persons endpoint: search, iterate, count, facets, group_by.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
@@ -286,7 +280,6 @@ class SyncPersonsResource(SyncGraphResource[Person]):
 
     path = "v4/persons"
     model = Person
-    filters_model = PersonsFilters
     batch_size = 50
 
     def get(
@@ -316,7 +309,7 @@ class SyncPersonsResource(SyncGraphResource[Person]):
             return match
         return super().get(id, select=select, params=params)
 
-    def record_keys(self, entity: Person, field: str) -> list[str]:
+    def _record_keys(self, entity: Person, field: str) -> list[str]:
         if field == "ids.original":
             keys = [normalize_orcid(value) for value in entity.originalId]
             keys.extend(
@@ -325,7 +318,7 @@ class SyncPersonsResource(SyncGraphResource[Person]):
                 if entry.typeCode.lower() == "orcid" and entry.value
             )
             return list(dict.fromkeys(keys))
-        return super().record_keys(entity, field)
+        return super()._record_keys(entity, field)
 
     def batch_get_by_orcid(
         self,
@@ -349,7 +342,7 @@ class SyncPersonsResource(SyncGraphResource[Person]):
         )
 
 
-class SyncProjectsResource(SyncGraphResource[Project]):
+class ProjectsSyncResource(GraphSyncResource[Project]):
     """V4 projects endpoint: search, iterate, count, facets, group_by.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
@@ -357,11 +350,10 @@ class SyncProjectsResource(SyncGraphResource[Project]):
 
     path = "v4/projects"
     model = Project
-    filters_model = ProjectsFilters
     sort_fields = frozenset({"relevance", "start_date", "end_date"})
 
 
-class SyncLinksResource(SyncResourceClient[Relation]):
+class LinksSyncResource(SyncResource[Relation]):
     """``/v3/research-products/links``: relations between research products.
 
     This route has no cursor and no sort parameter. Page windows are therefore
@@ -378,7 +370,6 @@ class SyncLinksResource(SyncResourceClient[Relation]):
     path = "v3/research-products/links"
     model = Relation
     dialect = LINKS_DIALECT
-    filters_model = LinksFilters
     batch_size = 0
 
     get = unsupported_operation("get", use="client.research_products.search_links()")
@@ -392,7 +383,7 @@ class SyncLinksResource(SyncResourceClient[Relation]):
     def get_relations_info(self) -> list[RelationInfo]:
         """Return the relation types the links endpoint can produce."""
         response = self._client.request("GET", f"{self.path}/relations-info")
-        payload = self._client.parse_json(response)
+        payload = self._client._parse_body(response)
         if not isinstance(payload, list):
             raise ValidationError(
                 "Expected a JSON list from relations-info.",
@@ -410,7 +401,7 @@ class SyncLinksResource(SyncResourceClient[Relation]):
         ]
 
 
-class SyncResearchProductsResource(SyncGraphResource[ResearchProduct]):
+class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
     """V4 research products endpoint: search, iterate, count, facets, group_by.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
@@ -419,7 +410,6 @@ class SyncResearchProductsResource(SyncGraphResource[ResearchProduct]):
 
     path = "v4/research-products"
     model = ResearchProduct
-    filters_model = ResearchProductsFilters
     sort_fields = frozenset(
         {
             "relevance",
@@ -460,15 +450,15 @@ class SyncResearchProductsResource(SyncGraphResource[ResearchProduct]):
             return record
         return super().get(id, select=select, params=params)
 
-    def __init__(self, client: SyncBaseApiClient, links: SyncLinksResource) -> None:
+    def __init__(self, client: BaseApiSyncClient, links: LinksSyncResource) -> None:
         super().__init__(client)
         self._links = links
 
-    def record_keys(self, entity: ResearchProduct, field: str) -> list[str]:
+    def _record_keys(self, entity: ResearchProduct, field: str) -> list[str]:
         if field == "ids.doi":
             # Deduplicated records carry several DOIs; batch_get keeps the requested one.
             return [normalize_doi(doi) for doi in entity.all_dois]
-        return super().record_keys(entity, field)
+        return super()._record_keys(entity, field)
 
     def batch_get_by_doi(
         self,
@@ -529,7 +519,7 @@ class SyncResearchProductsResource(SyncGraphResource[ResearchProduct]):
                 f"concurrency must be positive, got {concurrency}."
             )
         wanted = list(
-            dict.fromkeys(norm for raw in ids if (norm := self.normalize_id(raw)))
+            dict.fromkeys(norm for raw in ids if (norm := self._normalize_id(raw)))
         )
         if not wanted:
             return []
@@ -559,7 +549,7 @@ class SyncResearchProductsResource(SyncGraphResource[ResearchProduct]):
         page_size: int | None = None,
         limit: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
     ) -> Iterator[Relation]:
         """Iterate over all relations matching ``filters``, 99 per page.
@@ -592,28 +582,27 @@ def _records(payload: Any) -> list[Any]:
     return []
 
 
-class _ScholixLinks(SyncResourceClient[ScholixRelationship]):
+class _ScholixLinks(SyncResource[ScholixRelationship]):
     """One version of the Scholexplorer ``Links`` endpoint."""
 
     model = ScholixRelationship
     dialect = SCHOLIX_DIALECT
-    filters_model = ScholixFilters
     batch_size = 0
 
 
-class SyncScholixV3Links(_ScholixLinks):
+class _ScholixV3Links(_ScholixLinks):
     """``/v3/Links``."""
 
     path = "v3/Links"
 
 
-class SyncScholixV2Links(_ScholixLinks):
+class _ScholixV2Links(_ScholixLinks):
     """``/v2/Links``."""
 
     path = "v2/Links"
 
 
-class SyncScholixResource:
+class ScholixSyncResource:
     """Scholix link search over the Scholexplorer host (V3 default, V2 fallback).
 
     Backed by a dedicated internal API client for ``api.scholexplorer.openaire.eu``
@@ -626,9 +615,9 @@ class SyncScholixResource:
     returns zero rows for date filters and V2 silently ignores date parameters.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
-        self._v3 = SyncScholixV3Links(client)
-        self._v2 = SyncScholixV2Links(client)
+    def __init__(self, client: BaseApiSyncClient) -> None:
+        self._v3 = _ScholixV3Links(client)
+        self._v2 = _ScholixV2Links(client)
         self._client = client
 
     @staticmethod
@@ -695,7 +684,7 @@ class SyncScholixResource:
         page_size: int | None = None,
         limit: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
     ) -> Iterator[ScholixRelationship]:
         """Iterate over all matching links, 99 per page.
@@ -737,7 +726,7 @@ class SyncScholixResource:
         page_size: int | None = None,
         limit: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
     ) -> Iterator[ScholixRelationship]:
         """Iterate over all matching links from the V2 endpoint.
@@ -759,7 +748,7 @@ class SyncScholixResource:
         """List Scholexplorer link providers (V2)."""
         params = {"name": name} if name is not None else None
         response = self._client.request("GET", "v2/LinkProvider", params=params)
-        payload = self._client.parse_json(response)
+        payload = self._client._parse_body(response)
         return [
             validate_model(
                 ScholixLinkProvider, entry, request=response.request, response=response
@@ -774,7 +763,7 @@ class SyncScholixResource:
         path = "v2/LinkPublisher/inTarget" if in_target else "v2/LinkPublisher/inSource"
         params = {"name": name} if name is not None else None
         response = self._client.request("GET", path, params=params)
-        payload = self._client.parse_json(response)
+        payload = self._client._parse_body(response)
         return [
             validate_model(
                 ScholixPublisher, entry, request=response.request, response=response

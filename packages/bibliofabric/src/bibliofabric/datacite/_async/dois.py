@@ -12,9 +12,8 @@ from ..dialect import (
     DATACITE_MAX_PAGE_SIZE,
     dialect_with,
 )
-from ..filters import DoiFilters
 from ..models import DataCiteActivity, DataCiteDoi
-from .dialect import DataCiteDoiClient
+from .dialect import DataCiteDoiResource
 
 
 def _activity_pages(
@@ -48,12 +47,12 @@ def _activity_pages(
     return min(pages, DATACITE_MAX_NUMBERED_RESULTS // DATACITE_MAX_PAGE_SIZE)
 
 
-class DoisClient(DataCiteDoiClient[DataCiteDoi]):
+class DoisResource(DataCiteDoiResource[DataCiteDoi]):
     """Client for the ``/dois`` endpoint.
 
     Generic operations (``get``, ``exists``, ``search``, ``iterate``,
     ``collect``, ``first``, ``count``) come from
-    :class:`bibliofabric.ResourceClient`. ``iterate()`` walks with
+    :class:`bibliofabric.Resource`. ``iterate()`` walks with
     ``page[cursor]`` so it can pass the 10,000-record limit of numbered
     paging; cursor walks always run in ``created`` ascending order.
     """
@@ -61,7 +60,6 @@ class DoisClient(DataCiteDoiClient[DataCiteDoi]):
     path = "dois"
     model = DataCiteDoi
     dialect = dialect_with("fields[dois]")
-    filters_model = DoiFilters
 
     async def activities(self, doi: str) -> list[DataCiteActivity]:
         """Return the provenance activities of one DOI, newest first.
@@ -74,7 +72,7 @@ class DoisClient(DataCiteDoiClient[DataCiteDoi]):
         numbered paging. A body without a usable ``meta.total`` raises
         ``ValidationError``.
         """
-        path = f"{self.item_path(doi)}/activities"
+        path = f"{self._item_path(doi)}/activities"
         activities: list[DataCiteActivity] = []
         page = 1
         pages = 1
@@ -87,7 +85,7 @@ class DoisClient(DataCiteDoiClient[DataCiteDoi]):
                     "page[size]": DATACITE_MAX_PAGE_SIZE,
                 },
             )
-            body = self._client.parse_json(response)
+            body = self._client._parse_body(response)
             request = attached_request(response)
             if not isinstance(body, dict):
                 raise ValidationError(
@@ -101,7 +99,7 @@ class DoisClient(DataCiteDoiClient[DataCiteDoi]):
                     response=response,
                 )
             pages = _activity_pages(body, request=request, response=response)
-            records = self._client.unwrapper.results(body)
+            records = self._client._unwrapper.results(body)
             activities.extend(
                 validate_model(
                     DataCiteActivity,
@@ -115,11 +113,11 @@ class DoisClient(DataCiteDoiClient[DataCiteDoi]):
         return activities
 
 
-class ActivitiesClient(DataCiteDoiClient[DataCiteActivity]):
+class ActivitiesResource(DataCiteDoiResource[DataCiteActivity]):
     """Client for the global ``/activities`` endpoint.
 
     For the activities of one DOI, prefer
-    :meth:`DoisClient.activities`; this client lists and fetches
+    :meth:`DoisResource.activities`; this client lists and fetches
     activities across all DOIs. The route accepts ``page[size]``,
     ``page[number]``, and ``page[cursor]``. Without a login its ``id`` and
     ``ids[]`` filters answer nothing, so the client has no typed filter
@@ -133,9 +131,9 @@ class ActivitiesClient(DataCiteDoiClient[DataCiteActivity]):
     dialect = dialect_with("fields[activities]")
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the activity id unchanged (uuids, kept verbatim)."""
         return value.strip()
 
 
-__all__ = ["ActivitiesClient", "DoisClient"]
+__all__ = ["ActivitiesResource", "DoisResource"]

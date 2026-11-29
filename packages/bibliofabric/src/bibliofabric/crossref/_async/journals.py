@@ -5,11 +5,11 @@ from urllib.parse import quote
 from bibliofabric.ids import normalize_issn
 
 from ..models import Journal
-from .dialect import CrossrefResourceClient
+from .dialect import CrossrefResource
 from .works import ScopedWorksResource
 
 
-class JournalsResource(CrossrefResourceClient[Journal]):
+class JournalsResource(CrossrefResource[Journal]):
     """Typed client for the Crossref ``/journals`` routes.
 
     Accepts plain ``query`` only; ``filter``, ``sort``, and ``select`` are
@@ -19,7 +19,7 @@ class JournalsResource(CrossrefResourceClient[Journal]):
     path = "journals"
     model = Journal
 
-    def normalize_id(self, value: str | int) -> str:
+    def _normalize_id(self, value: str | int) -> str:
         """Return the hyphenated uppercase ISSN form."""
         return normalize_issn(str(value))
 

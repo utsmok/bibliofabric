@@ -7,25 +7,26 @@ from typing import override
 import httpx
 
 from bibliofabric import BaseApiClient
+from bibliofabric.config import resolve_settings
 
-from ..config import WikidataSettings, get_settings
+from ..config import WikidataSettings
 from ..dialect import ACTION_API_BASE_URL, SPARQL_BASE_URL
 from ..unwrapper import WikidataUnwrapper
-from .claims import ClaimsClient
-from .entities import EntitiesClient
-from .entity_data import EntityDataClient
-from .lexemes import LexemesClient
-from .rest_items import ItemsClient, PropertiesClient
-from .search import SearchClient
-from .sitelinks import SitelinksClient
-from .sparql import SparqlClient
-from .statements import StatementsClient
-from .utilities import UtilitiesClient
+from .claims import ClaimsResource
+from .entities import EntitiesResource
+from .entity_data import EntityDataResource
+from .lexemes import LexemesResource
+from .rest_items import ItemsResource, PropertiesResource
+from .search import SearchResource
+from .sitelinks import SitelinksResource
+from .sparql import SparqlResource
+from .statements import StatementsResource
+from .utilities import UtilitiesResource
 
 logger = logging.getLogger(__name__)
 
 
-class WikidataQueryClient(BaseApiClient):
+class _WikidataQueryClient(BaseApiClient):
     """Client for the SPARQL query service host (``query.wikidata.org``).
 
     The main :class:`WikidataClient` builds one instance of this class for
@@ -53,7 +54,7 @@ class WikidataQueryClient(BaseApiClient):
         """
         super().__init__(
             base_url=SPARQL_BASE_URL,
-            settings=settings or get_settings(),
+            settings=resolve_settings(settings, WikidataSettings),
             unwrapper=WikidataUnwrapper(),
             http_client=http_client,
         )
@@ -62,12 +63,12 @@ class WikidataQueryClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the SPARQL JSON representation."""
         return {"Accept": "application/sparql-results+json"}
 
     @override
-    def rate_class(self, request: httpx.Request) -> str:
+    def _rate_class(self, request: httpx.Request) -> str:
         """Route every request through the ``sparql`` rate class."""
         return "sparql"
 
@@ -101,9 +102,7 @@ class WikidataClient(BaseApiClient):
             mailto: Contact address appended to the ``User-Agent``; an
                 explicit value overrides the settings ``mailto``.
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, WikidataSettings, mailto=mailto)
         self._own_settings = resolved
         super().__init__(
             base_url=base_url or ACTION_API_BASE_URL,
@@ -114,73 +113,73 @@ class WikidataClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @cached_property
-    def _query_client(self) -> WikidataQueryClient:
+    def _query_client(self) -> _WikidataQueryClient:
         """The second-host SPARQL client, sharing settings and limiter."""
-        return WikidataQueryClient(
+        return _WikidataQueryClient(
             settings=self._own_settings,
             limiter=self._limiter,
         )
 
     @cached_property
-    def sparql(self) -> SparqlClient:
+    def sparql(self) -> SparqlResource:
         """The SPARQL query service on ``query.wikidata.org``."""
-        return SparqlClient(self._query_client)
+        return SparqlResource(self._query_client)
 
     @cached_property
-    def entities(self) -> EntitiesClient:
+    def entities(self) -> EntitiesResource:
         """The ``wbgetentities`` resource: get, batch, and iterate ids."""
-        return EntitiesClient(self)
+        return EntitiesResource(self)
 
     @cached_property
-    def search(self) -> SearchClient:
+    def search(self) -> SearchResource:
         """The ``wbsearchentities`` and REST search resources."""
-        return SearchClient(self)
+        return SearchResource(self)
 
     @cached_property
-    def claims(self) -> ClaimsClient:
+    def claims(self) -> ClaimsResource:
         """The ``wbgetclaims`` resource."""
-        return ClaimsClient(self)
+        return ClaimsResource(self)
 
     @cached_property
-    def sitelinks(self) -> SitelinksClient:
+    def sitelinks(self) -> SitelinksResource:
         """The ``wbgetentities`` site link resource."""
-        return SitelinksClient(self)
+        return SitelinksResource(self)
 
     @cached_property
-    def items(self) -> ItemsClient:
+    def items(self) -> ItemsResource:
         """The Wikibase REST item routes."""
-        return ItemsClient(self)
+        return ItemsResource(self)
 
     @cached_property
-    def properties(self) -> PropertiesClient:
+    def properties(self) -> PropertiesResource:
         """The Wikibase REST property routes."""
-        return PropertiesClient(self)
+        return PropertiesResource(self)
 
     @cached_property
-    def statements(self) -> StatementsClient:
+    def statements(self) -> StatementsResource:
         """The Wikibase REST statement routes."""
-        return StatementsClient(self)
+        return StatementsResource(self)
 
     @cached_property
-    def entity_data(self) -> EntityDataClient:
+    def entity_data(self) -> EntityDataResource:
         """The ``Special:EntityData`` routes (full entity per format)."""
-        return EntityDataClient(self)
+        return EntityDataResource(self)
 
     @cached_property
-    def lexemes(self) -> LexemesClient:
+    def lexemes(self) -> LexemesResource:
         """The WikibaseLexeme REST read routes."""
-        return LexemesClient(self)
+        return LexemesResource(self)
 
     @cached_property
-    def utilities(self) -> UtilitiesClient:
+    def utilities(self) -> UtilitiesResource:
         """The Action API utility read modules (badges, format, parse,
         suggestions, constraints)."""
-        return UtilitiesClient(self)
+        return UtilitiesResource(self)
 
     @override
     async def aclose(self) -> None:
@@ -197,4 +196,4 @@ class WikidataClient(BaseApiClient):
                 await query_client.aclose()
 
 
-__all__ = ["WikidataClient", "WikidataQueryClient"]
+__all__ = ["WikidataClient", "_WikidataQueryClient"]

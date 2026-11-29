@@ -11,7 +11,7 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from bibliofabric import BaseApiClient, ResourceClient
+from bibliofabric import BaseApiClient, Resource
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.ids import normalize_doi
 from bibliofabric.paging import QueryDialect
@@ -84,7 +84,7 @@ CURSOR_DIALECT = QueryDialect(
 )
 
 
-class Widgets(ResourceClient[Widget]):
+class Widgets(Resource[Widget]):
     path = "works"
     model = Widget
     dialect: ClassVar[QueryDialect]
@@ -108,7 +108,7 @@ class CursorWidgets(Widgets):
 
 
 class DoiWidgets(CursorWidgets):
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         return normalize_doi(value)
 
 

@@ -3,13 +3,12 @@
 
 from urllib.parse import quote
 
-from ..filters import MemberFilters
 from ..models import Member
-from .dialect import CrossrefResourceSyncClient
-from .works import SyncScopedWorksResource
+from .dialect import CrossrefSyncResource
+from .works import ScopedWorksSyncResource
 
 
-class SyncMembersResource(CrossrefResourceSyncClient[Member]):
+class MembersSyncResource(CrossrefSyncResource[Member]):
     """Typed client for the Crossref ``/members`` routes.
 
     Accepts plain ``query`` plus the member-specific filters (``prefix``,
@@ -18,10 +17,9 @@ class SyncMembersResource(CrossrefResourceSyncClient[Member]):
 
     path = "members"
     model = Member
-    filters_model = MemberFilters
     supports_filter = True
 
-    def works(self, member_id: str | int) -> SyncScopedWorksResource:
+    def works(self, member_id: str | int) -> ScopedWorksSyncResource:
         """Return a works client bound to ``members/{id}/works``."""
         member_id = quote(str(member_id).strip(), safe="")
-        return SyncScopedWorksResource(self._client, path=f"members/{member_id}/works")
+        return ScopedWorksSyncResource(self._client, path=f"members/{member_id}/works")

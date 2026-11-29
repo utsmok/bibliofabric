@@ -2,10 +2,10 @@
 """Client for the OpenAlex funders endpoint."""
 
 from ..models import Funder
-from .dialect import OpenAlexResourceSyncClient
+from .dialect import OpenAlexSyncResource
 
 
-class FundersSyncClient(OpenAlexResourceSyncClient[Funder]):
+class FundersSyncResource(OpenAlexSyncResource[Funder]):
     """Client for the ``/funders`` endpoint."""
 
     path = "funders"

@@ -9,8 +9,9 @@ exported too.
 Module bindings such as ``import httpx`` or ``from . import models`` are not
 counted: they are implementation imports, not part of the public API. The
 sync twin of ``FooClient`` is ``FooSyncClient``; the core classes use the
-``Sync`` prefix (``SyncBaseApiClient`` next to ``BaseApiClient``), so either
-spelling satisfies the twin rule.
+``Sync`` suffix style (``BaseApiSyncClient`` next to ``BaseApiClient``,
+``SyncResource`` next to ``Resource``), so either spelling satisfies the twin
+rule.
 """
 
 from __future__ import annotations

@@ -2,7 +2,8 @@
 
 import pytest
 
-from bibliofabric.openaire import ConfigurationError, ScholixFilters, ValidationError
+from bibliofabric import ConfigurationError, ValidationError
+from bibliofabric.openaire import ScholixFilters
 
 from .conftest import json_response, load, params_of
 
@@ -140,7 +141,7 @@ async def test_iterate_links_v2_supports_on_error_skip(httpx_mock, client):
         "result": [{"LinkPublicationDate": "not-a-date"}],
     }
     httpx_mock.add_response(**json_response(bad_page))
-    failures: list[tuple[dict, Exception]] = []
+    failures: list[ValidationError] = []
     collected = [
         link
         async for link in client.scholix.iterate_links_v2(

@@ -4,11 +4,7 @@
 import httpx
 import pytest
 
-from bibliofabric.exceptions import (
-    APIError,
-    ConfigurationError,
-    ValidationError,
-)
+from bibliofabric import APIError, ConfigurationError, ValidationError
 from bibliofabric.opencitations import OpenCitationsSyncClient
 
 from ..conftest import count_rows, load_fixture, load_fixture_json

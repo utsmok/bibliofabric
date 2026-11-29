@@ -56,11 +56,11 @@ class Limiter:
         }
         self._next_slot: dict[str, float] = {}
 
-    async def acquire(self, rate_class: str = "default") -> None:
+    async def acquire(self, _rate_class: str = "default") -> None:
         """Wait for the class's next pacing slot, then claim a concurrency slot."""
-        if rate_class in self._intervals:
-            effective_class = rate_class
-            interval = self._intervals[rate_class]
+        if _rate_class in self._intervals:
+            effective_class = _rate_class
+            interval = self._intervals[_rate_class]
         else:
             effective_class = "default"
             interval = self._intervals.get("default")

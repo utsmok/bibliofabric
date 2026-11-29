@@ -3,13 +3,13 @@
 
 import pytest
 
+from bibliofabric import ValidationError
 from bibliofabric.openaire import (
     DataSource,
     Organization,
     Person,
     Project,
     ResearchProduct,
-    ValidationError,
 )
 from bibliofabric.openaire.models import Category, RelatedInstance
 from bibliofabric.openaire.unwrapper import OpenAireUnwrapper, ScholixUnwrapper
@@ -71,11 +71,11 @@ def test_organizations_and_data_sources_parse(httpx_mock, client):
 
 def test_invalid_record_skipped_and_reported(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("rp_invalid_type.json")))
-    failures: list[tuple[dict, Exception]] = []
+    failures: list[ValidationError] = []
     collected = client.research_products.collect(on_error="skip", failures=failures)
     assert collected == []
     assert len(failures) == 1
-    assert failures[0][0]["id"] == "bad::1"
+    assert failures[0].raw["id"] == "bad::1"
 
 
 def test_links_parse_relations(httpx_mock, client):

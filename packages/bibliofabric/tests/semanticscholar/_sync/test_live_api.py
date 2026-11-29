@@ -16,7 +16,7 @@ from typing import NoReturn, cast
 import pytest
 from pydantic import SecretStr
 
-from bibliofabric.exceptions import AuthError, NotFoundError, RateLimitError
+from bibliofabric import AuthError, NotFoundError, RateLimitError
 from bibliofabric.semanticscholar import (
     SemanticScholarSettings,
     SemanticScholarSyncClient,

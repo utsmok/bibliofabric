@@ -8,10 +8,11 @@ from urllib.parse import urlencode
 import httpx
 from pydantic import BaseModel
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
+from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 
-from ..config import DoiSettings, get_settings
+from ..config import DoiSettings
 from ..dialect import (
     DOI_BASE_URL,
     doi_path,
@@ -37,7 +38,7 @@ logger = logging.getLogger(__name__)
 _SHOWURLS_QUERY = "action=showurls"
 
 
-class DoiSyncClient(SyncBaseApiClient):
+class DoiSyncClient(BaseApiSyncClient):
     """Client for the DOI System proxy server at ``https://doi.org``.
 
     The proxy needs no credentials. It resolves DOIs (``resolve``,
@@ -67,9 +68,7 @@ class DoiSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, DoiSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or DOI_BASE_URL,
             settings=resolved,
@@ -120,7 +119,7 @@ class DoiSyncClient(SyncBaseApiClient):
         self, response: httpx.Response, path: str
     ) -> list[AgencyAnswer]:
         """Validate every entry of one ``/ra/`` answer."""
-        body = self.parse_json(response)
+        body = self._parse_body(response)
         if not isinstance(body, list):
             raise APIError(
                 f"{path} answered a non-list body.",
@@ -207,7 +206,7 @@ class DoiSyncClient(SyncBaseApiClient):
         is an upstream failure, raised as
         :class:`bibliofabric.exceptions.APIError`.
         """
-        body = self.parse_json(response)
+        body = self._parse_body(response)
         record = validate_model(
             HandleRecord,
             body,
@@ -318,19 +317,19 @@ class DoiSyncClient(SyncBaseApiClient):
         request = attached_request(response)
         if requested == CSL_JSON:
             return validate_model(
-                CslItem, self.parse_json(response), request=request, response=response
+                CslItem, self._parse_body(response), request=request, response=response
             )
         if requested == DATACITE_JSON:
             return validate_model(
                 DataciteRecord,
-                self.parse_json(response),
+                self._parse_body(response),
                 request=request,
                 response=response,
             )
         if requested == SCHEMAORG_JSONLD:
             return validate_model(
                 SchemaOrgThing,
-                self.parse_json(response),
+                self._parse_body(response),
                 request=request,
                 response=response,
             )

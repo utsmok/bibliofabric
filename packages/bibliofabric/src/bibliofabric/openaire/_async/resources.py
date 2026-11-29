@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from bibliofabric import (
     BaseApiClient,
     OnError,
-    ResourceClient,
+    Resource,
     unsupported_operation,
     validate_model,
 )
@@ -27,12 +27,8 @@ from ..dialect import (
     SCHOLIX_DIALECT,
 )
 from ..filters import (
-    DataSourcesFilters,
     GraphFilters,
     LinksFilters,
-    OrganizationsFilters,
-    PersonsFilters,
-    ProjectsFilters,
     ResearchProductsFilters,
     ScholixFilters,
     encode_filter_mapping,
@@ -60,7 +56,7 @@ def _orcid_shaped(value: str) -> bool:
     return bool(_ORCID_PATTERN.fullmatch(normalize_orcid(value)))
 
 
-class GraphResource[E: BaseModel](ResourceClient[E]):
+class GraphResource[E: BaseModel](Resource[E]):
     """Base for the five V4 entity endpoints.
 
     Sends all filter criteria as one V4 ``filter`` expression, validates sort
@@ -72,7 +68,7 @@ class GraphResource[E: BaseModel](ResourceClient[E]):
     dialect: ClassVar[QueryDialect] = GRAPH_DIALECT
     sort_fields: ClassVar[frozenset[str]] = frozenset({"relevance"})
 
-    def build_filter_params(
+    def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
     ) -> dict[str, str]:
         """Convert filter criteria into the single V4 ``filter`` parameter.
@@ -93,7 +89,7 @@ class GraphResource[E: BaseModel](ResourceClient[E]):
         expression = encode_filter_mapping(dumped)
         return {"filter": expression} if expression else {}
 
-    def format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
+    def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Validate sort fields against the entity's allowed fields.
 
         Accepts ``"citation_count:desc"`` or a list of such entries; the
@@ -129,7 +125,7 @@ class GraphResource[E: BaseModel](ResourceClient[E]):
             return {}
         return {self.dialect.sort_param: ",".join(normalized)}
 
-    def build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
         """Encode one batch chunk as a V4 OR expression: ``field:a|b|c``."""
         if len(values) > MAX_OR_VALUES:
             raise ConfigurationError(
@@ -138,16 +134,16 @@ class GraphResource[E: BaseModel](ResourceClient[E]):
             )
         return {"filter": f"{field}:{'|'.join(values)}"}
 
-    def item_path(self, id: str | int) -> str:
+    def _item_path(self, id: str | int) -> str:
         """Return the V3 by-id path for ``id``; V4 has no by-id route.
 
         Colons stay unencoded: the V3 by-id routes expect the raw
         ``prefix::suffix`` identifiers and reject the percent-encoded form.
         """
-        normalized = self.normalize_id(str(id))
+        normalized = self._normalize_id(str(id))
         if not normalized:
             raise ConfigurationError(
-                f"{type(self).__name__}.item_path requires a non-empty id."
+                f"{type(self).__name__}._item_path requires a non-empty id."
             )
         entity = self.path.partition("/")[2]
         return f"v3/{entity}/{quote(normalized, safe=':')}"
@@ -239,7 +235,6 @@ class DataSourcesResource(GraphResource[DataSource]):
 
     path = "v4/datasources"
     model = DataSource
-    filters_model = DataSourcesFilters
 
 
 class OrganizationsResource(GraphResource[Organization]):
@@ -250,7 +245,6 @@ class OrganizationsResource(GraphResource[Organization]):
 
     path = "v4/organizations"
     model = Organization
-    filters_model = OrganizationsFilters
 
     async def find_variants(
         self,
@@ -285,7 +279,6 @@ class PersonsResource(GraphResource[Person]):
 
     path = "v4/persons"
     model = Person
-    filters_model = PersonsFilters
     batch_size = 50
 
     async def get(
@@ -315,7 +308,7 @@ class PersonsResource(GraphResource[Person]):
             return match
         return await super().get(id, select=select, params=params)
 
-    def record_keys(self, entity: Person, field: str) -> list[str]:
+    def _record_keys(self, entity: Person, field: str) -> list[str]:
         if field == "ids.original":
             keys = [normalize_orcid(value) for value in entity.originalId]
             keys.extend(
@@ -324,7 +317,7 @@ class PersonsResource(GraphResource[Person]):
                 if entry.typeCode.lower() == "orcid" and entry.value
             )
             return list(dict.fromkeys(keys))
-        return super().record_keys(entity, field)
+        return super()._record_keys(entity, field)
 
     async def batch_get_by_orcid(
         self,
@@ -356,11 +349,10 @@ class ProjectsResource(GraphResource[Project]):
 
     path = "v4/projects"
     model = Project
-    filters_model = ProjectsFilters
     sort_fields = frozenset({"relevance", "start_date", "end_date"})
 
 
-class LinksResource(ResourceClient[Relation]):
+class LinksResource(Resource[Relation]):
     """``/v3/research-products/links``: relations between research products.
 
     This route has no cursor and no sort parameter. Page windows are therefore
@@ -377,7 +369,6 @@ class LinksResource(ResourceClient[Relation]):
     path = "v3/research-products/links"
     model = Relation
     dialect = LINKS_DIALECT
-    filters_model = LinksFilters
     batch_size = 0
 
     get = unsupported_operation("get", use="client.research_products.search_links()")
@@ -391,7 +382,7 @@ class LinksResource(ResourceClient[Relation]):
     async def get_relations_info(self) -> list[RelationInfo]:
         """Return the relation types the links endpoint can produce."""
         response = await self._client.request("GET", f"{self.path}/relations-info")
-        payload = self._client.parse_json(response)
+        payload = self._client._parse_body(response)
         if not isinstance(payload, list):
             raise ValidationError(
                 "Expected a JSON list from relations-info.",
@@ -418,7 +409,6 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
 
     path = "v4/research-products"
     model = ResearchProduct
-    filters_model = ResearchProductsFilters
     sort_fields = frozenset(
         {
             "relevance",
@@ -463,11 +453,11 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
         super().__init__(client)
         self._links = links
 
-    def record_keys(self, entity: ResearchProduct, field: str) -> list[str]:
+    def _record_keys(self, entity: ResearchProduct, field: str) -> list[str]:
         if field == "ids.doi":
             # Deduplicated records carry several DOIs; batch_get keeps the requested one.
             return [normalize_doi(doi) for doi in entity.all_dois]
-        return super().record_keys(entity, field)
+        return super()._record_keys(entity, field)
 
     async def batch_get_by_doi(
         self,
@@ -528,7 +518,7 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
                 f"concurrency must be positive, got {concurrency}."
             )
         wanted = list(
-            dict.fromkeys(norm for raw in ids if (norm := self.normalize_id(raw)))
+            dict.fromkeys(norm for raw in ids if (norm := self._normalize_id(raw)))
         )
         if not wanted:
             return []
@@ -560,7 +550,7 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
         page_size: int | None = None,
         limit: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
     ) -> AsyncIterator[Relation]:
         """Iterate over all relations matching ``filters``, 99 per page.
@@ -593,22 +583,21 @@ def _records(payload: Any) -> list[Any]:
     return []
 
 
-class _ScholixLinks(ResourceClient[ScholixRelationship]):
+class _ScholixLinks(Resource[ScholixRelationship]):
     """One version of the Scholexplorer ``Links`` endpoint."""
 
     model = ScholixRelationship
     dialect = SCHOLIX_DIALECT
-    filters_model = ScholixFilters
     batch_size = 0
 
 
-class ScholixV3Links(_ScholixLinks):
+class _ScholixV3Links(_ScholixLinks):
     """``/v3/Links``."""
 
     path = "v3/Links"
 
 
-class ScholixV2Links(_ScholixLinks):
+class _ScholixV2Links(_ScholixLinks):
     """``/v2/Links``."""
 
     path = "v2/Links"
@@ -628,8 +617,8 @@ class ScholixResource:
     """
 
     def __init__(self, client: BaseApiClient) -> None:
-        self._v3 = ScholixV3Links(client)
-        self._v2 = ScholixV2Links(client)
+        self._v3 = _ScholixV3Links(client)
+        self._v2 = _ScholixV2Links(client)
         self._client = client
 
     @staticmethod
@@ -696,7 +685,7 @@ class ScholixResource:
         page_size: int | None = None,
         limit: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
     ) -> AsyncIterator[ScholixRelationship]:
         """Iterate over all matching links, 99 per page.
@@ -738,7 +727,7 @@ class ScholixResource:
         page_size: int | None = None,
         limit: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
     ) -> AsyncIterator[ScholixRelationship]:
         """Iterate over all matching links from the V2 endpoint.
@@ -762,7 +751,7 @@ class ScholixResource:
         """List Scholexplorer link providers (V2)."""
         params = {"name": name} if name is not None else None
         response = await self._client.request("GET", "v2/LinkProvider", params=params)
-        payload = self._client.parse_json(response)
+        payload = self._client._parse_body(response)
         return [
             validate_model(
                 ScholixLinkProvider, entry, request=response.request, response=response
@@ -777,7 +766,7 @@ class ScholixResource:
         path = "v2/LinkPublisher/inTarget" if in_target else "v2/LinkPublisher/inSource"
         params = {"name": name} if name is not None else None
         response = await self._client.request("GET", path, params=params)
-        payload = self._client.parse_json(response)
+        payload = self._client._parse_body(response)
         return [
             validate_model(
                 ScholixPublisher, entry, request=response.request, response=response

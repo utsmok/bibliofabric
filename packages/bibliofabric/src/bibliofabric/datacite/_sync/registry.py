@@ -19,17 +19,9 @@ from pydantic import BaseModel
 
 from bibliofabric import Page, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError, ValidationError
+from bibliofabric.filters import serialize_filter_params
 
 from ..dialect import dialect_with
-from ..filters import (
-    ClientFilters,
-    ClientPrefixFilters,
-    PrefixFilters,
-    ProviderFilters,
-    ProviderPrefixFilters,
-    RepositoryFilters,
-    serialize_filter_params,
-)
 from ..models import (
     DataCiteActivity,
     DataCiteClientPrefix,
@@ -41,12 +33,12 @@ from ..models import (
     DataCiteRepository,
     DataCiteTotals,
 )
-from .dialect import DataCiteResourceSyncClient
-from .dois import ActivitiesSyncClient, DoisSyncClient
+from .dialect import DataCiteSyncResource
+from .dois import ActivitiesSyncResource, DoisSyncResource
 
 
 def _totals(
-    client: DataCiteResourceSyncClient[Any],
+    client: DataCiteSyncResource[Any],
     path: str,
     params: Mapping[str, str] | None = None,
 ) -> list[DataCiteTotals]:
@@ -60,7 +52,7 @@ def _totals(
     response = client._client.request("GET", path, params=params)
     if response.status_code == httpx.codes.NO_CONTENT:
         return []
-    body = client._client.parse_json(response)
+    body = client._client._parse_body(response)
     request = attached_request(response)
     if not isinstance(body, list):
         error = ValueError(f"expected a JSON array, got {type(body).__name__}")
@@ -79,7 +71,7 @@ def _totals(
 
 
 def _account_activities(
-    client: DataCiteResourceSyncClient[Any],
+    client: DataCiteSyncResource[Any],
     route: str,
     id: str,
     page: int | None,
@@ -91,12 +83,12 @@ def _account_activities(
     ``/activities`` route, so the returned page carries no cursor. Walk the
     account's activities with ``page=``.
     """
-    account = client.normalize_id(id)
+    account = client._normalize_id(id)
     if not account:
         raise ConfigurationError(
             f"{type(client).__name__}.activities requires a non-empty id."
         )
-    scoped = ActivitiesSyncClient(
+    scoped = ActivitiesSyncResource(
         client._client, path=f"{route}/{quote(account, safe='')}/activities"
     )
     result = scoped.search(page=page, page_size=page_size)
@@ -104,7 +96,7 @@ def _account_activities(
 
 
 def _scoped_dois_filters(
-    client: DataCiteResourceSyncClient[Any],
+    client: DataCiteSyncResource[Any],
     criterion: str,
     id: str,
     filters: BaseModel | Mapping[str, Any] | None,
@@ -130,13 +122,12 @@ def _scoped_dois_filters(
     return merged
 
 
-class ClientsSyncClient(DataCiteResourceSyncClient[DataCiteClientRecord]):
+class ClientsSyncResource(DataCiteSyncResource[DataCiteClientRecord]):
     """Client for the ``/clients`` endpoint."""
 
     path = "clients"
     model = DataCiteClientRecord
     dialect = dialect_with("fields[clients]")
-    filters_model = ClientFilters
 
     def totals(
         self,
@@ -163,13 +154,13 @@ class ClientsSyncClient(DataCiteResourceSyncClient[DataCiteClientRecord]):
     ) -> Page[DataCiteDoi]:
         """Return one page of the DOIs registered by this client.
 
-        Keyword arguments forward to :meth:`bibliofabric.ResourceClient.search`
+        Keyword arguments forward to :meth:`bibliofabric.Resource.search`
         (``query``, ``sort``, ``page_size``, ``cursor``, ``select``, and
         friends). ``filters`` adds more criteria; the id decides the
         ``client-id`` criterion.
         """
         params = _scoped_dois_filters(self, "client-id", id, filters)
-        return DoisSyncClient(self._client).search(params, **kwargs)
+        return DoisSyncResource(self._client).search(params, **kwargs)
 
     def activities(
         self, id: str, *, page: int | None = None, page_size: int | None = None
@@ -183,13 +174,12 @@ class ClientsSyncClient(DataCiteResourceSyncClient[DataCiteClientRecord]):
         return _account_activities(self, "clients", id, page, page_size)
 
 
-class ProvidersSyncClient(DataCiteResourceSyncClient[DataCiteProvider]):
+class ProvidersSyncResource(DataCiteSyncResource[DataCiteProvider]):
     """Client for the ``/providers`` endpoint."""
 
     path = "providers"
     model = DataCiteProvider
     dialect = dialect_with("fields[providers]")
-    filters_model = ProviderFilters
 
     def totals(self, *, state: str | None = None) -> list[DataCiteTotals]:
         """Return per-provider DOI production statistics (``/providers/totals``).
@@ -213,7 +203,7 @@ class ProvidersSyncClient(DataCiteResourceSyncClient[DataCiteProvider]):
         criterion.
         """
         params = _scoped_dois_filters(self, "provider-id", id, filters)
-        return DoisSyncClient(self._client).search(params, **kwargs)
+        return DoisSyncResource(self._client).search(params, **kwargs)
 
     def activities(
         self, id: str, *, page: int | None = None, page_size: int | None = None
@@ -221,23 +211,22 @@ class ProvidersSyncClient(DataCiteResourceSyncClient[DataCiteProvider]):
         """Return one page of the provenance activities of this provider.
 
         Numbered paging only; the page's ``next_cursor`` is always ``None``
-        (see :meth:`ClientsClient.activities`).
+        (see :meth:`ClientsResource.activities`).
         """
         return _account_activities(self, "providers", id, page, page_size)
 
 
-class RepositoriesSyncClient(DataCiteResourceSyncClient[DataCiteRepository]):
+class RepositoriesSyncResource(DataCiteSyncResource[DataCiteRepository]):
     """Client for the ``/repositories`` endpoint.
 
     The route is an alias of ``/clients`` and serves every account,
-    periodicals included; ids match :class:`ClientsClient` ids
+    periodicals included; ids match :class:`ClientsResource` ids
     (``datacite.datacite``).
     """
 
     path = "repositories"
     model = DataCiteRepository
     dialect = dialect_with("fields[repositories]")
-    filters_model = RepositoryFilters
 
     def dois(
         self,
@@ -252,16 +241,15 @@ class RepositoriesSyncClient(DataCiteResourceSyncClient[DataCiteRepository]):
         criterion.
         """
         params = _scoped_dois_filters(self, "client-id", id, filters)
-        return DoisSyncClient(self._client).search(params, **kwargs)
+        return DoisSyncResource(self._client).search(params, **kwargs)
 
 
-class PrefixesSyncClient(DataCiteResourceSyncClient[DataCitePrefix]):
+class PrefixesSyncResource(DataCiteSyncResource[DataCitePrefix]):
     """Client for the ``/prefixes`` endpoint."""
 
     path = "prefixes"
     model = DataCitePrefix
     dialect = dialect_with("fields[prefixes]")
-    filters_model = PrefixFilters
 
     def totals(self, client_id: str | Sequence[str]) -> list[DataCiteTotals]:
         """Return DOI production statistics per prefix of one client.
@@ -275,7 +263,7 @@ class PrefixesSyncClient(DataCiteResourceSyncClient[DataCitePrefix]):
         values = [client_id] if isinstance(client_id, str) else list(client_id)
         if not values or not all(str(value).strip() for value in values):
             raise ConfigurationError(
-                "PrefixesClient.totals requires a non-empty client_id: "
+                "PrefixesResource.totals requires a non-empty client_id: "
                 "the route answers 204 No Content without client-id."
             )
         params = serialize_filter_params({"client-id": client_id})
@@ -294,32 +282,30 @@ class PrefixesSyncClient(DataCiteResourceSyncClient[DataCitePrefix]):
         criterion.
         """
         params = _scoped_dois_filters(self, "prefix", id, filters)
-        return DoisSyncClient(self._client).search(params, **kwargs)
+        return DoisSyncResource(self._client).search(params, **kwargs)
 
 
-class ClientPrefixesSyncClient(DataCiteResourceSyncClient[DataCiteClientPrefix]):
+class ClientPrefixesSyncResource(DataCiteSyncResource[DataCiteClientPrefix]):
     """Client for the ``/client-prefixes`` endpoint."""
 
     path = "client-prefixes"
     model = DataCiteClientPrefix
     dialect = dialect_with("fields[client-prefixes]")
-    filters_model = ClientPrefixFilters
 
 
-class ProviderPrefixesSyncClient(DataCiteResourceSyncClient[DataCiteProviderPrefix]):
+class ProviderPrefixesSyncResource(DataCiteSyncResource[DataCiteProviderPrefix]):
     """Client for the ``/provider-prefixes`` endpoint."""
 
     path = "provider-prefixes"
     model = DataCiteProviderPrefix
     dialect = dialect_with("fields[provider-prefixes]")
-    filters_model = ProviderPrefixFilters
 
 
 __all__ = [
-    "ClientPrefixesSyncClient",
-    "ClientsSyncClient",
-    "PrefixesSyncClient",
-    "ProviderPrefixesSyncClient",
-    "ProvidersSyncClient",
-    "RepositoriesSyncClient",
+    "ClientPrefixesSyncResource",
+    "ClientsSyncResource",
+    "PrefixesSyncResource",
+    "ProviderPrefixesSyncResource",
+    "ProvidersSyncResource",
+    "RepositoriesSyncResource",
 ]

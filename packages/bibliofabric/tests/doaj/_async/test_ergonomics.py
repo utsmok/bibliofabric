@@ -2,7 +2,8 @@
 
 import pytest
 
-from bibliofabric.doaj import ConfigurationError, DoajClient, DoajSettings
+from bibliofabric import ConfigurationError
+from bibliofabric.doaj import DoajClient, DoajSettings
 
 from ..conftest import load_fixture
 

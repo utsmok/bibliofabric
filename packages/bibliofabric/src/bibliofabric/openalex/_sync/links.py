@@ -7,12 +7,12 @@ from typing import Any
 from pydantic import BaseModel
 
 from bibliofabric import OnError, unsupported_operation
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..models import Link
 from ..models.query import _NEW_LINK_TYPE_PREFIX, _OLD_LINK_TYPE_PREFIX
-from .dialect import OpenAlexResourceSyncClient
+from .dialect import OpenAlexSyncResource
 
 _EDGE_HINT = "client.links.origin() or client.links.target()"
 
@@ -53,7 +53,7 @@ def _require_work_filter(
         )
 
 
-class LinksSyncClient(OpenAlexResourceSyncClient[Link]):
+class LinksSyncResource(OpenAlexSyncResource[Link]):
     """Client for the ``/links`` endpoint.
 
     Typed one-hop edges between works, each labeled with a link type
@@ -87,7 +87,7 @@ class LinksSyncClient(OpenAlexResourceSyncClient[Link]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[Link]:
         """Search link edges; the query must name a work.
@@ -132,7 +132,7 @@ class LinksSyncClient(OpenAlexResourceSyncClient[Link]):
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Iterator[Link]:
@@ -184,7 +184,7 @@ class LinksSyncClient(OpenAlexResourceSyncClient[Link]):
         self, direction: str, work_id: str, link_type: str | None
     ) -> dict[str, str]:
         """Filter dict for one direction, optionally narrowed to one kind."""
-        filters = {direction: self.normalize_id(work_id)}
+        filters = {direction: self._normalize_id(work_id)}
         if link_type is not None:
             for prefix in (_NEW_LINK_TYPE_PREFIX, _OLD_LINK_TYPE_PREFIX):
                 if link_type.startswith(prefix):

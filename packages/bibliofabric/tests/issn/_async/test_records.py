@@ -5,7 +5,7 @@ import zipfile
 
 import pytest
 
-from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
+from bibliofabric import ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.issn import IssnClient
 
 from ..conftest import load_json_fixture

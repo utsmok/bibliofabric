@@ -4,10 +4,10 @@
 from collections.abc import Sequence
 
 from ..models import Author
-from .dialect import OpenAlexResourceSyncClient
+from .dialect import OpenAlexSyncResource
 
 
-class AuthorsSyncClient(OpenAlexResourceSyncClient[Author]):
+class AuthorsSyncResource(OpenAlexSyncResource[Author]):
     """Client for the ``/authors`` endpoint."""
 
     path = "authors"

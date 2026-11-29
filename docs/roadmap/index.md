@@ -26,7 +26,7 @@ Layer 2: Modular Single-Source Client Libraries
                               ▲
 Layer 1: bibliofabric Core Framework
          Async + generated sync HTTP, auth, retries, throttling, paging,
-         batching, streaming, identifier normalizers, typed ResourceClient[E]
+         batching, streaming, identifier normalizers, typed Resource[E]
 ```
 
 Each single-source library stays lean, typed, and faithful to its upstream API
@@ -131,7 +131,7 @@ candidates.
    **Retraction Watch** (`updated-by` / `update-type:retraction`) helpers to
    `bibliofabric.crossref` (Crossref). Expose the OpenAlex credit/budget
    telemetry headers (`X-RateLimit-Credits-Used`, `cost_usd`) cleanly via
-   `on_response()` in `bibliofabric.openalex` (OpenAlex).
+   `_on_response()` in `bibliofabric.openalex` (OpenAlex).
 
    Status on 2026-11-28: all three are done. `bibliofabric.crossref` has
    `client.data_citations` for the beta route and `Work.retractions` /

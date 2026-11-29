@@ -6,18 +6,19 @@ from functools import cached_property
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
+from bibliofabric.config import resolve_settings
 
-from ..config import IssnSettings, get_settings
+from ..config import IssnSettings
 from ..unwrapper import IssnUnwrapper
-from .ltwa import LtwaSyncClient
-from .resources import IssnLSyncClient, RecordsSyncClient
-from .search import SearchSyncClient
+from .ltwa import LtwaSyncResource
+from .resources import IssnLSyncResource, RecordsSyncResource
+from .search import SearchSyncResource
 
 logger = logging.getLogger(__name__)
 
 
-class IssnSyncClient(SyncBaseApiClient):
+class IssnSyncClient(BaseApiSyncClient):
     """Client for the ISSN Portal (``https://portal.issn.org``).
 
     All wrapped routes are free and need no credentials. The client sends
@@ -44,9 +45,7 @@ class IssnSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, IssnSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or "https://portal.issn.org",
             settings=resolved,
@@ -56,29 +55,29 @@ class IssnSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON-LD representation."""
         return {"Accept": "application/ld+json"}
 
     @cached_property
-    def records(self) -> RecordsSyncClient:
+    def records(self) -> RecordsSyncResource:
         """The ``/resource/ISSN`` record client."""
-        return RecordsSyncClient(self)
+        return RecordsSyncResource(self)
 
     @cached_property
-    def issn_l(self) -> IssnLSyncClient:
+    def issn_l(self) -> IssnLSyncResource:
         """The ``/resource/ISSN-L`` cluster client."""
-        return IssnLSyncClient(self)
+        return IssnLSyncResource(self)
 
     @cached_property
-    def search(self) -> SearchSyncClient:
+    def search(self) -> SearchSyncResource:
         """The free search over the HTML result page."""
-        return SearchSyncClient(self)
+        return SearchSyncResource(self)
 
     @cached_property
-    def ltwa(self) -> LtwaSyncClient:
+    def ltwa(self) -> LtwaSyncResource:
         """The list of Title Word Abbreviations."""
-        return LtwaSyncClient(self)
+        return LtwaSyncResource(self)
 
 
 __all__ = ["IssnSyncClient"]

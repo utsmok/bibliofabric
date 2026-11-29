@@ -3,7 +3,7 @@
 
 import pytest
 
-from bibliofabric.zenodo import APIError, ConfigurationError, NotFoundError
+from bibliofabric import APIError, ConfigurationError, NotFoundError
 
 from ..conftest import (
     VOCAB_NAME,

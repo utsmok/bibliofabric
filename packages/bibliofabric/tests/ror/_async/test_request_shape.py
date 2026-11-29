@@ -3,14 +3,8 @@
 import httpx
 import pytest
 
-from bibliofabric.ror import (
-    APIError,
-    ConfigurationError,
-    NotFoundError,
-    OrganizationFilters,
-    RorClient,
-    RorSettings,
-)
+from bibliofabric import APIError, ConfigurationError, NotFoundError
+from bibliofabric.ror import OrganizationFilters, RorClient, RorSettings
 
 from ..conftest import envelope, load_fixture, organization
 
@@ -480,13 +474,13 @@ async def test_rate_class_separates_zenodo(settings):
     """Zenodo search allows 30 requests a minute; the ROR API far more."""
     async with RorClient(settings=settings) as client:
         assert (
-            client.rate_class(
+            client._rate_class(
                 httpx.Request("GET", "https://api.ror.org/v2/organizations")
             )
             == "default"
         )
         assert (
-            client.rate_class(httpx.Request("GET", "https://zenodo.org/api/records"))
+            client._rate_class(httpx.Request("GET", "https://zenodo.org/api/records"))
             == "zenodo"
         )
 

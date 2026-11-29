@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric import ConfigurationError, NotFoundError
 
 from ..conftest import load_text
 

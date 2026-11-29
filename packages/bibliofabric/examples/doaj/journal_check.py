@@ -5,8 +5,8 @@ Run: uv run python packages/bibliofabric/examples/doaj/journal_check.py
 
 import asyncio
 
+from bibliofabric import NotFoundError
 from bibliofabric.doaj import DoajClient, issn_query
-from bibliofabric.exceptions import NotFoundError
 
 #: One compact ISSN, one journal outside DOAJ, one not-yet-checked title.
 ISSNS = ["1932-6203", "00280836", "0028-0836", "1663-9812"]

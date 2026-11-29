@@ -3,7 +3,8 @@
 
 import pytest
 
-from bibliofabric.ror import APIError, ConfigurationError, RorDump, ValidationError
+from bibliofabric import APIError, ConfigurationError, ValidationError
+from bibliofabric.ror import RorDump
 
 from ..conftest import load_fixture
 

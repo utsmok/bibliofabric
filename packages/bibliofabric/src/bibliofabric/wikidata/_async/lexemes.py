@@ -14,7 +14,7 @@ from ..ids import normalize_wikidata_id
 from ..models import RestLexeme
 
 
-class LexemesClient:
+class LexemesResource:
     """Client for the REST lexeme routes."""
 
     def __init__(self, client: BaseApiClient) -> None:
@@ -35,10 +35,10 @@ class LexemesClient:
         )
         return validate_model(
             RestLexeme,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
 
 
-__all__ = ["LexemesClient"]
+__all__ = ["LexemesResource"]

@@ -4,7 +4,7 @@ The Ror client (`bibliofabric.ror`) is an async + generated-sync Python client f
 
 ## Architecture
 
-One generic framework layer (bibliofabric) plus a ROR-specific overlay. Async I/O modules under `_async/` are the single source of truth; `scripts/unasync.py` generates the `_sync/` twins (`RorSyncClient`, `OrganizationsSyncClient`, `DumpsSyncClient`):
+One generic framework layer (bibliofabric) plus a ROR-specific overlay. Async I/O modules under `_async/` are the single source of truth; `scripts/unasync.py` generates the `_sync/` twins (`RorSyncClient`, `OrganizationsSyncResource`, `DumpsSyncResource`):
 
 ```
 RorClient / RorSyncClient     # _async/client.py -> _sync/client.py
@@ -16,9 +16,9 @@ RorClient / RorSyncClient     # _async/client.py -> _sync/client.py
 |---|---|
 | `_async/client.py` | `RorClient(BaseApiClient)`. No credentials. Keyword-only `mailto=` puts a contact address in the `User-Agent` (explicit argument wins over `RorSettings.mailto`). `default_headers` sends `Accept: application/json`. `rate_class()` puts requests to `zenodo.org` in the `zenodo` rate class. `heartbeat()` calls `GET /heartbeat` on the API host. Exposes `organizations` and `dumps` as cached properties. |
 | `dialect.py` | Constants. `ROR_API_BASE_URL`, `ROR_HEARTBEAT_PATH`, the Zenodo base URL, host, community, and concept record id of the dumps, `ZENODO_SEARCH_PAGE_SIZE` (25), `ROR_PAGE_SIZE` (20), `ROR_MAX_PAGE` (500), the organization types, the record statuses, the eight filter keys, and `ROR_DIALECT` (no page-size parameter, no sort, no select, `page` from 1, `max_offset` 9980). |
-| `_async/dialect.py` | `RorResourceClient[E]`: one `filter=key:value` parameter (`serialize_filter_params`), bare-id normalization (accepts the bare id, `https://ror.org/<id>`, and `ror.org/<id>`), and `exists()` through `GET` because `HEAD` answers 403. `with_query_options()` merges `query.advanced` and `all_status`. |
-| `_async/organizations.py` | `OrganizationsClient`. `search`, `iterate`, `count`, `collect`, and `first` gain `advanced=` and `all_status=` and raise `ConfigurationError` for `page_size=`. Adds `match_affiliation`, `find_by_external_id` (exact `external_ids.all` phrase through `query.advanced`, `id_type` applied client-side), and `find_by_funder_doi`. |
-| `_async/dumps.py` | `DumpsClient`: `list(limit=)` reads the Zenodo search with `all_versions=true` and pages by 25, keeping the page size constant across pages; `latest()` reads the concept record and follows its redirect to the newest release; `download(dump, dest)` streams the zip through the core `download()` helper (temporary file next to `dest`, then move, so an interrupted download leaves no partial file). |
+| `_async/dialect.py` | `RorResource[E]`: one `filter=key:value` parameter (`serialize_filter_params`), bare-id normalization (accepts the bare id, `https://ror.org/<id>`, and `ror.org/<id>`), and `exists()` through `GET` because `HEAD` answers 403. `with_query_options()` merges `query.advanced` and `all_status`. |
+| `_async/organizations.py` | `OrganizationsResource`. `search`, `iterate`, `count`, `collect`, and `first` gain `advanced=` and `all_status=` and raise `ConfigurationError` for `page_size=`. Adds `match_affiliation`, `find_by_external_id` (exact `external_ids.all` phrase through `query.advanced`, `id_type` applied client-side), and `find_by_funder_doi`. |
+| `_async/dumps.py` | `DumpsResource`: `list(limit=)` reads the Zenodo search with `all_versions=true` and pages by 25, keeping the page size constant across pages; `latest()` reads the concept record and follows its redirect to the newest release; `download(dump, dest)` streams the zip through the core `download()` helper (temporary file next to `dest`, then move, so an interrupted download leaves no partial file). |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
 | `filters.py` | `OrganizationFilters` with dot-notation aliases and `extra="allow"`; `external_id_query()` builds the `query.advanced` clause for one external id. |
 | `unwrapper.py` | `RorUnwrapper`: `items`, `number_of_results`, facets into `Page.meta`, `ConfigurationError` on an `errors` envelope (a list or a string), and `APIError` on a body of another shape. |

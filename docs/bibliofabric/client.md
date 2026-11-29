@@ -15,20 +15,20 @@ never parses response models; resource clients do that through a
 failures raise `NetworkError`, and timeouts raise `TimeoutError`.
 
 `stream()` is an async context manager on the async client and a sync context
-manager on `SyncBaseApiClient`. It yields an open `httpx.Response` for
-incremental reads, and it applies auth, rate limiting, `on_response()`, the
+manager on `BaseApiSyncClient`. It yields an open `httpx.Response` for
+incremental reads, and it applies auth, rate limiting, `_on_response()`, the
 single retry after a 401 token refresh, and typed error mapping.
 
-Override `on_response(response)` to observe every response before status
+Override `_on_response(response)` to observe every response before status
 errors are raised, for example to record rate-limit headers or timings.
 
-The `default_headers` property, a `Mapping[str, str]` that defaults to `{}`,
+The `_default_headers` property, a `Mapping[str, str]` that defaults to `{}`,
 adds headers to every `request()` and `stream()` call. Subclasses override
 the property to pin one representation for a whole API, for example
 `{"Accept": "application/vnd.orcid+json"}` for ORCID or
 `{"Accept": "application/ld+json"}` for the ISSN Portal. Per-call `headers=`
 entries win, matched case-insensitively. A `User-Agent` pinned in
-`default_headers` also wins over the fallback User-Agent that is injected for
+`_default_headers` also wins over the fallback User-Agent that is injected for
 a caller-owned `http_client`.
 
 ## Retries
@@ -41,7 +41,7 @@ disable retries for a single call. The wait honors `Retry-After` (seconds or
 an HTTP date), capped at `settings.max_retry_wait`; otherwise the client uses
 jittered exponential backoff.
 
-Override `is_retryable(response)` to veto retries. OpenAlex answers some 429s
+Override `_is_retryable(response)` to veto retries. OpenAlex answers some 429s
 with `reason: "daily_budget"` in the error body (exposed as `err.body`), and
 a client can refuse to retry exactly those.
 
@@ -67,7 +67,7 @@ that host, as httpx's own redirect handling does.
 response body into a temporary file next to `dest` and moves it over `dest`
 after the last chunk arrived. An interrupted download therefore leaves no
 partial file, and an existing file stays untouched. Parent directories are
-created when missing. The sync twin is `SyncBaseApiClient.download`.
+created when missing. The sync twin is `BaseApiSyncClient.download`.
 
 ## Throttling
 

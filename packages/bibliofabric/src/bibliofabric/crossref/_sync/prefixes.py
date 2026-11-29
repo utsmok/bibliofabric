@@ -11,20 +11,20 @@ from urllib.parse import quote
 from bibliofabric.exceptions import ConfigurationError
 
 from ..models import Prefix
-from .dialect import CrossrefResourceSyncClient
-from .works import SyncScopedWorksResource
+from .dialect import CrossrefSyncResource
+from .works import ScopedWorksSyncResource
 
 
-class SyncPrefixesResource(CrossrefResourceSyncClient[Prefix]):
+class PrefixesSyncResource(CrossrefSyncResource[Prefix]):
     """Typed client for the Crossref ``/prefixes/{prefix}`` route."""
 
     path = "prefixes"
     model = Prefix
 
-    def works(self, prefix: str | int) -> SyncScopedWorksResource:
+    def works(self, prefix: str | int) -> ScopedWorksSyncResource:
         """Return a works client bound to ``prefixes/{prefix}/works``."""
         prefix = quote(str(prefix).strip(), safe="")
-        return SyncScopedWorksResource(self._client, path=f"prefixes/{prefix}/works")
+        return ScopedWorksSyncResource(self._client, path=f"prefixes/{prefix}/works")
 
     def search(self, *_args: Any, **_kwargs: Any) -> Any:
         """Not supported: Crossref serves no ``/prefixes`` list route."""

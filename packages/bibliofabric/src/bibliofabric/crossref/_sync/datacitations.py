@@ -15,9 +15,9 @@ from typing import Any
 import httpx
 
 from bibliofabric import (
+    BaseApiSyncClient,
     OnError,
     Page,
-    SyncBaseApiClient,
     attached_request,
     validate_model,
 )
@@ -95,7 +95,7 @@ def _envelope_int(
     return int(value)
 
 
-class SyncDataCitationsResource:
+class DataCitationsSyncResource:
     """Typed client for the Crossref Data Citations API (beta).
 
     Every filter is optional and the filters combine with AND:
@@ -107,7 +107,7 @@ class SyncDataCitationsResource:
     ``2025-01-01T12:00``).
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
         # Resolve the route against the base URL's parent directory so it
         # stays beside the version segment (``/v1``) and a custom ``base_url``
@@ -171,7 +171,7 @@ class SyncDataCitationsResource:
         limit: int | None = None,
         cursor: int | str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, int | None], Any] | None = None,
     ) -> Iterator[DataCitation]:
         """Yield every matching data citation, following ``next-page``.
@@ -217,7 +217,7 @@ class SyncDataCitationsResource:
         limit: int | None = None,
         cursor: int | str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, int | None], Any] | None = None,
     ) -> list[DataCitation]:
         """Collect ``iterate()`` output into a list, optionally bounded."""
@@ -251,7 +251,7 @@ class SyncDataCitationsResource:
         page_size: int = 1,
         cursor: int | str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> DataCitation | None:
         """Return the first matching data citation, or ``None`` when there is none."""
         results = self.collect(
@@ -282,7 +282,7 @@ class SyncDataCitationsResource:
         limit: int | None,
         start: int,
         on_error: OnError,
-        failures: list[tuple[dict[str, Any], Exception]] | None,
+        failures: list[ValidationError] | None,
         on_page: Callable[[int, int | None], Any] | None,
     ) -> Iterator[DataCitation]:
         """Walk the pages named by ``next-page`` and yield each citation."""
@@ -336,7 +336,7 @@ class SyncDataCitationsResource:
         item: dict[str, Any],
         *,
         on_error: OnError,
-        failures: list[tuple[dict[str, Any], Exception]] | None,
+        failures: list[ValidationError] | None,
         request: httpx.Request | None,
         response: httpx.Response,
     ) -> DataCitation | None:
@@ -348,14 +348,14 @@ class SyncDataCitationsResource:
         except ValidationError as error:
             if on_error == "skip":
                 if failures is not None:
-                    failures.append((item, error))
+                    failures.append(error)
                 return None
             raise
 
     def _fetch(self, params: dict[str, Any]) -> tuple[dict[str, Any], httpx.Response]:
         """Send one request and return the ``message`` object and the response."""
         response = self._client.request("GET", self._url, params=params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         message = body.get("message") if isinstance(body, dict) else None
         if not isinstance(message, dict):
             raise APIError(
@@ -418,4 +418,4 @@ def _params(
     return {key: value for key, value in candidates.items() if value is not None}
 
 
-__all__ = ["DATACITATIONS_MAX_ROWS", "DATACITATIONS_PATH", "SyncDataCitationsResource"]
+__all__ = ["DATACITATIONS_MAX_ROWS", "DATACITATIONS_PATH", "DataCitationsSyncResource"]

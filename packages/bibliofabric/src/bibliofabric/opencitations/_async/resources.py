@@ -125,7 +125,7 @@ async def _fetch_rows[E: BaseModel](
     if response.headers.get("content-type", "").lower().startswith("text/csv"):
         rows: list[Any] = parse_csv_rows(response.text)
     else:
-        body = client.parse_json(response)
+        body = client._parse_body(response)
         if not isinstance(body, list):
             raise APIError(
                 f"OpenCitations answered {type(body).__name__} instead of a list "
@@ -151,7 +151,7 @@ async def _fetch_count(client: BaseApiClient, path: str) -> int | None:
     always answer a list.
     """
     response = await client.request("GET", path)
-    body = client.parse_json(response)
+    body = client._parse_body(response)
     if not isinstance(body, list):
         raise APIError(
             f"OpenCitations answered {type(body).__name__} instead of a list "
@@ -225,7 +225,7 @@ async def _run_sparql(
     )
     return validate_model(
         SparqlResult,
-        client.parse_json(response),
+        client._parse_body(response),
         request=attached_request(response),
         response=response,
     )
@@ -253,7 +253,7 @@ async def _run_sparql_text(
     return response.text
 
 
-class IndexClient:
+class IndexResource:
     """The read operations of the OpenCitations Index API v2.
 
     Every operation sends one GET and returns the complete result; the API
@@ -399,7 +399,7 @@ class IndexClient:
         )
 
 
-class MetaClient:
+class MetaResource:
     """The read operations of the OpenCitations Meta API v1.
 
     The rows share the shape of :class:`~bibliofabric.opencitations.models.MetadataRecord`;
@@ -481,7 +481,7 @@ class MetaClient:
 
         The endpoint is ``https://sparql.opencitations.net/meta``. The
         answer follows the same shape as in
-        :meth:`IndexClient.sparql`.
+        :meth:`IndexResource.sparql`.
         """
         return await _run_sparql(
             self._client, META_SPARQL_URL, query, method=method, timeout=timeout
@@ -498,7 +498,7 @@ class MetaClient:
         """Run a SPARQL query and return the raw body as text.
 
         The parameters behave exactly as in
-        :meth:`IndexClient.sparql_text`.
+        :meth:`IndexResource.sparql_text`.
         """
         return await _run_sparql_text(
             self._client,
@@ -511,8 +511,8 @@ class MetaClient:
 
 
 __all__ = [
-    "IndexClient",
-    "MetaClient",
+    "IndexResource",
+    "MetaResource",
     "RowFormat",
     "SPARQL_MEDIA_TYPES",
     "SparqlMethod",

@@ -1,35 +1,20 @@
 """bibliofabric.semanticscholar: Python interface for the Semantic Scholar APIs."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
-from ._async.authors import AuthorsClient
+from ._async.authors import AuthorsResource
 from ._async.client import SemanticScholarClient
-from ._async.datasets import DatasetsClient
-from ._async.papers import PapersClient
-from ._async.patents import PatentsClient
-from ._async.recommendations import RecommendationsClient
-from ._async.resources import SemanticScholarResourceClient
-from ._async.snippets import SnippetsClient
-from ._sync.authors import AuthorsSyncClient
+from ._async.datasets import DatasetsResource
+from ._async.papers import PapersResource
+from ._async.patents import PatentsResource
+from ._async.recommendations import RecommendationsResource
+from ._async.snippets import SnippetsResource
+from ._sync.authors import AuthorsSyncResource
 from ._sync.client import SemanticScholarSyncClient
-from ._sync.datasets import DatasetsSyncClient
-from ._sync.papers import PapersSyncClient
-from ._sync.patents import PatentsSyncClient
-from ._sync.recommendations import RecommendationsSyncClient
-from ._sync.resources import SemanticScholarResourceSyncClient
-from ._sync.snippets import SnippetsSyncClient
-from .config import SemanticScholarSettings, get_settings
+from ._sync.datasets import DatasetsSyncResource
+from ._sync.papers import PapersSyncResource
+from ._sync.patents import PatentsSyncResource
+from ._sync.recommendations import RecommendationsSyncResource
+from ._sync.snippets import SnippetsSyncResource
+from .config import SemanticScholarSettings
 from .dialect import (
     AUTHOR_BATCH_MAX_IDS,
     AUTHOR_SEARCH_MAX_LIMIT,
@@ -75,50 +60,41 @@ from .models import (
     SnippetSearchResult,
     Tldr,
 )
-from .unwrapper import SemanticScholarUnwrapper
 
 __all__ = [
-    "APIError",
-    "AuthError",
     "AUTHOR_BATCH_MAX_IDS",
     "AUTHOR_SEARCH_MAX_LIMIT",
     "Author",
-    "AuthorsClient",
-    "AuthorsSyncClient",
+    "AuthorsResource",
+    "AuthorsSyncResource",
     "AutocompletePaper",
-    "BibliofabricError",
     "Citation",
     "CitationContext",
-    "ConfigurationError",
     "DatasetDiff",
     "DatasetDiffList",
     "DatasetMetadata",
     "DatasetSummary",
-    "DatasetsClient",
-    "DatasetsSyncClient",
+    "DatasetsResource",
+    "DatasetsSyncResource",
     "Embedding",
     "ExternalIds",
     "Journal",
-    "NetworkError",
     "NormalizedAffiliation",
-    "NotFoundError",
     "OpenAccessPdf",
     "PAPER_BATCH_MAX_IDS",
     "PAPER_SEARCH_MAX_LIMIT",
-    "Page",
     "Paper",
     "PaperMatch",
     "PaperSearchFilters",
-    "PapersClient",
-    "PapersSyncClient",
+    "PapersResource",
+    "PapersSyncResource",
     "Patent",
     "PatentCitations",
-    "PatentsClient",
-    "PatentsSyncClient",
+    "PatentsResource",
+    "PatentsSyncResource",
     "PublicationVenue",
-    "RateLimitError",
-    "RecommendationsClient",
-    "RecommendationsSyncClient",
+    "RecommendationsResource",
+    "RecommendationsSyncResource",
     "RefMention",
     "Reference",
     "Release",
@@ -136,16 +112,10 @@ __all__ = [
     "SnippetOffset",
     "SnippetPaper",
     "SnippetSearchResult",
-    "SnippetsClient",
-    "SnippetsSyncClient",
-    "TimeoutError",
+    "SnippetsResource",
+    "SnippetsSyncResource",
     "SemanticScholarClient",
-    "SemanticScholarResourceClient",
-    "SemanticScholarResourceSyncClient",
     "SemanticScholarSettings",
     "SemanticScholarSyncClient",
-    "SemanticScholarUnwrapper",
     "Tldr",
-    "ValidationError",
-    "get_settings",
 ]

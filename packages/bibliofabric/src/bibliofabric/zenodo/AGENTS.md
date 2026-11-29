@@ -8,24 +8,24 @@ API.
 One generic framework layer (bibliofabric) plus a Zenodo-specific overlay.
 Async I/O modules under `_async/` are the single source of truth;
 `scripts/unasync.py` generates the `_sync/` twins
-(`ZenodoSyncClient`, `ZenodoRecordsSyncClient`, ...):
+(`ZenodoSyncClient`, `RecordsSyncResource`, ...):
 
 ```
 ZenodoClient / ZenodoSyncClient        # _async/client.py -> _sync/client.py
- |- records: ZenodoRecordsClient          # _async/records.py (cached_property)
- |- communities: ZenodoCommunitiesClient  # _async/communities.py (cached_property)
- |- vocabularies: VocabulariesClient         # _async/vocabularies.py (cached_property)
- `- oai: OaiClient                           # _async/oai.py (cached_property)
+ |- records: RecordsResource          # _async/records.py (cached_property)
+ |- communities: CommunitiesResource  # _async/communities.py (cached_property)
+ |- vocabularies: VocabulariesResource         # _async/vocabularies.py (cached_property)
+ `- oai: OaiResource                           # _async/oai.py (cached_property)
 ```
 
 | File(s) | Role |
 |---|---|
 | `_async/client.py` | `ZenodoClient(BaseApiClient)` on `https://zenodo.org/api` with `ZenodoUnwrapper`; pins `Accept: application/json`. The framework sends the `User-Agent` Zenodo requires. Keyword-only `api_token=` and `mailto=` override the settings values (an explicit `api_token=""` forces anonymous access). `rate_class()` puts the two search routes in the `search` rate class. |
-| `dialect.py`, `_async/dialect.py` | `ZENODO_DIALECT` (`size` max 25, `page` from 1, `q`, `sort`, `max_offset` 9,999), `ZENODO_DIALECT_AUTHED` (max 100), `dialect_for(api_token)`, `is_search_route(path, api_path)`, and `ZenodoResourceClient` with the `with_params(all_versions=)` helper. |
-| `_async/records.py` | `ZenodoRecordsClient` (`path="records"`): `get()` follows redirects so concept ids answer the newest version; `versions()` lists a concept family; `latest()` follows the 301 of `versions/latest`; `files()` parses the full listing; `download_file()` streams `.../files/{key}/content` to disk through the core atomic download with the client's JSON `Accept` (the route answers 406 to `application/octet-stream`; key is URL-quoted). `search`/`iterate`/`collect`/`first`/`count` add `all_versions`. |
-| `_async/communities.py` | `ZenodoCommunitiesClient` (`path="communities"`): `search`/`get`/`iterate` on communities, plus `records()` searching the records of one community (`/communities/{slug}/records`, slug URL-quoted, validated through the records client so `on_error` matches `ResourceClient.search()`) and `subcommunities()` listing the children of one community. |
-| `_async/vocabularies.py` | `VocabulariesClient` (plain helper, not a `ResourceClient`): `search(name)`, `iterate(name)`, `get(name, id)` on `/vocabularies/{name}`; page size clamps to `ZENODO_MAX_PAGE_SIZE`, pages past `ZENODO_MAX_RESULT_WINDOW` raise before sending, and `limit` guards run before any request. |
-| `_async/oai.py` | `OaiClient` (URL derived from the client's `base_url` host, stdlib XML parsing): the six verbs plus `iterate_records`/`iterate_identifiers` following resumption tokens (a token page sends only `verb` and `resumptionToken`). Only HTTP 422 answers are read as OAI bodies; other `APIError`s raise, and a non-XML HTTP 200 body raises `APIError`. `noRecordsMatch`/`noSetHierarchy` answer empty pages, `idDoesNotExist` raises `NotFoundError`, the rest raise `ConfigurationError`. |
+| `dialect.py`, `_async/dialect.py` | `ZENODO_DIALECT` (`size` max 25, `page` from 1, `q`, `sort`, `max_offset` 9,999), `ZENODO_DIALECT_AUTHED` (max 100), `dialect_for(api_token)`, `is_search_route(path, api_path)`, and `ZenodoResource` with the `with_params(all_versions=)` helper. |
+| `_async/records.py` | `RecordsResource` (`path="records"`): `get()` follows redirects so concept ids answer the newest version; `versions()` lists a concept family; `latest()` follows the 301 of `versions/latest`; `files()` parses the full listing; `download_file()` streams `.../files/{key}/content` to disk through the core atomic download with the client's JSON `Accept` (the route answers 406 to `application/octet-stream`; key is URL-quoted). `search`/`iterate`/`collect`/`first`/`count` add `all_versions`. |
+| `_async/communities.py` | `CommunitiesResource` (`path="communities"`): `search`/`get`/`iterate` on communities, plus `records()` searching the records of one community (`/communities/{slug}/records`, slug URL-quoted, validated through the records client so `on_error` matches `Resource.search()`) and `subcommunities()` listing the children of one community. |
+| `_async/vocabularies.py` | `VocabulariesResource` (plain helper, not a `Resource`): `search(name)`, `iterate(name)`, `get(name, id)` on `/vocabularies/{name}`; page size clamps to `ZENODO_MAX_PAGE_SIZE`, pages past `ZENODO_MAX_RESULT_WINDOW` raise before sending, and `limit` guards run before any request. |
+| `_async/oai.py` | `OaiResource` (URL derived from the client's `base_url` host, stdlib XML parsing): the six verbs plus `iterate_records`/`iterate_identifiers` following resumption tokens (a token page sends only `verb` and `resumptionToken`). Only HTTP 422 answers are read as OAI bodies; other `APIError`s raise, and a non-XML HTTP 200 body raises `APIError`. `noRecordsMatch`/`noSetHierarchy` answer empty pages, `idDoesNotExist` raises `NotFoundError`, the rest raise `ConfigurationError`. |
 | `unwrapper.py` | `ZenodoUnwrapper`: `hits.hits` results, `hits.total`, envelope minus `hits` as `Page.meta`, no cursors; `item()` raises `APIError` for a body that is not a JSON object. |
 | `filters.py` | Elasticsearch `q` clause builders (`term`, `phrase`, `community`, `resource_type`, `any_of`, `all_of`). |
 | `ids.py` | `normalize_record_id` (bare id, `10.5281/zenodo.*` DOI, `doi.org` URLs of that DOI, `/records/` URLs, `zenodo.org/doi/` DOI URLs) and `normalize_community_slug`. |

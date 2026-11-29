@@ -2,8 +2,8 @@
 
 import pytest
 
+from bibliofabric import ConfigurationError
 from bibliofabric.crossref import WorksFilters
-from bibliofabric.exceptions import ConfigurationError
 
 from .conftest import fixture, works_envelope
 

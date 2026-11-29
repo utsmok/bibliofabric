@@ -5,20 +5,20 @@ from typing import Any, override
 
 from pydantic import BaseModel
 
-from bibliofabric import SyncResourceClient
+from bibliofabric import SyncResource
 
 from ..dialect import WIKIDATA_DIALECT
 from ..ids import normalize_wikidata_id
 
 
-class WikidataResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
+class WikidataSyncResource[E: BaseModel](SyncResource[E]):
     """Base client for Action API resources: dialect and id normalization."""
 
     path = "w/api.php"
     dialect = WIKIDATA_DIALECT
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the bare canonical id (``Q42``, ``P31``, ``L1``)."""
         return normalize_wikidata_id(value)
 
@@ -38,4 +38,4 @@ def join_values(values: Any) -> Any:
     return "|".join(values)
 
 
-__all__ = ["WikidataResourceSyncClient", "join_values"]
+__all__ = ["WikidataSyncResource", "join_values"]

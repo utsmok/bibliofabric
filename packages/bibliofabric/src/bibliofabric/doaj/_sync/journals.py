@@ -10,10 +10,10 @@ from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from ..dialect import DOAJ_JOURNAL_CSV_URL
 from ..filters import issn_query
 from ..models import Journal
-from .base import DoajResourceSyncClient
+from .base import DoajSyncResource
 
 
-class JournalsSyncClient(DoajResourceSyncClient[Journal]):
+class JournalsSyncResource(DoajSyncResource[Journal]):
     """Client for the ``/search/journals`` route.
 
     DOAJ has no journal listing; every read goes through a search. One
@@ -70,4 +70,4 @@ class JournalsSyncClient(DoajResourceSyncClient[Journal]):
         )
 
 
-__all__ = ["JournalsSyncClient"]
+__all__ = ["JournalsSyncResource"]

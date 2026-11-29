@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.semanticscholar import SemanticScholarSettings, get_settings
+from bibliofabric.semanticscholar import SemanticScholarSettings
 
 PREFIX_VARS = [
     "SEMANTICSCHOLAR_API_KEY",
@@ -54,16 +54,6 @@ def test_unrelated_prefix_is_ignored(monkeypatch, tmp_path):
     monkeypatch.setenv("SEMANTICSCHOLARX_MAX_CONCURRENCY", "9")
     monkeypatch.setenv("OPENALEX_MAX_CONCURRENCY", "9")
     assert SemanticScholarSettings().max_concurrency == 1
-
-
-def test_get_settings_is_cached(monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("SEMANTICSCHOLAR_MAX_CONCURRENCY", "2")
-    get_settings.cache_clear()
-    assert get_settings().max_concurrency == 2
-    monkeypatch.setenv("SEMANTICSCHOLAR_MAX_CONCURRENCY", "3")
-    assert get_settings().max_concurrency == 2
-    get_settings.cache_clear()
 
 
 def test_user_agent_names_the_package(monkeypatch, tmp_path):

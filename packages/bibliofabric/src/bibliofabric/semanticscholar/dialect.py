@@ -27,7 +27,7 @@ PAPER_SEARCH_MAX_LIMIT = 100
 #: The API rejects a search request whose ``offset + limit`` reaches this
 #: cap (HTTP 400: ``offset + limit must be < 10000``). The window check
 #: that enforces it per page lives in
-#: :meth:`bibliofabric.semanticscholar._async.resources.SemanticScholarResourceClient._search_params`.
+#: :meth:`bibliofabric.semanticscholar._async.resources.SemanticScholarResource._search_params`.
 SEARCH_WINDOW_MAX = 10000
 
 #: ``max_offset`` bounds the offset alone for the framework's own guard.

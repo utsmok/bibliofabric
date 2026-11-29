@@ -4,7 +4,7 @@ from urllib.parse import parse_qs
 
 import pytest
 
-from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
+from bibliofabric import APIError, ConfigurationError, ValidationError
 
 from ..conftest import load_fixture, load_fixture_json
 

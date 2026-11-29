@@ -3,7 +3,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import ConfigurationError
 from bibliofabric.issn import LtwaEntry
 
 from ..conftest import load_fixture

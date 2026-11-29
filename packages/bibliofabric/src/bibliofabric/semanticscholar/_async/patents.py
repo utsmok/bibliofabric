@@ -11,7 +11,7 @@ from ..models import Patent, PatentCitations
 from .resources import fetch_list_page, id_path
 
 
-class PatentsClient:
+class PatentsResource:
     """Client for the ``/patent`` routes.
 
     All three routes answered without an API key on 2026-11-28.
@@ -34,7 +34,7 @@ class PatentsClient:
         response = await self._client.request(
             "GET", f"patent/{id_path(ucid)}", params=params
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             Patent,
             body,
@@ -95,7 +95,7 @@ class PatentsClient:
             f"patent/outbound-citations/{id_path(paper_id)}",
             params=params or None,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             PatentCitations,
             body,
@@ -104,4 +104,4 @@ class PatentsClient:
         )
 
 
-__all__ = ["PatentsClient"]
+__all__ = ["PatentsResource"]

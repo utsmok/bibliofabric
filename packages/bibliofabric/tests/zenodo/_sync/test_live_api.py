@@ -9,10 +9,8 @@ import hashlib
 
 import pytest
 
-from bibliofabric.exceptions import AuthError
+from bibliofabric import AuthError, ConfigurationError, NotFoundError
 from bibliofabric.zenodo import (
-    ConfigurationError,
-    NotFoundError,
     ZenodoSettings,
     ZenodoSyncClient,
     community,

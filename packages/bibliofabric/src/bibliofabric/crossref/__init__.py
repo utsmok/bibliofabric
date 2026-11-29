@@ -1,21 +1,7 @@
 """bibliofabric.crossref: Python interface for the Crossref REST API."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
 from ._async.client import CrossrefClient
 from ._async.datacitations import DataCitationsResource
-from ._async.dialect import CrossrefResourceClient
 from ._async.funders import FundersResource, FunderWorksResource
 from ._async.journals import JournalsResource
 from ._async.licenses import LicensesResource
@@ -24,16 +10,15 @@ from ._async.prefixes import PrefixesResource
 from ._async.types import TypesResource
 from ._async.works import ScopedWorksResource, WorksResource
 from ._sync.client import CrossrefSyncClient
-from ._sync.datacitations import SyncDataCitationsResource
-from ._sync.dialect import CrossrefResourceSyncClient
-from ._sync.funders import SyncFundersResource, SyncFunderWorksResource
-from ._sync.journals import SyncJournalsResource
-from ._sync.licenses import SyncLicensesResource
-from ._sync.members import SyncMembersResource
-from ._sync.prefixes import SyncPrefixesResource
-from ._sync.types import SyncTypesResource
-from ._sync.works import SyncScopedWorksResource, SyncWorksResource
-from .config import CrossrefSettings, get_settings
+from ._sync.datacitations import DataCitationsSyncResource
+from ._sync.funders import FundersSyncResource, FunderWorksSyncResource
+from ._sync.journals import JournalsSyncResource
+from ._sync.licenses import LicensesSyncResource
+from ._sync.members import MembersSyncResource
+from ._sync.prefixes import PrefixesSyncResource
+from ._sync.types import TypesSyncResource
+from ._sync.works import ScopedWorksSyncResource, WorksSyncResource
+from .config import CrossrefSettings
 from .filters import FunderFilters, MemberFilters, WorksFilters
 from .models import (
     Agency,
@@ -57,15 +42,9 @@ from .models import (
 
 __all__ = [
     "Agency",
-    "APIError",
-    "AuthError",
-    "BibliofabricError",
-    "ConfigurationError",
     "Contributor",
     "CrossRefDate",
     "CrossRefType",
-    "CrossrefResourceClient",
-    "CrossrefResourceSyncClient",
     "DataCitation",
     "DataCitationEnd",
     "DataCitationsResource",
@@ -74,7 +53,6 @@ __all__ = [
     "FunderRef",
     "FunderWorksResource",
     "FundersResource",
-    "get_settings",
     "IssnType",
     "Journal",
     "JournalsResource",
@@ -84,30 +62,24 @@ __all__ = [
     "Member",
     "MemberFilters",
     "MembersResource",
-    "NetworkError",
-    "NotFoundError",
-    "Page",
     "Prefix",
     "PrefixesResource",
-    "RateLimitError",
     "ScopedWorksResource",
     "CrossrefClient",
     "CrossrefSettings",
     "CrossrefSyncClient",
-    "SyncDataCitationsResource",
-    "SyncFunderWorksResource",
-    "SyncFundersResource",
-    "SyncJournalsResource",
-    "SyncLicensesResource",
-    "SyncMembersResource",
-    "SyncPrefixesResource",
-    "SyncScopedWorksResource",
-    "SyncTypesResource",
-    "SyncWorksResource",
-    "TimeoutError",
+    "DataCitationsSyncResource",
+    "FunderWorksSyncResource",
+    "FundersSyncResource",
+    "JournalsSyncResource",
+    "LicensesSyncResource",
+    "MembersSyncResource",
+    "PrefixesSyncResource",
+    "ScopedWorksSyncResource",
+    "TypesSyncResource",
+    "WorksSyncResource",
     "TypesResource",
     "UpdateTo",
-    "ValidationError",
     "Work",
     "WorkAgency",
     "WorksFilters",

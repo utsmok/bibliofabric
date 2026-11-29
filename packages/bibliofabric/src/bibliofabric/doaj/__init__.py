@@ -1,31 +1,16 @@
 """bibliofabric.doaj: Python interface for the DOAJ API v4."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
-from ._async.articles import ArticlesClient
-from ._async.base import DoajResourceClient, quote_query
+from ._async.articles import ArticlesResource
+from ._async.base import quote_query
 from ._async.client import DoajClient
-from ._async.journals import JournalsClient
-from ._sync.articles import ArticlesSyncClient
-from ._sync.base import DoajResourceSyncClient
+from ._async.journals import JournalsResource
+from ._sync.articles import ArticlesSyncResource
 from ._sync.client import DoajSyncClient
-from ._sync.journals import JournalsSyncClient
-from .config import DoajSettings, get_settings
+from ._sync.journals import JournalsSyncResource
+from .config import DoajSettings
 from .dialect import (
     DOAJ_API_BASE_URL,
     DOAJ_DEFAULT_PAGE_SIZE,
-    DOAJ_DIALECT,
     DOAJ_ITERATE_PAGE_SIZE,
     DOAJ_JOURNAL_CSV_URL,
     DOAJ_MAX_OFFSET,
@@ -59,26 +44,20 @@ from .models import (
     Subject,
     Waiver,
 )
-from .unwrapper import DoajUnwrapper
 
 __all__ = [
     "Admin",
-    "APIError",
     "Apc",
     "Article",
     "ArticleBibjson",
     "ArticleDisplay",
     "ArticleJournal",
-    "ArticlesClient",
-    "ArticlesSyncClient",
-    "AuthError",
+    "ArticlesResource",
+    "ArticlesSyncResource",
     "Author",
-    "BibliofabricError",
-    "ConfigurationError",
     "Copyright",
     "DOAJ_API_BASE_URL",
     "DOAJ_DEFAULT_PAGE_SIZE",
-    "DOAJ_DIALECT",
     "DOAJ_ITERATE_PAGE_SIZE",
     "DOAJ_MAX_OFFSET",
     "DOAJ_JOURNAL_CSV_URL",
@@ -89,32 +68,22 @@ __all__ = [
     "Journal",
     "JournalBibjson",
     "JournalPublisher",
-    "JournalsClient",
-    "JournalsSyncClient",
+    "JournalsResource",
+    "JournalsSyncResource",
     "License",
     "Link",
-    "NetworkError",
-    "NotFoundError",
     "OtherCharges",
-    "Page",
     "PidScheme",
     "Plagiarism",
     "Preservation",
     "Price",
-    "RateLimitError",
     "Ref",
     "Subject",
-    "DoajResourceSyncClient",
     "DoajClient",
-    "DoajResourceClient",
     "DoajSettings",
     "DoajSyncClient",
-    "DoajUnwrapper",
-    "TimeoutError",
-    "ValidationError",
     "Waiver",
     "doi_query",
-    "get_settings",
     "issn_query",
     "iter_journal_csv",
     "quote_query",

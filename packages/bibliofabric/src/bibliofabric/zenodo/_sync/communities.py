@@ -8,16 +8,16 @@ from urllib.parse import quote
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..ids import normalize_community_slug
 from ..models import ZenodoCommunity, ZenodoRecord
-from .dialect import ZenodoResourceSyncClient
-from .records import ZenodoRecordsSyncClient
+from .dialect import ZenodoSyncResource
+from .records import RecordsSyncResource
 
 
-class ZenodoCommunitiesSyncClient(ZenodoResourceSyncClient[ZenodoCommunity]):
+class CommunitiesSyncResource(ZenodoSyncResource[ZenodoCommunity]):
     """Client for the ``/communities`` endpoints.
 
     ``get``, :meth:`search`, and :meth:`iterate` accept the community slug
@@ -30,7 +30,7 @@ class ZenodoCommunitiesSyncClient(ZenodoResourceSyncClient[ZenodoCommunity]):
     batch_size = 0
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the bare community slug behind ``value``."""
         return normalize_community_slug(value)
 
@@ -44,7 +44,7 @@ class ZenodoCommunitiesSyncClient(ZenodoResourceSyncClient[ZenodoCommunity]):
         page: int | None = None,
         page_size: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
         all_versions: bool = False,
     ) -> Page[ZenodoRecord]:
@@ -56,26 +56,26 @@ class ZenodoCommunitiesSyncClient(ZenodoResourceSyncClient[ZenodoCommunity]):
         counts.
         """
         _check_on_error(on_error)
-        slug = quote(self.normalize_id(str(id)), safe="")
+        slug = quote(self._normalize_id(str(id)), safe="")
         query_params = self._search_params(
             filters=filters,
             query=query,
             sort=sort,
             page=page,
             page_size=page_size,
-            params=self.with_params(params, all_versions=all_versions),
+            params=self._with_params(params, all_versions=all_versions),
         )
         response = self._client.request(
             "GET",
             f"{self.path.rstrip('/')}/{slug}/records",
             params=query_params,
         )
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         # Community records are ZenodoRecords, not communities, so the
         # page validates through the records resource client; this keeps the
-        # ``on_error`` handling identical to ResourceClient.search().
-        record_validator = ZenodoRecordsSyncClient(self._client, dialect=self.dialect)
+        # ``on_error`` handling identical to Resource.search().
+        record_validator = RecordsSyncResource(self._client, dialect=self.dialect)
         results = record_validator._validate_records(
             unwrapper.results(body),
             on_error=on_error,
@@ -102,7 +102,7 @@ class ZenodoCommunitiesSyncClient(ZenodoResourceSyncClient[ZenodoCommunity]):
         page: int | None = None,
         page_size: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[ZenodoCommunity]:
         """List the subcommunities of one community.
@@ -112,7 +112,7 @@ class ZenodoCommunitiesSyncClient(ZenodoResourceSyncClient[ZenodoCommunity]):
         communities carry no children, so ``total`` is usually 0.
         """
         _check_on_error(on_error)
-        slug = quote(self.normalize_id(str(id)), safe="")
+        slug = quote(self._normalize_id(str(id)), safe="")
         query_params = self._search_params(
             filters=filters,
             query=query,
@@ -126,8 +126,8 @@ class ZenodoCommunitiesSyncClient(ZenodoResourceSyncClient[ZenodoCommunity]):
             f"{self.path.rstrip('/')}/{slug}/subcommunities",
             params=query_params,
         )
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         results = self._validate_records(
             unwrapper.results(body),
             on_error=on_error,
@@ -152,4 +152,4 @@ def _check_on_error(on_error: OnError) -> None:
         )
 
 
-__all__ = ["ZenodoCommunitiesSyncClient"]
+__all__ = ["CommunitiesSyncResource"]

@@ -4,7 +4,8 @@ from datetime import date, datetime
 
 import pytest
 
-from bibliofabric.rxiv import ConfigurationError, date_range, server_segment
+from bibliofabric import ConfigurationError
+from bibliofabric.rxiv import date_range, server_segment
 
 
 def test_date_range_accepts_strings_dates_and_datetimes():

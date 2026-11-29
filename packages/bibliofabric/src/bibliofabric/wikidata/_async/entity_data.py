@@ -51,7 +51,7 @@ def _redirected_entity(body: Any, requested: str) -> dict[str, Any] | None:
     return record if isinstance(record, dict) else None
 
 
-class EntityDataClient:
+class EntityDataResource:
     """Client for ``Special:EntityData`` and the ``/entity/{id}`` resolver."""
 
     def __init__(self, client: BaseApiClient) -> None:
@@ -94,7 +94,7 @@ class EntityDataClient:
         )
         content_type = response.headers.get("content-type", "").split(";")[0].strip()
         if format == JSON_FORMAT:
-            body = self._client.parse_json(response)
+            body = self._client._parse_body(response)
             record = _redirected_entity(body, normalized)
             entity = (
                 validate_model(
@@ -156,4 +156,4 @@ class EntityDataClient:
         )
 
 
-__all__ = ["EntityDataClient"]
+__all__ = ["EntityDataResource"]

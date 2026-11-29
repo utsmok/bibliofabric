@@ -4,7 +4,8 @@
 import pytest
 from pydantic import SecretStr
 
-from bibliofabric.orcid import AuthError, OrcidSyncClient
+from bibliofabric import AuthError
+from bibliofabric.orcid import OrcidSyncClient
 
 from ..conftest import ORCID_ID, load_fixture
 
@@ -15,7 +16,7 @@ TOKEN_URL = "https://orcid.org/oauth/token"
 def test_client_exposes_resources(settings):
     with OrcidSyncClient(settings=settings) as client:
         assert client.base_url == "https://pub.orcid.org/v3.0"
-        assert client.default_headers == {"Accept": "application/json"}
+        assert client._default_headers == {"Accept": "application/json"}
         assert client.record.suffix == "record"
         assert client.person is client.person
         assert client.activities is client.activities

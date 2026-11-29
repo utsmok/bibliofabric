@@ -8,11 +8,11 @@ from pydantic import BaseModel
 
 from ..dialect import CrossrefUnpagedDialect
 from ..models import CrossRefType
-from .dialect import CrossrefResourceClient
+from .dialect import CrossrefResource
 from .works import ScopedWorksResource
 
 
-class TypesResource(CrossrefResourceClient[CrossRefType]):
+class TypesResource(CrossrefResource[CrossRefType]):
     """Typed client for the Crossref ``/types`` routes.
 
     The type list serves no ``query``, ``filter``, ``sort``, or ``select``;
@@ -43,7 +43,7 @@ class TypesResource(CrossrefResourceClient[CrossRefType]):
         response = await self._client.request(
             "GET", self.path, params=query_params or None
         )
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         total = unwrapper.total(body)
         return total if total is not None else len(unwrapper.results(body))

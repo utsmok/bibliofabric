@@ -4,7 +4,8 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from bibliofabric.arxiv import ConfigurationError, clause, combine, date_range
+from bibliofabric import ConfigurationError
+from bibliofabric.arxiv import clause, combine, date_range
 
 
 def test_clause_strips_and_quotes_the_value():

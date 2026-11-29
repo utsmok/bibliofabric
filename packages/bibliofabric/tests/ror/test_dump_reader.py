@@ -6,8 +6,8 @@ import zipfile
 import pytest
 
 import bibliofabric.ror.dump as dump_module
+from bibliofabric import ConfigurationError
 from bibliofabric.ror import (
-    ConfigurationError,
     Organization,
     compact_external_id,
     index_external_ids,

@@ -5,7 +5,7 @@ import logging
 from collections.abc import Mapping
 from typing import Any
 
-from bibliofabric import SyncBaseApiClient, attached_request
+from bibliofabric import BaseApiSyncClient, attached_request
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 logger = logging.getLogger(__name__)
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 GRAPHQL_PATH = "graphql"
 
 
-class GraphqlSyncClient:
+class GraphqlSyncResource:
     """The public GraphQL API of DataCite.
 
     The schema covers the same records as the REST API (works, persons,
@@ -27,7 +27,7 @@ class GraphqlSyncClient:
     code should use the REST resources of this client.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
     def query(
@@ -59,7 +59,7 @@ class GraphqlSyncClient:
         if variables:
             payload["variables"] = dict(variables)
         response = self._client.request("POST", GRAPHQL_PATH, json=payload, retry=True)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         request = attached_request(response)
         if not isinstance(body, dict):
             raise APIError(
@@ -108,4 +108,4 @@ def _summarize_errors(errors: Any) -> str:
     return "DataCite GraphQL reported an error without a message."
 
 
-__all__ = ["GraphqlSyncClient"]
+__all__ = ["GraphqlSyncResource"]

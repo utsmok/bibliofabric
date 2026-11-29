@@ -1,7 +1,7 @@
 """The shared resource-client base for the OpenAlex entity endpoints.
 
-:class:`OpenAlexResourceClient` encodes the OpenAlex API shape on top of
-bibliofabric's generic :class:`bibliofabric.ResourceClient`: the single
+:class:`OpenAlexResource` encodes the OpenAlex API shape on top of
+bibliofabric's generic :class:`bibliofabric.Resource`: the single
 ``filter=`` parameter, pipe-joined OR batches of up to 100 ids, DOI/ORCID/ROR
 normalization, cursor iteration at ``per_page=100``, and a minimal-cost
 ``count()``. The query-dialect constants it consumes live in the pure module
@@ -16,8 +16,8 @@ from urllib.parse import quote
 import httpx
 from pydantic import BaseModel
 
-from bibliofabric import OnError, ResourceClient, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import OnError, Resource, validate_model
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.ids import (
     is_doi,
     normalize_doi,
@@ -119,7 +119,7 @@ def _response_request(response: httpx.Response) -> httpx.Request | None:
         return None
 
 
-class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
+class OpenAlexResource[E: BaseModel](Resource[E]):
     """Base for all OpenAlex resource clients."""
 
     dialect = OPENALEX_DIALECT
@@ -127,7 +127,7 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
 
     # --- hooks ---------------------------------------------------------
 
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Canonicalize an identifier used in paths, batches, and dict keys.
 
         Strips ``https://openalex.org/`` and the entity path prefix, and
@@ -153,7 +153,7 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
             return normalize_issn(strip_url_prefix(text, _ISSN_PREFIXES))
         return text
 
-    def item_path(self, id: str | int) -> str:
+    def _item_path(self, id: str | int) -> str:
         """Return the single-entity path for ``id`` with external-ID prefixes.
 
         OpenAlex bills bare DOI paths (``/works/10.7717/...``) at $0.0001
@@ -161,10 +161,10 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
         ($0). External IDs (DOI, ORCID, ROR, ISSN, PMID, PMCID) therefore get
         their namespace prefix before URL-encoding.
         """
-        normalized = self.normalize_id(str(id))
+        normalized = self._normalize_id(str(id))
         if not normalized:
             raise ConfigurationError(
-                f"{type(self).__name__}.item_path requires a non-empty id."
+                f"{type(self).__name__}._item_path requires a non-empty id."
             )
         lower = normalized.lower()
         if is_doi(normalized) and not lower.startswith("doi:"):
@@ -187,7 +187,7 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
             path_id = normalized
         return f"{self.path.rstrip('/')}/{quote(path_id, safe='')}"
 
-    def record_keys(self, entity: E, field: str) -> list[str]:
+    def _record_keys(self, entity: E, field: str) -> list[str]:
         """Return every normalized ``field`` value of ``entity``.
 
         Resolves OpenAlex's ``ids`` sub-object for external identifiers such as
@@ -228,17 +228,17 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
                 raw_values.append(fallback)
         return list(
             dict.fromkeys(
-                self.normalize_id(str(item)) for item in raw_values if item is not None
+                self._normalize_id(str(item)) for item in raw_values if item is not None
             )
         )
 
-    def build_filter_params(
+    def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
     ) -> dict[str, str]:
         """Serialize filters into OpenAlex's single ``filter`` parameter."""
         return serialize_filter_params(filters)
 
-    def build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, str]:
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, str]:
         """Build one ``batch_get`` chunk as a pipe-joined OR filter.
 
         DOI fields are normalized first (AT-03): URL forms would inject
@@ -320,7 +320,7 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
                 f"{type(self).__name__} does not support cursor paging "
                 "(dialect.cursor_param is None)."
             )
-        query_params: dict[str, Any] = dict(self.build_filter_params(filters))
+        query_params: dict[str, Any] = dict(self._build_filter_params(filters))
         if query is not None and self.dialect.query_param is not None:
             query_params[self.dialect.query_param] = query
         if cursor is not None and self.dialect.cursor_param is not None:
@@ -360,7 +360,7 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[E]:
         """Return a random sample of up to ``n`` entities (max 10,000).
@@ -414,7 +414,7 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
             params=params,
         )
         response = await self._client.request("GET", self.path, params=query_params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         raw_buckets = body.get("group_by") if isinstance(body, dict) else None
         req = _response_request(response)
         results = [
@@ -426,7 +426,7 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
             )
             for bucket in raw_buckets or []
         ]
-        unwrapper = self._client.unwrapper
+        unwrapper = self._client._unwrapper
         meta = unwrapper.meta(body)
         meta.pop("group_by", None)
         return Page(

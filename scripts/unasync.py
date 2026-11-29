@@ -9,12 +9,14 @@ files get a header comment and are formatted with ruff.
 The package is processed in units: the core (the modules directly under
 ``src/bibliofabric`` and the tests directly under ``tests/``) and one unit per
 client subpackage ``src/bibliofabric/<client>/`` together with
-``tests/<client>/``. Classes defined in a unit's ``src/`` sources are renamed:
-``X`` becomes ``SyncX``, except entry points following ``<Name>Client`` ->
-``<Name>SyncClient``. The renames are collected across the whole unit so every
-generated file, source and test twin alike, sees the same class names, and
-they stay inside the unit: a class of one client never renames a token of
-another.
+``tests/<client>/``. Classes defined in a unit's ``src/`` sources are renamed
+with the suffix rule: ``XClient`` becomes ``XSyncClient``, ``XResource``
+becomes ``XSyncResource``, and any other public class takes a plain ``Sync``
+prefix (such classes should not exist; make them private). Private classes
+(leading underscore) keep their name. The renames are collected across the
+whole unit so every generated file, source and test twin alike, sees the same
+class names, and they stay inside the unit: a class of one client never
+renames a token of another.
 
 Only the ``_async`` directory component is renamed in output paths; a file
 name that merely contains ``_async`` (``test_async_helpers.py``) keeps its
@@ -32,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import re
 import shutil
 import subprocess
 import sys
@@ -76,6 +79,9 @@ STANDARD_REPLACEMENTS = {
     "asend": "send",
     "athrow": "throw",
     "_async": "_sync",
+    # The public concurrency module re-exports the async primitives; generated
+    # twins must bind the sync implementations instead.
+    "bibliofabric.concurrency": "bibliofabric._sync.concurrency",
 }
 
 ASYNC_SUFFIX = "_async"
@@ -142,12 +148,24 @@ def twinned_files(
     )
 
 
-# Core framework classes keep the plain ``Sync`` prefix; the generic
-# ``<Name>Client`` rule is for concrete client entry points.
-CORE_CLASS_RENAMES = {
-    "BaseApiClient": "SyncBaseApiClient",
-    "ResourceClient": "SyncResourceClient",
-}
+# Core framework classes that client units reference; the suffix rule derives
+# their twins like every other class, but client units list only their own
+# sources, so the core names are added here explicitly.
+CORE_CLASS_NAMES = ("BaseApiClient", "Resource")
+
+
+def sync_name(name: str) -> str:
+    """Return the sync twin name of an async class name (suffix style).
+
+    ``XClient`` becomes ``XSyncClient`` and ``XResource`` becomes
+    ``XSyncResource``; a class of neither kind (rare) keeps its name only
+    when private, otherwise it takes the plain ``Sync`` prefix.
+    """
+    if name.endswith("Client"):
+        return f"{name.removesuffix('Client')}SyncClient"
+    if name.endswith("Resource"):
+        return f"{name.removesuffix('Resource')}SyncResource"
+    return f"Sync{name}"
 
 
 def class_renames(files: list[Path]) -> dict[str, str]:
@@ -155,7 +173,10 @@ def class_renames(files: list[Path]) -> dict[str, str]:
 
     ``files`` must hold ``src/`` modules only. Classes defined in
     ``tests/_async/`` (test doubles and fixtures) must not enter the map,
-    or they would rename symbols inside the generated sources.
+    or they would rename symbols inside the generated sources. Private
+    classes (leading underscore) keep their name in the twin; every class
+    defined under ``_async/`` that is neither a client nor a resource must
+    therefore be private.
     """
     names: set[str] = set()
     for path in files:
@@ -165,12 +186,7 @@ def class_renames(files: list[Path]) -> dict[str, str]:
     for name in sorted(names):
         if name.startswith("_"):
             continue  # private helpers keep their name in the twin
-        if name in CORE_CLASS_RENAMES:
-            renames[name] = CORE_CLASS_RENAMES[name]
-        elif name.endswith("Client"):
-            renames[name] = f"{name.removesuffix('Client')}SyncClient"
-        else:
-            renames[name] = f"Sync{name}"
+        renames[name] = sync_name(name)
     return renames
 
 
@@ -213,6 +229,25 @@ def sync_path(rel: Path) -> Path:
     return Path(*(GENERATED_SUFFIX if part == "_async" else part for part in rel.parts))
 
 
+def unasync_file(path: Path) -> None:
+    """Run unasync over one staged file and collapse the yield loop it creates.
+
+    unasync turns ``async for entity in ...: yield entity`` into a plain
+    ``for`` loop that yields; the sync twin must use ``yield from`` instead,
+    which has no async spelling. The loop bodies this script produces are
+    exactly one ``yield entity`` statement, so a targeted regex rewrite is
+    safe.
+    """
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(
+        r"for entity in (self\._emit\(.*?\)):\n(\s+)yield entity\n",
+        r"yield from \1\n",
+        text,
+        flags=re.DOTALL,
+    )
+    path.write_text(text, encoding="utf-8")
+
+
 def stage(
     files: list[Path], rule: unasync.Rule, scratch: Path, root: Path
 ) -> list[tuple[Path, Path]]:
@@ -228,10 +263,13 @@ def stage(
         (scratch / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / rel, scratch / rel)
     unasync.unasync_files([str(scratch / rel) for rel in rels], [rule])
-    return [
+    outs = [
         (Path(str(scratch / rel).replace("_async", GENERATED_SUFFIX)), sync_path(rel))
         for rel in rels
     ]
+    for output, _ in outs:
+        unasync_file(output)
+    return outs
 
 
 def render(staged: list[tuple[Path, Path]], config: str) -> dict[Path, str]:
@@ -297,7 +335,7 @@ def run(root: Path, *, check: bool = False) -> int:
                 continue
             replacements = {
                 **STANDARD_REPLACEMENTS,
-                **CORE_CLASS_RENAMES,  # client units subclass the core classes
+                **{name: sync_name(name) for name in CORE_CLASS_NAMES},
                 **class_renames(sources),
             }
             rule = unasync.Rule(

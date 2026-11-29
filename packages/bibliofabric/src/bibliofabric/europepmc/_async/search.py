@@ -11,12 +11,12 @@ from bibliofabric import (
     unsupported_operation,
     validate_model,
 )
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..models import FieldsResponse, SearchResult
 from ._concurrency import maybe_await
-from .resources import EUROPEPMC_DIALECT, EuropepmcResourceClient
+from .resources import EUROPEPMC_DIALECT, EuropePmcResource
 
 ResultType = Literal["idlist", "lite", "core"]
 """The ``resultType`` values of the search route.
@@ -41,7 +41,7 @@ def _check_on_error(on_error: OnError) -> None:
         )
 
 
-class SearchClient(EuropepmcResourceClient[SearchResult]):
+class SearchResource(EuropePmcResource[SearchResult]):
     """Client for the ``/search`` endpoint.
 
     Europe PMC pages searches with ``cursorMark`` tokens (the framework
@@ -77,7 +77,7 @@ class SearchClient(EuropepmcResourceClient[SearchResult]):
         page: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[SearchResult]:
         """Fetch one page of search results as a typed :class:`Page`.
@@ -124,7 +124,7 @@ class SearchClient(EuropepmcResourceClient[SearchResult]):
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> AsyncIterator[SearchResult]:
@@ -161,7 +161,7 @@ class SearchClient(EuropepmcResourceClient[SearchResult]):
         page: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[SearchResult]:
         """Fetch one page of search results over ``POST /searchPOST``.
@@ -190,8 +190,8 @@ class SearchClient(EuropepmcResourceClient[SearchResult]):
             headers={"Content-Type": "application/x-www-form-urlencoded"},
             retry=True,
         )
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         results = self._validate_records(
             unwrapper.results(body),
             on_error=on_error,
@@ -220,7 +220,7 @@ class SearchClient(EuropepmcResourceClient[SearchResult]):
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> AsyncIterator[SearchResult]:
@@ -279,7 +279,7 @@ class SearchClient(EuropepmcResourceClient[SearchResult]):
         response = await self._client.request(
             "GET", "fields", params={"format": "json"}
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         document = validate_model(
             FieldsResponse,
             body,
@@ -332,4 +332,4 @@ class SearchClient(EuropepmcResourceClient[SearchResult]):
         return expression
 
 
-__all__ = ["ResultType", "SearchClient"]
+__all__ = ["ResultType", "SearchResource"]

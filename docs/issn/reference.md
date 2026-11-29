@@ -9,18 +9,18 @@ The async client. `IssnSyncClient` exposes the same API synchronously.
 
 | Member | Kind | Purpose |
 |---|---|---|
-| `records` | property | `RecordsClient` for `/resource/ISSN/{issn}` |
-| `issn_l` | property | `IssnLClient` for `/resource/ISSN-L/{issn}` |
-| `search` | property | `SearchClient` for the HTML search |
-| `ltwa` | property | `LtwaClient` for the LTWA table |
-| `default_headers` | property | `{"Accept": "application/ld+json"}` |
+| `records` | property | `RecordsResource` for `/resource/ISSN/{issn}` |
+| `issn_l` | property | `IssnLResource` for `/resource/ISSN-L/{issn}` |
+| `search` | property | `SearchResource` for the HTML search |
+| `ltwa` | property | `LtwaResource` for the LTWA table |
+| `_default_headers` | property | `{"Accept": "application/ld+json"}` |
 
 Constructor arguments: `settings` (defaults to `get_settings()`), a
 keyword-only `mailto` contact address for the `User-Agent` (wins over the
 `mailto` value of `settings`), a `base_url` override for tests, and an
 optional caller-owned `http_client`.
 
-## RecordsClient and IssnLClient
+## RecordsResource and IssnLResource
 
 Both share the same shape; the model differs.
 
@@ -36,12 +36,12 @@ The Portal has no list routes for these resources, so the inherited
 and `batch_get` raises `ConfigurationError`. Both happen before any HTTP
 call.
 
-`IssnLClient.download_table(dest)` streams the public ISSN-L table zip to
+`IssnLResource.download_table(dest)` streams the public ISSN-L table zip to
 `dest` and returns the path. It writes a temporary file next to `dest` and
 moves it into place at the end, so that an interrupted download leaves no
 partial file, and it follows a client `base_url` override.
 
-`IssnLClient.get`, `raw`, and `exists` accept the ISSN-L value or any ISSN
+`IssnLResource.get`, `raw`, and `exists` accept the ISSN-L value or any ISSN
 of the cluster; a member ISSN resolves through the record route (one extra
 request) because the Portal serves the route only under the ISSN-L value.
 
@@ -50,7 +50,7 @@ Identifiers normalize through `require_issn`; invalid values raise
 `NotFoundError`. A node the models cannot read raises `ValidationError`
 with the request and response attached.
 
-## SearchClient
+## SearchResource
 
 | Method | Returns | Notes |
 |---|---|---|
@@ -58,7 +58,7 @@ with the request and response attached.
 | `iterate(query, ...)` | async iterator of `SearchHit` | Walks pages; stops at `limit`, an empty page, or the total |
 | `count(query, ...)` | `int` or `None` | The `data-hits` total |
 
-## LtwaClient
+## LtwaResource
 
 | Method | Returns | Notes |
 |---|---|---|

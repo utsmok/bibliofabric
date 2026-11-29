@@ -8,8 +8,9 @@ import httpx
 
 from bibliofabric import BaseApiClient
 from bibliofabric.auth import AuthStrategy, HeaderAuth, NoAuth, QueryParameterAuth
+from bibliofabric.config import resolve_settings
 
-from ..config import CrossrefSettings, get_settings
+from ..config import CrossrefSettings
 from ..unwrapper import CrossrefUnwrapper
 from .datacitations import DATACITATIONS_PATH, DataCitationsResource
 from .funders import FundersResource
@@ -104,7 +105,7 @@ class CrossrefClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
+        resolved = resolve_settings(settings, CrossrefSettings)
         mailto = mailto or resolved.mailto
         plus_token = plus_token or resolved.plus_token
 
@@ -147,28 +148,28 @@ class CrossrefClient(BaseApiClient):
             auth=auth,
             http_client=http_client,
         )
-        self._last_pool: str | None = None
-        self._last_rate_limit_headers: dict[str, str] = {}
+        self._pool: str | None = None
+        self._rate_headers: dict[str, str] = {}
 
     @property
-    def last_pool(self) -> str | None:
+    def _last_pool(self) -> str | None:
         """The ``x-api-pool`` header value from the most recent response, if any."""
-        return self._last_pool
+        return self._pool
 
     @property
-    def last_rate_limit_headers(self) -> dict[str, str]:
+    def _last_rate_limit_headers(self) -> dict[str, str]:
         """Crossref rate-limit headers captured from the most recent response."""
-        return dict(self._last_rate_limit_headers)
+        return dict(self._rate_headers)
 
-    def on_response(self, response: httpx.Response) -> None:
+    def _on_response(self, response: httpx.Response) -> None:
         """Capture Crossref pool and rate-limit headers from each response."""
         captured: dict[str, str] = {}
         for header in _RATE_LIMIT_HEADERS:
             value = response.headers.get(header)
             if value is not None:
                 captured[header] = value
-        self._last_rate_limit_headers = captured
-        self._last_pool = captured.get("x-api-pool")
+        self._rate_headers = captured
+        self._pool = captured.get("x-api-pool")
 
     @cached_property
     def works(self) -> WorksResource:
@@ -217,8 +218,8 @@ class CrossrefClient(BaseApiClient):
     #: beta data citations route reports its own ``datacitations`` pool.
     _TOP_LEVEL_WORKS = re.compile(r"^(/v1)?/works/?$")
 
-    def rate_class(self, request: httpx.Request) -> str:
-        """Map the request onto Crossref's polite pools (D-19)."""
+    def _rate_class(self, request: httpx.Request) -> str:
+        """Map the request onto Crossref's polite pools."""
         path = request.url.path
         if path.rstrip("/") == DATACITATIONS_PATH:
             return "datacitations"

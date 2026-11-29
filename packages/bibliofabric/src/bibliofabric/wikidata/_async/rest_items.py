@@ -52,7 +52,7 @@ def _property_segment(id: str) -> str:
     return normalized
 
 
-class ItemsClient:
+class ItemsResource:
     """Client for the REST item routes under ``/entities/items``.
 
     The REST payload differs from ``wbgetentities``: labels and descriptions
@@ -79,7 +79,7 @@ class ItemsClient:
         )
         return validate_model(
             RestItem,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
@@ -93,7 +93,7 @@ class ItemsClient:
             f"{REST_PREFIX}/entities/items/{normalized}/{part}/{language}",
             follow_redirects=True,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if isinstance(body, str):
             # The fallback target answers the plain value string.
             body = {"language": language, "value": body}
@@ -138,13 +138,13 @@ class ItemsClient:
         )
         return validate_model(
             RestSitelink,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
 
 
-class PropertiesClient:
+class PropertiesResource:
     """Client for the REST property routes under ``/entities/properties``."""
 
     def __init__(self, client: BaseApiClient) -> None:
@@ -163,7 +163,7 @@ class PropertiesClient:
         )
         return validate_model(
             RestProperty,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
@@ -173,7 +173,7 @@ class PropertiesClient:
         response = await self._client.request(
             "GET", f"{REST_PREFIX}/property-data-types"
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return {
             key: value
             for key, value in body.items()
@@ -181,4 +181,4 @@ class PropertiesClient:
         }
 
 
-__all__ = ["ItemsClient", "PropertiesClient"]
+__all__ = ["ItemsResource", "PropertiesResource"]

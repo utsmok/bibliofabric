@@ -42,37 +42,37 @@ Generated from the source with mkdocstrings.
 ## Resource clients
 
 Each resource client inherits the generic operations from
-`bibliofabric.ResourceClient` (`get`, `search`, `iterate`, `collect`,
+`bibliofabric.Resource` (`get`, `search`, `iterate`, `collect`,
 `first`, `count`) through
-`bibliofabric.semanticscholar._async.resources.SemanticScholarResourceClient`.
+`bibliofabric.semanticscholar._async.resources.SemanticScholarResource`.
 Only the members that Semantic Scholar changes or adds are shown here.
 
-::: bibliofabric.semanticscholar._async.papers.PapersClient
+::: bibliofabric.semanticscholar._async.papers.PapersResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.semanticscholar._async.authors.AuthorsClient
+::: bibliofabric.semanticscholar._async.authors.AuthorsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.semanticscholar._async.recommendations.RecommendationsClient
+::: bibliofabric.semanticscholar._async.recommendations.RecommendationsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.semanticscholar._async.datasets.DatasetsClient
+::: bibliofabric.semanticscholar._async.datasets.DatasetsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.semanticscholar._async.snippets.SnippetsClient
+::: bibliofabric.semanticscholar._async.snippets.SnippetsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.semanticscholar._async.patents.PatentsClient
+::: bibliofabric.semanticscholar._async.patents.PatentsResource
     options:
       heading_level: 3
       show_source: false
@@ -146,9 +146,4 @@ Only the members that Semantic Scholar changes or adds are shown here.
       heading_level: 3
       show_source: false
 
-## Unwrapper
-
-::: bibliofabric.semanticscholar.SemanticScholarUnwrapper
-    options:
-      heading_level: 3
-      show_source: false
+## Filters

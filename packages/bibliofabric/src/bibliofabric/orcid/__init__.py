@@ -1,35 +1,22 @@
 """bibliofabric.orcid: Python interface for the ORCID Public API v3.0."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
 from ._async.client import OrcidClient
 from ._async.resources import (
-    ActivitiesClient,
-    ExpandedSearchClient,
-    PersonClient,
-    RecordClient,
-    SolrSearchClient,
+    ActivitiesResource,
+    ExpandedSearchResource,
+    PersonResource,
+    RecordResource,
+    SolrSearchResource,
 )
 from ._sync.client import OrcidSyncClient
 from ._sync.resources import (
-    ActivitiesSyncClient,
-    ExpandedSearchSyncClient,
-    PersonSyncClient,
-    RecordSyncClient,
-    SolrSearchSyncClient,
+    ActivitiesSyncResource,
+    ExpandedSearchSyncResource,
+    PersonSyncResource,
+    RecordSyncResource,
+    SolrSearchSyncResource,
 )
-from .config import OrcidSettings, get_settings
+from .config import OrcidSettings
 from .dialect import (
     DEFAULT_SEARCH_ROWS,
     EXPANDED_SEARCH_MAX_ROWS,
@@ -55,53 +42,40 @@ from .models import (
     WorksSection,
     text,
 )
-from .unwrapper import OrcidUnwrapper
 
 __all__ = [
-    "ActivitiesClient",
+    "ActivitiesResource",
     "ActivitiesSummary",
-    "ActivitiesSyncClient",
-    "APIError",
-    "AuthError",
+    "ActivitiesSyncResource",
     "Biography",
-    "BibliofabricError",
-    "ConfigurationError",
     "DEFAULT_SEARCH_ROWS",
     "Email",
     "ExpandedResult",
     "FuzzyDate",
-    "ExpandedSearchClient",
+    "ExpandedSearchResource",
     "EXPANDED_SEARCH_MAX_ROWS",
-    "ExpandedSearchSyncClient",
+    "ExpandedSearchSyncResource",
     "ExternalIdentifiers",
     "Funding",
-    "get_settings",
     "History",
-    "NetworkError",
     "NormalizationError",
-    "NotFoundError",
     "ORCID_API_BASE_URL",
-    "Page",
     "Person",
-    "PersonClient",
+    "PersonResource",
     "PersonalDetails",
-    "PersonSyncClient",
-    "RateLimitError",
-    "RecordClient",
-    "RecordSyncClient",
+    "PersonSyncResource",
+    "RecordResource",
+    "RecordSyncResource",
     "ResearcherUrls",
     "SolrResult",
     "TextValue",
-    "SolrSearchClient",
-    "SolrSearchSyncClient",
+    "SolrSearchResource",
+    "SolrSearchSyncResource",
     "OrcidClient",
     "OrcidRecord",
     "OrcidSettings",
     "OrcidSyncClient",
-    "OrcidUnwrapper",
     "text",
-    "TimeoutError",
-    "ValidationError",
     "Work",
     "WorksSection",
 ]

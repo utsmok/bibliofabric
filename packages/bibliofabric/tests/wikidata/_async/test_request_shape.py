@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from bibliofabric.exceptions import (
+from bibliofabric import (
     APIError,
     ConfigurationError,
     NotFoundError,
@@ -164,8 +164,8 @@ async def test_iterate_ids_skip_retries_without_rejected_id(client, httpx_mock):
         "Q42|Q999999999999",
         "Q42",
     ]
-    assert [failure[0] for failure in failures] == [{"id": "Q999999999999"}]
-    assert isinstance(failures[0][1], NotFoundError)
+    assert [failure.raw for failure in failures] == [{"id": "Q999999999999"}]
+    assert isinstance(failures[0], ValidationError)
 
 
 async def test_iterate_ids_skip_records_missing_stub(client, httpx_mock):
@@ -178,8 +178,10 @@ async def test_iterate_ids_skip_records_missing_stub(client, httpx_mock):
         )
     ]
     assert [item.id for item in result] == ["Q42"]
-    assert [failure[0] for failure in failures] == [{"id": "L999999999", "missing": ""}]
-    assert isinstance(failures[0][1], NotFoundError)
+    assert [failure.raw for failure in failures] == [
+        {"id": "L999999999", "missing": ""}
+    ]
+    assert isinstance(failures[0], ValidationError)
 
 
 async def test_error_body_raises_api_error(client, httpx_mock):

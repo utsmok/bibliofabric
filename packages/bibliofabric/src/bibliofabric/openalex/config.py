@@ -4,10 +4,9 @@ Loaded from environment variables prefixed with ``OPENALEX_`` and a ``.env``
 file in the working directory.
 """
 
-from functools import lru_cache
-from typing import Literal, Self
+from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
@@ -50,6 +49,8 @@ class OpenAlexSettings(BaseApiSettings):
         extra="ignore",
     )
 
+    uniform_pace_clears_rate_limits = True
+
     api_key: str | None = Field(
         default=None,
         repr=False,
@@ -66,23 +67,7 @@ class OpenAlexSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
     rate_limits: dict[str, float | None] = Field(default_factory=_default_rate_limits)
 
-    @model_validator(mode="after")
-    def _sync_rate_limits_with_explicit_pace(self) -> Self:
-        """Clear default per-class caps when caller overrides overall pace alone.
 
-        Ensures ``OpenAlexSettings(max_requests_per_second=None)`` truly
-        disables pacing for every request class (including ``semantic``) unless
-        ``rate_limits`` is also passed explicitly.
-        """
-        if (
-            "max_requests_per_second" in self.model_fields_set
-            and "rate_limits" not in self.model_fields_set
-        ):
-            self.rate_limits = {}
-        return self
-
-
-@lru_cache
 def get_settings() -> OpenAlexSettings:
     """Return the process-wide settings, loaded once from the environment."""
     return OpenAlexSettings()

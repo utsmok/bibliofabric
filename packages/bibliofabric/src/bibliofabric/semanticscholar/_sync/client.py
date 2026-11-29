@@ -7,17 +7,18 @@ from functools import cached_property
 import httpx
 from pydantic import SecretStr
 
-from bibliofabric import HeaderAuth, SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient, HeaderAuth
+from bibliofabric.config import resolve_settings
 
-from ..config import SemanticScholarSettings, get_settings
+from ..config import SemanticScholarSettings
 from ..dialect import SEMANTICSCHOLAR_GRAPH_BASE_URL
 from ..unwrapper import SemanticScholarUnwrapper
-from .authors import AuthorsSyncClient
-from .datasets import DatasetsSyncClient
-from .papers import PapersSyncClient
-from .patents import PatentsSyncClient
-from .recommendations import RecommendationsSyncClient
-from .snippets import SnippetsSyncClient
+from .authors import AuthorsSyncResource
+from .datasets import DatasetsSyncResource
+from .papers import PapersSyncResource
+from .patents import PatentsSyncResource
+from .recommendations import RecommendationsSyncResource
+from .snippets import SnippetsSyncResource
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +37,7 @@ def _api_key_auth(settings: SemanticScholarSettings) -> HeaderAuth | None:
     return HeaderAuth("x-api-key", value)
 
 
-class SemanticScholarSyncClient(SyncBaseApiClient):
+class SemanticScholarSyncClient(BaseApiSyncClient):
     """Client for the Semantic Scholar Academic Graph API.
 
     The API key is optional. When one is set, through the settings or an
@@ -68,14 +69,12 @@ class SemanticScholarSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        effective_settings = settings or get_settings()
-        overrides: dict[str, str | SecretStr] = {}
-        if api_key is not None:
-            overrides["api_key"] = SecretStr(api_key)
-        if mailto is not None:
-            overrides["mailto"] = mailto
-        if overrides:
-            effective_settings = effective_settings.model_copy(update=overrides)
+        effective_settings = resolve_settings(
+            settings,
+            SemanticScholarSettings,
+            mailto=mailto,
+            api_key=SecretStr(api_key) if api_key is not None else None,
+        )
         super().__init__(
             base_url=base_url or SEMANTICSCHOLAR_GRAPH_BASE_URL,
             settings=effective_settings,
@@ -86,34 +85,34 @@ class SemanticScholarSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @cached_property
-    def papers(self) -> PapersSyncClient:
+    def papers(self) -> PapersSyncResource:
         """The papers resource client."""
-        return PapersSyncClient(self)
+        return PapersSyncResource(self)
 
     @cached_property
-    def authors(self) -> AuthorsSyncClient:
+    def authors(self) -> AuthorsSyncResource:
         """The authors resource client."""
-        return AuthorsSyncClient(self)
+        return AuthorsSyncResource(self)
 
     @cached_property
-    def recommendations(self) -> RecommendationsSyncClient:
+    def recommendations(self) -> RecommendationsSyncResource:
         """The recommendations client (its own base URL)."""
-        return RecommendationsSyncClient(self)
+        return RecommendationsSyncResource(self)
 
     @cached_property
-    def datasets(self) -> DatasetsSyncClient:
+    def datasets(self) -> DatasetsSyncResource:
         """The datasets client (its own base URL)."""
-        return DatasetsSyncClient(self)
+        return DatasetsSyncResource(self)
 
     @cached_property
-    def snippets(self) -> SnippetsSyncClient:
+    def snippets(self) -> SnippetsSyncResource:
         """The snippet search client."""
-        return SnippetsSyncClient(self)
+        return SnippetsSyncResource(self)
 
     @cached_property
-    def patents(self) -> PatentsSyncClient:
+    def patents(self) -> PatentsSyncResource:
         """The patents client."""
-        return PatentsSyncClient(self)
+        return PatentsSyncResource(self)
 
 
 __all__ = ["SemanticScholarSyncClient"]

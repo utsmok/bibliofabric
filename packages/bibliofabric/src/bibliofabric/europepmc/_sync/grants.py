@@ -5,14 +5,14 @@ from collections.abc import Iterator, Mapping
 from typing import Any
 from urllib.parse import quote
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..models import GrantRecord, GrantsResponse
 from .resources import GRIST_API_BASE_URL
 
 
-class GrantsSyncClient:
+class GrantsSyncResource:
     """Client for the grants RESTful (Grist) API.
 
     The Grist database holds the grants of the Europe PMC funders. Its query
@@ -22,7 +22,7 @@ class GrantsSyncClient:
     parameter is concatenated into the query string, which breaks the query).
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Build the grants client over an owning :class:`EuropePmcClient`."""
         self._client = client
 
@@ -94,7 +94,7 @@ class GrantsSyncClient:
             f"{GRIST_API_BASE_URL}/" + "&".join(segments),
             headers={"Accept": "*/*"},
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             GrantsResponse,
             body,
@@ -103,4 +103,4 @@ class GrantsSyncClient:
         )
 
 
-__all__ = ["GrantsSyncClient"]
+__all__ = ["GrantsSyncResource"]

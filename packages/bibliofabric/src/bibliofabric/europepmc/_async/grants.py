@@ -11,7 +11,7 @@ from ..models import GrantRecord, GrantsResponse
 from .resources import GRIST_API_BASE_URL
 
 
-class GrantsClient:
+class GrantsResource:
     """Client for the grants RESTful (Grist) API.
 
     The Grist database holds the grants of the Europe PMC funders. Its query
@@ -95,7 +95,7 @@ class GrantsClient:
             f"{GRIST_API_BASE_URL}/" + "&".join(segments),
             headers={"Accept": "*/*"},
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             GrantsResponse,
             body,
@@ -104,4 +104,4 @@ class GrantsClient:
         )
 
 
-__all__ = ["GrantsClient"]
+__all__ = ["GrantsResource"]

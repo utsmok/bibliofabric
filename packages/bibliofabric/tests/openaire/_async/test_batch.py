@@ -1,9 +1,5 @@
 """Batch lookups: OR expressions, chunk splitting, DOI normalization."""
 
-import pytest
-
-from bibliofabric.openaire import ConfigurationError
-
 from .conftest import json_response, load, params_of
 
 
@@ -75,11 +71,16 @@ async def test_batch_missing_ids_absent(httpx_mock, client):
     assert fetched == {}
 
 
-async def test_batch_get_rejects_chunk_above_50(httpx_mock, client):
-    ids = [f"p::{i}" for i in range(51)]
-    with pytest.raises(ConfigurationError, match="at most 50"):
-        await client.projects.batch_get(ids, batch_size=51)
-    assert httpx_mock.get_requests() == []
+async def test_batch_get_caps_chunk_at_resource_batch_size(httpx_mock, client):
+    ids = [f"p::{i}" for i in range(1, 52)]
+    httpx_mock.add_response(**json_response(_page_of([])))
+    httpx_mock.add_response(**json_response(_page_of([])))
+    await client.projects.batch_get(ids, batch_size=51)
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 2
+    filters = [params_of(request)["filter"] for request in requests]
+    assert filters[0].count("|") == 49
+    assert filters[1] == "id:p::51"
 
 
 async def test_batch_get_by_orcid_matches_pid_field(httpx_mock, client):

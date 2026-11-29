@@ -6,7 +6,7 @@ from typing import Any, override
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..crosswalk import fundref_id_from_doi
@@ -14,7 +14,7 @@ from ..dialect import ROR_PAGE_SIZE
 from ..dump import compact_external_id
 from ..filters import external_id_query
 from ..models import AffiliationMatch, Organization
-from .dialect import RorResourceClient
+from .dialect import RorResource
 
 _FUNDREF = "fundref"
 
@@ -23,12 +23,12 @@ def _check_page_size(page_size: int | None) -> None:
     """Raise when a page size is requested; ROR fixes pages at 20 records."""
     if page_size is not None:
         raise ConfigurationError(
-            "OrganizationsClient does not support a page size (ROR returns "
+            "OrganizationsResource does not support a page size (ROR returns "
             f"{ROR_PAGE_SIZE} records per page); do not pass page_size."
         )
 
 
-class OrganizationsClient(RorResourceClient[Organization]):
+class OrganizationsResource(RorResource[Organization]):
     """Client for the ``/organizations`` endpoint.
 
     Pages hold 20 records and the API serves pages 1 to 500, so one query
@@ -52,7 +52,7 @@ class OrganizationsClient(RorResourceClient[Organization]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
         advanced: str | None = None,
         all_status: bool = False,
@@ -84,7 +84,7 @@ class OrganizationsClient(RorResourceClient[Organization]):
             cursor=cursor,
             on_error=on_error,
             failures=failures,
-            params=self.with_query_options(
+            params=self._with_query_options(
                 params, advanced=advanced, all_status=all_status
             ),
         )
@@ -101,7 +101,7 @@ class OrganizationsClient(RorResourceClient[Organization]):
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
         advanced: str | None = None,
@@ -133,7 +133,7 @@ class OrganizationsClient(RorResourceClient[Organization]):
             on_error=on_error,
             failures=failures,
             on_page=on_page,
-            params=self.with_query_options(
+            params=self._with_query_options(
                 params, advanced=advanced, all_status=all_status
             ),
         )
@@ -150,7 +150,7 @@ class OrganizationsClient(RorResourceClient[Organization]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
         advanced: str | None = None,
@@ -187,7 +187,7 @@ class OrganizationsClient(RorResourceClient[Organization]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
         advanced: str | None = None,
         all_status: bool = False,
@@ -232,7 +232,7 @@ class OrganizationsClient(RorResourceClient[Organization]):
         return await super().count(
             filters,
             query=query,
-            params=self.with_query_options(
+            params=self._with_query_options(
                 params, advanced=advanced, all_status=all_status
             ),
         )
@@ -250,7 +250,7 @@ class OrganizationsClient(RorResourceClient[Organization]):
         response = await self._client.request(
             "GET", self.path, params={"affiliation": text}
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return [
             validate_model(
                 AffiliationMatch,
@@ -258,7 +258,7 @@ class OrganizationsClient(RorResourceClient[Organization]):
                 request=attached_request(response),
                 response=response,
             )
-            for record in self._client.unwrapper.results(body)
+            for record in self._client._unwrapper.results(body)
         ]
 
     async def find_by_external_id(

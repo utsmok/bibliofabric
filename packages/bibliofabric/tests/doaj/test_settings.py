@@ -1,6 +1,6 @@
 """Settings: defaults, environment prefix, cached loader (both variants)."""
 
-from bibliofabric.doaj import DoajSettings, get_settings
+from bibliofabric.doaj import DoajSettings
 
 PREFIX_VARS = [
     "DOAJ_CONNECT_TIMEOUT",
@@ -48,17 +48,6 @@ def test_unrelated_prefix_is_ignored(monkeypatch, tmp_path):
     monkeypatch.setenv("DOAJX_MAX_CONCURRENCY", "1")
     monkeypatch.setenv("ROR_MAX_CONCURRENCY", "1")
     assert DoajSettings().max_concurrency == 2
-
-
-def test_get_settings_is_cached(monkeypatch, tmp_path):
-    _clear_env(monkeypatch)
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("DOAJ_MAX_CONCURRENCY", "2")
-    get_settings.cache_clear()
-    assert get_settings().max_concurrency == 2
-    monkeypatch.setenv("DOAJ_MAX_CONCURRENCY", "3")
-    assert get_settings().max_concurrency == 2
-    get_settings.cache_clear()
 
 
 def test_user_agent_names_the_package(monkeypatch, tmp_path):

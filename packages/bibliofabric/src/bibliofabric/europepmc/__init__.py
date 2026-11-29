@@ -1,33 +1,20 @@
 """bibliofabric.europepmc: Python interface for the Europe PMC REST web services."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
-from ._async.annotations import AnnotationsClient
-from ._async.articles import ArticlesClient, split_article_id
+from ._async.annotations import AnnotationsResource
+from ._async.articles import ArticlesResource, split_article_id
 from ._async.client import EuropePmcClient
-from ._async.grants import GrantsClient
-from ._async.preprints import PPR_SOURCE, PreprintsClient
-from ._async.profiles import ProfilesClient
-from ._async.search import ResultType, SearchClient
-from ._sync.annotations import AnnotationsSyncClient
-from ._sync.articles import ArticlesSyncClient
+from ._async.grants import GrantsResource
+from ._async.preprints import PPR_SOURCE, PreprintsResource
+from ._async.profiles import ProfilesResource
+from ._async.search import ResultType, SearchResource
+from ._sync.annotations import AnnotationsSyncResource
+from ._sync.articles import ArticlesSyncResource
 from ._sync.client import EuropePmcSyncClient
-from ._sync.grants import GrantsSyncClient
-from ._sync.preprints import PreprintsSyncClient
-from ._sync.profiles import ProfilesSyncClient
-from ._sync.search import SearchSyncClient
-from .config import EuropePmcSettings, get_settings
+from ._sync.grants import GrantsSyncResource
+from ._sync.preprints import PreprintsSyncResource
+from ._sync.profiles import ProfilesSyncResource
+from ._sync.search import SearchSyncResource
+from .config import EuropePmcSettings
 from .models import (
     Annotation,
     AnnotationPage,
@@ -115,28 +102,24 @@ from .models import (
     SubsetList,
     XmlDocument,
 )
-from .unwrapper import EuropePmcUnwrapper
 
 __all__ = [
     "Annotation",
     "AnnotationPage",
     "AnnotationTag",
-    "AnnotationsClient",
-    "AnnotationsSyncClient",
-    "APIError",
+    "AnnotationsResource",
+    "AnnotationsSyncResource",
     "ArticleAnnotations",
     "ArticleGrant",
     "ArticleStatusInput",
-    "ArticlesClient",
-    "ArticlesSyncClient",
-    "AuthError",
+    "ArticlesResource",
+    "ArticlesSyncResource",
     "Author",
     "AuthorAffiliation",
     "AuthorAffiliationDetailsList",
     "AuthorId",
     "AuthorIdList",
     "AuthorList",
-    "BibliofabricError",
     "Chemical",
     "ChemicalList",
     "Citation",
@@ -144,7 +127,6 @@ __all__ = [
     "CitationsResponse",
     "CommentCorrection",
     "CommentCorrectionList",
-    "ConfigurationError",
     "DataLinkCategory",
     "DataLinkList",
     "DataLinkListEnvelope",
@@ -164,17 +146,16 @@ __all__ = [
     "FullTextIdList",
     "FullTextUrl",
     "FullTextUrlList",
-    "get_settings",
     "GrantFunder",
     "GrantInfo",
     "GrantPerson",
     "GrantRecord",
     "GrantRecordList",
-    "GrantsClient",
+    "GrantsResource",
     "GrantsList",
     "GrantsRequest",
     "GrantsResponse",
-    "GrantsSyncClient",
+    "GrantsSyncResource",
     "Journal",
     "JournalInfo",
     "KeywordList",
@@ -192,25 +173,21 @@ __all__ = [
     "MeshHeadingList",
     "MeshQualifier",
     "MeshQualifierList",
-    "NetworkError",
-    "NotFoundError",
-    "Page",
     "PPR_SOURCE",
-    "PreprintsClient",
-    "PreprintsSyncClient",
+    "PreprintsResource",
+    "PreprintsSyncResource",
     "ProfileList",
     "ProfileRequest",
-    "ProfilesClient",
+    "ProfilesResource",
     "ProfileResponse",
-    "ProfilesSyncClient",
+    "ProfilesSyncResource",
     "ProfileSourceCount",
-    "RateLimitError",
     "ReferenceList",
     "ReferencesResponse",
     "RelationshipType",
     "ResultType",
-    "SearchClient",
-    "SearchSyncClient",
+    "SearchResource",
+    "SearchSyncResource",
     "SearchRequest",
     "SearchResponse",
     "SearchResult",
@@ -227,10 +204,7 @@ __all__ = [
     "EuropePmcClient",
     "EuropePmcSettings",
     "EuropePmcSyncClient",
-    "EuropePmcUnwrapper",
     "Subset",
     "SubsetList",
-    "TimeoutError",
-    "ValidationError",
     "XmlDocument",
 ]

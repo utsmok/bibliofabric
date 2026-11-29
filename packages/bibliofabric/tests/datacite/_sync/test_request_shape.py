@@ -3,6 +3,7 @@
 
 import pytest
 
+from bibliofabric import APIError, ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.datacite import (
     ClientPrefixFilters,
     DataCiteSyncClient,
@@ -10,12 +11,6 @@ from bibliofabric.datacite import (
     PrefixFilters,
     ProviderPrefixFilters,
     RepositoryFilters,
-)
-from bibliofabric.exceptions import (
-    APIError,
-    ConfigurationError,
-    NotFoundError,
-    ValidationError,
 )
 
 from ..conftest import (

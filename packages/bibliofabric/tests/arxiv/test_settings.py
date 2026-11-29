@@ -1,6 +1,6 @@
 """Settings: defaults, environment prefix, cached loader (both variants)."""
 
-from bibliofabric.arxiv import ArxivSettings, get_settings
+from bibliofabric.arxiv import ArxivSettings
 
 PREFIX_VARS = [
     "ARXIV_FOLLOW_REDIRECTS",
@@ -32,10 +32,3 @@ def test_environment_prefix(monkeypatch, tmp_path):
     settings = ArxivSettings()
     assert settings.max_requests_per_second == 0.2
     assert settings.timeout == 12.0
-
-
-def test_get_settings_is_cached(monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)
-    get_settings.cache_clear()
-    assert get_settings() is get_settings()
-    get_settings.cache_clear()

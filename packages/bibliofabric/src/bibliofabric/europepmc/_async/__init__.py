@@ -1,21 +1,21 @@
 """Async Europe PMC resource clients; the sync twins are generated."""
 
-from .annotations import AnnotationsClient
-from .articles import ArticlesClient, split_article_id
+from .annotations import AnnotationsResource
+from .articles import ArticlesResource, split_article_id
 from .client import EuropePmcClient
-from .grants import GrantsClient
-from .preprints import PPR_SOURCE, PreprintsClient
-from .profiles import ProfilesClient
-from .search import ResultType, SearchClient
+from .grants import GrantsResource
+from .preprints import PPR_SOURCE, PreprintsResource
+from .profiles import ProfilesResource
+from .search import ResultType, SearchResource
 
 __all__ = [
-    "AnnotationsClient",
-    "ArticlesClient",
+    "AnnotationsResource",
+    "ArticlesResource",
     "PPR_SOURCE",
-    "PreprintsClient",
-    "ProfilesClient",
+    "PreprintsResource",
+    "ProfilesResource",
     "ResultType",
-    "SearchClient",
+    "SearchResource",
     "EuropePmcClient",
     "split_article_id",
 ]

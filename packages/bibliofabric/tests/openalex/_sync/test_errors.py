@@ -3,12 +3,8 @@
 
 import pytest
 
-from bibliofabric.openalex import (
-    NotFoundError,
-    OpenAlexSyncClient,
-    RateLimitError,
-    ValidationError,
-)
+from bibliofabric import NotFoundError, RateLimitError, ValidationError
+from bibliofabric.openalex import OpenAlexSyncClient
 
 from ..conftest import entity, envelope
 
@@ -69,7 +65,7 @@ def test_record_validation_failure_maps_to_validation_error(client, httpx_mock):
 def test_iterate_skip_mode_records_failures(client, httpx_mock):
     good = entity("W1")
     httpx_mock.add_response(json=envelope([42, good]))
-    failures: list[tuple[dict, Exception]] = []
+    failures: list[ValidationError] = []
     collected = [
         work for work in client.works.iterate(on_error="skip", failures=failures)
     ]
@@ -80,7 +76,7 @@ def test_iterate_skip_mode_records_failures(client, httpx_mock):
 def test_works_search_skip_mode_records_failures(client, httpx_mock):
     good = entity("W1")
     httpx_mock.add_response(json=envelope([42, good], count=2))
-    failures: list[tuple[dict, Exception]] = []
+    failures: list[ValidationError] = []
     page = client.works.search(on_error="skip", failures=failures)
     assert [work.id for work in page.results] == [good["id"]]
     assert len(failures) == 1

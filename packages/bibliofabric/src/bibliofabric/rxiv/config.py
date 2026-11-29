@@ -4,12 +4,10 @@ Loaded from environment variables prefixed with ``RXIV_`` and a ``.env``
 file in the working directory.
 """
 
-from functools import lru_cache
-
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
-from bibliofabric.config import BaseApiSettings
+from bibliofabric.config import BaseApiSettings, resolve_settings
 
 #: api.biorxiv.org publishes no rate limit. One request per second over one
 #: connection keeps a long harvest polite.
@@ -39,10 +37,9 @@ class RxivSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
 
 
-@lru_cache
 def get_settings() -> RxivSettings:
     """Return the process-wide settings, loaded once from the environment."""
     return RxivSettings()
 
 
-__all__ = ["RxivSettings", "get_settings"]
+__all__ = ["RxivSettings", "resolve_settings"]

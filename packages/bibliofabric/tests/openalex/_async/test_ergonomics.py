@@ -5,7 +5,8 @@ import json
 
 import pytest
 
-from bibliofabric.openalex import ConfigurationError, Link, LocationRecord
+from bibliofabric import ConfigurationError
+from bibliofabric.openalex import Link, LocationRecord
 
 from ..conftest import envelope, load_fixture
 

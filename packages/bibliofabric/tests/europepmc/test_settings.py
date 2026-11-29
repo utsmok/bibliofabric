@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.europepmc import EuropePmcSettings, get_settings
+from bibliofabric.europepmc import EuropePmcSettings
 
 PREFIX_VARS = [
     "EUROPEPMC_TIMEOUT",
@@ -49,16 +49,6 @@ def test_unrelated_prefix_is_ignored(monkeypatch, tmp_path):
     monkeypatch.setenv("EUROPEPMCX_MAX_CONCURRENCY", "1")
     monkeypatch.setenv("OPENALEX_MAX_CONCURRENCY", "1")
     assert EuropePmcSettings().max_concurrency == 2
-
-
-def test_get_settings_is_cached(monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("EUROPEPMC_MAX_CONCURRENCY", "2")
-    get_settings.cache_clear()
-    assert get_settings().max_concurrency == 2
-    monkeypatch.setenv("EUROPEPMC_MAX_CONCURRENCY", "3")
-    assert get_settings().max_concurrency == 2
-    get_settings.cache_clear()
 
 
 def test_user_agent_names_the_package(monkeypatch, tmp_path):

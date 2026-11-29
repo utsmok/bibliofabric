@@ -96,4 +96,37 @@ class JsonApiUnwrapper:
         return {key: value for key, value in body.items() if key != "data"}
 
 
-__all__ = ["JsonApiUnwrapper", "ResponseUnwrapper"]
+class NullUnwrapper:
+    """Unwrapper for APIs whose JSON body is already the record or record list.
+
+    Use it when a client reads responses directly and ships no envelope logic:
+    ``item`` returns the body, ``results`` returns the body when it is a list
+    of objects (else ``[]``), and ``total``, ``next_cursor``, and ``meta``
+    report nothing. ``BaseApiClient`` defaults to it, so clients without an
+    envelope pass no ``unwrapper=`` at all.
+    """
+
+    def item(self, body: Any) -> dict[str, Any]:
+        """Return the body when it is an object, else ``{}``."""
+        return body if isinstance(body, dict) else {}
+
+    def results(self, body: Any) -> list[dict[str, Any]]:
+        """Return the body's object members when it is a list, else ``[]``."""
+        if isinstance(body, list):
+            return [item for item in body if isinstance(item, dict)]
+        return []
+
+    def total(self, body: Any) -> int | None:
+        """Return ``None``; a flat body carries no total."""
+        return None
+
+    def next_cursor(self, body: Any) -> str | None:
+        """Return ``None``; a flat body carries no cursor."""
+        return None
+
+    def meta(self, body: Any) -> dict[str, Any]:
+        """Return ``{}``; a flat body carries no envelope metadata."""
+        return {}
+
+
+__all__ = ["JsonApiUnwrapper", "NullUnwrapper", "ResponseUnwrapper"]

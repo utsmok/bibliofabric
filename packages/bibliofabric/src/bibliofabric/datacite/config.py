@@ -4,8 +4,6 @@ Loaded from environment variables prefixed with ``DATACITE_`` and a
 ``.env`` file in the working directory.
 """
 
-from functools import lru_cache
-
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
@@ -41,7 +39,6 @@ class DataCiteSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
 
 
-@lru_cache
 def get_settings() -> DataCiteSettings:
     """Return the process-wide settings, loaded once from the environment."""
     return DataCiteSettings()

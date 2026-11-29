@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.rxiv import ConfigurationError
+from bibliofabric import ConfigurationError
 
 from ..conftest import envelope, load_fixture
 

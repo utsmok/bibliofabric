@@ -7,24 +7,25 @@ from functools import cached_property
 import httpx
 from pydantic import SecretStr
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
 from bibliofabric.auth import (
     AuthStrategy,
     ClientCredentialsAuth,
     NoAuth,
     StaticTokenAuth,
 )
+from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import ConfigurationError
 
-from ..config import OrcidSettings, get_settings
+from ..config import OrcidSettings
 from ..dialect import ORCID_API_BASE_URL, ORCID_READ_PUBLIC_SCOPE, ORCID_TOKEN_URL
 from ..unwrapper import OrcidUnwrapper
 from .resources import (
-    ActivitiesSyncClient,
-    ExpandedSearchSyncClient,
-    PersonSyncClient,
-    RecordSyncClient,
-    SolrSearchSyncClient,
+    ActivitiesSyncResource,
+    ExpandedSearchSyncResource,
+    PersonSyncResource,
+    RecordSyncResource,
+    SolrSearchSyncResource,
 )
 
 logger = logging.getLogger(__name__)
@@ -66,12 +67,12 @@ def _resolve_auth(settings: OrcidSettings) -> AuthStrategy:
     return NoAuth()
 
 
-class OrcidSyncClient(SyncBaseApiClient):
+class OrcidSyncClient(BaseApiSyncClient):
     """Client for the ORCID Public API v3.0.
 
     Reads need no credentials. The client sends ``Accept: application/json``
     on every request; methods such as
-    :meth:`RecordClient.representation` ask for another representation and
+    :meth:`RecordResource.representation` ask for another representation and
     return the body as text. A token lifts the public API daily read quota
     from 25,000 to 100,000 reads (registered public API clients only).
     ``settings.access_token`` travels as a bearer header. Without it, a
@@ -110,18 +111,16 @@ class OrcidSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        overrides: dict[str, str | SecretStr] = {}
-        if access_token is not None:
-            overrides["access_token"] = SecretStr(access_token)
-        if client_id is not None:
-            overrides["client_id"] = client_id
-        if client_secret is not None:
-            overrides["client_secret"] = SecretStr(client_secret)
-        if mailto is not None:
-            overrides["mailto"] = mailto
-        if overrides:
-            resolved = resolved.model_copy(update=overrides)
+        resolved = resolve_settings(
+            settings,
+            OrcidSettings,
+            mailto=mailto,
+            access_token=SecretStr(access_token) if access_token is not None else None,
+            client_id=client_id,
+            client_secret=SecretStr(client_secret)
+            if client_secret is not None
+            else None,
+        )
         super().__init__(
             base_url=base_url or ORCID_API_BASE_URL,
             settings=resolved,
@@ -132,34 +131,34 @@ class OrcidSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @cached_property
-    def record(self) -> RecordSyncClient:
+    def record(self) -> RecordSyncResource:
         """The record summary resource."""
-        return RecordSyncClient(self)
+        return RecordSyncResource(self)
 
     @cached_property
-    def person(self) -> PersonSyncClient:
+    def person(self) -> PersonSyncResource:
         """The person section and its sub-sections."""
-        return PersonSyncClient(self)
+        return PersonSyncResource(self)
 
     @cached_property
-    def activities(self) -> ActivitiesSyncClient:
+    def activities(self) -> ActivitiesSyncResource:
         """The activities summary, its sections, and single items."""
-        return ActivitiesSyncClient(self)
+        return ActivitiesSyncResource(self)
 
     @cached_property
-    def expanded_search(self) -> ExpandedSearchSyncClient:
+    def expanded_search(self) -> ExpandedSearchSyncResource:
         """The expanded search route with profile fields per result."""
-        return ExpandedSearchSyncClient(self)
+        return ExpandedSearchSyncResource(self)
 
     @cached_property
-    def search(self) -> SolrSearchSyncClient:
+    def search(self) -> SolrSearchSyncResource:
         """The Solr-compatible search route."""
-        return SolrSearchSyncClient(self)
+        return SolrSearchSyncResource(self)
 
 
 __all__ = ["OrcidSyncClient"]

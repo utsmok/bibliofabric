@@ -1,6 +1,6 @@
 # Resources
 
-`ResourceClient[E]` is a generic client for one API endpoint. Declare the
+`Resource[E]` is a generic client for one API endpoint. Declare the
 endpoint path, the entity model, and the query dialect; override hook methods
 where the API deviates from the defaults. Both `path=` and `dialect=` may also
 be overridden per instance in the constructor.
@@ -8,7 +8,7 @@ be overridden per instance in the constructor.
 ```python
 from pydantic import BaseModel
 
-from bibliofabric import QueryDialect, ResourceClient
+from bibliofabric import QueryDialect, Resource
 
 
 class Work(BaseModel):
@@ -18,7 +18,7 @@ class Work(BaseModel):
 DIALECT = QueryDialect(page_size_param="per-page", max_page_size=100)
 
 
-class Works(ResourceClient[Work]):
+class Works(Resource[Work]):
     path = "works"
     model = Work
     dialect = DIALECT
@@ -47,7 +47,7 @@ validation failure too. It raises on the default path and lands in
 An error the unwrapper raises from the parsed body (an `APIError` for a wrong
 envelope, a `NotFoundError` for an error payload answered with HTTP 200)
 carries the request and response of the call, because an unwrapper sees only
-the body. A `ResourceClient` subclass that reads the body itself gets the same
+the body. A `Resource` subclass that reads the body itself gets the same
 by unwrapping inside `with self._unwrap_context(response):`.
 
 
@@ -55,10 +55,10 @@ by unwrapping inside `with self._unwrap_context(response):`.
 
 Override these methods on subclasses.
 
-`build_filter_params(filters)` changes the filter serialization; OpenAlex
-joins filters into one `filter` parameter. `format_sort(sort)` changes the
+`_build_filter_params(filters)` changes the filter serialization; OpenAlex
+joins filters into one `filter` parameter. `_format_sort(sort)` changes the
 sort parameter shape; Crossref splits `sort` and `order`.
-`build_batch_params(field, values)` changes the batch OR syntax; OpenAlex and
+`_build_batch_params(field, values)` changes the batch OR syntax; OpenAlex and
 OpenAIRE use pipe-separated values in one `filter` parameter, and Crossref
 repeats keys like `doi:a,doi:b`.
 
@@ -67,17 +67,17 @@ repeats keys like `doi:a,doi:b`.
 path-encoded batch endpoints while keeping chunking, deduplication,
 concurrency, validation, `on_error`/`failures`, and keying.
 
-`normalize_id(value)` returns the canonical identifier form; the DOI default
-uses `bibliofabric.ids.normalize_doi`. `record_keys(entity, field)` returns
-the normalized keys an entity matches in `batch_get`. `item_path(id)` builds
+`_normalize_id(value)` returns the canonical identifier form; the DOI default
+uses `bibliofabric.ids.normalize_doi`. `_record_keys(entity, field)` returns
+the normalized keys an entity matches in `batch_get`. `_item_path(id)` builds
 the single-entity path; the default URL-encodes the id.
 
-`default_params()` returns the query parameters sent with every list request
+`_default_params()` returns the query parameters sent with every list request
 (`search()`, `iterate()`, `count()`, and each `batch_get` chunk), `{}` by
 default. Filter parameters and caller-supplied `params=` take precedence, so
 the hook is for API-wide requirements such as Europe PMC's `format=json`.
 
-`search_path(query)` returns the route for search, `iterate()`, `count()`,
+`_search_path(query)` returns the route for search, `iterate()`, `count()`,
 and batch requests; the default returns `self.path`. Override it for APIs
 that carry the query in the path (DOAJ's `/search/journals/{query}`). With
 such an override, `query=` is accepted even when `dialect.query_param` is
@@ -91,15 +91,15 @@ wrappers for those belong on resource subclasses.
 
 ## Unsupported operations
 
-`ResourceClient` entry points that a route cannot serve should fail before
+`Resource` entry points that a route cannot serve should fail before
 any HTTP call. Assign the `unsupported_operation` marker exported from
 `bibliofabric` to the method on the subclass:
 
 ```python
-from bibliofabric import ResourceClient, unsupported_operation
+from bibliofabric import Resource, unsupported_operation
 
 
-class OrcidWorks(ResourceClient):
+class OrcidWorks(Resource):
     count = unsupported_operation("count")
 ```
 

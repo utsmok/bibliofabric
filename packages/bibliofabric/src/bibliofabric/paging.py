@@ -2,7 +2,7 @@
 
 A :class:`QueryDialect` describes how one API expresses paging, sorting, free
 text search, and field selection. :class:`Page` is the uniform result of
-``ResourceClient.search()``.
+``Resource.search()``.
 """
 
 from collections.abc import Iterator
@@ -27,21 +27,21 @@ class QueryDialect:
     bulk search).
     """
 
-    page_size_param: str | None = "per_page"
+    page_size_param: str | None = None
     max_page_size: int = 100
     default_page_size: int = 25
     iterate_page_size: int | None = None
     """Page size ``iterate()`` uses when the caller passes none; falls back to ``default_page_size``."""
     count_page_size: int = 1
     """Page size ``count()`` requests (e.g. ``0`` for APIs supporting zero-row count queries)."""
-    page_param: str | None = "page"
+    page_param: str | None = None
     page_start: int = 1
     offset_param: str | None = None
     max_offset: int | None = None
     """Maximum allowed offset for page/offset paging; ``None`` means unbounded."""
     cursor_param: str | None = None
-    cursor_start: str | None = "*"
-    sort_param: str | None = "sort"
+    cursor_start: str | None = None
+    sort_param: str | None = None
     query_param: str | None = None
     select_param: str | None = None
 
@@ -76,16 +76,16 @@ class QueryDialect:
 
 @dataclass(frozen=True, slots=True)
 class Page[E]:
-    """Uniform result envelope for ``ResourceClient.search()``.
+    """Uniform result envelope for ``Resource.search()``.
 
     Iterating a page or taking its ``len()`` uses ``results``, so
     ``for work in page:`` walks the records of this page.
     """
 
     results: list[E]
-    total: int | None
-    next_cursor: str | None
-    page: int | None
+    total: int | None = None
+    next_cursor: str | None = None
+    page: int | None = None
     meta: dict[str, Any] = field(default_factory=dict)
     """The raw envelope minus the results, for API extras such as facets."""
 

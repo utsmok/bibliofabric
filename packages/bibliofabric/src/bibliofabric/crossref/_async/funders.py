@@ -7,17 +7,16 @@ from urllib.parse import quote
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, OnError
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.ids import normalize_doi
 from bibliofabric.paging import Page
 
-from ..filters import FunderFilters
 from ..models import Funder, Work
-from .dialect import CrossrefResourceClient
+from .dialect import CrossrefResource
 from .works import ScopedWorksResource
 
 
-class FundersResource(CrossrefResourceClient[Funder]):
+class FundersResource(CrossrefResource[Funder]):
     """Typed client for the Crossref ``/funders`` routes.
 
     Accepts plain ``query`` plus the ``location`` filter.
@@ -25,10 +24,9 @@ class FundersResource(CrossrefResourceClient[Funder]):
 
     path = "funders"
     model = Funder
-    filters_model = FunderFilters
     supports_filter = True
 
-    def normalize_id(self, value: str | int) -> str:
+    def _normalize_id(self, value: str | int) -> str:
         """Return the bare lowercase funder DOI."""
         return normalize_doi(str(value))
 
@@ -91,11 +89,11 @@ class FunderWorksResource(ScopedWorksResource):
             self._ids = [self._funder_id, *record.descendants]
         return self._ids
 
-    def build_filter_params(
+    def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
     ) -> dict[str, str]:
         if self._ids is None:
-            return super().build_filter_params(filters)
+            return super()._build_filter_params(filters)
         if isinstance(filters, BaseModel):
             merged = filters.model_dump(exclude_none=True, by_alias=True)
         elif filters is None:
@@ -107,7 +105,7 @@ class FunderWorksResource(ScopedWorksResource):
                 "Pass filters['funder'] or include_descendants=True, not both."
             )
         merged["funder"] = self._ids
-        return super().build_filter_params(merged)
+        return super()._build_filter_params(merged)
 
     async def search(
         self,
@@ -120,7 +118,7 @@ class FunderWorksResource(ScopedWorksResource):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[Work]:
         await self._funder_ids()

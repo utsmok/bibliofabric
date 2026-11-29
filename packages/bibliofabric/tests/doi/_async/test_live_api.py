@@ -8,6 +8,7 @@ credentials. Each test fetches the same real records its fixture in
 import pytest
 
 import bibliofabric
+from bibliofabric import NotFoundError
 from bibliofabric.doi import (
     BIBTEX,
     CSL_JSON,
@@ -17,7 +18,6 @@ from bibliofabric.doi import (
     UNIXREF_XML,
     DoiClient,
     DoiSettings,
-    NotFoundError,
 )
 
 pytestmark = pytest.mark.live_api

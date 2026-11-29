@@ -255,7 +255,7 @@ class ValidationError(BibliofabricError):
         self,
         message: str,
         *,
-        raw: object,
+        raw: Any,
         error: Exception,
         model_name: str | None = None,
         request: httpx.Request | None = None,

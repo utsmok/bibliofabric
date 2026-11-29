@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.ror import RorSettings, get_settings
+from bibliofabric.ror import RorSettings
 
 PREFIX_VARS = [
     "ROR_TIMEOUT",
@@ -77,15 +77,6 @@ def test_unrelated_prefix_is_ignored(monkeypatch):
     monkeypatch.setenv("RORX_MAX_CONCURRENCY", "1")
     monkeypatch.setenv("OPENALEX_MAX_CONCURRENCY", "1")
     assert RorSettings().max_concurrency == 5
-
-
-def test_get_settings_is_cached(monkeypatch):
-    monkeypatch.setenv("ROR_MAX_CONCURRENCY", "2")
-    get_settings.cache_clear()
-    assert get_settings().max_concurrency == 2
-    monkeypatch.setenv("ROR_MAX_CONCURRENCY", "3")
-    assert get_settings().max_concurrency == 2
-    get_settings.cache_clear()
 
 
 def test_user_agent_names_the_package():

@@ -17,7 +17,7 @@ from ..dialect import (
 from ..models import RorDump
 
 
-class DumpsClient:
+class DumpsResource:
     """Access to the ROR data dumps in the ``ror-data`` Zenodo community."""
 
     def __init__(self, client: BaseApiClient) -> None:
@@ -56,7 +56,7 @@ class DumpsClient:
                     "page": page,
                 },
             )
-            records, total = _hits(self._client.parse_json(response), response)
+            records, total = _hits(self._client._parse_body(response), response)
             if not records:
                 break
             dumps.extend(
@@ -86,7 +86,7 @@ class DumpsClient:
         )
         return validate_model(
             RorDump,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
@@ -129,4 +129,4 @@ def _hits(body: object, response: httpx.Response) -> tuple[list[Any], int | None
     return records, None
 
 
-__all__ = ["DumpsClient"]
+__all__ = ["DumpsResource"]

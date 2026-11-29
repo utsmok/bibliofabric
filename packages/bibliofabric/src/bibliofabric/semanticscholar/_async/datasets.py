@@ -8,7 +8,7 @@ from ..models import DatasetDiffList, DatasetMetadata, Release
 from .resources import id_path
 
 
-class DatasetsClient:
+class DatasetsResource:
     """Client for the ``/datasets/v1`` routes.
 
     A release is a dated snapshot of the whole Academic Graph. Listing
@@ -28,7 +28,7 @@ class DatasetsClient:
         response = await self._client.request(
             "GET", f"{SEMANTICSCHOLAR_DATASETS_BASE_URL}/release"
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, list):
             raise APIError(
                 "GET /datasets/v1/release answered without a list.",
@@ -47,7 +47,7 @@ class DatasetsClient:
             "GET",
             f"{SEMANTICSCHOLAR_DATASETS_BASE_URL}/release/{id_path(release_id)}",
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         release = validate_model(
             Release,
             body,
@@ -78,7 +78,7 @@ class DatasetsClient:
             f"{SEMANTICSCHOLAR_DATASETS_BASE_URL}/release/{id_path(release_id)}"
             f"/dataset/{id_path(name)}",
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             DatasetMetadata,
             body,
@@ -103,7 +103,7 @@ class DatasetsClient:
             f"{SEMANTICSCHOLAR_DATASETS_BASE_URL}/diffs/{id_path(start_release)}"
             f"/to/{id_path(end_release)}/{id_path(dataset_name)}",
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             DatasetDiffList,
             body,
@@ -112,4 +112,4 @@ class DatasetsClient:
         )
 
 
-__all__ = ["DatasetsClient"]
+__all__ = ["DatasetsResource"]

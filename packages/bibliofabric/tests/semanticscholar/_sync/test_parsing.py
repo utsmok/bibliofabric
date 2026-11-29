@@ -13,12 +13,12 @@ from bibliofabric.semanticscholar import (
     Patent,
     PatentCitations,
     Reference,
-    SemanticScholarUnwrapper,
     Snippet,
     SnippetOffset,
     SnippetPaper,
     SnippetSearchResult,
 )
+from bibliofabric.semanticscholar.unwrapper import SemanticScholarUnwrapper
 
 from ..conftest import load_fixture
 

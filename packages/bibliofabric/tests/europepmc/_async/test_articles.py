@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
+from bibliofabric import ConfigurationError, NotFoundError, ValidationError
 
 from ..conftest import (
     FIXTURES,

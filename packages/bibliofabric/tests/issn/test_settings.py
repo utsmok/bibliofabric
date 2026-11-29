@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.issn import IssnSettings, get_settings
+from bibliofabric.issn import IssnSettings
 
 #: Every ``ISSN_`` variable the settings read, so the suite never
 #: depends on the shell.
@@ -52,16 +52,6 @@ def test_unrelated_prefix_is_ignored(monkeypatch, tmp_path):
     monkeypatch.setenv("ISSNX_MAX_CONCURRENCY", "1")
     monkeypatch.setenv("OPENALEX_MAX_CONCURRENCY", "1")
     assert IssnSettings(_env_file=None).max_concurrency == 2
-
-
-def test_get_settings_is_cached(monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("ISSN_MAX_CONCURRENCY", "3")
-    get_settings.cache_clear()
-    assert get_settings().max_concurrency == 3
-    monkeypatch.setenv("ISSN_MAX_CONCURRENCY", "4")
-    assert get_settings().max_concurrency == 3
-    get_settings.cache_clear()
 
 
 def test_user_agent_names_the_package(monkeypatch, tmp_path):

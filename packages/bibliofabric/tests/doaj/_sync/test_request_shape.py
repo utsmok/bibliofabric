@@ -3,8 +3,7 @@
 
 import pytest
 
-from bibliofabric.doaj import ConfigurationError, NotFoundError
-from bibliofabric.exceptions import ValidationError
+from bibliofabric import ConfigurationError, NotFoundError, ValidationError
 
 from ..conftest import envelope, journal, load_fixture
 
@@ -162,7 +161,7 @@ def test_meta_carries_the_envelope_extras(client, httpx_mock):
 
 def test_bad_records_are_reported(client, httpx_mock):
     httpx_mock.add_response(json=envelope([{"id": "no-bibjson"}]))
-    failures: list[tuple[dict, Exception]] = []
+    failures: list[ValidationError] = []
     records = [
         record
         for record in client.journals.iterate(
@@ -171,7 +170,7 @@ def test_bad_records_are_reported(client, httpx_mock):
     ]
     assert records == []
     assert len(failures) == 1
-    assert "bibjson" in str(failures[0][1])
+    assert "bibjson" in str(failures[0])
 
 
 def test_get_journal_by_record_id(client, httpx_mock):

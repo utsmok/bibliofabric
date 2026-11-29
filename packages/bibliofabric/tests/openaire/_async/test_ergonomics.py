@@ -2,13 +2,8 @@
 
 import pytest
 
-from bibliofabric.openaire import (
-    RELATION_INVERSES,
-    ConfigurationError,
-    LinksResource,
-    NotFoundError,
-    relation_inverse,
-)
+from bibliofabric import ConfigurationError, NotFoundError
+from bibliofabric.openaire import RELATION_INVERSES, LinksResource, relation_inverse
 
 from .conftest import json_response, load, params_of
 
@@ -138,9 +133,9 @@ async def test_find_variants_forwards_page_size(httpx_mock, client):
 
 
 async def test_item_path_accepts_int_and_rejects_empty(client):
-    assert client.research_products.item_path(12345) == "v3/research-products/12345"
+    assert client.research_products._item_path(12345) == "v3/research-products/12345"
     with pytest.raises(ConfigurationError, match="non-empty id"):
-        client.research_products.item_path("   ")
+        client.research_products._item_path("   ")
 
 
 async def test_product_get_resolves_doi_through_ids_filter(httpx_mock, client):

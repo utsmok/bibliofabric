@@ -71,11 +71,11 @@ status = await client.rate_limit()
 print(status.rate_limit.daily_remaining_usd)
 ```
 
-`rate_limit()` reads the key from settings and never stores the echoed key value. Every HTTP response also updates `client.last_rate_limit_headers` with any `x-ratelimit-*` headers returned by OpenAlex.
+`rate_limit()` reads the key from settings and never stores the echoed key value. Every HTTP response also updates `client._last_rate_limit_headers` with any `x-ratelimit-*` headers returned by OpenAlex.
 
 ### Credit and cost headers
 
-Every response tells you what the request cost and what is left of the daily budget. `client.last_rate_limit_headers` holds these headers from the most recent response, with lower-case names and string values. OpenAlex sent the following headers on 2026-11-28:
+Every response tells you what the request cost and what is left of the daily budget. `client._last_rate_limit_headers` holds these headers from the most recent response, with lower-case names and string values. OpenAlex sent the following headers on 2026-11-28:
 
 | Header | Meaning | Example |
 |---|---|---|
@@ -95,7 +95,7 @@ Read the cost of each request after it returns:
 
 ```python
 page = await client.works.search({"publication_year": 2024})
-headers = client.last_rate_limit_headers
+headers = client._last_rate_limit_headers
 print(headers.get("x-ratelimit-cost-usd"), headers.get("x-ratelimit-remaining-usd"))
 ```
 

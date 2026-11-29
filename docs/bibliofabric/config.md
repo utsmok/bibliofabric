@@ -29,7 +29,7 @@ Each client library exposes one `get_settings()` function decorated with
 | `max_retry_wait` | 60.0 | Upper bound on a single retry wait (`>= 0`) |
 | `max_requests_per_second` | None | Default-class client-side rate limit (`> 0`); `None` disables it |
 | `max_concurrency` | 10 | Shared concurrent requests bound (`> 0`); also auto-sizes connection pools |
-| `rate_limits` | `{}` | Optional per-class rates (`dict[str, float \| None]`) used with `BaseApiClient.rate_class()` |
+| `rate_limits` | `{}` | Optional per-class rates (`dict[str, float \| None]`) used with `BaseApiClient._rate_class()` |
 | `user_agent` | None | Overrides the default User-Agent |
 | `mailto` | None | Contact address, added to the User-Agent |
 

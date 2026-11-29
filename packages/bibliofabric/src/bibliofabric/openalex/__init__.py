@@ -1,43 +1,30 @@
 """bibliofabric.openalex: Python interface for the OpenAlex API."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
-from ._async.authors import AuthorsClient
-from ._async.awards import AwardsClient
+from ._async.authors import AuthorsResource
+from ._async.awards import AwardsResource
 from ._async.client import OpenAlexClient
-from ._async.funders import FundersClient
-from ._async.institutions import InstitutionsClient
-from ._async.keywords import KeywordsClient
-from ._async.links import LinksClient
-from ._async.locations import LocationsClient
-from ._async.publishers import PublishersClient
-from ._async.sources import SourcesClient
-from ._async.topics import TopicsClient
-from ._async.works import WorksClient
+from ._async.funders import FundersResource
+from ._async.institutions import InstitutionsResource
+from ._async.keywords import KeywordsResource
+from ._async.links import LinksResource
+from ._async.locations import LocationsResource
+from ._async.publishers import PublishersResource
+from ._async.sources import SourcesResource
+from ._async.topics import TopicsResource
+from ._async.works import WorksResource
 from ._helpers import reconstruct_abstract
-from ._sync.authors import AuthorsSyncClient
-from ._sync.awards import AwardsSyncClient
+from ._sync.authors import AuthorsSyncResource
+from ._sync.awards import AwardsSyncResource
 from ._sync.client import OpenAlexSyncClient
-from ._sync.funders import FundersSyncClient
-from ._sync.institutions import InstitutionsSyncClient
-from ._sync.keywords import KeywordsSyncClient
-from ._sync.links import LinksSyncClient
-from ._sync.locations import LocationsSyncClient
-from ._sync.publishers import PublishersSyncClient
-from ._sync.sources import SourcesSyncClient
-from ._sync.topics import TopicsSyncClient
-from ._sync.works import WorksSyncClient
+from ._sync.funders import FundersSyncResource
+from ._sync.institutions import InstitutionsSyncResource
+from ._sync.keywords import KeywordsSyncResource
+from ._sync.links import LinksSyncResource
+from ._sync.locations import LocationsSyncResource
+from ._sync.publishers import PublishersSyncResource
+from ._sync.sources import SourcesSyncResource
+from ._sync.topics import TopicsSyncResource
+from ._sync.works import WorksSyncResource
 from .config import OpenAlexSettings
 from .filters import (
     AuthorsFilters,
@@ -74,63 +61,53 @@ __all__ = [
     "OpenAlexClient",
     "OpenAlexSettings",
     "OpenAlexSyncClient",
-    "APIError",
-    "AuthError",
     "Author",
-    "AuthorsClient",
+    "AuthorsResource",
     "AuthorsFilters",
-    "AuthorsSyncClient",
+    "AuthorsSyncResource",
     "AutocompleteResult",
     "Award",
-    "AwardsClient",
+    "AwardsResource",
     "AwardsFilters",
-    "AwardsSyncClient",
+    "AwardsSyncResource",
     "BaseEntity",
-    "BibliofabricError",
-    "ConfigurationError",
     "Funder",
-    "FundersClient",
+    "FundersResource",
     "FundersFilters",
-    "FundersSyncClient",
+    "FundersSyncResource",
     "GroupByBucket",
     "Institution",
-    "InstitutionsClient",
+    "InstitutionsResource",
     "InstitutionsFilters",
-    "InstitutionsSyncClient",
+    "InstitutionsSyncResource",
     "Keyword",
-    "KeywordsClient",
+    "KeywordsResource",
     "KeywordsFilters",
-    "KeywordsSyncClient",
+    "KeywordsSyncResource",
     "Link",
-    "LinksClient",
+    "LinksResource",
     "LinksFilters",
-    "LinksSyncClient",
+    "LinksSyncResource",
     "LocationRecord",
-    "LocationsClient",
+    "LocationsResource",
     "LocationsFilters",
-    "LocationsSyncClient",
-    "NetworkError",
-    "NotFoundError",
-    "Page",
+    "LocationsSyncResource",
     "Publisher",
-    "PublishersClient",
+    "PublishersResource",
     "PublishersFilters",
-    "PublishersSyncClient",
-    "RateLimitError",
+    "PublishersSyncResource",
     "RateLimitStatus",
     "Source",
-    "SourcesClient",
+    "SourcesResource",
     "SourcesFilters",
-    "SourcesSyncClient",
-    "TimeoutError",
+    "SourcesSyncResource",
     "Topic",
-    "TopicsClient",
+    "TopicsResource",
     "TopicsFilters",
-    "TopicsSyncClient",
-    "ValidationError",
+    "TopicsSyncResource",
     "Work",
-    "WorksClient",
+    "WorksResource",
     "WorksFilters",
-    "WorksSyncClient",
+    "WorksSyncResource",
     "reconstruct_abstract",
 ]

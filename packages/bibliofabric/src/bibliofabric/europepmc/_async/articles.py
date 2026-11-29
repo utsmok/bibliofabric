@@ -22,7 +22,7 @@ from ..models import (
     StatusUpdateResponse,
     XmlDocument,
 )
-from .resources import EUROPEPMC_LIST_DIALECT, EuropepmcResourceClient
+from .resources import EUROPEPMC_LIST_DIALECT, EuropePmcResource
 
 _PMID_URL_HOSTS = (
     "pubmed.ncbi.nlm.nih.gov/",
@@ -128,7 +128,7 @@ def _id_path(id: str) -> str:
     return quote(text, safe="")
 
 
-class ArticlesClient(EuropepmcResourceClient[SearchResult]):
+class ArticlesResource(EuropePmcResource[SearchResult]):
     """Client for the article routes: ``/article/{source}/{id}`` and friends.
 
     ``get("MED:23903748")`` returns the ``resultType=core`` record. Ids
@@ -154,7 +154,7 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
     count = unsupported_operation("count", use="client.search.count(query=...)")
 
     @override
-    def item_path(self, id: str | int) -> str:
+    def _item_path(self, id: str | int) -> str:
         """Return ``article/{source}/{id}`` for a combined article id."""
         source, bare = split_article_id(str(id))
         return f"{self.path}/{quote(source, safe='')}/{quote(bare, safe='')}"
@@ -223,21 +223,23 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
         Paging uses ``page`` and ``pageSize``; ``total`` is the reference
         count of the article.
         """
-        client = _ArticleListClient(self, str(id), "references", model=Citation)
+        client = _ArticleListResource(self, str(id), "references", model=Citation)
         return await client.search(page=page, page_size=page_size)
 
     async def citations(
         self, id: str, *, page: int | None = None, page_size: int | None = None
     ) -> Page[Citation]:
         """Fetch one page of the citation list (citing articles) of an article."""
-        client = _ArticleListClient(self, str(id), "citations", model=Citation)
+        client = _ArticleListResource(self, str(id), "citations", model=Citation)
         return await client.search(page=page, page_size=page_size)
 
     async def database_links(
         self, id: str, *, page: int | None = None, page_size: int | None = None
     ) -> Page[DatabaseLink]:
         """Fetch one page of the curated database cross-references of an article."""
-        client = _ArticleListClient(self, str(id), "databaseLinks", model=DatabaseLink)
+        client = _ArticleListResource(
+            self, str(id), "databaseLinks", model=DatabaseLink
+        )
         return await client.search(page=page, page_size=page_size)
 
     async def data_links(
@@ -263,7 +265,7 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
             f"{quote(source, safe='')}/{quote(bare, safe='')}/datalinks",
             params=params,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             DataLinksResponse,
             body,
@@ -289,7 +291,7 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
             f"{quote(source, safe='')}/{quote(bare, safe='')}/labsLinks",
             params=params,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             LabsLinksResponse,
             body,
@@ -339,7 +341,7 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
             headers={"Content-Type": "application/json"},
             retry=True,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             StatusUpdateResponse,
             body,
@@ -355,7 +357,7 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
             f"evaluations/{quote(source, safe='')}/{quote(bare, safe='')}",
             params={"format": "json"},
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             EvaluationsResponse,
             body,
@@ -420,12 +422,12 @@ _MESSAGE_RE = re.compile(r"<message>(.*?)</message>", re.DOTALL)
 _OPEN_ACCESS_RE = re.compile(r"<isOpenAccess>(.*?)</isOpenAccess>", re.DOTALL)
 
 
-class _ArticleListClient(EuropepmcResourceClient[Any]):
+class _ArticleListResource(EuropePmcResource[Any]):
     """Internal list client bound to one article sub-route."""
 
     def __init__(
         self,
-        owner: ArticlesClient,
+        owner: ArticlesResource,
         id: str,
         sub_path: str,
         *,
@@ -440,4 +442,4 @@ class _ArticleListClient(EuropepmcResourceClient[Any]):
         self.model = model
 
 
-__all__ = ["ArticlesClient", "split_article_id"]
+__all__ = ["ArticlesResource", "split_article_id"]

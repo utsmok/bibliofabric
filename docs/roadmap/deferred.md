@@ -4,7 +4,7 @@ This page lists everything that the clients left out, with the reason and the co
 
 ## Core framework
 
-Wave 1 needed two of the six planned core additions. `BaseApiClient.default_headers` sends per-client headers such as an `Accept` type, and `JsonApiUnwrapper` reads JSON:API envelopes. `bibliofabric.ids` gained normalizers for ISBN, ISNI, Wikidata, GND, and VIAF. The rest stays open.
+Wave 1 needed two of the six planned core additions. `BaseApiClient._default_headers` sends per-client headers such as an `Accept` type, and `JsonApiUnwrapper` reads JSON:API envelopes. `bibliofabric.ids` gained normalizers for ISBN, ISNI, Wikidata, GND, and VIAF. The rest stays open.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -18,7 +18,7 @@ Wave 1 needed two of the six planned core additions. `BaseApiClient.default_head
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| Client identification | ROR paused registration for client ids and enforces no client-id limit until it reopens. The documented tiers once registration resumes are 2,000 requests per 5 minutes with a `Client-Id` header and 50 without; the client sends no `Client-Id` header and paces itself to 6 requests per second. | ROR reopening registration. The client id then goes into `default_headers`. |
+| Client identification | ROR paused registration for client ids and enforces no client-id limit until it reopens. The documented tiers once registration resumes are 2,000 requests per 5 minutes with a `Client-Id` header and 50 without; the client sends no `Client-Id` header and paces itself to 6 requests per second. | ROR reopening registration. The client id then goes into `_default_headers`. |
 | Complete lists through the API | The API reaches at most 10,000 records per query and cannot OR two different filter keys. This is an upstream limit. | Nothing on our side. Use the data dumps, which the client reads. |
 | Searching external ids that contain a quote, a backslash, or a colon | The query parser of ROR rejects such values. | An upstream change. Pass bare ids. |
 

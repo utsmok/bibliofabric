@@ -3,8 +3,9 @@
 import httpx
 import pytest
 
+from bibliofabric import ConfigurationError
 from bibliofabric.auth import NoAuth, RefreshTokenAuth, StaticTokenAuth
-from bibliofabric.openaire import ConfigurationError, OpenAireClient, OpenAireSettings
+from bibliofabric.openaire import OpenAireClient, OpenAireSettings
 
 from .conftest import TOKEN_URL, json_response, load, make_settings, params_of
 

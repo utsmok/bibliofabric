@@ -8,12 +8,12 @@ the shared host.
 
 import pytest
 
+from bibliofabric import NotFoundError
 from bibliofabric.europepmc import (
     EuropePmcClient,
     EuropePmcSettings,
     EuropePmcSyncClient,
 )
-from bibliofabric.exceptions import NotFoundError
 
 pytestmark = pytest.mark.live_api
 

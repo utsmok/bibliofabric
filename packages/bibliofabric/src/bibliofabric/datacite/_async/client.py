@@ -6,20 +6,21 @@ from functools import cached_property
 import httpx
 
 from bibliofabric import BaseApiClient
+from bibliofabric.config import resolve_settings
 from bibliofabric.unwrap import JsonApiUnwrapper
 
-from ..config import DataCiteSettings, get_settings
+from ..config import DataCiteSettings
 from ..dialect import DATACITE_API_BASE_URL, DATACITE_HEARTBEAT_PATH
-from .dois import ActivitiesClient, DoisClient
-from .events import EventsClient
-from .graphql import GraphqlClient
+from .dois import ActivitiesResource, DoisResource
+from .events import EventsResource
+from .graphql import GraphqlResource
 from .registry import (
-    ClientPrefixesClient,
-    ClientsClient,
-    PrefixesClient,
-    ProviderPrefixesClient,
-    ProvidersClient,
-    RepositoriesClient,
+    ClientPrefixesResource,
+    ClientsResource,
+    PrefixesResource,
+    ProviderPrefixesResource,
+    ProvidersResource,
+    RepositoriesResource,
 )
 
 logger = logging.getLogger(__name__)
@@ -52,9 +53,7 @@ class DataCiteClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, DataCiteSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or DATACITE_API_BASE_URL,
             settings=resolved,
@@ -64,59 +63,59 @@ class DataCiteClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON:API representation."""
         return {"Accept": "application/vnd.api+json"}
 
     @cached_property
-    def dois(self) -> DoisClient:
+    def dois(self) -> DoisResource:
         """The DOIs resource client."""
-        return DoisClient(self)
+        return DoisResource(self)
 
     @cached_property
-    def activities(self) -> ActivitiesClient:
+    def activities(self) -> ActivitiesResource:
         """The global activities resource client."""
-        return ActivitiesClient(self)
+        return ActivitiesResource(self)
 
     @cached_property
-    def clients(self) -> ClientsClient:
+    def clients(self) -> ClientsResource:
         """The repository accounts resource client."""
-        return ClientsClient(self)
+        return ClientsResource(self)
 
     @cached_property
-    def client_prefixes(self) -> ClientPrefixesClient:
+    def client_prefixes(self) -> ClientPrefixesResource:
         """The client prefix assignments resource client."""
-        return ClientPrefixesClient(self)
+        return ClientPrefixesResource(self)
 
     @cached_property
-    def providers(self) -> ProvidersClient:
+    def providers(self) -> ProvidersResource:
         """The DataCite members resource client."""
-        return ProvidersClient(self)
+        return ProvidersResource(self)
 
     @cached_property
-    def provider_prefixes(self) -> ProviderPrefixesClient:
+    def provider_prefixes(self) -> ProviderPrefixesResource:
         """The provider prefix assignments resource client."""
-        return ProviderPrefixesClient(self)
+        return ProviderPrefixesResource(self)
 
     @cached_property
-    def repositories(self) -> RepositoriesClient:
+    def repositories(self) -> RepositoriesResource:
         """The re3data/OpenDOAR repository view resource client."""
-        return RepositoriesClient(self)
+        return RepositoriesResource(self)
 
     @cached_property
-    def prefixes(self) -> PrefixesClient:
+    def prefixes(self) -> PrefixesResource:
         """The DOI prefixes resource client."""
-        return PrefixesClient(self)
+        return PrefixesResource(self)
 
     @cached_property
-    def events(self) -> EventsClient:
+    def events(self) -> EventsResource:
         """The citation events resource client."""
-        return EventsClient(self)
+        return EventsResource(self)
 
     @cached_property
-    def graphql(self) -> GraphqlClient:
+    def graphql(self) -> GraphqlResource:
         """The public GraphQL API client."""
-        return GraphqlClient(self)
+        return GraphqlResource(self)
 
     async def heartbeat(self) -> bool:
         """Return ``True`` when the API answers ``GET /heartbeat`` with ``OK``.

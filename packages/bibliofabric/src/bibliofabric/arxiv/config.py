@@ -4,12 +4,10 @@ Loaded from environment variables prefixed with ``ARXIV_`` and a ``.env``
 file in the working directory.
 """
 
-from functools import lru_cache
-
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
-from bibliofabric.config import BaseApiSettings
+from bibliofabric.config import BaseApiSettings, resolve_settings
 
 #: arXiv asks API callers to make no more than one request every three
 #: seconds and to use a single connection
@@ -41,10 +39,9 @@ class ArxivSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
 
 
-@lru_cache
 def get_settings() -> ArxivSettings:
     """Return the process-wide settings, loaded once from the environment."""
     return ArxivSettings()
 
 
-__all__ = ["ArxivSettings", "get_settings"]
+__all__ = ["ArxivSettings", "resolve_settings"]

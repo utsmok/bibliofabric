@@ -4,13 +4,13 @@
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import ConfigurationError
 
 from ..models import SnippetSearchResult
 
 
-class SnippetsSyncClient:
+class SnippetsSyncResource:
     """Client for the ``/snippet/search`` route.
 
     Snippet search needs an API key with snippet access; keyless
@@ -18,7 +18,7 @@ class SnippetsSyncClient:
     2026-11-28.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
     def search(
@@ -48,7 +48,7 @@ class SnippetsSyncClient:
         if limit is not None:
             query_params["limit"] = limit
         response = self._client.request("GET", "snippet/search", params=query_params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             SnippetSearchResult,
             body,
@@ -57,4 +57,4 @@ class SnippetsSyncClient:
         )
 
 
-__all__ = ["SnippetsSyncClient"]
+__all__ = ["SnippetsSyncResource"]

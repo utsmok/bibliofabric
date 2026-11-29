@@ -7,13 +7,13 @@ from typing import Any, cast, override
 import httpx
 
 from bibliofabric import OnError, attached_request, unsupported_operation
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 
 from ..dialect import ACTION_PATH, MAX_IDS_PER_REQUEST
 from ..ids import normalize_wikidata_id
 from ..models import Entity
 from ..unwrapper import WikidataUnwrapper, is_missing, not_found_error, rejected_id
-from .base import WikidataResourceSyncClient, join_values
+from .base import WikidataSyncResource, join_values
 
 _VALID_ON_ERROR = frozenset({"raise", "skip"})
 
@@ -60,12 +60,12 @@ def split_entities(
     return records, missing
 
 
-class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
+class EntitiesSyncResource(WikidataSyncResource[Entity]):
     """Client for the ``wbgetentities`` module.
 
     The API answers at most 50 ids per request (``toomanyvalues`` above 50,
     verified on 2026-11-27). :meth:`batch_get` chunks through
-    :class:`~bibliofabric.ResourceClient`; :meth:`iterate_ids` walks an
+    :class:`~bibliofabric.Resource`; :meth:`iterate_ids` walks an
     unbounded id list one chunk at a time, in order. ``wbgetentities`` has
     no search route, so ``search()``, ``iterate()``, ``collect()``,
     ``first()``, and ``count()`` raise ``ConfigurationError``; use
@@ -90,25 +90,25 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
     count = unsupported_operation("count", use="client.search.count(query=...)")
 
     @override
-    def record_keys(self, entity: Entity, field: str) -> list[str]:
+    def _record_keys(self, entity: Entity, field: str) -> list[str]:
         """Return the entity id plus the redirect id it answered for.
 
         A redirected record carries its target as ``id``; the annotation set
         in :meth:`_fetch_batch_chunk` lets :meth:`batch_get` key it under the
         requested id as well.
         """
-        keys = super().record_keys(entity, field)
+        keys = super()._record_keys(entity, field)
         redirected_from = (entity.model_extra or {}).get("_redirected_from")
         if isinstance(redirected_from, str):
-            keys.append(self.normalize_id(redirected_from))
+            keys.append(self._normalize_id(redirected_from))
         return keys
 
     @override
-    def default_params(self) -> Mapping[str, Any]:
+    def _default_params(self) -> Mapping[str, Any]:
         return {"action": "wbgetentities", "format": "json"}
 
     @override
-    def build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
         return {"ids": "|".join(values)}
 
     @override
@@ -133,7 +133,7 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
                 (``"yes"``/``"no"``, default ``yes``), ``uselang``.
         """
         query_params: dict[str, Any] = {
-            **self.default_params(),
+            **self._default_params(),
             "ids": normalize_wikidata_id(str(id)),
         }
         if select is not None:
@@ -142,8 +142,8 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
             for key, value in params.items():
                 query_params[key] = join_values(value) if value is not None else value
         response = self._client.request("GET", ACTION_PATH, params=query_params)
-        body = self._client.parse_json(response)
-        unwrapper = cast(WikidataUnwrapper, self._client.unwrapper)
+        body = self._client._parse_body(response)
+        unwrapper = cast(WikidataUnwrapper, self._client._unwrapper)
         data = unwrapper.item(
             body, request=attached_request(response), response=response
         )
@@ -171,6 +171,7 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
         chunk: list[str],
         *,
         select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> tuple[list[dict[str, Any]], httpx.Response]:
         """Fetch one id chunk.
 
@@ -185,7 +186,7 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
         if select:
             extra_params["props"] = join_values(select)
         body, response = self._request_ids(chunk, extra_params)
-        unwrapper = cast(WikidataUnwrapper, self._client.unwrapper)
+        unwrapper = cast(WikidataUnwrapper, self._client._unwrapper)
         unwrapper.results(
             body, request=attached_request(response), response=response
         )  # raises on soft errors
@@ -206,9 +207,9 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
         response = self._client.request(
             "GET",
             ACTION_PATH,
-            params={**self.default_params(), **extra_params, "ids": "|".join(ids)},
+            params={**self._default_params(), **extra_params, "ids": "|".join(ids)},
         )
-        return self._client.parse_json(response), response
+        return self._client._parse_body(response), response
 
     def iterate_ids(
         self,
@@ -218,7 +219,7 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
         languages: Sequence[str] | str | None = None,
         sitefilter: Sequence[str] | str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> Iterator[Entity]:
         """Iterate over many ids, fetching up to 50 per request, in order.
 
@@ -249,7 +250,7 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
         languages: Sequence[str] | str | None,
         sitefilter: Sequence[str] | str | None,
         on_error: OnError,
-        failures: list[tuple[dict[str, Any], Exception]] | None,
+        failures: list[ValidationError] | None,
     ) -> Iterator[Entity]:
         unique = list(dict.fromkeys(normalize_wikidata_id(id) for id in ids))
         extra_params: dict[str, Any] = {}
@@ -273,7 +274,7 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
                 if not remaining:
                     break
             if remaining:
-                unwrapper = cast(WikidataUnwrapper, self._client.unwrapper)
+                unwrapper = cast(WikidataUnwrapper, self._client._unwrapper)
                 unwrapper.results(
                     body, request=attached_request(response), response=response
                 )  # raises on soft errors
@@ -289,13 +290,12 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
                 )
             if unknown and failures is not None:
                 failures.extend(
-                    (
-                        stub,
-                        not_found_error(
-                            str(stub["id"]),
-                            request=attached_request(response),
-                            response=response,
-                        ),
+                    ValidationError(
+                        f'Wikidata has no entity with the ID "{stub["id"]}".',
+                        raw=stub,
+                        error=not_found_error(str(stub["id"])),
+                        request=attached_request(response),
+                        response=response,
                     )
                     for stub in unknown
                 )
@@ -310,4 +310,4 @@ class EntitiesSyncClient(WikidataResourceSyncClient[Entity]):
                 yield validated[index]
 
 
-__all__ = ["EntitiesSyncClient"]
+__all__ = ["EntitiesSyncResource"]

@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL
@@ -14,7 +14,7 @@ from ..models import Paper
 from .resources import id_path
 
 
-class RecommendationsSyncClient:
+class RecommendationsSyncResource:
     """Client for the ``/recommendations/v1`` routes.
 
     Both routes answer ``{"recommendedPapers": [...]}`` and work without an
@@ -22,7 +22,7 @@ class RecommendationsSyncClient:
     the anonymous pool.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
     def for_paper(
@@ -50,7 +50,7 @@ class RecommendationsSyncClient:
             f"{SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL}/papers/forpaper/{id_path(id)}",
             params=query_params or None,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return self._parse(response, body)
 
     def for_list(
@@ -86,7 +86,7 @@ class RecommendationsSyncClient:
             },
             retry=True,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return self._parse(response, body)
 
     def _parse(self, response: httpx.Response, body: Any) -> list[Paper]:
@@ -115,4 +115,4 @@ class RecommendationsSyncClient:
         ]
 
 
-__all__ = ["RecommendationsSyncClient"]
+__all__ = ["RecommendationsSyncResource"]

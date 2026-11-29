@@ -98,7 +98,7 @@ Every resource supports the common operations `get`, `search`, `iterate`, `colle
 | `client.locations` | `LocationRecord` | namespaced ids (`doi:`, `pmh:`, `pmid:`, `mag:`) |
 | `client.links` | `Link` | `origin`, `target` |
 
-The client itself adds `autocomplete()` (free prefix search over nine entity types) and `rate_limit()` (your remaining daily budget, free). After each response, `client.last_rate_limit_headers` holds the `x-ratelimit-*` headers. `get()` accepts bare OpenAlex ids (`W2741809807`), full URLs, DOIs, ORCIDs, ROR ids, ISSNs, PMIDs, and PMCIDs; the normalizers are described in [identifiers](../guide/identifiers.md).
+The client itself adds `autocomplete()` (free prefix search over nine entity types) and `rate_limit()` (your remaining daily budget, free). After each response, `client._last_rate_limit_headers` holds the `x-ratelimit-*` headers. `get()` accepts bare OpenAlex ids (`W2741809807`), full URLs, DOIs, ORCIDs, ROR ids, ISSNs, PMIDs, and PMCIDs; the normalizers are described in [identifiers](../guide/identifiers.md).
 
 ## Examples
 

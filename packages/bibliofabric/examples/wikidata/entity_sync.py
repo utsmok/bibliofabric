@@ -3,7 +3,7 @@
 Run: uv run python packages/bibliofabric/examples/wikidata/entity_sync.py
 """
 
-from bibliofabric.exceptions import NotFoundError
+from bibliofabric import NotFoundError
 from bibliofabric.wikidata import WikidataSyncClient
 
 

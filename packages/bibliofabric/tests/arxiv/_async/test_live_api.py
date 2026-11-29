@@ -7,7 +7,8 @@ as the arXiv terms of use ask, so this module takes about half a minute.
 
 import pytest
 
-from bibliofabric.arxiv import ArxivClient, ArxivSettings, NotFoundError
+from bibliofabric import NotFoundError
+from bibliofabric.arxiv import ArxivClient, ArxivSettings
 
 pytestmark = pytest.mark.live_api
 

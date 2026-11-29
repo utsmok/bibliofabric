@@ -7,7 +7,8 @@ credentials.
 
 import pytest
 
-from bibliofabric.rxiv import NotFoundError, RxivSettings, RxivSyncClient
+from bibliofabric import NotFoundError
+from bibliofabric.rxiv import RxivSettings, RxivSyncClient
 
 pytestmark = pytest.mark.live_api
 

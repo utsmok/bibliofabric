@@ -4,7 +4,7 @@
 import httpx
 import pytest
 
-from bibliofabric.arxiv import ConfigurationError
+from bibliofabric import ConfigurationError
 
 from ..conftest import entry, feed
 

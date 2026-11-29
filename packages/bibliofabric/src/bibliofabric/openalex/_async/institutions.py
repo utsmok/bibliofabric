@@ -1,10 +1,10 @@
 """Client for the OpenAlex institutions endpoint."""
 
 from ..models import Institution
-from .dialect import OpenAlexResourceClient
+from .dialect import OpenAlexResource
 
 
-class InstitutionsClient(OpenAlexResourceClient[Institution]):
+class InstitutionsResource(OpenAlexResource[Institution]):
     """Client for the ``/institutions`` endpoint."""
 
     path = "institutions"

@@ -99,6 +99,6 @@ def test_member_filters_accept_integer_counts(httpx_mock, client):
 
 
 def test_top_level_all_exports_resources():
-    assert "SyncJournalsResource" in bibliofabric.crossref.__all__
-    assert "SyncLicensesResource" in bibliofabric.crossref.__all__
+    assert "JournalsSyncResource" in bibliofabric.crossref.__all__
+    assert "LicensesSyncResource" in bibliofabric.crossref.__all__
     assert not hasattr(bibliofabric.crossref, "PackageNotFoundError")

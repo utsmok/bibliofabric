@@ -1,29 +1,16 @@
 """bibliofabric.zenodo: Python interface for the Zenodo REST API."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
 from ._async.client import ZenodoClient
-from ._async.communities import ZenodoCommunitiesClient
-from ._async.oai import OaiClient
-from ._async.records import ZenodoRecordsClient
-from ._async.vocabularies import VocabulariesClient
+from ._async.communities import CommunitiesResource
+from ._async.oai import OaiResource
+from ._async.records import RecordsResource
+from ._async.vocabularies import VocabulariesResource
 from ._sync.client import ZenodoSyncClient
-from ._sync.communities import ZenodoCommunitiesSyncClient
-from ._sync.oai import OaiSyncClient
-from ._sync.records import ZenodoRecordsSyncClient
-from ._sync.vocabularies import VocabulariesSyncClient
-from .config import ZenodoSettings, get_settings
+from ._sync.communities import CommunitiesSyncResource
+from ._sync.oai import OaiSyncResource
+from ._sync.records import RecordsSyncResource
+from ._sync.vocabularies import VocabulariesSyncResource
+from .config import ZenodoSettings
 from .dialect import (
     RECORD_EXPORT_FORMATS,
     RECORD_SORT_OPTIONS,
@@ -76,19 +63,10 @@ from .models import (
 )
 
 __all__ = [
-    "APIError",
-    "AuthError",
-    "BibliofabricError",
-    "ConfigurationError",
-    "NetworkError",
-    "NotFoundError",
-    "Page",
     "RECORD_EXPORT_FORMATS",
     "RECORD_SORT_OPTIONS",
     "TOP_LEVEL_VOCABULARIES",
-    "RateLimitError",
-    "TimeoutError",
-    "OaiClient",
+    "OaiResource",
     "OaiError",
     "OaiFormats",
     "OaiHeader",
@@ -103,10 +81,10 @@ __all__ = [
     "OaiResumptionToken",
     "OaiSet",
     "OaiSets",
-    "OaiSyncClient",
+    "OaiSyncResource",
     "ZenodoClient",
-    "ZenodoCommunitiesClient",
-    "ZenodoCommunitiesSyncClient",
+    "CommunitiesResource",
+    "CommunitiesSyncResource",
     "ZenodoCommunity",
     "ZenodoCommunityMetadata",
     "ZenodoCommunityOrganization",
@@ -123,8 +101,8 @@ __all__ = [
     "ZenodoOwner",
     "ZenodoRecord",
     "ZenodoRecordMetadata",
-    "ZenodoRecordsClient",
-    "ZenodoRecordsSyncClient",
+    "RecordsResource",
+    "RecordsSyncResource",
     "ZenodoRelatedIdentifier",
     "ZenodoRelations",
     "ZenodoResourceType",
@@ -133,9 +111,8 @@ __all__ = [
     "ZenodoSyncClient",
     "ZenodoVersionInfo",
     "ZenodoVocabulary",
-    "VocabulariesClient",
-    "VocabulariesSyncClient",
-    "ValidationError",
+    "VocabulariesResource",
+    "VocabulariesSyncResource",
     "ZENODO_API_BASE_URL",
     "ZENODO_DEFAULT_PAGE_SIZE",
     "ZENODO_MAX_PAGE_SIZE",
@@ -144,7 +121,6 @@ __all__ = [
     "all_of",
     "any_of",
     "community",
-    "get_settings",
     "normalize_community_slug",
     "normalize_record_id",
     "phrase",

@@ -1,41 +1,28 @@
 """bibliofabric.wikidata: Python interface for Wikidata's Action API, REST API, and SPARQL."""
 
-from bibliofabric import Page
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
-from ._async.claims import ClaimsClient
-from ._async.client import WikidataClient, WikidataQueryClient
-from ._async.entities import EntitiesClient
-from ._async.entity_data import EntityDataClient
-from ._async.lexemes import LexemesClient
-from ._async.rest_items import ItemsClient, PropertiesClient
-from ._async.search import SearchClient
-from ._async.sitelinks import SitelinksClient
-from ._async.sparql import SparqlClient
-from ._async.statements import StatementsClient
-from ._async.utilities import UtilitiesClient
-from ._sync.claims import ClaimsSyncClient
-from ._sync.client import WikidataQuerySyncClient, WikidataSyncClient
-from ._sync.entities import EntitiesSyncClient
-from ._sync.entity_data import EntityDataSyncClient
-from ._sync.lexemes import LexemesSyncClient
-from ._sync.rest_items import ItemsSyncClient, PropertiesSyncClient
-from ._sync.search import SearchSyncClient
-from ._sync.sitelinks import SitelinksSyncClient
-from ._sync.sparql import SparqlSyncClient
-from ._sync.statements import StatementsSyncClient
-from ._sync.utilities import UtilitiesSyncClient
-from .config import WikidataSettings, get_settings
+from ._async.claims import ClaimsResource
+from ._async.client import WikidataClient
+from ._async.entities import EntitiesResource
+from ._async.entity_data import EntityDataResource
+from ._async.lexemes import LexemesResource
+from ._async.rest_items import ItemsResource, PropertiesResource
+from ._async.search import SearchResource
+from ._async.sitelinks import SitelinksResource
+from ._async.sparql import SparqlResource
+from ._async.statements import StatementsResource
+from ._async.utilities import UtilitiesResource
+from ._sync.claims import ClaimsSyncResource
+from ._sync.client import WikidataSyncClient
+from ._sync.entities import EntitiesSyncResource
+from ._sync.entity_data import EntityDataSyncResource
+from ._sync.lexemes import LexemesSyncResource
+from ._sync.rest_items import ItemsSyncResource, PropertiesSyncResource
+from ._sync.search import SearchSyncResource
+from ._sync.sitelinks import SitelinksSyncResource
+from ._sync.sparql import SparqlSyncResource
+from ._sync.statements import StatementsSyncResource
+from ._sync.utilities import UtilitiesSyncResource
+from .config import WikidataSettings
 from .dialect import ACTION_PATH, MAX_IDS_PER_REQUEST, REST_PREFIX, SPARQL_BASE_URL
 from .ids import normalize_wikidata_id
 from .models import (
@@ -78,47 +65,37 @@ from .models import (
     StatementsByProperty,
     Term,
 )
-from .unwrapper import WikidataUnwrapper
 
 __all__ = [
     "ACTION_PATH",
-    "APIError",
-    "AuthError",
-    "BibliofabricError",
     "Claim",
     "ClaimsByProperty",
-    "ClaimsClient",
+    "ClaimsResource",
     "CheckedClaim",
-    "ClaimsSyncClient",
-    "ConfigurationError",
+    "ClaimsSyncResource",
     "Constraint",
     "ConstraintCheckResult",
     "ConstraintChecksByProperty",
     "DataValue",
-    "EntitiesClient",
-    "EntitiesSyncClient",
+    "EntitiesResource",
+    "EntitiesSyncResource",
     "Entity",
-    "EntityDataClient",
+    "EntityDataResource",
     "EntityDataDocument",
     "EntityDataResult",
-    "EntityDataSyncClient",
+    "EntityDataSyncResource",
     "EntitySearchResult",
-    "get_settings",
-    "ItemsClient",
-    "ItemsSyncClient",
-    "LexemesClient",
-    "LexemesSyncClient",
+    "ItemsResource",
+    "ItemsSyncResource",
+    "LexemesResource",
+    "LexemesSyncResource",
     "MAX_IDS_PER_REQUEST",
     "MonolingualText",
-    "NetworkError",
     "normalize_wikidata_id",
-    "NotFoundError",
-    "Page",
     "ParsedValue",
     "PropertySuggestion",
-    "PropertiesClient",
-    "PropertiesSyncClient",
-    "RateLimitError",
+    "PropertiesResource",
+    "PropertiesSyncResource",
     "Reference",
     "REST_PREFIX",
     "RestItem",
@@ -135,32 +112,28 @@ __all__ = [
     "RestStatement",
     "RestTerm",
     "RestTermResponse",
-    "SearchClient",
-    "SearchSyncClient",
+    "SearchResource",
+    "SearchSyncResource",
     "Sitelink",
-    "SitelinksClient",
-    "SitelinksSyncClient",
+    "SitelinksResource",
+    "SitelinksSyncResource",
     "Snak",
     "SPARQL_BASE_URL",
     "SparqlBinding",
     "SparqlBindingValue",
-    "SparqlClient",
+    "SparqlResource",
     "SparqlHead",
     "SparqlResult",
     "SparqlResults",
-    "SparqlSyncClient",
+    "SparqlSyncResource",
     "StatementsByProperty",
-    "StatementsClient",
-    "StatementsSyncClient",
+    "StatementsResource",
+    "StatementsSyncResource",
     "WikidataClient",
-    "WikidataQueryClient",
-    "WikidataQuerySyncClient",
+    "_WikidataQuerySyncClient",
     "WikidataSettings",
     "WikidataSyncClient",
-    "WikidataUnwrapper",
     "Term",
-    "UtilitiesClient",
-    "UtilitiesSyncClient",
-    "TimeoutError",
-    "ValidationError",
+    "UtilitiesResource",
+    "UtilitiesSyncResource",
 ]

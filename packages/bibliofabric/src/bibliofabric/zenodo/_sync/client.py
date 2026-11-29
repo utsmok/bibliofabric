@@ -7,10 +7,11 @@ from typing import override
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
 from bibliofabric.auth import NoAuth, StaticTokenAuth
+from bibliofabric.config import resolve_settings
 
-from ..config import ZenodoSettings, get_settings
+from ..config import ZenodoSettings
 from ..dialect import (
     ZENODO_API_BASE_URL,
     ZENODO_SEARCH_RATE_CLASS,
@@ -18,15 +19,15 @@ from ..dialect import (
     is_search_route,
 )
 from ..unwrapper import ZenodoUnwrapper
-from .communities import ZenodoCommunitiesSyncClient
-from .oai import OaiSyncClient
-from .records import ZenodoRecordsSyncClient
-from .vocabularies import VocabulariesSyncClient
+from .communities import CommunitiesSyncResource
+from .oai import OaiSyncResource
+from .records import RecordsSyncResource
+from .vocabularies import VocabulariesSyncResource
 
 logger = logging.getLogger(__name__)
 
 
-class ZenodoSyncClient(SyncBaseApiClient):
+class ZenodoSyncClient(BaseApiSyncClient):
     """Client for the Zenodo REST API and its OAI-PMH endpoint.
 
     Public reads need no credentials. With ``api_token`` set the client
@@ -61,9 +62,7 @@ class ZenodoSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, ZenodoSettings, mailto=mailto)
         raw_token = resolved.api_token if api_token is None else api_token
         token = (raw_token or "").strip() or None
         super().__init__(
@@ -77,12 +76,12 @@ class ZenodoSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @override
-    def rate_class(self, request: httpx.Request) -> str:
+    def _rate_class(self, request: httpx.Request) -> str:
         """Pace the two search routes in their own class.
 
         Callers without a token get 30 search requests per minute, far
@@ -95,24 +94,24 @@ class ZenodoSyncClient(SyncBaseApiClient):
         return "default"
 
     @cached_property
-    def records(self) -> ZenodoRecordsSyncClient:
+    def records(self) -> RecordsSyncResource:
         """The records resource client."""
-        return ZenodoRecordsSyncClient(self, dialect=self._dialect)
+        return RecordsSyncResource(self, dialect=self._dialect)
 
     @cached_property
-    def communities(self) -> ZenodoCommunitiesSyncClient:
+    def communities(self) -> CommunitiesSyncResource:
         """The communities resource client."""
-        return ZenodoCommunitiesSyncClient(self, dialect=self._dialect)
+        return CommunitiesSyncResource(self, dialect=self._dialect)
 
     @cached_property
-    def vocabularies(self) -> VocabulariesSyncClient:
+    def vocabularies(self) -> VocabulariesSyncResource:
         """The vocabularies resource client."""
-        return VocabulariesSyncClient(self)
+        return VocabulariesSyncResource(self)
 
     @cached_property
-    def oai(self) -> OaiSyncClient:
+    def oai(self) -> OaiSyncResource:
         """The OAI-PMH client for ``https://zenodo.org/oai2d``."""
-        return OaiSyncClient(self)
+        return OaiSyncResource(self)
 
 
 __all__ = ["ZenodoSyncClient"]

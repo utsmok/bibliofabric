@@ -7,19 +7,20 @@ from typing import Any
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
 from bibliofabric.auth import AuthStrategy, HeaderAuth, NoAuth, QueryParameterAuth
+from bibliofabric.config import resolve_settings
 
-from ..config import CrossrefSettings, get_settings
+from ..config import CrossrefSettings
 from ..unwrapper import CrossrefUnwrapper
-from .datacitations import DATACITATIONS_PATH, SyncDataCitationsResource
-from .funders import SyncFundersResource
-from .journals import SyncJournalsResource
-from .licenses import SyncLicensesResource
-from .members import SyncMembersResource
-from .prefixes import SyncPrefixesResource
-from .types import SyncTypesResource
-from .works import SyncWorksResource
+from .datacitations import DATACITATIONS_PATH, DataCitationsSyncResource
+from .funders import FundersSyncResource
+from .journals import JournalsSyncResource
+from .licenses import LicensesSyncResource
+from .members import MembersSyncResource
+from .prefixes import PrefixesSyncResource
+from .types import TypesSyncResource
+from .works import WorksSyncResource
 
 #: Documented canonical base for the Crossref REST API.
 CROSSREF_API_BASE_URL = "https://api.crossref.org/v1"
@@ -65,7 +66,7 @@ _RATE_LIMIT_HEADERS = (
 )
 
 
-class CrossrefSyncClient(SyncBaseApiClient):
+class CrossrefSyncClient(BaseApiSyncClient):
     """Client for the Crossref API.
 
     ``CrossrefClient`` drives async code and its generated twin
@@ -105,7 +106,7 @@ class CrossrefSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
+        resolved = resolve_settings(settings, CrossrefSettings)
         mailto = mailto or resolved.mailto
         plus_token = plus_token or resolved.plus_token
 
@@ -148,68 +149,68 @@ class CrossrefSyncClient(SyncBaseApiClient):
             auth=auth,
             http_client=http_client,
         )
-        self._last_pool: str | None = None
-        self._last_rate_limit_headers: dict[str, str] = {}
+        self._pool: str | None = None
+        self._rate_headers: dict[str, str] = {}
 
     @property
-    def last_pool(self) -> str | None:
+    def _last_pool(self) -> str | None:
         """The ``x-api-pool`` header value from the most recent response, if any."""
-        return self._last_pool
+        return self._pool
 
     @property
-    def last_rate_limit_headers(self) -> dict[str, str]:
+    def _last_rate_limit_headers(self) -> dict[str, str]:
         """Crossref rate-limit headers captured from the most recent response."""
-        return dict(self._last_rate_limit_headers)
+        return dict(self._rate_headers)
 
-    def on_response(self, response: httpx.Response) -> None:
+    def _on_response(self, response: httpx.Response) -> None:
         """Capture Crossref pool and rate-limit headers from each response."""
         captured: dict[str, str] = {}
         for header in _RATE_LIMIT_HEADERS:
             value = response.headers.get(header)
             if value is not None:
                 captured[header] = value
-        self._last_rate_limit_headers = captured
-        self._last_pool = captured.get("x-api-pool")
+        self._rate_headers = captured
+        self._pool = captured.get("x-api-pool")
 
     @cached_property
-    def works(self) -> SyncWorksResource:
+    def works(self) -> WorksSyncResource:
         """The ``/works`` resource (search, iterate, batch DOI lookup, agency)."""
-        return SyncWorksResource(self)
+        return WorksSyncResource(self)
 
     @cached_property
-    def journals(self) -> SyncJournalsResource:
+    def journals(self) -> JournalsSyncResource:
         """The ``/journals`` resource."""
-        return SyncJournalsResource(self)
+        return JournalsSyncResource(self)
 
     @cached_property
-    def funders(self) -> SyncFundersResource:
+    def funders(self) -> FundersSyncResource:
         """The ``/funders`` resource."""
-        return SyncFundersResource(self)
+        return FundersSyncResource(self)
 
     @cached_property
-    def members(self) -> SyncMembersResource:
+    def members(self) -> MembersSyncResource:
         """The ``/members`` resource."""
-        return SyncMembersResource(self)
+        return MembersSyncResource(self)
 
     @cached_property
-    def types(self) -> SyncTypesResource:
+    def types(self) -> TypesSyncResource:
         """The ``/types`` resource."""
-        return SyncTypesResource(self)
+        return TypesSyncResource(self)
 
     @cached_property
-    def prefixes(self) -> SyncPrefixesResource:
+    def prefixes(self) -> PrefixesSyncResource:
         """The ``/prefixes`` resource."""
-        return SyncPrefixesResource(self)
+        return PrefixesSyncResource(self)
 
     @cached_property
-    def licenses(self) -> SyncLicensesResource:
+    def licenses(self) -> LicensesSyncResource:
         """The ``/licenses`` resource (list/iterate only)."""
-        return SyncLicensesResource(self)
+        return LicensesSyncResource(self)
 
     @cached_property
-    def data_citations(self) -> SyncDataCitationsResource:
+    def data_citations(self) -> DataCitationsSyncResource:
         """The beta ``/beta/datacitations`` route (search, iterate, count)."""
-        return SyncDataCitationsResource(self)
+        return DataCitationsSyncResource(self)
 
     #: Only the top-level ``/works`` route is array-class. Everything else —
     #: single records, scoped ``/.../works`` routes, and all other routes —
@@ -218,8 +219,8 @@ class CrossrefSyncClient(SyncBaseApiClient):
     #: beta data citations route reports its own ``datacitations`` pool.
     _TOP_LEVEL_WORKS = re.compile(r"^(/v1)?/works/?$")
 
-    def rate_class(self, request: httpx.Request) -> str:
-        """Map the request onto Crossref's polite pools (D-19)."""
+    def _rate_class(self, request: httpx.Request) -> str:
+        """Map the request onto Crossref's polite pools."""
         path = request.url.path
         if path.rstrip("/") == DATACITATIONS_PATH:
             return "datacitations"

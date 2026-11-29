@@ -6,22 +6,23 @@ from functools import cached_property
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
+from bibliofabric.config import resolve_settings
 
-from ..config import RxivSettings, get_settings
+from ..config import RxivSettings
 from ..dialect import BIORXIV_API_BASE_URL
 from ..unwrapper import RxivUnwrapper
 from .routes import (
-    DetailsSyncClient,
-    FundersSyncClient,
-    PublishedSyncClient,
-    StatisticsSyncClient,
+    DetailsSyncResource,
+    FundersSyncResource,
+    PublishedSyncResource,
+    StatisticsSyncResource,
 )
 
 logger = logging.getLogger(__name__)
 
 
-class RxivSyncClient(SyncBaseApiClient):
+class RxivSyncClient(BaseApiSyncClient):
     """Client for the bioRxiv and medRxiv API (``https://api.biorxiv.org``).
 
     One client serves both preprint servers; most methods take ``server``
@@ -46,9 +47,7 @@ class RxivSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, RxivSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or BIORXIV_API_BASE_URL,
             settings=resolved,
@@ -58,29 +57,29 @@ class RxivSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @cached_property
-    def details(self) -> DetailsSyncClient:
+    def details(self) -> DetailsSyncResource:
         """Preprint metadata: by DOI, by date range, and the newest posts."""
-        return DetailsSyncClient(self)
+        return DetailsSyncResource(self)
 
     @cached_property
-    def published(self) -> PublishedSyncClient:
+    def published(self) -> PublishedSyncResource:
         """Links from preprints to the journal articles they became."""
-        return PublishedSyncClient(self)
+        return PublishedSyncResource(self)
 
     @cached_property
-    def funders(self) -> FundersSyncClient:
+    def funders(self) -> FundersSyncResource:
         """Preprints filtered by a funder ROR id."""
-        return FundersSyncClient(self)
+        return FundersSyncResource(self)
 
     @cached_property
-    def statistics(self) -> StatisticsSyncClient:
+    def statistics(self) -> StatisticsSyncResource:
         """Content and usage statistics."""
-        return StatisticsSyncClient(self)
+        return StatisticsSyncResource(self)
 
 
 __all__ = ["RxivSyncClient"]

@@ -15,7 +15,7 @@ from typing import Any, override
 import httpx
 from pydantic import BaseModel
 
-from bibliofabric import SyncResourceClient, unsupported_operation
+from bibliofabric import SyncResource, unsupported_operation
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 
 from ..dialect import (
@@ -28,14 +28,14 @@ from ..models import IssnLRecord, IssnRecord
 from ..parser import parse_issn_l, parse_issn_record
 
 
-class IssnResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
+class IssnSyncResource[E: BaseModel](SyncResource[E]):
     """Base client for the Portal record routes: id normalization and raw reads."""
 
     dialect = ISSN_ITEM_DIALECT
     batch_size = 0
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the hyphenated uppercase ISSN (``00280836`` to ``0028-0836``)."""
         return require_issn(value)
 
@@ -43,8 +43,8 @@ class IssnResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
         self, id: str | int, params: Mapping[str, Any] | None = None
     ) -> tuple[dict[str, Any], httpx.Response]:
         """Return the JSON-LD node of ``id`` together with the response."""
-        response = self._client.request("GET", self.item_path(id), params=params)
-        return self._client.parse_json(response), response
+        response = self._client.request("GET", self._item_path(id), params=params)
+        return self._client._parse_body(response), response
 
     def raw(
         self, id: str | int, params: Mapping[str, Any] | None = None
@@ -85,7 +85,7 @@ class IssnResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
             )
 
 
-class RecordsSyncClient(IssnResourceSyncClient[IssnRecord]):
+class RecordsSyncResource(IssnSyncResource[IssnRecord]):
     """Client for the ``/resource/ISSN/{issn}`` record route."""
 
     path = "resource/ISSN"
@@ -111,7 +111,7 @@ class RecordsSyncClient(IssnResourceSyncClient[IssnRecord]):
         return parse_issn_record(node, response=response)
 
 
-class IssnLSyncClient(IssnResourceSyncClient[IssnLRecord]):
+class IssnLSyncResource(IssnSyncResource[IssnLRecord]):
     """Client for the ``/resource/ISSN-L/{issn}`` record route.
 
     ``get``, ``raw`` and ``exists`` accept the ISSN-L value itself or any
@@ -151,7 +151,7 @@ class IssnLSyncClient(IssnResourceSyncClient[IssnLRecord]):
         Raises :class:`NotFoundError` when the record route does not know
         ``id`` either, or when the record carries no ``#ISSN-L`` node.
         """
-        record = RecordsSyncClient(self._client).get(id)
+        record = RecordsSyncResource(self._client).get(id)
         if record.issn_l is None:
             raise NotFoundError(f"The ISSN Portal lists no ISSN-L cluster for {id!r}.")
         return record.issn_l
@@ -197,4 +197,4 @@ class IssnLSyncClient(IssnResourceSyncClient[IssnLRecord]):
         )
 
 
-__all__ = ["IssnLSyncClient", "RecordsSyncClient", "IssnResourceSyncClient"]
+__all__ = ["IssnLSyncResource", "RecordsSyncResource", "IssnSyncResource"]

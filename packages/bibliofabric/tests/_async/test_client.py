@@ -12,7 +12,20 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 
-from bibliofabric import BaseApiClient, BasicAuth, RefreshTokenAuth, validate_model
+from bibliofabric import (
+    APIError,
+    AuthError,
+    BaseApiClient,
+    BasicAuth,
+    ConfigurationError,
+    NetworkError,
+    NotFoundError,
+    RateLimitError,
+    RefreshTokenAuth,
+    TimeoutError,
+    ValidationError,
+    validate_model,
+)
 from bibliofabric._async import _concurrency
 from bibliofabric.auth import (
     ClientCredentialsAuth,
@@ -21,23 +34,13 @@ from bibliofabric.auth import (
     QueryParameterAuth,
     StaticTokenAuth,
 )
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
 
 from .conftest import BASE_URL, FakeSettings, FakeUnwrapper, Widget, Widgets
 
 
 class _Veto429Client(BaseApiClient):
-    def is_retryable(self, response: httpx.Response) -> bool:
-        return response.status_code != 429 and super().is_retryable(response)
+    def _is_retryable(self, response: httpx.Response) -> bool:
+        return response.status_code != 429 and super()._is_retryable(response)
 
 
 async def test_error_status_mapping(httpx_mock, make_client):
@@ -766,7 +769,7 @@ async def test_on_response_hook_and_stream(httpx_mock):
     observed: list[tuple[int, str | None]] = []
 
     class _ObservingClient(BaseApiClient):
-        def on_response(self, response: httpx.Response) -> None:
+        def _on_response(self, response: httpx.Response) -> None:
             observed.append(
                 (response.status_code, response.headers.get("X-RateLimit-Remaining"))
             )
@@ -846,7 +849,7 @@ async def test_stream_refreshes_token_once_on_401(httpx_mock, make_client):
 
 class _AcceptPinnedClient(BaseApiClient):
     @property
-    def default_headers(self) -> Mapping[str, str]:
+    def _default_headers(self) -> Mapping[str, str]:
         return {"Accept": "application/vnd.orcid+json"}
 
 
@@ -873,7 +876,7 @@ async def test_default_headers_sent_and_overridden_per_call(httpx_mock, make_cli
     # A per-call header replaces the default instead of duplicating it.
     assert xml.headers.get_list("accept") == ["application/xml"]
     assert streamed.headers["Accept"] == "application/vnd.orcid+json"
-    assert dict(make_client().default_headers) == {}
+    assert dict(make_client()._default_headers) == {}
 
 
 async def test_redirect_loop_raises_network_error(httpx_mock, make_client, tmp_path):
@@ -937,7 +940,7 @@ async def test_follow_redirects_overrides_the_setting_per_call(httpx_mock, make_
 
 class _UAPinnedClient(BaseApiClient):
     @property
-    def default_headers(self) -> Mapping[str, str]:
+    def _default_headers(self) -> Mapping[str, str]:
         return {"User-Agent": "family-client/1.0"}
 
 

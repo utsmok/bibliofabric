@@ -6,11 +6,11 @@ from urllib.parse import quote
 from bibliofabric.ids import normalize_issn
 
 from ..models import Journal
-from .dialect import CrossrefResourceSyncClient
-from .works import SyncScopedWorksResource
+from .dialect import CrossrefSyncResource
+from .works import ScopedWorksSyncResource
 
 
-class SyncJournalsResource(CrossrefResourceSyncClient[Journal]):
+class JournalsSyncResource(CrossrefSyncResource[Journal]):
     """Typed client for the Crossref ``/journals`` routes.
 
     Accepts plain ``query`` only; ``filter``, ``sort``, and ``select`` are
@@ -20,7 +20,7 @@ class SyncJournalsResource(CrossrefResourceSyncClient[Journal]):
     path = "journals"
     model = Journal
 
-    def normalize_id(self, value: str | int) -> str:
+    def _normalize_id(self, value: str | int) -> str:
         """Return the hyphenated uppercase ISSN form."""
         return normalize_issn(str(value))
 
@@ -35,10 +35,10 @@ class SyncJournalsResource(CrossrefResourceSyncClient[Journal]):
             return {}
         return dict(journal.breakdowns.dois_by_issued_year)
 
-    def works(self, issn: str) -> SyncScopedWorksResource:
+    def works(self, issn: str) -> ScopedWorksSyncResource:
         """Return a works client bound to ``journals/{issn}/works``.
 
         Accepts print or electronic ISSNs; hyphens and case are normalized.
         """
         issn = quote(normalize_issn(issn), safe="")
-        return SyncScopedWorksResource(self._client, path=f"journals/{issn}/works")
+        return ScopedWorksSyncResource(self._client, path=f"journals/{issn}/works")

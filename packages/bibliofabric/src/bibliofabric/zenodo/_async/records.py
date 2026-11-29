@@ -9,15 +9,15 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request, validate_model
-from bibliofabric.exceptions import APIError, ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..ids import normalize_record_id
 from ..models import ZenodoCommunity, ZenodoFiles, ZenodoRecord
-from .dialect import ZenodoResourceClient
+from .dialect import ZenodoResource
 
 
-class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
+class RecordsResource(ZenodoResource[ZenodoRecord]):
     """Client for the ``/records`` endpoints.
 
     ``get`` accepts a version id (``24378467``) or a concept id
@@ -30,7 +30,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
     batch_size = 0
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the bare numeric record id behind ``value``."""
         return normalize_record_id(value)
 
@@ -53,11 +53,11 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
             )
         response = await self._client.request(
             "GET",
-            self.item_path(id),
+            self._item_path(id),
             params=dict(params) if params else None,
             follow_redirects=True,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise APIError(
                 f"The record route answered {type(body).__name__} instead "
@@ -65,7 +65,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
                 request=attached_request(response),
                 response=response,
             )
-        data = self._client.unwrapper.item(body)
+        data = self._client._unwrapper.item(body)
         return self._validate(
             data, request=attached_request(response), response=response
         )
@@ -82,7 +82,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
         all_versions: bool = False,
     ) -> Page[ZenodoRecord]:
@@ -108,7 +108,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
             cursor=cursor,
             on_error=on_error,
             failures=failures,
-            params=self.with_params(params, all_versions=all_versions),
+            params=self._with_params(params, all_versions=all_versions),
         )
 
     @override
@@ -123,7 +123,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
         all_versions: bool = False,
@@ -146,7 +146,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
             on_error=on_error,
             failures=failures,
             on_page=on_page,
-            params=self.with_params(params, all_versions=all_versions),
+            params=self._with_params(params, all_versions=all_versions),
         )
 
     @override
@@ -161,7 +161,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
         all_versions: bool = False,
@@ -181,7 +181,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
             on_error=on_error,
             failures=failures,
             on_page=on_page,
-            params=self.with_params(params, all_versions=all_versions),
+            params=self._with_params(params, all_versions=all_versions),
         )
 
     @override
@@ -195,7 +195,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         page_size: int | None = 1,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
         all_versions: bool = False,
     ) -> ZenodoRecord | None:
@@ -212,7 +212,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
             cursor=cursor,
             on_error=on_error,
             failures=failures,
-            params=self.with_params(params, all_versions=all_versions),
+            params=self._with_params(params, all_versions=all_versions),
         )
 
     @override
@@ -228,7 +228,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         return await super().count(
             filters,
             query=query,
-            params=self.with_params(params, all_versions=all_versions),
+            params=self._with_params(params, all_versions=all_versions),
         )
 
     async def versions(
@@ -238,7 +238,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         page: int | None = None,
         page_size: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[ZenodoRecord]:
         """List the versions of one concept, newest first.
@@ -254,11 +254,11 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         )
         response = await self._client.request(
             "GET",
-            f"{self.path.rstrip('/')}/{self.normalize_id(str(id))}/versions",
+            f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}/versions",
             params=query_params,
         )
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         results = self._validate_records(
             unwrapper.results(body),
             on_error=on_error,
@@ -283,10 +283,10 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         """
         response = await self._client.request(
             "GET",
-            f"{self.path.rstrip('/')}/{self.normalize_id(str(id))}/versions/latest",
+            f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}/versions/latest",
             follow_redirects=True,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise APIError(
                 f"The record route answered {type(body).__name__} instead "
@@ -294,7 +294,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
                 request=attached_request(response),
                 response=response,
             )
-        data = self._client.unwrapper.item(body)
+        data = self._client._unwrapper.item(body)
         return self._validate(
             data, request=attached_request(response), response=response
         )
@@ -306,9 +306,9 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         file; the file list embedded in a record is shorter.
         """
         response = await self._client.request(
-            "GET", f"{self.path.rstrip('/')}/{self.normalize_id(str(id))}/files"
+            "GET", f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}/files"
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             ZenodoFiles,
             body,
@@ -333,11 +333,11 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         )
         response = await self._client.request(
             "GET",
-            f"{self.path.rstrip('/')}/{self.normalize_id(str(id))}/communities",
+            f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}/communities",
             params=query_params,
         )
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         request = attached_request(response)
         return Page(
             results=[
@@ -365,7 +365,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
             raise ConfigurationError(f"{format!r} is not a Zenodo export format.")
         origin = httpx.URL(self._client.base_url).copy_with(path="/")
         url = origin.join(
-            f"records/{self.normalize_id(str(id))}/export/{quote(wanted, safe='')}"
+            f"records/{self._normalize_id(str(id))}/export/{quote(wanted, safe='')}"
         )
         response = await self._client.request("GET", str(url))
         return response.text
@@ -388,7 +388,7 @@ class ZenodoRecordsClient(ZenodoResourceClient[ZenodoRecord]):
         if not wanted:
             raise ConfigurationError("key must be a non-empty file name.")
         url = (
-            f"{self.path.rstrip('/')}/{self.normalize_id(str(id))}"
+            f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}"
             f"/files/{quote(wanted, safe='')}/content"
         )
         return await self._client.download(url, dest)
@@ -401,4 +401,4 @@ def _check_on_error(on_error: OnError) -> None:
         )
 
 
-__all__ = ["ZenodoRecordsClient"]
+__all__ = ["RecordsResource"]

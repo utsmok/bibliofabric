@@ -1,22 +1,10 @@
 """bibliofabric.opencitations: Python interface for the OpenCitations Index and Meta APIs."""
 
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-
 from ._async.client import OpenCitationsClient
-from ._async.resources import IndexClient, MetaClient
+from ._async.resources import IndexResource, MetaResource
 from ._sync.client import OpenCitationsSyncClient
-from ._sync.resources import IndexSyncClient, MetaSyncClient
-from .config import OpenCitationsSettings, get_settings
+from ._sync.resources import IndexSyncResource, MetaSyncResource
+from .config import OpenCitationsSettings
 from .csvparse import parse_csv_rows
 from .ids import (
     ParsedIdentifier,
@@ -39,32 +27,22 @@ from .models import (
 )
 
 __all__ = [
-    "APIError",
-    "AuthError",
-    "BibliofabricError",
     "Citation",
-    "ConfigurationError",
     "Count",
-    "IndexClient",
-    "IndexSyncClient",
-    "MetaClient",
+    "IndexResource",
+    "IndexSyncResource",
+    "MetaResource",
     "MetadataRecord",
-    "MetaSyncClient",
-    "NetworkError",
-    "NotFoundError",
+    "MetaSyncResource",
     "OpenCitationsClient",
     "OpenCitationsSettings",
     "OpenCitationsSyncClient",
     "ParsedIdentifier",
-    "RateLimitError",
     "SparqlBinding",
     "SparqlHead",
     "SparqlResult",
     "SparqlResults",
     "SparqlTerm",
-    "TimeoutError",
-    "ValidationError",
-    "get_settings",
     "normalize_index_id",
     "normalize_issn",
     "normalize_meta_ids",

@@ -7,12 +7,12 @@ from typing import Any, override
 from pydantic import BaseModel
 
 from bibliofabric import OnError, unsupported_operation
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.paging import Page
 
 from ..models import SearchResult
-from .articles import ArticlesSyncClient, split_article_id
-from .search import ResultType, SearchSyncClient
+from .articles import ArticlesSyncResource, split_article_id
+from .search import ResultType, SearchSyncResource
 
 PPR_SOURCE = "SRC:PPR"
 
@@ -33,7 +33,7 @@ def _ppr_id(id: str | int) -> str:
         source, bare = split_article_id(text)
         if source != "PPR":
             raise ConfigurationError(
-                f"PreprintsClient.get expects a PPR id, got {text!r} "
+                f"PreprintsResource.get expects a PPR id, got {text!r} "
                 f"(source {source}); use client.articles.get(id) for "
                 "journal articles."
             )
@@ -41,7 +41,7 @@ def _ppr_id(id: str | int) -> str:
     return f"PPR:{text}"
 
 
-class PreprintsSyncClient(SearchSyncClient):
+class PreprintsSyncResource(SearchSyncResource):
     """Client for preprint records in Europe PMC.
 
     Europe PMC indexes preprints under the ``PPR`` source; they surface
@@ -55,8 +55,11 @@ class PreprintsSyncClient(SearchSyncClient):
     # A batch route does not exist for preprint records; get() fetches one.
     batch_get = unsupported_operation("batch_get", use="get() per id")
 
+    # The parent marks get()/exists() as unsupported; this resource serves
+    # both through the article route, which ty cannot express as a valid
+    # override of a Callable[..., NoReturn] base.
     @override
-    def get(
+    def get(  # ty: ignore[incompatible-method-override]
         self,
         id: str | int,
         *,
@@ -78,12 +81,12 @@ class PreprintsSyncClient(SearchSyncClient):
             ConfigurationError: when the id names another source (use
                 ``client.articles.get(id)`` for journal articles).
         """
-        return ArticlesSyncClient(self._client).get(
+        return ArticlesSyncResource(self._client).get(
             _ppr_id(id), params=params, **kwargs
         )
 
     @override
-    def exists(self, id: str | int) -> bool:
+    def exists(self, id: str | int) -> bool:  # ty: ignore[incompatible-method-override]
         """Return ``True`` when the preprint exists; 404 returns ``False``."""
         try:
             self.get(id)
@@ -105,7 +108,7 @@ class PreprintsSyncClient(SearchSyncClient):
         page: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[SearchResult]:
         """Fetch one page of preprint search results."""
@@ -138,7 +141,7 @@ class PreprintsSyncClient(SearchSyncClient):
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Iterator[SearchResult]:
@@ -184,7 +187,7 @@ class PreprintsSyncClient(SearchSyncClient):
         page: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[SearchResult]:
         """Fetch one page of preprint search results over ``POST /searchPOST``."""
@@ -215,4 +218,4 @@ class PreprintsSyncClient(SearchSyncClient):
         return f"{PPR_SOURCE} AND ({query})"
 
 
-__all__ = ["PPR_SOURCE", "PreprintsSyncClient"]
+__all__ = ["PPR_SOURCE", "PreprintsSyncResource"]

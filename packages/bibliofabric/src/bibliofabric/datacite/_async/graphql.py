@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 GRAPHQL_PATH = "graphql"
 
 
-class GraphqlClient:
+class GraphqlResource:
     """The public GraphQL API of DataCite.
 
     The schema covers the same records as the REST API (works, persons,
@@ -60,7 +60,7 @@ class GraphqlClient:
         response = await self._client.request(
             "POST", GRAPHQL_PATH, json=payload, retry=True
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         request = attached_request(response)
         if not isinstance(body, dict):
             raise APIError(
@@ -109,4 +109,4 @@ def _summarize_errors(errors: Any) -> str:
     return "DataCite GraphQL reported an error without a message."
 
 
-__all__ = ["GraphqlClient"]
+__all__ = ["GraphqlResource"]

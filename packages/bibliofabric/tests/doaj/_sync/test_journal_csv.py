@@ -3,8 +3,8 @@
 
 import pytest
 
+from bibliofabric import APIError
 from bibliofabric.doaj import DOAJ_JOURNAL_CSV_URL, iter_journal_csv
-from bibliofabric.exceptions import APIError
 
 S3_URL = "https://doaj-live-journal-csv.s3.amazonaws.com/doaj_journalcsv.csv"
 

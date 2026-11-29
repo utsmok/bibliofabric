@@ -6,7 +6,7 @@ run costs about 12 requests.
 
 import pytest
 
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric import ConfigurationError, NotFoundError
 from bibliofabric.issn import (
     IssnClient,
     IssnLRecord,

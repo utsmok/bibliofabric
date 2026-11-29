@@ -2,8 +2,8 @@
 
 import pytest
 
-from bibliofabric.exceptions import APIError
-from bibliofabric.rxiv import RxivUnwrapper, check_status, message
+from bibliofabric import APIError
+from bibliofabric.rxiv.unwrapper import RxivUnwrapper, check_status, message
 
 STATS_BODY = {
     "messages": {

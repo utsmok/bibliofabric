@@ -9,12 +9,8 @@ one per second, which is inside the documented limit.
 
 import pytest
 
-from bibliofabric.doaj import (
-    DoajSettings,
-    DoajSyncClient,
-    NotFoundError,
-    iter_journal_csv,
-)
+from bibliofabric import NotFoundError
+from bibliofabric.doaj import DoajSettings, DoajSyncClient, iter_journal_csv
 
 pytestmark = pytest.mark.live_api
 

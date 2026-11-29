@@ -3,8 +3,8 @@
 
 import pytest
 
+from bibliofabric import ValidationError
 from bibliofabric.datacite import DataCiteSyncClient
-from bibliofabric.exceptions import ValidationError
 
 from ..conftest import doi_resource, envelope, load_fixture, plain_resource
 

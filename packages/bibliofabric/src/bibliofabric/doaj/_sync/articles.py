@@ -8,10 +8,10 @@ from bibliofabric.exceptions import ConfigurationError, NotFoundError
 
 from ..filters import doi_query
 from ..models import Article
-from .base import DoajResourceSyncClient
+from .base import DoajSyncResource
 
 
-class ArticlesSyncClient(DoajResourceSyncClient[Article]):
+class ArticlesSyncResource(DoajSyncResource[Article]):
     """Client for the ``/search/articles`` route.
 
     The route indexes about 14 million articles, but like the journals
@@ -52,4 +52,4 @@ class ArticlesSyncClient(DoajResourceSyncClient[Article]):
         return page.results[0]
 
 
-__all__ = ["ArticlesSyncClient"]
+__all__ = ["ArticlesSyncResource"]

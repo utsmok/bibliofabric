@@ -3,7 +3,7 @@
 import httpx
 
 from bibliofabric.auth import StaticTokenAuth
-from bibliofabric.crossref import CrossrefClient, CrossrefSettings, get_settings
+from bibliofabric.crossref import CrossrefClient, CrossrefSettings
 
 from .conftest import works_envelope
 
@@ -138,7 +138,6 @@ def _clear_crossref_env(monkeypatch, tmp_path) -> None:
         "CROSSREF_MAX_REQUESTS_PER_SECOND",
     ):
         monkeypatch.delenv(var, raising=False)
-    get_settings.cache_clear()
     monkeypatch.chdir(tmp_path)  # no `.env` in an empty directory
 
 
@@ -219,12 +218,12 @@ async def test_on_response_tracks_crossref_rate_limit_headers(httpx_mock):
     httpx_mock.add_response(json=EMPTY)
 
     async with CrossrefClient(settings=settings(mailto="tester@example.org")) as client:
-        assert client.last_pool is None
-        assert client.last_rate_limit_headers == {}
+        assert client._last_pool is None
+        assert client._last_rate_limit_headers == {}
 
         await client.works.search()
-        assert client.last_pool == "polite-array"
-        assert client.last_rate_limit_headers == {
+        assert client._last_pool == "polite-array"
+        assert client._last_rate_limit_headers == {
             "x-api-pool": "polite-array",
             "x-rate-limit-limit": "3",
             "x-rate-limit-interval": "1s",
@@ -232,13 +231,13 @@ async def test_on_response_tracks_crossref_rate_limit_headers(httpx_mock):
             "x-rate-limit": "3",
         }
 
-        snapshot = client.last_rate_limit_headers
+        snapshot = client._last_rate_limit_headers
         snapshot["x-api-pool"] = "mutated"
-        assert client.last_rate_limit_headers["x-api-pool"] == "polite-array"
+        assert client._last_rate_limit_headers["x-api-pool"] == "polite-array"
 
         await client.works.search()
-        assert client.last_pool is None
-        assert client.last_rate_limit_headers == {}
+        assert client._last_pool is None
+        assert client._last_rate_limit_headers == {}
 
 
 async def test_request_forwards_follow_redirects(httpx_mock):

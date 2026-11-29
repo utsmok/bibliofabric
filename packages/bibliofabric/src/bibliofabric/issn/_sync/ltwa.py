@@ -9,7 +9,7 @@ from collections.abc import Iterator, Sequence
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import (
@@ -53,7 +53,7 @@ def _sequence(values: Sequence[str] | None) -> Sequence[str]:
     return values
 
 
-class LtwaSyncClient:
+class LtwaSyncResource:
     """Typed client for the list of Title Word Abbreviations.
 
     Reads the HTML table of ``https://portal.issn.org/ltwa``: :meth:`page`
@@ -63,7 +63,7 @@ class LtwaSyncClient:
     is not wrapped.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Store the shared :class:`BaseApiClient` (rate limiting, headers)."""
         self._client = client
 
@@ -175,4 +175,4 @@ class LtwaSyncClient:
             page_number += 1
 
 
-__all__ = ["LtwaSyncClient"]
+__all__ = ["LtwaSyncResource"]

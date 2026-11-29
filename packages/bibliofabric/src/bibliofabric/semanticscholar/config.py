@@ -4,8 +4,6 @@ Loaded from environment variables prefixed with ``SEMANTICSCHOLAR_`` and
 a ``.env`` file in the working directory.
 """
 
-from functools import lru_cache
-
 from pydantic import Field, SecretStr
 from pydantic_settings import SettingsConfigDict
 
@@ -49,7 +47,6 @@ class SemanticScholarSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
 
 
-@lru_cache
 def get_settings() -> SemanticScholarSettings:
     """Return the process-wide settings, loaded once from the environment."""
     return SemanticScholarSettings()

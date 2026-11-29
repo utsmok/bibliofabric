@@ -1,14 +1,11 @@
 """Outgoing request shape, paging, id lookups, and guards."""
 
+from typing import Any, cast
+
 import httpx
 import pytest
 
-from bibliofabric.arxiv import (
-    APIError,
-    ConfigurationError,
-    NotFoundError,
-    ValidationError,
-)
+from bibliofabric import APIError, ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.arxiv._async.query import _validate
 
 from ..conftest import entry, feed, load_fixture
@@ -252,12 +249,12 @@ def test_validation_skip_records_failures():
         {"id": "http://arxiv.org/abs/1v1", "title": "ok"},
         {"id": "http://arxiv.org/abs/2v1", "title": "broken", "authors": 5},
     ]
-    failures: list[tuple[dict, Exception]] = []
+    failures: list[ValidationError] = []
     entries = _validate(records, response=response, on_error="skip", failures=failures)
     assert [entry.versioned_id for entry in entries] == ["1v1"]
-    record, error = failures[0]
+    error = failures[0]
     assert isinstance(error, ValidationError)
-    assert record["id"] == "http://arxiv.org/abs/2v1"
+    assert cast(dict[str, Any], error.raw)["id"] == "http://arxiv.org/abs/2v1"
     assert error.response is response
     with pytest.raises(ValidationError) as excinfo:
         _validate(records, response=response, on_error="raise", failures=None)

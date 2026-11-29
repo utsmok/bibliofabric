@@ -3,8 +3,8 @@
 import httpx
 import pytest
 
+from bibliofabric import APIError, ConfigurationError, ValidationError
 from bibliofabric.crossref import CrossrefClient
-from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 
 ROUTE = "https://api.crossref.org/beta/datacitations"
 
@@ -161,8 +161,8 @@ async def test_iterate_skips_invalid_records_and_records_failures(httpx_mock, cl
     ]
     assert [citation.relation for citation in collected] == ["is-supplemented-by"]
     assert len(failures) == 1
-    assert failures[0][0] == broken
-    assert isinstance(failures[0][1], ValidationError)
+    assert failures[0].raw == broken
+    assert isinstance(failures[0], ValidationError)
 
 
 @pytest.mark.parametrize(
@@ -277,10 +277,10 @@ async def test_custom_base_url_prefix_is_kept(httpx_mock, settings):
 
 
 def test_on_response_captures_the_beta_rate_limit_header(client):
-    client.on_response(httpx.Response(200, headers={"x-rate-limit": "3"}))
-    assert client.last_rate_limit_headers == {"x-rate-limit": "3"}
+    client._on_response(httpx.Response(200, headers={"x-rate-limit": "3"}))
+    assert client._last_rate_limit_headers == {"x-rate-limit": "3"}
 
 
 def test_route_has_its_own_rate_class(client):
     request = httpx.Request("GET", f"{ROUTE}?rows=1")
-    assert client.rate_class(request) == "datacitations"
+    assert client._rate_class(request) == "datacitations"

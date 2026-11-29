@@ -10,11 +10,11 @@ from urllib.parse import quote
 from bibliofabric.exceptions import ConfigurationError
 
 from ..models import Prefix
-from .dialect import CrossrefResourceClient
+from .dialect import CrossrefResource
 from .works import ScopedWorksResource
 
 
-class PrefixesResource(CrossrefResourceClient[Prefix]):
+class PrefixesResource(CrossrefResource[Prefix]):
     """Typed client for the Crossref ``/prefixes/{prefix}`` route."""
 
     path = "prefixes"

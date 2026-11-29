@@ -1,18 +1,5 @@
 """bibliofabric.openaire: Python interface for the OpenAIRE Graph and Scholexplorer APIs."""
 
-from bibliofabric.exceptions import (
-    APIError,
-    AuthError,
-    BibliofabricError,
-    ConfigurationError,
-    NetworkError,
-    NotFoundError,
-    RateLimitError,
-    TimeoutError,
-    ValidationError,
-)
-from bibliofabric.paging import Page
-
 from ._async.client import OpenAireClient
 from ._async.resources import (
     DataSourcesResource,
@@ -26,14 +13,14 @@ from ._async.resources import (
 )
 from ._sync.client import OpenAireSyncClient
 from ._sync.resources import (
-    SyncDataSourcesResource,
-    SyncGraphResource,
-    SyncLinksResource,
-    SyncOrganizationsResource,
-    SyncPersonsResource,
-    SyncProjectsResource,
-    SyncResearchProductsResource,
-    SyncScholixResource,
+    DataSourcesSyncResource,
+    GraphSyncResource,
+    LinksSyncResource,
+    OrganizationsSyncResource,
+    PersonsSyncResource,
+    ProjectsSyncResource,
+    ResearchProductsSyncResource,
+    ScholixSyncResource,
 )
 from .config import OpenAireSettings
 from .filters import (
@@ -66,33 +53,25 @@ from .relations import (
 )
 
 __all__ = [
-    "APIError",
-    "AuthError",
     "OpenAireClient",
     "OpenAireSettings",
     "OpenAireSyncClient",
     "BaseEntity",
-    "BibliofabricError",
-    "ConfigurationError",
     "DataSourcesFilters",
     "DataSource",
     "DataSourcesResource",
     "GraphResource",
     "LinksFilters",
     "LinksResource",
-    "NetworkError",
-    "NotFoundError",
     "Organization",
     "OrganizationsFilters",
     "OrganizationsResource",
-    "Page",
     "Person",
     "PersonsFilters",
     "PersonsResource",
     "Project",
     "ProjectsFilters",
     "ProjectsResource",
-    "RateLimitError",
     "RELATION_INVERSES",
     "Relation",
     "RelationInfo",
@@ -107,14 +86,12 @@ __all__ = [
     "ScholixRelationship",
     "ScholixRelationshipType",
     "ScholixResource",
-    "SyncDataSourcesResource",
-    "SyncGraphResource",
-    "SyncLinksResource",
-    "SyncOrganizationsResource",
-    "SyncPersonsResource",
-    "SyncProjectsResource",
-    "SyncResearchProductsResource",
-    "SyncScholixResource",
-    "TimeoutError",
-    "ValidationError",
+    "DataSourcesSyncResource",
+    "GraphSyncResource",
+    "LinksSyncResource",
+    "OrganizationsSyncResource",
+    "PersonsSyncResource",
+    "ProjectsSyncResource",
+    "ResearchProductsSyncResource",
+    "ScholixSyncResource",
 ]

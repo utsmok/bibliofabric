@@ -6,19 +6,20 @@ from functools import cached_property
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
+from bibliofabric.config import resolve_settings
 
-from ..config import DoajSettings, get_settings
+from ..config import DoajSettings
 from ..dialect import DOAJ_API_BASE_URL
 from ..unwrapper import DoajUnwrapper
-from .articles import ArticlesSyncClient
-from .base import DoajResourceSyncClient
-from .journals import JournalsSyncClient
+from .articles import ArticlesSyncResource
+from .base import DoajSyncResource
+from .journals import JournalsSyncResource
 
 logger = logging.getLogger(__name__)
 
 
-class DoajSyncClient(SyncBaseApiClient):
+class DoajSyncClient(BaseApiSyncClient):
     """Client for the DOAJ API version 4.
 
     The search routes need no credentials. The client sends ``Accept:
@@ -44,9 +45,7 @@ class DoajSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, DoajSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or DOAJ_API_BASE_URL,
             settings=resolved,
@@ -56,19 +55,19 @@ class DoajSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @cached_property
-    def journals(self) -> JournalsSyncClient:
+    def journals(self) -> JournalsSyncResource:
         """The journals resource client."""
-        return JournalsSyncClient(self)
+        return JournalsSyncResource(self)
 
     @cached_property
-    def articles(self) -> ArticlesSyncClient:
+    def articles(self) -> ArticlesSyncResource:
         """The articles resource client."""
-        return ArticlesSyncClient(self)
+        return ArticlesSyncResource(self)
 
 
-__all__ = ["DoajSyncClient", "DoajResourceSyncClient"]
+__all__ = ["DoajSyncClient", "DoajSyncResource"]

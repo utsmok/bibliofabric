@@ -1,9 +1,6 @@
 """Crossref settings for the Crossref API client."""
 
-from functools import lru_cache
-from typing import Self
-
-from pydantic import Field, model_validator
+from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
@@ -38,6 +35,8 @@ class CrossrefSettings(BaseApiSettings):
     max_requests_per_second: float | None = Field(default=3.0, gt=0)
     max_concurrency: int = Field(default=3, gt=0)
 
+    uniform_pace_clears_rate_limits = True
+
     #: Contact email; sent as the ``mailto`` query parameter so requests land
     #: in the Crossref polite pool.
     mailto: str | None = None
@@ -46,24 +45,7 @@ class CrossrefSettings(BaseApiSettings):
     #: hidden from ``repr()`` so logs and tracebacks do not carry the key.
     plus_token: str | None = Field(default=None, repr=False)
 
-    @model_validator(mode="after")
-    def _apply_uniform_rate_limit(self) -> Self:
-        """Honor an explicit ``max_requests_per_second`` when ``rate_limits`` is unset.
 
-        Setting ``max_requests_per_second=None`` (or a single uniform rate)
-        without also specifying ``rate_limits`` clears the per-class map so
-        every request class falls back to ``"default"`` (unthrottled or that
-        uniform rate).
-        """
-        if (
-            "max_requests_per_second" in self.model_fields_set
-            and "rate_limits" not in self.model_fields_set
-        ):
-            self.rate_limits = {}
-        return self
-
-
-@lru_cache
 def get_settings() -> CrossrefSettings:
     """Provide cached access to application settings."""
     return CrossrefSettings()

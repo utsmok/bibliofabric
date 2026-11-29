@@ -7,11 +7,11 @@ from typing import Any, Literal, TypedDict, Unpack, override
 from pydantic import BaseModel
 
 from bibliofabric import OnError
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..models import Work
-from .dialect import OpenAlexResourceSyncClient
+from .dialect import OpenAlexSyncResource
 
 VALID_CORPUS_VALUES = ("core", "expansion", "all")
 SEARCH_SCOPES = (
@@ -59,10 +59,10 @@ class _WorksSearchKwargs(TypedDict, total=False):
     include_pulled: bool | None
     rerank: bool
     on_error: OnError
-    failures: list[tuple[dict[str, Any], Exception]] | None
+    failures: list[ValidationError] | None
 
 
-class WorksSyncClient(OpenAlexResourceSyncClient[Work]):
+class WorksSyncResource(OpenAlexSyncResource[Work]):
     """Client for the ``/works`` endpoint.
 
     Adds the works-only query features: ``corpus``/``include_pulled``/
@@ -85,7 +85,7 @@ class WorksSyncClient(OpenAlexResourceSyncClient[Work]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
         corpus: Literal["core", "expansion", "all"] | None = None,
         include_parts: bool | None = None,
@@ -170,7 +170,7 @@ class WorksSyncClient(OpenAlexResourceSyncClient[Work]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
         corpus: Literal["core", "expansion", "all"] | None = None,
         include_parts: bool | None = None,
@@ -260,7 +260,7 @@ class WorksSyncClient(OpenAlexResourceSyncClient[Work]):
                 else {k: v for k, v in filters.items() if v is not None}
             )
             merged.update(extra)
-        merged["cites"] = self.normalize_id(work_id)
+        merged["cites"] = self._normalize_id(work_id)
         return self.collect(merged, sort=sort, limit=limit)
 
     def referenced(self, work_id: str, *, limit: int = 100) -> list[Work]:
@@ -268,7 +268,7 @@ class WorksSyncClient(OpenAlexResourceSyncClient[Work]):
         if limit <= 0:
             raise ConfigurationError(f"limit must be positive, got {limit}.")
         work = self.get(work_id)
-        targets = [self.normalize_id(target) for target in work.referenced_works]
+        targets = [self._normalize_id(target) for target in work.referenced_works]
         targets = targets[:limit]
         if not targets:
             return []

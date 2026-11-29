@@ -8,16 +8,8 @@ import hashlib
 
 import pytest
 
-from bibliofabric.exceptions import AuthError
-from bibliofabric.zenodo import (
-    ConfigurationError,
-    NotFoundError,
-    ZenodoClient,
-    ZenodoSettings,
-    community,
-    phrase,
-    term,
-)
+from bibliofabric import AuthError, ConfigurationError, NotFoundError
+from bibliofabric.zenodo import ZenodoClient, ZenodoSettings, community, phrase, term
 
 pytestmark = pytest.mark.live_api
 

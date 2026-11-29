@@ -13,17 +13,18 @@ from bibliofabric.auth import (
     NoAuth,
     StaticTokenAuth,
 )
+from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import ConfigurationError
 
-from ..config import OrcidSettings, get_settings
+from ..config import OrcidSettings
 from ..dialect import ORCID_API_BASE_URL, ORCID_READ_PUBLIC_SCOPE, ORCID_TOKEN_URL
 from ..unwrapper import OrcidUnwrapper
 from .resources import (
-    ActivitiesClient,
-    ExpandedSearchClient,
-    PersonClient,
-    RecordClient,
-    SolrSearchClient,
+    ActivitiesResource,
+    ExpandedSearchResource,
+    PersonResource,
+    RecordResource,
+    SolrSearchResource,
 )
 
 logger = logging.getLogger(__name__)
@@ -70,7 +71,7 @@ class OrcidClient(BaseApiClient):
 
     Reads need no credentials. The client sends ``Accept: application/json``
     on every request; methods such as
-    :meth:`RecordClient.representation` ask for another representation and
+    :meth:`RecordResource.representation` ask for another representation and
     return the body as text. A token lifts the public API daily read quota
     from 25,000 to 100,000 reads (registered public API clients only).
     ``settings.access_token`` travels as a bearer header. Without it, a
@@ -109,18 +110,16 @@ class OrcidClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        overrides: dict[str, str | SecretStr] = {}
-        if access_token is not None:
-            overrides["access_token"] = SecretStr(access_token)
-        if client_id is not None:
-            overrides["client_id"] = client_id
-        if client_secret is not None:
-            overrides["client_secret"] = SecretStr(client_secret)
-        if mailto is not None:
-            overrides["mailto"] = mailto
-        if overrides:
-            resolved = resolved.model_copy(update=overrides)
+        resolved = resolve_settings(
+            settings,
+            OrcidSettings,
+            mailto=mailto,
+            access_token=SecretStr(access_token) if access_token is not None else None,
+            client_id=client_id,
+            client_secret=SecretStr(client_secret)
+            if client_secret is not None
+            else None,
+        )
         super().__init__(
             base_url=base_url or ORCID_API_BASE_URL,
             settings=resolved,
@@ -131,34 +130,34 @@ class OrcidClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @cached_property
-    def record(self) -> RecordClient:
+    def record(self) -> RecordResource:
         """The record summary resource."""
-        return RecordClient(self)
+        return RecordResource(self)
 
     @cached_property
-    def person(self) -> PersonClient:
+    def person(self) -> PersonResource:
         """The person section and its sub-sections."""
-        return PersonClient(self)
+        return PersonResource(self)
 
     @cached_property
-    def activities(self) -> ActivitiesClient:
+    def activities(self) -> ActivitiesResource:
         """The activities summary, its sections, and single items."""
-        return ActivitiesClient(self)
+        return ActivitiesResource(self)
 
     @cached_property
-    def expanded_search(self) -> ExpandedSearchClient:
+    def expanded_search(self) -> ExpandedSearchResource:
         """The expanded search route with profile fields per result."""
-        return ExpandedSearchClient(self)
+        return ExpandedSearchResource(self)
 
     @cached_property
-    def search(self) -> SolrSearchClient:
+    def search(self) -> SolrSearchResource:
         """The Solr-compatible search route."""
-        return SolrSearchClient(self)
+        return SolrSearchResource(self)
 
 
 __all__ = ["OrcidClient"]

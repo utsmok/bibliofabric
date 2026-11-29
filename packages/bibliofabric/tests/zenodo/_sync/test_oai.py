@@ -3,13 +3,8 @@
 
 import pytest
 
-from bibliofabric.zenodo import (
-    APIError,
-    ConfigurationError,
-    NotFoundError,
-    RateLimitError,
-    ZenodoSyncClient,
-)
+from bibliofabric import APIError, ConfigurationError, NotFoundError, RateLimitError
+from bibliofabric.zenodo import ZenodoSyncClient
 
 from ..conftest import load_text
 

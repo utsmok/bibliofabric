@@ -10,15 +10,15 @@ from bibliofabric import (
     unsupported_operation,
     validate_model,
 )
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..dialect import REST_PREFIX
 from ..models import EntitySearchResult, RestSearchResult
-from .base import WikidataResourceSyncClient
+from .base import WikidataSyncResource
 
 
-class SearchSyncClient(WikidataResourceSyncClient[EntitySearchResult]):
+class SearchSyncResource(WikidataSyncResource[EntitySearchResult]):
     """Client for entity and property search.
 
     ``search()`` uses ``wbsearchentities``; ``search_items()`` and
@@ -40,7 +40,7 @@ class SearchSyncClient(WikidataResourceSyncClient[EntitySearchResult]):
     batch_get = unsupported_operation("batch_get", use="client.entities.batch_get(ids)")
 
     @override
-    def default_params(self) -> Mapping[str, Any]:
+    def _default_params(self) -> Mapping[str, Any]:
         return {
             "action": "wbsearchentities",
             "format": "json",
@@ -87,7 +87,7 @@ class SearchSyncClient(WikidataResourceSyncClient[EntitySearchResult]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[EntitySearchResult]:
         """Search entities by label and alias in ``language``.
@@ -136,7 +136,7 @@ class SearchSyncClient(WikidataResourceSyncClient[EntitySearchResult]):
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Iterator[EntitySearchResult]:
@@ -254,7 +254,7 @@ class SearchSyncClient(WikidataResourceSyncClient[EntitySearchResult]):
         response = self._client.request(
             "GET", f"{REST_PREFIX}/{kind}", params=request_params
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return [
             validate_model(
                 RestSearchResult,
@@ -267,4 +267,4 @@ class SearchSyncClient(WikidataResourceSyncClient[EntitySearchResult]):
         ]
 
 
-__all__ = ["SearchSyncClient"]
+__all__ = ["SearchSyncResource"]

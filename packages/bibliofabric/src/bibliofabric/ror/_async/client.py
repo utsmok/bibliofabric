@@ -7,12 +7,13 @@ from typing import override
 import httpx
 
 from bibliofabric import BaseApiClient
+from bibliofabric.config import resolve_settings
 
-from ..config import RorSettings, get_settings
+from ..config import RorSettings
 from ..dialect import ROR_API_BASE_URL, ROR_HEARTBEAT_PATH, ROR_ZENODO_HOST
 from ..unwrapper import RorUnwrapper
-from .dumps import DumpsClient
-from .organizations import OrganizationsClient
+from .dumps import DumpsResource
+from .organizations import OrganizationsResource
 
 logger = logging.getLogger(__name__)
 
@@ -44,9 +45,7 @@ class RorClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, RorSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or ROR_API_BASE_URL,
             settings=resolved,
@@ -56,12 +55,12 @@ class RorClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @override
-    def rate_class(self, request: httpx.Request) -> str:
+    def _rate_class(self, request: httpx.Request) -> str:
         """Pace requests to Zenodo in their own class.
 
         The anonymous Zenodo search accepts 30 requests per minute, far less
@@ -71,14 +70,14 @@ class RorClient(BaseApiClient):
         return "zenodo" if request.url.host == ROR_ZENODO_HOST else "default"
 
     @cached_property
-    def organizations(self) -> OrganizationsClient:
+    def organizations(self) -> OrganizationsResource:
         """The organizations resource client."""
-        return OrganizationsClient(self)
+        return OrganizationsResource(self)
 
     @cached_property
-    def dumps(self) -> DumpsClient:
+    def dumps(self) -> DumpsResource:
         """The ROR data dumps hosted on Zenodo."""
-        return DumpsClient(self)
+        return DumpsResource(self)
 
     async def heartbeat(self) -> bool:
         """Return ``True`` when the ROR API answers its health check with ``OK``.

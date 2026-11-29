@@ -3,7 +3,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import ConfigurationError
 from bibliofabric.issn import IssnSettings, IssnSyncClient
 
 from ..conftest import load_json_fixture

@@ -19,39 +19,22 @@ method.
 
 ## Route clients
 
-::: bibliofabric.rxiv.DetailsClient
+::: bibliofabric.rxiv.DetailsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.rxiv.PublishedClient
+::: bibliofabric.rxiv.PublishedResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.rxiv.FundersClient
+::: bibliofabric.rxiv.FundersResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.rxiv.StatisticsClient
-    options:
-      heading_level: 3
-      show_source: false
-
-## Unwrapper and status check
-
-::: bibliofabric.rxiv.RxivUnwrapper
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.rxiv.check_status
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.rxiv.message
+::: bibliofabric.rxiv.StatisticsResource
     options:
       heading_level: 3
       show_source: false
@@ -59,11 +42,6 @@ method.
 ## Settings
 
 ::: bibliofabric.rxiv.RxivSettings
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.rxiv.get_settings
     options:
       heading_level: 3
       show_source: false

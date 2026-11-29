@@ -148,7 +148,7 @@ def test_data_citations(live_client):
     )
     assert page.total and page.total > 0
     assert page.results[0].object.id == "10.3886/icpsr01132.v1"
-    assert live_client.last_pool == "datacitations"
+    assert live_client._last_pool == "datacitations"
     every_citation = [
         citation
         for citation in live_client.data_citations.iterate(

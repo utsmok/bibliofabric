@@ -4,8 +4,8 @@
 import httpx
 import pytest
 
+from bibliofabric import NetworkError
 from bibliofabric._sync import _concurrency
-from bibliofabric.exceptions import NetworkError
 
 from .conftest import FakeSettings
 
@@ -80,8 +80,8 @@ def test_waiting_class_does_not_starve_other_class_concurrency():
     order: list[str] = []
 
     def call(label: str) -> None:
-        rate_class = "list" if label.startswith("list") else "single"
-        limiter.acquire(rate_class)
+        _rate_class = "list" if label.startswith("list") else "single"
+        limiter.acquire(_rate_class)
         try:
             order.append(label)
             _concurrency.sleep(0.02)
@@ -97,9 +97,9 @@ def test_shared_concurrency_across_classes():
     inflight = 0
     peak = 0
 
-    def call(rate_class: str) -> None:
+    def call(_rate_class: str) -> None:
         nonlocal inflight, peak
-        limiter.acquire(rate_class)
+        limiter.acquire(_rate_class)
         inflight += 1
         peak = max(peak, inflight)
         _concurrency.sleep(0.05)

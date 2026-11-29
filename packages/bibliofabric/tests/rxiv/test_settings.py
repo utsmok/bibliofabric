@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric.rxiv import RxivSettings, get_settings
+from bibliofabric.rxiv import RxivSettings
 
 #: Every ``RXIV_`` variable the settings read, so the suite never
 #: depends on the shell.
@@ -45,13 +45,3 @@ def test_environment_prefix(monkeypatch, tmp_path):
     assert settings.max_requests_per_second == 0.5
     assert settings.max_concurrency == 1
     assert settings.timeout == 12.0
-
-
-def test_get_settings_is_cached(monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("RXIV_MAX_CONCURRENCY", "3")
-    get_settings.cache_clear()
-    assert get_settings().max_concurrency == 3
-    monkeypatch.setenv("RXIV_MAX_CONCURRENCY", "4")
-    assert get_settings().max_concurrency == 3
-    get_settings.cache_clear()

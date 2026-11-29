@@ -3,7 +3,7 @@
 
 from pydantic import BaseModel
 
-from bibliofabric import SyncResourceClient
+from bibliofabric import SyncResource
 from bibliofabric.paging import QueryDialect
 
 #: Base URL of the Europe PMC REST web services.
@@ -47,10 +47,10 @@ EUROPEPMC_LIST_DIALECT = QueryDialect(
 )
 
 
-class EuropepmcResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
+class EuropePmcSyncResource[E: BaseModel](SyncResource[E]):
     """Base client for Europe PMC resources: ``format=json`` on every route."""
 
-    def default_params(self) -> dict[str, str]:
+    def _default_params(self) -> dict[str, str]:
         """Parameters sent with every JSON route of this resource."""
         return {"format": "json"}
 
@@ -61,5 +61,5 @@ __all__ = [
     "EUROPEPMC_DIALECT",
     "EUROPEPMC_LIST_DIALECT",
     "GRIST_API_BASE_URL",
-    "EuropepmcResourceSyncClient",
+    "EuropePmcSyncResource",
 ]

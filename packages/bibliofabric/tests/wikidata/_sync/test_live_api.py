@@ -6,7 +6,7 @@ from typing import NoReturn, cast
 
 import pytest
 
-from bibliofabric.exceptions import NotFoundError, RateLimitError
+from bibliofabric import NotFoundError, RateLimitError
 from bibliofabric.wikidata import WikidataSettings, WikidataSyncClient
 
 pytestmark = pytest.mark.live_api

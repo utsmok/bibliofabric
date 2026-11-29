@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 
+from bibliofabric import APIError, ConfigurationError, ValidationError
 from bibliofabric.europepmc import SearchResult
-from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 
 from ..conftest import core_record, lite_record, load_fixture, search_envelope
 

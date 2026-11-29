@@ -170,7 +170,7 @@ class DataCitationsResource:
         limit: int | None = None,
         cursor: int | str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, int | None], Any] | None = None,
     ) -> AsyncIterator[DataCitation]:
         """Yield every matching data citation, following ``next-page``.
@@ -216,7 +216,7 @@ class DataCitationsResource:
         limit: int | None = None,
         cursor: int | str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, int | None], Any] | None = None,
     ) -> list[DataCitation]:
         """Collect ``iterate()`` output into a list, optionally bounded."""
@@ -250,7 +250,7 @@ class DataCitationsResource:
         page_size: int = 1,
         cursor: int | str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> DataCitation | None:
         """Return the first matching data citation, or ``None`` when there is none."""
         results = await self.collect(
@@ -281,7 +281,7 @@ class DataCitationsResource:
         limit: int | None,
         start: int,
         on_error: OnError,
-        failures: list[tuple[dict[str, Any], Exception]] | None,
+        failures: list[ValidationError] | None,
         on_page: Callable[[int, int | None], Any] | None,
     ) -> AsyncIterator[DataCitation]:
         """Walk the pages named by ``next-page`` and yield each citation."""
@@ -335,7 +335,7 @@ class DataCitationsResource:
         item: dict[str, Any],
         *,
         on_error: OnError,
-        failures: list[tuple[dict[str, Any], Exception]] | None,
+        failures: list[ValidationError] | None,
         request: httpx.Request | None,
         response: httpx.Response,
     ) -> DataCitation | None:
@@ -347,7 +347,7 @@ class DataCitationsResource:
         except ValidationError as error:
             if on_error == "skip":
                 if failures is not None:
-                    failures.append((item, error))
+                    failures.append(error)
                 return None
             raise
 
@@ -356,7 +356,7 @@ class DataCitationsResource:
     ) -> tuple[dict[str, Any], httpx.Response]:
         """Send one request and return the ``message`` object and the response."""
         response = await self._client.request("GET", self._url, params=params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         message = body.get("message") if isinstance(body, dict) else None
         if not isinstance(message, dict):
             raise APIError(

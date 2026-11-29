@@ -8,8 +8,8 @@ Run: uv run python packages/bibliofabric/examples/crossref/batch_and_scopes.py
 
 import asyncio
 
+from bibliofabric import NotFoundError
 from bibliofabric.crossref import CrossrefClient
-from bibliofabric.exceptions import NotFoundError
 
 
 async def main() -> None:

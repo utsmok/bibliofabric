@@ -5,7 +5,7 @@ from bibliofabric import BaseApiClient, attached_request, validate_model
 from ..models import FieldsResponse, ProfileResponse
 
 
-class ProfilesClient:
+class ProfilesResource:
     """Client for the ``/profile`` and ``/fields`` endpoints.
 
     The profile route reports how many articles match one author or grant
@@ -37,7 +37,7 @@ class ProfilesClient:
                 "format": "json",
             },
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             ProfileResponse,
             body,
@@ -50,7 +50,7 @@ class ProfilesClient:
         response = await self._client.request(
             "GET", "fields", params={"format": "json"}
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return validate_model(
             FieldsResponse,
             body,
@@ -59,4 +59,4 @@ class ProfilesClient:
         )
 
 
-__all__ = ["ProfilesClient"]
+__all__ = ["ProfilesResource"]

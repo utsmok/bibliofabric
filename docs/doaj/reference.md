@@ -36,12 +36,12 @@ Generated from the source with mkdocstrings.
 
 ## Resources
 
-::: bibliofabric.doaj.JournalsClient
+::: bibliofabric.doaj.JournalsResource
     options:
       heading_level: 3
       show_source: false
 
-::: bibliofabric.doaj.ArticlesClient
+::: bibliofabric.doaj.ArticlesResource
     options:
       heading_level: 3
       show_source: false

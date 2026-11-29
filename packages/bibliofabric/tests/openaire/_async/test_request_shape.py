@@ -5,9 +5,8 @@ from datetime import date
 
 import pytest
 
+from bibliofabric import APIError, ConfigurationError
 from bibliofabric.openaire import (
-    APIError,
-    ConfigurationError,
     OpenAireClient,
     ProjectsFilters,
     ResearchProductsFilters,

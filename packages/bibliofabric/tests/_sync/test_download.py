@@ -5,13 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from bibliofabric import NotFoundError, SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient, NotFoundError
 
 from .conftest import BASE_URL, FakeSettings, FakeUnwrapper
 
 
-def _client() -> SyncBaseApiClient:
-    return SyncBaseApiClient(
+def _client() -> BaseApiSyncClient:
+    return BaseApiSyncClient(
         base_url=BASE_URL,
         settings=FakeSettings(),
         unwrapper=FakeUnwrapper(),

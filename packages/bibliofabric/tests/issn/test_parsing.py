@@ -4,10 +4,9 @@ from typing import Any
 
 import pytest
 
-from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
+from bibliofabric import APIError, ConfigurationError, ValidationError
 from bibliofabric.issn import (
     IdentifiedBy,
-    IssnUnwrapper,
     LangString,
     LtwaEntry,
     SearchHit,
@@ -21,6 +20,7 @@ from bibliofabric.issn import (
     record_issn,
     require_issn,
 )
+from bibliofabric.issn.unwrapper import IssnUnwrapper
 
 from .conftest import load_fixture, load_json_fixture
 

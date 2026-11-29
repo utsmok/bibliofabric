@@ -6,13 +6,14 @@ from functools import cached_property
 import httpx
 
 from bibliofabric import BaseApiClient
+from bibliofabric.config import resolve_settings
 
-from ..config import DoajSettings, get_settings
+from ..config import DoajSettings
 from ..dialect import DOAJ_API_BASE_URL
 from ..unwrapper import DoajUnwrapper
-from .articles import ArticlesClient
-from .base import DoajResourceClient
-from .journals import JournalsClient
+from .articles import ArticlesResource
+from .base import DoajResource
+from .journals import JournalsResource
 
 logger = logging.getLogger(__name__)
 
@@ -43,9 +44,7 @@ class DoajClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, DoajSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or DOAJ_API_BASE_URL,
             settings=resolved,
@@ -55,19 +54,19 @@ class DoajClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @cached_property
-    def journals(self) -> JournalsClient:
+    def journals(self) -> JournalsResource:
         """The journals resource client."""
-        return JournalsClient(self)
+        return JournalsResource(self)
 
     @cached_property
-    def articles(self) -> ArticlesClient:
+    def articles(self) -> ArticlesResource:
         """The articles resource client."""
-        return ArticlesClient(self)
+        return ArticlesResource(self)
 
 
-__all__ = ["DoajClient", "DoajResourceClient"]
+__all__ = ["DoajClient", "DoajResource"]

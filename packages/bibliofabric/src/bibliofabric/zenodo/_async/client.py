@@ -8,8 +8,9 @@ import httpx
 
 from bibliofabric import BaseApiClient
 from bibliofabric.auth import NoAuth, StaticTokenAuth
+from bibliofabric.config import resolve_settings
 
-from ..config import ZenodoSettings, get_settings
+from ..config import ZenodoSettings
 from ..dialect import (
     ZENODO_API_BASE_URL,
     ZENODO_SEARCH_RATE_CLASS,
@@ -17,10 +18,10 @@ from ..dialect import (
     is_search_route,
 )
 from ..unwrapper import ZenodoUnwrapper
-from .communities import ZenodoCommunitiesClient
-from .oai import OaiClient
-from .records import ZenodoRecordsClient
-from .vocabularies import VocabulariesClient
+from .communities import CommunitiesResource
+from .oai import OaiResource
+from .records import RecordsResource
+from .vocabularies import VocabulariesResource
 
 logger = logging.getLogger(__name__)
 
@@ -60,9 +61,7 @@ class ZenodoClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, ZenodoSettings, mailto=mailto)
         raw_token = resolved.api_token if api_token is None else api_token
         token = (raw_token or "").strip() or None
         super().__init__(
@@ -76,12 +75,12 @@ class ZenodoClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @override
-    def rate_class(self, request: httpx.Request) -> str:
+    def _rate_class(self, request: httpx.Request) -> str:
         """Pace the two search routes in their own class.
 
         Callers without a token get 30 search requests per minute, far
@@ -94,24 +93,24 @@ class ZenodoClient(BaseApiClient):
         return "default"
 
     @cached_property
-    def records(self) -> ZenodoRecordsClient:
+    def records(self) -> RecordsResource:
         """The records resource client."""
-        return ZenodoRecordsClient(self, dialect=self._dialect)
+        return RecordsResource(self, dialect=self._dialect)
 
     @cached_property
-    def communities(self) -> ZenodoCommunitiesClient:
+    def communities(self) -> CommunitiesResource:
         """The communities resource client."""
-        return ZenodoCommunitiesClient(self, dialect=self._dialect)
+        return CommunitiesResource(self, dialect=self._dialect)
 
     @cached_property
-    def vocabularies(self) -> VocabulariesClient:
+    def vocabularies(self) -> VocabulariesResource:
         """The vocabularies resource client."""
-        return VocabulariesClient(self)
+        return VocabulariesResource(self)
 
     @cached_property
-    def oai(self) -> OaiClient:
+    def oai(self) -> OaiResource:
         """The OAI-PMH client for ``https://zenodo.org/oai2d``."""
-        return OaiClient(self)
+        return OaiResource(self)
 
 
 __all__ = ["ZenodoClient"]

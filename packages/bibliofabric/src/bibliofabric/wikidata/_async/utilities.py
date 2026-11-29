@@ -28,7 +28,7 @@ from ..unwrapper import WikidataUnwrapper
 ACTION_PATH = "w/api.php"
 
 
-class UtilitiesClient:
+class UtilitiesResource:
     """Client for the Action API utility read modules."""
 
     def __init__(self, client: BaseApiClient) -> None:
@@ -47,8 +47,8 @@ class UtilitiesClient:
             ACTION_PATH,
             params={"action": action, "format": "json", **params},
         )
-        body = self._client.parse_json(response)
-        cast(WikidataUnwrapper, self._client.unwrapper)._raise_errors(
+        body = self._client._parse_body(response)
+        cast(WikidataUnwrapper, self._client._unwrapper)._raise_errors(
             body, request=attached_request(response), response=response
         )
         return body, response
@@ -228,4 +228,4 @@ class UtilitiesClient:
         return report
 
 
-__all__ = ["UtilitiesClient"]
+__all__ = ["UtilitiesResource"]

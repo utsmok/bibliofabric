@@ -8,8 +8,8 @@ Semantic Scholar Academic Graph, Recommendations, and Datasets APIs.
 One generic framework layer (bibliofabric) plus a Semantic Scholar
 overlay. Async I/O modules under `_async/` are the single source of truth;
 `scripts/unasync.py` generates the `_sync/`
-twins (`SemanticScholarSyncClient`, `PapersSyncClient`,
-`AuthorsSyncClient`, and so on):
+twins (`SemanticScholarSyncClient`, `PapersSyncResource`,
+`AuthorsSyncResource`, and so on):
 
 ```
 SemanticScholarClient / SemanticScholarSyncClient
@@ -25,13 +25,13 @@ SemanticScholarClient / SemanticScholarSyncClient
 |---|---|
 | `_async/client.py` | `SemanticScholarClient(BaseApiClient)`. Base URL is the graph API; recommendations and datasets pass absolute URLs. An auth strategy sends `x-api-key` when the settings carry a non-blank key. The constructor takes keyword shortcuts `api_key=` and `mailto=`; an explicit value overrides the settings entry (`mailto` applies through `settings.model_copy`). |
 | `dialect.py` | Constants: the three base URLs, `SEMANTICSCHOLAR_DIALECT` (`limit` page size up to 100, `offset` paging capped at 9900, `query` param, `fields` select), the search window cap (`SEARCH_WINDOW_MAX`, `offset + page size` must stay below 10,000), batch limits (500 papers, 1000 authors), bulk-search limit (1000). |
-| `_async/resources.py` | `SemanticScholarResourceClient[E]`: ids travel verbatim, `exists()` uses `GET` (the gateway answers `HEAD` with 405), `fetch_list_page()` reads the `{data, next, offset}` envelopes of the sub-list routes, `_search_params()` rejects a search window whose `offset + page size` reaches 10,000, and `batch_records()` raises `APIError` when a batch POST answers without an array. |
-| `_async/papers.py` | `PapersClient`. `search_path` is `paper/search`; `search()` adds `fields=`; `batch_get` is disabled in favor of `batch()` (POST, chunked at 500, blank ids rejected, nulls dropped, `retry=True`); `bulk_search`/`bulk_iterate` page by token (a repeated token raises `APIError`; `limit` below 0 raises `ConfigurationError` and `0` sends no request); `citations`, `references`, `authors` are offset-paged pages. `normalize_paper_id()` turns a DOI resolver URL (`https://doi.org/...`, `dx.doi.org`) into the `DOI:` form, `strip_site_url()` reduces a semanticscholar.org paper or author URL to its trailing id, and both apply everywhere through `normalize_id()`; every other id stays verbatim (a bare DOI stays bare; the API accepts it). |
-| `_async/authors.py` | `AuthorsClient`. `search_path` is `author/search`; `search()` adds `fields=`; `papers()` page; `batch()` POST chunked at 1000, ids normalized like `get()` (site URLs unwrapped), blank ids rejected, nulls dropped. |
-| `_async/recommendations.py` | `RecommendationsClient`: `for_paper()` GET and `for_list()` POST (`retry=True`) against `/recommendations/v1`; both read `recommendedPapers`, and a body without that key raises `APIError`. |
-| `_async/datasets.py` | `DatasetsClient` against `/datasets/v1`: `releases()` (plain string array), `release()`/`latest()`, `dataset()` (key-gated), `diffs()` (key-gated). |
-| `_async/snippets.py` | `SnippetsClient.search()` on `/snippet/search` (key-gated upstream). |
-| `_async/patents.py` | `PatentsClient`: `get()` by UCID, `search()` and `outbound_citations()` pages. |
+| `_async/resources.py` | `SemanticScholarResource[E]`: ids travel verbatim, `exists()` uses `GET` (the gateway answers `HEAD` with 405), `fetch_list_page()` reads the `{data, next, offset}` envelopes of the sub-list routes, `_search_params()` rejects a search window whose `offset + page size` reaches 10,000, and `batch_records()` raises `APIError` when a batch POST answers without an array. |
+| `_async/papers.py` | `PapersResource`. `search_path` is `paper/search`; `search()` adds `fields=`; `batch_get` is disabled in favor of `batch()` (POST, chunked at 500, blank ids rejected, nulls dropped, `retry=True`); `bulk_search`/`bulk_iterate` page by token (a repeated token raises `APIError`; `limit` below 0 raises `ConfigurationError` and `0` sends no request); `citations`, `references`, `authors` are offset-paged pages. `normalize_paper_id()` turns a DOI resolver URL (`https://doi.org/...`, `dx.doi.org`) into the `DOI:` form, `strip_site_url()` reduces a semanticscholar.org paper or author URL to its trailing id, and both apply everywhere through `normalize_id()`; every other id stays verbatim (a bare DOI stays bare; the API accepts it). |
+| `_async/authors.py` | `AuthorsResource`. `search_path` is `author/search`; `search()` adds `fields=`; `papers()` page; `batch()` POST chunked at 1000, ids normalized like `get()` (site URLs unwrapped), blank ids rejected, nulls dropped. |
+| `_async/recommendations.py` | `RecommendationsResource`: `for_paper()` GET and `for_list()` POST (`retry=True`) against `/recommendations/v1`; both read `recommendedPapers`, and a body without that key raises `APIError`. |
+| `_async/datasets.py` | `DatasetsResource` against `/datasets/v1`: `releases()` (plain string array), `release()`/`latest()`, `dataset()` (key-gated), `diffs()` (key-gated). |
+| `_async/snippets.py` | `SnippetsResource.search()` on `/snippet/search` (key-gated upstream). |
+| `_async/patents.py` | `PatentsResource`: `get()` by UCID, `search()` and `outbound_citations()` pages. |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
 | `filters.py` | `PaperSearchFilters` with `extra="allow"`; each criterion becomes its own query parameter. |
 | `unwrapper.py` | `SemanticScholarUnwrapper`: `data`/`matches`/`recommendedPapers` result lists, `total`, `next` offset or bulk `token` as the cursor, and the envelope minus the results as `Page.meta`. |
@@ -57,7 +57,7 @@ SemanticScholarClient / SemanticScholarSyncClient
   and lets the API decide.
 - Paper ids travel verbatim (colons and slashes included); never normalize.
   The two exceptions, applied through `normalize_id()` on every id-taking
-  method: `PapersClient.normalize_paper_id()` maps DOI resolver URLs to the
+  method: `PapersResource.normalize_paper_id()` maps DOI resolver URLs to the
   `DOI:` prefix (a bare DOI is accepted by the API and stays bare), and
   `strip_site_url()` reduces a semanticscholar.org paper or author URL to
   its trailing id. `URL:`-prefixed ids are never unwrapped.

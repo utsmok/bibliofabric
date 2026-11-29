@@ -8,13 +8,13 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from bibliofabric import OnError
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 
 from ..models import License
-from .dialect import CrossrefResourceClient
+from .dialect import CrossrefResource
 
 
-class LicensesResource(CrossrefResourceClient[License]):
+class LicensesResource(CrossrefResource[License]):
     """Typed client for the Crossref ``/licenses`` route (list/iterate only)."""
 
     path = "licenses"
@@ -39,9 +39,10 @@ class LicensesResource(CrossrefResourceClient[License]):
         field: str = "id",
         select: Sequence[str] | None = None,
         batch_size: int | None = None,
-        concurrency: int = 4,
+        concurrency: int | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> dict[str, License]:
         """Not supported: the ``/licenses`` route accepts no id filter."""
         raise ConfigurationError(

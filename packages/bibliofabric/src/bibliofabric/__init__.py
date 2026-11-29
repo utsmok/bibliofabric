@@ -1,7 +1,7 @@
 """bibliofabric: shared core for scholarly API client libraries.
 
 The framework owns HTTP, auth, retries, throttling, error mapping, paging,
-batch retrieval, identifier normalization, and typed resource clients. Concrete
+batch retrieval, identifier normalization, and typed resources. Concrete
 client libraries supply the API-specific settings, dialect, unwrapper, models,
 and resource subclasses.
 """
@@ -16,9 +16,9 @@ __author__ = "Samuel Mok"
 __email__ = "s.mok@utwente.nl"
 
 from ._async.client import BaseApiClient
-from ._async.resources import OnError, ResourceClient, unsupported_operation
-from ._sync.client import SyncBaseApiClient
-from ._sync.resources import SyncResourceClient
+from ._async.resources import OnError, Resource, unsupported_operation
+from ._sync.client import BaseApiSyncClient
+from ._sync.resources import SyncResource
 from .auth import (
     AuthStrategy,
     BasicAuth,
@@ -28,6 +28,7 @@ from .auth import (
     QueryParameterAuth,
     RefreshTokenAuth,
     StaticTokenAuth,
+    TokenAuthMethod,
 )
 from .config import BaseApiSettings
 from .exceptions import (
@@ -57,11 +58,10 @@ from .ids import (
     normalize_ror,
     normalize_viaf,
     normalize_wikidata_qid,
-    strip_url_prefix,
 )
 from .paging import Page, QueryDialect
-from .types import SafeList, SafeStr
-from .unwrap import JsonApiUnwrapper, ResponseUnwrapper
+from .types import SafeInt, SafeList, SafeStr
+from .unwrap import JsonApiUnwrapper, NullUnwrapper, ResponseUnwrapper
 
 __all__ = [
     "__author__",
@@ -72,12 +72,14 @@ __all__ = [
     "AuthStrategy",
     "BaseApiClient",
     "BaseApiSettings",
+    "BaseApiSyncClient",
     "BasicAuth",
     "BibliofabricError",
     "ClientCredentialsAuth",
     "ConfigurationError",
     "HeaderAuth",
     "JsonApiUnwrapper",
+    "NullUnwrapper",
     "NetworkError",
     "NoAuth",
     "NotFoundError",
@@ -87,14 +89,15 @@ __all__ = [
     "QueryParameterAuth",
     "RateLimitError",
     "RefreshTokenAuth",
-    "ResourceClient",
+    "Resource",
     "ResponseUnwrapper",
+    "SafeInt",
     "SafeList",
     "SafeStr",
     "StaticTokenAuth",
-    "SyncBaseApiClient",
-    "SyncResourceClient",
+    "SyncResource",
     "TimeoutError",
+    "TokenAuthMethod",
     "ValidationError",
     "attached_request",
     "is_doi",
@@ -110,7 +113,6 @@ __all__ = [
     "normalize_ror",
     "normalize_viaf",
     "normalize_wikidata_qid",
-    "strip_url_prefix",
     "unsupported_operation",
     "validate_model",
 ]

@@ -6,10 +6,10 @@ from bibliofabric.ids import normalize_doi
 
 from ..dialect import _OPENALEX_URL_PREFIX
 from ..models import LocationRecord
-from .dialect import DOI_FIELDS, OpenAlexResourceClient
+from .dialect import DOI_FIELDS, OpenAlexResource
 
 
-class LocationsClient(OpenAlexResourceClient[LocationRecord]):
+class LocationsResource(OpenAlexResource[LocationRecord]):
     """Client for the ``/locations`` endpoint.
 
     One row per copy of a work at one source (the per-copy index used for
@@ -22,7 +22,7 @@ class LocationsClient(OpenAlexResourceClient[LocationRecord]):
     path = "locations"
     model = LocationRecord
 
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Keep namespaced ids intact: the single route 404s on bare DOIs.
 
         Only URL and route prefixes are stripped; the ``doi:``/``pmh:``/
@@ -32,19 +32,19 @@ class LocationsClient(OpenAlexResourceClient[LocationRecord]):
         text = text.removeprefix(_OPENALEX_URL_PREFIX)
         return text.removeprefix(f"{self.path}/")
 
-    def build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, str]:
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, str]:
         """Build one ``batch_get`` chunk without rewriting ``id`` to ``openalex``."""
         chunk = list(values)
         if field in DOI_FIELDS:
             chunk = [normalize_doi(value) for value in chunk]
         return {"filter": f"{field}:{'|'.join(chunk)}"}
 
-    def record_keys(self, entity: LocationRecord, field: str) -> list[str]:
+    def _record_keys(self, entity: LocationRecord, field: str) -> list[str]:
         """Match location keys, normalizing DOIs when batching by ``doi``."""
         if field == "doi":
             values: list[str] = []
             if entity.doi is not None:
                 values.append(normalize_doi(str(entity.doi)))
-                values.append(self.normalize_id(str(entity.doi)))
+                values.append(self._normalize_id(str(entity.doi)))
             return list(dict.fromkeys(values))
-        return super().record_keys(entity, field)
+        return super()._record_keys(entity, field)

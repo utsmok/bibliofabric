@@ -2,8 +2,8 @@
 
 import pytest
 
+from bibliofabric import ValidationError
 from bibliofabric.crossref import WorksFilters
-from bibliofabric.exceptions import ValidationError
 
 from .conftest import fixture, work, works_envelope
 

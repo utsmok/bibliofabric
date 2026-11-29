@@ -7,15 +7,14 @@ from typing import Any, ClassVar
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, OnError, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.ids import is_doi, normalize_doi
 from bibliofabric.paging import Page, QueryDialect
 
 from ..dialect import CrossrefDialect
-from ..filters import WorksFilters
 from ..models import Work, WorkAgency
 from ..models.base import UpdateTo
-from .dialect import CrossrefResourceClient
+from .dialect import CrossrefResource
 
 #: Crossref caps facet value counts at 1000 and ``sample`` at 100.
 MAX_FACET_COUNT = 1000
@@ -41,13 +40,12 @@ def _update_timestamp(entry: UpdateTo) -> float:
     return 0.0
 
 
-class _WorksBaseClient(CrossrefResourceClient[Work]):
-    """Internal ``ResourceClient`` backing :class:`_WorksListResource`."""
+class _WorksBaseResource(CrossrefResource[Work]):
+    """Internal ``Resource`` backing :class:`_WorksListResource`."""
 
     path = "works"
     model = Work
     dialect = CrossrefDialect
-    filters_model = WorksFilters
     supports_filter = True
     batch_size = 50
 
@@ -61,16 +59,16 @@ class _WorksBaseClient(CrossrefResourceClient[Work]):
         super().__init__(client, path=path)
         self._owner = owner
 
-    def normalize_id(self, value: str | int) -> str:
+    def _normalize_id(self, value: str | int) -> str:
         """Return the bare lowercase DOI (DOIs are case-insensitive)."""
         return normalize_doi(str(value))
 
-    def build_filter_params(
+    def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
     ) -> dict[str, str]:
         if self._owner is not None:
-            return self._owner.build_filter_params(filters)
-        return super().build_filter_params(filters)
+            return self._owner._build_filter_params(filters)
+        return super()._build_filter_params(filters)
 
 
 class _WorksListResource:
@@ -79,7 +77,6 @@ class _WorksListResource:
     path: str = "works"
     model: ClassVar[type[Work]] = Work
     dialect: ClassVar[QueryDialect] = CrossrefDialect
-    filters_model: ClassVar[type[WorksFilters]] = WorksFilters
     supports_filter: ClassVar[bool] = True
     batch_size: ClassVar[int] = 50
 
@@ -87,29 +84,29 @@ class _WorksListResource:
         self._client = client
         if path is not None:
             self.path = path
-        self._resource = _WorksBaseClient(client, path=self.path, owner=self)
+        self._resource = _WorksBaseResource(client, path=self.path, owner=self)
 
-    def normalize_id(self, value: str | int) -> str:
+    def _normalize_id(self, value: str | int) -> str:
         """Return the bare lowercase DOI (DOIs are case-insensitive)."""
         return normalize_doi(str(value))
 
-    def build_filter_params(
+    def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
     ) -> dict[str, str]:
         """Serialize filter criteria into Crossref's single ``filter`` parameter."""
-        return CrossrefResourceClient.build_filter_params(self._resource, filters)
+        return CrossrefResource._build_filter_params(self._resource, filters)
 
-    def format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
+    def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Split ``"field:desc"`` into ``sort=<field>`` plus ``order=<desc>``."""
-        return self._resource.format_sort(sort)
+        return self._resource._format_sort(sort)
 
-    def build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
         """Encode one batch chunk as ORed repeated filter keys."""
-        return self._resource.build_batch_params(field, values)
+        return self._resource._build_batch_params(field, values)
 
-    def record_keys(self, entity: Work, field: str) -> list[str]:
+    def _record_keys(self, entity: Work, field: str) -> list[str]:
         """Return every normalized ``field`` value of ``entity``."""
-        return self._resource.record_keys(entity, field)
+        return self._resource._record_keys(entity, field)
 
     async def search(
         self,
@@ -122,7 +119,7 @@ class _WorksListResource:
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[Work]:
         """Fetch one page of works; ``params`` carries extras such as
@@ -152,7 +149,7 @@ class _WorksListResource:
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> AsyncIterator[Work]:
@@ -182,7 +179,7 @@ class _WorksListResource:
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> list[Work]:
@@ -214,7 +211,7 @@ class _WorksListResource:
         page_size: int | None = 1,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Work | None:
         """Return the first matching work, or ``None`` when there is none."""
@@ -251,7 +248,7 @@ class _WorksListResource:
         batch_size: int | None = None,
         concurrency: int = 4,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> dict[str, Work]:
         """Fetch many works in bounded, concurrent chunks.
 
@@ -278,7 +275,7 @@ class _WorksListResource:
         batch_size: int | None = None,
         concurrency: int = 4,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
     ) -> dict[str, Work]:
         """Fetch many works by DOI in bounded, concurrent filter batches.
 
@@ -375,9 +372,9 @@ class _WorksListResource:
 class WorksResource(_WorksListResource):
     """Typed client for the Crossref ``/works`` route."""
 
-    def item_path(self, id: str | int) -> str:
+    def _item_path(self, id: str | int) -> str:
         """Return the single-work path with the DOI percent-encoded."""
-        return self._resource.item_path(id)
+        return self._resource._item_path(id)
 
     async def get(
         self,
@@ -395,8 +392,8 @@ class WorksResource(_WorksListResource):
 
     async def agency(self, doi: str) -> WorkAgency:
         """Look up the DOI registration agency for a work."""
-        response = await self._client.request("GET", f"{self.item_path(doi)}/agency")
-        data = self._client.unwrapper.item(self._client.parse_json(response))
+        response = await self._client.request("GET", f"{self._item_path(doi)}/agency")
+        data = self._client._unwrapper.item(self._client._parse_body(response))
         return validate_model(
             WorkAgency, data, request=response.request, response=response
         )
@@ -417,9 +414,9 @@ class WorksResource(_WorksListResource):
         """
         allowed = set(update_types) if update_types is not None else None
         work = await self.get(doi)
-        seen = {self.normalize_id(doi)}
+        seen = {self._normalize_id(doi)}
         if work.doi:
-            seen.add(self.normalize_id(work.doi))
+            seen.add(self._normalize_id(work.doi))
         while work.updated_by:
             candidates = (
                 [entry for entry in work.updated_by if entry.type in allowed]
@@ -430,12 +427,12 @@ class WorksResource(_WorksListResource):
                 break
             newest = max(candidates, key=_update_timestamp)
             target = newest.doi
-            if not target or self.normalize_id(target) in seen:
+            if not target or self._normalize_id(target) in seen:
                 break
-            seen.add(self.normalize_id(target))
+            seen.add(self._normalize_id(target))
             work = await self.get(target)
             if work.doi:
-                seen.add(self.normalize_id(work.doi))
+                seen.add(self._normalize_id(work.doi))
         return work
 
 

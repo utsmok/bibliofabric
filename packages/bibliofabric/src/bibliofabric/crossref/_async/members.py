@@ -2,13 +2,12 @@
 
 from urllib.parse import quote
 
-from ..filters import MemberFilters
 from ..models import Member
-from .dialect import CrossrefResourceClient
+from .dialect import CrossrefResource
 from .works import ScopedWorksResource
 
 
-class MembersResource(CrossrefResourceClient[Member]):
+class MembersResource(CrossrefResource[Member]):
     """Typed client for the Crossref ``/members`` routes.
 
     Accepts plain ``query`` plus the member-specific filters (``prefix``,
@@ -17,7 +16,6 @@ class MembersResource(CrossrefResourceClient[Member]):
 
     path = "members"
     model = Member
-    filters_model = MemberFilters
     supports_filter = True
 
     def works(self, member_id: str | int) -> ScopedWorksResource:

@@ -3,13 +3,8 @@
 
 import pytest
 
+from bibliofabric import AuthError, ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.crossref import WorksFilters
-from bibliofabric.exceptions import (
-    AuthError,
-    ConfigurationError,
-    NotFoundError,
-    ValidationError,
-)
 
 from .conftest import fixture, work, works_envelope
 
@@ -238,7 +233,7 @@ def test_iterate_on_error_skip_records_failures(httpx_mock, client):
     ]
     assert [item.doi for item in collected] == ["10.1/ok"]
     assert len(failures) == 1
-    assert failures[0][0]["DOI"] == "10.1/broken"
+    assert failures[0].raw["DOI"] == "10.1/broken"
 
 
 def test_search_on_error_skip_keeps_valid_works(httpx_mock, client):
@@ -247,7 +242,7 @@ def test_search_on_error_skip_keeps_valid_works(httpx_mock, client):
     page = client.works.search(on_error="skip", failures=failures)
     assert [item.doi for item in page.results] == ["10.1/ok"]
     assert len(failures) == 1
-    assert failures[0][0]["DOI"] == "10.1/broken"
+    assert failures[0].raw["DOI"] == "10.1/broken"
 
 
 def test_work_parses_null_date_parts_and_extra_typed_fields(httpx_mock, client):

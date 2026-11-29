@@ -9,15 +9,15 @@ from bibliofabric import (
     unsupported_operation,
     validate_model,
 )
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..dialect import REST_PREFIX
 from ..models import EntitySearchResult, RestSearchResult
-from .base import WikidataResourceClient
+from .base import WikidataResource
 
 
-class SearchClient(WikidataResourceClient[EntitySearchResult]):
+class SearchResource(WikidataResource[EntitySearchResult]):
     """Client for entity and property search.
 
     ``search()`` uses ``wbsearchentities``; ``search_items()`` and
@@ -39,7 +39,7 @@ class SearchClient(WikidataResourceClient[EntitySearchResult]):
     batch_get = unsupported_operation("batch_get", use="client.entities.batch_get(ids)")
 
     @override
-    def default_params(self) -> Mapping[str, Any]:
+    def _default_params(self) -> Mapping[str, Any]:
         return {
             "action": "wbsearchentities",
             "format": "json",
@@ -86,7 +86,7 @@ class SearchClient(WikidataResourceClient[EntitySearchResult]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Page[EntitySearchResult]:
         """Search entities by label and alias in ``language``.
@@ -135,7 +135,7 @@ class SearchClient(WikidataResourceClient[EntitySearchResult]):
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> AsyncIterator[EntitySearchResult]:
@@ -253,7 +253,7 @@ class SearchClient(WikidataResourceClient[EntitySearchResult]):
         response = await self._client.request(
             "GET", f"{REST_PREFIX}/{kind}", params=request_params
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         return [
             validate_model(
                 RestSearchResult,
@@ -266,4 +266,4 @@ class SearchClient(WikidataResourceClient[EntitySearchResult]):
         ]
 
 
-__all__ = ["SearchClient"]
+__all__ = ["SearchResource"]

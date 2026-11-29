@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 from pydantic import BaseModel
 
-from bibliofabric import ResourceClient, attached_request
+from bibliofabric import Resource, attached_request
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 
 from ..dialect import DOAJ_DIALECT, DOAJ_MAX_RECORDS
@@ -39,7 +39,7 @@ def _record_id(value: str) -> str:
     return value
 
 
-class DoajResourceClient[E: BaseModel](ResourceClient[E]):
+class DoajResource[E: BaseModel](Resource[E]):
     """Base client for DOAJ resources: query-in-path and search-based ``get()``.
 
     ``batch_get()`` is disabled (``batch_size = 0``): DOAJ has no route
@@ -55,7 +55,7 @@ class DoajResourceClient[E: BaseModel](ResourceClient[E]):
     """Path prefix of the record route, ``journals`` or ``articles``."""
 
     @override
-    def search_path(self, query: str | None) -> str:
+    def _search_path(self, query: str | None) -> str:
         """Return ``{search_prefix}/{quoted query}``; a missing query is ``*``.
 
         A query of only whitespace raises ``ConfigurationError``; pass
@@ -116,7 +116,7 @@ class DoajResourceClient[E: BaseModel](ResourceClient[E]):
         )
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the value unchanged; ids here are ISSNs or DOIs."""
         return value
 
@@ -128,9 +128,10 @@ class DoajResourceClient[E: BaseModel](ResourceClient[E]):
         field: str = "id",
         select: Sequence[str] | None = None,
         batch_size: int | None = None,
-        concurrency: int = 4,
+        concurrency: int | None = None,
         on_error: Literal["raise", "skip"] = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> dict[str, E]:
         """Not supported: DOAJ has no route that reads several records by id.
 
@@ -185,7 +186,7 @@ class DoajResourceClient[E: BaseModel](ResourceClient[E]):
         response = await self._client.request(
             "GET", f"{self.record_path}/{quote(id, safe='')}"
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         request = attached_request(response)
         if not isinstance(body, dict):
             raise ValidationError(
@@ -199,4 +200,4 @@ class DoajResourceClient[E: BaseModel](ResourceClient[E]):
         return self._validate(body, request=request, response=response)
 
 
-__all__ = ["DoajResourceClient", "quote_query"]
+__all__ = ["DoajResource", "quote_query"]

@@ -46,7 +46,7 @@ _RXIV_URL = re.compile(
 )
 
 
-class _RoutesClient:
+class _RoutesResource:
     """Shared request, paging, and validation helpers."""
 
     def __init__(self, client: BaseApiClient) -> None:
@@ -56,7 +56,7 @@ class _RoutesClient:
         self, path: str, params: Mapping[str, Any] | None = None
     ) -> tuple[Any, httpx.Response]:
         response = await self._client.request("GET", path, params=params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         check_status(body, response=response)
         return body, response
 
@@ -67,7 +67,7 @@ class _RoutesClient:
         request = attached_request(response)
         return [
             validate_model(model, record, request=request, response=response)
-            for record in self._client.unwrapper.results(body)
+            for record in self._client._unwrapper.results(body)
         ]
 
     async def _page[M: BaseModel](
@@ -81,7 +81,7 @@ class _RoutesClient:
         paged: bool = True,
     ) -> Page[M]:
         body, response = await self._fetch(path, params)
-        unwrapper = self._client.unwrapper
+        unwrapper = self._client._unwrapper
         request = attached_request(response)
         return Page(
             results=[
@@ -103,7 +103,7 @@ class _RoutesClient:
         cursor: int | None = 0
         while cursor is not None:
             body, response = await self._fetch(path_at(cursor), params)
-            unwrapper = self._client.unwrapper
+            unwrapper = self._client._unwrapper
             request = attached_request(response)
             for record in unwrapper.results(body):
                 yield validate_model(model, record, request=request, response=response)
@@ -196,7 +196,7 @@ def _ror(ror_id: str) -> str:
     return wanted
 
 
-class DetailsClient(_RoutesClient):
+class DetailsResource(_RoutesResource):
     """Preprint metadata from the ``details`` routes (30 records per page)."""
 
     async def get(self, doi: str, *, server: str | None = None) -> list[Preprint]:
@@ -297,7 +297,7 @@ class DetailsClient(_RoutesClient):
         )
 
 
-class PublishedClient(_RoutesClient):
+class PublishedResource(_RoutesResource):
     """Preprints and the journal articles they became (100 records per page)."""
 
     async def get(
@@ -418,7 +418,7 @@ def _doi_prefix(prefix: str) -> str:
     return wanted
 
 
-class FundersClient(_RoutesClient):
+class FundersResource(_RoutesResource):
     """Preprints with a funding declaration of one funder (100 per page).
 
     The funder is a ROR id; the route covers posts from 2025-04-10 on, when
@@ -481,7 +481,7 @@ class FundersClient(_RoutesClient):
         )
 
 
-class StatisticsClient(_RoutesClient):
+class StatisticsResource(_RoutesResource):
     """Content and usage statistics per month (``m``) or year (``y``)."""
 
     async def content(self, interval: str = "m") -> list[ContentStatistic]:
@@ -502,8 +502,8 @@ def _interval(interval: str) -> str:
 
 
 __all__ = [
-    "DetailsClient",
-    "FundersClient",
-    "PublishedClient",
-    "StatisticsClient",
+    "DetailsResource",
+    "FundersResource",
+    "PublishedResource",
+    "StatisticsResource",
 ]

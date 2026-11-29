@@ -6,11 +6,17 @@ from functools import cached_property
 import httpx
 
 from bibliofabric import BaseApiClient
+from bibliofabric.config import resolve_settings
 
-from ..config import RxivSettings, get_settings
+from ..config import RxivSettings
 from ..dialect import BIORXIV_API_BASE_URL
 from ..unwrapper import RxivUnwrapper
-from .routes import DetailsClient, FundersClient, PublishedClient, StatisticsClient
+from .routes import (
+    DetailsResource,
+    FundersResource,
+    PublishedResource,
+    StatisticsResource,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -40,9 +46,7 @@ class RxivClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, RxivSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or BIORXIV_API_BASE_URL,
             settings=resolved,
@@ -52,29 +56,29 @@ class RxivClient(BaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @cached_property
-    def details(self) -> DetailsClient:
+    def details(self) -> DetailsResource:
         """Preprint metadata: by DOI, by date range, and the newest posts."""
-        return DetailsClient(self)
+        return DetailsResource(self)
 
     @cached_property
-    def published(self) -> PublishedClient:
+    def published(self) -> PublishedResource:
         """Links from preprints to the journal articles they became."""
-        return PublishedClient(self)
+        return PublishedResource(self)
 
     @cached_property
-    def funders(self) -> FundersClient:
+    def funders(self) -> FundersResource:
         """Preprints filtered by a funder ROR id."""
-        return FundersClient(self)
+        return FundersResource(self)
 
     @cached_property
-    def statistics(self) -> StatisticsClient:
+    def statistics(self) -> StatisticsResource:
         """Content and usage statistics."""
-        return StatisticsClient(self)
+        return StatisticsResource(self)
 
 
 __all__ = ["RxivClient"]

@@ -2,7 +2,8 @@
 
 import pytest
 
-from bibliofabric.arxiv import APIError, ArxivEntry, ConfigurationError, parse_feed
+from bibliofabric import APIError, ConfigurationError
+from bibliofabric.arxiv import ArxivEntry, parse_feed
 
 from .conftest import load_fixture
 

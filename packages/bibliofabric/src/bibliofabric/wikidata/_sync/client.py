@@ -7,26 +7,27 @@ from typing import override
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
+from bibliofabric.config import resolve_settings
 
-from ..config import WikidataSettings, get_settings
+from ..config import WikidataSettings
 from ..dialect import ACTION_API_BASE_URL, SPARQL_BASE_URL
 from ..unwrapper import WikidataUnwrapper
-from .claims import ClaimsSyncClient
-from .entities import EntitiesSyncClient
-from .entity_data import EntityDataSyncClient
-from .lexemes import LexemesSyncClient
-from .rest_items import ItemsSyncClient, PropertiesSyncClient
-from .search import SearchSyncClient
-from .sitelinks import SitelinksSyncClient
-from .sparql import SparqlSyncClient
-from .statements import StatementsSyncClient
-from .utilities import UtilitiesSyncClient
+from .claims import ClaimsSyncResource
+from .entities import EntitiesSyncResource
+from .entity_data import EntityDataSyncResource
+from .lexemes import LexemesSyncResource
+from .rest_items import ItemsSyncResource, PropertiesSyncResource
+from .search import SearchSyncResource
+from .sitelinks import SitelinksSyncResource
+from .sparql import SparqlSyncResource
+from .statements import StatementsSyncResource
+from .utilities import UtilitiesSyncResource
 
 logger = logging.getLogger(__name__)
 
 
-class WikidataQuerySyncClient(SyncBaseApiClient):
+class _WikidataQueryClient(BaseApiSyncClient):
     """Client for the SPARQL query service host (``query.wikidata.org``).
 
     The main :class:`WikidataClient` builds one instance of this class for
@@ -54,7 +55,7 @@ class WikidataQuerySyncClient(SyncBaseApiClient):
         """
         super().__init__(
             base_url=SPARQL_BASE_URL,
-            settings=settings or get_settings(),
+            settings=resolve_settings(settings, WikidataSettings),
             unwrapper=WikidataUnwrapper(),
             http_client=http_client,
         )
@@ -63,17 +64,17 @@ class WikidataQuerySyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the SPARQL JSON representation."""
         return {"Accept": "application/sparql-results+json"}
 
     @override
-    def rate_class(self, request: httpx.Request) -> str:
+    def _rate_class(self, request: httpx.Request) -> str:
         """Route every request through the ``sparql`` rate class."""
         return "sparql"
 
 
-class WikidataSyncClient(SyncBaseApiClient):
+class WikidataSyncClient(BaseApiSyncClient):
     """Client for Wikidata: the Action API, the Wikibase REST API, and SPARQL.
 
     The API needs no credentials, but all three services ask for a
@@ -102,9 +103,7 @@ class WikidataSyncClient(SyncBaseApiClient):
             mailto: Contact address appended to the ``User-Agent``; an
                 explicit value overrides the settings ``mailto``.
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, WikidataSettings, mailto=mailto)
         self._own_settings = resolved
         super().__init__(
             base_url=base_url or ACTION_API_BASE_URL,
@@ -115,73 +114,73 @@ class WikidataSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @cached_property
-    def _query_client(self) -> WikidataQuerySyncClient:
+    def _query_client(self) -> _WikidataQueryClient:
         """The second-host SPARQL client, sharing settings and limiter."""
-        return WikidataQuerySyncClient(
+        return _WikidataQueryClient(
             settings=self._own_settings,
             limiter=self._limiter,
         )
 
     @cached_property
-    def sparql(self) -> SparqlSyncClient:
+    def sparql(self) -> SparqlSyncResource:
         """The SPARQL query service on ``query.wikidata.org``."""
-        return SparqlSyncClient(self._query_client)
+        return SparqlSyncResource(self._query_client)
 
     @cached_property
-    def entities(self) -> EntitiesSyncClient:
+    def entities(self) -> EntitiesSyncResource:
         """The ``wbgetentities`` resource: get, batch, and iterate ids."""
-        return EntitiesSyncClient(self)
+        return EntitiesSyncResource(self)
 
     @cached_property
-    def search(self) -> SearchSyncClient:
+    def search(self) -> SearchSyncResource:
         """The ``wbsearchentities`` and REST search resources."""
-        return SearchSyncClient(self)
+        return SearchSyncResource(self)
 
     @cached_property
-    def claims(self) -> ClaimsSyncClient:
+    def claims(self) -> ClaimsSyncResource:
         """The ``wbgetclaims`` resource."""
-        return ClaimsSyncClient(self)
+        return ClaimsSyncResource(self)
 
     @cached_property
-    def sitelinks(self) -> SitelinksSyncClient:
+    def sitelinks(self) -> SitelinksSyncResource:
         """The ``wbgetentities`` site link resource."""
-        return SitelinksSyncClient(self)
+        return SitelinksSyncResource(self)
 
     @cached_property
-    def items(self) -> ItemsSyncClient:
+    def items(self) -> ItemsSyncResource:
         """The Wikibase REST item routes."""
-        return ItemsSyncClient(self)
+        return ItemsSyncResource(self)
 
     @cached_property
-    def properties(self) -> PropertiesSyncClient:
+    def properties(self) -> PropertiesSyncResource:
         """The Wikibase REST property routes."""
-        return PropertiesSyncClient(self)
+        return PropertiesSyncResource(self)
 
     @cached_property
-    def statements(self) -> StatementsSyncClient:
+    def statements(self) -> StatementsSyncResource:
         """The Wikibase REST statement routes."""
-        return StatementsSyncClient(self)
+        return StatementsSyncResource(self)
 
     @cached_property
-    def entity_data(self) -> EntityDataSyncClient:
+    def entity_data(self) -> EntityDataSyncResource:
         """The ``Special:EntityData`` routes (full entity per format)."""
-        return EntityDataSyncClient(self)
+        return EntityDataSyncResource(self)
 
     @cached_property
-    def lexemes(self) -> LexemesSyncClient:
+    def lexemes(self) -> LexemesSyncResource:
         """The WikibaseLexeme REST read routes."""
-        return LexemesSyncClient(self)
+        return LexemesSyncResource(self)
 
     @cached_property
-    def utilities(self) -> UtilitiesSyncClient:
+    def utilities(self) -> UtilitiesSyncResource:
         """The Action API utility read modules (badges, format, parse,
         suggestions, constraints)."""
-        return UtilitiesSyncClient(self)
+        return UtilitiesSyncResource(self)
 
     @override
     def close(self) -> None:
@@ -198,4 +197,4 @@ class WikidataSyncClient(SyncBaseApiClient):
                 query_client.close()
 
 
-__all__ = ["WikidataSyncClient", "WikidataQuerySyncClient"]
+__all__ = ["WikidataSyncClient", "_WikidataQueryClient"]

@@ -365,7 +365,7 @@ class SearchResultList(BaseModel):
 class SearchResponse(BaseModel):
     """The raw envelope of a ``/search`` response.
 
-    ``ResourceClient.search()`` returns :class:`Page` objects built from this
+    ``Resource.search()`` returns :class:`Page` objects built from this
     envelope; the model is exported for callers who want the whole envelope.
     """
 

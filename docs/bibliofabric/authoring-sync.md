@@ -49,10 +49,10 @@ under `src/bibliofabric/` and the tests directly under `tests/`) and one unit
 per client subpackage together with its tests. Every class `X` defined in a
 unit's `_async` sources becomes `SyncX` in the twin, except classes whose name
 ends in `Client`: `<Name>Client` becomes `<Name>SyncClient`
-(`OpenAlexClient` -> `OpenAlexSyncClient`, `WorksClient` ->
+(`OpenAlexClient` -> `OpenAlexSyncClient`, `WorksResource` ->
 `WorksSyncClient`, `CrossrefClient` -> `CrossrefSyncClient`). The core
 framework classes are fixed exceptions: `BaseApiClient` ->
-`SyncBaseApiClient`, `ResourceClient` -> `SyncResourceClient`. Private helper
+`BaseApiSyncClient`, `Resource` -> `SyncResource`. Private helper
 classes (leading underscore) keep their name.
 
 A name that a unit imports but does not define is left alone, so a class of
@@ -68,7 +68,7 @@ Import both variants from the subpackage root:
 from ._async.client import OpenAlexClient
 from ._async.resources import WorksResource
 from ._sync.client import OpenAlexSyncClient
-from ._sync.resources import SyncWorksResource
+from ._sync.resources import WorksSyncResource
 ```
 
 In-repo code imports the core from the package root (`from bibliofabric import

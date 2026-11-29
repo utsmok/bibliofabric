@@ -7,20 +7,20 @@ from typing import Any, override
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..dialect import AUTHOR_BATCH_MAX_IDS, SEMANTICSCHOLAR_AUTHOR_DIALECT
 from ..models import Author, Paper
 from .resources import (
-    SemanticScholarResourceSyncClient,
+    SemanticScholarSyncResource,
     batch_records,
     fetch_list_page,
     id_path,
 )
 
 
-class AuthorsSyncClient(SemanticScholarResourceSyncClient[Author]):
+class AuthorsSyncResource(SemanticScholarSyncResource[Author]):
     """Client for the ``/author`` routes.
 
     ``get``, ``search``, ``iterate``, ``collect``, ``first``, ``count``,
@@ -35,7 +35,7 @@ class AuthorsSyncClient(SemanticScholarResourceSyncClient[Author]):
     dialect = SEMANTICSCHOLAR_AUTHOR_DIALECT
 
     @override
-    def search_path(self, query: str | None) -> str:
+    def _search_path(self, query: str | None) -> str:
         """Return ``author/search``; the query always travels on the search route."""
         return "author/search"
 
@@ -51,7 +51,7 @@ class AuthorsSyncClient(SemanticScholarResourceSyncClient[Author]):
         page_size: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
         fields: Sequence[str] | None = None,
     ) -> Page[Author]:
@@ -113,7 +113,7 @@ class AuthorsSyncClient(SemanticScholarResourceSyncClient[Author]):
         ids; those entries are dropped. Requests chunk at 1000 ids (the
         API maximum) and are sent with retries.
         """
-        cleaned = [self.normalize_id(raw_id) for raw_id in ids]
+        cleaned = [self._normalize_id(raw_id) for raw_id in ids]
         if not all(cleaned):
             raise ConfigurationError("Each id must be a non-empty string.")
         results: list[Author] = []
@@ -132,7 +132,7 @@ class AuthorsSyncClient(SemanticScholarResourceSyncClient[Author]):
                 json={"ids": chunk},
                 retry=True,
             )
-            body = self._client.parse_json(response)
+            body = self._client._parse_body(response)
             results.extend(
                 validate_model(
                     Author,

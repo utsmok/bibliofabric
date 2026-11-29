@@ -24,7 +24,7 @@ defaults to one request per second.
   node with a `hasPart` array listing every medium of the cluster, but only
   under the ISSN-L value itself: `ISSN-L/0028-0836` answers 200 while
   `ISSN-L/1476-4687` (the online medium of the same cluster) answers 404
-  (probed 2026-11-29). `IssnLClient` resolves a member ISSN through the
+  (probed 2026-11-29). `IssnLResource` resolves a member ISSN through the
   record route.
 - `/resource/ISSN-H/9048-0007` answers HTML only; the `ISSN-H` route does
   not serve JSON-LD through content negotiation.

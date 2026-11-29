@@ -19,20 +19,20 @@ Corrections carry the date on which they were verified.
 `bibliofabric` 0.8 already provides `retry=bool`, `_fetch_batch_chunk()`,
 `page_size_param: str | None`, `max_offset`, per-instance `dialect=`,
 `BasicAuth`, `ClientCredentialsAuth(token_auth_method="post")`,
-`RefreshTokenAuth`, automatic 401 token refresh, `on_response()`, `stream()`,
+`RefreshTokenAuth`, automatic 401 token refresh, `_on_response()`, `stream()`,
 `follow_redirects`, `connect_timeout`, and cached `TypeAdapter(list[E])`
 validation.
 
 Six lightweight, backwards-compatible core additions unlock Wave 2 without
 per-client workarounds. Two of them are in `bibliofabric` 0.8: the
-`default_headers` property of `BaseApiClient` (addition 1) and
+`_default_headers` property of `BaseApiClient` (addition 1) and
 `JsonApiUnwrapper` (the JSON:API part of addition 2), together with five of
 the identifier normalizers (ISBN, ISNI, Wikidata, GND, and VIAF from
 addition 6). The [deferred list](deferred.md#core-framework) has the rest with
 the reason for each:
 
 1. Addition 1 adds per-client default headers: an optional
-   `default_headers: Mapping[str, str] | None` parameter (or an `Accept`
+   `_default_headers: Mapping[str, str] | None` parameter (or an `Accept`
    default on `BaseApiSettings`/`BaseApiClient`) merged into owned and
    caller-supplied requests unless overridden per call. It unlocks ORCID
    (`Accept: application/vnd.orcid+json`), UKRI GtR
@@ -47,7 +47,7 @@ the reason for each:
    Software Heritage (`Link: <...>; rel="next"`), DataCite REST, OSF v2,
    Zenodo `links.next`, GLEIF LEI, and ARC NCGP.
 3. Addition 3 adds a POST-body search and pagination dialect:
-   `ResourceClient` subclasses declare `search_method = "POST"` with a
+   `Resource` subclasses declare `search_method = "POST"` with a
    `build_search_body()` hook that places filters, page size, and
    offset/cursor in the JSON request body instead of query parameters
    (with `retry=True` for read-only search POSTs). It unlocks NIH
@@ -60,7 +60,7 @@ the reason for each:
    72h IP bans), GLEIF (`60 req/min`), ROR (`2,000 / 5 min`), DataCite
    (`500 to 3,000 / 5 min`), ORCID (`25k to 100k / day`), and NASA ADS
    (`5,000 / day`).
-5. Addition 5 generalizes `BaseApiClient.parse_json()` with a pluggable
+5. Addition 5 generalizes `BaseApiClient._parse_body()` with a pluggable
    non-JSON decoder hook (`parse_response(response)` defaulting to JSON)
    for XML, Atom 1.0, OAI-PMH, SRU, ANVL, and BibTeX/plain text. It
    unlocks arXiv Atom XML, PubMed `efetch`, re3data, VIAF/LoC SRU, DOI
@@ -87,7 +87,7 @@ in Crossref `/works` (`updated-by` / `update-type:retraction` with
 
 `bibliofabric.openalex` documents and optionally surfaces the OpenAlex
 credit/budget headers (`X-RateLimit-Credits-Used`, `cost_usd`) via
-`BaseApiClient.on_response()` alongside the existing `daily_budget` 429
+`BaseApiClient._on_response()` alongside the existing `daily_budget` 429
 retry vetoing.
 
 Status on 2026-11-28: all three are done. The Data Citation API is still
@@ -234,7 +234,7 @@ embeddings Apache 2.0).
 
 Upstream quirks: the API accepts prefixed IDs (`DOI:...`, `ARXIV:...`,
 `PMID:...`, `CorpusId:...`, or a bare 40-char S2 paper ID); preserve the
-prefix during `normalize_id()` and match it back in `record_keys()`.
+prefix during `_normalize_id()` and match it back in `_record_keys()`.
 `POST /paper/batch` returns `null` entries in the JSON array for missing
 IDs, so filter `None` items inside `_fetch_batch_chunk()`. Always specify
 `select=` (`fields=`) explicitly; the default response is minimal
@@ -351,7 +351,7 @@ governed by the explicit per-article CC license field.
 
 Upstream quirks: always pass `format=json` (XML is the default otherwise!).
 `cursorMark` echoes the current cursor when exhausted, and
-`ResourceClient._iterate_cursor()` already handles that automatically.
+`Resource._iterate_cursor()` already handles that automatically.
 Pass `resultType="core"` to retrieve full abstracts, grants, MeSH headings,
 and full-text URLs (`lite` omits them). Verified 2026-11-27: `pageSize`
 accepts at most 1000, and a larger value answers 404. `nextCursorMark`

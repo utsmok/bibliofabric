@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import (
@@ -18,10 +18,10 @@ from ..dialect import (
 from ..models import RorDump
 
 
-class DumpsSyncClient:
+class DumpsSyncResource:
     """Access to the ROR data dumps in the ``ror-data`` Zenodo community."""
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
     def list(self, *, limit: int = 5) -> list[RorDump]:
@@ -57,7 +57,7 @@ class DumpsSyncClient:
                     "page": page,
                 },
             )
-            records, total = _hits(self._client.parse_json(response), response)
+            records, total = _hits(self._client._parse_body(response), response)
             if not records:
                 break
             dumps.extend(
@@ -87,7 +87,7 @@ class DumpsSyncClient:
         )
         return validate_model(
             RorDump,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
@@ -130,4 +130,4 @@ def _hits(body: object, response: httpx.Response) -> tuple[list[Any], int | None
     return records, None
 
 
-__all__ = ["DumpsSyncClient"]
+__all__ = ["DumpsSyncResource"]

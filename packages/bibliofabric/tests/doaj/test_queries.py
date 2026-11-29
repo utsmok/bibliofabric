@@ -2,12 +2,9 @@
 
 import pytest
 
-from bibliofabric.doaj import (
-    ConfigurationError,
-    DoajUnwrapper,
-    doi_query,
-    issn_query,
-)
+from bibliofabric import ConfigurationError
+from bibliofabric.doaj import doi_query, issn_query
+from bibliofabric.doaj.unwrapper import DoajUnwrapper
 
 from .conftest import envelope
 

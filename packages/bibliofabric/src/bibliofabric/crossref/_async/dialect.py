@@ -6,8 +6,8 @@ from urllib.parse import quote
 
 from pydantic import BaseModel
 
-from bibliofabric import OnError, ResourceClient
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import OnError, Resource
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page, QueryDialect
 
 from ..dialect import (
@@ -33,7 +33,7 @@ def _check_cursor_sort(sort: str | Sequence[str]) -> None:
         )
 
 
-class CrossrefResourceClient[E: BaseModel](ResourceClient[E]):
+class CrossrefResource[E: BaseModel](Resource[E]):
     """Base for all Crossref resource clients.
 
     Subclasses declare ``path``, ``model``, and ``supports_filter`` (when the
@@ -42,7 +42,7 @@ class CrossrefResourceClient[E: BaseModel](ResourceClient[E]):
     while the other routes use offset-only
     :data:`~bibliofabric.crossref.dialect.CrossrefOffsetDialect` or unpaged
     :data:`~bibliofabric.crossref.dialect.CrossrefUnpagedDialect` so unsupported list
-    parameters fail fast client-side via :meth:`ResourceClient._search_params`.
+    parameters fail fast client-side via :meth:`Resource._search_params`.
     """
 
     dialect: ClassVar[QueryDialect] = CrossrefOffsetDialect
@@ -54,7 +54,7 @@ class CrossrefResourceClient[E: BaseModel](ResourceClient[E]):
 
     # --- hooks ---------------------------------------------------------
 
-    def build_filter_params(
+    def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
     ) -> dict[str, str]:
         """Serialize filter criteria into the single ``filter`` parameter."""
@@ -67,7 +67,7 @@ class CrossrefResourceClient[E: BaseModel](ResourceClient[E]):
         serialized = _serialize_filters(dumped)
         return {"filter": serialized} if serialized else {}
 
-    def format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
+    def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Split ``"field:desc"`` into ``sort=<field>`` plus ``order=<desc>``."""
         if self.dialect.sort_param is None:
             return {}
@@ -77,20 +77,20 @@ class CrossrefResourceClient[E: BaseModel](ResourceClient[E]):
             params["order"] = order
         return params
 
-    def build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
         """Encode one batch chunk as ORed repeated filter keys."""
         return {"filter": _serialize_filters({field: list(values)})}
 
-    def normalize_id(self, value: str | int) -> str:
+    def _normalize_id(self, value: str | int) -> str:
         """Canonicalize an identifier; member and type ids may be ints."""
         return str(value).strip()
 
-    def item_path(self, id: str | int) -> str:
+    def _item_path(self, id: str | int) -> str:
         """Return the single-entity path with the identifier percent-encoded."""
-        normalized = self.normalize_id(id)
+        normalized = self._normalize_id(id)
         if not normalized:
             raise ConfigurationError(
-                f"{type(self).__name__}.item_path requires a non-empty id."
+                f"{type(self).__name__}._item_path requires a non-empty id."
             )
         return f"{self.path.rstrip('/')}/{quote(normalized, safe='')}"
 
@@ -107,7 +107,7 @@ class CrossrefResourceClient[E: BaseModel](ResourceClient[E]):
         limit: int | None = None,
         cursor: str | None = None,
         on_error: OnError = "raise",
-        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+        failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> AsyncIterator[E]:
@@ -126,7 +126,11 @@ class CrossrefResourceClient[E: BaseModel](ResourceClient[E]):
             query=query,
             sort=sort,
             select=select,
-            page_size=ITERATE_PAGE_SIZE if page_size is None else page_size,
+            page_size=(
+                ITERATE_PAGE_SIZE
+                if page_size is None and self.dialect.page_size_param is not None
+                else page_size
+            ),
             limit=limit,
             cursor=cursor,
             on_error=on_error,
@@ -204,8 +208,8 @@ class CrossrefResourceClient[E: BaseModel](ResourceClient[E]):
     ) -> Page[E]:
         """Fetch one list page and wrap it in a :class:`~bibliofabric.paging.Page`."""
         response = await self._client.request("GET", self.path, params=query_params)
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         results = [
             self._validate(record, request=response.request, response=response)
             for record in unwrapper.results(body)

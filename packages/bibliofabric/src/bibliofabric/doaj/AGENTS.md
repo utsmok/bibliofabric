@@ -4,7 +4,7 @@ bibliofabric.doaj is an async + generated-sync Python client for the DOAJ (Direc
 
 ## Architecture
 
-One generic framework layer (bibliofabric) plus a DOAJ-specific overlay. Async I/O modules under `_async/` are the single source of truth; `scripts/unasync.py` generates the `_sync/` twins (`DoajSyncClient`, `JournalsSyncClient`, `ArticlesSyncClient`):
+One generic framework layer (bibliofabric) plus a DOAJ-specific overlay. Async I/O modules under `_async/` are the single source of truth; `scripts/unasync.py` generates the `_sync/` twins (`DoajSyncClient`, `JournalsSyncResource`, `ArticlesSyncResource`):
 
 ```
 DoajClient / DoajSyncClient   # _async/client.py -> _sync/client.py
@@ -16,9 +16,9 @@ DoajClient / DoajSyncClient   # _async/client.py -> _sync/client.py
 |---|---|
 | `_async/client.py` | `DoajClient(BaseApiClient)`. No credentials; a keyword-only `mailto=` shortcut feeds the `User-Agent` and wins over the `mailto` of `settings`. Base URL `https://doaj.org/api/v4`. `default_headers` sends `Accept: application/json`. Exposes `journals` and `articles` as cached properties. |
 | `dialect.py` | Constants and `DOAJ_DIALECT`: `page` from 1, `pageSize` clamped to 50 (default 10), `max_offset` 999, the window rule `(page - 1) * pageSize + pageSize <= 1000` (`DOAJ_MAX_RECORDS`), `sort` supported, no query parameter (the query lives in the path), no cursor, no select, plus `DOAJ_JOURNAL_CSV_URL` for the public journal CSV. |
-| `_async/base.py` | `DoajResourceClient[E]`: `search_path()` encodes the query into the path (`/search/journals/{query}`, match-all `*` when absent, blank after strip raises `ConfigurationError`), `get_by_id()` wraps the record routes and rejects a non-object body; it accepts a `doaj.org` URL (last path segment is taken) and raises `ConfigurationError` naming `get()` for an ISSN or a DOI, which are not record ids. `batch_get()` raises `ConfigurationError` naming `get_by_id()` because DOAJ has no multi-id route. `exists()` runs the search route because there is no id route. |
-| `_async/journals.py` | `JournalsClient[Journal]`. `get(issn)` searches `issn:<normalized>` and raises `NotFoundError` on zero results; `select=` raises `ConfigurationError` (DOAJ has none). `download_csv()` streams the public CSV export through `BaseApiClient.download()`. |
-| `_async/articles.py` | `ArticlesClient[Article]`. `get(doi)` searches `doi:<quoted>` and raises `NotFoundError` on zero results; `select=` raises `ConfigurationError`. |
+| `_async/base.py` | `DoajResource[E]`: `search_path()` encodes the query into the path (`/search/journals/{query}`, match-all `*` when absent, blank after strip raises `ConfigurationError`), `get_by_id()` wraps the record routes and rejects a non-object body; it accepts a `doaj.org` URL (last path segment is taken) and raises `ConfigurationError` naming `get()` for an ISSN or a DOI, which are not record ids. `batch_get()` raises `ConfigurationError` naming `get_by_id()` because DOAJ has no multi-id route. `exists()` runs the search route because there is no id route. |
+| `_async/journals.py` | `JournalsResource[Journal]`. `get(issn)` searches `issn:<normalized>` and raises `NotFoundError` on zero results; `select=` raises `ConfigurationError` (DOAJ has none). `download_csv()` streams the public CSV export through `BaseApiClient.download()`. |
+| `_async/articles.py` | `ArticlesResource[Article]`. `get(doi)` searches `doi:<quoted>` and raises `NotFoundError` on zero results; `select=` raises `ConfigurationError`. |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
 | `filters.py` | `issn_query()` and `doi_query()` build the fielded clauses; both normalize through `bibliofabric.ids`, accept ISSN/DOI URLs, reject values without the identifier shape, and `doi_query()` quotes Lucene special characters. `issn_query()` also accepts the printed `ISSN 1234-5678` word form and the public `doaj.org/toc/{issn}` journal URL. |
 | `journal_csv.py` | `iter_journal_csv()` reads the downloaded CSV row by row into dicts keyed by the header; short rows are padded and cells past the header are dropped. |

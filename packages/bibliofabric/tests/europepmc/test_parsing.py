@@ -2,12 +2,12 @@
 
 import pytest
 
+from bibliofabric import ConfigurationError
 from bibliofabric.europepmc import (
     AnnotationPage,
     ArticleAnnotations,
     Citation,
     CitationsResponse,
-    EuropePmcUnwrapper,
     GrantRecord,
     GrantsResponse,
     ProfileResponse,
@@ -19,7 +19,7 @@ from bibliofabric.europepmc import (
     split_article_id,
 )
 from bibliofabric.europepmc._async.articles import _WRAPPER_ROOT_RE
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.europepmc.unwrapper import EuropePmcUnwrapper
 
 from .conftest import (
     FIXTURES,

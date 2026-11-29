@@ -3,7 +3,7 @@
 
 from urllib.parse import quote
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import REST_PREFIX
@@ -11,7 +11,7 @@ from ..ids import normalize_wikidata_id
 from ..models import RestStatement, StatementsByProperty
 
 
-class StatementsSyncClient:
+class StatementsSyncResource:
     """Client for the REST statement routes.
 
     Statements exist in two shapes. This client serves the REST shape
@@ -20,7 +20,7 @@ class StatementsSyncClient:
     :attr:`WikidataClient.claims`.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Build the resource client on a ``WikidataClient``."""
         self._client = client
 
@@ -61,7 +61,7 @@ class StatementsSyncClient:
             f"{REST_PREFIX}/entities/{segment}/{normalized}/statements",
             params=request_params,
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise APIError(
                 f"The REST statements route answered {type(body).__name__} "
@@ -100,10 +100,10 @@ class StatementsSyncClient:
         )
         return validate_model(
             RestStatement,
-            self._client.parse_json(response),
+            self._client._parse_body(response),
             request=attached_request(response),
             response=response,
         )
 
 
-__all__ = ["StatementsSyncClient"]
+__all__ = ["StatementsSyncResource"]

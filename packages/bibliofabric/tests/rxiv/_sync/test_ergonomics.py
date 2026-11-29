@@ -3,7 +3,7 @@
 
 import pytest
 
-from bibliofabric.exceptions import NotFoundError
+from bibliofabric import NotFoundError
 from bibliofabric.rxiv import RxivSettings, RxivSyncClient
 
 from ..conftest import envelope, load_fixture

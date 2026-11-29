@@ -12,15 +12,14 @@ from typing import Any, override
 
 from pydantic import BaseModel
 
-from bibliofabric import SyncResourceClient
+from bibliofabric import SyncResource
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.ids import normalize_doi
 
 from ..dialect import DATACITE_DIALECT, DATACITE_MAX_NUMBERED_RESULTS, dialect_with
-from ..filters import serialize_filter_params
 
 
-class DataCiteResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
+class DataCiteSyncResource[E: BaseModel](SyncResource[E]):
     """Base client for DataCite resources: filter serialization and dialect.
 
     ``batch_get()`` is disabled (``batch_size = 0``): DataCite has no route
@@ -30,13 +29,6 @@ class DataCiteResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
 
     dialect = DATACITE_DIALECT
     batch_size = 0
-
-    @override
-    def build_filter_params(
-        self, filters: BaseModel | Mapping[str, Any] | None
-    ) -> dict[str, str]:
-        """Convert filter criteria into DataCite query parameters."""
-        return serialize_filter_params(filters)
 
     def _search_params(
         self,
@@ -84,16 +76,16 @@ class DataCiteResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
         )
 
 
-class DataCiteDoiSyncClient[E: BaseModel](DataCiteResourceSyncClient[E]):
+class DataCiteDoiSyncResource[E: BaseModel](DataCiteSyncResource[E]):
     """Base for resources that address DOIs: DOI id normalization."""
 
     dialect = dialect_with("fields[dois]")
 
     @override
-    def normalize_id(self, value: str) -> str:
+    def _normalize_id(self, value: str) -> str:
         """Return the bare lowercase DOI (``https://doi.org/10.5438/0012``
         becomes ``10.5438/0012``)."""
         return normalize_doi(value)
 
 
-__all__ = ["DataCiteDoiSyncClient", "DataCiteResourceSyncClient"]
+__all__ = ["DataCiteDoiSyncResource", "DataCiteSyncResource"]

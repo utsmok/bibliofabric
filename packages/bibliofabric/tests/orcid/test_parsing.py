@@ -2,9 +2,9 @@
 
 import pytest
 
+from bibliofabric import ConfigurationError
 from bibliofabric.orcid import (
     ActivitiesSummary,
-    ConfigurationError,
     Funding,
     FuzzyDate,
     NormalizationError,

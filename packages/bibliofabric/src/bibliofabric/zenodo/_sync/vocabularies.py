@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 import httpx
 
-from bibliofabric import Page, SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, Page, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import (
@@ -18,7 +18,7 @@ from ..dialect import (
 from ..models import ZenodoVocabulary
 
 
-class VocabulariesSyncClient:
+class VocabulariesSyncResource:
     """Client for the vocabulary routes.
 
     A vocabulary is a reference list. Most live under ``/vocabularies/{name}``
@@ -29,7 +29,7 @@ class VocabulariesSyncClient:
     page like a search (``size``, ``page``, ``q``).
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         self._client = client
 
     def search(
@@ -48,8 +48,8 @@ class VocabulariesSyncClient:
         response = self._client.request(
             "GET", self._vocab_path(name), params=query_params
         )
-        body = self._client.parse_json(response)
-        unwrapper = self._client.unwrapper
+        body = self._client._parse_body(response)
+        unwrapper = self._client._unwrapper
         request = attached_request(response)
         return Page(
             results=self._entries(
@@ -95,7 +95,7 @@ class VocabulariesSyncClient:
             "GET",
             f"{self._vocab_path(name)}/{quote(wanted, safe='')}",
         )
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, dict):
             raise APIError(
                 f"The vocabulary route answered {type(body).__name__} instead "
@@ -103,7 +103,7 @@ class VocabulariesSyncClient:
                 request=attached_request(response),
                 response=response,
             )
-        entry = self._client.unwrapper.item(body)
+        entry = self._client._unwrapper.item(body)
         return validate_model(
             ZenodoVocabulary,
             entry,
@@ -207,4 +207,4 @@ class VocabulariesSyncClient:
         return f"vocabularies/{quote(wanted, safe='')}"
 
 
-__all__ = ["VocabulariesSyncClient"]
+__all__ = ["VocabulariesSyncResource"]

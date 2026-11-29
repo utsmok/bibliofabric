@@ -15,9 +15,10 @@ from bibliofabric.auth import (
     NoAuth,
     RefreshTokenAuth,
 )
+from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import ConfigurationError
 
-from ..config import OpenAireSettings, get_settings
+from ..config import OpenAireSettings
 from ..unwrapper import OpenAireUnwrapper, ScholixUnwrapper
 from .resources import (
     DataSourcesResource,
@@ -92,7 +93,7 @@ class OpenAireClient(BaseApiClient):
     ) -> None:
         """Build the client from settings, resolving credentials immediately.
 
-        ``settings`` defaults to :func:`bibliofabric.openaire.config.get_settings`, which
+        ``settings`` defaults to a fresh :class:`OpenAireSettings`, which
         reads ``OPENAIRE_*`` environment variables and ``.env``. Keyword
         overrides (``base_url``, ``scholix_base_url``, ``mailto``,
         ``client_id``, ``client_secret``, ``refresh_token``) take precedence
@@ -114,22 +115,16 @@ class OpenAireClient(BaseApiClient):
         else:
             explicit_auth = auth_strategy
 
-        resolved = settings or get_settings()
-        overrides: dict[str, str] = {}
-        if base_url is not None:
-            overrides["base_url"] = base_url
-        if scholix_base_url is not None:
-            overrides["scholix_base_url"] = scholix_base_url
-        if mailto is not None:
-            overrides["mailto"] = mailto
-        if client_id is not None:
-            overrides["client_id"] = client_id
-        if client_secret is not None:
-            overrides["client_secret"] = client_secret
-        if refresh_token is not None:
-            overrides["refresh_token"] = refresh_token
-        if overrides:
-            resolved = resolved.model_copy(update=overrides)
+        resolved = resolve_settings(
+            settings,
+            OpenAireSettings,
+            base_url=base_url,
+            scholix_base_url=scholix_base_url,
+            mailto=mailto,
+            client_id=client_id,
+            client_secret=client_secret,
+            refresh_token=refresh_token,
+        )
         strategy = (
             explicit_auth if explicit_auth is not None else _resolve_auth(resolved)
         )

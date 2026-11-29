@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient, attached_request, validate_model
+from bibliofabric import BaseApiSyncClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..models import AnnotationPage, ArticleAnnotations
@@ -21,7 +21,7 @@ AnnotationType = str
 _JSON_FORMAT = "JSON"
 
 
-class AnnotationsSyncClient:
+class AnnotationsSyncResource:
     """Client for the ``annotations_api`` endpoints.
 
     The annotations API lives on the same host as the REST web services but
@@ -30,7 +30,7 @@ class AnnotationsSyncClient:
     owning client.
     """
 
-    def __init__(self, client: SyncBaseApiClient) -> None:
+    def __init__(self, client: BaseApiSyncClient) -> None:
         """Build the annotations client over an owning :class:`EuropePmcClient`.
 
         Args:
@@ -70,7 +70,7 @@ class AnnotationsSyncClient:
         if provider:
             params["provider"] = provider
         response = self._get("/annotationsByArticleIds", params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         if not isinstance(body, list):
             raise APIError(
                 "Europe PMC annotations API answered no annotation list for "
@@ -198,7 +198,7 @@ class AnnotationsSyncClient:
         if page_size is not None:
             params["pageSize"] = page_size
         response = self._get(path, params)
-        body = self._client.parse_json(response)
+        body = self._client._parse_body(response)
         page = validate_model(
             AnnotationPage,
             body,
@@ -210,4 +210,4 @@ class AnnotationsSyncClient:
         return page
 
 
-__all__ = ["AnnotationsSyncClient", "AnnotationType"]
+__all__ = ["AnnotationsSyncResource", "AnnotationType"]

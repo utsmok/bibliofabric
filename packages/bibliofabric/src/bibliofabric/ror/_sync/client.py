@@ -7,18 +7,19 @@ from typing import override
 
 import httpx
 
-from bibliofabric import SyncBaseApiClient
+from bibliofabric import BaseApiSyncClient
+from bibliofabric.config import resolve_settings
 
-from ..config import RorSettings, get_settings
+from ..config import RorSettings
 from ..dialect import ROR_API_BASE_URL, ROR_HEARTBEAT_PATH, ROR_ZENODO_HOST
 from ..unwrapper import RorUnwrapper
-from .dumps import DumpsSyncClient
-from .organizations import OrganizationsSyncClient
+from .dumps import DumpsSyncResource
+from .organizations import OrganizationsSyncResource
 
 logger = logging.getLogger(__name__)
 
 
-class RorSyncClient(SyncBaseApiClient):
+class RorSyncClient(BaseApiSyncClient):
     """Client for the ROR v2 API.
 
     The API needs no credentials. The client sends ``Accept: application/json``
@@ -45,9 +46,7 @@ class RorSyncClient(SyncBaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
-        resolved = settings or get_settings()
-        if mailto is not None:
-            resolved = resolved.model_copy(update={"mailto": mailto})
+        resolved = resolve_settings(settings, RorSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or ROR_API_BASE_URL,
             settings=resolved,
@@ -57,12 +56,12 @@ class RorSyncClient(SyncBaseApiClient):
         logger.debug("%s initialized.", type(self).__name__)
 
     @property
-    def default_headers(self) -> dict[str, str]:
+    def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
     @override
-    def rate_class(self, request: httpx.Request) -> str:
+    def _rate_class(self, request: httpx.Request) -> str:
         """Pace requests to Zenodo in their own class.
 
         The anonymous Zenodo search accepts 30 requests per minute, far less
@@ -72,14 +71,14 @@ class RorSyncClient(SyncBaseApiClient):
         return "zenodo" if request.url.host == ROR_ZENODO_HOST else "default"
 
     @cached_property
-    def organizations(self) -> OrganizationsSyncClient:
+    def organizations(self) -> OrganizationsSyncResource:
         """The organizations resource client."""
-        return OrganizationsSyncClient(self)
+        return OrganizationsSyncResource(self)
 
     @cached_property
-    def dumps(self) -> DumpsSyncClient:
+    def dumps(self) -> DumpsSyncResource:
         """The ROR data dumps hosted on Zenodo."""
-        return DumpsSyncClient(self)
+        return DumpsSyncResource(self)
 
     def heartbeat(self) -> bool:
         """Return ``True`` when the ROR API answers its health check with ``OK``.

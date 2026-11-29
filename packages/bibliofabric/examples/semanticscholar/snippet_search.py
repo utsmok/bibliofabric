@@ -9,15 +9,13 @@ Run: uv run python packages/bibliofabric/examples/semanticscholar/snippet_search
 
 import asyncio
 
-from bibliofabric.exceptions import AuthError
-from bibliofabric.semanticscholar import (
-    SemanticScholarClient,
-    get_settings,
-)
+from bibliofabric import AuthError
+from bibliofabric.semanticscholar import SemanticScholarClient
+from bibliofabric.semanticscholar.config import SemanticScholarSettings
 
 
 async def main() -> None:
-    settings = get_settings()
+    settings = SemanticScholarSettings()
     if settings.api_key is None or not settings.api_key.get_secret_value().strip():
         print("snippet search needs SEMANTICSCHOLAR_API_KEY; none is configured.")
         return
