@@ -1,103 +1,158 @@
 # Articles
 
-`client.articles` covers the article record and its sibling routes. Combined
-ids use the `SOURCE:ID` form (`MED:23903748`, `PMC:PMC4221854`, `PPR:...`).
-The `/article` path itself serves no query route, so the inherited list
-entry points (`articles.search()`, `articles.iterate()`, `articles.count()`,
-and friends) raise `ConfigurationError` instead of sending a broken request.
+`client.articles` covers the article record and its sibling routes: full text, supplementary files, references, citations, database links, data links, labs links, status updates, and community evaluations. This page assumes the client from the first block; later blocks reuse it.
 
-## One record
+```python
+import asyncio
+
+from bibliofabric.europepmc import EuropePmcClient
+
+client = EuropePmcClient()
+```
+
+## Get one article
+
+Combined ids use the `SOURCE:ID` form: `MED:23903748` (PubMed), `PMC:PMC4221854` (PubMed Central), or `PPR:PPR324115` (preprints). The `/article` path serves no query route, so `search()`, `iterate()`, `collect()`, `first()`, and `count()` raise `ConfigurationError`; searching belongs to `client.search`.
 
 ```python
 article = await client.articles.get("MED:23903748")
-print(article.title, article.cited_by_count)
-print(article.journal_info.journal.title)
-print(article.author_list.author[0].author_id.value)  # ORCID
-
-found = await client.articles.exists("MED:23903748")
+print(article.title, f"({article.pub_year})")
+print("journal:", article.journal_info.journal.title)
+print("cited by:", article.cited_by_count)
+print("first author ORCID:", article.author_list.author[0].author_id.value)
+print("exists:", await client.articles.exists("MED:23903748"))
 ```
 
-`get()` requests `resultType=core` and raises `NotFoundError` for an unknown
-id. `exists()` sends `GET`, because the gateway answers `HEAD` with 405.
+```text
+Nanometre-scale thermometry in a living cell. (2013)
+journal: Nature
+cited by: 720
+first author ORCID: 0000-0002-4189-3154
+exists: True
+```
 
-## Full text and supplementary files
+`get()` requests `resultType=core`. A miss behaves in two ways: an unknown source code or an id the database does not know answers HTTP 200 with an error payload or an empty record, and the client raises `ValidationError` for both. `exists()` sends `GET` (the gateway answers `HEAD` with 405) and returns `False` when the answer is a `NotFoundError`.
+
+## Fetch full text and supplementary files
+
+The XML routes take a bare id (`PMC13810549`) or a combined id (`MED:23903748`).
 
 ```python
 document = await client.articles.full_text_xml("PMC13810549")
-print(document.xml[:200])  # JATS article XML as text
+print("JATS chars:", len(document.xml))
 
 book = await client.articles.book_xml("NBK32884")
-print(book.xml[:200])
+print("book chars:", len(book.xml))
+```
+
+```text
+JATS chars: 174929
+book chars: 23511
+```
+
+Both methods return an `XmlDocument` around the answer text; typed JATS parsing is out of scope. Only open access articles have full text: a miss answers HTTP 404, or HTTP 200 with a small `fullTextXMLBean` wrapper document, and the client raises `NotFoundError` for both. A `<message>` element inside a real JATS document is content and never triggers that error. The XML routes need `Accept: application/xml`, which the client sends per request.
+
+`supplementary_files()` returns the ZIP bundle of an article as bytes, with
+`include_inline_image=True` to add the article's inline images. The client
+sends `Accept: application/zip`, because the route answers HTTP 406 to
+`application/octet-stream` (see [upstream quirks](upstream-quirks.md)):
+
+```python
+import io
+import zipfile
 
 bundle = await client.articles.supplementary_files("PMC13810549")
-# bytes of a ZIP archive
+print(len(bundle), bundle[:2])
+with zipfile.ZipFile(io.BytesIO(bundle)) as archive:
+    print(archive.namelist()[:3])
 ```
 
-`full_text_xml` and `book_xml` return an `XmlDocument` wrapper around the
-answer text; typed JATS parsing is out of scope. Both routes raise
-`NotFoundError` when the id carries no open access document: a miss answers
-HTTP 404, or HTTP 200 with a small `fullTextXMLBean` wrapper document, which
-the client detects and turns into the same error. A `message` element inside
-a real JATS document is content and never triggers the error. Blank ids
-raise `ConfigurationError`, and id segments are percent-encoded into the
-path. The XML and file routes also accept combined ids (`MED:23903748`,
-`MED/23903748`), which travel as separate path segments; the route answers
-a percent-encoded slash inside one segment with an HTML 400 page.
-`supplementary_files` returns the raw ZIP archive bytes; pass
-`include_inline_image=True` to add the inline images.
-
-## References and citations
-
-Both routes page with `page` and `pageSize` and return `Citation` models
-with `total` set to the list size of the article.
-
-```python
-references = await client.articles.references("MED:23903748", page=1, page_size=25)
-citations = await client.articles.citations("MED:23903748", page=1, page_size=25)
-print(references.total, citations.total)
+```text
+1623234 b'PK'
+['ao6c09421_0005.gif', 'ao6c09421_0004.gif', 'ao6c09421_0010.webp']
 ```
 
-## Links
+## List references and citations
+
+Both routes page with `page` and `pageSize` and return `Citation` records. `total` is the list size of the article.
 
 ```python
-db_links = await client.articles.database_links("MED:23903748", page_size=25)
+references = await client.articles.references("MED:23903748", page_size=5)
+print("references total:", references.total)
+print("first ref:", references.results[0].title)
+
+citations = await client.articles.citations("MED:23903748", page_size=5)
+print("citations total:", citations.total)
+for record in citations.results[:3]:
+    print("cited by:", f"{record.source}:{record.id}", record.title)
+```
+
+```text
+references total: 22
+first ref: Quantum dot nano thermometers reveal heterogeneous local thermogenesis in living cells.
+citations total: 713
+cited by: MED:42955633 Cell Labeling with Fluorescent Nanodiamonds for Visualization and Manipulation.
+cited by: MED:42926025 The evolving role of diamond materials in neuroscience and neuroengineering.
+cited by: MED:42695354 Optical multi-physical field imaging within single cells.
+```
+
+## Read the links of an article
+
+`database_links()` returns the curated cross-references as paged `DatabaseLink` records. `data_links()` returns one envelope of categories (Altmetric, BioStudies, and others); `category=` and `obtained_by=` narrow it. `labs_links()` returns per-provider link counts.
+
+```python
+db_links = await client.articles.database_links("MED:23903748", page_size=5)
+print("database_links total:", db_links.total)
 
 data_links = await client.articles.data_links("MED:23903748")
 category = data_links.data_link_list.category[0]
-print(category.name, category.category_link_count)
-link = category.section[0].linklist.link[0]
-print(link.target.title, link.relationship_type.name)
+print("category:", category.name, category.category_link_count)
 
 labs = await client.articles.labs_links("MED:23903748")
-for provider in labs.links_count_list.provider:
-    print(provider.provider_name, provider.links_count)
+for provider in labs.links_count_list.provider[:2]:
+    print("labs provider:", provider.provider_name, provider.links_count)
 ```
 
-`database_links` returns the curated cross-references as paged
-`DatabaseLink` records. `data_links` returns one envelope of `Category`
-entries (Altmetric, BioStudies, and others) with the link records inside;
-`category` and `obtained_by` narrow it. `labs_links` returns per-provider
-link counts.
+```text
+database_links total: None
+category: Altmetric 1
+labs provider: BioStudies: supplemental material and supporting data 1
+labs provider: Altmetric 1
+```
 
-## Status updates
+`database_links` has no `total`: the route reports no hit count.
+
+## Track status updates
+
+`status_updates()` is the article status monitor (`POST /status-update-search`). It reports the status changes Europe PMC recorded for the queried articles, for example preprints that received a published version. Bare external ids need `source=`; combined ids carry their source.
 
 ```python
 response = await client.articles.status_updates(["PPR:PPR324115", "MED:23903748"])
-print(response.metrics.articles_with_status_update)
+print("queried:", response.metrics.articles_queried)
+print("with update:", response.metrics.articles_with_status_update)
 for article in response.articles_with_status_update or []:
-    print(article.ext_id, article.status_updates)
+    print("update:", article.ext_id, article.status_updates)
 ```
 
-This is the article status monitor (`POST /status-update-search`): it
-reports the status changes Europe PMC recorded for the queried articles,
-for example preprints that received a published version. Articles without
-updates are counted in `metrics` but do not appear in the answer list; only
-tracked articles (mostly preprints that later were published in a journal)
-carry updates.
+```text
+queried: 2
+with update: 1
+update: PPR324115 ['PUBLISHED_VERSION_AVAILABLE']
+```
 
-## Evaluations
+Articles without updates are counted in `metrics` and do not appear in the answer list, so an empty list is a normal answer: recent journal articles and most recent preprints carry no updates.
+
+## Read community evaluations
+
+`evaluations()` returns the peer reviews an article received.
 
 ```python
 response = await client.articles.evaluations("MED:23903748")
-print(response.evaluation_list.evaluation)
+print("evaluations:", response.evaluation_list.evaluation)
 ```
+
+```text
+evaluations: []
+```
+
+Most articles carry no evaluations, so an empty list is the common answer.

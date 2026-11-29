@@ -23,14 +23,37 @@ that runs inside a running event loop: the sync path uses `httpx.Client`,
 
 ## Example
 
-```python
-# async
-async with CrossrefClient(mailto="you@example.org") as client:
-    work = await client.works.get("10.1038/nature12373")
+The async script:
 
-# sync
+```python
+import asyncio
+
+from bibliofabric.crossref import CrossrefClient
+
+
+async def main():
+    async with CrossrefClient(mailto="you@example.org") as client:
+        work = await client.works.get("10.1038/nature12373")
+        print(work.primary_title)
+
+
+asyncio.run(main())
+```
+
+The sync twin of the same calls:
+
+```python
+from bibliofabric.crossref import CrossrefSyncClient
+
 with CrossrefSyncClient(mailto="you@example.org") as client:
     work = client.works.get("10.1038/nature12373")
+    print(work.primary_title)
+```
+
+Both scripts print:
+
+```text
+Nanometre-scale thermometry in a living cell
 ```
 
 Both variants take the same parameters, raise the same errors, retry and page
@@ -43,5 +66,5 @@ the same way, and enforce the same rate limits.
   --check`) when a generated file is stale; pre-commit runs the same check.
 - Every behavior test in `tests/_async/` is generated into `tests/_sync/`, so
   each behavior is verified against both variants.
-- Each client's docs pages and quick start show both variants; see "Writing a
-  client with sync support".
+- Each client's docs pages and quick start show both variants; see
+  [Writing a client with sync support](authoring-sync.md).

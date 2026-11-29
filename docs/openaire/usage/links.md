@@ -1,53 +1,75 @@
 # Links
 
-The `/v3/research-products/links` route returns relations between research
-products as individual query parameters (not the V4 filter expression).
+The Graph links route (`/v3/research-products/links`) returns relations between research products. `LinksFilters` takes individual parameters, not the V4 filter expression, and the route requires at least one of the pid, publisher, or type parameters; a bare query returns HTTP 400. Reach it through `client.research_products` (`search_links`, `iterate_links`, `get_relations_info`).
 
 ```python
-from bibliofabric.openaire import LinksFilters
+from bibliofabric.openaire import LinksFilters, OpenAireClient
 
-page = await client.research_products.search_links(
-    LinksFilters(relation="IsSupplementTo", sourceType="publication"),
-    page=0,
-    page_size=99,
-)
-page.results  # list[Relation]
-page.total  # totalLinks from the header
-
-async for relation in client.research_products.iterate_links(limit=1000):
-    ...
+client = OpenAireClient()
 ```
 
-Pages are 0-indexed and page sizes cap at 99; sizes of 100 or more silently
-return 10 results (see [upstream quirks](../quirks.md)). The route requires
-one of the pid, publisher, or type parameters; a bare query returns 400.
+Later blocks reuse this `client`. In your own scripts, open it with
+`async with OpenAireClient() as client:` so the HTTP session closes.
 
-The route has no cursor and no sort parameter, so page windows are not
-pinned: if the upstream ordering changes between requests, pages can shift
-and relations can be skipped or duplicated. The iterator stops on an empty
-page or when the reported total has been fetched, which bounds the walk but
-cannot remove that hazard.
+```python
+page = await client.research_products.search_links(
+    LinksFilters(sourcePid="10.1038/nature12373"),
+    page=0,
+    page_size=3,
+)
+print(page.total, "relations reported")
+for relation in page.results:
+    if relation.source and relation.target and relation.relType:
+        print(" ", relation.relType.name, "|", relation.target.title)
+```
+
+```text
+32 relations reported
+  cites | Two-photon Excited Fluorescence of Nitrogen-Vacancy Centers in Proton-Irradiated Type Ib Diamond
+  cites | Quantum Dot Nano Thermometers Reveal Heterogeneous Local Thermogenesis in Living Cells
+  cites | Nanoscale thermal probing
+```
+
+Pages are 0-indexed and page sizes cap at 99. A size of 100 or more silently returns 10 results (see [upstream quirks](../quirks.md)). Filter fields are `sourcePid`, `targetPid`, `sourcePublisher`, `targetPublisher`, `sourceType`, `targetType` (`publication`, `dataset`, `software`, `other`), `relation`, `fromDate`, and `toDate`.
+
+`iterate_links()` walks every matching relation at 99 per page and stops on an empty page or at the reported total:
+
+```python
+fetched = 0
+async for relation in client.research_products.iterate_links(
+    LinksFilters(sourcePid="10.1038/nature12373"), limit=10
+):
+    fetched += 1
+print(fetched)
+```
+
+```text
+10
+```
+
+The route has no cursor and no sort, so page windows are not pinned: if upstream reorders between requests, pages can shift and relations can be skipped or duplicated. Keep the walk bounded with `limit`.
 
 ## Relation types
 
+`get_relations_info()` returns the relation types the endpoint can produce, each with its inverse and description:
+
 ```python
 info = await client.research_products.get_relations_info()
-info[0].relation  # "Cites"
-info[0].inverse  # "IsCitedBy"
-info[0].description
+print(len(info), "relation types")
+print(info[0].relation, "<->", info[0].inverse)
 ```
 
-## Relation vocabulary
+```text
+19 relation types
+Cites <-> IsCitedBy
+```
+
+For offline code, `bibliofabric.openaire` re-exports the same vocabulary as static data:
 
 ```python
-from bibliofabric.openaire import RELATION_INVERSES, RelationName, relation_inverse
+from bibliofabric.openaire import relation_inverse
 
-relation_inverse("Cites")  # "IsCitedBy"
-relation_inverse("IsRelatedTo")  # "IsRelatedTo" (symmetric)
-relation_inverse("nonsense")  # None
+print(relation_inverse("Cites"))  # IsCitedBy
+print(relation_inverse("IsRelatedTo"))  # IsRelatedTo (symmetric)
+print(relation_inverse("nonsense"))  # None
 ```
-
-The vocabulary is static data mirroring the relations-info payload:
-`RelationName` is the union of both directions, and
-`RELATION_INVERSES`/`relation_inverse()` map each name to its inverse
-without a live request.

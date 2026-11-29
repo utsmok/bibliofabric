@@ -1,110 +1,96 @@
-# bibliofabric.zenodo
+# Zenodo
 
-The Zenodo client (`bibliofabric.zenodo`) is a Python client for the [Zenodo REST API](https://developers.zenodo.org/). It types the records, communities, and vocabularies endpoints with Pydantic models, wraps the OAI-PMH endpoint, builds the Elasticsearch `q` clauses for you, and streams file downloads to disk. It ships an async client and a generated sync twin with the same API.
+The Zenodo client (`bibliofabric.zenodo`) is a Python client for the [Zenodo REST API](https://developers.zenodo.org/). It covers records (with versions, files, and downloads), communities, vocabularies, and the OAI-PMH endpoint. Every call returns a typed Pydantic model, and the client paces the search routes to the limits the live API enforces. It ships an async client and a generated sync twin with the same API. Install follows the [setup guide](../guide/setup.md).
 
-## Install
+## Credentials
 
-```bash
-uv add bibliofabric
-```
-
-The Zenodo client ships in bibliofabric 0.9.0 and newer. Requires Python 3.12 or newer.
-
-## Authentication
-
-Public reads need no token. With the optional `ZENODO_API_TOKEN` set
-the client sends `Authorization: Bearer` on every request and raises the
-page size cap from 25 to 100, as documented upstream. Some routes outside
-this client's scope (the legacy deposit routes, for example) need an
-account and answer 403 without one.
+Public reads need no token. The optional `ZENODO_API_TOKEN` environment variable raises the page size cap from 25 to 100 and unlocks private record reads; the client sends it as an `Authorization: Bearer` header. See [settings](../guide/settings.md) for the `ZENODO_` variables.
 
 ## Quick start
 
 ```python
 import asyncio
-from bibliofabric.zenodo import ZenodoClient, community, resource_type
+
+from bibliofabric.zenodo import ZenodoClient, community
 
 
 async def main():
     async with ZenodoClient() as client:
         record = await client.records.get("10.5281/zenodo.24378467")
-        print(record.title, record.metadata.version)
+        print(record.title)
 
         page = await client.records.search(
             {"type": "dataset"},
             query=community("ror-data"),
             sort="mostrecent",
+            page_size=3,
         )
-        print(page.total, [record.title for record in page.results])
+        print(page.total, [r.title for r in page.results])
 
-        versions = await client.records.versions(record.id, page_size=5)
+        versions = await client.records.versions(24378467, page_size=5)
         print(versions.total)
 
 
 asyncio.run(main())
 ```
 
-`client.records` exposes `get()`, `exists()`, `search()`, `iterate()`,
-`collect()`, `first()`, `count()`, `versions()`, `latest()`, `files()`, and
-`download_file()`. `client.communities` exposes `search()`, `get()`,
-`iterate()`, `records()`, and `subcommunities()`. `client.vocabularies`
-exposes `search()`, `iterate()`, and `get()`. `client.oai` exposes the six
-OAI-PMH verbs plus `iterate_records()` and `iterate_identifiers()`. Start
-with [records](usage/records.md), [communities](usage/communities.md),
-[vocabularies](usage/vocabularies.md), and [OAI-PMH](usage/oai.md).
+The `get()` call accepts a DOI, a record URL, a bare version id, or a concept id, and returns a `ZenodoRecord`. `search()` returns a `Page`; `versions()` lists every published version of a concept. The script prints:
 
-## Sync usage
-
-`ZenodoSyncClient` is generated from the async source and behaves the
-same. The sync client uses plain `httpx.Client` and never starts or touches
-an event loop, so it works in scripts, in Jupyter, in threads, and when
-called from inside a running event loop.
-
-```python
-from bibliofabric.zenodo import ZenodoSyncClient
-
-with ZenodoSyncClient() as client:
-    record = client.records.get(24378467)
-    print(record.title)
-
-    for record in client.communities.records("ror-data", {"type": "dataset"}, limit=3):
-        print(record.id, record.title)
+```text
+ROR Data
+3 ['ROR Data', 'ROR Data 2021-09-23', 'ROR Data 2021-03-25']
+97
 ```
 
-Use the async client in asyncio applications and for many concurrent
-requests. Use the sync client everywhere else. Both read the `ZENODO_*`
-settings the same way.
+## Sync quick start
 
-## Settings
+`ZenodoSyncClient` is generated from the async source and takes the same calls without `async`:
 
-`ZenodoSettings` loads from environment variables prefixed with
-`ZENODO_`: `ZENODO_MAX_REQUESTS_PER_SECOND` (default 2),
-`ZENODO_MAX_CONCURRENCY` (default 5), `ZENODO_TIMEOUT`,
-`ZENODO_MAX_RETRIES`, `ZENODO_MAX_RETRY_WAIT`,
-`ZENODO_USER_AGENT`, and `ZENODO_API_TOKEN`.
+```python
+from bibliofabric.zenodo import ZenodoSyncClient, community
 
-Without a token, the record search and the search over the records of one
-community allow 30 requests per minute, and every other route allows 133.
-The two search routes therefore run in their own rate class:
-`ZENODO_RATE_LIMITS` is a JSON object of requests per second per class
-and defaults to `{"search": 0.5}`. A `ZENODO_MAX_REQUESTS_PER_SECOND`
-that you set applies to every class, unless you also set
-`ZENODO_RATE_LIMITS`. Zenodo rejects requests without a `User-Agent`
-header, and the client always sends one.
+with ZenodoSyncClient() as client:
+    record = client.records.get("10.5281/zenodo.24378467")
+    print(record.title)
+
+    page = client.records.search(
+        {"type": "dataset"},
+        query=community("ror-data"),
+        sort="mostrecent",
+        page_size=3,
+    )
+    print(page.total, [r.title for r in page.results])
+
+    versions = client.records.versions(24378467, page_size=5)
+    print(versions.total)
+```
+
+The output is the same as the async script. When to use which client is covered in [async or sync](../guide/async-sync.md).
+
+## What the client offers
+
+| Attribute | Returns | Common methods | Client-specific methods |
+|---|---|---|---|
+| `client.records` | `ZenodoRecord` | `get`, `search`, `iterate`, `collect`, `first`, `count`; `batch_get` is disabled | `versions()`, `latest()`, `files()`, `download_file()`, `communities()`, `export()` |
+| `client.communities` | `ZenodoCommunity` | `get`, `search`, `iterate`, `collect`, `first`, `count`; `batch_get` is disabled | `records()` searches the records of one community, `subcommunities()` lists its children |
+| `client.vocabularies` | `ZenodoVocabulary` | `search(name)`, `iterate(name)`, `get(name, id)` | None; a plain helper, not a resource client |
+| `client.oai` | OAI-PMH answer models | None of the common methods | `identify()`, `list_metadata_formats()`, `list_sets()`, `list_identifiers()`, `list_records()`, `get_record()`, `iterate_records()`, `iterate_identifiers()` |
+
+`search()`, `iterate()`, `collect()`, `first()`, and `count()` on records and community records accept `all_versions=True` and the query helpers from `bibliofabric.zenodo.filters`. Paging is page-based, with a cap of 10,000 results per search; the details are in [paging](../guide/paging.md) and [search](../guide/search.md).
 
 ## Examples
 
 Runnable scripts live in
 [packages/bibliofabric/examples/zenodo](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/zenodo):
-`quickstart.py` for record search, `get()`, and bounded iteration;
-`files.py` for file listing and a small download into a temporary
-directory; `oaipmh.py` for the OAI-PMH verbs; and `records_sync.py` for
-`ZenodoSyncClient`.
 
-## Where to go next
+- [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/zenodo/quickstart.py) searches records, fetches one, and iterates a bounded result stream.
+- [`files.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/zenodo/files.py) lists the files of a record and downloads a small one into a temporary directory.
+- [`oaipmh.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/zenodo/oaipmh.py) runs the OAI-PMH verbs.
+- [`records_sync.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/zenodo/records_sync.py) does the same with `ZenodoSyncClient`.
 
-- One usage page per resource family: [records](usage/records.md),
-  [communities](usage/communities.md), [vocabularies](usage/vocabularies.md),
-  and [OAI-PMH](usage/oai.md).
-- [Upstream quirks](upstream-quirks.md) observed in the live Zenodo API.
-- The [API reference](reference.md) is generated from the source.
+## Next
+
+- [Records](usage/records.md), the guide to search, versions, files, and downloads.
+- [Errors and rate limits](../guide/errors.md): what the client retries and the two search-rate classes.
+- [Upstream quirks](upstream-quirks.md): what the live Zenodo API does that its documentation does not say.
+- The [API reference](reference.md), generated from the source.

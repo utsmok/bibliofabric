@@ -54,42 +54,45 @@ A pace of 2 requests per second therefore fails on a long iteration over a searc
 
 ## Sorting and searching
 
-- Verified record sorts are `bestmatch` (the default), `mostrecent`, and
-  `-mostrecent`. Any other value answers HTTP 400 (`Invalid sort option`).
-- `mostrecent` orders by last update, newest first; `-mostrecent` reverses
-  it to oldest first. Neither orders by publication date. To find the
-  newest release of a concept, use `versions()` or `latest()` instead.
-- The `communities` query parameter accepts a slug
-  (`communities=ror-data`), and the same clause works inside `q`
-  (`q=communities:ror-data`).
-- Quoted phrases work in `q` (`q=title:"ROR Data"`).
-- Without `all_versions=true` a search answers one record per concept; with
-  it, every version counts (3 records for the `ror-data` community became
-  99).
-- `HEAD /api/records/{id}` answers 200 for existing records, so `exists()`
-  keeps the default HEAD-based behavior.
+Verified record sorts are `bestmatch` (the default), `mostrecent`, and
+`-mostrecent`. Any other value answers HTTP 400 (`Invalid sort option`).
+`mostrecent` orders by last update, newest first, and `-mostrecent`
+reverses it to oldest first. Neither orders by publication date; to find
+the newest release of a concept, use `versions()` or `latest()` instead.
+
+The `communities` query parameter accepts a slug (`communities=ror-data`),
+and the same clause works inside `q` (`q=communities:ror-data`). Quoted
+phrases work in `q` too (`q=title:"ROR Data"`).
+
+Without `all_versions=true` a search answers one record per concept; with
+it, every version counts (3 records for the `ror-data` community became
+99). `HEAD /api/records/{id}` answers 200 for existing records, so
+`exists()` keeps the default HEAD-based behavior.
 
 ## Records, files, and links
 
-- `id` is an integer while `recid` and `conceptrecid` are numeric strings.
-- The `links` maps mostly carry URL strings, but `links.thumbnails` is a
-  nested object keyed by size, and the file, community, and vocabulary
-  models type `links` as arbitrary JSON values for the same reason.
-- `GET /api/records/{id}/files` answers an object (`enabled`,
-  `default_preview`, `order`, `entries`, `links`), not a bare array. Each
-  entry carries `key`, `size`, `checksum`, `mimetype`, `bucket_id`, and
-  `links.self`/`content`/`container`.
-- `GET /api/records/{id}/files/{key}/content` streams the bytes, answers
-  `206 Partial Content` with `accept-ranges: bytes` for a `Range` request,
-  and serves `application/octet-stream`. It rejects `Accept:
-  application/octet-stream` with 406 and serves the bytes to
-  `application/json` or `*/*` (verified 2026-11-29). File names with spaces,
-  parentheses, percent signs, and dashes work when URL-quoted; bibliofabric.zenodo
-  quotes the key and downloads through the atomic core helper, so an
-  interrupted download leaves no partial file.
-- Some `metadata` fields moved into typed blocks: `resource_type` is
-  `{"id": ..., "title": ..., "type": "dataset"}` and `license` is
-  `{"id": "cc-zero"}`. `creators[].affiliation` is `null` on newer records.
+`id` is an integer while `recid` and `conceptrecid` are numeric strings.
+The `links` maps mostly carry URL strings, but `links.thumbnails` is a
+nested object keyed by size, so the file, community, and vocabulary models
+type `links` as arbitrary JSON values.
+
+`GET /api/records/{id}/files` answers an object (`enabled`,
+`default_preview`, `order`, `entries`, `links`), not a bare array. Each
+entry carries `key`, `size`, `checksum`, `mimetype`, `bucket_id`, and
+`links.self`/`content`/`container`.
+
+`GET /api/records/{id}/files/{key}/content` streams the bytes, answers
+`206 Partial Content` with `accept-ranges: bytes` for a `Range` request,
+and serves `application/octet-stream`. It rejects `Accept:
+application/octet-stream` with 406 and serves the bytes to
+`application/json` or `*/*` (verified 2026-11-29). File names with spaces,
+parentheses, percent signs, and dashes work when URL-quoted; bibliofabric.zenodo
+quotes the key and downloads through the atomic core helper, so an
+interrupted download leaves no partial file.
+
+Some `metadata` fields moved into typed blocks: `resource_type` is
+`{"id": ..., "title": ..., "type": "dataset"}` and `license` is
+`{"id": "cc-zero"}`. `creators[].affiliation` is `null` on newer records.
 
 ## Communities
 
@@ -135,25 +138,28 @@ A pace of 2 requests per second therefore fails on a long iteration over a searc
 
 ## OAI-PMH (studied on 2026-11-27)
 
-- The endpoint is `https://zenodo.org/oai2d`, protocol 2.0, and needs no
-  token. Metadata prefixes: `datacite`, `datacite4`, `dcat`, `marc21`,
-  `marcxml`, `oai_datacite`, `oai_datacite4`, `oai_dc`.
-- Successful answers use HTTP 200; error answers use HTTP 422 with an
-  `<error code="..."/>` element. `noRecordsMatch` (a date or set window
-  with no records, including single-day windows on recent dates) and
-  `noSetHierarchy` answer 422, not 200 with an empty list; bibliofabric.zenodo maps
-  both to empty pages and `idDoesNotExist` to `NotFoundError`. Only 422 is
-  read as an OAI answer; every other error status raises its own
-  bibliofabric exception, and a non-XML HTTP 200 body raises `APIError`.
-- Per OAI-PMH 2.0, a request that carries a `resumptionToken` must send no
-  other list arguments; mixing them answers `badArgument`. bibliofabric.zenodo sends
-  only `verb` and `resumptionToken` on continuation pages.
-- `ListSets` returns 50 sets per page; the resumption token carries
-  `expirationDate`, `cursor`, and `completeListSize` (48,294 sets on
-  2026-11-27, token page 2 verified with `cursor` 50).
-- `ListRecords` returned 50 records for a one-week window
-  (`from=2026-11-20`, `until=2026-11-26`, `oai_datacite4`) with
-  `completeListSize` 92,554.
+The endpoint is `https://zenodo.org/oai2d`, protocol 2.0, and it needs no
+token. Metadata prefixes: `datacite`, `datacite4`, `dcat`, `marc21`,
+`marcxml`, `oai_datacite`, `oai_datacite4`, `oai_dc`.
+
+Successful answers use HTTP 200; error answers use HTTP 422 with an
+`<error code="..."/>` element. `noRecordsMatch` (a date or set window
+with no records, including single-day windows on recent dates) and
+`noSetHierarchy` answer 422, not 200 with an empty list; bibliofabric.zenodo maps
+both to empty pages and `idDoesNotExist` to `NotFoundError`. Only 422 is
+read as an OAI answer; every other error status raises its own
+bibliofabric exception, and a non-XML HTTP 200 body raises `APIError`.
+
+Per OAI-PMH 2.0, a request that carries a `resumptionToken` must send no
+other list arguments; mixing them answers `badArgument`. bibliofabric.zenodo sends
+only `verb` and `resumptionToken` on continuation pages.
+
+`ListSets` returns 50 sets per page; the resumption token carries
+`expirationDate`, `cursor`, and `completeListSize` (48,294 sets on
+2026-11-27, 48,380 on 2026-11-29, token page 2 verified with `cursor` 50).
+`ListRecords` returned 50 records for a one-week window
+(`from=2026-11-20`, `until=2026-11-26`, `oai_datacite4`) with
+`completeListSize` 92,554.
 
 ## Routes outside this client
 

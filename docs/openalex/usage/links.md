@@ -1,13 +1,35 @@
 # Links
 
-`client.links` talks to the `/links` endpoint and returns `Link` models: typed one-hop edges between works, each labeled with a link-type URL (`https://openalex.org/link-types/citation` and the part-of link types). OpenAlex renamed these from "relationships" on 2026-11-14; models accept either field name with no end date, and OpenAlex stops serving the old name on 2026-12-07. The models map old `/relationships/` ids to `/link-types/`.
+`client.links` talks to the `/links` endpoint and returns `Link` models: typed one-hop edges between works, each labeled with a link-type URL such as `https://openalex.org/link-types/citation`. OpenAlex renamed these edges from "relationships" on 2026-11-14 and stops serving the old name on 2026-12-07; the models accept either field name until then and map old `/relationships/` ids to `/link-types/`. Later blocks reuse the `client` from the first block.
 
 ```python
-references = await client.links.origin("W2741809807")  # edges leaving the work
-citations = await client.links.target("W2741809807")  # edges pointing at it
-reviews = await client.links.target("W2741809807", link_type="review")  # one kind only
+from bibliofabric.openalex import OpenAlexClient
+
+client = OpenAlexClient()
 ```
 
-`origin()` sends `filter=origin:<id>` and `target()` sends `filter=target:<id>`; both cursor-page up to `limit` (default 100) edges and take `link_type=` to keep one kind (`citation`, `volume`, `component`, `data-series`, `part`, or `review`; full link-type URLs shorten to the value form). Bare `W...` ids and full URLs normalize. Each `Link` exposes `origin`, `target`, and `link_type`. A list request costs one credit.
+Later blocks reuse this `client`.
 
-Use `client.links.search({"origin": "W..."})` or `iterate()` for raw queries beyond the two helpers.
+```python
+references = await client.links.origin("W2741809807", limit=2)
+citations = await client.links.target("W2741809807", limit=2)
+print([(edge.origin, edge.target) for edge in references])
+print([(edge.origin, edge.target) for edge in citations])
+```
+
+```text
+[('https://openalex.org/W2741809807', 'https://openalex.org/W1989318653'), ('https://openalex.org/W2741809807', 'https://openalex.org/W2016860460')]
+[('https://openalex.org/W2608989550', 'https://openalex.org/W2741809807'), ('https://openalex.org/W2914357003', 'https://openalex.org/W2741809807')]
+```
+
+## Walk one direction of the graph
+
+`origin()` sends `filter=origin:<id>` and returns the edges leaving the work, that is, its references. `target()` sends `filter=target:<id>` and returns the edges pointing at the work, that is, its citations. Both cursor-page up to `limit` edges (default 100), and both accept bare `W...` ids and full URLs. Each `Link` exposes `origin`, `target`, and `link_type`. A list request costs one credit.
+
+`link_type=` keeps one kind of edge. The values are `citation`, `volume`, `component`, `data-series`, `part`, and `review`; a full link-type URL is shortened to the value form:
+
+```python
+reviews = await client.links.target("W2741809807", limit=10, link_type="review")
+```
+
+For plain works lists without the typed edges, `client.works.citing()` and `client.works.referenced()` ([works](works.md#follow-the-citation-graph)) are the cheaper helpers. For raw queries beyond the two helpers, use `client.links.search({"origin": "W..."})` or `iterate()`.

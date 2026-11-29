@@ -1,42 +1,96 @@
-# bibliofabric.arxiv
+# arXiv
 
-The Arxiv client (`bibliofabric.arxiv`) is a Python client for the [arXiv API](https://info.arxiv.org/help/api/). It searches arXiv and looks up papers by id through the query route, parses the Atom feeds into Pydantic models, and paces requests at one every three seconds over one connection, as the [arXiv terms of use](https://info.arxiv.org/help/api/tou.html) ask. It ships an async client and a generated sync twin with the same API.
+The arXiv client (`bibliofabric.arxiv`) searches arXiv and looks up papers by id through the query route of the [arXiv API](https://info.arxiv.org/help/api/). It parses the Atom feeds into Pydantic models, builds `search_query` strings with small helpers, and paces requests at one every three seconds over one connection, as the [arXiv terms of use](https://info.arxiv.org/help/api/tou.html) ask. Install bibliofabric first if you have not ([setup](../guide/setup.md)). An async client and a generated sync twin share the same API.
 
-## Install
+## Credentials
 
-```bash
-uv add bibliofabric
-```
-
-Requires Python 3.12 or newer.
-
-The Arxiv client ships in bibliofabric 0.9.0 and newer.
+The API needs no credentials. The client reads only pacing settings from the `ARXIV_` environment prefix; see [settings](../guide/settings.md).
 
 ## Quick start
 
 ```python
+import asyncio
+
 from bibliofabric.arxiv import ArxivClient
 
-async with ArxivClient() as client:
-    paper = await client.query.get("1706.03762")
-    paper.title, paper.version, paper.primary_category, paper.pdf_url
 
-    page = await client.query.search("ti:transformer AND cat:cs.CL", page_size=5)
-    page.total, [record.arxiv_id for record in page.results]
+async def main():
+    async with ArxivClient() as client:
+        paper = await client.query.get("1706.03762")
+        print(paper.title, f"(v{paper.version}, {paper.primary_category})")
+        print(paper.pdf_url)
+
+        page = await client.query.search("au:maldacena AND cat:hep-th", page_size=3)
+        print(f"{page.total} matches")
+        for record in page.results:
+            print(record.arxiv_id, record.title)
+
+
+asyncio.run(main())
 ```
 
-The sync twin `ArxivSyncClient` has the same methods without `await`.
+The script fetches one paper by id, then runs one search in the arXiv query syntax (`au:` author, `cat:` category). Run it and it prints:
+
+```text
+Attention Is All You Need (v7, cs.CL)
+https://arxiv.org/pdf/1706.03762v7
+178 matches
+2303.11534 A simple quantum system that describes a black hole
+1105.5632 Einstein Gravity from Conformal Gravity
+1410.6753 The symmetry and simplicity of the laws of physics and the Higgs boson
+```
+
+The search total and hits move as arXiv ingests new papers, so your numbers may differ.
+
+## Sync quick start
+
+`ArxivSyncClient` has the same methods without `await`:
+
+```python
+from bibliofabric.arxiv import ArxivSyncClient
+
+
+def main():
+    with ArxivSyncClient() as client:
+        paper = client.query.get("1706.03762")
+        print(paper.title, f"(v{paper.version}, {paper.primary_category})")
+
+        total = client.query.count("cat:q-bio.PE")
+        print(f"{total} q-bio.PE papers")
+
+
+main()
+```
+
+```text
+Attention Is All You Need (v7, cs.CL)
+13437 q-bio.PE papers
+```
+
+The count reflects the live index on 2026-11-29 and moves over time. When to prefer which client is covered in [async and sync](../guide/async-sync.md).
+
+## What the client offers
+
+`ArxivClient` exposes one resource, `client.query`, which talks to `GET https://export.arxiv.org/api/query`, the one read route of the API. Every result is one paper version as an `ArxivEntry`.
+
+| Attribute | Returns | Methods |
+|---|---|---|
+| `client.query` | `ArxivEntry` | `search`, `iterate`, `collect`, `first`, `get`, `batch_get`, `count` |
+
+There are no server-side filters or `select`: the API has one query string and an `id_list`. The helpers `clause()`, `date_range()`, and `combine()` build query strings; `parse_feed()` and `ArxivUnwrapper` expose the raw feed for custom parsing. `client.query.get()` accepts new-style ids (`1706.03762`), old-style ids (`hep-th/9711200`), versions (`1706.03762v1`), and the `arXiv:` and `https://arxiv.org/abs/` forms.
 
 ## Examples
 
-Runnable scripts live at
-[packages/bibliofabric/examples/arxiv](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/arxiv):
-`quickstart.py` (get, search, bounded iterate), `arxiv_sync.py` (the sync
-client and batch lookups by id), and `query_builder.py` (clause, date
-range, and combine helpers).
+Runnable scripts live in [packages/bibliofabric/examples/arxiv](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/arxiv):
 
-## Where to go next
+- [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/arxiv/quickstart.py): get, search, and bounded iterate.
+- [`arxiv_sync.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/arxiv/arxiv_sync.py): the sync client and batch lookups by id.
+- [`query_builder.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/arxiv/query_builder.py): the clause, date range, and combine helpers.
 
-- [Query](query.md) covers search syntax, paging, and lookups by id.
-- [Upstream quirks](upstream-quirks.md) lists what the live API does differently from its documentation.
-- The [API reference](reference.md) is generated from the source.
+Each script states its run command in its docstring. Beware the pace: every request waits at least three seconds, so a script with six calls takes about half a minute.
+
+## Next
+
+- [Query](query.md): search syntax, paging, lookups by id, and the query-string helpers.
+- [Upstream quirks](upstream-quirks.md): what the live API does differently from its documentation.
+- [API reference](reference.md): every class, helper, and constant.

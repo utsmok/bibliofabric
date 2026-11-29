@@ -44,6 +44,15 @@
 ::: bibliofabric.crossref._sync.licenses
 ::: bibliofabric.crossref._sync.datacitations
 
+## Resource base classes
+
+::: bibliofabric.crossref._async.dialect
+::: bibliofabric.crossref._sync.dialect
+
+## Dialects
+
+::: bibliofabric.crossref.dialect
+
 ## Filters
 
 ::: bibliofabric.crossref.filters

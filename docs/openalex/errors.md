@@ -17,6 +17,12 @@ BibliofabricError
 Catch specific types where you can react, and `BibliofabricError` as a last resort:
 
 ```python
+from bibliofabric.openalex import OpenAlexClient
+
+client = OpenAlexClient()
+```
+
+```python
 from bibliofabric.openalex import NotFoundError, RateLimitError
 
 try:
@@ -45,23 +51,23 @@ A record that fails model validation raises `ValidationError` with the raw paylo
 
 The client retries 429, 500, 502, 503, and 504 responses plus network errors and timeouts. A `Retry-After` header is honored when present; otherwise it waits with jittered exponential backoff, capped at `OPENALEX_MAX_RETRY_WAIT` (default 60 seconds). The number of attempts is `OPENALEX_MAX_RETRIES` (default 3).
 
-One OpenAlex-specific veto: a 429 whose body carries `reason: "daily_budget"` is not retried, because it cannot succeed before the UTC midnight reset and retrying would only burn budget.
+One OpenAlex-specific veto applies: a 429 whose body carries `reason: "daily_budget"` is not retried, because it cannot succeed before the UTC midnight reset and retrying would only burn budget.
 
 ## Rate limits and budgets
 
-OpenAlex meters requests in dollars per day, not requests per day. There is no polite pool: `mailto` is ignored.
+OpenAlex meters requests in dollars per day, not requests per day. The polite pool is gone, and OpenAlex ignores `mailto`.
 
 | Access | Daily budget | Cursor paging |
 |---|---|---|
 | No key | $0.10/day per IP | First page only |
 | Free key | $1/day | Full cursor paging |
 
-Request types cost differently: plain list requests are cheapest, free-text search costs more (about 10x), and semantic search has its own per-second cap of 1 request. Content downloads cost the most.
+Costs differ by request type. Plain list requests are cheapest, free-text search costs about 10 times more, and semantic search has its own per-second cap of 1 request. Content downloads cost the most.
 
 Check your remaining budget for free:
 
 ```python
-status = await live_or_keyed_client.rate_limit()
+status = await client.rate_limit()
 print(status.rate_limit.daily_remaining_usd)
 ```
 
@@ -101,4 +107,12 @@ OpenAlex spaces requests to a default of 10 per second with at most 5 concurrent
 
 ## Keyless 401s
 
-The most common 401 is cursor paging without a key. OpenAlex replaces the opaque upstream body with an `AuthError` that names the fix: get a free key and set `OPENALEX_API_KEY` (or pass `api_key=` to `OpenAlexClient`). A keyed client keeps the upstream message.
+The most common 401 is cursor paging without a key. OpenAlex replaces the opaque upstream body with an `AuthError` that names the fix: get a free key and set `OPENALEX_API_KEY`, or pass `api_key=` to `OpenAlexClient`. A keyed client keeps the upstream message. We saw this message on 2026-11-29 from a keyless client that iterated past its first page:
+
+```text
+OpenAlex rejected this request with 401. Keyless access cannot use cursor paging past the
+first page and shares a small daily budget per IP address. Get a free API key at
+https://openalex.org/settings/api and set OPENALE...
+```
+
+The text is trimmed here; the raised exception carries the full sentence with the environment variable name.

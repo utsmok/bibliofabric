@@ -1,58 +1,93 @@
 # Meta API
 
-The Meta API v1 (`https://api.opencitations.net/meta/v1`) holds the bibliographic metadata of the documents involved in the citations of the OpenCitations Index. `client.meta` exposes one method per documented operation. The rows share the shape of `MetadataRecord`.
-
-## Metadata
-
-`metadata(ids)` returns the bibliographic metadata of one or more entities.
+The Meta API v1 (`https://api.opencitations.net/meta/v1`) holds the bibliographic metadata of the documents in the OpenCitations Index. `client.meta` exposes one method per documented operation; the rows share the shape of `MetadataRecord`. Later blocks on this page reuse the `client` created here.
 
 ```python
-records = await client.meta.metadata("doi:10.1007/978-1-4020-9632-7")
+import asyncio
+
+from bibliofabric.opencitations import OpenCitationsClient
+
+client = OpenCitationsClient()
+
+records = await client.meta.metadata("doi:10.1038/nature12373")
 record = records[0]
-print(
-    record.title, record.type, record.pub_date
-)  # "Adaptive Environmental Management", "book", "2009"
-print(record.identifiers)  # parsed from record.id
-print(record.authors, record.editors)  # split from the semicolon lists
+print(record.title, record.type, record.pub_date)
+print(record.identifiers[:2])
+print(record.authors[0])
+print(record.venue, "|", record.publisher)
 ```
 
-The accepted schemes are `doi`, `issn`, `isbn`, `omid`, `openalex`, `pmid`, and `pmcid` (wider than the Index API, which rejects `openalex:`). Several entities travel in one request: pass a list of identifiers, or a single string with the `__` separator the API documents. A string is split only where every part is a `scheme:value` pair, so one DOI whose suffix carries `__` stays one identifier, while `doi:10.1/a__doi:10.2/b` is a request of two. One row comes back per entity found; an unknown identifier contributes no row, so an unknown single id answers with `[]`.
+```text
+Nanometre-scale Thermometry In A Living Cell journal article 2013-07-31
+[ParsedIdentifier(scheme='doi', value='10.1038/nature12373'), ParsedIdentifier(scheme='openalex', value='W2159974629')]
+Kucsko, Georg [orcid:0000-0002-4189-3154 omid:ra/065021087]
+Nature [issn:0028-0836 issn:1465-7392 issn:1476-4679 issn:1476-4687 issn:1744-7933 omid:br/0626016512] | Springer Science And Business Media Llc [crossref:297 omid:ra/0610116006]
+```
 
-| Field | Meaning |
-|---|---|
-| `id` | Space-separated, prefixed identifiers of the entity. |
-| `title`, `pub_date`, `volume`, `issue`, `page`, `type` | Bibliographic fields; empty strings when unknown. |
-| `author`, `editor` | Semicolon-separated person strings with bracketed ids, for example `Peroni, Silvio [orcid:0000-0003-0530-4305 omid:ra/0614010840729]`. |
-| `venue` | Venue title followed by its identifiers in brackets. |
-| `publisher` | Publisher name with its identifiers in brackets. |
+## Read several records in one request
 
-The `identifiers`, `authors`, and `editors` properties parse those packed strings into `ParsedIdentifier` entries and plain person strings.
+`metadata(ids)` accepts one prefixed identifier or a list of them, and packs the list into one request with the `__` separator the API documents. One row comes back per entity found, and an unknown identifier contributes no row. The accepted schemes are `doi`, `issn`, `isbn`, `omid`, `openalex`, `pmid`, and `pmcid`, which is wider than the Index API:
 
-## Authors and editors
+```python
+records = await client.meta.metadata(
+    ["doi:10.1108/jd-12-2013-0166", "doi:10.1038/nature12373"]
+)
+print(len(records), [record.title for record in records])
+```
 
-`author(id)` returns the entities the person authored, `editor(id)` the entities the person edited. The identifier is an ORCID (`orcid:0000-0002-8420-0696`) or the OpenCitations id of a responsible entity (`omid:ra/0601`).
+```text
+2 ['Nanometre-scale Thermometry In A Living Cell', 'Setting Our Bibliographic References Free: Towards Open Citation Data']
+```
+
+A single string is split only where every part is a `scheme:value` pair, so one identifier whose value carries `__` stays whole. Missing values are empty strings, and the `identifiers`, `authors`, and `editors` properties parse the packed strings into `ParsedIdentifier` entries and plain person strings.
+
+## Find what a person authored or edited
+
+`author(id)` returns the entities the person authored, and `editor(id)` the entities they edited. The identifier is an ORCID (`orcid:0000-0002-8420-0696`; a bare iD gains the prefix) or the OpenCitations id of a responsible entity (`omid:ra/0601`):
 
 ```python
 works = await client.meta.author("orcid:0000-0002-8420-0696")
-for record in works:
+print(len(works))
+for record in works[:3]:
     print(record.pub_date, record.title)
 ```
 
-## Row shaping
+```text
+17
+2025-07-30 Representing Provenance And Track Changes Of Cultural Heritage Metadata In RDF: A Survey Of Existing Approaches
+2025 A Reproducible Workflow For The Creation Of Digital Twins In The Cultural Heritage Domain
+2021-06-09 Classes Of Errors In DOI Names (Data Management Plan)
+```
 
-All three methods accept the same `require`, `filter`, `sort`, and `format` parameters as the Index API; see [Index API](index-api.md#row-shaping). `format="csv"` parses into `MetadataRecord` rows like the JSON form.
+A person who edited nothing in Meta answers with an empty list; `editor()` returns `[]` for the ORCID above.
 
-## SPARQL
+## Shape the rows
 
-The Meta dataset has a SPARQL endpoint at `https://sparql.opencitations.net/meta`. `client.meta.sparql()` and `client.meta.sparql_text()` take the same arguments as their Index counterparts; see [Index API](index-api.md#sparql).
+All three methods accept the same `require`, `filter`, `sort`, and `format` parameters as the Index API; the parameters are covered in [Index API](index-api.md#shape-the-rows). `format="csv"` parses into `MetadataRecord` rows like the JSON form.
+
+## Query the SPARQL endpoint
+
+The Meta dataset has a SPARQL endpoint at `https://sparql.opencitations.net/meta`. `client.meta.sparql()` and `client.meta.sparql_text()` take the same arguments as their Index counterparts:
 
 ```python
 result = await client.meta.sparql(
     "SELECT ?br ?title WHERE { "
     "?br <http://purl.org/dc/terms/title> ?title ; "
-    "<http://prismstandard.org/namespaces/basic/2.0/publicationDate> ?date } LIMIT 5",
+    "<http://prismstandard.org/namespaces/basic/2.0/publicationDate> ?date "
+    "} LIMIT 3",
     method="POST",
 )
 for row in result.rows():
-    print(row["br"], row["title"])
+    print(row["br"])
 ```
+
+```text
+https://w3id.org/oc/meta/br/0601
+https://w3id.org/oc/meta/br/06010
+https://w3id.org/oc/meta/br/060100
+```
+
+## Where to go next
+
+- [Index API](index-api.md) for citations, references, and counts.
+- [Upstream quirks](upstream-quirks.md) for the multi-id separator and the empty answers.

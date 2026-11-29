@@ -1,102 +1,139 @@
 # bibliofabric.datacite
 
-The DataCite client (`bibliofabric.datacite`) is a Python client for the
-[DataCite REST API](https://support.datacite.org/docs/rest-api). It types the public
-read routes for DOIs, clients, providers, repositories, prefixes, prefix
-assignments, activities, and events, flattens the JSON:API envelope so
-record fields sit at the top level of each model, and sends queries to the
-public GraphQL API. It ships an async client and a generated sync twin with
-the same API.
+The DataCite client (`bibliofabric.datacite`) reads works registered with
+DataCite DOIs and the registry around them: repository accounts, providers,
+prefixes, prefix assignments, provenance activities, and the citation event
+log. It also sends queries to the public GraphQL API. Every call returns
+typed Pydantic models, and an async client ships with a generated sync twin
+that exposes the same methods.
 
-## Install
+The upstream references are the [REST API guide](https://support.datacite.org/docs/rest-api)
+and the [reference](https://support.datacite.org/reference/get_dois.md) in
+the DataCite support portal.
 
-```bash
-uv add bibliofabric
-```
+## Credentials
 
-The DataCite client ships in bibliofabric 0.9.0 and newer. Requires Python 3.12 or newer.
-
-## Authentication
-
-Public reads need no login and no key. The client never sends credentials.
-Routes that need a login (DOI writes, media, usage reports, draft and
-registered records, API keys) are not wrapped; see
+The API needs no credentials. The client never sends a login, and it paces
+itself at 1.5 requests per second, just under the documented anonymous
+budget of 500 requests per 5 minutes. Routes that need an account (DOI
+writes, media, usage reports) are not wrapped; see
 [upstream quirks](upstream-quirks.md).
-
-Anonymous traffic is metered at 500 requests per 5 minutes. The client
-paces itself at 1.5 requests per second by default.
 
 ## Quick start
 
 ```python
 import asyncio
+
 from bibliofabric.datacite import DataCiteClient
 
 
-async def main():
+async def main() -> None:
     async with DataCiteClient() as client:
         doi = await client.dois.get("10.5438/0012")
-        print(doi.title, doi.resource_type, doi.client_id)
+        print(doi.doi, "-", doi.title, f"({doi.publicationYear})")
 
         page = await client.dois.search(
             {"client-id": "cern.zenodo", "resource-type-id": "dataset"},
             query="photosynthesis",
-            select=["doi", "titles"],
+            page_size=5,
         )
-        print(page.total, len(page.results))
+        print(f"{page.total} CERN Zenodo datasets match 'photosynthesis'")
+        for record in page.results:
+            print(" ", record.doi, "-", record.title)
 
-        async for record in client.dois.iterate({"prefix": "10.5438"}, limit=10):
-            print(record.doi, record.created)
+        async for record in client.dois.iterate({"prefix": "10.5438"}, limit=5):
+            print("iterated", record.doi, "created", record.created)
 
 
 asyncio.run(main())
 ```
 
-Every resource client exposes `get()`, `exists()`, `search()`, `iterate()`,
-`collect()`, `first()`, and `count()`. The clients, providers, and prefixes
-clients add `totals()` for DOI production statistics and a `dois()` helper
-that reads the DOIs of one account or prefix. Start with the
-[DOIs](usage/dois.md) page.
+The `search()` call returned 1011 datasets when we ran it; totals change as
+Zenodo registers new records. `iterate()` walks a cursor and can go past
+the first 10,000 records of a query, where numbered paging stops.
 
-## Sync usage
+```text
+10.5438/0012 - DataCite Metadata Schema Documentation for the Publication and Citation of Research Data v4.0 (2016)
+1011 CERN Zenodo datasets match 'photosynthesis'
+  10.5281/zenodo.24636016 - Code and derived results for physics-informed inverse learning of C4 photosynthesis from leaf reflectance
+  10.5281/zenodo.24636017 - Code and derived results for physics-informed inverse learning of C4 photosynthesis from leaf reflectance
+  10.5281/zenodo.24635913 - Code and derived results for physics-informed inverse learning of C4 photosynthesis from leaf reflectance
+  10.5281/zenodo.24635914 - Code and derived results for physics-informed inverse learning of C4 photosynthesis from leaf reflectance
+  10.5281/zenodo.24511050 - Global Potential Landscape and Leaf-Scale Photosynthesis and Precipitation Response Regimes: Dataset
+iterated 10.5438/0001 created 2011-12-07T17:55:37Z
+iterated 10.5438/0002 created 2011-12-07T17:55:38Z
+iterated 10.5438/0003 created 2011-12-07T17:55:38Z
+iterated 10.5438/0004 created 2011-12-07T17:55:38Z
+iterated 10.5438/0005 created 2011-12-07T17:55:38Z
+```
 
-`DataCiteSyncClient` is generated from the async source and behaves the
-same: same parameters, errors, retries, paging, and rate limits. It uses
-plain `httpx.Client` and never starts or touches an event loop.
+## Sync quick start
+
+`DataCiteSyncClient` is generated from the async client and behaves the
+same: same resources, parameters, errors, and rate limits. It never starts
+or needs an event loop, so it works in scripts, Jupyter, and threads. See
+[When to use the sync client](../guide/async-sync.md).
 
 ```python
 from bibliofabric.datacite import DataCiteSyncClient
 
 with DataCiteSyncClient() as client:
-    doi = client.dois.get("10.5438/0012")
-    print(doi.title, doi.publicationYear)
+    doi = client.dois.get("https://doi.org/10.5438/0012")
+    print(doi.doi, doi.resource_type, doi.client_id, doi.citationCount)
 
-    for record in client.providers.search(page_size=5):
-        print(record.symbol, record.displayName)
+    page = client.providers.search(page_size=5)
+    for provider in page.results:
+        print(provider.symbol, "-", provider.displayName)
 ```
 
-## Settings
+```text
+10.5438/0012 Text datacite.datacite 10
+SCPR - 4TU.ResearchData
+FAAA - AAAF Association Aéronautique et Astronautique de France
+EJIJ - Aalborg University
+ACJP - Aalto University
+KRIT - Aarhus University
+```
 
-`DataCiteSettings` loads from environment variables prefixed with
-`DATACITE_`: `DATACITE_MAX_REQUESTS_PER_SECOND` (default 1.5),
-`DATACITE_MAX_CONCURRENCY` (default 3), `DATACITE_TIMEOUT` (default
-30), `DATACITE_MAX_RETRIES` (default 3), `DATACITE_MAX_RETRY_WAIT`,
-`DATACITE_USER_AGENT`, and `DATACITE_MAILTO`.
+## What the client offers
+
+Every resource supports `get()`, `exists()`, `search()`, `iterate()`,
+`collect()`, `first()`, and `count()`. The table marks the resources that
+add helpers. `batch_get()` is disabled on every resource, because DataCite
+has no route that reads several records by id.
+
+| Attribute | Returns | Adds |
+|---|---|---|
+| `client.dois` | `DataCiteDoi` records | `activities(doi)` for provenance |
+| `client.activities` | global `DataCiteActivity` records | |
+| `client.clients` | `DataCiteClientRecord` repository accounts | `totals()`, `dois(id)`, `activities(id)` |
+| `client.providers` | `DataCiteProvider` members | `totals()`, `dois(id)`, `activities(id)` |
+| `client.repositories` | `DataCiteRepository` accounts | `dois(id)` |
+| `client.prefixes` | `DataCitePrefix` prefixes | `totals(client_id)`, `dois(id)` |
+| `client.client_prefixes` | `DataCiteClientPrefix` assignments | |
+| `client.provider_prefixes` | `DataCiteProviderPrefix` assignments | |
+| `client.events` | `DataCiteEvent` citations, views, downloads | |
+| `client.graphql` | plain dictionaries from GraphQL | `query()` |
+
+Filters travel in typed models (`DoiFilters`, `ClientFilters`,
+`ProviderFilters`, `RepositoryFilters`, `PrefixFilters`,
+`EventFilters`), and `get()` on DOI-addressed resources accepts bare DOIs
+and `https://doi.org/` links in any case. Numbered paging in `search()`
+reaches the first 10,000 records of a query; `iterate()` and `collect()`
+walk a cursor with no depth limit.
 
 ## Examples
 
 Runnable scripts live in
 [packages/bibliofabric/examples/datacite](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/datacite):
-`quickstart.py` for DOI lookup, search, and bounded cursor iteration;
-`dois_sync.py` for `DataCiteSyncClient`; and `rest_vs_graphql.py` for
-reading one DOI through both the REST and the GraphQL API.
 
-## Where to go next
+- `quickstart.py` looks up one DOI, searches with filters, and iterates a bounded cursor stream.
+- `dois_sync.py` runs the same calls through `DataCiteSyncClient`.
+- `rest_vs_graphql.py` reads one DOI through both the REST and the GraphQL API.
 
-- One usage page per resource family: [dois](usage/dois.md),
-  [clients](usage/clients.md), [providers](usage/providers.md),
-  [repositories](usage/repositories.md), [prefixes](usage/prefixes.md),
-  [events](usage/events.md), [media](usage/media.md), and
-  [GraphQL](usage/graphql.md).
-- [Upstream quirks](upstream-quirks.md) observed in the live DataCite API.
-- The [API reference](reference.md) is generated from the source.
+## Next
+
+- [DOIs](usage/dois.md), the resource most calls start with.
+- [Upstream quirks](upstream-quirks.md), the paging and filter behavior that surprises people.
+- [API reference](reference.md), every public class and filter model.
+- [Errors and retries](../guide/errors.md), what raises and what the client retries on its own.

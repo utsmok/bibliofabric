@@ -1,19 +1,16 @@
-# bibliofabric.opencitations
+# OpenCitations
 
-The OpenCitations client (`bibliofabric.opencitations`) is a Python client for the [OpenCitations Index API v2](https://opencitations.net/index/api/v2), the [OpenCitations Meta API v1](https://opencitations.net/meta/api/v1), and the SPARQL endpoint of each dataset. It types the citation rows, the count rows, and the bibliographic metadata with Pydantic models, parses the multi-identifier strings into `(scheme, value)` pairs, validates the prefixed identifiers before a request is sent, and reads the CSV representation into the same models. It ships an async client and a generated sync twin with the same API. The APIs need no credentials.
+The OpenCitations client (`bibliofabric.opencitations`) is a Python client for the [OpenCitations Index API v2](https://opencitations.net/index/api/v2) and the [Meta API v1](https://opencitations.net/meta/api/v1), plus the SPARQL endpoint of each dataset. The Index API answers who cites whom; the Meta API answers the bibliographic metadata behind those citations. Every call returns typed Pydantic models, and the client validates the prefixed identifiers before a request is sent. It ships an async client and a generated sync twin with the same API. Install follows the [setup guide](../guide/setup.md).
 
-## Install
+## Credentials
 
-```bash
-uv add bibliofabric
-```
-
-The OpenCitations client ships in bibliofabric 0.9.0 and newer. Requires Python 3.12 or newer.
+The APIs need no credentials. The optional OpenCitations Access Token is free, changes no rate limit, and the client sends none.
 
 ## Quick start
 
 ```python
 import asyncio
+
 from bibliofabric.opencitations import OpenCitationsClient
 
 
@@ -25,42 +22,70 @@ async def main():
         count = await client.index.citation_count("doi:10.1108/jd-12-2013-0166")
         print("incoming citations:", count)
 
-        records = await client.meta.metadata("doi:10.1007/978-1-4020-9632-7")
+        records = await client.meta.metadata("doi:10.1038/nature12373")
         print(records[0].title, records[0].pub_date)
-
-        result = await client.index.sparql(
-            "SELECT ?ci ?cited WHERE { "
-            "?ci <http://purl.org/spar/cito/hasCitedEntity> ?cited } LIMIT 3"
-        )
-        for row in result.rows():
-            print(row["ci"], row["cited"])
 
 
 asyncio.run(main())
 ```
 
-`client.index` exposes the six Index operations (`citation()`, `citations()`, `references()`, `citation_count()`, `reference_count()`, `venue_citation_count()`) and the Index SPARQL endpoint (`sparql()` and `sparql_text()`). `client.meta` exposes the three Meta operations (`metadata()`, `author()`, `editor()`) and the Meta SPARQL endpoint. Every operation answers with the complete result; neither API pages.
+A bare DOI works; the client adds the `doi:` prefix. Every operation answers with the complete result, because neither API pages. The script prints:
 
-## Sync usage
+```text
+57 06012708740-06180334099
+incoming citations: 57
+Nanometre-scale Thermometry In A Living Cell 2013-07-31
+```
 
-`OpenCitationsSyncClient` is generated from the async source and behaves the same. The sync client uses plain `httpx.Client` and never starts or touches an event loop, so it works in scripts, in Jupyter, in threads, and when called from inside a running event loop.
+## Sync quick start
+
+`OpenCitationsSyncClient` is generated from the async source and takes the same calls without `async`:
 
 ```python
 from bibliofabric.opencitations import OpenCitationsSyncClient
 
 with OpenCitationsSyncClient() as client:
-    for record in client.meta.author("orcid:0000-0002-8420-0696"):
-        print(record.pub_date, record.title)
+    references = client.index.references("10.7717/peerj-cs.421")
+    print(len(references), references[0].oci)
+
+    citation = client.index.citation("oci:06101801781-06180334099")
+    print(citation.oci, citation.creation)
+
+    authored = client.meta.author("0000-0002-8420-0696")
+    print(len(authored), authored[0].title)
 ```
 
-## Settings
+```text
+37 06101801781-06101802023
+06101801781-06180334099 2021-03-10
+17 Representing Provenance And Track Changes Of Cultural Heritage Metadata In RDF: A Survey Of Existing Approaches
+```
 
-`OpenCitationsSettings` loads from environment variables prefixed with `OPENCITATIONS_` and from a `.env` file in the working directory. `OPENCITATIONS_MAX_REQUESTS_PER_SECOND` (default 3, matching the documented limit of 180 requests per minute per IP address) and `OPENCITATIONS_MAX_CONCURRENCY` (default 3) set the request pace. The shared fields of `bibliofabric.config.BaseApiSettings` also apply, such as `OPENCITATIONS_TIMEOUT`, `OPENCITATIONS_MAX_RETRIES`, `OPENCITATIONS_MAX_RETRY_WAIT`, and `OPENCITATIONS_USER_AGENT`.
+When to use which client is covered in [async or sync](../guide/async-sync.md).
 
-## Where to go next
+## What the client offers
 
-- [Index API](index-api.md) covers citations, references, counts, the row-shaping parameters, and the SPARQL endpoints of both datasets.
-- [Meta API](meta-api.md) covers metadata, authors, editors, and multi-id requests.
-- [Upstream quirks](upstream-quirks.md) lists what the live APIs do differently from their documentation, with the dates each fact was verified.
-- Runnable scripts live in [examples/opencitations](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/opencitations): a quickstart for the async client, the same with the sync twin, and SPARQL queries against both datasets.
-- The [API reference](reference.md) is generated from the source.
+Neither API pages, so the resources carry one method per upstream operation instead of the common `get`/`search` family.
+
+| Attribute | Returns | Methods |
+|---|---|---|
+| `client.index` | `Citation` rows, `int` counts | `citations()`, `references()`, `citation(oci)`, `citation_count()`, `reference_count()`, `venue_citation_count()`, `sparql()`, `sparql_text()` |
+| `client.meta` | `MetadataRecord` rows | `metadata(ids)`, `author()`, `editor()`, `sparql()`, `sparql_text()` |
+
+Row operations accept `require`, `filter`, `sort`, and `format="csv"`. `metadata()` takes a list of identifiers and packs them into one request. An unknown identifier is not an error: row operations answer `[]`, counts answer `0` or `None`.
+
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/opencitations](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/opencitations):
+
+- [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/opencitations/quickstart.py) fetches citations, the citation count, and Meta metadata for one DOI.
+- [`sparql.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/opencitations/sparql.py) runs a SELECT against the Index dataset and a CONSTRUCT against the Meta dataset.
+- [`sync_quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/opencitations/sync_quickstart.py) does references, one citation by OCI, and an author lookup with the sync twin.
+
+## Next
+
+- [Index API](index-api.md): citations, references, counts, and SPARQL.
+- [Meta API](meta-api.md): metadata, authors, editors, and multi-id requests.
+- [Upstream quirks](upstream-quirks.md): what the live APIs answer that their documentation does not say.
+- The [API reference](reference.md), generated from the source.

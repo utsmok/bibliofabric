@@ -1,62 +1,78 @@
 # bibliofabric
 
-Typed async and sync Python clients for scholarly metadata APIs, published as
-one package. The core owns HTTP with retries and rate limiting, authentication,
-error mapping, paging, batch retrieval, identifier normalization, and typed
-resource clients. Each client is a subpackage named after its source and adds
-only what is specific to its API.
+`bibliofabric` is one Python package with sixteen clients for scholarly
+metadata APIs. A client fetches records from one source as typed models, with
+plain Python calls. Every client comes in an async version and a sync version
+that share the same methods.
 
 ```bash
 uv add bibliofabric
 ```
 
-Requires Python 3.12 or newer.
-
-| Subpackage | API |
-|---|---|
-| `bibliofabric` | core framework (no API) |
-| `bibliofabric.openalex` | OpenAlex |
-| `bibliofabric.openaire` | OpenAIRE Graph API (V4), Scholexplorer |
-| `bibliofabric.crossref` | Crossref REST API |
-| `bibliofabric.ror` | ROR (research organizations and funders) |
-| `bibliofabric.zenodo` | Zenodo REST API and OAI-PMH |
-| `bibliofabric.datacite` | DataCite REST API and public GraphQL |
-| `bibliofabric.opencitations` | OpenCitations Index and Meta APIs |
-| `bibliofabric.doi` | DOI registration agency lookup, content negotiation, and Handle records |
-| `bibliofabric.semanticscholar` | Semantic Scholar Graph, Recommendations, and Datasets APIs |
-| `bibliofabric.orcid` | ORCID Public API v3.0 |
-| `bibliofabric.europepmc` | Europe PMC REST web services and annotations API |
-| `bibliofabric.wikidata` | Wikidata (action API, REST API, and SPARQL) |
-| `bibliofabric.doaj` | DOAJ (open access journals and articles) |
-| `bibliofabric.issn` | ISSN Portal |
-| `bibliofabric.arxiv` | arXiv API |
-| `bibliofabric.rxiv` | bioRxiv and medRxiv API |
-
-Every client ships an async client (`<Source>Client`) and a generated sync
-twin (`<Source>SyncClient`, generated from `_async/` by `scripts/unasync.py`),
-plus `py.typed`:
-
 ```python
-from bibliofabric.openalex import OpenAlexClient, OpenAlexSyncClient, WorksFilters
+from bibliofabric.crossref import CrossrefSyncClient
 
-filters = WorksFilters(publication_year=2024, is_oa=True)
-
-async with OpenAlexClient() as client:
-    page = await client.works.search(filters, query="photosynthesis")
-
-with OpenAlexSyncClient() as client:
-    page = client.works.search(filters, query="photosynthesis")
+with CrossrefSyncClient() as client:
+    work = client.works.get("10.1038/nature12373")
+    print(work.primary_title)
 ```
 
-Every other client follows the same pattern with its own source name, for
-example `from bibliofabric.crossref import CrossrefClient` or
-`from bibliofabric.ror import RorClient`.
+The script prints `Nanometre-scale thermometry in a living cell`. The
+documentation at <https://utsmok.github.io/bibliofabric/> starts with a
+[Quick start](https://utsmok.github.io/bibliofabric/quickstart/) that covers
+search, paging, the async client, and error handling, then explains
+[what every client gives you](https://utsmok.github.io/bibliofabric/guide/),
+and ends with a quick start and a guide for every client.
 
-Documentation: <https://utsmok.github.io/bibliofabric/>. If you come from
-`aireloom`, `aletheca`, or `stavrophora`, read the
-[migration guide](docs/migration.md).
+## Clients
 
-## Repository layout
+Each client is a subpackage of `bibliofabric`, named after its source. No
+client needs a key to start. Where a key exists, the table names the variable
+that holds it, and the client's quick start says what the key changes.
+
+| Client | Import | What you get | Key |
+|---|---|---|---|
+| [OpenAlex](https://utsmok.github.io/bibliofabric/openalex/) | `bibliofabric.openalex` | works, authors, sources, institutions, topics, funders, and the citation graph | free key recommended, `OPENALEX_API_KEY` |
+| [OpenAIRE](https://utsmok.github.io/bibliofabric/openaire/) | `bibliofabric.openaire` | research products, projects, organizations, data sources, persons, and links between publications and data | none, `OPENAIRE_CLIENT_ID` and `OPENAIRE_CLIENT_SECRET` for a larger quota |
+| [Crossref](https://utsmok.github.io/bibliofabric/crossref/) | `bibliofabric.crossref` | works, journals, funders, members, prefixes, licenses, and the beta data citation index | none, `CROSSREF_MAILTO` for the faster pool |
+| [ROR](https://utsmok.github.io/bibliofabric/ror/) | `bibliofabric.ror` | research organizations and funders, with search and bulk data dumps | none |
+| [Zenodo](https://utsmok.github.io/bibliofabric/zenodo/) | `bibliofabric.zenodo` | records, files, communities, vocabularies, and OAI-PMH harvesting | none, `ZENODO_API_TOKEN` for private records |
+| [DataCite](https://utsmok.github.io/bibliofabric/datacite/) | `bibliofabric.datacite` | DOIs, clients, providers, repositories, prefixes, events, and GraphQL | none |
+| [OpenCitations](https://utsmok.github.io/bibliofabric/opencitations/) | `bibliofabric.opencitations` | citation links between DOI-identified publications, and their metadata | none |
+| [DOI](https://utsmok.github.io/bibliofabric/doi/) | `bibliofabric.doi` | the registration agency of a DOI, metadata as CSL, DataCite, or Schema.org, and Handle records | none |
+| [Semantic Scholar](https://utsmok.github.io/bibliofabric/semanticscholar/) | `bibliofabric.semanticscholar` | papers, authors, citations, references, recommendations, datasets, snippets, and patents | key recommended, `SEMANTICSCHOLAR_API_KEY` |
+| [ORCID](https://utsmok.github.io/bibliofabric/orcid/) | `bibliofabric.orcid` | researcher records with works, employment, education, and peer reviews | none, `ORCID_ACCESS_TOKEN` for a larger quota |
+| [Europe PMC](https://utsmok.github.io/bibliofabric/europepmc/) | `bibliofabric.europepmc` | articles, full text, citations, references, annotations, grants, and preprints | none |
+| [Wikidata](https://utsmok.github.io/bibliofabric/wikidata/) | `bibliofabric.wikidata` | entities, claims, search, site links, lexemes, and SPARQL | none |
+| [DOAJ](https://utsmok.github.io/bibliofabric/doaj/) | `bibliofabric.doaj` | open access journals and articles | none |
+| [ISSN Portal](https://utsmok.github.io/bibliofabric/issn/) | `bibliofabric.issn` | ISSN records and title word abbreviations | none |
+| [arXiv](https://utsmok.github.io/bibliofabric/arxiv/) | `bibliofabric.arxiv` | preprints by query, with paging | none |
+| [bioRxiv and medRxiv](https://utsmok.github.io/bibliofabric/rxiv/) | `bibliofabric.rxiv` | preprints, their versions, the articles they became, funders, and usage statistics | none |
+
+## What every client does the same way
+
+Every client shares one set of methods, so you learn them once. `get()`
+fetches one record. `search()` returns one page, and `iterate()`, `collect()`,
+`first()`, and `count()` work with the whole result set. `batch_get()` fetches
+many records at once. Clients read their settings from environment variables,
+accept identifiers such as DOIs in several forms, raise typed exceptions, and
+retry after a rate limit on their own. The
+[guide](https://utsmok.github.io/bibliofabric/guide/) explains each of these
+with examples, and the pages of a client cover only what its source does
+differently.
+
+Runnable scripts for every client live in
+[`packages/bibliofabric/examples/`](packages/bibliofabric/examples/), and the
+[example index](https://utsmok.github.io/bibliofabric/guide/examples/) lists
+them with their output.
+
+The pages under
+[Under the hood](https://utsmok.github.io/bibliofabric/bibliofabric/) describe
+the core library for anyone who builds a client for a source that isn't
+covered yet. If you come from `aireloom`, `aletheca`, or `stavrophora`, read
+the [migration guide](https://utsmok.github.io/bibliofabric/migration/).
+
+## Contributing
 
 ```
 packages/bibliofabric/   the one distribution: src/bibliofabric/<client>/, tests/<client>/, examples/<client>/
@@ -78,7 +94,8 @@ uv run python scripts/unasync.py --check          # verify generated _sync/ twin
 uv run mkdocs serve                               # docs preview
 ```
 
-Releases are tag-driven: push a tag `v<version>` (for example `v0.9.0`) and CI
-builds, publishes `bibliofabric` to PyPI, and creates a GitHub Release. See
+Releases are tag-driven. Push a tag `v<version>` (for example `v0.9.0`) and
+CI builds the package, publishes `bibliofabric` to PyPI with attestations,
+and creates a GitHub Release. See
 [docs/contributing.md](docs/contributing.md) for contributing and
 [AGENTS.md](AGENTS.md) for release details and agent guidelines.

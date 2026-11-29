@@ -1,27 +1,77 @@
 # Claims and statements
 
-Wikidata serves statements in two shapes. The Action API shape lives in `client.entities` and `client.claims`; the REST shape lives in `client.statements`.
-
-## `wbgetclaims` (Action API)
+Wikidata serves statements in two shapes: the Action API shape through `client.claims`, and the Wikibase REST shape through `client.statements`. This page assumes the client from the first block; later blocks reuse it.
 
 ```python
-claims = await client.claims.get("Q42", property="P569", rank="preferred")
-claim = claims["P569"][0]
-print(claim.mainsnak.datavalue.value)  # the raw Wikidata value shape
-print(claim.qualifiers, claim.references)
+import asyncio
+
+from bibliofabric.wikidata import WikidataClient
+
+client = WikidataClient()
 ```
 
-`get()` returns a `ClaimsByProperty` dict keyed by property id. `rank` accepts `"deprecated"`, `"normal"`, and `"preferred"`; other values are rejected locally because the API would answer `badvalue`. Each claim is a `Claim` model with `mainsnak`, `rank`, `qualifiers` (dict of property id to `Snak`), and `references`.
+## Get the claims of an entity
 
-## REST statements
+`client.claims` wraps `wbgetclaims` and returns claims keyed by property id, typed as `Claim`.
+
+```python
+claims = await client.claims.get("Q42", property="P569")
+print("properties:", list(claims))
+claim = claims["P569"][0]
+print("rank:", claim.rank)
+print("value:", claim.mainsnak.datavalue.value)
+```
+
+```text
+properties: ['P569']
+rank: normal
+value: {'time': '+1952-03-11T00:00:00Z', 'timezone': 0, 'before': 0, 'after': 0, 'precision': 11, 'calendarmodel': 'http://www.wikidata.org/entity/Q1985727'}
+```
+
+`property=` restricts the answer to one property, and `rank=` filters by rank: `"deprecated"`, `"normal"`, or `"preferred"`. Any other rank value makes the API answer `badvalue`, so the client rejects it before the request. An entity without claims answers `{}`.
+
+Each `Claim` carries `mainsnak`, `rank`, `qualifiers` (a dict of property id to `Snak`), and `references`. `Snak.datavalue` keeps the value untyped, so every Wikidata value shape survives.
+
+## Get the REST statements of an entity
+
+`client.statements` reads the same statements through the Wikibase REST API, typed as `RestStatement`. REST values are typed: `property` is a `{id, data_type}` object and `value` is a `{type, content}` object, with `content` set to `None` for `somevalue` and `novalue` snaks.
 
 ```python
 statements = await client.statements.for_entity("Q42", property="P31")
+print("properties:", list(statements))
 statement = statements["P31"][0]
-print(statement.value.content)  # the typed REST content
-print(statement.qualifiers, statement.references)
-
-statement = await client.statements.get("Q42$F078E5B3-F9A8-480E-B7AC-D97778CBBEF9")
+print("id:", statement.id)
+print("value:", statement.property.id, statement.value.content)
+print(
+    "qualifiers:",
+    len(statement.qualifiers or []),
+    "references:",
+    len(statement.references or []),
+)
 ```
 
-`for_entity()` accepts item and property ids; a lexeme or media id raises `ConfigurationError` because the REST statements routes serve items and properties only. `get()` fetches one statement by its id (the `$` is URL-encoded); an id without a `$` raises `ConfigurationError`. REST qualifiers and references are `RestQualifier` records whose `property` is a `{id, data_type}` object and whose `value` is a `{type, content}` object; `content` is `None` for `somevalue` and `novalue` snaks.
+```text
+properties: ['P31']
+id: Q42$F078E5B3-F9A8-480E-B7AC-D97778CBBEF9
+value: P31 Q5
+qualifiers: 1 references: 3
+```
+
+`for_entity()` accepts item ids (`Q42`) and property ids (`P31`); a lexeme or mediaInfo id raises `ConfigurationError`, because the REST statements routes serve items and properties only. Pass `property=` to restrict the answer to one property.
+
+## Fetch one statement by id
+
+Statement ids look like `Q42$F078E5B3-F9A8-480E-B7AC-D97778CBBEF9`; the `$` is URL-encoded in the request path. An id without a `$` raises `ConfigurationError`.
+
+```python
+statement = await client.statements.get("Q42$F078E5B3-F9A8-480E-B7AC-D97778CBBEF9")
+print(statement.id, statement.value.content)
+```
+
+```text
+Q42$F078E5B3-F9A8-480E-B7AC-D97778CBBEF9 Q5
+```
+
+## Which shape to use
+
+The two shapes carry the same facts. The Action API shape gives you the raw Wikidata value objects (`Claim.mainsnak.datavalue.value`), works for every entity kind including lexemes, and comes back one entity at a time. The REST shape gives you typed values (`RestStatement.value.content`), and its routes also serve one statement by id, which the Action API does not offer.

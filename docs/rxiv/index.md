@@ -1,73 +1,98 @@
-# bibliofabric.rxiv
+# bioRxiv and medRxiv
 
-The bioRxiv and medRxiv client (`bibliofabric.rxiv`) is a Python client for the [bioRxiv and medRxiv API](https://api.biorxiv.org/). One client serves both preprint servers. It reads preprint metadata by DOI and by date range, the links from preprints to the journal articles they became, preprints by funder, and the content and usage statistics. It ships an async client and a generated sync twin with the same API. The API needs no credentials.
+The rxiv client (`bibliofabric.rxiv`) reads metadata from the [bioRxiv and medRxiv API](https://api.biorxiv.org/); one client serves both preprint servers. It fetches every version of a preprint by DOI, lists posts in a date window, follows the links from preprints to the journal articles they became, lists preprints that declare one funder, and reads the monthly and yearly content and usage statistics. Install bibliofabric first if you have not ([setup](../guide/setup.md)). An async client and a generated sync twin share the same API.
 
-## Install
+## Credentials
 
-```bash
-uv add bibliofabric
-```
-
-Requires Python 3.12 or newer.
-
-The bioRxiv and medRxiv client ships in bibliofabric 0.9.0 and newer.
+The API needs no credentials. The client reads only pacing settings from the `RXIV_` environment prefix; see [settings](../guide/settings.md).
 
 ## Quick start
 
 ```python
+import asyncio
+
 from bibliofabric.rxiv import RxivClient
 
-async with RxivClient() as client:
-    versions = await client.details.get("10.1101/339747")
-    [(version.version, version.date) for version in versions]
 
-    page = await client.details.search("medrxiv", "2026-11-01", "2026-11-01")
-    page.total, [preprint.title for preprint in page.results]
+async def main():
+    async with RxivClient() as client:
+        versions = await client.details.get("10.1101/339747")
+        print([(v.version, v.date) for v in versions])
 
-    async for preprint in client.details.iterate("medrxiv", "2026-11-01", "2026-11-01"):
-        preprint.doi, preprint.category, preprint.published_doi
+        page = await client.details.search("medrxiv", "2026-11-01", "2026-11-01")
+        print(page.total, "|", page.results[0].title)
+
+        stats = await client.statistics.content("y")
+        print("years:", len(stats), "|", stats[-1].year, stats[-1].new_papers)
+
+
+asyncio.run(main())
 ```
 
-## Routes
+The script fetches every version of one preprint, one page of a day's medRxiv posts, and the yearly content statistics. Run it and it prints:
 
-| Method | Route | Returns |
+```text
+[('1', '2018-06-05'), ('2', '2019-02-07'), ('3', '2019-02-07'), ('4', '2019-05-10')]
+43 | Which Attention Helps? A Slide-Level Ablation of Attention-Augmented CNNs for Serous Ovarian Carcinoma Grading
+years: 14 | 2026 50709
+```
+
+The posts of one day keep arriving, so your page total and title will differ.
+
+## Sync quick start
+
+`RxivSyncClient` has the same methods without `await`:
+
+```python
+from bibliofabric.rxiv import RxivSyncClient
+
+
+def main():
+    with RxivSyncClient() as client:
+        versions = client.details.get("10.1101/339747")
+        print([(v.version, v.date) for v in versions])
+
+        page = client.published.search("biorxiv", "2026-11-01", "2026-11-01")
+        print(page.total, "|", page.results[0].published_doi)
+
+
+main()
+```
+
+```text
+[('1', '2018-06-05'), ('2', '2019-02-07'), ('3', '2019-02-07'), ('4', '2019-05-10')]
+1 | 10.1111/pce.71008
+```
+
+When to prefer which client is covered in [async and sync](../guide/async-sync.md).
+
+## What the client offers
+
+These routes page by an offset in the path, so they do not use the generic `search(query=...)` interface; each resource documents its own arguments. `details`, `published`, and `funders` also have `collect()`, which gathers `iterate()` output into a list bounded by `limit`. The generic `first`, `count`, and `batch_get` operations do not exist on these resources, because the API has no count route and no batch id lookup.
+
+| Attribute | Returns | Methods |
 |---|---|---|
-| `details.get(doi, server=)` | `/details/{server}/{doi}/na/json` | every version as `Preprint` |
-| `details.search(server, start, end, cursor=, category=)` | `/details/{server}/{start}/{end}/{cursor}` | a page of 30 |
-| `details.iterate(server, start, end, category=)` | the same, every page | `Preprint` |
-| `details.recent(server, posts= or days=)` | `/details/{server}/{N}` or `/{N}d` | one cursorless page |
-| `published.get(doi, server=)` | `/pubs/{server}/{doi}/na/json` | `PublishedArticle` list; preprint or journal DOI |
-| `published.search` / `iterate(server, start, end)` | `/pubs/{server}/{start}/{end}/{cursor}` | pages of 100 |
-| `published.by_publisher` / `iterate_by_publisher(prefix, start, end)` | `/publisher/{prefix}/{start}/{end}/{cursor}` | bioRxiv only |
-| `published.biorxiv(start, end, cursor=)` | `/pub/{start}/{end}/{cursor}` | bioRxiv only, fewer fields |
-| `published.recent(posts= or days=)` | `/pub/{N}` or `/pub/{N}d` | one cursorless page |
-| `funders.search` / `iterate(server, ror_id, start, end)` | `/funder/{server}/{start}/{end}/{ror}/{cursor}` | `Preprint` with `funder` declarations |
-| `statistics.content(interval)` | `/sum/{m,y}` | `ContentStatistic` list |
-| `statistics.usage(server, interval)` | `/usage/{m,y}/{server}` | `UsageStatistic` list |
+| `client.details` | `Preprint` | `get(doi, server=)`, `search(server, start, end, cursor=, category=)`, `iterate(...)`, `collect(...)`, `recent(server, posts= or days=)` |
+| `client.published` | `PublishedArticle` | `get(doi, server=)`, `search(server, start, end, cursor=)`, `iterate(...)`, `collect(...)`, `by_publisher(prefix, start, end)`, `iterate_by_publisher(...)`, `biorxiv(start, end)`, `iterate_biorxiv(...)`, `recent(posts= or days=)` |
+| `client.funders` | `Preprint` | `search(server, ror_id, start, end, category=)`, `iterate(...)`, `collect(...)` |
+| `client.statistics` | `ContentStatistic` / `UsageStatistic` | `content(interval)`, `usage(server, interval)` |
 
-`server` is `biorxiv` or `medrxiv`. Dates are `YYYY-MM-DD` strings, `date`
-or `datetime` objects. `category` filters by subject category, written with
-spaces or underscores (`cell biology`). The funder route covers posts from
-2025-04-10 on.
-
-`details`, `published`, and `funders` also have `collect(...)`, which
-gathers `iterate()` output into a list; pass `limit=` to bound it.
-
-Errors the API reports with HTTP 200 raise `APIError` with the request and
-response attached; empty answers are empty results. See
-[Upstream quirks](upstream-quirks.md) for the details, and the
-[API reference](reference.md) for every class and model.
-
-## Settings
-
-Settings load from the environment with the `RXIV_` prefix. The API
-publishes no rate limit; the client defaults to one request per second over
-one connection.
+`server` is `biorxiv` or `medrxiv` everywhere. Dates are `YYYY-MM-DD` strings or `date` and `datetime` objects. `get()` accepts the preprint DOI and, on `published`, the journal DOI too. The helpers `date_range()` and `server_segment()` build path segments if you need them.
 
 ## Examples
 
-Runnable scripts live at
-[packages/bibliofabric/examples/rxiv](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/rxiv):
-`quickstart.py` (versions by DOI, a date window, bounded collect),
-`rxiv_sync.py` (the sync client and published-article links), and
-`published_links.py` (preprint-to-journal links for bioRxiv and medRxiv).
+Runnable scripts live in [packages/bibliofabric/examples/rxiv](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/rxiv):
+
+- [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/rxiv/quickstart.py): versions by DOI, a date window, bounded collect.
+- [`rxiv_sync.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/rxiv/rxiv_sync.py): the sync client and published-article links.
+- [`published_links.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/rxiv/published_links.py): preprint-to-journal links for bioRxiv and medRxiv.
+
+Each script states its run command in its docstring.
+
+## Next
+
+- [Preprint details](usage/details.md): versions by DOI and posts by date window.
+- [Published articles](usage/published.md): the preprint-to-journal links.
+- [Funders and statistics](usage/funders.md): funding declarations and the monthly counts.
+- [Upstream quirks](upstream-quirks.md): where the live API behaves strangely.
+- [API reference](reference.md): every class and model.

@@ -1,32 +1,53 @@
 # Recommendations
 
-`client.recommendations` talks to the `/recommendations/v1` routes and
-returns `Paper` models. Both routes answer `{"recommendedPapers": [...]}`.
+`client.recommendations` talks to the `/recommendations/v1` routes and returns `Paper` models. Both routes answer `{"recommendedPapers": [...]}` and work without an API key. Later blocks on this page reuse the `client` created here.
 
-## For one paper
+```python
+import asyncio
+
+from bibliofabric.semanticscholar import SemanticScholarClient
+
+client = SemanticScholarClient()
+```
+
+## Recommendations for one paper
+
+`for_paper(id)` returns papers related to one paper. The id takes the same forms as a paper get (`DOI:`, `ARXIV:`, a bare S2 id, and so on):
 
 ```python
 papers = await client.recommendations.for_paper(
-    "DOI:10.1038/nature12373", fields=["title", "year"], limit=10
+    "DOI:10.1038/nature12373", fields=["title", "year"], limit=3
 )
+print(len(papers), papers[0].title[:50])
 ```
 
-The id takes the same forms as a paper get (`DOI:`, `ARXIV:`, a bare S2
-id, and so on). This route works without an API key.
+```text
+3 Spin-Uniform Nanodiamond Quantum Sensors for Repro
+```
 
-## For a list of papers
+`params={"from": "all-cs"}` widens the candidate pool from the default recent papers to all of computer science.
+
+## Recommendations for a list of papers
+
+`for_list()` takes papers to steer toward and papers to steer away from; at least one id is required. The route is a read-only POST and is sent with retries:
 
 ```python
 papers = await client.recommendations.for_list(
     positive_paper_ids=["ARXIV:2106.15928"],
     negative_paper_ids=["DOI:10.1038/nature12373"],
     fields=["title", "year"],
-    limit=10,
+    limit=3,
 )
+print(len(papers), papers[0].title[:50])
 ```
 
-`positive_paper_ids` steers toward these papers and
-`negative_paper_ids` steers away; at least one id is required. The route
-is a read-only `POST` and is sent with retries. It is more restricted
-upstream than the single-paper route and may answer 400 on the anonymous
-pool.
+```text
+3 Estimating SARS-CoV-2 reinfection frequency and in
+```
+
+The list route is more restricted upstream than the single-paper route and may answer HTTP 400 on the anonymous pool.
+
+## Where to go next
+
+- [Papers](papers.md) for the paper model and its fields.
+- [Upstream quirks](upstream-quirks.md) for the recommendation routes' base URL.

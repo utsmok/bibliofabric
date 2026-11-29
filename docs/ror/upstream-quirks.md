@@ -28,12 +28,14 @@ The eight documented keys work as described. A repeated key means OR, and a comm
 
 ## Records and representations
 
-- `id` is a URL (`https://ror.org/006hf6230`). The API accepts three forms in the path: the bare id, the URL, and `ror.org/006hf6230`. bibliofabric.ror strips the domain from the last two.
-- A single `GET` returns inactive and withdrawn records. A search returns active records only, unless `all_status=true` is sent.
-- `external_ids` is a list of objects with `type`, `all`, and `preferred`. The dump and the API use the same schema.
-- `HEAD` answers with 403, so `exists()` sends `GET`.
-- `Accept: application/ld+json` answers with 406. The client asks for `application/json`.
-- `query.name` redirects with 302.
+| Observation | Behavior |
+|---|---|
+| `id` is a URL (`https://ror.org/006hf6230`) | The API accepts the bare id, the URL, and `ror.org/006hf6230` in the path; bibliofabric.ror strips the domain from the last two. |
+| Single `GET` | Returns inactive and withdrawn records; a search returns active records only, unless `all_status=true` is sent. |
+| `external_ids` | A list of objects with `type`, `all`, and `preferred`; the dump and the API use the same schema. |
+| `HEAD` | Answers with 403, so `exists()` sends `GET`. |
+| `Accept: application/ld+json` | Answers with 406; the client asks for `application/json`. |
+| `query.name` | Redirects with 302. |
 
 ## Affiliation matching
 

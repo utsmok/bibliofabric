@@ -46,6 +46,10 @@ defaults to one request per second.
 - `/search` answers server-rendered HTML for every probe: the `Accept`
   headers `application/ld+json` and `application/json`, `format=json`,
   `format=jsonld`, `format=rdf`, and with a `python-httpx` user agent.
+- A request with only filters and no `query` (for example
+  `iso_country=CHE` alone) answers a page without a result container
+  (probed 2026-11-29). Pass a query and narrow it with the filters; the
+  client's parser reports the containerless page as `APIError`.
 - The result container holds the total in `data-hits`; each record row is an
   `article.search-results__record` with `data-issn`, `data-key-title`,
   `data-issnl`, `data-issnh`, `data-cancelled-issn`, `data-medium` (`ta`

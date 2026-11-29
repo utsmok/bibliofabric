@@ -1,21 +1,22 @@
-# Core
+# How the core works
 
-The core of `bibliofabric` is a framework for building asynchronous and
-synchronous API clients for scholarly and bibliometric data sources. The
-sixteen clients in this package ([OpenAlex](../openalex/index.md),
-[OpenAIRE](../openaire/index.md), [Crossref](../crossref/index.md), and
-thirteen more listed in the [overview](../index.md)) are built on it.
+All sixteen clients stand on one core, and this section describes that core.
+It is the framework for building asynchronous and synchronous API clients for
+scholarly metadata sources: `BaseApiClient` owns the HTTP lifecycle,
+`ResourceClient` turns one endpoint into typed calls, and the query dialect,
+unwrappers, auth strategies, and settings classes fill in what varies per
+API. This section is for you if you build a client on the core for a source
+the package doesn't cover yet, or if you want to know what a client inherits.
+If you only call the existing clients, the [guide](../guide/index.md) tells
+you everything you need.
 
 Built on `httpx` and `pydantic`, the core handles the boilerplate every API
 client needs: retries, throttling, authentication, streaming, paging, batch
 retrieval, error mapping, and typed resource clients. A client adds only what
-is specific to its API.
-
-## Who is this for?
-
-Use a client when your source is covered; the [overview](../index.md) lists
-all of them. Read the core pages when you build a client for a source that is
-not covered yet, or when you want to know what a client inherits.
+is specific to its API. The sixteen clients built on it,
+[OpenAlex](../openalex/index.md), [OpenAIRE](../openaire/index.md),
+[Crossref](../crossref/index.md), and the thirteen listed in the
+[overview](../index.md), each add their subpackage on top.
 
 ## Core concepts
 
@@ -29,14 +30,15 @@ not covered yet, or when you want to know what a client inherits.
 | `AuthStrategy` | Pluggable auth: bearer, HTTP Basic, query parameter, header, OAuth2 client-credentials & refresh-token |
 | `BaseApiSettings` | pydantic-settings configuration with env var support |
 
-Start with the [quick start](client.md), then read:
+## Where to start
 
-- [Client](client.md) — HTTP lifecycle, retries, streaming, throttling
-- [Sync usage](sync.md) — generated sync twins (`SyncBaseApiClient`, `SyncResourceClient`)
-- [Resources](resources.md) — `ResourceClient` and its hooks
-- [Paging](paging.md) — dialects and `Page`
-- [Unwrapping](unwrap.md) — the response envelope protocol
-- [Errors, retries, limits](errors.md)
-- [Configuration](config.md), [Authentication](auth.md),
-  [Identifiers](ids.md), [Types](types.md), [Exceptions](exceptions.md)
-- [Writing a client with sync support](authoring-sync.md)
+Read [The HTTP client](client.md), [Resources](resources.md), and
+[Building a client](writing-a-client.md) first. Together they cover the HTTP
+lifecycle, the typed per-endpoint clients, and the full recipe for a new
+client. The remaining pages each describe one component: [Sync usage](sync.md)
+covers the generated sync twins (`SyncBaseApiClient`, `SyncResourceClient`),
+[Paging](paging.md) covers the dialects and `Page`, [Unwrapping](unwrap.md)
+covers the response envelope protocol, and [Errors, retries, and
+limits](errors.md) covers the failure paths. The reference pages cover
+[Configuration](config.md), [Authentication](auth.md), [Identifiers](ids.md),
+[Types](types.md), and [Exceptions](exceptions.md).

@@ -153,3 +153,8 @@ The models live in `bibliofabric.opencitations.models` and are re-exported from 
     options:
       heading_level: 3
       show_source: false
+
+::: bibliofabric.opencitations.models.SparqlBinding
+    options:
+      heading_level: 3
+      show_source: false

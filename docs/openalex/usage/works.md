@@ -1,129 +1,226 @@
 # Works
 
-`client.works` talks to the `/works` endpoint and returns `Work` models. It supports the shared operations (`get`, `search`, `iterate`, `collect`, `first`, `count`) plus the works-only features described below.
+`client.works` talks to the `/works` endpoint and returns `Work` models. This page shows the calls a works-based project needs: lookups, searches, iteration, batches, PDF links, the citation graph, samples, and group counts. Paging, sorting, and `select=` work the same on every resource; they are explained in [paging](../../guide/paging.md) and [search](../../guide/search.md). Later blocks reuse the `client` from the first block.
+
+```python
+from bibliofabric.openalex import OpenAlexClient
+
+client = OpenAlexClient()
+```
+
+Later blocks reuse this `client`.
 
 ```python
 work = await client.works.get("W2741809807")
+print(work.title, f"({work.publication_year})")
 ```
 
-IDs may be bare (`W2741809807`), full OpenAlex URLs (`https://openalex.org/W2741809807`), or external IDs such as DOIs (`10.7717/peerj.4375`, `https://doi.org/10.7717/peerj.4375`, `doi:10.7717/peerj.4375`) and PMIDs (`pmid:29456894`). DOI lookups are prefixed with `doi:` so OpenAlex serves them on its free `$0` singleton route.
+```text
+The state of OA: a large-scale analysis of the prevalence and impact of Open Access articles (2018)
+```
 
-## Search
+## Get a work by id
+
+`get()` accepts bare OpenAlex ids (`W2741809807`), full URLs (`https://openalex.org/W2741809807`), and external ids: DOIs (`10.7717/peerj.4375` or `https://doi.org/10.7717/peerj.4375`), PMIDs (`pmid:29456894` or a bare PMID number), and PMCIDs. The client normalizes all of them before the request. DOI lookups go out with the `doi:` prefix, because OpenAlex serves those singleton requests free of charge.
+
+```python
+work = await client.works.get("10.7717/peerj.4375")
+print(work.id)
+```
+
+```text
+https://openalex.org/W2741809807
+```
+
+An unknown id raises `NotFoundError`; see [errors, retries, and rate limits](../errors.md).
+
+## Search with filters
+
+`search()` takes a filter model or dict, a free-text `query`, `sort=`, `select=`, and paging arguments. `WorksFilters` covers the common filters; every model also accepts extra fields, so a filter the model lacks still works as a dict key.
 
 ```python
 from bibliofabric.openalex import WorksFilters
 
+filters = WorksFilters(publication_year=2024, is_oa=True)
 page = await client.works.search(
-    WorksFilters(publication_year=2024, is_oa=True),
+    filters,
     query="photosynthesis",
     sort="cited_by_count:desc",
-    select=["id", "title", "doi"],
-    page_size=100,
+    select=["id", "title", "cited_by_count"],
+    page_size=3,
 )
+print(page.total)
 for work in page.results:
     print(work.title)
 ```
 
-`search()` returns one `Page[Work]`: `page.results`, `page.total` (`meta.count`), `page.next_cursor`, and `page.meta` (remaining envelope fields such as `cost_usd` or `group_by` buckets). The default page size is 25; OpenAlex accepts at most 100.
+```text
+52625
+Photosynthesis Responses to the Infection with Plant Pathogens
+Focus on photosynthesis
+Perspectives on improving photosynthesis to increase crop yield
+```
 
-Corpus controls travel as separate query parameters, not filters:
+`search()` returns one `Page[Work]`: `page.results`, `page.total` (the `meta.count` value), `page.next_cursor` when OpenAlex sends one, and `page.meta` with the remaining envelope fields. The default page size is 25, and OpenAlex accepts at most 100.
+
+Common `WorksFilters` fields include `publication_year`, `is_oa`, `doi`, `cites`, `cited_by`, `related_to`, dot-notation fields such as `authorships.author.id` and `primary_location.source.id`, and the part-of filters `has_parent_work`, `parent_works.id`, `parent_works.link_type`, `lineage`, and `child_works_count`. Booleans serialize lowercase (`is_oa:true`), list values join into `|` OR groups of at most 100, and DOI-valued filters are normalized before the request. The full model is in the [API reference](../reference.md).
+
+## Corpus controls
+
+Three works-only query parameters select which records answer. They travel as arguments, not filters:
 
 ```python
 page = await client.works.search(filters, corpus="expansion")
 page = await client.works.search(filters, include_parts=True, include_pulled=True)
 ```
 
-Valid `corpus` values are `core` (default upstream), `expansion`, and `all`; anything else raises `ConfigurationError` before a request is sent.
-
-Pass `rerank=True` to reorder the top 100 of a relevance-sorted search (it costs 10 extra credits and needs the relevance sort a `query` gives you). The response reports whether reranking applied:
+`corpus` takes `core` (the upstream default, without pulled and part works), `expansion` (the expansion set), or `all`; any other value raises `ConfigurationError` before a request is sent. `rerank=True` reorders the top 100 of a relevance-sorted search. It costs 10 extra credits and needs the relevance sort that a `query` gives you, and the response reports whether it applied:
 
 ```python
 page = await client.works.search(query="photosynthesis", rerank=True)
-page.meta["reranked"]  # True when OpenAlex reranked the results
-page.meta.get("rerank_reason")  # why reranking was skipped, e.g. "search_busy"
+print(page.meta.get("reranked"), page.meta.get("rerank_reason"))
 ```
 
-## Iterating over all matches
+`rerank_reason` names the cause when reranking was skipped, for example `"search_busy"`.
+
+## Page through every match
+
+`iterate()` pages with cursors at `per_page=100` and yields `Work` objects. It takes `limit`, an `on_page(page_number, next_cursor)` callback for checkpointing, and `on_error="skip"` to drop records that fail validation. Cursor paging past the first page needs an API key; without one the follow-up request fails with an `AuthError` that names `OPENALEX_API_KEY`.
 
 ```python
-async for work in client.works.iterate({"authorships.author.id": "A5089275346"}):
-    ...
+async for work in client.works.iterate(
+    {"authorships.author.id": "A5089275346"}, limit=2
+):
+    print(work.id, work.title)
 ```
 
-`iterate()` pages with cursors at `per_page=100` and yields `Work` objects. It accepts `limit`, an `on_page(page_number, next_cursor)` callback for checkpointing, and `on_error="skip"` to drop records that fail validation. Keyless access can fetch only the first cursor page; the follow-up 401 raises `AuthError` with a message that names `OPENALEX_API_KEY`.
+```text
+https://openalex.org/W1985572889 Effects of the toxic dinofallagellate, Gymnodinium catenatum...
+https://openalex.org/W1945925747 Efecto de Debaryomyces hansenii en la respuesta antioxidante...
+```
 
-## Counting at minimal cost
+`collect()` runs the same walk and returns a list, bounded by `limit`.
+
+## Count matches cheaply
+
+`count()` sends `per_page=1` with `select=id`, so the request carries no record payloads:
 
 ```python
-n = await client.works.count({"is_oa": True})
+total = await client.works.count({"is_oa": True, "publication_year": 2024})
+print(total)
 ```
 
-`count()` sends `per_page=1` with `select=id`, so the request carries no entity payloads.
+```text
+7058164
+```
 
-## Batch retrieval
+## Fetch many works at once
+
+`batch_get_by_doi()` and `batch_get_by_openalex_id()` fetch a list of works as pipe-joined OR filters, chunked into groups of 100 (OpenAlex's OR cap) and requested concurrently. Both return a `dict` keyed by the normalized id, and records that do not exist are absent from it. `batch_get(ids, field=..., batch_size=...)` is the generic form for other fields such as `pmid`.
 
 ```python
 works = await client.works.batch_get_by_doi(
     ["10.7717/peerj.4375", "https://doi.org/10.1038/nature12373"]
 )
-works = await client.works.batch_get_by_openalex_id(["W2741809807", "W2100837269"])
+for doi, work in works.items():
+    print(doi, "->", work.title)
 ```
 
-Both return `dict[normalized id, Work]`. Ids are deduplicated, split into chunks of 100 (OpenAlex's pipe-joined OR cap), and fetched concurrently. DOIs are normalized: URL prefixes are stripped and the value lowercased. Missing records are absent from the result. `batch_get(ids, field=..., batch_size=...)` is the generic form (supporting `id`, `doi`, `pmid`, `pmcid`, etc.); passing more than 100 OR values in one filter raises `ConfigurationError`.
+```text
+10.1038/nature12373 -> Nanometre-scale thermometry in a living cell
+10.7717/peerj.4375 -> The state of OA: a large-scale analysis of the prevalence and impact of Open Access articles
+```
 
-## PDF links
+Passing more than 100 values in one filter raises `ConfigurationError` before any request.
+
+## Get PDF links
+
+`oa_pdf_urls()` fetches the work once and returns its downloadable PDF URLs as `list[str]`: the copy in `best_oa_location` first, then `primary_location`, then the remaining `locations`, with duplicates dropped. It returns `[]` when no location carries a PDF. OpenAlex's own paid PDF copies (`work.content_urls.pdf`) are not included.
 
 ```python
 urls = await client.works.oa_pdf_urls("10.7717/peerj.4375")
+print(len(urls), urls[0])
 ```
 
-`oa_pdf_urls()` fetches the work once and returns its downloadable PDF URLs (`list[str]`): the copy in `best_oa_location` first, then `primary_location`, then the remaining `locations`, with duplicates dropped. It returns `[]` when no location carries a PDF. OpenAlex's own paid PDF copies (`work.content_urls.pdf`, 100 credits each) are not included.
+```text
+2 https://pmc.ncbi.nlm.nih.gov/articles/PMC5815332/pdf/
+```
 
-## Citation graph
+## Follow the citation graph
+
+`citing()` runs a cursor query with `filter=cites:<id>` and collects up to `limit` works that cite the seed. `referenced()` fetches the work once, reads its `referenced_works` list, and batch-fetches up to `limit` targets:
 
 ```python
-citing = await client.works.citing("W2741809807", limit=100)
-refs = await client.works.referenced("W2741809807", limit=100)
+citing = await client.works.citing("W2741809807", limit=3)
+refs = await client.works.referenced("W2741809807", limit=3)
+print(len(citing), len(refs))
 ```
 
-`citing()` runs a cursor query with `filter=cites:<id>` and collects up to `limit` works. `referenced()` fetches the work once, reads its `referenced_works` list, and batch-fetches up to `limit` targets.
+```text
+3 3
+```
 
-## Random samples
+For the typed edges with their link types, use [links](links.md) instead.
+
+## Draw a random sample
+
+`sample(n)` sends `sample=n` (at most 10,000) and an optional `seed` for reproducible draws. `sample()` exists on every resource client; the works version also accepts `corpus`, `include_parts`, `include_pulled`, and `rerank`. `page.total` reports the sample size, not the size of the filtered corpus.
 
 ```python
-page = await client.works.sample(1_000, seed=42)
+page = await client.works.sample(5, seed=42)
+print(page.total, [work.id for work in page.results])
 ```
 
-`sample(n)` sends `sample=n` (maximum 10,000) and optionally `seed` for reproducible draws. `page.total` reports the sample size, not the corpus size. `sample()` is available on every resource client; `client.works.sample()` also accepts `corpus`, `include_parts`, `include_pulled`, and `rerank`.
+```text
+5 ['https://openalex.org/W2085380448', 'https://openalex.org/W4399769788', 'https://openalex.org/W3195558551', 'https://openalex.org/W579928232', 'https://openalex.org/W2512328841']
+```
 
-## Group by
+## Group works by a field
+
+`group_by()` returns `Page[GroupByBucket]`, one bucket per value of a field, up to 200 buckets per call. `group_by()` and its cursor-paged `iterate_group_by()` exist on every resource client. Multi-field group-by (`"type,publication_year"`) nests the deeper dimensions in `bucket.groups`.
 
 ```python
 page = await client.works.group_by("type")
-print(page.total, page.meta.get("groups_count"))
-for bucket in page.results:
-    print(bucket.key, bucket.count)
-
-multi = await client.works.group_by("type,publication_year")
-
-async for bucket in client.works.iterate_group_by("type", limit=50):
+print(page.total, len(page.results))
+for bucket in page.results[:3]:
     print(bucket.key, bucket.count)
 ```
 
-`group_by()` returns `Page[GroupByBucket]` (up to 200 buckets per call), preserving `page.total` (`meta.count`), `page.next_cursor` (`meta.next_cursor`), and `page.meta` (including `groups_count`). Multi-field group-by nests deeper dimensions in `bucket.groups`. Use `iterate_group_by()` for cursor-paginated iteration across all buckets (with optional `limit` and `cursor`). Both `group_by()` and `iterate_group_by()` are available on every resource client.
+```text
+296088889 25
+https://openalex.org/types/article 177797844
+https://openalex.org/types/book-chapter 24482520
+https://openalex.org/types/conference-paper 18216264
+```
 
-## Scoped search
+## Search one field only
 
-Only one search parameter is allowed per request, so the `search.*` fields have their own entry point:
+A request can carry only one search parameter, so the `search.*` fields have their own entry point:
 
 ```python
-page = await client.works.search_scoped("machine learning", scope="title_and_abstract")
+page = await client.works.search_scoped(
+    "CRISPR", scope="title_and_abstract", page_size=2
+)
+print(page.total, "|", page.results[0].title)
 ```
 
-Scopes: `title`, `title_and_abstract`, `title_abstract_keywords`, `exact` (wildcards and proximity operators), and `semantic` (embedding search; at most 50 results, 1 request per second). A search costs more credits than a plain list request; see [errors, retries, and rate limits](../errors.md).
+```text
+124787 | The Heroes of CRISPR
+```
 
-## Filters
+Scopes are `title`, `title_and_abstract`, `title_abstract_keywords`, `exact` (wildcards and proximity operators), and `semantic` (embedding search, at most 50 results and one request per second, with a restricted filter set). Free-text search costs more credits than a plain list request; the numbers are in [errors, retries, and rate limits](../errors.md).
 
-`WorksFilters` covers the common filters, including `publication_year`, `is_oa`, `doi`, `cites:W...`, `cited_by:W...`, `related_to:W...`, dot-notation fields such as `authorships.author.id`, `primary_location.source.id`, `topics.id`, and the part-of filters `has_parent_work`, `parent_works.id`, `parent_works.link_type`, `lineage`, and `child_works_count`. Every model allows extra fields, so filters that are missing here still work as dicts: `client.works.search({"some.new.filter": "x"})`.
+## Rebuild an abstract
 
-Booleans serialize lowercase (`is_oa:true`), list values join into `|` OR groups, and DOI-valued filters are normalized before serialization.
+OpenAlex stores abstracts as inverted indexes. `reconstruct_abstract()` (re-exported from `bibliofabric.openalex`) turns one back into text:
+
+```python
+from bibliofabric.openalex import reconstruct_abstract
+
+text = reconstruct_abstract(work.abstract_inverted_index)
+print(text[:80])
+```
+
+```text
+Despite growing interest in Open Access (OA) to scholarly literature, there
+```

@@ -1,112 +1,127 @@
-# OpenAire
+# OpenAIRE
 
-The OpenAire client (`bibliofabric.openaire`) is a Python client (async and generated sync twin) for the OpenAIRE
-Graph API and the Scholexplorer API. It is built on the shared
-[bibliofabric](https://github.com/utsmok/bibliofabric) core, which provides
-retries, rate limiting, and pagination; OpenAire adds the OpenAIRE query
-dialect, typed filter models, and response parsing.
+The OpenAire client (`bibliofabric.openaire`) reads the [OpenAIRE Graph API](https://graph.openaire.eu/docs/apis/)
+for research products, projects, organizations, data sources, and persons,
+plus the [Scholexplorer API](https://api.scholexplorer.openaire.eu) for
+relationships between products. Every call returns typed Pydantic models, and
+the same calls work through an async client and a generated sync twin.
 
-## Install
+## Credentials
 
-```bash
-uv add bibliofabric
-```
-
-The OpenAire client ships in bibliofabric 0.9.0 and newer. Requires Python 3.12 or newer.
+The API works anonymously, but the anonymous budget is small. For the
+registered-service quota, set `OPENAIRE_CLIENT_ID` and
+`OPENAIRE_CLIENT_SECRET` (environment variables or a `.env` file in the
+working directory). You register a service at the [OpenAIRE AAI](https://aai.openaire.eu/)
+to get them, and the client then fetches and reuses a bearer token from the
+OpenAIRE Keycloak endpoint. Setting only one of the two raises
+`ConfigurationError`. `OPENAIRE_REFRESH_TOKEN` (or `refresh_token=`) selects
+OAuth2 refresh-token authentication instead, and an explicit `auth_strategy=`
+overrides both. See the [settings guide](../guide/settings.md) for every
+variable.
 
 ## Quick start
 
 ```python
 import asyncio
 
-from bibliofabric.openaire import OpenAireClient
+from bibliofabric.openaire import OpenAireClient, ResearchProductsFilters
 
 
 async def main() -> None:
     async with OpenAireClient() as client:
-        page = await client.research_products.search(query="quantum dots", page_size=10)
+        # get() accepts DOIs (bare or as a resolver URL) and internal ids.
+        product = await client.research_products.get("10.1038/nature12373")
+        print(product.mainTitle, product.publicationDate)
+
+        page = await client.research_products.search(
+            ResearchProductsFilters(type="publication"),
+            query="graph neural networks",
+            page_size=5,
+        )
+        print(page.total, "matches")
         for product in page.results:
-            print(product.id, product.mainTitle)
+            print(" ", product.id, product.mainTitle)
+
+        async for project in client.projects.iterate(limit=3):
+            print(project.id, project.acronym or project.code)
 
 
 asyncio.run(main())
 ```
 
-Without credentials the client is anonymous. For the registered-service
-quota, set `OPENAIRE_CLIENT_ID` and
-`OPENAIRE_CLIENT_SECRET` (environment variables or a `.env` file);
-the client then fetches a bearer token from the OpenAIRE Keycloak endpoint
-and reuses it until it expires. Setting only one of the two raises
-`ConfigurationError`. You can also set `OPENAIRE_REFRESH_TOKEN`
-(or pass `refresh_token=`) for OAuth2 refresh-token authentication, or pass an
-explicit `auth_strategy=` (`auth=` is kept as a deprecated alias).
-
-## Sync usage
-
-OpenAire ships two variants of every client class. The async code is the
-single source of truth; the sync twins are generated from it with
-[unasync](https://github.com/python-unasync/unasync) and committed.
-
-| Async | Sync |
-|---|---|
-| `OpenAireClient` | `OpenAireSyncClient` |
-| `ResearchProductsResource` | `SyncResearchProductsResource` |
-| `ScholixResource` | `SyncScholixResource` |
-
-Use the async client inside `asyncio` applications. Use the sync client in
-scripts and notebooks, or from code that runs inside a running event loop:
-it uses `httpx.Client`, `time.sleep`, and threads, and never starts or
-touches an event loop.
-
-```python
-from bibliofabric.openaire import OpenAireSyncClient
-
-with OpenAireSyncClient() as client:
-    page = client.research_products.search(query="quantum dots", page_size=10)
-    for product in page.results:
-        print(product.id, product.mainTitle)
+```text
+Nanometre-scale thermometry in a living cell 2013-07-31
+44767 matches
+  doi_________::8c0e5864eff5feb32cfcbf2349fa5b26 Methods for Constructing Graph Neural Networks
+  doi_dedup___::7b405ec41e15bac01b33de27a98567ce Graph Neural Networks : Graph Representation Learning using Neural Networks
+  doi_dedup___::0f5568a333773206dcd1703c11cade1d Neural networks and graph theory
+  doi_dedup___::100a4690365edaed3d53dfca053c6146 Graph-Based Fast-Flux Domain Detection Using Graph Neural Networks
+  doi_dedup___::4063c811546bcb8464d4b3211e900378 Reverse-Graph Enhanced Graph Neural Networks for Session-Based Recommendation
+100002089___::1e5e62235d094afd01cd56e65112fc63 unidentified
+100007490___::1e5e62235d094afd01cd56e65112fc63 unidentified
+100007630___::1e5e62235d094afd01cd56e65112fc63 unidentified
 ```
 
-Both variants take the same parameters, raise the same errors, retry and
-page the same way, and enforce the same rate limits. Every resource
-attribute of `OpenAireSyncClient` (`research_products`, `projects`,
-`organizations`, `data_sources`, `persons`, `scholix`) exposes the matching
-`Sync*` resource class.
+Output captured on 2026-11-29. The project ids in the last three lines are
+unlinked records that the Graph serves first for an unfiltered `iterate()`;
+[projects guide](usage/projects.md) shows how to narrow them.
 
-## The client
+## Sync quick start
 
-| Attribute | Resource | Host |
-|---|---|---|
-| `client.research_products` | V4 research products plus link helpers | Graph |
-| `client.projects` | V4 projects | Graph |
-| `client.organizations` | V4 organizations | Graph |
-| `client.data_sources` | V4 data sources | Graph |
-| `client.persons` | V4 persons | Graph |
-| `client.research_products.search_links` | V3 relations between products | Graph |
-| `client.scholix` | Scholexplorer `Links` (V3, V2 for `linkProvider`) | Scholexplorer |
+```python
+from bibliofabric.openaire import OpenAireSyncClient, ResearchProductsFilters
 
-Every entity resource supports `search`, `iterate`, `collect`, `first`,
-`count`, `facets`, and `group_by`. `get(id)` reads the V3 by-id route
-because V4 has none; it takes internal OpenAIRE ids (they contain `::`), and
-`research_products.get` also accepts DOIs and `persons.get` accepts ORCID
-iDs, resolving each through the matching filter and raising `NotFoundError`
-when nothing matches. See the usage pages for each resource family.
+with OpenAireSyncClient() as client:
+    product = client.research_products.get("10.1038/nature12373")
+    print(product.mainTitle, product.publicationDate)
+
+    page = client.research_products.search(
+        ResearchProductsFilters(type="publication"),
+        query="graph neural networks",
+        page_size=5,
+    )
+    print(page.total, "matches")
+    for product in page.results:
+        print(" ", product.id, product.mainTitle)
+```
+
+The output matches the async script above. Use the sync client in scripts,
+notebooks, or threads; it never starts or touches an event loop. The
+[async and sync guide](../guide/async-sync.md) explains when each fits.
+Both variants take the same parameters, raise the same errors, and enforce
+the same limits.
+
+## What the client offers
+
+| Attribute | Returns | Methods | `get()` accepts |
+|---|---|---|---|
+| `client.research_products` | `ResearchProduct` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`, plus `batch_get_by_doi`, `get_fields`, `by_orcid`, `search_links`, `iterate_links`, `get_relations_info`, `facets`, `group_by` | internal id or DOI |
+| `client.projects` | `Project` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`, `facets`, `group_by` | internal id |
+| `client.organizations` | `Organization` records | the project list plus `find_variants` | internal id |
+| `client.data_sources` | `DataSource` records | the project list | internal id |
+| `client.persons` | `Person` records | the project list plus `batch_get_by_orcid` | internal id or ORCID iD |
+| `client.scholix` | `ScholixRelationship` links | `search_links`, `iterate_links`, `search_links_v2`, `iterate_links_v2`, `list_link_providers`, `list_link_publishers`, `get_kpi` | no `get()` |
+
+The five Graph resources paginate through `iterate()` (100 per page by
+cursor) and answer `count()` without fetching records. `batch_get` fetches
+many internal ids in chunks of 50. The Scholix resource talks to a second
+host, throttles itself to one request per second, and has no id lookup.
+`get()` resolves a DOI or an ORCID iD through the matching V4 filter and
+raises `NotFoundError` when nothing matches.
 
 ## Examples
 
 Runnable scripts live in
 [packages/bibliofabric/examples/openaire](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/openaire):
-a quickstart (DOI lookup, get, search, bounded iterate), the same calls with
-the sync client, batch DOI lookups with sparse field fetches and
-aggregations, and relations through the Graph links route and Scholix. Each
-script states its run command in its docstring; details are in
-`examples/openaire/README.md`.
 
-## Documentation
+- [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openaire/quickstart.py): DOI lookup, search, and a bounded project iterate.
+- [`sync_quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openaire/sync_quickstart.py): the same calls with the sync client.
+- [`batch_and_fields.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openaire/batch_and_fields.py): batch DOI lookups, sparse field fetches, and one aggregation.
+- [`links_and_scholix.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openaire/links_and_scholix.py): relations through the Graph links route and Scholix.
 
-- [Research products](usage/research_products.md)
-- [Projects, organizations, data sources, persons](usage/projects.md)
-- [Links](usage/links.md) and [Scholix](usage/scholix.md)
-- [Errors, retries, and rate limits](errors.md)
-- [Upstream quirks](quirks.md)
-- [API reference](api.md)
+## Next
+
+- [Research products](usage/research_products.md): search, filters, batch lookups, and aggregations.
+- [Errors, retries, and rate limits](errors.md): what the client raises and how fast it goes.
+- [Upstream quirks](quirks.md): the caps and silent truncations of the two APIs.
+- [API reference](api.md): every public class generated from the source.

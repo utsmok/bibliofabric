@@ -42,6 +42,8 @@ Client defaults follow the 7,200 req/hour allowance:
 Change them through settings:
 
 ```python
+from bibliofabric.openaire import OpenAireClient, OpenAireSettings
+
 settings = OpenAireSettings(max_requests_per_second=1.0, max_concurrency=2)
 client = OpenAireClient(settings=settings)
 ```
@@ -53,9 +55,9 @@ OAuth2 client-credentials access, or `OPENAIRE_REFRESH_TOKEN` (or
 `refresh_token=`) for refresh-token access. Setting only one of client ID or
 client secret raises `ConfigurationError`. The client posts to the Keycloak
 token endpoint, caches the bearer token until shortly before it expires, and
-serializes concurrent fetches. Without credentials, or with an explicit
-`auth_strategy=` (`auth=` is a deprecated alias), the client behaves accordingly;
-an explicit strategy always wins.
+serializes concurrent fetches. Without credentials the client is anonymous;
+an explicit `auth_strategy=` overrides both (the `auth=` alias is
+deprecated).
 
 The legacy `https://aai.openaire.eu/oidc/token` endpoint was retired on
 2026-11-02 and returns 410 Gone; the default token URL already points at the

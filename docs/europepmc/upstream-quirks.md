@@ -106,7 +106,7 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   the valid names in the error message.
 - `annotationsBySectionAndOrType` without any filter returns the whole
   annotation store (a test request with only `section=Methods` answered
-  about 24 MB). The client requires `type` or `section`.
+  about 24 MB). The client requires `type`, `sub_type`, or `section`.
 
 ## Grants (Grist) API
 
@@ -119,6 +119,27 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   (`Query: "pageSize=2malaria"`). The route has no page size.
 - The answer keys are PascalCase (`HitCount`, `Request`, `RecordList`) and
   `HitCount` is a JSON string.
+
+## Findings from 2026-11-29
+
+All findings in this section were observed live on 2026-11-29.
+
+- `supplementaryFiles` answers HTTP 406 to `Accept:
+  application/octet-stream`, and serves the ZIP bundle to `Accept:
+  application/zip`, to `*/*`, and to a request without an `Accept` header.
+  `supplementary_files()` therefore sends `Accept: application/zip`.
+- `ga:Wellcome Trust`, the field query the grants API documentation
+  suggests, answered `HitCount: "0"`, while free-text queries such as
+  `malaria` answered 1739. The `ga:` field query does not match grants
+  with the live service.
+- Grist pages repeat grant records inside a page: the first `malaria`
+  page carried the grant `346897` three times. The client passes records
+  through unchanged.
+- A miss on `GET /article/{source}/{id}` does not answer 404: an unknown
+  source code (`XXX:123`) and an unknown PubMed id (`MED:999999999`)
+  answer HTTP 200, with an `errCode`/`errMsg` payload and an empty record
+  respectively. `ArticlesClient.get()` raises `ValidationError` for both;
+  only the XML routes answer 404 and raise `NotFoundError`.
 
 ## Rate limits
 

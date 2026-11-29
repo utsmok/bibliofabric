@@ -18,10 +18,36 @@ All errors subclass `bibliofabric.BibliofabricError` (re-exported from `bibliofa
 Records that fail validation raise `ValidationError` during `iterate()`. Pass `on_error="skip"` with a `failures` list to drop them instead:
 
 ```python
-failures = []
-async for work in client.works.iterate(filters, on_error="skip", failures=failures):
-    ...
+import asyncio
+
+from bibliofabric.crossref import CrossrefClient, WorksFilters
+
+
+client = CrossrefClient()
+
+
+async def main() -> None:
+    async with client:
+        failures = []
+        async for work in client.works.iterate(
+            WorksFilters(prefix="10.5194"), on_error="skip", failures=failures, limit=50
+        ):
+            print(work.doi)
+        print("failures:", len(failures))
+
+
+asyncio.run(main())
 ```
+
+```text
+10.1007/s005850050006
+10.1007/s005850050009
+10.1007/s005850050011
+... 47 more DOIs ...
+failures: 0
+```
+
+For the full exception list, retry rules, and the `Retry-After` handling shared by every client, see [Error handling](../guide/errors.md).
 
 ## Retries
 

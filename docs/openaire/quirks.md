@@ -61,6 +61,31 @@ In `group_by` mode the API returns the facet counts and an empty
 `results` array, even though `numFound` still counts matching records. The
 client reads the counts from the `facets` block and ignores the record list.
 
+## Only some fields are facetable
+
+The `facets` parameter of a V4 search rejects unknown or non-aggregatable
+fields with HTTP 400 ("Field 'x' is not facetable"). On 2026-11-29, `type`
+and `language` answered, while `result_hosts`, `best_oa_rights`,
+`publication_date`, and `country` answered 400. Facet field names are
+distinct from filter field names, and a rejected field fails the whole
+request.
+
+## The `funder` project filter needs the full id form
+
+On 2026-11-29, `filter=funder:EC` answered zero rows for quantum projects,
+while `filter=funder_short_name:EC` answered 1,720. The `funder` field
+matches the full grant identifier form; use `funder_short_name` for the
+short name of a funder such as the European Commission.
+
+## The V4 datasources `type` and `jurisdiction` filters return zero rows
+
+On 2026-11-29, `filter=type:aggregator::pubsrepository::unknown`,
+`filter=type:pubsrepository::journal`, and
+`filter=jurisdiction:Governmental` all answered zero rows for queries whose
+unfiltered hits carried exactly those values, while `filter=country:NL` and
+plain queries worked. Combine a query with `country` (or another filter you
+have verified) instead of `type` or `jurisdiction`.
+
 ## Scholexplorer sends no rate-limit headers
 
 There is no 429 feedback to pace against, so the Scholix client

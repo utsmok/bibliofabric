@@ -1,58 +1,82 @@
 # Prefixes
 
-The `prefixes` resource lists the [DOI prefixes](https://support.datacite.org/reference/get_prefixes.md) (10-prefixed strings such as `10.5438`) and their assignment ledger. A prefix record itself carries almost nothing; its assignments point at the provider and clients that use it.
+The `prefixes` resource lists the [DOI prefixes](https://support.datacite.org/reference/get_prefixes.md)
+such as `10.5438` and the ledger of who holds them. A prefix record itself
+carries almost nothing; its assignments point at the provider and clients
+that use it. The snippets of this page run top to bottom with top-level
+`await`, and the first block creates the `client` every later block
+reuses.
 
-## Browsing prefixes
+## Get one prefix
 
 ```python
-record = await client.prefixes.get("10.5438")
-record.prefix
+from bibliofabric.datacite import DataCiteClient
+
+client = DataCiteClient()
+
+prefix = await client.prefixes.get("10.5438")
+print(prefix.prefix, "| created:", prefix.createdAt)
 ```
+
+```text
+10.5438 | created: 2011-03-30T08:56:21.000Z
+```
+
+The `prefix` field and the record id are the same string, and
+`createdAt` is the only other attribute.
+
+## Search prefixes
 
 ```python
 from bibliofabric.datacite import PrefixFilters
 
-page = await client.prefixes.search(PrefixFilters(state="unassigned"))
+page = await client.prefixes.search(PrefixFilters(state="unassigned"), page_size=5)
+print(page.total, "unassigned prefixes")
 ```
 
-## DOIs of one prefix
+```text
+535 unassigned prefixes
+```
+
+`PrefixFilters` covers `state`, `client_id`, `provider_id`,
+`consortium_id`, and `year`.
+
+## Read the DOIs of one prefix
+
+`dois(id)` runs a `/dois` search filtered by `prefix`. Every `search()`
+keyword argument forwards, including `filters=`.
 
 ```python
-page = await client.prefixes.dois("10.5438", page_size=25)
+dois = await client.prefixes.dois("10.5438", page_size=3)
+print(dois.total, "DOIs under 10.5438")
 ```
 
-`dois()` sends a `/dois` search filtered by `prefix`, the same request the
-`/prefixes/{id}/dois` route serves. All `search()` keyword arguments
-forward, including `filters=` for the remaining `DoiFilters` fields.
+```text
+450 DOIs under 10.5438
+```
 
 ## Who holds a prefix
 
-The ledger lives in two resources, and both carry only `createdAt` and
-`updatedAt`; the prefix, the client, and the provider are relationships.
-
-```python
-page = await client.client_prefixes.search(page_size=50)
-assignment = page.results[0]
-assignment.relationships["prefix"].data.id
-assignment.relationships["client"].data.id
-```
-
-```python
-page = await client.provider_prefixes.search(page_size=50)
-page.results[0].relationships["provider"].data.id
-```
+The ledger lives in two resources, `client.client_prefixes` and
+`client.provider_prefixes`. Both carry only `createdAt` and `updatedAt`;
+the prefix, the client, and the provider are relationships. See the
+[clients](clients.md#prefix-assignments) and
+[providers](providers.md#prefix-assignments) pages for worked examples.
 
 ## Production statistics
 
+`totals()` reads `/prefixes/totals` with a required `client_id`: one
+unpaged entry per prefix the client holds, with the same `count`,
+`temporal`, and `states` fields as the client and provider totals. Pass a
+list of client ids to cover several. Without a client id the route
+answers `204 No Content`, so the method rejects a blank value before
+sending a request.
+
 ```python
-totals = await client.prefixes.totals("cern.zenodo")
-totals[0].id  # "10.5281"
-totals[0].count
-totals[0].states[0].count
+totals = await client.prefixes.totals("datacite.datacite")
+print([(entry.id, entry.count) for entry in totals])
 ```
 
-`totals()` reads `/prefixes/totals` with the required `client-id`
-parameter: one unpaged entry per prefix of the client, with the same
-`count`, `temporal`, and `states` fields as the client and provider totals.
-Pass a list of client ids to cover several clients. Without `client-id` the
-route answers `204 No Content`, so the method requires it.
+```text
+[('10.14454', 75), ('10.5438', 35), ('10.25830', 1)]
+```

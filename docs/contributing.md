@@ -54,11 +54,13 @@ uv run mkdocs build --strict
 
 Useful local helpers:
 
-- `uv run ruff check --fix` / `uv run ruff format` — apply lint fixes and formatting.
-- `uv run pytest packages/bibliofabric/tests/<client>` — run one client's offline unit suite (`pytest-httpx`).
-- `uv run pytest tests` — run the repository-level tests (public exports, `scripts/unasync.py`).
-- `uv run pytest -m live_api` — run live API smoke tests (deselected by default; reads credentials from `.env` files that are git-ignored).
-- `uv run mkdocs serve` — preview the documentation site locally.
+| Command | What it does |
+|---|---|
+| `uv run ruff check --fix` / `uv run ruff format` | Apply lint fixes and formatting. |
+| `uv run pytest packages/bibliofabric/tests/<client>` | Run one client's offline unit suite (`pytest-httpx`). |
+| `uv run pytest tests` | Run the repository-level tests (public exports, `scripts/unasync.py`). |
+| `uv run pytest -m live_api` | Run live API smoke tests (deselected by default; reads credentials from `.env` files that are git-ignored). |
+| `uv run mkdocs serve` | Preview the documentation site locally. |
 
 The `dev` group pins `ty` and `ruff` versions so local checks match CI.
 
@@ -88,6 +90,42 @@ In a test, build settings with every credential field explicit, for example
 `OrcidSettings(_env_file=None, access_token=None)`. The `_env_file=None`
 argument stops the `.env` file from loading, but it does not hide variables
 that the shell exports, so the suite must pass in both situations.
+
+## Writing documentation pages
+
+The site keeps one page order: the overview (`docs/index.md`), the quick
+start, [Using the clients](guide/index.md) (`docs/guide/`), one section per
+client, Under the hood (`docs/bibliofabric/`), the roadmap
+(`docs/roadmap/`), Migrating (`docs/migration.md`), and Contributing. Add
+every new page to `mkdocs.yml`, because a page outside the nav is not part of
+the site.
+
+Each page keeps one mode. A client's `index.md` is a tutorial: it shows one
+complete runnable async script, then the same calls with the sync client,
+then the output the script actually printed in a `text` block, then a table
+of what the client offers, then the example scripts, and then links. Guide
+pages are how-to pages: their `##` headings name goals, their first code
+block is complete, and their later blocks reuse the `client` from that first
+block. Quirks pages are explanations. Reference pages hold `:::` blocks only.
+
+Every Python block under `docs/` runs, and every output block shows the
+output the script printed. Link to the guide pages instead of repeating
+install steps, paging, search, or error handling.
+
+The writing rules that matter most:
+
+- Sentence-case headings, no decorative bold, no emoji.
+- No em or en dashes; use a period, "and", or "to".
+- Complete sentences with a verb; no fragments or symbol-speak.
+- Plain words; avoid "leverage", "robust", "seamless", "landscape",
+  "Additionally".
+
+Check the written pages before you open a pull request:
+
+```bash
+uv run ruff format docs README.md   # also formats the Python blocks inside Markdown
+uv run mkdocs build --strict        # fails on broken links and missing pages
+```
 
 ## Submit a pull request
 

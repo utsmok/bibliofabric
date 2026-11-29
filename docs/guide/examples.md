@@ -1,0 +1,166 @@
+# Example scripts
+
+Every client ships runnable scripts under
+`packages/bibliofabric/examples/<client>/`. Each script is a short,
+complete program that prints what it does, so you can read a workflow and
+run it in one command.
+
+## Run a script
+
+Clone the repository, sync the workspace once, and run the script from the
+repository root:
+
+```shell
+git clone https://github.com/utsmok/bibliofabric/
+cd bibliofabric
+uv sync --all-packages --all-groups
+uv run python packages/bibliofabric/examples/openalex/quickstart.py
+```
+
+Run from the repository root, so the clients pick up credentials from the
+root `.env` file the same way your own scripts would. Every script also
+runs with no credentials at all unless its table row says otherwise.
+
+One exception: a `SEMANTICSCHOLAR_API_KEY` that the API rejects (HTTP 403)
+makes the Semantic Scholar scripts fail, so run those with the variable
+emptied and expect an occasional 429 from the anonymous pool:
+
+```shell
+SEMANTICSCHOLAR_API_KEY="" uv run python packages/bibliofabric/examples/semanticscholar/quickstart.py
+```
+
+## OpenAlex
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A work's title and year, the count of a filtered query, one page of results, and a bounded author iteration | None |
+| `search_and_iterate.py` | The most-cited works of a query, a title search hit, and the ids collected from a cursor harvest | API key for the iterate part |
+| `batch_and_citations.py` | Batch lookup by DOI, the works citing and cited by a seed paper, and the remaining daily budget | None |
+| `sync_quickstart.py` | The same calls as `quickstart.py` without asyncio | None |
+
+## OpenAIRE
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One product by id, a page of search matches, a few projects, and a bounded project iteration | None; client id and secret optional |
+| `batch_and_fields.py` | Batch DOI lookups, a sparse field fetch, and one aggregation over product types | None; client id and secret optional |
+| `links_and_scholix.py` | The graph relations of a product, the relation type vocabulary, and Scholix links | None; client id and secret optional |
+| `sync_quickstart.py` | The same lookups as `quickstart.py` without asyncio | None; client id and secret optional |
+
+## Crossref
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A work's title and DOI, which pool served the request, cited-by counts, and a bounded cursor iteration | `CROSSREF_MAILTO` optional |
+| `batch_and_scopes.py` | Batch DOI lookup with a missing-DOI check, type facets, works scoped to a funder, and the caught error for a bad id | `CROSSREF_MAILTO` optional |
+
+## ROR
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One organization by id, a filtered search page, and a bounded iteration | None |
+| `affiliation_matching.py` | Matcher answers for free-text affiliation strings and the funder lookup by DOI | None |
+| `dumps.py` | The latest ROR dump on Zenodo with its zip file and size, plus recent releases | None |
+
+## Zenodo
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A page of search matches with DOIs, one fetched record with its concept id and file count, and a bounded iteration | Token optional, raises the page size cap |
+| `files.py` | The files of a record with sizes and types, and one small file downloaded to a temp directory | None |
+| `oaipmh.py` | The repository name and earliest datestamp, the metadata formats, ListRecords pages, and one GetRecord record | None |
+| `records_sync.py` | Recent publications, one fetched record with its DOI, and a dataset count | Token optional |
+
+## DataCite
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One DOI with type, registration client, and citation count; a page of search matches; a bounded iteration | None |
+| `rest_vs_graphql.py` | The same DOI through REST and GraphQL side by side, and GraphQL pagination info | None |
+| `dois_sync.py` | The REST lookups of `quickstart.py` through the sync client | None |
+
+## OpenCitations
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The incoming citations of a DOI with creation dates and timespans, the API's citation count, and its Meta metadata with identifiers | None |
+| `sparql.py` | SPARQL result rows from the Index dataset and a Meta graph as Turtle | None |
+| `sync_quickstart.py` | Outgoing references, one citation by OCI, and the works of one author | None |
+
+## DOI
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The registration agency of a DOI, its CSL JSON metadata, and its landing page URL | None |
+| `formats.py` | One DOI as CSL JSON, BibTeX, DataCite, schema.org, and RIS | None |
+| `sync_quickstart.py` | A handle record with its values, the resolver redirect status, and the redirect targets | None |
+
+## Semantic Scholar
+
+Run these with `SEMANTICSCHOLAR_API_KEY=""`; see the note at the top of
+this page.
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A paper's title, year, and DOI; a page of search matches; a bounded iteration | None; keyless pool may answer 429 |
+| `batch_and_citations.py` | A batch lookup where unknown ids drop out, and the papers citing and cited by a seed | None; keyless pool may answer 429 |
+| `snippet_search.py` | Full-text snippets with scores, or a clear note that snippet search needs a key with snippet access | Key with snippet access |
+| `sync_quickstart.py` | The same calls as `quickstart.py` without asyncio | None; keyless pool may answer 429 |
+
+## ORCID
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A record's name, its works put codes, a search page, and a bounded id iteration | Token optional; reads work without |
+| `works_detail.py` | The works section's put codes, full works fetched in bulk, and one single fetch | Token optional |
+| `sync_quickstart.py` | Record, person details, and an expanded search without asyncio | Token optional |
+
+## Europe PMC
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A search hit list, one article record, and a bounded iteration | None |
+| `article_citations.py` | A seed article with its cited-by count, the papers citing it, and its references | None |
+| `fulltext_sync.py` | The JATS full text of an open access article fetched with the sync client, and the expected miss for a non-OA article | None |
+
+## Wikidata
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One entity with label and description, a search page, a bounded iteration, and a SPARQL result | None |
+| `external_ids.py` | The Wikidata item behind a DOI or an ORCID iD and the claims that carry them | None |
+| `entity_sync.py` | Entity lookup, a batch lookup with a rejected id, and one ASK query | None |
+
+## DOAJ
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A journal by ISSN with its ISSNs, an article by DOI, and a bounded search | None |
+| `sync_quickstart.py` | The same journal and article lookups without asyncio | None |
+| `journal_check.py` | For each ISSN on its list, whether DOAJ indexes it and how many articles it holds | None |
+| `download_journal_csv.py` | Without `--csv`, a usage note; with `--csv PATH`, the first rows of the downloaded journal export | None |
+
+## ISSN Portal
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | An ISSN record with its ISSN-L, a resolved cluster, a Portal search, and a bounded iteration | None |
+| `issn_l_resolution.py` | ISSN-L clusters resolved online, or from the downloaded table with `--table` | None |
+| `ltwa_abbreviations.py` | For each word in a list, the closest LTWA stem and its ISO 4 abbreviation | None |
+| `sync_quickstart.py` | The record and cluster lookups without asyncio | None |
+
+## arXiv
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One paper with id, version, and PDF URL; a page of search results; a bounded iteration | None; arXiv paces requests at one per three seconds |
+| `query_builder.py` | A composed query string, a 30-day submission count, the newest match, and five collected records | None |
+| `arxiv_sync.py` | Batch lookups by id in three spellings and a category count, through the sync client | None |
+
+## bioRxiv and medRxiv
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | Every version of one preprint, a page of medRxiv posts in a date window, and a bounded harvest | None |
+| `published_links.py` | The published-article DOI for preprints, and the preprints published over a window | None |
+| `rxiv_sync.py` | Version lists by DOI and published-article links without asyncio | None |

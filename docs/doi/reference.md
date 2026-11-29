@@ -16,6 +16,10 @@ Generated from the source with mkdocstrings.
         - resolve
         - locations
         - content
+        - csl
+        - datacite
+        - schema_org
+        - text
         - raw
 
 ## Sync client
@@ -32,6 +36,10 @@ Generated from the source with mkdocstrings.
         - resolve
         - locations
         - content
+        - csl
+        - datacite
+        - schema_org
+        - text
         - raw
 
 ## Settings
@@ -40,6 +48,16 @@ Generated from the source with mkdocstrings.
     options:
       heading_level: 3
       show_source: false
+
+::: bibliofabric.doi.config
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - DEFAULT_MAX_CONCURRENCY
+        - DEFAULT_MAX_REQUESTS_PER_SECOND
+        - DEFAULT_TIMEOUT
+        - get_settings
 
 ## Models
 
@@ -88,7 +106,39 @@ Generated from the source with mkdocstrings.
       heading_level: 3
       show_source: false
 
-## Helpers
+## Media types
+
+::: bibliofabric.doi.media_types
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - CSL_JSON
+        - DATACITE_JSON
+        - DATACITE_XML
+        - SCHEMAORG_JSONLD
+        - UNIXREF_XML
+        - UNIXSD_XML
+        - ONIX_DOI_XML
+        - BIBTEX
+        - RIS
+        - BIBLIOGRAPHY
+        - RDF_XML
+        - TURTLE
+        - JSON_MEDIA_TYPES
+        - AGENCY_SUPPORT
+        - MEDIA_TYPES
+
+## Dialect and helpers
+
+::: bibliofabric.doi.dialect
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - DOI_BASE_URL
+        - RA_BATCH_SIZE
+        - RA_MAX_PATH_CHARS
 
 ::: bibliofabric.doi.normalize_doi
     options:
@@ -114,3 +164,10 @@ Generated from the source with mkdocstrings.
     options:
       heading_level: 3
       show_source: false
+
+## Exceptions
+
+Exceptions are re-exported from bibliofabric; see its documentation for
+details. `bibliofabric.doi` exports `APIError`, `AuthError`,
+`BibliofabricError`, `ConfigurationError`, `NetworkError`, `NotFoundError`,
+`RateLimitError`, `TimeoutError`, and `ValidationError`.

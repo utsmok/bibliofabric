@@ -1,26 +1,44 @@
 # Free search
 
-The Portal search at `https://portal.issn.org/search` answers a
-server-rendered HTML page for every `Accept` header and format parameter;
-there is no machine-readable variant. `client.search` fetches that page and
-parses the result rows with the standard library, so this resource is an
-HTML scrape of the public search form, not an API. When the Portal changes
-its markup, the parser raises `APIError` with a body excerpt instead of
-returning guesses.
+The Portal search at `https://portal.issn.org/search` answers a server-rendered HTML page for every `Accept` header and format parameter; there is no machine-readable variant. `client.search` fetches that page and parses the result rows with the standard library, so this resource is a scrape of the public search form, not an API. When the Portal changes its markup, the parser raises `APIError` with a body excerpt instead of returning guesses.
 
 ```python
-page = await client.search.page("0028-0836")
-print(page.total)  # the data-hits value of the result list
-for hit in page.hits:
-    print(hit.issn, hit.medium, hit.title)
+import asyncio
+
+from bibliofabric.issn import IssnClient
+
+
+client = IssnClient()
+
+
+async def main() -> None:
+    async with client:
+        page = await client.search.page("nature", media=["ta"], page_size=20)
+        print("total:", page.total)
+        for hit in page.hits[:5]:
+            print(" ", hit.issn, hit.medium, hit.medium_label, "-", hit.title)
+        first = page.hits[0]
+        print("row fields:", first.issn_l, first.country_label, first.category_label)
+
+
+asyncio.run(main())
 ```
+
+```text
+total: 3166
+  0028-0836 ta Print - Nature (London)
+  1548-7091 ta Print - Nature methods
+  1087-0156 ta Print - Nature biotechnology (Print)
+  1061-4036 ta Print - Nature genetics (Print)
+  1637-8946 ta Print - Citoyen nature
+row fields: 0028-0836 UNITED KINGDOM Confirmed record
+```
+
+`page.total` is the `data-hits` value of the result list and may be `None` when the page carries no total.
 
 ## Parameters
 
-The parameters mirror the public search form. Every criterion is optional,
-but at least one is required: `query` or one of the repeatable filters
-(`partner_repositories`, `media`, `category`, `iso_country`). Sort fields,
-sort order, and the flags only shape a search; they are not criteria.
+The parameters mirror the public search form. The `query` argument is required in practice: on 2026-11-29 a call with only filters (for example `iso_country=["CHE"]` alone) answered a page with no result list, which the parser reports as `APIError`. Pass a query, even a broad one, and narrow it with the filters.
 
 | Parameter | Values | Notes |
 |---|---|---|
@@ -34,12 +52,7 @@ sort order, and the flags only shape a search; they are not criteria.
 | `page`, `page_size` | `page_size` 20, 30, 50, 100 | Defaults 1 and 20 |
 | `sort_field`, `sort_order` | `search score`, `title`, `country`, `issn`; `asc`, `desc` | |
 
-Unknown `partner_repositories`, `media`, `category`, or `iso_country`
-values raise `ConfigurationError` before a request leaves the process; the
-Portal answers unknown values with an HTML page that carries no result
-list, so the client rejects them up front. `page_size` must be one of the
-form values 20, 30, 50, or 100, and `sort_field` and `sort_order` must be
-Portal values. The same checks run in `iterate` and `count`.
+Unknown `partner_repositories`, `media`, `category`, or `iso_country` values raise `ConfigurationError` before a request leaves the process; the Portal answers unknown values with an HTML page that carries no result list, so the client rejects them up front. `page_size` must be one of the form values 20, 30, 50, or 100, and `sort_field` and `sort_order` must be Portal values. The same checks run in `iterate` and `count`.
 
 ## Result rows
 
@@ -59,16 +72,21 @@ Each `SearchHit` carries what the row displays.
 
 ## Paging and counting
 
-`client.search.iterate(...)` accepts the same criteria and walks the pages
-one paced request at a time. It stops at `limit`, on an empty page, or when
-the `data-hits` total has been reached; `limit=0` yields nothing without a
-request and a negative limit raises `ConfigurationError`.
-`client.search.count(...)` returns the total of one request.
+`count()` returns the total of one request, and `iterate()` accepts the same criteria and walks the pages one paced request at a time. It stops at `limit`, on an empty page, or when the `data-hits` total has been reached; `limit=0` yields nothing without a request and a negative limit raises `ConfigurationError`.
 
 ```python
-async for hit in client.search.iterate("nature", limit=50):
-    print(hit.issn, hit.country_label)
+total = await client.search.count("nature", iso_country=["CHE"])
+print("swiss nature records:", total)
+
+n = 0
+async for hit in client.search.iterate("nature", media=["ta"], limit=25):
+    n += 1
+print("iterated:", n)
 ```
 
-Because `iterate` is an async iterator, `async for` consumes it directly,
-one paced request per page.
+```text
+swiss nature records: 1299
+iterated: 25
+```
+
+Because `iterate` is an async iterator, `async for` consumes it directly, one paced request per page. The sync twin iterates the same way in a plain `for` loop.

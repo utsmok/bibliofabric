@@ -42,6 +42,13 @@ Generated from the source with mkdocstrings.
         - sparql
         - request
 
+## Query client
+
+::: bibliofabric.wikidata.WikidataQueryClient
+    options:
+      heading_level: 3
+      show_source: false
+
 ## Settings
 
 ::: bibliofabric.wikidata.WikidataSettings
@@ -183,6 +190,46 @@ The models live in `bibliofabric.wikidata.models` and are re-exported from the t
       show_source: false
 
 ::: bibliofabric.wikidata.models.Sitelink
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.wikidata.models.SitelinkMap
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.wikidata.models.ClaimsByProperty
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.wikidata.models.StatementsByProperty
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.wikidata.models.RestTerm
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.wikidata.models.RestTermResponse
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.wikidata.models.RestLexemeForm
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.wikidata.models.RestLexemeSense
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.wikidata.models.ConstraintChecksByProperty
     options:
       heading_level: 3
       show_source: false

@@ -1,78 +1,85 @@
-# Projects, organizations, data sources, persons
+# Projects
 
-These four resources share the research-product machinery: one V4 `filter`
-expression, the same `search`/`iterate`/`count` helpers, and V3 by-id
-lookups. They differ in filter fields, sort fields, and models.
+`client.projects` queries `/v4/projects` and returns `Project` records. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus `facets` and `group_by`, and it is the only entity whose `sort` accepts dates.
 
 ```python
-from bibliofabric.openaire import (
-    DataSourcesFilters,
-    OrganizationsFilters,
-    PersonsFilters,
-    ProjectsFilters,
-)
+from bibliofabric.openaire import OpenAireClient, ProjectsFilters
 
+client = OpenAireClient()
+```
+
+Later blocks reuse this `client`. In your own scripts, open it with
+`async with OpenAireClient() as client:` so the HTTP session closes.
+
+```python
 page = await client.projects.search(
-    ProjectsFilters(funder="EC", project_status="ongoing"), page_size=25
+    ProjectsFilters(funder_short_name="EC"),
+    query="quantum",
+    page_size=3,
 )
-org = await client.organizations.get("wtso__________::1234")
-sources = await client.data_sources.search(
-    DataSourcesFilters(jurisdiction="Governmental"), page_size=10
-)
-persons = await client.persons.search(
-    PersonsFilters(given_name="Ada", last_name="Lovelace")
-)
+print(page.total, "EC projects match quantum")
+for project in page.results:
+    print(" ", project.id, "|", project.acronym or project.code, "|", project.title)
 ```
 
-To fetch many people by ORCID, use `batch_get_by_orcid`. It sends one request
-per 50 iDs and returns a dict keyed by the hyphenated ORCID; iDs without a
-person record are absent.
+```text
+1720 EC projects match quantum
+  corda_______::fcd1382dfe330728ac344d2926d2c68a | QOM | Quantum Optomechanics: quantum foundations and quantum information on the micro- and nanoscale
+  corda_____he::82baa45ebd1e54c0983be5ae3f1d0523 | QCOMPLEXITY | Quantum Complexity from Quantum Field Theories to Quantum Gravity.
+  corda_____he::a4d55894818476b03fbeb92fa10feed5 | QNattyNet | Quantum-Native Communication Networks: from Quantum Message to Quantum Functioning
+```
+
+The `funder` filter matches the full grant id form and returns no rows for `EC`; `funder_short_name` matches the short name and is what you want for the European Commission. Filter fields live in `ProjectsFilters` (`funder_short_name`, `funding_stream_id`, `country`, `start_year`, `organizations_id`, and more); unknown fields are rejected by pydantic.
+
+## Sort projects
+
+Projects sort by `relevance`, `start_date`, and `end_date`; anything else raises `ConfigurationError` before a request goes out:
 
 ```python
-people = await client.persons.batch_get_by_orcid(
-    ["0000-0002-5965-6560", "https://orcid.org/0000-0003-1219-1775"]
+page = await client.projects.search(
+    ProjectsFilters(start_year="2023"), sort="start_date:desc", page_size=3
+)
+for project in page.results:
+    print(project.id, project.startDate, project.acronym or project.code)
+```
+
+```text
+100010414___::0166da9337637fed67b3e47cdc10bf64 2023-01-01 SS-2023-102
+100010414___::02cbee3da1bba1717db717869bcfe765 2023-01-01 SS-2023-147
+100010414___::02f3125cd0aa77204ed8d7d361b67c6f 2023-01-01 EJPRD-2023-1
+```
+
+Records whose dates tie keep upstream order, so equal `startDate` rows are
+not stable across runs.
+
+## Get one project
+
+```python
+project = await client.projects.get("corda_______::fcd1382dfe330728ac344d2926d2c68a")
+print(
+    project.acronym, "|", project.title, "|", project.startDate, "to", project.endDate
 )
 ```
 
-## Sort fields
+```text
+QOM | Quantum Optomechanics: quantum foundations and quantum information on the micro- and nanoscale | 2009-11-01 to 2014-10-31
+```
 
-Only these fields sort. Anything else raises `ConfigurationError` before a
-request is sent:
-
-- research products: `relevance`, `publication_date`, `date_of_collection`,
-  `citation_count`, `influence`, `popularity`, `impulse`
-- projects: `relevance`, `start_date`, `end_date`
-- organizations, data sources, persons: `relevance`
-
-Directions are `asc`/`desc`; the default direction depends on the field.
-`sort="relevance"` sorts by match score for free-text queries.
-
-## Valid filter fields
-
-The filter models list exactly the fields the V4 endpoints accept; extra
-attributes are rejected by pydantic. The dotted aliases mirror the API
-field names (`organizations.id`, `compatibility.name`,
-`collected_from.id`). Unknown V4 fields raise a server-side error, which is
-how the models stay honest.
+`get()` takes the internal id only; V4 has no by-id route, so the client reads `/v3/projects/{id}` and keeps the `::` colons unencoded. A missing id raises `NotFoundError`.
 
 ## Counts and aggregations
 
 ```python
 n = await client.projects.count()
+print("projects:", n)
+
 by_status = await client.projects.group_by("project_status")
-facets = await client.organizations.facets("country", page_size=1)
+print(by_status)
 ```
 
-## Organization name variants
-
-```python
-orgs = await client.organizations.find_variants(
-    ["universiteit twente", "university of twente"], country="NL"
-)
+```text
+projects: 3927154
+{'completed': 3336562, 'ongoing': 363567, 'planned': 4856}
 ```
 
-Each fragment becomes one free-text search; results are deduplicated by
-exact `id`, keeping the first occurrence. Records with `pending_org_::`
-identifiers are kept on purpose: they carry organization-project links
-that the canonical merged record lost, which makes them the main source
-of undercounted org-project links. Merging them is the caller's decision.
+`group_by` totals come from a different aggregation path than a plain search, so treat them as a distribution (see [upstream quirks](../quirks.md)).

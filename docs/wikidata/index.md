@@ -1,74 +1,98 @@
-# bibliofabric.wikidata
+# Wikidata
 
-The Wikidata client (`bibliofabric.wikidata`) is a Python client for [Wikidata](https://www.wikidata.org). It covers Wikidata's three read interfaces: the MediaWiki Action API (`wbgetentities`, `wbsearchentities`, `wbgetclaims`), the Wikibase REST API (items, properties, statements, per-language term routes), and the SPARQL query service. It types every payload with Pydantic models, batches `wbgetentities` id requests at the API's 50-id limit, and ships an async client plus a generated sync twin with the same API. The API needs no credentials, but all three services ask for a descriptive `User-Agent` with contact information, which the client builds for you.
+`bibliofabric.wikidata` is a Python client for Wikidata's three read interfaces: the MediaWiki Action API (`wbgetentities`, `wbsearchentities`, `wbgetclaims`), the Wikibase REST API (items, properties, statements, lexemes), and the SPARQL query service. Every call returns typed Pydantic models, id batches are chunked at the API's 50-id limit, and each client ships as an async class plus a generated sync twin.
 
-## Install
-
-```bash
-uv add bibliofabric
-```
-
-Requires Python 3.12 or newer.
-
-The Wikidata client ships in bibliofabric 0.9.0 and newer.
+The APIs need no credentials, but Wikidata asks every client for a descriptive `User-Agent` with contact information; `WikidataSettings` builds it, and `WIKIDATA_USER_AGENT` and `WIKIDATA_MAILTO` override its parts.
 
 ## Quick start
 
 ```python
 import asyncio
+
 from bibliofabric.wikidata import WikidataClient
 
 
-async def main():
+async def main() -> None:
     async with WikidataClient() as client:
-        entity = await client.entities.get("Q42")
-        print(entity.description(), entity.sitelinks["enwiki"].title)
-
-        batch = await client.entities.batch_get(["Q42", "P31", "L1"])
-        print(sorted(batch))
-
-        page = await client.search.search(query="douglas adams")
-        print([hit.id for hit in page.results])
-
-        result = await client.sparql.query(
-            "SELECT ?item WHERE { ?item wdt:P31 wd:Q5 } LIMIT 5"
+        entity = await client.entities.get(
+            "Q42", select=["labels", "descriptions", "sitelinks"]
         )
-        print(result.rows())
+        print(entity.id, "-", entity.description())
+        print("enwiki:", entity.sitelinks["enwiki"].title)
+
+        page = await client.search.search(
+            query="ada lovelace", type="item", page_size=3
+        )
+        print("hits:", [(hit.id, hit.label) for hit in page.results])
+
+        result = await client.sparql.query("ASK { wd:Q42 wdt:P31 wd:Q5 . }")
+        print("Douglas Adams is a human:", result.boolean)
 
 
 asyncio.run(main())
 ```
 
-`client.entities` exposes `get()`, `batch_get()`, and `iterate_ids()`. `client.search` exposes `search()`, `iterate()`, `collect()`, and the REST routes `search_items()` and `search_properties()`. `client.claims`, `client.sitelinks`, `client.items`, `client.properties`, and `client.statements` cover the Action API and REST read routes. `client.sparql` talks to the query service on `query.wikidata.org`.
+```text
+Q42 - British science fiction writer and humorist (1952
+enwiki: Douglas Adams
+hits: [('Q7259', 'Ada Lovelace'), ('Q114068528', 'Ada Lovelace'), ('Q87282992', 'Ada Lovelace')]
+Douglas Adams is a human: True
+```
 
-## Sync usage
+The output above trims the description, which ends with the years Douglas Adams lived. Upstream quirk: Q42 currently answers no English label, so `entity.label()` returns `None`; the description answers normally. The [upstream quirks](upstream-quirks.md) page has the details.
 
-`WikidataSyncClient` is generated from the async source and behaves the same. The sync client uses plain `httpx.Client` and never starts or touches an event loop, so it works in scripts, in Jupyter, in threads, and when called from inside a running event loop.
+## Sync quick start
+
+`WikidataSyncClient` is generated from the async source and offers the same methods without `async` and `await`. It never touches an event loop, so it works in scripts, in threads, and inside a running loop. The page [Async and sync clients](../guide/async-sync.md) explains when to use which.
 
 ```python
 from bibliofabric.wikidata import WikidataSyncClient
 
 with WikidataSyncClient() as client:
-    entity = client.entities.get("Q42")
-    print(entity.claims["P31"][0].mainsnak.datavalue)
+    batch = client.entities.batch_get(["Q42", "P31", "L1"], select=["labels"])
+    for entity_id, item in sorted(batch.items()):
+        print("batch", entity_id, item.label() or "(no en label)")
+
+    result = client.sparql.query("ASK { wd:Q42 wdt:P31 wd:Q5 . }")
+    print("Douglas Adams is a human:", result.boolean)
 ```
 
-## Settings
+```text
+batch L1 (no en label)
+batch P31 instance of
+batch Q42 (no en label)
+Douglas Adams is a human: True
+```
 
-`WikidataSettings` loads from environment variables prefixed with `WIKIDATA_` and from a `.env` file in the working directory. The defaults follow the pace Wikidata's own guides ask for: serial requests at 2 per second against `www.wikidata.org`, and one SPARQL query every 2 seconds in the separate `sparql` rate class. `WIKIDATA_USER_AGENT` and `WIKIDATA_MAILTO` feed the `User-Agent`; `WIKIDATA_TIMEOUT`, `WIKIDATA_MAX_RETRIES`, and the other shared fields of `bibliofabric.config.BaseApiSettings` also apply.
+## What the client offers
+
+| Attribute | Resource | Common methods | Client-specific methods |
+|---|---|---|---|
+| `client.entities` | `wbgetentities` | `get`, `exists`, `batch_get` (chunks at 50 ids); `search`, `iterate`, `collect`, `first`, `count` raise `ConfigurationError` | `iterate_ids` |
+| `client.search` | `wbsearchentities` and REST search | `search`, `iterate`, `collect`, `first`; `count`, `get`, `exists`, `batch_get` raise `ConfigurationError` | `search_items`, `search_properties`, `suggest_items`, `suggest_properties` |
+| `client.claims` | `wbgetclaims` | none of the common methods | `get` |
+| `client.sitelinks` | `wbgetentities` site links | none of the common methods | `get` |
+| `client.items` | REST item routes | `get` | `label`, `label_with_fallback`, `description`, `description_with_fallback`, `sitelink` |
+| `client.properties` | REST property routes | `get` | `datatypes` |
+| `client.statements` | REST statement routes | none of the common methods | `for_entity`, `get` |
+| `client.entity_data` | `Special:EntityData` | `get` | `negotiate` |
+| `client.lexemes` | WikibaseLexeme REST routes | `get` | none |
+| `client.utilities` | Action API utility modules | none of the common methods | `available_badges`, `format_entities`, `format_value`, `parse_value`, `suggestions`, `check_constraints` |
+| `client.sparql` | SPARQL query service | none of the common methods | `query`, `query_post`, `query_text` |
+
+Methods a resource does not support raise `ConfigurationError` before any request. The shared behavior of the common methods is described in [Paging](../guide/paging.md) and [Search](../guide/search.md).
 
 ## Examples
 
-Runnable scripts live in [`packages/bibliofabric/examples/wikidata/`](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/wikidata): a quickstart (entity get, search, bounded iteration, one SPARQL query), external-id lookup by DOI and ORCID, and a sync entity example.
+Runnable scripts live in [`packages/bibliofabric/examples/wikidata/`](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/wikidata):
 
-## Where to go next
+- [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/wikidata/quickstart.py) gets an entity, searches, iterates a few hits, and runs one SPARQL query.
+- [`external_ids.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/wikidata/external_ids.py) finds the Wikidata item behind a DOI or an ORCID iD.
+- [`entity_sync.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/wikidata/entity_sync.py) uses the sync client for entity lookup, batching, and one ASK query.
 
-- [Entities](entities.md) covers `wbgetentities`, batching, id iteration, and the `Special:EntityData` routes.
-- [Search](search.md) covers `wbsearchentities`, the REST search routes, and the REST suggest routes.
-- [Claims and statements](claims.md) covers `wbgetclaims` and the REST statement routes.
-- [Site links](sitelinks.md) covers the site link resources.
-- [Lexemes](lexemes.md) covers the WikibaseLexeme REST read routes.
-- [SPARQL](sparql.md) covers the query service and how the two hosts share one rate limiter.
-- [Utility modules](utilities.md) covers badges, HTML formatting, value parsing, property suggestions, and constraint checks.
-- [Upstream quirks](upstream-quirks.md) lists what the live services do differently from their documentation.
+## Next
+
+- [Entities](entities.md) covers `wbgetentities`, batching, and id iteration.
+- [SPARQL](sparql.md) covers the query service and how the two hosts share one rate limit.
+- [Upstream quirks](upstream-quirks.md) lists where the live services differ from their documentation.
 - The [API reference](reference.md) is generated from the source.

@@ -12,12 +12,12 @@ Highlights per entity:
 |---|---|---|
 | Works | `apc_list`, `apc_paid`, `concepts`, `content_urls`, `corresponding_author_ids`, `corresponding_institution_ids`, `countries_distinct_count`, `has_fulltext`, `institutions`, `institutions_distinct_count`, `is_xpac`, `locations_count` | `content_url` |
 | Authors | `block_key`, `full_name`, `raw_author_names`, `topic_share`, `x_concepts` | `longest_name`, `parsed_longest_name` |
-| Sources | `alternate_titles`, `apc_prices`, `country_code`, `first_publication_year`, `is_core`, `is_high_oa_rate`, `is_high_oa_rate_since_year`, `is_in_doaj_since_year`, `is_in_scielo`, `is_ojs`, `last_publication_year`, `oa_flip_year`, `oa_works_count`, `societies`, `topic_share`, `topics` | — |
-| Institutions | `associated_institutions`, `international`, `is_super_system`, `repositories`, `roles`, `status`, `topic_share`, `topics`, `type_id` | — |
-| Topics | `siblings` | — |
-| Publishers | `homepage_url`, `image_thumbnail_url`, `image_url`, `roles`, `summary_stats` | — |
+| Sources | `alternate_titles`, `apc_prices`, `country_code`, `first_publication_year`, `is_core`, `is_high_oa_rate`, `is_high_oa_rate_since_year`, `is_in_doaj_since_year`, `is_in_scielo`, `is_ojs`, `last_publication_year`, `oa_flip_year`, `oa_works_count`, `societies`, `topic_share`, `topics` | none |
+| Institutions | `associated_institutions`, `international`, `is_super_system`, `repositories`, `roles`, `status`, `topic_share`, `topics`, `type_id` | none |
+| Topics | `siblings` | none |
+| Publishers | `homepage_url`, `image_thumbnail_url`, `image_url`, `roles`, `summary_stats` | none |
 | Funders | `awards_count`, `roles`, `summary_stats` | `grants_count`, `works_api_url` |
-| Awards | `institution_awarded`, `primary_topic`, `topics` | — |
+| Awards | `institution_awarded`, `primary_topic`, `topics` | none |
 
 Two spec errors are more than omissions:
 

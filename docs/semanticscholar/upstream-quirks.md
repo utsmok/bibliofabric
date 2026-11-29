@@ -79,9 +79,10 @@ client chunks automatically.
   page answers `"token": null`, which ends `bulk_iterate()`. If the API
   answers the same token twice, `bulk_iterate()` raises `APIError`
   instead of looping.
-- The relevance-search route stayed at 429 through the whole study window
-  (10 attempts, without a key), so its envelope comes from the API
-  documentation alone. No successful answer was captured for that route.
+- The relevance-search route is the hardest to reach without a key: it
+  stayed at 429 through the 2026-11-27 study window (10 attempts), and on
+  2026-11-29 a single attempt out of eight answered 200 with
+  `{total, offset, next, data}`. The envelope matches the documentation.
 
 ## Field selection
 
@@ -94,43 +95,17 @@ shape varies.
 
 ## Other routes
 
-- `GET /paper/{id}/citations` and `/references` answer
-  `{data, next, offset}`; `/references` also carries `citingPaperInfo`.
-  The routes serve at most the most recent 10,000 citation and reference
-  edges per paper (documented limit). Each record carries flat
-  `contexts`; the published spec types the `contextsWithIntent` entries
-  with a singular `context`, and the model keeps both fields.
-- `GET /paper/autocomplete` answers `{"matches": [...]}` with minimal
-  records (`id`, `title`, `authorsYear`), not the `data` key the other
-  routes use. The unwrapper reads both.
-- `GET /paper/search/match` answers `{"data": [record]}` where the record
-  is the paper itself with `matchScore` beside it.
-- `GET /author/search` answers `{total, offset, next, data}`.
-- `GET /patent/{ucid}` answered 200 keyless. The detail record carries
-  `claims` as one text and the party names (`assignees`, `applicants`,
-  `inventors`) as lists of strings (2026-11-28).
-- `GET /patent/outbound-citations/{paper_id}` answers
-  `{total, offset, next, data}`. A paper that no patent cites answers
-  HTTP 404, not an empty list, which the client raises as `NotFoundError`.
-- `GET /snippet/search` is documented with a 1000 max limit; keyless it
-  stayed at 429 (2026-11-27, 2026-11-28, and 2026-11-29), and the repo
-  `.env` key answers 403, so the client wraps it but the payload
-  shape comes from the spec only. The spec types `snippetOffset` as a
-  `{"start", "end"}` object, the captured fixture carries a
-  `[start, end]` array, and the model accepts both shapes.
-- The recommendations routes live on their own base URL
-  (`/recommendations/v1`). `GET /papers/forpaper/{id}` and
-  `POST /papers/` both answered 200 keyless on 2026-11-27 and answer
-  `{"recommendedPapers": [...]}`. A body without that key raises
-  `APIError` with the response attached.
-- The datasets routes also have their own base URL (`/datasets/v1`).
-  `GET /release` answered a plain array of release id strings, and
-  `GET /release/latest` answered `{release_id, datasets: [...]}` (11
-  datasets on 2026-11-24). The old `/datasets/v1/datasets` route answers
-  404; it is gone. `GET /release/latest/dataset/abstracts` answered HTTP
-  401 keyless, so dataset file listings and diffs need an API key. The
-  client sends the requests anyway and lets the API decide. A release
-  list that is not a JSON array raises `APIError`.
+`GET /paper/{id}/citations` and `/references` answer `{data, next, offset}`, and `/references` also carries `citingPaperInfo`. The routes serve at most the most recent 10,000 citation and reference edges per paper (documented limit). Each record carries flat `contexts`; the published spec types the `contextsWithIntent` entries with a singular `context`, and the model keeps both fields.
+
+`GET /paper/autocomplete` answers `{"matches": [...]}` with minimal records (`id`, `title`, `authorsYear`), not the `data` key the other routes use. The unwrapper reads both. `GET /paper/search/match` answers `{"data": [record]}` where the record is the paper itself with `matchScore` beside it. `GET /author/search` answers `{total, offset, next, data}`.
+
+`GET /patent/{ucid}` answered 200 keyless. The detail record carries `claims` as one text and the party names (`assignees`, `applicants`, `inventors`) as lists of strings (2026-11-28). `GET /patent/search` answered 200 keyless on 2026-11-29 (191,339 results for `neural network`), and `GET /patent/outbound-citations/{paper_id}` answers `{total, offset, next, data}`; a paper that no patent cites answers HTTP 404, not an empty list, which the client raises as `NotFoundError`.
+
+`GET /snippet/search` is documented with a 1000 max limit; keyless it stayed at 429 (2026-11-27, 2026-11-28, and 2026-11-29), and the repo `.env` key answers 403, so the client wraps it but the payload shape comes from the spec only. The spec types `snippetOffset` as a `{"start", "end"}` object, the captured fixture carries a `[start, end]` array, and the model accepts both shapes.
+
+The recommendations routes live on their own base URL (`/recommendations/v1`). `GET /papers/forpaper/{id}` and `POST /papers/` both answered 200 keyless on 2026-11-27 and again on 2026-11-29, and answer `{"recommendedPapers": [...]}`. A body without that key raises `APIError` with the response attached.
+
+The datasets routes also have their own base URL (`/datasets/v1`). `GET /release` answered a plain array of release id strings (207 releases on 2026-11-29, from `2022-05-10`), and `GET /release/latest` answered `{release_id, datasets: [...]}` (11 datasets on 2026-11-24). The old `/datasets/v1/datasets` route answers 404; it is gone. `GET /release/latest/dataset/abstracts` answered HTTP 401 keyless, so dataset file listings and diffs need an API key, and the framework raises `AuthError` for the status. The client sends the requests anyway and lets the API decide. A release list that is not a JSON array raises `APIError`.
 
 ## Model field names
 

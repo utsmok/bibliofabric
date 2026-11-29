@@ -95,5 +95,7 @@ with the request and response attached.
 | `parse_search_page(html, page=, page_size=, response=)` | Parse one search result page; a missing container raises `APIError` |
 | `parse_ltwa_page(html)` | Parse one LTWA table page |
 | `IssnSettings`, `get_settings()` | Settings with the `ISSN_` prefix |
+| `ISSN_L_TABLE_URL` | Default URL of the public ISSN-L table zip |
+| `IssnUnwrapper` | Envelope handler: the JSON-LD node is the item; no totals or cursor |
 | `iter_issn_to_issn_l(zip_path)` | Stream `IssnLink(issn, issn_l, medium)` rows from the ISSN-L table |
 | `iter_issn_l_clusters(zip_path)` | Stream `(issn_l, issns)` pairs from the ISSN-L table |

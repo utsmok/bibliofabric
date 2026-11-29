@@ -1,21 +1,39 @@
 # Articles
 
-`client.articles` talks to `/api/v4/search/articles/{query}` and `/api/v4/articles/{id}` and returns `Article` models. The index holds about 14 million articles, but like every DOAJ route the search serves at most 1000 records per query. There is no public way to harvest every article: the full data dumps are given out case by case after a request to DOAJ, and only the journal CSV on the [public data dump](https://doaj.org/docs/public-data-dump/) page is open.
+`client.articles` queries `/api/v4/search/articles/{query}` and `/api/v4/articles/{id}` and returns `Article` models. The index holds about 14 million articles, but like every DOAJ route the search serves at most 1,000 records per query. There is no public way to harvest every article: the full data dumps are given out case by case after a request to DOAJ, and only the journal CSV on the [public data dump](https://doaj.org/docs/public-data-dump/) page is open.
+
+```python
+from bibliofabric.doaj import DoajClient
+
+client = DoajClient()
+```
+
+Later blocks reuse this `client`. In your own scripts, open it with
+`async with DoajClient() as client:` so the HTTP session closes. The sync
+twin `DoajSyncClient` runs the same calls without `await`.
 
 ## Get one article by DOI
 
 ```python
 article = await client.articles.get("10.3389/fpubh.2020.00115")
-article = await client.articles.get("https://doi.org/10.3389/fpubh.2020.00115")
-found = await client.articles.exists("10.3389/fpubh.2020.00115")
+print(article.title, f"({article.bibjson.year})", article.doi)
 ```
 
-`get()` runs the search route with the `doi:` clause and accepts a bare DOI and a DOI URL. DOAJ answers a DOI without a record with an envelope of zero results, which the client turns into `NotFoundError`.
+```text
+Hunger in Vulnerable Families in Southeastern Europe: Associations With Mental Health and Violence (2020) 10.3389/fpubh.2020.00115
+```
+
+`get()` runs the search route with the `doi:` clause and accepts a bare DOI and a DOI URL (`https://doi.org/10.3389/fpubh.2020.00115`). DOAJ answers a DOI without a record with an envelope of zero results, which the client turns into `NotFoundError`; `exists()` returns `False` for it.
 
 ## Get one article by record id
 
 ```python
 full = await client.articles.get_by_id(article.id)
+print(full.id, "|", full.es_type, "|", full.admin.in_doaj if full.admin else None)
+```
+
+```text
+57dfae3d0df24509a5f65fc0498f72fc | article | True
 ```
 
 `get_by_id()` runs the record route with the DOAJ record id that every search result carries as `id`. The record holds the fields of a search result plus `es_type` and an `admin` block with `in_doaj` and `publisher_record_id`. An id without a record raises `NotFoundError`.
@@ -51,10 +69,18 @@ Fields DOAJ adds later are kept in `model_extra`.
 
 ```python
 page = await client.articles.search(
-    query='title:"food insecurity" AND year:2020', page_size=50
+    query='title:"food insecurity" AND bibjson.year:2020', page_size=3
 )
-page.total  # 14038837 for the match-all query on 2026-11-27
-page.results  # up to 50 Article records
+print(page.total, "articles")
+for article in page.results:
+    print(" ", article.doi, "|", article.title)
 ```
 
-The short field names are `title`, `doi`, `issn`, `publisher`, and `abstract`. `iterate()`, `collect()`, `first()`, and `count()` behave as on the journals page, with the same 1000-record cap.
+```text
+93 articles
+  10.5304/jafscd.2020.101.030 | The impact of the COVID-19 pandemic on food insecurity
+  10.1016/j.ssaho.2020.100029 | Food insecurity dynamics in India: A synthetic panel approach
+  10.18502/ijps.v15i2.2684 | The Relationship between Household Food Insecurity and Depressive Symptoms among Pregnant Women: A Cross Sectional Study
+```
+
+The query is an Elasticsearch query string. The short field names are `title`, `doi`, `issn`, `publisher`, and `abstract`; the year has no short name, so filter with `bibjson.year` as above. `iterate()`, `collect()`, `first()`, and `count()` behave as on the [journals page](journals.md), with the same 1,000-record cap, and `select=` raises `ConfigurationError` because DOAJ has no field selection.

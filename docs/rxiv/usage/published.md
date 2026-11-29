@@ -1,0 +1,71 @@
+# Published articles
+
+`client.published` reads the `pubs`, `publisher`, and `pub` routes and returns `PublishedArticle` models, 100 records per page. Each record links one preprint to the journal article it became, with `preprint_doi`, `published_doi`, `published_journal`, `preprint_title`, `preprint_category`, and the dates of both. The `by_publisher` and `biorxiv` routes cover bioRxiv only. Later blocks reuse the `client` from the first block.
+
+```python
+from bibliofabric.rxiv import RxivClient
+
+client = RxivClient()
+```
+
+## Look up where a preprint was published
+
+`get()` accepts both the preprint DOI and the published DOI, and returns the link records. A DOI without a link raises `NotFoundError`.
+
+```python
+page = await client.published.search("biorxiv", "2026-11-01", "2026-11-01")
+sample = page.results[0]
+links = await client.published.get(sample.published_doi)
+print(
+    links[0].preprint_doi, "->", links[0].published_doi, "|", links[0].published_journal
+)
+```
+
+```text
+10.64898/2026.03.19.712977 -> 10.1111/pce.71008 | Plant, Cell & Environment
+```
+
+Note that `get()` wants the DOI the API knows. BioRxiv posts from 2026 on carry new `10.64898/...` preprint DOIs, and some of those resolve only through the published DOI.
+
+## List publications in a date window
+
+`search()` returns one page of the preprints published as articles between two dates; `iterate()` and `collect()` walk the whole window:
+
+```python
+page = await client.published.search("biorxiv", "2026-11-01", "2026-11-01")
+print(page.total)
+```
+
+```text
+1
+```
+
+## List one publisher's articles
+
+`by_publisher(prefix, start, end)` lists bioRxiv preprints published under a publisher DOI prefix, and `iterate_by_publisher()` walks the whole range:
+
+```python
+page = await client.published.by_publisher("10.15252", "2026-11-01", "2026-11-03")
+print(page.total, len(page.results))
+```
+
+```text
+None 100
+```
+
+The `total` field is absent on this route, so `page.total` is `None`; read `page.results` and iterate for more.
+
+## The bioRxiv-only pub route and the newest articles
+
+`biorxiv(start, end)` reads the older `pub` route, which returns fewer fields. `recent(posts= or days=)` wraps its cursorless forms for the most recently published articles:
+
+```python
+recent = await client.published.recent(posts=3)
+print([record.published_doi for record in recent.results])
+```
+
+```text
+['10.1186/s12951-022-01663-8', '10.1016/j.isci.2026.117277', '10.1002/ctm2.70804']
+```
+
+The recent forms take no cursor, so the page carries `next_cursor=None` and `total=None`. Errors that the API reports with HTTP 200 raise `APIError`; see [upstream quirks](../upstream-quirks.md).

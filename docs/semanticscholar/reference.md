@@ -79,6 +79,8 @@ Only the members that Semantic Scholar changes or adds are shown here.
 
 ## Models
 
+`PaperSearchFilters` lives in `bibliofabric.semanticscholar.filters` and is re-exported from the top-level package; it is covered in [papers](papers.md#search-papers).
+
 ::: bibliofabric.semanticscholar.models.Paper
     options:
       heading_level: 3
@@ -115,6 +117,11 @@ Only the members that Semantic Scholar changes or adds are shown here.
       show_source: false
 
 ::: bibliofabric.semanticscholar.models.SnippetSearchResult
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.semanticscholar.models.SnippetMatch
     options:
       heading_level: 3
       show_source: false

@@ -1,7 +1,6 @@
 # Upstream quirks
 
-Behaviours of the bioRxiv and medRxiv API that the client works around.
-Checked against the live API on 2026-11-28.
+These are behaviors of the bioRxiv and medRxiv API that the client works around. They were checked against the live API on 2026-11-28.
 
 ## Errors arrive with HTTP 200
 

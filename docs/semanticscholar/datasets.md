@@ -1,42 +1,63 @@
 # Datasets
 
-`client.datasets` talks to the `/datasets/v1` routes. A release is a dated
-snapshot of the whole Academic Graph, refreshed weekly. The old
-`/datasets/v1/datasets` route is gone; the release routes are the current
-API, and they use snake_case field names.
+`client.datasets` talks to the `/datasets/v1` routes. A release is a dated snapshot of the whole Academic Graph, refreshed weekly, and the routes use snake_case field names. Listing releases and reading a release's dataset summaries works without a key. Later blocks on this page reuse the `client` created here.
+
+```python
+import asyncio
+
+from bibliofabric.semanticscholar import SemanticScholarClient
+
+client = SemanticScholarClient()
+```
+
+## List the releases
+
+`releases()` returns every release id, oldest first:
 
 ```python
 releases = await client.datasets.releases()
-# ['2022-05-10', '2022-05-17', ..., '2026-11-24']
-
-release = await client.datasets.latest()
-release.release_id  # '2026-11-24'
-release.datasets  # DatasetSummary entries
-release.datasets[0].name  # 'abstracts'
-release.datasets[0].description
-
-release = await client.datasets.release("2026-11-24")  # or any id, or 'latest'
+print(len(releases), releases[0], releases[-1])
 ```
 
-## One dataset with file URLs
+```text
+207 2022-05-10 2026-11-24
+```
+
+## Read one release
+
+`release(id)` returns one release with its dataset summaries; the id is a date string or `latest`, and `latest()` is a shortcut:
+
+```python
+release = await client.datasets.latest()
+print(release.release_id, len(release.datasets), release.datasets[0].name)
+```
+
+```text
+2026-11-24 11 abstracts
+```
+
+Each `DatasetSummary` carries `name`, `description`, and the latest documented size.
+
+## File URLs and diffs need a key
+
+`dataset()` returns one dataset of one release with its temporary pre-signed download links, and `diffs()` returns the files to apply between two releases. Both routes answer HTTP 401 keyless, which the client raises as `AuthError`; it sends the request anyway and lets the API decide:
 
 ```python
 dataset = await client.datasets.dataset("abstracts")
-dataset.files  # temporary pre-signed download links
-```
+print(dataset.files[:1])
 
-This route needs an API key and answers HTTP 401 without one. The client
-sends the request anyway and lets the API decide. Downloading the files
-themselves is plain HTTP against the pre-signed URLs and is not wrapped.
-
-## Diffs between two releases
-
-```python
 diffs = await client.datasets.diffs("abstracts", "2026-11-17", "2026-11-24")
-diffs.diffs[0].from_release
-diffs.diffs[0].update_files  # files to insert or update
-diffs.diffs[0].delete_files  # files whose records to delete
+print(diffs.diffs[0].from_release)
 ```
 
-Applying every diff in order brings a local copy from the start release to
-the end release. This route also needs an API key.
+```text
+AuthError 401
+AuthError 401
+```
+
+With a working key, `dataset.files` holds download URLs and `diffs.diffs[i]` carries `update_files` and `delete_files`, which bring a local copy from the start release to the end release in order. Downloading the files themselves is plain HTTP against the pre-signed URLs and is not wrapped.
+
+## Where to go next
+
+- [Upstream quirks](upstream-quirks.md) for the release route shapes.
+- The [API reference](reference.md) for the `Release` and diff models.

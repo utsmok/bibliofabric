@@ -44,7 +44,7 @@ All Action API errors, soft and hard, answer with HTTP 200 and an `{"error": {co
 
 ## Term data on 2026-11-27
 
-The item Q42 answered with no English label in any read shape (Action API with and without `languages=en`, REST item payload, and the REST `/labels/en` route answering `resource-not-found`), while `wbsearchentities` still matched it on the English label and the English description answered normally. The client's `label()` helpers return `None` in that case; they never fall back silently.
+The item Q42 answered with no English label in any read shape (Action API with and without `languages=en`, REST item payload, and the REST `/labels/en` route), while `wbsearchentities` still matched it on the English label and the English description answered normally. The two helpers behave differently in that case: the model helper `Entity.label()` returns `None` when the label map has no entry, and the REST route `client.items.label()` raises `NotFoundError` because the route answers 404 `resource-not-found` (re-verified 2026-11-29). Neither helper falls back to another language; the `_with_fallback` routes do.
 
 ## REST API paths
 

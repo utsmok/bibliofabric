@@ -1,77 +1,111 @@
-# bibliofabric.ror
+# ROR
 
-The Ror client (`bibliofabric.ror`) is a Python client for the [ROR API v2](https://ror.readme.io/docs/rest-api). It types the organizations endpoint with Pydantic models, serializes the ROR filter syntax for you, and reads the registry dumps that ROR publishes on Zenodo. It ships an async client and a generated sync twin with the same API. The API needs no credentials.
+The Ror client (`bibliofabric.ror`) reads the [ROR API v2](https://ror.readme.io/docs/rest-api):
+research organizations, their names, locations, external ids, and
+relationships. It also lists and downloads the registry data dumps that ROR
+publishes on Zenodo, and it matches free-text affiliation strings to
+organization records. Calls return typed Pydantic models through an async
+client and a generated sync twin.
 
-## Install
+## Credentials
 
-```bash
-uv add bibliofabric
-```
-
-The Ror client ships in bibliofabric 0.9.0 and newer. Requires Python 3.12 or newer.
+The API needs no credentials. The client paces itself to 6 requests per
+second with 5 concurrent requests, and its Zenodo requests run at one every
+2 seconds because the anonymous Zenodo search accepts 30 per minute. Tune
+both with `ROR_MAX_REQUESTS_PER_SECOND`, `ROR_MAX_CONCURRENCY`, and
+`ROR_RATE_LIMITS`; see the [settings guide](../guide/settings.md).
 
 ## Quick start
 
 ```python
 import asyncio
+
 from bibliofabric.ror import RorClient
 
 
-async def main():
+async def main() -> None:
     async with RorClient() as client:
         org = await client.organizations.get("006hf6230")
-        print(org.display_name, org.status)
+        print(org.id, org.display_name, org.types)
 
         page = await client.organizations.search(query="university of twente")
-        print(page.total, [org.display_name for org in page.results])
+        print(page.total, "matches")
+        for org in page.results[:3]:
+            print(" ", org.id, org.display_name)
 
-        chosen = [
-            match.organization
-            for match in await client.organizations.match_affiliation(
-                "University of Twente, Enschede, Netherlands"
-            )
-            if match.chosen
-        ]
-        print(chosen[0].id)
+        matches = await client.organizations.match_affiliation(
+            "Univ. of Twente, Enschede, Netherlands"
+        )
+        chosen = next(m for m in matches if m.chosen)
+        print("chosen:", chosen.organization.display_name, chosen.score)
 
 
 asyncio.run(main())
 ```
 
-`client.organizations` exposes `get()`, `exists()`, `search()`, `iterate()`, `collect()`, `first()`, and `count()`, plus `match_affiliation()`, `find_by_external_id()`, and `find_by_funder_doi()`. `client.dumps` lists the registry dumps on Zenodo and downloads one.
+```text
+https://ror.org/006hf6230 University of Twente ['education', 'funder']
+37727 matches
+  https://ror.org/006hf6230 University of Twente
+  https://ror.org/03aw6s792 GGD Twente
+  https://ror.org/04gpf9b23 Kennispunt Twente
+```
 
-## Sync usage
-
-`RorSyncClient` is generated from the async source and behaves the same. The sync client uses plain `httpx.Client` and never starts or touches an event loop, so it works in scripts, in Jupyter, in threads, and when called from inside a running event loop.
+## Sync quick start
 
 ```python
 from bibliofabric.ror import RorSyncClient
 
 with RorSyncClient() as client:
     org = client.organizations.get("https://ror.org/006hf6230")
-    print(org.display_name)
+    print(org.display_name, org.established)
 
     for org in client.organizations.iterate(
-        {"types": ["education", "nonprofit"], "country.country_code": "NL"}, limit=200
+        {"types": ["education", "nonprofit"], "country.country_code": "NL"}, limit=3
     ):
-        print(org.id, org.established)
+        print(org.id, org.display_name)
 ```
 
-## Settings
+```text
+University of Twente 1961
+https://ror.org/02ahxbh87 Biomedical Primate Research Centre
+https://ror.org/05dyc0249 Papageno Foundation
+https://ror.org/00m3dfd98 VitaValley Foundation
+```
 
-`RorSettings` loads from environment variables prefixed with `ROR_` and from a `.env` file in the working directory. `ROR_MAX_REQUESTS_PER_SECOND` (default 6) and `ROR_MAX_CONCURRENCY` (default 5) set the request pace. Requests to Zenodo, which lists the data dumps, run in their own rate class: `ROR_RATE_LIMITS` is a JSON object of requests per second per class and defaults to `{"zenodo": 0.5}`, because the anonymous Zenodo search accepts 30 requests per minute. A `ROR_MAX_REQUESTS_PER_SECOND` that you set applies to every class, unless you also set `ROR_RATE_LIMITS`. The shared fields of `bibliofabric.config.BaseApiSettings` also apply, such as `ROR_TIMEOUT`, `ROR_MAX_RETRIES`, `ROR_MAX_RETRY_WAIT`, and `ROR_USER_AGENT`.
+Use the sync client in scripts, notebooks, or threads; it never starts or
+touches an event loop. See
+[async and sync clients](../guide/async-sync.md) for when each fits.
+Both variants take the same parameters and raise the same errors.
+
+## What the client offers
+
+| Attribute | Returns | Methods | `get()` accepts |
+|---|---|---|---|
+| `client.organizations` | `Organization` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, plus `match_affiliation`, `find_by_external_id`, `find_by_funder_doi` | bare id, `https://ror.org/<id>`, or `ror.org/<id>` |
+| `client.dumps` | `RorDump` release records | `list`, `latest`, `download` | none (no id lookup) |
+
+Pages hold 20 records and the API serves pages 1 to 500, so one query
+reaches at most 10,000 records; a query that needs page 501 raises
+`ConfigurationError`. ROR has no sort, field selection, cursor, or page-size
+parameter, and passing any of them raises `ConfigurationError` without a
+request. `batch_get` is disabled because the API has no multi-id route.
+`search()` gains `advanced=` (an Elasticsearch query string) and
+`all_status=` (include inactive and withdrawn records). `heartbeat()` on the
+client calls the health check.
 
 ## Examples
 
 Runnable scripts live in
 [packages/bibliofabric/examples/ror](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/ror):
-`quickstart.py` for fetch, search, and iteration, `affiliation_matching.py`
-for the affiliation matcher and the FundRef lookup, and `dumps.py` for
-listing dump releases with `RorSyncClient`.
 
-## Where to go next
+- [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/ror/quickstart.py): fetch, filtered search, and bounded iteration.
+- [`affiliation_matching.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/ror/affiliation_matching.py): the affiliation matcher and the FundRef lookup.
+- [`dumps.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/ror/dumps.py): list dump releases with the sync client.
 
-- [Organizations](organizations.md) covers records, search, filters, affiliation matching, and the identifier lookup.
-- [Data dumps](dumps.md) covers the Zenodo dumps and how to read all 150,000 records.
-- [Upstream quirks](upstream-quirks.md) lists what the live API does differently from its documentation.
-- The [API reference](reference.md) is generated from the source.
+## Next
+
+- [Organizations](organizations.md): records, search, filters, affiliation matching, and identifier lookups.
+- [Data dumps](dumps.md): the Zenodo releases and how to read all records.
+- [Upstream quirks](upstream-quirks.md): rejected requests that answer HTTP 200 and other live behavior.
+- [API reference](reference.md): every public class generated from the source.

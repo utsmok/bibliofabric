@@ -46,6 +46,11 @@ To veto retries, override `is_retryable(response)` on the client. A non-
 retryable 429 surfaces immediately as `RateLimitError`:
 
 ```python
+import httpx
+
+from bibliofabric import BaseApiClient
+
+
 class FooClient(BaseApiClient):
     def is_retryable(self, response: httpx.Response) -> bool:
         if response.status_code == 429:

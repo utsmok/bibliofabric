@@ -5,6 +5,11 @@ validation. Both use `BeforeValidator`, so coercion happens before core
 validation and defaults still apply when the API omits the field.
 
 ```python
+from pydantic import BaseModel
+
+from bibliofabric import SafeList, SafeStr
+
+
 class Container(BaseModel):
     name: SafeStr = ""
     keywords: SafeList[str] = []

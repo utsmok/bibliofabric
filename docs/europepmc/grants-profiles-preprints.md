@@ -1,54 +1,103 @@
 # Grants, profiles, and preprints
 
-## Grants (the Grist API)
+This page covers three smaller resources: the grants (Grist) API, the profile endpoint, and the preprint-scoped search. It assumes the client from the first block; later blocks reuse it.
 
-`client.grants` talks to the [grants RESTful (Grist) API](https://europepmc.org/GristAPI), a separate service that holds the grants of the Europe PMC funders.
+```python
+import asyncio
+
+from bibliofabric.europepmc import EuropePmcClient
+
+client = EuropePmcClient()
+```
+
+## Search the grants database
+
+`client.grants` talks to the [grants RESTful (Grist) API](https://europepmc.org/GristAPI), which holds the grants of the Europe PMC funders.
 
 ```python
 response = await client.grants.search("malaria", page=1)
-print(response.hit_count)  # the API reports it as a string
-for record in response.record_list.record:
-    print(record.grant.id, record.grant.funder.name, record.person.family_name)
-
-async for record in client.grants.iterate("ga:Wellcome Trust", limit=10):
-    print(record.grant.id, record.person.family_name)  # limit counts records
+print("hit_count:", response.hit_count)
+record = response.record_list.record[0]
+print("grant:", record.grant.id, record.grant.funder.name)
+print("person:", record.person.family_name)
 ```
 
-`search` returns the typed `GrantsResponse` envelope; the route pages with
-`page` and has no page-size parameter. `iterate` walks pages until the
-record list empties and yields `GrantRecord`s one by one; `limit` bounds the
-number of records (it counted pages in earlier builds), `limit=0` sends no
-request, and a negative `limit` raises `ConfigurationError`. Grist wants
-the parameters glued to the query path
-(`get/query=malaria&format=json&page=1`); the client builds that URL and
-never sends a `?` query string, which the route answers with 406.
+```text
+hit_count: 1739
+grant: 346897 Wellcome Trust
+person: Masiga
+```
 
-## Profiles
+`hit_count` arrives as a string and the model keeps it that way. The route pages with `page` and has no page-size parameter; each page carries a fixed number of records, and the upstream repeats some records inside a page. `iterate()` walks pages until the record list empties and yields `GrantRecord` objects one by one; `limit` bounds the number of records, `limit=0` sends no request, and a negative `limit` raises `ConfigurationError`.
+
+```python
+count = 0
+async for record in client.grants.iterate("malaria", limit=3):
+    count += 1
+    print("grant:", record.grant.id, record.grant.funder.name)
+print("iterated:", count)
+```
+
+```text
+grant: 346897 Wellcome Trust
+grant: 346897 Wellcome Trust
+grant: 346897 Wellcome Trust
+iterated: 3
+```
+
+The repeated id comes from the upstream page: the Grist service lists the same grant record more than once inside a page, and the client passes records through unchanged. On 2026-11-29 the field query `ga:Wellcome Trust`, which older documentation suggests, answered `hit_count: "0"`, while free-text queries worked; see [upstream quirks](upstream-quirks.md).
+
+## Profile a query
+
+`profile()` reports how many articles match a query per source (`MED`, `PMC`, `PPR`, and others), publication type, and subset. It is one request, not paged.
 
 ```python
 response = await client.profiles.profile('AUTH:"Kucsko G"')
 for source in response.profile_list.source:
-    print(source.name, source.count)
+    print("profile:", source.name, source.count)
 ```
 
-`profile` is one request, not paged: it reports the article counts per
-source (`MED`, `PMC`, `PPR`, and others), publication type, and subset for a
-query. `profile_type` accepts `all`, `lite`, or `core`; `synonym=True`
-expands MeSH synonyms.
+```text
+profile: AGR 0
+profile: CBA 0
+profile: CTX 0
+profile: ETH 0
+profile: HIR 0
+profile: MED 6
+profile: PAT 0
+profile: PMC 0
+profile: PPR 0
+```
 
-## Preprints
+The query is a Europe PMC query string, usually an author query such as `'AUTH:"Kucsko G"'` or a grant query. `profile_type` accepts `all` (the default), `lite`, or `core`, and `synonym=True` expands query terms with MeSH synonyms. `client.profiles.fields()` and `client.search.fields()` both return the searchable index terms, 143 of them on 2026-11-29.
 
-Europe PMC indexes preprints under the `PPR` source. `client.preprints` is
-the search resource scoped to that source: it wraps every query in
-`SRC:PPR AND (...)`, with the caller query parenthesized so its `OR`
-branches stay inside the scope. Every entry point applies the scope,
-including `count()`, `search_post()`, and `iterate_post()`. A single
-preprint record comes from `client.articles.get("PPR:PPR324115")`.
+## Search preprints only
+
+Europe PMC indexes preprints under the `PPR` source. `client.preprints` is the search resource scoped to that source: it wraps every query in `SRC:PPR AND (...)`, with the caller query parenthesized so its `OR` branches stay inside the scope. Every entry point applies the scope, including `count()`, `search_post()`, and `iterate_post()`.
 
 ```python
-page = await client.preprints.search(query="nanodiamond", page_size=25)
-print(page.total, page.results[0].source)  # PPR
+page = await client.preprints.search(query="nanodiamond", page_size=3)
+print("total:", page.total)
+print("sources:", {record.source for record in page.results})
 
-async for record in client.preprints.iterate(page_size=100):
-    print(record.id)
+total = await client.preprints.count(query="TITLE:novel")
+print("count:", total)
+
+count = 0
+async for record in client.preprints.iterate(page_size=10, limit=3):
+    count += 1
+    print("ppr:", record.id, record.title)
+print("iterated:", count)
 ```
+
+```text
+total: 57
+sources: {'PPR'}
+count: 25371
+ppr: PPR1380554 Domain-general and domain-specific neural mechanis
+ppr: PPR1380548 The fate of social dilemmas under randomly fluctua
+ppr: PPR1380542 p53β, an alternatively spliced isoform of p53, ind
+iterated: 3
+```
+
+The live run that produced this output cut titles at 60 characters. A single preprint record comes from `client.articles.get("PPR:PPR324115")`, because `/search` serves no single-record route.

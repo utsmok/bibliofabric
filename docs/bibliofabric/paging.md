@@ -5,6 +5,8 @@ by all resource clients of that API (or overridden per instance via
 `ResourceClient(..., dialect=...)`).
 
 ```python
+from bibliofabric import QueryDialect
+
 DIALECT = QueryDialect(
     page_size_param="per_page",  # None for unpaged APIs (e.g. OpenCitations)
     max_page_size=200,

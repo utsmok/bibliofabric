@@ -2,32 +2,11 @@
 
 *Samuel Mok // s.mok@utwente.nl*
 
-`bibliofabric` is one package with typed asynchronous and synchronous clients
-for scholarly APIs, on one shared core. The core owns what every such client
-needs: HTTP with retries and throttling, authentication, error mapping, paging,
-batch retrieval, identifier normalization, and typed resource clients. Each
-client is a subpackage named after its source and adds only what is specific
-to its API.
-
-| Subpackage | API |
-|---|---|
-| `bibliofabric` | the core framework (no API of its own) |
-| `bibliofabric.openalex` | OpenAlex |
-| `bibliofabric.openaire` | OpenAIRE Graph API (V4), Scholexplorer |
-| `bibliofabric.crossref` | Crossref REST API and the beta Data Citation API |
-| `bibliofabric.ror` | ROR (research organizations and funders) |
-| `bibliofabric.zenodo` | Zenodo REST API and OAI-PMH |
-| `bibliofabric.datacite` | DataCite REST API and public GraphQL |
-| `bibliofabric.opencitations` | OpenCitations Index and Meta APIs |
-| `bibliofabric.doi` | DOI registration agency lookup, content negotiation, and Handle records |
-| `bibliofabric.semanticscholar` | Semantic Scholar Graph, Recommendations, and Datasets APIs |
-| `bibliofabric.orcid` | ORCID Public API v3.0 |
-| `bibliofabric.europepmc` | Europe PMC REST web services and annotations API |
-| `bibliofabric.wikidata` | Wikidata (action API, REST API, and SPARQL) |
-| `bibliofabric.doaj` | DOAJ (open access journals and articles) |
-| `bibliofabric.issn` | ISSN Portal |
-| `bibliofabric.arxiv` | arXiv API |
-| `bibliofabric.rxiv` | bioRxiv and medRxiv API |
+`bibliofabric` is one package with sixteen clients for scholarly metadata
+APIs. A client fetches records from one source as typed models, with plain
+Python calls. Every client comes in an async version and a sync version that
+share the same methods, and all of them stand on one core that handles HTTP,
+retries, rate limits, paging, and error mapping.
 
 ## Installation
 
@@ -41,131 +20,88 @@ Requires Python 3.12 or newer. The clients `aireloom`, `aletheca`, and
 [migration guide](https://utsmok.github.io/bibliofabric/migration/) lists
 every rename.
 
-## Using a client
-
-Every client ships an async client (`<Source>Client`) and a generated sync
-twin (`<Source>SyncClient`) with the same API:
+## Use a client
 
 ```python
-from bibliofabric.openalex import OpenAlexClient, OpenAlexSyncClient, WorksFilters
+from bibliofabric.crossref import CrossrefSyncClient
 
-filters = WorksFilters(publication_year=2024, is_oa=True)
-
-async with OpenAlexClient() as client:
-    page = await client.works.search(filters, query="photosynthesis")
-
-with OpenAlexSyncClient() as client:
-    page = client.works.search(filters, query="photosynthesis")
+with CrossrefSyncClient() as client:
+    work = client.works.get("10.1038/nature12373")
+    print(work.primary_title)
 ```
 
-The sync client uses `httpx.Client`, `time.sleep`, and threads; it never
+The script prints `Nanometre-scale thermometry in a living cell`. The async
+client makes the same calls with `await`:
+
+```python
+import asyncio
+
+from bibliofabric.crossref import CrossrefClient
+
+
+async def main() -> None:
+    async with CrossrefClient() as client:
+        work = await client.works.get("10.1038/nature12373")
+        print(work.primary_title)
+
+
+asyncio.run(main())
+```
+
+The sync client uses `httpx.Client`, `time.sleep`, and threads. It never
 starts an event loop, so it works in plain scripts, in Jupyter, and inside a
-running event loop. Each client documents its endpoints, filters, credentials,
-and the quirks of its upstream API at
+running event loop.
+
+The [Quick start](https://utsmok.github.io/bibliofabric/quickstart/) continues
+with search, paging, and error handling. The guide
+[What every client gives you](https://utsmok.github.io/bibliofabric/guide/)
+explains the methods that all clients share, and every client has its own
+quick start and guide at
 [utsmok.github.io/bibliofabric](https://utsmok.github.io/bibliofabric/).
 
-## Building a client
+## Clients
 
-A client defines four things: a settings subclass, a response unwrapper, a
-query dialect, and one `ResourceClient` subclass per endpoint.
+Each client is a subpackage of `bibliofabric`, named after its source. No
+client needs a key to start. Where a key exists, the table names the variable
+that holds it.
 
-```python
-from bibliofabric import (
-    BaseApiClient,
-    BaseApiSettings,
-    QueryDialect,
-    ResourceClient,
-    ResponseUnwrapper,
-)
-from pydantic import BaseModel
-from pydantic_settings import SettingsConfigDict
+| Client | Import | What you get | Key |
+|---|---|---|---|
+| [OpenAlex](https://utsmok.github.io/bibliofabric/openalex/) | `bibliofabric.openalex` | works, authors, sources, institutions, topics, funders, and the citation graph | free key recommended, `OPENALEX_API_KEY` |
+| [OpenAIRE](https://utsmok.github.io/bibliofabric/openaire/) | `bibliofabric.openaire` | research products, projects, organizations, data sources, persons, and links between publications and data | none, `OPENAIRE_CLIENT_ID` and `OPENAIRE_CLIENT_SECRET` for a larger quota |
+| [Crossref](https://utsmok.github.io/bibliofabric/crossref/) | `bibliofabric.crossref` | works, journals, funders, members, prefixes, licenses, and the beta data citation index | none, `CROSSREF_MAILTO` for the faster pool |
+| [ROR](https://utsmok.github.io/bibliofabric/ror/) | `bibliofabric.ror` | research organizations and funders, with search and bulk data dumps | none |
+| [Zenodo](https://utsmok.github.io/bibliofabric/zenodo/) | `bibliofabric.zenodo` | records, files, communities, vocabularies, and OAI-PMH harvesting | none, `ZENODO_API_TOKEN` for private records |
+| [DataCite](https://utsmok.github.io/bibliofabric/datacite/) | `bibliofabric.datacite` | DOIs, clients, providers, repositories, prefixes, events, and GraphQL | none |
+| [OpenCitations](https://utsmok.github.io/bibliofabric/opencitations/) | `bibliofabric.opencitations` | citation links between DOI-identified publications, and their metadata | none |
+| [DOI](https://utsmok.github.io/bibliofabric/doi/) | `bibliofabric.doi` | the registration agency of a DOI, metadata as CSL, DataCite, or Schema.org, and Handle records | none |
+| [Semantic Scholar](https://utsmok.github.io/bibliofabric/semanticscholar/) | `bibliofabric.semanticscholar` | papers, authors, citations, references, recommendations, datasets, snippets, and patents | key recommended, `SEMANTICSCHOLAR_API_KEY` |
+| [ORCID](https://utsmok.github.io/bibliofabric/orcid/) | `bibliofabric.orcid` | researcher records with works, employment, education, and peer reviews | none, `ORCID_ACCESS_TOKEN` for a larger quota |
+| [Europe PMC](https://utsmok.github.io/bibliofabric/europepmc/) | `bibliofabric.europepmc` | articles, full text, citations, references, annotations, grants, and preprints | none |
+| [Wikidata](https://utsmok.github.io/bibliofabric/wikidata/) | `bibliofabric.wikidata` | entities, claims, search, site links, lexemes, and SPARQL | none |
+| [DOAJ](https://utsmok.github.io/bibliofabric/doaj/) | `bibliofabric.doaj` | open access journals and articles | none |
+| [ISSN Portal](https://utsmok.github.io/bibliofabric/issn/) | `bibliofabric.issn` | ISSN records and title word abbreviations | none |
+| [arXiv](https://utsmok.github.io/bibliofabric/arxiv/) | `bibliofabric.arxiv` | preprints by query, with paging | none |
+| [bioRxiv and medRxiv](https://utsmok.github.io/bibliofabric/rxiv/) | `bibliofabric.rxiv` | preprints, their versions, the articles they became, funders, and usage statistics | none |
 
+## What every client does the same way
 
-class FooSettings(BaseApiSettings):
-    model_config = SettingsConfigDict(
-        env_prefix="FOO_", env_file=".env", extra="ignore"
-    )
+Every client shares one set of methods, so you learn them once. `get()`
+fetches one record. `search()` returns one page, and `iterate()`, `collect()`,
+`first()`, and `count()` work with the whole result set. `batch_get()` fetches
+many records at once. Clients read their settings from environment variables,
+accept identifiers such as DOIs in several forms, raise typed exceptions, and
+retry after a rate limit on their own.
 
+## Build a client on the core
 
-class Work(BaseModel):
-    id: str = ""
-    title: str = ""
-    doi: str | None = None
-
-
-class FooUnwrapper:
-    """Unwraps the Foo API envelope: {"results": [...], "total": n}."""
-
-    def results(self, body):
-        return body.get("results", [])
-
-    def item(self, body):
-        return body
-
-    def total(self, body):
-        return body.get("total")
-
-    def next_cursor(self, body):
-        return body.get("next_cursor")
-
-    def meta(self, body):
-        return {k: v for k, v in body.items() if k != "results"}
-
-
-DIALECT = QueryDialect(
-    page_size_param="per_page",
-    max_page_size=200,
-    query_param="search",
-    select_param="select",
-)
-
-
-class Works(ResourceClient[Work]):
-    path = "works"
-    model = Work
-    dialect = DIALECT
-
-
-class FooClient(BaseApiClient):
-    def __init__(self, settings=None, auth=None):
-        super().__init__(
-            base_url="https://api.foo.org/v1",
-            settings=settings or FooSettings(),
-            unwrapper=FooUnwrapper(),
-            auth=auth,
-        )
-        self.works = Works(self)
-```
-
-Using the client:
-
-```python
-async with FooClient() as client:
-    work = await client.works.get("W123")  # 404 raises NotFoundError
-    page = await client.works.search(query="algae")  # returns Page[Work]
-    async for work in client.works.iterate(page_size=100, limit=500):
-        ...
-    count = await client.works.count()
-    batch = await client.works.batch_get(["W1", "W2", "W3"])
-```
-
-`get()`, `search()`, and `count()` return typed results; iteration supports
-cursor, page, and offset paging depending on the dialect. Errors, retries, and
-limits are described in the [errors page](https://utsmok.github.io/bibliofabric/bibliofabric/errors/).
-
-Every client built on the framework also gets a generated sync twin. Sync
-classes follow the `FooClient` -> `FooSyncClient` naming rule:
-
-```python
-with FooSyncClient() as client:
-    work = client.works.get("W123")
-    page = client.works.search(query="algae")
-    for work in client.works.iterate(page_size=100, limit=500):
-        ...
-```
-
-The [building a client guide](https://utsmok.github.io/bibliofabric/bibliofabric/writing-a-client/)
-walks through adding a client to this package.
+A client for a source that isn't covered yet defines four things: a settings
+subclass, a response unwrapper, a query dialect, and one `ResourceClient`
+subclass per endpoint. The sync twin is generated from the async code. The
+[guide to building a client](https://utsmok.github.io/bibliofabric/bibliofabric/writing-a-client/)
+walks through every step with a complete example, and the pages next to it
+describe the core (`BaseApiClient`, `QueryDialect`, `Page`, and the exception
+hierarchy).
 
 ## Contributing and license
 

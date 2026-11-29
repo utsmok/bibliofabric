@@ -84,6 +84,62 @@ Each resource client inherits the generic operations of `bibliofabric.ResourceCl
         - item_path
         - exists
 
+## Record and section models
+
+The record models re-export from the top-level package
+(`from bibliofabric.orcid import OrcidRecord, Person, ...`); the ones
+below are the entry points callers hold most often.
+
+::: bibliofabric.orcid.models.OrcidRecord
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.orcid.models.Person
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.orcid.models.PersonalDetails
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.orcid.models.History
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.orcid.models.ActivitiesSummary
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.orcid.models.WorksSection
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.orcid.models.Work
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.orcid.models.Funding
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.orcid.models.ExpandedResult
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.orcid.models.SolrResult
+    options:
+      heading_level: 3
+      show_source: false
+
 ## Values and helpers
 
 ::: bibliofabric.orcid.models.values.TextValue

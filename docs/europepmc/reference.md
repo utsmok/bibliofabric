@@ -113,6 +113,31 @@ Generated from the source with mkdocstrings.
       heading_level: 3
       show_source: false
 
+::: bibliofabric.europepmc.ArticleAnnotations
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.europepmc.FieldsResponse
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.europepmc.EvaluationsResponse
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.europepmc.LabsLinksResponse
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.europepmc.StatusUpdateResponse
+    options:
+      heading_level: 3
+      show_source: false
+
 ::: bibliofabric.europepmc.DataLinksResponse
     options:
       heading_level: 3
@@ -121,6 +146,26 @@ Generated from the source with mkdocstrings.
 ## Helpers
 
 ::: bibliofabric.europepmc.split_article_id
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.europepmc.ResultType
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.europepmc.PPR_SOURCE
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.europepmc.get_settings
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.europepmc.EuropePmcUnwrapper
     options:
       heading_level: 3
       show_source: false

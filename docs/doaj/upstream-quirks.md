@@ -23,7 +23,7 @@ The search query is a path segment. A missing query is not allowed as an empty s
 - Wildcards answer 400 with "Query contains disallowed Lucene features". The documentation also disables regex, fuzzy (`~`), and proximity searches.
 - `issn:1932-6203` finds PLoS ONE, which carries it as an eISSN, so the field covers both ISSN kinds.
 - A syntactically strange query such as `title:::x` does not error; it answers 200 with 27 results.
-- `sort` takes `field` or `field:direction` and is echoed in the envelope. An unknown sort field answers 400. Sorting articles by `bibjson.year` answers 400 (verified 2026-11-27); `title:asc` on journals sorts case-insensitively.
+- `sort` takes `field` or `field:direction` and is echoed in the envelope. An unknown sort field answers 400. Sorting articles by `bibjson.year` answers 400 (verified 2026-11-27), and on 2026-11-29 the dot notation `bibjson.title:asc` answered 400 on journals too, while the short name `title:asc` sorted case-insensitively. A sort on a match-all query (`*`) also answered 400 on 2026-11-29.
 
 ## Identifier lookups go through search
 

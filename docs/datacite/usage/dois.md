@@ -1,110 +1,177 @@
 # DOIs
 
-The `dois` resource reads [DataCite DOI records](https://support.datacite.org/docs/api-get-lists). Anonymous reads see `findable` records only; `registered` and `draft` states need a login.
+The `dois` resource reads [DataCite DOI records](https://support.datacite.org/reference/get_dois.md).
+Anonymous reads see `findable` records only; `registered` and `draft`
+states need a login. This page shows the calls you will use most; the
+[search guide](../../guide/search.md) explains `query`, `sort`, and
+`select` in detail, and [paging](../../guide/paging.md) covers
+`iterate()`, `collect()`, `first()`, and `count()`.
 
-## Fetching one DOI
+## Get a DOI
+
+The snippets of this page run top to bottom with top-level `await`, so
+you can paste them into Jupyter or an async REPL, or wrap them in
+`asyncio.run()`. The first block creates the client every later block
+reuses.
+
+`get()` accepts a bare DOI, a `doi:` prefix, and `https://doi.org/`
+links, in any case, and normalizes them to the bare lowercase form. The
+helpers `title`, `resource_type`, `client_id`, and `provider_id` read
+the fields callers need most; usage counters such as `citationCount`
+arrive with every record.
 
 ```python
+from bibliofabric.datacite import DataCiteClient
+
+client = DataCiteClient()
+
 doi = await client.dois.get("10.5438/0012")
-doi.title
-doi.resource_type  # resourceTypeGeneral, for example "Text"
-doi.publicationYear
-doi.client_id  # repository account that registered the DOI
-doi.provider_id  # DataCite member behind that account
-doi.creators[0].name
-doi.relationships["references"]
+print(doi.doi, "|", doi.title)
+print("   type:", doi.resource_type, "| year:", doi.publicationYear)
+print("   client:", doi.client_id, "| provider:", doi.provider_id)
+print("   cited:", doi.citationCount, "| state:", doi.state)
+
+alias = await client.dois.get("https://doi.org/10.5438/0012")
+print("via URL:", alias.doi)
 ```
 
-`get()` accepts bare DOIs and `https://doi.org/` links, in any case.
-`exists()` answers `True` or `False` with one `HEAD` request. An unknown DOI
-raises `NotFoundError`.
+```text
+10.5438/0012 | DataCite Metadata Schema Documentation for the Publication and Citation of Research Data v4.0
+   type: Text | year: 2016
+   client: datacite.datacite | provider: datacite
+   cited: 10 | state: findable
+via URL: 10.5438/0012
+```
 
-## Searching
+An unknown DOI raises `NotFoundError`, and `exists()` answers `True` or
+`False` with a single request.
 
 ```python
-page = await client.dois.search(
-    {"client-id": "cern.zenodo", "resource-type-id": "dataset"},
-    query="photosynthesis",
-    sort="-updated",
-    select=["doi", "titles", "publicationYear"],
-    page_size=100,
-)
-page.total, page.results, page.next_cursor, page.meta
+print(await client.dois.exists("10.5438/0012"))
+
+try:
+    await client.dois.get("10.9999/nope")
+except Exception as error:
+    print(type(error).__name__)
 ```
 
-`search()` pages with `page[number]`, which DataCite limits to the first
-10,000 records of a query. `page.meta` carries the raw envelope with its
-facet counts.
+```text
+True
+NotFoundError
+```
 
-### Filters
+## Search with filters
 
-Pass a `DoiFilters` model or a plain mapping. Values that are lists join
-with commas, which DataCite reads as OR; different keys AND.
+`search()` takes a `DoiFilters` model or a plain mapping, a free-text
+`query`, and paging arguments. List values in a filter join with commas,
+which DataCite reads as OR; different keys AND. `page.meta` keeps the raw
+envelope with its totals.
 
 ```python
 from bibliofabric.datacite import DoiFilters
 
-filters = DoiFilters(
-    prefix=["10.5438", "10.5281"],
-    resource_type_id="text",
-    schema_version="4",
-    affiliation_id="https://ror.org/006hf6230",
-    funded_by="https://ror.org/01cwqze88",
-    created="2024,2025",
-    has_affiliation=True,
+page = await client.dois.search(
+    DoiFilters(client_id="cern.zenodo", resource_type_id="dataset"),
+    query="photosynthesis",
+    sort="-updated",
+    select=["doi", "titles", "publicationYear"],
+    page_size=5,
 )
-page = await client.dois.search(filters)
+print(page.total, "total;", len(page.results), "on the page")
+first = page.results[0]
+print("first:", first.doi, first.publicationYear)
+print("envelope meta:", page.meta["meta"])
+```
+
+```text
+1011 total; 5 on the page
+first: 10.5281/zenodo.24636016 2026
+envelope meta: {'total': 1011, 'totalPages': 203, 'page': 1}
 ```
 
 DataCite silently ignores unknown query parameters, so a typo in a mapping
-returns an unfiltered result. The typed model fields are the safety net.
-Date filters take years, not ISO timestamps.
+returns an unfiltered result instead of an error. The typed `DoiFilters`
+fields are the safety net, because an unknown field name raises there.
+Date filters such as `created` and `published` take years, not ISO
+timestamps. Numbered paging reaches the first 10,000 records of a query;
+beyond that the client raises `ConfigurationError` before sending a
+request the API would answer with the wrong page.
 
-### Paging deep result sets
+## Page past the 10,000 record limit
 
-`iterate()` and `collect()` walk with `page[cursor]`, which has no depth
-limit. Cursor walks always run in `created` ascending order, whatever
-`sort` says.
+`iterate()` and `collect()` walk the `page[cursor]` that DataCite serves
+with no depth limit. A cursor walk always sorts by `created` ascending,
+whatever `sort` says. `count()` returns the total with a one-record
+request.
 
 ```python
-async for record in client.dois.iterate(filters):
-    ...
+seen = [
+    record.doi async for record in client.dois.iterate({"prefix": "10.5438"}, limit=12)
+]
+print(len(seen), "records;", seen[0], "...", seen[-1])
 
-records = await client.dois.collect(filters, limit=1000)
+records = await client.dois.collect({"prefix": "10.5438"}, limit=8)
+print(len(records), "records collected")
+
+total = await client.dois.count({"prefix": "10.5438"})
+print(total, "records in the prefix")
 ```
 
-`count()` returns `meta.total` with a one-record request.
+```text
+12 records; 10.5438/0001 ... 10.5438/0012
+8 records collected
+450 records in the prefix
+```
 
-## Per-DOI activities
+## Read the activities of a DOI
+
+`activities(doi)` returns the provenance trail of one DOI, newest first,
+as `DataCiteActivity` records. The method pages the route itself and stops
+at 10,000 records. The global `/activities` route sits on
+`client.activities` with the usual search methods.
 
 ```python
 activities = await client.dois.activities("10.5438/0012")
-activities[0].action  # "create", "update"
-activities[0].version
-activities[0].changes  # attribute name -> [old, new]
+print(len(activities), "activities")
+if activities:
+    print(activities[0].action, activities[0].prov_generated_at_time)
 ```
 
-`activities()` numbers the route's pages itself and stops at the first
-10,000 records (10 pages of 1000), the limit DataCite puts on numbered
-paging. A body without a usable `meta.total` raises `ValidationError`.
+```text
+2 activities
+update 2025-06-09T21:05:58.967Z
+```
 
-The global `/activities` route is available through `client.activities` with
-the same generic operations. The `prov:*` attribute keys are typed
-`prov_*` fields on `DataCiteActivity` (`prov_was_generated_by`,
-`prov_generated_at_time`, `prov_was_derived_from`,
-`prov_was_attributed_to`); anything else DataCite adds lands in
-`model_extra`.
+The `prov:*` attribute keys of the API are typed `prov_*` fields
+(`prov_was_generated_by`, `prov_generated_at_time`, and friends); keys
+DataCite adds land in `model_extra`.
 
-## Extras the API trims by default
+## Ask for trimmed attributes
 
-DataCite omits some attributes unless the request asks for them. Forward the
-flags with `params=`:
+DataCite omits some attributes unless the request asks for them. Forward
+the flags with `params=`. `detail=true` adds `xml`, the `*OverTime` series,
+and relationship counts; `affiliation=true` and `publisher=true` add
+identifier details that schema 4.3+ records carry.
 
 ```python
-doi = await client.dois.get("10.5438/0012", params={"detail": "true"})
-page = await client.dois.search(params={"affiliation": "true", "publisher": "true"})
+detailed = await client.dois.get("10.5438/0012", params={"detail": "true"})
+print(
+    "xml fetched:",
+    detailed.xml is not None,
+    "| monthly views:",
+    len(detailed.viewsOverTime),
+)
+
+affiliations = await client.dois.get(
+    "10.5438/0012", params={"affiliation": "true", "publisher": "true"}
+)
+print("creator:", affiliations.creators[0].name)
 ```
 
-`detail=true` adds `xml`, `viewsOverTime`, `citationsOverTime`, and the
-relationship counts; `affiliation=true` and `publisher=true` add
-identifier details that schema 4.3+ records carry.
+```text
+xml fetched: True | monthly views: 0
+creator: DataCite Metadata Working Group
+```
+
+This DOI has no affiliation identifiers, so the affiliation list stays
+empty even with the flag set.

@@ -1,81 +1,117 @@
 # Crossref
 
-The Crossref client (`bibliofabric.crossref`) is a Python client for the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), with an async variant and a generated sync twin. It covers the works, journals, funders, members, types, prefixes, and licenses routes with typed Pydantic models, plus the beta [Data Citations API](data-citations.md).
+The Crossref client (`bibliofabric.crossref`) covers the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/): works, journals, funders, members, types, prefixes, and licenses, plus the beta [data citations](data-citations.md) route. Every call returns typed Pydantic models, and every async class has a sync twin.
 
-## Install
+## Credentials
 
-```bash
-uv add bibliofabric
-```
+The API works without credentials. Two optional credentials raise your rate limits:
 
-The Crossref client ships in bibliofabric 0.9.0 and newer. Requires Python 3.12 or newer.
+| Credential | How to set it | What it does |
+|---|---|---|
+| Polite pool email | `CrossrefClient(mailto=...)` or `CROSSREF_MAILTO` | Sent as a `mailto` query parameter; Crossref asks for a contact email |
+| Metadata Plus key | `CrossrefClient(plus_token=...)` or `CROSSREF_PLUS_TOKEN` | Sent as a `crossref-api-key` header; the highest rate limits |
+
+A `plus_token` replaces `mailto` when both are set. Without credentials the client runs in the public pool at 1 request per second for list routes. The settings class `CrossrefSettings` reads both from the environment; see [Settings](../guide/settings.md).
 
 ## Quick start
 
 ```python
 import asyncio
 
-from bibliofabric.crossref import CrossrefClient
+from bibliofabric.crossref import CrossrefClient, WorksFilters
 
 
 async def main() -> None:
-    async with CrossrefClient(mailto="you@example.org") as client:
+    async with CrossrefClient() as client:
         work = await client.works.get("10.1038/nature12373")
-        print(work.primary_title)
+        print(work.doi, "-", work.primary_title)
+        print("cited by", work.is_referenced_by_count)
 
         page = await client.works.search(
-            query="proteomics", select=["DOI", "title"], page_size=5
+            WorksFilters(type="journal-article", has_abstract=True),
+            query="proteomics",
+            sort="is-referenced-by-count:desc",
+            select=["DOI", "title", "is-referenced-by-count"],
+            page_size=5,
         )
-        for work in page.results:
-            print(work.doi, work.primary_title)
+        print("total:", page.total)
+        for w in page.results:
+            print(" ", w.doi, w.is_referenced_by_count, w.primary_title)
 
 
 asyncio.run(main())
 ```
 
-`search()` returns a `Page` with `.results` (typed models), `.total`, `.next_cursor`, and `.meta` (the response envelope minus the results).
+The script reads `CROSSREF_MAILTO` from the environment (or a `.env` file in the working directory) on its own, so a client created with no arguments lands in the polite pool when that variable is set. `search()` returns a `Page` with `.results` (typed models), `.total`, `.next_cursor`, and `.meta` (the response envelope minus the results).
 
-## Sync usage
-
-Every class has a generated sync twin: `CrossrefClient` pairs with `CrossrefSyncClient`, and each resource class pairs with a `Sync`-prefixed twin (`WorksResource` -> `SyncWorksResource`). Both variants take the same parameters, raise the same errors, retry and page the same way, and enforce the same per-class rate limits.
-
-```python
-from bibliofabric.crossref import CrossrefSyncClient
-
-with CrossrefSyncClient(mailto="you@example.org") as client:
-    work = client.works.get("10.1038/nature12373")
-    page = client.works.search(query="proteomics", select=["DOI", "title"], page_size=5)
-    for work in page.results:
-        print(work.doi, work.primary_title)
+```text
+10.1038/nature12373 - Nanometre-scale thermometry in a living cell
+cited by 1879
+total: 20629
+  10.1093/nar/gkab1038 6453 The PRIDE database resources in 2022: a hub for mass spectrometry-based proteomics evidences
+  10.1093/bioinformatics/btq054 4736 Skyline: an open source document editor for creating and analyzing targeted proteomics experiments
+  10.1016/j.gpb.2015.08.002 2143 PacBio Sequencing and its Applications
+  10.1093/bioinformatics/btn323 2002 ProteoWizard: open source software for rapid proteomics tools development
+  10.1016/s1672-0229(10)60008-3 1962 KaKs_Calculator 2.0: A Toolkit Incorporating Gamma-Series Methods and Sliding Window Strategies
 ```
 
-The sync client uses `httpx.Client`, `time.sleep`, and threads, and never starts or touches an event loop, so it works in plain scripts, in Jupyter, and when called from inside a running event loop. See [Sync usage](../bibliofabric/sync.md) for when to pick which variant.
+Totals and citation counts move as Crossref re-indexes, so your numbers will differ a little.
 
-## Credentials
+## Sync quick start
 
-The Crossref API needs no authentication. Two optional credentials change how requests are sent:
+The generated twin `CrossrefSyncClient` has the same resources and methods and works in plain scripts, in Jupyter, and inside a running event loop. See [Async and sync clients](../guide/async-sync.md) for when to pick which.
 
-| Credential | How to set it | What it does |
-|---|---|---|
-| Polite pool email | `mailto=` or `CROSSREF_MAILTO` | Sent as a `mailto` query parameter; raises your rate limits |
-| Metadata Plus key | `plus_token=` or `CROSSREF_PLUS_TOKEN` | Sent as a `crossref-api-key: Bearer <key>` header |
+```python
+from bibliofabric.crossref import CrossrefSyncClient, WorksFilters
 
-A `plus_token` replaces `mailto` as the credential when both are set. An explicit `auth_strategy=` argument overrides both.
+with CrossrefSyncClient() as client:
+    work = client.works.get("10.1038/nature12373")
+    print(work.doi, "-", work.primary_title)
 
-When rate limits are not explicitly configured, `CrossrefClient` applies pool-aware defaults (Public: `5/1` req/s, Polite: `10/3` req/s, Metadata Plus: `50/50` req/s for the `single`/`list` classes; the `datacitations` class runs at 3 req/s in every pool) and tracks Crossref's `x-api-pool` / `x-rate-limit-*` / `x-rate-limit` response headers via `client.last_pool` and `client.last_rate_limit_headers`.
+    page = client.works.search(
+        WorksFilters(type="journal-article", has_abstract=True),
+        query="proteomics",
+        sort="is-referenced-by-count:desc",
+        select=["DOI", "title", "is-referenced-by-count"],
+        page_size=5,
+    )
+    for w in page.results:
+        print(" ", w.doi, w.primary_title)
+```
+
+The output is the same as the async script's.
+
+## What the client offers
+
+| Attribute | Returns | Common methods | Extra helpers |
+|---|---|---|---|
+| `client.works` | `Work` | `get`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get` | `exists`, `agency`, `latest_version`, `batch_get_by_doi`, `facets`, `sample`; `Work.retractions`, `Work.is_retracted` |
+| `client.journals` | `Journal` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `dois_by_year`, `works(issn)` |
+| `client.funders` | `Funder` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `descendants`, `works(doi, include_descendants=)` |
+| `client.members` | `Member` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `works(id)` |
+| `client.types` | `CrossRefType` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` (one unpaged fetch) | `works(type_id)` |
+| `client.prefixes` | `Prefix` | `get`, `exists` only; `search`, `count`, `iterate` raise `ConfigurationError` | `works(prefix)` |
+| `client.licenses` | `License` | `search`, `iterate`, `collect`, `first`, `count`; `get`, `exists` raise `ConfigurationError` | none |
+| `client.data_citations` | `DataCitation` (beta) | `search`, `iterate`, `collect`, `first`, `count` | 0-based page numbers; see [data citations](data-citations.md) |
+
+`batch_get` works on `client.works` and on the scoped works resources such
+as `client.journals.works(issn)`. Crossref has no `id` filter on the other
+routes, so `batch_get` there raises `ConfigurationError` before any request
+goes out. See [works](works.md) for the shared list methods and
+[paging](../guide/paging.md) for how `iterate`, `collect`, `first`, and
+`count` behave.
 
 ## Examples
 
 Runnable scripts live in
 [packages/bibliofabric/examples/crossref](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/crossref):
-`quickstart.py` for get, search, and cursor iteration, and
-`batch_and_scopes.py` for batch DOI lookup, facets, scoped works, and error
-handling.
 
-## Where to go next
+- `quickstart.py`: get, search with filters and sort, cursor iteration.
+- `batch_and_scopes.py`: batch DOI lookup, facets, scoped works, error handling.
 
-- [Works](works.md): search, filters, cursor iteration, batch DOI lookup, facets, sample, agency, and scoped works routes.
-- [Data citations](data-citations.md): the beta Data Citations API.
+## Next
+
+- [Works](works.md): search, filters, paging, batch lookup, retractions, facets, scoped routes.
 - [Errors, retries, rate limits](errors.md).
-- [Crossref quirks](quirks.md): behavior the client defends against.
+- [Crossref quirks](quirks.md): live API behavior the client defends against.
 - [API reference](reference.md).

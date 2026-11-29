@@ -45,15 +45,18 @@ raises `AuthError`.
 ```python
 from bibliofabric import ClientCredentialsAuth, RefreshTokenAuth
 
+client_id = "APP-XXXXXXXXXXXXXXXX"
+client_secret = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+token_url = "https://orcid.org/oauth/token"
+refresh_token = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+
 auth = ClientCredentialsAuth(
     client_id,
     client_secret,
     token_url,
     scope="/read-public",
     token_auth_method="post",
-    user_agent=ua,
 )
-client = FooClient(auth=auth)
 
 refresh_auth = RefreshTokenAuth(
     token_url,
@@ -62,6 +65,10 @@ refresh_auth = RefreshTokenAuth(
     client_secret=client_secret,
 )
 ```
+
+A client takes the strategy in its constructor: `BaseApiClient` subclasses
+pass it as `auth=`, and a bundled client such as `CrossrefClient` accepts an
+`auth_strategy=` alias in its own constructor.
 
 ## Secret redaction
 

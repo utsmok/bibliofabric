@@ -1,79 +1,88 @@
-# bibliofabric.europepmc
+# Europe PMC
 
-The EuropePmc client (`bibliofabric.europepmc`) is a Python client for the [Europe PMC REST web services](https://europepmc.org/RestfulWebService), the [annotations API](https://europepmc.org/AnnotationsApi), and the [grants API](https://europepmc.org/GristAPI). It types the article search (cursor paging, sorting, `resultType=lite|core|idlist`), the per-article routes, annotations, grants, profiles, and the preprint subset with Pydantic models. It ships an async client and a generated sync twin with the same API. The APIs need no credentials.
+`bibliofabric.europepmc` is a Python client for the Europe PMC REST web services, the annotations API, and the grants API. It covers article search, article records with full text and citations, text-mined annotations, grants, author and grant profiles, and the preprint subset. Every call returns typed Pydantic models, and each client ships as an async class plus a generated sync twin.
 
-## Install
-
-```bash
-uv add bibliofabric
-```
-
-Requires Python 3.12 or newer.
-
-The EuropePmc client ships in bibliofabric 0.9.0 and newer.
+The APIs need no credentials.
 
 ## Quick start
 
 ```python
 import asyncio
+
 from bibliofabric.europepmc import EuropePmcClient
 
 
-async def main():
+async def main() -> None:
     async with EuropePmcClient() as client:
         page = await client.search.search(
             query="DOI:10.1038/nature12373", result_type="core", page_size=1
         )
         article = page.results[0]
-        print(article.title, article.cited_by_count)
+        print(article.title, f"({article.pub_year})")
+        print("cited by:", article.cited_by_count)
 
-        references = await client.articles.references(
-            "MED:23903748", page=1, page_size=5
-        )
-        print(references.total, [ref.title for ref in references.results])
-
-        annotations = await client.annotations.by_article_ids(
-            "MED:23903748", type="Chemicals"
-        )
-        print(annotations[0].annotations[0].exact)
-
-        async for record in client.search.iterate(query="nanodiamond", page_size=100):
-            print(record.id, record.source)
+        references = await client.articles.references("MED:23903748", page_size=3)
+        print("references:", references.total)
+        print(references.results[0].title)
 
 
 asyncio.run(main())
 ```
 
-## Sync usage
+```text
+Nanometre-scale thermometry in a living cell. (2013)
+cited by: 720
+references: 22
+Quantum dot nano thermometers reveal heterogeneous local temperature maps in living cells
+```
 
-The generated `EuropePmcSyncClient` has the same methods without `async` and `await`:
+## Sync quick start
+
+`EuropePmcSyncClient` is generated from the async source and offers the same methods without `async` and `await`. The page [Async and sync clients](../guide/async-sync.md) explains when to use which.
 
 ```python
 from bibliofabric.europepmc import EuropePmcSyncClient
 
 with EuropePmcSyncClient() as client:
-    page = client.search.search(query="DOI:10.1038/nature12373", result_type="core")
-    print(page.results[0].title)
+    page = client.search.search(
+        query="DOI:10.1038/nature12373", result_type="core", page_size=1
+    )
+    article = page.results[0]
+    print(article.title, f"({article.pub_year})")
 
-    for record in client.search.iterate(query="nanodiamond", page_size=100):
-        print(record.id, record.source)
+    references = client.articles.references("MED:23903748", page_size=3)
+    print("references:", references.total)
 ```
 
-## Settings
+```text
+Nanometre-scale thermometry in a living cell. (2013)
+references: 22
+```
 
-`EuropePmcSettings` loads from environment variables prefixed with `EUROPEPMC_` and from a `.env` file in the working directory. `EUROPEPMC_MAX_REQUESTS_PER_SECOND` (default 3) and `EUROPEPMC_MAX_CONCURRENCY` (default 2) set the request pace. Europe PMC publishes no rate limit, so these defaults are a courtesy. The shared fields of `bibliofabric.config.BaseApiSettings` also apply, such as `EUROPEPMC_TIMEOUT`, `EUROPEPMC_MAX_RETRIES`, `EUROPEPMC_MAX_RETRY_WAIT`, and `EUROPEPMC_USER_AGENT`.
+## What the client offers
 
-A search can take about ten seconds. The shared timeout default of 30 seconds covers that.
+| Attribute | Resource | Common methods | Client-specific methods |
+|---|---|---|---|
+| `client.search` | `/search` and `/fields` | `search`, `iterate`, `collect`, `first`, `count`; `get` and `exists` raise `ConfigurationError` | `search_post`, `iterate_post`, `fields` |
+| `client.articles` | Article record and per-article routes | `get`, `exists`; `search`, `iterate`, `collect`, `first`, `count` raise `ConfigurationError` | `full_text_xml`, `book_xml`, `supplementary_files`, `references`, `citations`, `database_links`, `data_links`, `labs_links`, `status_updates`, `evaluations` |
+| `client.annotations` | Annotations API | none of the common methods | `by_article_ids`, `by_entity`, `by_provider`, `by_relationship`, `by_section` |
+| `client.grants` | Grants (Grist) API | none of the common methods | `search`, `iterate` |
+| `client.profiles` | `/profile` and `/fields` | none of the common methods | `profile`, `fields` |
+| `client.preprints` | `/search` scoped to `SRC:PPR` | `search`, `iterate`, `collect`, `first`, `count`; `get` and `exists` raise `ConfigurationError` | `search_post`, `iterate_post` |
+
+Methods a resource does not support raise `ConfigurationError` before any request. The shared behavior of `search`, `iterate`, `collect`, `first`, and `count` is described in [Paging](../guide/paging.md), and `search(query=...)` query strings in [Search](../guide/search.md).
 
 ## Examples
 
-Runnable scripts live in [`packages/bibliofabric/examples/europepmc/`](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/europepmc): a quickstart (search, one record, bounded iteration), citations and references of one article, and a sync full-text XML fetch.
+Runnable scripts live in [`packages/bibliofabric/examples/europepmc/`](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/europepmc):
 
-## Where to go next
+- [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/europepmc/quickstart.py) fetches one article record, searches, and iterates a few hits.
+- [`article_citations.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/europepmc/article_citations.py) lists the citations and references of one article.
+- [`fulltext_sync.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/europepmc/fulltext_sync.py) fetches JATS full text with the sync client.
 
-- [Search](search.md) covers the query string, `resultType`, sorting, and cursor paging.
-- [Articles](articles.md) covers article records, full text, references, citations, and data links.
-- [Annotations](annotations.md) covers the annotations API.
-- [Grants, profiles, and preprints](grants-profiles-preprints.md) covers the grants API and the profile and preprint searches.
-- [Upstream quirks](upstream-quirks.md) lists what the live API does differently from its documentation.
+## Next
+
+- [Search](search.md) covers the query string, record shapes, sorting, and cursor paging.
+- [Articles](articles.md) covers article records, full text, references, citations, and links.
+- [Upstream quirks](upstream-quirks.md) lists where the live API differs from its documentation.
 - The [API reference](reference.md) is generated from the source.

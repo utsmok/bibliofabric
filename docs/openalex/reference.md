@@ -53,12 +53,17 @@ Generated from the source with mkdocstrings.
         - is_retryable
 
 The sync twins of the resource clients are exported from the package root
-(``WorksSyncClient``, ``AuthorsSyncClient``, and so on). They mirror the
+(`WorksSyncClient`, `AuthorsSyncClient`, and so on). They mirror the
 async resource clients method for method.
 
 ## Settings
 
 ::: bibliofabric.openalex.OpenAlexSettings
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.openalex.config.get_settings
     options:
       heading_level: 3
       show_source: false

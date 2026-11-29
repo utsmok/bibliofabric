@@ -8,7 +8,7 @@ For the rules governing generated synchronous twins (`_sync/`), see
 [Writing a client with sync support](authoring-sync.md); this page focuses on
 the full client architecture and the `bibliofabric` API surface.
 
-## 1. Client Layout
+## 1. Client layout
 
 A client is a subpackage of `bibliofabric` named after its source, for example
 `example` for the Example API. Keep pure code (settings, dialect, unwrapper,
@@ -104,18 +104,19 @@ Pick one of the built-in strategies (each implements both `async_authenticate` /
 | `ClientCredentialsAuth(client_id, client_secret, token_url, *, scope=None, token_auth_method="basic", ...)` | OAuth2 client-credentials flow with monotonic expiry cache; pass `token_auth_method="post"` when the token endpoint expects form-body credentials (e.g. ORCID) |
 | `RefreshTokenAuth(token_url, refresh_token, *, client_id=None, client_secret=None, scope=None, ...)` | OAuth2 refresh-token flow with automatic refresh-token rotation |
 
-### Automatic 401 Refresh & Secret Redaction
+### Automatic 401 refresh and secret redaction
 
-- **401 retry-once:** Any strategy implementing `invalidate_token() -> None`
-  (including `ClientCredentialsAuth` and `RefreshTokenAuth`) triggers automatic
-  token invalidation and a single retry on HTTP 401 inside both `request()` and
-  `stream()`.
-- **Custom secret redaction:** If you write a custom `AuthStrategy`, declare
-  `redacted_query_params: frozenset[str]` and/or `redacted_headers:
-  frozenset[str]` (lowercase header names). `BaseApiClient` scrubs those values
-  from debug logs and all `BibliofabricError` strings automatically.
+Any strategy implementing `invalidate_token() -> None` (including
+`ClientCredentialsAuth` and `RefreshTokenAuth`) triggers automatic token
+invalidation and a single retry on HTTP 401 inside both `request()` and
+`stream()`.
 
-## 4. Query Dialect (`QueryDialect`)
+If you write a custom `AuthStrategy`, declare
+`redacted_query_params: frozenset[str]` and/or `redacted_headers:
+frozenset[str]` (lowercase header names). `BaseApiClient` scrubs those values
+from debug logs and all `BibliofabricError` strings automatically.
+
+## 4. Query dialect (`QueryDialect`)
 
 Declare paging, sorting, search, and field-selection rules once in a frozen
 `QueryDialect`:
@@ -141,22 +142,20 @@ DIALECT = QueryDialect(
 )
 ```
 
-Key `QueryDialect` details:
+Several `QueryDialect` details are worth knowing. `page_size_param=None`
+omits the page-size parameter altogether, which fits unpaged endpoints like
+OpenCitations or fixed-page-size APIs like ROR v2. `cursor_start=None` sends
+the initial cursor request without the cursor parameter; token-based APIs
+such as Semantic Scholar bulk search or ClinicalTrials.gov `pageToken` need
+it. `max_offset` guards page and offset paging before sending a request,
+raising `ConfigurationError` instead of triggering an upstream 400 or 500.
+`count_page_size` controls what `count()` requests; the default is `1`, and
+`0` fits APIs that return totals with zero rows. When one endpoint differs
+from the rest of the API, pass `dialect=...` to `ResourceClient(...)`, for
+example Zenodo's 25 unauth versus 100 auth `max_page_size`, or Semantic
+Scholar's bulk versus standard search.
 
-- **`page_size_param=None`** omits the page-size parameter altogether (useful for
-  unpaged endpoints like OpenCitations or fixed-page-size APIs like ROR v2).
-- **`cursor_start=None`** sends the initial cursor request without the cursor
-  parameter (needed by token-based APIs such as Semantic Scholar bulk search or
-  ClinicalTrials.gov `pageToken`).
-- **`max_offset`** guards page and offset paging before sending a request,
-  raising `ConfigurationError` instead of triggering an upstream 400/500.
-- **`count_page_size`** controls what `count()` requests (default `1`; set to
-  `0` for APIs that return totals with zero rows).
-- **Per-instance override:** Pass `dialect=...` to `ResourceClient(...)` when
-  one endpoint differs from the rest of the API (for example Zenodo's 25 unauth
-  vs. 100 auth `max_page_size`, or Semantic Scholar's bulk vs. standard search).
-
-## 5. Response Unwrapper (`ResponseUnwrapper`)
+## 5. Response unwrapper (`ResponseUnwrapper`)
 
 Implement the 5-method `ResponseUnwrapper` protocol to teach `bibliofabric` how
 to read your API's JSON envelope:
@@ -188,7 +187,7 @@ For JSON:API envelopes (DataCite's shape), you do not need a custom unwrapper.
 `JsonApiUnwrapper` from `bibliofabric.unwrap` implements the protocol with
 `cursor_param="page[cursor]"`; see [Unwrapping responses](unwrap.md).
 
-## 6. API Client (`_async/client.py`)
+## 6. API client (`_async/client.py`)
 
 Subclass `BaseApiClient` to wire `base_url`, `settings`, `unwrapper`, `auth`,
 resource attributes, and optional HTTP lifecycle hooks:
@@ -247,34 +246,38 @@ class ExampleClient(BaseApiClient):
         return super().is_retryable(response)
 ```
 
-Useful `BaseApiClient` capabilities for custom endpoints:
+Several `BaseApiClient` capabilities matter for custom endpoints. Override
+the `default_headers` property (a `Mapping[str, str]`, default `{}`) to pin
+one representation for a whole API. These headers go out with every
+`request()` and `stream()` call, and per-call `headers=` entries win, matched
+case-insensitively:
 
-- **`default_headers`:** Override this property (a `Mapping[str, str]`, default
-  `{}`) to pin one representation for a whole API. These headers go out with
-  every `request()` and `stream()` call, and per-call `headers=` entries win,
-  matched case-insensitively:
+```python
+@property
+def default_headers(self) -> dict[str, str]:
+    return {"Accept": "application/vnd.orcid+json"}
+```
 
-  ```python
-  @property
-  def default_headers(self) -> dict[str, str]:
-      return {"Accept": "application/vnd.orcid+json"}
-  ```
-- **`request(..., follow_redirects=True | False | None)`:** Default `None` keeps
-  `settings.follow_redirects`. Pass `False` to get the 3xx response itself so
-  you can read its `Location` header. Pass `True` to follow redirects, including
-  to another host (needed for content negotiation through doi.org).
-- **`request(..., retry=True | False | None)`:** Default `retry=None` retries
-  only idempotent methods (`GET`, `HEAD`, `OPTIONS`, `PUT`, `DELETE`). Pass
-  `retry=True` for read-only `POST` batch/search endpoints, or `retry=False` to
-  disable retries for a single call.
-- **`stream(method, path, ...)`:** Async context manager (sync context manager
-  on `SyncBaseApiClient`) for downloading files or bulk dumps incrementally with
-  auth, rate limiting, `on_response()`, single-retry 401 refresh, and typed
-  error mapping.
-- **`parse_json(response)` / `get_json(path, ...)`:** Decode JSON while mapping
-  malformed payloads to `APIError`.
+`request(..., follow_redirects=True | False | None)` defaults to `None`,
+which keeps `settings.follow_redirects`. Pass `False` to get the 3xx response
+itself so that you can read its `Location` header. Pass `True` to follow
+redirects, including to another host (needed for content negotiation through
+doi.org).
 
-## 7. Resource Clients (`_async/resources.py`)
+`request(..., retry=True | False | None)` defaults to `retry=None`, which
+retries only idempotent methods (`GET`, `HEAD`, `OPTIONS`, `PUT`, `DELETE`).
+Pass `retry=True` for read-only `POST` batch and search endpoints, or
+`retry=False` to disable retries for a single call.
+
+`stream(method, path, ...)` is an async context manager (sync context manager
+on `SyncBaseApiClient`) for downloading files or bulk dumps incrementally with
+auth, rate limiting, `on_response()`, single-retry 401 refresh, and typed
+error mapping.
+
+`parse_json(response)` and `get_json(path, ...)` decode JSON while mapping
+malformed payloads to `APIError`.
+
+## 7. Resource clients (`_async/resources.py`)
 
 Subclass `ResourceClient[E]` per endpoint and override only the hooks where your
 API deviates from the defaults:
@@ -322,38 +325,39 @@ class WorksResource(ResourceClient[Work]):
         return records, response
 ```
 
-Key `ResourceClient[E]` details:
+Several `ResourceClient[E]` details are worth knowing. The hook checklist is
+`build_filter_params()`, `format_sort()`, `build_batch_params()`,
+`_fetch_batch_chunk()`, `normalize_id()`, `record_keys()`, `item_path()`,
+`default_params()`, and `search_path()`.
 
-- **Hook checklist:** `build_filter_params()`, `format_sort()`,
-  `build_batch_params()`, `_fetch_batch_chunk()`, `normalize_id()`,
-  `record_keys()`, `item_path()`, `default_params()`, and `search_path()`.
-- **`default_params()`:** Returns a `Mapping[str, Any]` (default `{}`) sent as
-  query parameters with every list request (`search()`, `iterate()`, `count()`,
-  and each `batch_get` chunk). Filter parameters and caller-supplied `params=`
-  take precedence, so the hook is for API-wide requirements such as Europe
-  PMC's `format=json`:
+`default_params()` returns a `Mapping[str, Any]` (default `{}`) sent as query
+parameters with every list request (`search()`, `iterate()`, `count()`, and
+each `batch_get` chunk). Filter parameters and caller-supplied `params=` take
+precedence, so the hook is for API-wide requirements such as Europe PMC's
+`format=json`:
 
-  ```python
-  def default_params(self) -> dict[str, str]:
-      return {"format": "json"}
-  ```
-- **`search_path(query)`:** Returns the route for search, `iterate()`,
-  `count()`, and batch requests. The default returns `self.path`. Override it
-  when the API carries the query in the path, as DOAJ does with
-  `/search/journals/{query}`. With such an override, `query=` is accepted even
-  when `dialect.query_param` is `None`; without one, that combination raises
-  `ConfigurationError`. The hook receives `None` for `count()` without a query
-  and for batch chunks.
-- **Validation & `on_error`:** On the default `on_error="raise"` path,
-  `search()`, `iterate()`, and `batch_get()` bulk-validate each page/chunk using
-  a lazily cached `TypeAdapter(list[E])` per subclass, falling back to
-  per-record validation only on error so `ValidationError.raw` still carries the
-  offending payload. Callers can pass `on_error="skip"` and a `failures=[]` list
-  to collect bad records without aborting a harvest.
-- **Custom endpoints & `validate_model()`:** When writing custom resource
-  methods outside `get()`/`search()`, validate payloads with
-  `validate_model(Model, data, request=response.request, response=response)` so
-  Pydantic errors consistently raise `bibliofabric.ValidationError`.
+```python
+def default_params(self) -> dict[str, str]:
+    return {"format": "json"}
+```
+
+`search_path(query)` returns the route for search, `iterate()`, `count()`,
+and batch requests. The default returns `self.path`. Override it when the API
+carries the query in the path, as DOAJ does with `/search/journals/{query}`.
+With such an override, `query=` is accepted even when `dialect.query_param`
+is `None`; without one, that combination raises `ConfigurationError`. The
+hook receives `None` for `count()` without a query and for batch chunks.
+
+Validation and `on_error`: on the default `on_error="raise"` path,
+`search()`, `iterate()`, and `batch_get()` bulk-validate each page and chunk
+with a lazily cached `TypeAdapter(list[E])` per subclass, falling back to
+per-record validation only on error so `ValidationError.raw` still carries
+the offending payload. Callers can pass `on_error="skip"` and a `failures=[]`
+list to collect bad records without aborting a harvest.
+
+For custom endpoints outside `get()` and `search()`, validate payloads with
+`validate_model(Model, data, request=response.request, response=response)`,
+so Pydantic errors consistently raise `bibliofabric.ValidationError`.
 
 ## 8. Exports (`__init__.py`)
 
@@ -368,7 +372,7 @@ from ._sync.resources import SyncWorksResource
 from .config import ExampleSettings, get_settings
 ```
 
-## 9. Testing & Quality Gates
+## 9. Testing and quality gates
 
 Write offline unit tests in `packages/bibliofabric/tests/example/_async/` using
 `pytest-httpx` (never import `asyncio` in `_async` tests; use
@@ -401,7 +405,7 @@ uv run mkdocs build --strict
 `ty` must pass with zero diagnostics and zero suppression comments
 (`# ty: ignore` / `# type: ignore`).
 
-## 10. Registration Checklist
+## 10. Registration checklist
 
 When adding a new client to `utsmok/bibliofabric`:
 

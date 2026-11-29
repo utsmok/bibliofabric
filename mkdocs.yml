@@ -1,10 +1,18 @@
 site_name: bibliofabric
 site_url: https://utsmok.github.io/bibliofabric/
 repo_url: https://github.com/utsmok/bibliofabric/
+repo_name: utsmok/bibliofabric
 site_author: S. Mok
+site_description: "Typed async and sync Python clients for scholarly metadata APIs: OpenAlex, Crossref, OpenAIRE, ROR, Zenodo, DataCite, ORCID, Europe PMC, arXiv, and more."
 
 theme:
   name: material
+  features:
+    - navigation.indexes
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
   palette:
     - scheme: default
       toggle:
@@ -30,72 +38,69 @@ watch:
 
 nav:
   - Overview: index.md
-  - Core:
-      - Home: bibliofabric/index.md
-      - Quick start: bibliofabric/client.md
-      - Sync usage: bibliofabric/sync.md
-      - Errors and limits: bibliofabric/errors.md
-      - API reference:
-          - Resources: bibliofabric/resources.md
-          - Paging: bibliofabric/paging.md
-          - Unwrapping: bibliofabric/unwrap.md
-          - Configuration: bibliofabric/config.md
-          - Authentication: bibliofabric/auth.md
-          - Identifiers: bibliofabric/ids.md
-          - Types: bibliofabric/types.md
-          - Exceptions: bibliofabric/exceptions.md
-      - Building a client: bibliofabric/writing-a-client.md
-      - Writing a client with sync support: bibliofabric/authoring-sync.md
+  - Quick start: quickstart.md
+  - Using the clients:
+      - What every client gives you: guide/index.md
+      - Install and set up: guide/setup.md
+      - Settings and credentials: guide/settings.md
+      - Async and sync clients: guide/async-sync.md
+      - Page through results: guide/paging.md
+      - Search and filter: guide/search.md
+      - Identifiers: guide/identifiers.md
+      - Errors, retries, and rate limits: guide/errors.md
+      - Results and models: guide/results.md
+      - Use several clients together: guide/combine.md
+      - Example scripts: guide/examples.md
   - Clients:
       - OpenAlex:
-          - Home: openalex/index.md
-          - Usage:
-              - Works: openalex/usage/works.md
-              - Authors: openalex/usage/authors.md
-              - Sources: openalex/usage/sources.md
-              - Institutions: openalex/usage/institutions.md
-              - Topics: openalex/usage/topics.md
-              - Keywords: openalex/usage/keywords.md
-              - Publishers: openalex/usage/publishers.md
-              - Funders: openalex/usage/funders.md
-              - Awards: openalex/usage/awards.md
-              - Locations: openalex/usage/locations.md
-              - Links: openalex/usage/links.md
-          - Errors, retries, and rate limits: openalex/errors.md
+          - Quick start: openalex/index.md
+          - Works: openalex/usage/works.md
+          - Authors: openalex/usage/authors.md
+          - Sources: openalex/usage/sources.md
+          - Institutions: openalex/usage/institutions.md
+          - Topics: openalex/usage/topics.md
+          - Keywords: openalex/usage/keywords.md
+          - Publishers: openalex/usage/publishers.md
+          - Funders: openalex/usage/funders.md
+          - Awards: openalex/usage/awards.md
+          - Locations: openalex/usage/locations.md
+          - Links: openalex/usage/links.md
+          - Errors: openalex/errors.md
           - Upstream quirks: openalex/upstream-quirks.md
           - API reference: openalex/reference.md
       - OpenAIRE:
-          - Home: openaire/index.md
-          - Usage:
-              - Research products: openaire/usage/research_products.md
-              - Projects, organizations, data sources, persons: openaire/usage/projects.md
-              - Links: openaire/usage/links.md
-              - Scholix: openaire/usage/scholix.md
-          - Errors, retries, and rate limits: openaire/errors.md
+          - Quick start: openaire/index.md
+          - Research products: openaire/usage/research_products.md
+          - Projects: openaire/usage/projects.md
+          - Organizations: openaire/usage/organizations.md
+          - Data sources: openaire/usage/data_sources.md
+          - Persons: openaire/usage/persons.md
+          - Links: openaire/usage/links.md
+          - Scholix: openaire/usage/scholix.md
+          - Errors: openaire/errors.md
           - Upstream quirks: openaire/quirks.md
           - API reference: openaire/api.md
       - Crossref:
-          - Home: crossref/index.md
-          - Usage:
-              - Works: crossref/works.md
-              - Journals: crossref/journals.md
-              - Funders: crossref/funders.md
-              - Members: crossref/members.md
-              - Types: crossref/types.md
-              - Prefixes: crossref/prefixes.md
-              - Licenses: crossref/licenses.md
-              - Data citations (beta): crossref/data-citations.md
-          - Errors, retries, rate limits: crossref/errors.md
-          - Crossref quirks: crossref/quirks.md
+          - Quick start: crossref/index.md
+          - Works: crossref/works.md
+          - Journals: crossref/journals.md
+          - Funders: crossref/funders.md
+          - Members: crossref/members.md
+          - Types: crossref/types.md
+          - Prefixes: crossref/prefixes.md
+          - Licenses: crossref/licenses.md
+          - Data citations (beta): crossref/data-citations.md
+          - Errors: crossref/errors.md
+          - Upstream quirks: crossref/quirks.md
           - API reference: crossref/reference.md
       - ROR:
-          - Home: ror/index.md
+          - Quick start: ror/index.md
           - Organizations: ror/organizations.md
           - Data dumps: ror/dumps.md
           - Upstream quirks: ror/upstream-quirks.md
           - API reference: ror/reference.md
       - Zenodo:
-          - Home: zenodo/index.md
+          - Quick start: zenodo/index.md
           - Records: zenodo/usage/records.md
           - Communities: zenodo/usage/communities.md
           - Vocabularies: zenodo/usage/vocabularies.md
@@ -103,32 +108,32 @@ nav:
           - Upstream quirks: zenodo/upstream-quirks.md
           - API reference: zenodo/reference.md
       - DataCite:
-          - Home: datacite/index.md
+          - Quick start: datacite/index.md
           - DOIs: datacite/usage/dois.md
           - Clients: datacite/usage/clients.md
           - Providers: datacite/usage/providers.md
           - Repositories: datacite/usage/repositories.md
           - Prefixes: datacite/usage/prefixes.md
           - Events: datacite/usage/events.md
-          - Media and other account routes: datacite/usage/media.md
+          - Unwrapped routes: datacite/usage/media.md
           - GraphQL: datacite/usage/graphql.md
           - Upstream quirks: datacite/upstream-quirks.md
           - API reference: datacite/reference.md
       - OpenCitations:
-          - Home: opencitations/index.md
+          - Quick start: opencitations/index.md
           - Index API: opencitations/index-api.md
           - Meta API: opencitations/meta-api.md
           - Upstream quirks: opencitations/upstream-quirks.md
           - API reference: opencitations/reference.md
       - DOI:
-          - Home: doi/index.md
+          - Quick start: doi/index.md
           - Registration agencies: doi/agencies.md
           - Handles: doi/handles.md
           - Metadata: doi/metadata.md
           - Upstream quirks: doi/upstream-quirks.md
           - API reference: doi/reference.md
       - Semantic Scholar:
-          - Home: semanticscholar/index.md
+          - Quick start: semanticscholar/index.md
           - Papers: semanticscholar/papers.md
           - Authors: semanticscholar/authors.md
           - Recommendations: semanticscholar/recommendations.md
@@ -137,15 +142,15 @@ nav:
           - Upstream quirks: semanticscholar/upstream-quirks.md
           - API reference: semanticscholar/reference.md
       - ORCID:
-          - Home: orcid/index.md
+          - Quick start: orcid/index.md
           - Records: orcid/records.md
-          - Person sections: orcid/person.md
+          - Person: orcid/person.md
           - Activities: orcid/activities.md
           - Search: orcid/search.md
           - Upstream quirks: orcid/upstream-quirks.md
           - API reference: orcid/reference.md
       - Europe PMC:
-          - Home: europepmc/index.md
+          - Quick start: europepmc/index.md
           - Search: europepmc/search.md
           - Articles: europepmc/articles.md
           - Annotations: europepmc/annotations.md
@@ -153,7 +158,7 @@ nav:
           - Upstream quirks: europepmc/upstream-quirks.md
           - API reference: europepmc/reference.md
       - Wikidata:
-          - Home: wikidata/index.md
+          - Quick start: wikidata/index.md
           - Entities: wikidata/entities.md
           - Search: wikidata/search.md
           - Claims and statements: wikidata/claims.md
@@ -164,28 +169,47 @@ nav:
           - Upstream quirks: wikidata/upstream-quirks.md
           - API reference: wikidata/reference.md
       - DOAJ:
-          - Home: doaj/index.md
+          - Quick start: doaj/index.md
           - Journals: doaj/journals.md
           - Articles: doaj/articles.md
           - Upstream quirks: doaj/upstream-quirks.md
           - API reference: doaj/reference.md
       - ISSN Portal:
-          - Home: issn/index.md
+          - Quick start: issn/index.md
           - Records: issn/records.md
           - Search: issn/search.md
           - Title Word Abbreviations: issn/ltwa.md
           - Upstream quirks: issn/upstream-quirks.md
           - API reference: issn/reference.md
       - arXiv:
-          - Home: arxiv/index.md
+          - Quick start: arxiv/index.md
           - Query: arxiv/query.md
           - Upstream quirks: arxiv/upstream-quirks.md
           - API reference: arxiv/reference.md
       - bioRxiv and medRxiv:
-          - Home: rxiv/index.md
+          - Quick start: rxiv/index.md
+          - Preprint details: rxiv/usage/details.md
+          - Published articles: rxiv/usage/published.md
+          - Funders: rxiv/usage/funders.md
+          - Statistics: rxiv/usage/statistics.md
           - Upstream quirks: rxiv/upstream-quirks.md
           - API reference: rxiv/reference.md
-  - Roadmap & Architecture:
+  - Under the hood:
+      - How the core works: bibliofabric/index.md
+      - The HTTP client: bibliofabric/client.md
+      - Sync twins: bibliofabric/sync.md
+      - Errors and limits: bibliofabric/errors.md
+      - Resources: bibliofabric/resources.md
+      - Paging: bibliofabric/paging.md
+      - Unwrapping: bibliofabric/unwrap.md
+      - Configuration: bibliofabric/config.md
+      - Authentication: bibliofabric/auth.md
+      - Identifiers: bibliofabric/ids.md
+      - Types: bibliofabric/types.md
+      - Exceptions: bibliofabric/exceptions.md
+      - Building a client: bibliofabric/writing-a-client.md
+      - Writing a client with sync support: bibliofabric/authoring-sync.md
+  - Roadmap and architecture:
       - Overview: roadmap/index.md
       - Works, Data & OA APIs: roadmap/api-landscape-works.md
       - Authority Registries & PIDs: roadmap/api-landscape-registries.md

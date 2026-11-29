@@ -1,73 +1,71 @@
 # bibliofabric
 
-Typed async and sync Python clients for scholarly metadata APIs, published as
-one package. The [core](bibliofabric/index.md) owns HTTP, authentication,
-retries, rate limiting, paging, batch retrieval, identifier normalization, and
-typed resource clients. Each client is a subpackage named after its source and
-adds only what is specific to its API. All clients ship async clients alongside
-generated sync twins (`<Name>SyncClient`) and `py.typed`.
+`bibliofabric` is one Python package with sixteen clients for scholarly
+metadata APIs. A client fetches records from one source as typed models, with
+plain Python calls. Every client comes in an async version and a sync version
+that share the same methods.
 
 ```bash
 uv add bibliofabric
 ```
 
-Requires Python 3.12 or newer.
+```python
+from bibliofabric.crossref import CrossrefSyncClient
 
-| Client | API |
-|---|---|
-| [Core](bibliofabric/index.md) (`bibliofabric`) | the framework every client builds on (no API of its own) |
-| [OpenAlex](openalex/index.md) (`bibliofabric.openalex`) | OpenAlex |
-| [OpenAIRE](openaire/index.md) (`bibliofabric.openaire`) | OpenAIRE Graph API (V4), Scholexplorer |
-| [Crossref](crossref/index.md) (`bibliofabric.crossref`) | Crossref REST API |
-| [ROR](ror/index.md) (`bibliofabric.ror`) | ROR (research organizations and funders) |
-| [Zenodo](zenodo/index.md) (`bibliofabric.zenodo`) | Zenodo REST API and OAI-PMH |
-| [DataCite](datacite/index.md) (`bibliofabric.datacite`) | DataCite REST API and public GraphQL |
-| [OpenCitations](opencitations/index.md) (`bibliofabric.opencitations`) | OpenCitations Index and Meta APIs |
-| [DOI](doi/index.md) (`bibliofabric.doi`) | DOI registration agency lookup, content negotiation, and Handle records |
-| [Semantic Scholar](semanticscholar/index.md) (`bibliofabric.semanticscholar`) | Semantic Scholar Graph, Recommendations, and Datasets APIs |
-| [ORCID](orcid/index.md) (`bibliofabric.orcid`) | ORCID Public API v3.0 |
-| [Europe PMC](europepmc/index.md) (`bibliofabric.europepmc`) | Europe PMC REST web services and annotations API |
-| [Wikidata](wikidata/index.md) (`bibliofabric.wikidata`) | Wikidata (action API, REST API, and SPARQL) |
-| [DOAJ](doaj/index.md) (`bibliofabric.doaj`) | DOAJ (open access journals and articles) |
-| [ISSN Portal](issn/index.md) (`bibliofabric.issn`) | ISSN Portal |
-| [arXiv](arxiv/index.md) (`bibliofabric.arxiv`) | arXiv API |
-| [bioRxiv and medRxiv](rxiv/index.md) (`bibliofabric.rxiv`) | bioRxiv and medRxiv API |
+with CrossrefSyncClient() as client:
+    work = client.works.get("10.1038/nature12373")
+    print(work.primary_title)
+```
 
-The [deferred list](roadmap/deferred.md) records what each client leaves out.
+The script prints `Nanometre-scale thermometry in a living cell`. The
+[Quick start](quickstart.md) walks through this example and then search,
+paging, the async client, and error handling.
 
-## Which client do I need?
+## Pick a client
 
-- You want records from **OpenAlex** (works, authors, institutions,
-  funders, sources): use **OpenAlex**.
-- You want records from **OpenAIRE** (research products, projects,
-  organizations, persons, Scholix links): use **OpenAIRE**.
-- You want records from **Crossref** (works, journals, funders, members):
-  use **Crossref**.
-- You want records from **ROR**: use **ROR**.
-- You want records from **Zenodo**: use **Zenodo**.
-- You want records from **DataCite**: use **DataCite**.
-- You want citation links from **OpenCitations**: use **OpenCitations**.
-- You want to resolve a **DOI** (registration agency, metadata, or Handle
-  record): use **DOI**.
-- You want records from **Semantic Scholar**: use **Semantic Scholar**.
-- You want records from **ORCID**: use **ORCID**.
-- You want records from **Europe PMC**: use **Europe PMC**.
-- You want records from **Wikidata**: use **Wikidata**.
-- You want records from **DOAJ**: use **DOAJ**.
-- You want records from the **ISSN Portal**: use **ISSN Portal**.
-- You want preprints from **arXiv**: use **arXiv**.
-- You want preprints from **bioRxiv** or **medRxiv**: use **bioRxiv and
-  medRxiv**.
-- You are building a client for **another scholarly API** in this style:
-  build on **the core**. Start with the
-  [Building a client guide](bibliofabric/writing-a-client.md) and the
-  [client quick start](bibliofabric/client.md), which cover settings, auth,
-  dialects, unwrappers, resource hooks, and sync twins.
-- You come from **aireloom, aletheca, or stavrophora**: read the
-  [migration guide](migration.md).
-- You want to see **planned API clients and the canonical entity fusion
-  architecture**: explore the [Roadmap & Architecture](roadmap/index.md)
-  section.
+Each client is a subpackage of `bibliofabric`, named after its source. No
+client needs a key to start. Where a key exists, the table names the variable
+that holds it, and the client's quick start says what the key changes.
 
-Requires Python 3.12 or newer. See the [contributing guide](contributing.md)
-to set up the repository and run the test and lint gates.
+| Client | Import | What you get | Key |
+|---|---|---|---|
+| [OpenAlex](openalex/index.md) | `bibliofabric.openalex` | works, authors, sources, institutions, topics, funders, and the citation graph | free key recommended, `OPENALEX_API_KEY` |
+| [OpenAIRE](openaire/index.md) | `bibliofabric.openaire` | research products, projects, organizations, data sources, persons, and links between publications and data | none, `OPENAIRE_CLIENT_ID` and `OPENAIRE_CLIENT_SECRET` for a larger quota |
+| [Crossref](crossref/index.md) | `bibliofabric.crossref` | works, journals, funders, members, prefixes, licenses, and the beta data citation index | none, `CROSSREF_MAILTO` for the faster pool |
+| [ROR](ror/index.md) | `bibliofabric.ror` | research organizations and funders, with search and bulk data dumps | none |
+| [Zenodo](zenodo/index.md) | `bibliofabric.zenodo` | records, files, communities, vocabularies, and OAI-PMH harvesting | none, `ZENODO_API_TOKEN` for private records |
+| [DataCite](datacite/index.md) | `bibliofabric.datacite` | DOIs, clients, providers, repositories, prefixes, events, and GraphQL | none |
+| [OpenCitations](opencitations/index.md) | `bibliofabric.opencitations` | citation links between DOI-identified publications, and their metadata | none |
+| [DOI](doi/index.md) | `bibliofabric.doi` | the registration agency of a DOI, metadata as CSL, DataCite, or Schema.org, and Handle records | none |
+| [Semantic Scholar](semanticscholar/index.md) | `bibliofabric.semanticscholar` | papers, authors, citations, references, recommendations, datasets, snippets, and patents | key recommended, `SEMANTICSCHOLAR_API_KEY` |
+| [ORCID](orcid/index.md) | `bibliofabric.orcid` | researcher records with works, employment, education, and peer reviews | none, `ORCID_ACCESS_TOKEN` for a larger quota |
+| [Europe PMC](europepmc/index.md) | `bibliofabric.europepmc` | articles, full text, citations, references, annotations, grants, and preprints | none |
+| [Wikidata](wikidata/index.md) | `bibliofabric.wikidata` | entities, claims, search, site links, lexemes, and SPARQL | none |
+| [DOAJ](doaj/index.md) | `bibliofabric.doaj` | open access journals and articles | none |
+| [ISSN Portal](issn/index.md) | `bibliofabric.issn` | ISSN records and title word abbreviations | none |
+| [arXiv](arxiv/index.md) | `bibliofabric.arxiv` | preprints by query, with paging | none |
+| [bioRxiv and medRxiv](rxiv/index.md) | `bibliofabric.rxiv` | preprints, their versions, the articles they became, funders, and usage statistics | none |
+
+## What every client does the same way
+
+Every client shares one set of methods, so you learn them once. `get()`
+fetches one record. `search()` returns one page, and `iterate()`, `collect()`,
+`first()`, and `count()` work with the whole result set. `batch_get()` fetches
+many records at once. Clients read their settings from environment variables,
+accept identifiers such as DOIs in several forms, raise typed exceptions, and
+retry after a rate limit on their own.
+
+[What every client gives you](guide/index.md) explains each of these with
+examples. The pages of a client then cover only what that source does
+differently.
+
+## More
+
+- [Example scripts](guide/examples.md) lists a runnable script for every
+  client.
+- [Under the hood](bibliofabric/index.md) describes the core library, for
+  when you build a client for a source that isn't covered.
+- [Migrating](migration.md) covers the move from `aireloom`, `aletheca`, or
+  `stavrophora`.
+- [Roadmap](roadmap/index.md) lists the planned clients and what each client
+  leaves out.

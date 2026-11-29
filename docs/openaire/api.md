@@ -24,12 +24,13 @@ Generated from the docstrings with mkdocstrings.
 ::: bibliofabric.openaire.DataSourcesResource
 ::: bibliofabric.openaire.PersonsResource
 ::: bibliofabric.openaire.LinksResource
+::: bibliofabric.openaire.GraphResource
 ::: bibliofabric.openaire.ScholixResource
 
 ## Sync client
 
 The sync twins mirror the async classes above; they take the same parameters
-and raise the same errors. See [Sync usage](index.md#sync-usage).
+and raise the same errors. See [Sync quick start](index.md#sync-quick-start).
 
 ::: bibliofabric.openaire.OpenAireSyncClient
     options:
@@ -62,6 +63,12 @@ and raise the same errors. See [Sync usage](index.md#sync-usage).
     options:
       members: false
 
+## Relation vocabulary
+
+::: bibliofabric.openaire.relation_inverse
+::: bibliofabric.openaire.RelationName
+::: bibliofabric.openaire.RELATION_INVERSES
+
 ## Paging
 
 `iterate()` yields entity records (`ResearchProduct`, `Project`, and so on), one per result. The `Page` object that `search()` returns is documented in the [bibliofabric paging reference](../bibliofabric/paging.md).
@@ -86,6 +93,15 @@ and raise the same errors. See [Sync usage](index.md#sync-usage).
 ::: bibliofabric.openaire.Relation
     options:
       members: false
+::: bibliofabric.openaire.RelationInfo
+    options:
+      members: false
 ::: bibliofabric.openaire.ScholixRelationship
+    options:
+      members: false
+::: bibliofabric.openaire.ScholixLinkProvider
+    options:
+      members: false
+::: bibliofabric.openaire.ScholixPublisher
     options:
       members: false

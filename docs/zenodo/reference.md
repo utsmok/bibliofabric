@@ -41,6 +41,11 @@ mirror the async resource clients method for method.
       heading_level: 3
       show_source: false
 
+::: bibliofabric.zenodo.config.get_settings
+    options:
+      heading_level: 3
+      show_source: false
+
 ## Resource clients
 
 Each resource client inherits the generic operations from

@@ -37,14 +37,13 @@ from bibliofabric import JsonApiUnwrapper
 unwrapper = JsonApiUnwrapper(cursor_param="page[cursor]")
 ```
 
-- `results()` returns the `data` list members that are objects: raw JSON:API
-  resource objects with `id`, `type`, `attributes`, and `relationships`.
-- `item()` returns the single `data` object, or `{}` when there is none.
-- `total()` returns `meta.total` when it is an integer.
-- `next_cursor()` reads the `cursor_param` query parameter from the
-  `links.next` URL. `links.next` may be a URL string or a JSON:API link
-  object such as `{"href": "https://api.test/dois?page[cursor]=abc"}`.
-- `meta()` returns the envelope minus `data`.
+| Method | What it returns |
+|---|---|
+| `results()` | The `data` list members that are objects: raw JSON:API resource objects with `id`, `type`, `attributes`, and `relationships`. |
+| `item()` | The single `data` object, or `{}` when there is none. |
+| `total()` | `meta.total` when it is an integer. |
+| `next_cursor()` | The `cursor_param` query parameter from the `links.next` URL. `links.next` may be a URL string or a JSON:API link object such as `{"href": "https://api.test/dois?page[cursor]=abc"}`. |
+| `meta()` | The envelope minus `data`. |
 
 ## API reference
 

@@ -57,6 +57,11 @@ async resource clients method for method.
       heading_level: 3
       show_source: false
 
+::: bibliofabric.datacite.get_settings
+    options:
+      heading_level: 3
+      show_source: false
+
 ## Resource clients
 
 Each resource client inherits the generic operations from
@@ -259,6 +264,16 @@ are plain Pydantic models; see the source for the full field list.
       show_source: false
 
 ::: bibliofabric.datacite.models.DataCiteTotals
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.datacite.models.Issn
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.datacite.models.FacetCount
     options:
       heading_level: 3
       show_source: false

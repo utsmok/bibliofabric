@@ -1,129 +1,167 @@
 # Research products
 
-`client.research_products` queries `/v4/research-products`. All criteria go
-into one V4 `filter` expression; see the
-[filter syntax](#filter-syntax) below.
+`client.research_products` queries `/v4/research-products` and `/v3/research-products/{id}`. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus DOI batch lookups, author lookup, sparse fetches, and aggregations. All criteria go into one V4 `filter` expression; the [search guide](../../guide/search.md) explains the shared `search()` parameters.
 
-## Search
+```python
+from bibliofabric.openaire import OpenAireClient, ResearchProductsFilters
+
+client = OpenAireClient()
+```
+
+Later blocks reuse this `client`. In your own scripts, open it with
+`async with OpenAireClient() as client:` so the HTTP session closes.
+
+```python
+page = await client.research_products.search(
+    ResearchProductsFilters(type="publication"),
+    query="graph neural networks",
+    sort="citation_count:desc",
+    select=["id", "mainTitle", "publicationDate"],
+    page_size=5,
+)
+print(page.total, "matches")
+for product in page.results:
+    print(" ", product.id, product.mainTitle)
+```
+
+```text
+44767 matches
+  doi_dedup___::cef12b4a52244e7456fb1dcbcd8a5d9d Gradient-based learning applied to document recognition
+  doi_dedup___::a0c02a0ba22183953a4deddff4738560 Collective dynamics of 'small-world' networks
+  doi_dedup___::ae86d16a4c4f67877910df36e47154c5 A Comprehensive Survey on Graph Neural Networks
+  doi_dedup___::fc9f4a064643ba6a9201bc6a7528befa Dynamic Graph CNN for Learning on Point Clouds
+  doi_dedup___::271d5ba210907c14539f8015e8c64702 Graph neural networks: A review of methods and applications
+```
+
+The output is trimmed to five rows and sorted by citation count.
+
+`search()` returns one `Page`: `page.results` (list of `ResearchProduct`), `page.total` (the `numFound` header value), `page.next_cursor`, and `page.meta`. Sort fields are `relevance`, `publication_date`, `date_of_collection`, `citation_count`, `influence`, `popularity`, and `impulse`; anything else raises `ConfigurationError` before a request goes out.
+
+## Filter criteria
+
+Each set field of `ResearchProductsFilters` becomes one `field:value` entry. A list value joins with `|` (OR within the field), fields combine with AND, a leading `!` negates, and `>` and `<` compare on numeric and date fields:
 
 ```python
 from bibliofabric.openaire import ResearchProductsFilters
 
-page = await client.research_products.search(
-    ResearchProductsFilters(type="publication", is_green=True),
-    query="graph neural networks",
-    sort="citation_count:desc",
-    select=["id", "mainTitle", "publicationDate"],
-    page_size=50,
-)
-page.total  # numFound from the response header
-page.results  # list[ResearchProduct]
-page.next_cursor  # cursor for iterate/resume
-```
-
-## Filter syntax
-
-Each set field becomes one `field:value` entry:
-
-- a model attribute with a dotted alias sends the dotted name
-  (`ids_doi` sends `ids.doi`);
-- list values join with `|` (OR within one field), commas between fields
-  are AND;
-- a leading `!` negates, `>` and `<` compare on numeric and date fields;
-- booleans encode as `true`/`false`.
-
-```python
-ResearchProductsFilters(
+filters = ResearchProductsFilters(
     subjects=["chemistry", "biology"],  # subjects:chemistry|biology
     impact_citation_count=">100",  # impact.citation_count:>100
     oa_color="!gold",  # oa_color:!gold
+    from_publication_date="2024-01-01",
 )
+page = await client.research_products.search(filters, page_size=5)
 ```
 
-Plain dictionaries work the same way:
-`search({"type": "dataset", "language": "!ger"})`.
+Dotted aliases mirror the API field names: `ids_doi` sends `ids.doi`, `authorships_author_orcid` sends `authorships.author.orcid`. Plain dictionaries work the same way, so `search({"type": "dataset", "language": "!ger"})` is equivalent. The [filter models](../api.md#filter-models) list every field.
 
-## Iterate
+## Page through every match
 
-`iterate` walks all matches at 100 per page and stops when the API stops
-returning `nextCursor` or echoes the current cursor:
+`iterate()` walks all matches at 100 per page and stops when the API stops returning `nextCursor`:
 
 ```python
+count = 0
 async for product in client.research_products.iterate(
     ResearchProductsFilters(type="dataset"), limit=500
 ):
-    ...
+    count += 1
+print(count)
 ```
 
-Pass `on_page(number, next_cursor)` to checkpoint progress, and feed a saved
-cursor back through `cursor=` to resume an interrupted harvest.
-
-## Single record
-
-```python
-product = await client.research_products.get("doi_dedup___::<identifier>")
+```text
+500
 ```
 
-`get` reads `/v3/research-products/{id}`; colons in the identifier stay
-unencoded. A DOI-shaped id (bare or a `https://doi.org/` URL) resolves
-through the `ids.doi` filter instead and raises `NotFoundError` when no
-product matches:
+Pass `on_page(number, next_cursor)` to checkpoint progress, and feed a saved cursor back through `cursor=` to resume an interrupted harvest. The [paging guide](../../guide/paging.md) shows both.
+
+## Get one product
 
 ```python
 product = await client.research_products.get("10.1038/nature12373")
-```
-
-## Batch lookups
-
-```python
-by_id = await client.research_products.batch_get(["id_1", "id_2"])
-by_doi = await client.research_products.batch_get_by_doi(
-    ["10.1038/nature12373", "https://doi.org/10.5281/zenodo.1234"]
+print(
+    product.id, "|", product.mainTitle, "|", product.publicationDate, "|", product.type
 )
 ```
 
-DOIs are normalized before lookup and as result keys; missing DOIs are
-absent from the result. Requests go out in chunks of 50 as OR expressions.
-
-## By author ORCID
-
-```python
-works = await client.research_products.by_orcid(
-    "https://orcid.org/0000-0002-1825-0097", limit=50
-)
+```text
+doi_dedup___::f1fa2076e55135dec9460db8704912d7 | Nanometre-scale thermometry in a living cell | 2013-07-31 | publication
 ```
 
-Any ORCID spelling works (bare, dashed, or URL); the request uses the
-hyphenated form in the `authorships.author.orcid` V4 filter and returns a
-plain list capped at `limit` (automatically paginating via cursor when `limit`
-exceeds 100).
+A DOI-shaped id (bare or a `https://doi.org/` URL) resolves through the `ids.doi` filter; an internal id (`doi_dedup___::...`) reads the V3 by-id route with its colons unencoded. A DOI without a record raises `NotFoundError`.
 
-## Sparse batch fetch
+## Fetch many products
+
+`batch_get_by_doi()` fetches many DOIs in chunks of 50 as OR expressions, normalizing each value, and returns a dict keyed by the bare lowercased DOI. DOIs without a record are absent:
+
+```python
+found = await client.research_products.batch_get_by_doi(
+    ["https://doi.org/10.1038/nature12373", "10.7717/peerj.4375"]
+)
+for doi, product in sorted(found.items()):
+    print(doi, "->", product.mainTitle)
+```
+
+```text
+10.1038/nature12373 -> Nanometre-scale thermometry in a living cell
+10.7717/peerj.4375 -> THE STATE OF OA: A LARGE-SCALE ANALYSIS OF THE PREVALENCE AND IMPACT OF OPEN ACCESS ARTICLES
+```
+
+`batch_get(ids)` does the same for internal ids. For records you already know by id, `get_fields()` combines an `id` OR-filter with the V4 `select` parameter, so the response carries only the fields you ask for:
 
 ```python
 records = await client.research_products.get_fields(
-    ["06cdd3ff4700::3c8734759ca685b966b1d737c37daeed"],
-    ["id", "mainTitle", "publicationDate"],
+    [
+        "doi_dedup___::f1fa2076e55135dec9460db8704912d7",
+        "doi_dedup___::8f77c3be57b463ad4ce83ec39d41d94c",
+    ],
+    ["id", "mainTitle", "type"],
 )
+for record in records:
+    print(record.type, record.id, record.mainTitle)
 ```
 
-Sends concurrent chunks of up to 50 IDs combining an `id` OR-filter with the
-V4 `select` parameter. Records carry only the requested fields, so this is the
-cheap way to enrich local rows; unknown field names are the caller's
-responsibility.
+```text
+publication doi_dedup___::8f77c3be57b463ad4ce83ec39d41d94c THE STATE OF OA: A LARGE-SCALE ANALYSIS OF THE PREVALENCE AND IMPACT OF OPEN ACCESS ARTICLES
+publication doi_dedup___::f1fa2076e55135dec9460db8704912d7 Nanometre-scale thermometry in a living cell
+```
 
-## Aggregations
+Records carry only the requested fields, so this is the cheap way to enrich local rows; unknown field names are the caller's responsibility.
+
+## Works of one author
+
+`by_orcid()` accepts any ORCID spelling (bare, dashed, or an `https://orcid.org/` URL), sends the `authorships.author.orcid` filter with the hyphenated form, and paginates by cursor when `limit` exceeds 100:
+
+```python
+works = await client.research_products.by_orcid("0000-0001-6966-0814", limit=3)
+for product in works:
+    print(product.mainTitle)
+```
+
+```text
+The Chemistry Development Kit
+nmrML: an XML-based open standard for NMR data storage and exchange
+MetaboLights: Metabolomics data repository and the metabolomics workbench query
+```
+
+## Counts and aggregations
+
+`group_by()` fetches no records and returns counts per value. `facets()` requests records plus aggregations, so bound it with `page_size`:
 
 ```python
 counts = await client.research_products.group_by("type")
-facets = await client.research_products.facets("type", "result_hosts", page_size=1)
+print(counts)
+
+facets = await client.research_products.facets("type", "language", page_size=1)
+print(facets["language"])
 ```
 
-`group_by` fetches no records; `facets` fetches records plus aggregations,
-so bound it with `page_size`. See [upstream quirks](../quirks.md) for the
-uneven `group_by` totals.
+```text
+{'publication': 241655444, 'dataset': 112207257, 'other': 43423268, 'software': 1327506}
+{'English': 176378981, 'Undetermined': 163771136, 'Japanese': 13058961}
+```
 
-## Relations
+`group_by` totals come from a different aggregation path than a plain search, so treat them as a distribution (see [upstream quirks](../quirks.md)). Only some fields are facetable; an unknown name answers HTTP 400.
 
-`search_links`, `iterate_links`, and `get_relations_info` use the separate
-`/v3/research-products/links` route; see [Links](links.md).
+## Relations between products
+
+`search_links()`, `iterate_links()`, and `get_relations_info()` use the separate Graph links route; see [Links](links.md).

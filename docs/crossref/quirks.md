@@ -6,6 +6,8 @@ Behavior of the live API that shapes how the client works. Each item is verified
 
 - `filter=doi:a|b` returns zero results. The supported OR form is repeated keys: `filter=doi:a,doi:b`. Batch lookups use that form.
 - Crossref has no publisher filter. Scope by `prefix`, `member`, or `ror-id` instead.
+- The `location` filter on `/funders` returned zero results for every value probed on 2026-11-29, including `Netherlands`, while plain queries matched. Funder search with a query works.
+- The `/licenses` route ignores `query` and reports a total of 0 for every query (2026-11-29); the plain list serves about 30,000 entries.
 - Unknown query parameters are rejected with 400, not ignored. The client sends only `rows`, `offset`, `query`, `filter`, `sort`, `order`, `select`, `cursor`, and `mailto`, and rejects per-route unsupported ones client-side.
 
 ## Paging
@@ -19,6 +21,7 @@ Behavior of the live API that shapes how the client works. Each item is verified
 ## Routes
 
 - `/prefixes` has no list route (404); only `/prefixes/{prefix}` and `/prefixes/{prefix}/works` exist. `/licenses` has no single-item route (404); only the list exists.
+- The generic `batch_get` sends a `filter=` request. It works on `/works` and on the scoped works routes; on `/journals`, `/funders`, `/members`, `/types`, and `/licenses` Crossref answers 400, and on `/prefixes` 404, because those routes reject filters or have no list route (verified live 2026-11-29). The client therefore disables `batch_get` on those six resources with `batch_size = 0`, and the call raises `ConfigurationError` before any request.
 - `/types` ignores `rows` and `offset` and always returns the complete list (about 30 types).
 - `/journals/{issn}` returns `title` as a bare string while `/journals` returns a list; the `Journal` model accepts both.
 - `/prefixes/{prefix}` returns `member` and `prefix` as full `https://id.crossref.org/member/297`-style URIs; the `Prefix` model normalizes them to bare values.

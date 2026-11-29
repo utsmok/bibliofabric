@@ -1,91 +1,119 @@
 # OpenAlex
 
-The OpenAlex client (`bibliofabric.openalex`) is a Python client for the [OpenAlex API](https://docs.openalex.org/). It types all nine native entity endpoints (works, authors, sources, institutions, topics, keywords, publishers, funders, awards) plus the `/locations` per-copy index and `/links` citation-graph endpoint with Pydantic models and serializes OpenAlex filter syntax for you. It ships an async client and a generated sync twin with the same API.
+The OpenAlex client (`bibliofabric.openalex`) searches and fetches scholarly metadata from the [OpenAlex API](https://docs.openalex.org/): works, authors, sources, institutions, topics, keywords, publishers, funders, awards, the per-copy `locations` index, and the `links` citation graph. Every call returns typed Pydantic models, and the client paces itself to OpenAlex's budget rules. Install bibliofabric first if you have not ([setup](../guide/setup.md)). An async client and a generated sync twin share the same API.
 
-## Install
+## Credentials
 
-```bash
-uv add bibliofabric
-```
-
-The OpenAlex client ships in bibliofabric 0.9.0 and newer. Requires Python 3.12 or newer.
-
-## Authentication
-
-OpenAlex works without a key, but unkeyed traffic shares a $0.10/day per-IP budget and cannot use cursor paging past the first page. A free key raises the budget to $1/day. Request one at [openalex.org/settings/api](https://openalex.org/settings/api), then export it:
+OpenAlex works without a key, but keyless traffic shares a $0.10/day budget per IP address and cannot use cursor paging past the first page. A free key raises the budget to $1/day and unlocks full cursor paging. Request one at [openalex.org/settings/api](https://openalex.org/settings/api) and set it as the `OPENALEX_API_KEY` environment variable, or put it in your `.env` file:
 
 ```bash
 export OPENALEX_API_KEY="your-key"
 ```
 
-By default the key travels as the `api_key` query parameter. Set `OPENALEX_AUTH_SCHEME=bearer` to send it as an `Authorization: Bearer` header instead. See [errors, retries, and rate limits](errors.md) for budgets and pacing.
+The key travels as the `api_key` query parameter by default. Set `OPENALEX_AUTH_SCHEME=bearer` to send it as an `Authorization: Bearer` header instead. The rest of the settings (`OPENALEX_MAX_REQUESTS_PER_SECOND`, `OPENALEX_TIMEOUT`, and friends) are listed in [settings](../guide/settings.md).
 
 ## Quick start
 
 ```python
 import asyncio
-from bibliofabric.openalex import OpenAlexClient
+
+from bibliofabric.openalex import OpenAlexClient, WorksFilters
 
 
 async def main():
     async with OpenAlexClient() as client:
         work = await client.works.get("W2741809807")
-        print(work.title, work.publication_year)
+        print(work.title, f"({work.publication_year})")
 
+        filters = WorksFilters(publication_year=2024, is_oa=True)
         page = await client.works.search(
-            {"is_oa": True, "publication_year": 2024},
-            query="photosynthesis",
-            select=["id", "title"],
+            filters, query="photosynthesis", select=["id", "title"], page_size=3
         )
-        print(page.total, len(page.results))
+        print(f"{page.total} matches")
+        for result in page.results:
+            print(result.id, result.title)
 
-        async for author in client.authors.iterate(query="chemistry", limit=10):
+        async for author in client.authors.iterate(query="chemistry", limit=3):
             print(author.display_name)
 
 
 asyncio.run(main())
 ```
 
-Every resource client exposes `get()`, `search()`, `iterate()`, `collect()`, `first()`, `count()`, `sample()`, `group_by()`, and `iterate_group_by()`. The works client adds OpenAlex-specific helpers: `batch_get_by_doi()`, `batch_get_by_openalex_id()`, `citing()`, `referenced()`, `oa_pdf_urls()`, `search_scoped()`, and `corpus=`/`include_parts=`/`include_pulled=`/`rerank=` controls. The client itself offers free `autocomplete()` and `rate_limit()` endpoints, plus `last_rate_limit_headers` after responses.
+The script fetches one work by its OpenAlex id, runs one filtered search, and iterates over three authors. Run it from the directory that holds your `.env`, and it prints:
 
-## Sync usage
-
-`OpenAlexSyncClient` is generated from the async source and behaves the same: same parameters, errors, retries, paging, and rate limits. The resource twins are `WorksSyncClient`, `AuthorsSyncClient`, and so on, one `*SyncClient` class per endpoint. The sync client uses plain `httpx.Client` and never starts or touches an event loop, so it works in scripts, in Jupyter, in threads, and when called from inside a running event loop.
-
-```python
-from bibliofabric.openalex import OpenAlexSyncClient
-
-with OpenAlexSyncClient() as client:
-    work = client.works.get("W2741809807")
-    print(work.title, work.publication_year)
-
-    page = client.works.search(
-        {"is_oa": True}, query="photosynthesis", select=["id", "title"]
-    )
-    print(page.total, len(page.results))
-
-    for author in client.authors.iterate(query="chemistry", limit=5):
-        print(author.display_name)
+```text
+The state of OA: a large-scale analysis of the prevalence and impact of Open Access articles (2018)
+52625 matches
+https://openalex.org/W4404316601 Photosynthesis Responses to the Infection with Plant Pathogens
+https://openalex.org/W4400849166 Focus on photosynthesis
+https://openalex.org/W4396605179 Perspectives on improving photosynthesis to increase crop yield
+George Chappell Schatz
+Gábor A. Somorjai
+Thomas J. Meyer
 ```
 
-Use the async client in asyncio applications and for many concurrent requests. Use the sync client everywhere else. Both read `OPENALEX_API_KEY` and the other `OPENALEX_*` settings the same way.
+## Sync quick start
 
-## Settings
+`OpenAlexSyncClient` takes the same arguments and returns the same models; drop the `async` keywords and the event loop:
 
-`OpenAlexSettings` loads from environment variables prefixed with `OPENALEX_`: `OPENALEX_API_KEY`, `OPENALEX_AUTH_SCHEME`, `OPENALEX_MAX_REQUESTS_PER_SECOND`, `OPENALEX_MAX_CONCURRENCY`, `OPENALEX_RATE_LIMITS` (JSON, default `{"semantic": 1.0}`), `OPENALEX_TIMEOUT`, `OPENALEX_MAX_RETRIES`, `OPENALEX_MAX_RETRY_WAIT`, `OPENALEX_USER_AGENT`.
+```python
+from bibliofabric.openalex import OpenAlexSyncClient, WorksFilters
+
+
+def main():
+    with OpenAlexSyncClient() as client:
+        work = client.works.get("W2741809807")
+        print(work.title, f"({work.publication_year})")
+
+        filters = WorksFilters(publication_year=2024, is_oa=True)
+        page = client.works.search(
+            filters, query="photosynthesis", select=["id", "title"], page_size=3
+        )
+        print(f"{page.total} matches")
+        for result in page.results:
+            print(result.id, result.title)
+
+
+main()
+```
+
+This printed the same five lines as the async script when we ran it. The search total changes as OpenAlex reindexes, so your number may differ. When to prefer which client is covered in [async and sync](../guide/async-sync.md).
+
+## What the client offers
+
+Every resource supports the common operations `get`, `search`, `iterate`, `collect`, `first`, `count`, and `batch_get`, plus OpenAlex's `sample`, `group_by`, and `iterate_group_by`. Nothing is disabled.
+
+| Attribute | Returns | Extras on top of the common operations |
+|---|---|---|
+| `client.works` | `Work` | `search_scoped`, `sample` with corpus controls, `batch_get_by_doi`, `batch_get_by_openalex_id`, `citing`, `referenced`, `oa_pdf_urls` |
+| `client.authors` | `Author` | `batch_get_by_openalex_id` |
+| `client.sources` | `Source` | lookup by ISSN |
+| `client.institutions` | `Institution` | lookup by ROR id |
+| `client.topics` | `Topic` | |
+| `client.keywords` | `Keyword` | slug ids such as `photosynthesis` |
+| `client.publishers` | `Publisher` | lookup by ROR id |
+| `client.funders` | `Funder` | lookup by ROR id |
+| `client.awards` | `Award` | the widest filter model after works |
+| `client.locations` | `LocationRecord` | namespaced ids (`doi:`, `pmh:`, `pmid:`, `mag:`) |
+| `client.links` | `Link` | `origin`, `target` |
+
+The client itself adds `autocomplete()` (free prefix search over nine entity types) and `rate_limit()` (your remaining daily budget, free). After each response, `client.last_rate_limit_headers` holds the `x-ratelimit-*` headers. `get()` accepts bare OpenAlex ids (`W2741809807`), full URLs, DOIs, ORCIDs, ROR ids, ISSNs, PMIDs, and PMCIDs; the normalizers are described in [identifiers](../guide/identifiers.md).
 
 ## Examples
 
-Runnable scripts live in
-[packages/bibliofabric/examples/openalex](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/openalex):
-a quickstart (get, count, search, bounded iterate), the same calls with the
-sync client, typed filters with cursor iteration, and batch DOI lookups with
-the citation-graph helpers. Each script states its run command in its
-docstring; details are in `examples/openalex/README.md`.
+Runnable scripts live in [packages/bibliofabric/examples/openalex](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/openalex):
 
-## Where to go next
+- [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openalex/quickstart.py): get a work, count a query, one search page, bounded iteration.
+- [`sync_quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openalex/sync_quickstart.py): the same calls with the sync client.
+- [`search_and_iterate.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openalex/search_and_iterate.py): typed filters, scoped search, cursor iteration (needs a key).
+- [`batch_and_citations.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openalex/batch_and_citations.py): batch DOI lookups and the citation-graph helpers.
 
-- One usage page per resource family: start with [works](usage/works.md).
-- [Errors, retries, and rate limits](errors.md).
-- [Upstream quirks](upstream-quirks.md) observed in the live OpenAlex API.
-- The [API reference](reference.md) is generated from the source.
+Each script states its run command in its docstring.
+
+## Next
+
+- [Works](usage/works.md): the endpoint most people start with.
+- [Errors, retries, and rate limits](errors.md): what a daily budget means for your run.
+- [Upstream quirks](upstream-quirks.md): where the live API differs from its documentation.
+- [API reference](reference.md): every class and filter model.
