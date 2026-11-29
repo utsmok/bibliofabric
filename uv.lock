@@ -39,7 +39,7 @@ docs = [
 
 [[package]]
 name = "aireloom"
-version = "0.9.1"
+version = "0.9.2"
 source = { editable = "packages/aireloom" }
 dependencies = [
     { name = "bibliofabric" },
@@ -50,7 +50,7 @@ requires-dist = [{ name = "bibliofabric", editable = "packages/bibliofabric" }]
 
 [[package]]
 name = "aletheca"
-version = "0.5.1"
+version = "0.5.2"
 source = { editable = "packages/aletheca" }
 dependencies = [
     { name = "bibliofabric" },
@@ -1238,7 +1238,7 @@ wheels = [
 
 [[package]]
 name = "stavrophora"
-version = "0.5.0"
+version = "0.5.1"
 source = { editable = "packages/stavrophora" }
 dependencies = [
     { name = "bibliofabric" },

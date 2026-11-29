@@ -1,5 +1,7 @@
 """Aletheca: Python interface for the OpenAlex API."""
 
+import warnings
+
 try:
     from importlib.metadata import PackageNotFoundError, version as _get_version
 
@@ -142,3 +144,10 @@ __all__ = [
     "WorksSyncClient",
     "reconstruct_abstract",
 ]
+
+warnings.warn(
+    "aletheca is discontinued; use bibliofabric.openalex from the bibliofabric "
+    "package: https://utsmok.github.io/bibliofabric/migration/",
+    FutureWarning,
+    stacklevel=2,
+)

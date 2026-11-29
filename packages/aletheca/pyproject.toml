@@ -1,7 +1,7 @@
 [project]
 name = "aletheca"
-version = "0.5.1"
-description = "Python interface for the OpenAlex API, built on top of the bibliofabric framework."
+version = "0.5.2"
+description = "Discontinued: use bibliofabric.openalex from the bibliofabric package. Python interface for the OpenAlex API."
 authors = [
     {name = "Samuel Mok", email = "s.mok@utwente.nl"}
 ]
@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 7 - Inactive",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -24,11 +24,11 @@ classifiers = [
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/utsmok/bibliofabric/tree/main/packages/aletheca"
+"Homepage" = "https://github.com/utsmok/bibliofabric"
 "Repository" = "https://github.com/utsmok/bibliofabric"
-"Documentation" = "https://utsmok.github.io/bibliofabric/aletheca/"
+"Documentation" = "https://utsmok.github.io/bibliofabric/migration/"
 "Issues" = "https://github.com/utsmok/bibliofabric/issues"
-"Changelog" = "https://github.com/utsmok/bibliofabric/blob/main/packages/aletheca/CHANGELOG.md"
+"Changelog" = "https://github.com/utsmok/bibliofabric/blob/main/archive/aletheca/CHANGELOG.md"
 
 [build-system]
 requires = ["uv_build>=0.9.22,<0.12"]

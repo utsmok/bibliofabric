@@ -1,5 +1,11 @@
 # AIREloom: Python client for the OpenAIRE API
 
+> **Discontinued.** AIREloom is now `bibliofabric.openaire` in the
+> [bibliofabric](https://pypi.org/project/bibliofabric/) package. This is the
+> last release of `aireloom`, and it receives no further updates. Install
+> `bibliofabric` and follow the
+> [migration guide](https://utsmok.github.io/bibliofabric/migration/).
+
 <p align="center"><img src="https://github.com/user-attachments/assets/54a7de2e-9469-4d81-ba33-788a5a0aa753" alt="AIREloom logo" height="393" width="500" /></p>
 
 *Samuel Mok · s.mok@utwente.nl · 2025–2026*

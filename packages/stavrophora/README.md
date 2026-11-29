@@ -1,5 +1,11 @@
 # Stavrophora: Python client for the Crossref API
 
+> **Discontinued.** Stavrophora is now `bibliofabric.crossref` in the
+> [bibliofabric](https://pypi.org/project/bibliofabric/) package. This is the
+> last release of `stavrophora`, and it receives no further updates. Install
+> `bibliofabric` and follow the
+> [migration guide](https://utsmok.github.io/bibliofabric/migration/).
+
 Samuel Mok -- s.mok@utwente.nl -- 2026
 
 Stavrophora is a Python client for the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), built on [bibliofabric](https://github.com/utsmok/bibliofabric). It ships an async variant and a generated sync twin (`StavrophoraSyncClient`).

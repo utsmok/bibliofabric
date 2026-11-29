@@ -4,6 +4,16 @@ All notable changes to Aletheca are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.2] - 2026-11-29
+
+### Deprecated
+
+- `aletheca` is discontinued. Its client ships as `bibliofabric.openalex` in
+  `bibliofabric` 0.9.0 and later; see the
+  [migration guide](https://utsmok.github.io/bibliofabric/migration/).
+  Importing `aletheca` emits a `FutureWarning` that says so. This is the last
+  release.
+
 ## [0.5.1] - 2026-11-28
 
 ### Changed

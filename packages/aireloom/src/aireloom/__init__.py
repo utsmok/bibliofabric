@@ -1,5 +1,6 @@
 """AIREloom: a Python client for the OpenAIRE Graph and Scholexplorer APIs."""
 
+import warnings
 from importlib.metadata import PackageNotFoundError, version
 
 from bibliofabric.exceptions import (
@@ -126,3 +127,10 @@ __all__ = [
     "ValidationError",
     "__version__",
 ]
+
+warnings.warn(
+    "aireloom is discontinued; use bibliofabric.openaire from the bibliofabric "
+    "package: https://utsmok.github.io/bibliofabric/migration/",
+    FutureWarning,
+    stacklevel=2,
+)

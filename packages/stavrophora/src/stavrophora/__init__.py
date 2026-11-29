@@ -1,5 +1,7 @@
 """Stavrophora: Python interface for the Crossref API."""
 
+import warnings
+
 try:
     from importlib.metadata import (
         PackageNotFoundError as _PackageNotFoundError,
@@ -122,3 +124,10 @@ __all__ = [
     "WorksFilters",
     "WorksResource",
 ]
+
+warnings.warn(
+    "stavrophora is discontinued; use bibliofabric.crossref from the "
+    "bibliofabric package: https://utsmok.github.io/bibliofabric/migration/",
+    FutureWarning,
+    stacklevel=2,
+)

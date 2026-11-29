@@ -1,5 +1,11 @@
 # Aletheca: Python client for the OpenAlex API (async and sync)
 
+> **Discontinued.** Aletheca is now `bibliofabric.openalex` in the
+> [bibliofabric](https://pypi.org/project/bibliofabric/) package. This is the
+> last release of `aletheca`, and it receives no further updates. Install
+> `bibliofabric` and follow the
+> [migration guide](https://utsmok.github.io/bibliofabric/migration/).
+
 Samuel Mok -- s.mok@utwente.nl -- 2025-2026
 
 Aletheca is a Python client for the [OpenAlex API](https://docs.openalex.org/), built on [bibliofabric](https://github.com/utsmok/bibliofabric). The async client is the source of truth; a generated sync twin (`AlethecaSyncClient`, resource classes `WorksSyncClient`, `AuthorsSyncClient`, ...) offers the same API without an event loop.
