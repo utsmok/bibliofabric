@@ -121,7 +121,7 @@ async def test_search_basic_paging_guards(client):
         await client.works.search(page=101, page_size=100)
     with pytest.raises(ConfigurationError, match="combine"):
         await client.works.search(page=1, cursor="*")
-    with pytest.raises(ConfigurationError, match="positive"):
+    with pytest.raises(ConfigurationError, match="page_size must be at least 1"):
         await client.works.search(page_size=0)
     with pytest.raises(ConfigurationError, match="page must be"):
         await client.works.search(page=0)

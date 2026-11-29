@@ -338,6 +338,8 @@ class SyncResourceClient[E: BaseModel]:
         or are skipped and recorded in ``failures`` with ``on_error="skip"``.
         """
         _check_on_error(on_error)
+        if page_size is not None and page_size < 1:
+            raise ConfigurationError(f"page_size must be at least 1, got {page_size}.")
         query_params = self._search_params(
             filters=filters,
             query=query,
@@ -410,6 +412,8 @@ class SyncResourceClient[E: BaseModel]:
         _check_on_error(on_error)
         if limit is not None and limit < 0:
             raise ConfigurationError(f"limit must be non-negative, got {limit}.")
+        if page_size is not None and page_size < 1:
+            raise ConfigurationError(f"page_size must be at least 1, got {page_size}.")
         if cursor is not None and self.dialect.cursor_param is None:
             raise ConfigurationError(
                 f"{type(self).__name__} does not support cursor paging "

@@ -43,5 +43,5 @@ the same way, and enforce the same rate limits.
   --check`) when a generated file is stale; pre-commit runs the same check.
 - Every behavior test in `tests/_async/` is generated into `tests/_sync/`, so
   each behavior is verified against both variants.
-- Client authors keep their own packages' docs and quick starts showing both
-  variants; see "Writing a client with sync support".
+- Each client's docs pages and quick start show both variants; see "Writing a
+  client with sync support".

@@ -358,6 +358,12 @@ class BaseApiClient:
             await self._limiter.acquire(self.rate_class(request))
             try:
                 response = await self._send_following(request, template, follow)
+            except httpx.TooManyRedirects as error:
+                raise NetworkError(
+                    f"Exceeded the redirect limit for {self._sanitize_url(request.url)}.",
+                    request=request,
+                    redacted_query_params=self._redacted_query_params,
+                ) from error
             except httpx.TimeoutException as error:
                 raise TimeoutError(
                     f"Request timed out: {self._sanitize_url(request.url)}",
@@ -665,6 +671,12 @@ class BaseApiClient:
                         else:
                             yield response
                             return
+                except httpx.TooManyRedirects as error:
+                    raise NetworkError(
+                        f"Exceeded the redirect limit for {self._sanitize_url(request.url)}.",
+                        request=request,
+                        redacted_query_params=self._redacted_query_params,
+                    ) from error
                 except httpx.TimeoutException as error:
                     raise TimeoutError(
                         f"Request timed out: {self._sanitize_url(request.url)}",

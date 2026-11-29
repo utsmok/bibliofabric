@@ -123,6 +123,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   normalizes too (`1706.03762V1` to `1706.03762v1`).
 - `normalize_issn()` accepts ISSN Portal URLs such as
   `https://portal.issn.org/resource/ISSN/2049-3630`.
+- `ResourceClient.search()` and `iterate()` raise `ConfigurationError` for
+  `page_size` below 1 before any request, instead of sending it upstream.
+- A redirect loop under `follow_redirects=True` raises `NetworkError` (the
+  `httpx.TooManyRedirects` is kept as `__cause__`) instead of leaking the
+  httpx exception, in `request()`, `get_json()`, `stream()`, and `download()`.
+- `AuthStrategy.invalidate_token()` takes a `failed_token` argument. A custom
+  auth strategy written against the old zero-argument signature raises
+  `TypeError` on an HTTP 401 and must add the parameter.
 
 ### Fixed
 

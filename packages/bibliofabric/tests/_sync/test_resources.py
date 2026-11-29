@@ -107,6 +107,18 @@ def test_search_rejects_positional_search_text(httpx_mock, make_client):
     assert httpx_mock.get_requests() == []
 
 
+def test_search_rejects_page_size_below_one(httpx_mock, make_client):
+    client = make_client()
+    works = PageWidgets(client)
+    with pytest.raises(ConfigurationError, match="page_size must be at least 1"):
+        works.search(page_size=0)
+    with pytest.raises(ConfigurationError, match="page_size must be at least 1"):
+        works.search(page_size=-5)
+    with pytest.raises(ConfigurationError, match="page_size must be at least 1"):
+        works.collect(page_size=0)
+    assert httpx_mock.get_requests() == []
+
+
 def test_search_on_error_skip_and_raise(httpx_mock, make_client):
     httpx_mock.add_response(
         url=f"{BASE_URL}/works?pageSize=25&page=1",

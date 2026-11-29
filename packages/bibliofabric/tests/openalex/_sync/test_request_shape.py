@@ -122,7 +122,7 @@ def test_search_basic_paging_guards(client):
         client.works.search(page=101, page_size=100)
     with pytest.raises(ConfigurationError, match="combine"):
         client.works.search(page=1, cursor="*")
-    with pytest.raises(ConfigurationError, match="positive"):
+    with pytest.raises(ConfigurationError, match="page_size must be at least 1"):
         client.works.search(page_size=0)
     with pytest.raises(ConfigurationError, match="page must be"):
         client.works.search(page=0)

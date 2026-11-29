@@ -273,8 +273,6 @@ class OpenAlexResourceClient[E: BaseModel](ResourceClient[E]):
             raise ConfigurationError(
                 f"page must be >= {self.dialect.page_start}, got {page}."
             )
-        if page_size is not None and page_size <= 0:
-            raise ConfigurationError(f"page_size must be positive, got {page_size}.")
         if cursor is None and page is not None and self.dialect.max_offset is not None:
             size = (
                 self.dialect.default_page_size

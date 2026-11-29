@@ -39,8 +39,10 @@ auto-sizes `httpx.Limits` from `max_concurrency`:
 `max_keepalive_connections=max(10, max_concurrency)`.
 
 When `user_agent` is not set, the client builds
-`<package>/<version> (+<homepage>; mailto:<mailto>)` from the settings
-subclass's package metadata.
+`<client>/<version> (+<homepage>; mailto:<mailto>)`. `<client>` names the
+module that defines the settings class: the core settings name `bibliofabric`,
+and a bundled client names its subpackage (for example `bibliofabric.openalex`).
+The version and homepage come from the `bibliofabric` distribution.
 
 ## API reference
 

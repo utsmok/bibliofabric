@@ -873,6 +873,25 @@ def test_default_headers_sent_and_overridden_per_call(httpx_mock, make_client):
     assert dict(make_client().default_headers) == {}
 
 
+def test_redirect_loop_raises_network_error(httpx_mock, make_client, tmp_path):
+    client = make_client(settings=FakeSettings(max_retries=0))
+    redirect = {"Location": f"{BASE_URL}/resolve"}
+    hops = client._http_client.max_redirects + 1
+    for _ in range(hops):
+        httpx_mock.add_response(
+            url=f"{BASE_URL}/resolve", status_code=302, headers=redirect
+        )
+    with pytest.raises(NetworkError, match="redirect limit") as error:
+        client.request("GET", "resolve", follow_redirects=True)
+    assert isinstance(error.value.__cause__, httpx.TooManyRedirects)
+    for _ in range(hops):
+        httpx_mock.add_response(
+            url=f"{BASE_URL}/resolve", status_code=302, headers=redirect
+        )
+    with pytest.raises(NetworkError):
+        client.download("resolve", tmp_path / "never-written.bin")
+
+
 def test_follow_redirects_overrides_the_setting_per_call(httpx_mock, make_client):
     redirect = {"Location": f"{BASE_URL}/landing"}
     for _ in range(3):
