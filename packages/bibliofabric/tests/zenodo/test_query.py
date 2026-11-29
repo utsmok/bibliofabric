@@ -29,6 +29,9 @@ from bibliofabric.zenodo import (
         ("https://zenodo.org/records/24378467/", "24378467"),
         ("https://zenodo.org/api/records/24378467", "24378467"),
         ("https://zenodo.org/record/24378467", "24378467"),
+        ("https://zenodo.org/doi/10.5281/zenodo.24378467", "24378467"),
+        ("http://zenodo.org/doi/10.5281/zenodo.24378467", "24378467"),
+        ("https://www.zenodo.org/doi/10.5281/zenodo.24378467", "24378467"),
         ("6347574", "6347574"),
     ],
 )
@@ -50,6 +53,8 @@ def test_normalize_record_id(value, expected):
         "https://doi.org/10.1234/abc",
         "https://zenodo.org/records/",
         "https://zenodo.org/record/",
+        "https://zenodo.org/doi/10.1234/abc",
+        "https://zenodo.org/doi/",
     ],
 )
 def test_normalize_record_id_rejects_other_values(value):

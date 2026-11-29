@@ -226,7 +226,12 @@ async def test_download_file_streams_to_disk(client, httpx_mock, tmp_path):
 
 
 async def test_download_file_requests_file_content(client, httpx_mock, tmp_path):
-    """The download follows redirects and asks for bytes, not JSON."""
+    """The download follows redirects and keeps the client's JSON Accept.
+
+    Zenodo's ``/content`` route answers 406 to ``application/octet-stream``
+    and serves the bytes to the client's default ``Accept: application/json``
+    (verified live 2026-11-29).
+    """
     payload = b"%PDF-1.4 tiny"
     httpx_mock.add_response(
         status_code=302,
@@ -236,7 +241,7 @@ async def test_download_file_requests_file_content(client, httpx_mock, tmp_path)
     target = await client.records.download_file(RECORD_ID, "x", tmp_path / "x.pdf")
     assert target.read_bytes() == payload
     request = last_request(httpx_mock)
-    assert request.headers["accept"] == "application/octet-stream"
+    assert request.headers["accept"] == "application/json"
     assert [r.url.path for r in httpx_mock.get_requests()] == [
         f"/api/records/{RECORD_ID}/files/x/content",
         f"/api/records/{RECORD_ID}/files/x",

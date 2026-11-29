@@ -36,9 +36,10 @@ def normalize_record_id(value: str | int) -> str:
 
     Accepts the bare id (``24378467``), a DOI (``10.5281/zenodo.24378467``),
     a ``doi.org`` URL of such a DOI (``https://doi.org/10.5281/zenodo.
-    24378467``), and Zenodo record URLs (``https://zenodo.org/records/
-    24378467`` and the ``/api/records/`` and ``/record/`` variants). A value
-    that does not resolve to a numeric id raises
+    24378467``), Zenodo record URLs (``https://zenodo.org/records/
+    24378467`` and the ``/api/records/`` and ``/record/`` variants), and a
+    Zenodo DOI URL (``https://zenodo.org/doi/10.5281/zenodo.24378467``). A
+    value that does not resolve to a numeric id raises
     :class:`ConfigurationError`.
     """
     text = str(value).strip()
@@ -56,18 +57,27 @@ def normalize_record_id(value: str | int) -> str:
             text = _zenodo_doi_id(path, value)
         elif parts.hostname in _ZENODO_HOSTS:
             segments = [segment for segment in parts.path.split("/") if segment]
-            if "records" not in segments and "record" not in segments:
-                raise ConfigurationError(
-                    f"Cannot read a Zenodo record id from the path {parts.path!r}."
-                )
-            marker = "records" if "records" in segments else "record"
-            after = segments[segments.index(marker) + 1 :]
-            if not after:
-                raise ConfigurationError(
-                    f"Cannot read a Zenodo record id from the path "
-                    f"{parts.path!r}; no id follows {marker!r}."
-                )
-            text = after[0]
+            if "doi" in segments:
+                joined = "/".join(segments[segments.index("doi") + 1 :])
+                if not joined.lower().startswith(_DOI_PREFIX):
+                    raise ConfigurationError(
+                        f"Cannot read a Zenodo record id from the path "
+                        f"{parts.path!r}; expected {_DOI_PREFIX}<digits>."
+                    )
+                text = _zenodo_doi_id(joined, value)
+            else:
+                if "records" not in segments and "record" not in segments:
+                    raise ConfigurationError(
+                        f"Cannot read a Zenodo record id from the path {parts.path!r}."
+                    )
+                marker = "records" if "records" in segments else "record"
+                after = segments[segments.index(marker) + 1 :]
+                if not after:
+                    raise ConfigurationError(
+                        f"Cannot read a Zenodo record id from the path "
+                        f"{parts.path!r}; no id follows {marker!r}."
+                    )
+                text = after[0]
         else:
             raise ConfigurationError(
                 f"Cannot read a Zenodo record id from {value!r}; pass the "

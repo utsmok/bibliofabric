@@ -80,7 +80,9 @@ A pace of 2 requests per second therefore fails on a long iteration over a searc
   `links.self`/`content`/`container`.
 - `GET /api/records/{id}/files/{key}/content` streams the bytes, answers
   `206 Partial Content` with `accept-ranges: bytes` for a `Range` request,
-  and serves `application/octet-stream`. File names with spaces,
+  and serves `application/octet-stream`. It rejects `Accept:
+  application/octet-stream` with 406 and serves the bytes to
+  `application/json` or `*/*` (verified 2026-11-29). File names with spaces,
   parentheses, percent signs, and dashes work when URL-quoted; bibliofabric.zenodo
   quotes the key and downloads through the atomic core helper, so an
   interrupted download leaves no partial file.

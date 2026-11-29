@@ -92,8 +92,10 @@ It creates parent directories, overwrites an existing file, and
 URL-quotes the key, so file names with spaces or punctuation work. The
 body lands in a temporary file next to `dest` and replaces it only when
 complete, so an interrupted download leaves no partial file and no
-truncated `dest` behind. The request asks for `application/octet-stream`
-instead of the JSON `Accept` of the API routes.
+truncated `dest` behind. The request keeps the JSON `Accept` of the API
+routes: Zenodo answers 406 `Invalid 'Accept' header` to
+`application/octet-stream` on the `/content` route and serves the bytes
+regardless of the `Accept` value.
 
 ```python
 target = await client.records.download_file(

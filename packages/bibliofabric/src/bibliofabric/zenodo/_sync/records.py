@@ -391,9 +391,7 @@ class ZenodoRecordsSyncClient(ZenodoResourceSyncClient[ZenodoRecord]):
             f"{self.path.rstrip('/')}/{self.normalize_id(str(id))}"
             f"/files/{quote(wanted, safe='')}/content"
         )
-        return self._client.download(
-            url, dest, headers={"Accept": "application/octet-stream"}
-        )
+        return self._client.download(url, dest)
 
 
 def _check_on_error(on_error: OnError) -> None:
