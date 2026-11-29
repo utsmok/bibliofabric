@@ -14,9 +14,9 @@ from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import (
     DEFAULT_LTWA_PAGE_SIZE,
+    LTWA_PAGE_SIZES,
     LTWA_SORT_FIELDS,
     LTWA_SORT_ORDERS,
-    MAX_LTWA_PAGE_SIZE,
 )
 from ..ltwa_parser import parse_ltwa_page
 from ..models import LtwaEntry, LtwaPage
@@ -25,12 +25,14 @@ from ..models import LtwaEntry, LtwaPage
 def _validate_ltwa_options(*, page_size: int, sort: str, order: str) -> None:
     """Enforce the limits the LTWA table documents.
 
-    A ``page_size`` above the cap makes the Portal answer a page with an
-    error alert and no rows, which would look like an empty table.
+    The table serves only the page sizes of its form; any other value makes
+    the Portal answer a page with an error alert and no rows, which would
+    look like an empty table.
     """
-    if page_size < 1 or page_size > MAX_LTWA_PAGE_SIZE:
+    if page_size not in LTWA_PAGE_SIZES:
         raise ConfigurationError(
-            f"page_size must be between 1 and {MAX_LTWA_PAGE_SIZE}, got {page_size}."
+            "page_size must be one of the sizes the table serves "
+            f"({' / '.join(map(str, LTWA_PAGE_SIZES))}), got {page_size}."
         )
     if sort not in LTWA_SORT_FIELDS:
         raise ConfigurationError(
@@ -79,9 +81,10 @@ class LtwaSyncClient:
 
         ``search`` filters by word text, ``languages`` takes ISO 639-2 codes
         (for example ``ger`` or ``fra``), ``sort`` is ``word`` or
-        ``abbreviation`` and ``order`` is ``asc`` or ``desc``. The Portal
-        serves at most 100 rows per page; a larger ``page_size`` answers an
-        empty page, so the client rejects it up front.
+        ``abbreviation`` and ``order`` is ``asc`` or ``desc``. ``page_size``
+        must be one of the sizes the table serves (20/30/50/100); any other
+        value answers a page with an error alert and no rows, so the client
+        rejects it up front.
         """
         _validate_ltwa_options(page_size=page_size, sort=sort, order=order)
         if page < 1:

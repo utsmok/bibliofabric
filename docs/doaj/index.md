@@ -39,3 +39,10 @@ asyncio.run(main())
 - [Journals](journals.md) covers the journal record, search, sorting, and the ISSN lookup.
 - [Articles](articles.md) covers the article record and the DOI lookup.
 - [Upstream quirks](upstream-quirks.md) lists what the live API does differently from its documentation.
+
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/doaj](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/doaj):
+a quickstart, an ISSN check across journals and article counts, a sync
+client tour, and the journal CSV download behind an explicit flag.

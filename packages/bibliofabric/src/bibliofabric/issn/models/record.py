@@ -23,6 +23,21 @@ class LangString(BaseModel):
     model_config = _CONFIG
 
 
+def _plain_text(value: str | LangString | list[str | LangString] | None) -> str | None:
+    """Flatten one ``main_title`` shape to a string; empty parts are skipped."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value or None
+    if isinstance(value, LangString):
+        return value.value or None
+    for item in value:
+        text = _plain_text(item)
+        if text:
+            return text
+    return None
+
+
 class TitleValue(BaseModel):
     """One title object of the ``title`` array (a ``bf:Title`` node)."""
 
@@ -123,7 +138,7 @@ class IssnRecord(BaseModel):
     )
     name: list[str] | None = None
     alternate_name: list[str] = Field(default_factory=list, alias="alternateName")
-    title: list[str | TitleValue] = Field(default_factory=list)
+    title_variants: list[str | TitleValue] = Field(default_factory=list, alias="title")
     identified_by: IdentifiedBy | dict[str, IdentifiedBy] | None = Field(
         default=None, alias="identifiedBy"
     )
@@ -141,6 +156,17 @@ class IssnRecord(BaseModel):
     main_entity_of: RecordProvenance | None = Field(default=None, alias="mainEntityOf")
 
     model_config = _CONFIG
+
+    @property
+    def title(self) -> str | None:
+        """The main title as plain text, or the key title when there is none.
+
+        ``main_title`` arrives as a plain string, a language-tagged node, or
+        a list of either; this property flattens it to one string. Cancelled
+        records carry neither title and answer ``None``.
+        """
+        text = _plain_text(self.main_title)
+        return text or self.key_title
 
     @property
     def issn(self) -> str | None:

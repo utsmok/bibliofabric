@@ -21,7 +21,11 @@ defaults to one request per second.
 - Lowercase check digit `x` works (`/resource/ISSN/2434-561x` answers the
   same node as `2434-561X`).
 - `GET /resource/ISSN-L/{issn}` with the JSON-LD `Accept` header answers one
-  node with a `hasPart` array listing every medium of the cluster.
+  node with a `hasPart` array listing every medium of the cluster, but only
+  under the ISSN-L value itself: `ISSN-L/0028-0836` answers 200 while
+  `ISSN-L/1476-4687` (the online medium of the same cluster) answers 404
+  (probed 2026-11-29). `IssnLClient` resolves a member ISSN through the
+  record route.
 - `/resource/ISSN-H/9048-0007` answers HTML only; the `ISSN-H` route does
   not serve JSON-LD through content negotiation.
 - Full records share one key set: `@context`, `alternateName`, `format`,
@@ -62,9 +66,12 @@ defaults to one request per second.
 
 - `/ltwa` renders the table with `page`, `page_size`, `order`, `sort` plus
   the form fields `search` and `languages` (ISO 639-2 codes).
+- The LTWA table only serves its form page sizes: 20, 30, 50 and 100 return
+  rows while 5 and 19 answer a page with an error alert and no table
+  (probed 2026-11-29). The same holds for the search result list: a
+  `page_size` outside 20/30/50/100 answers a page without a result list.
 - `page_size=100` answers 100 rows; `page_size=500` answers a page with the
-  generic error alert and no table. 100 is the practical cap.
-- The page carries no total row count.
+  generic error alert and no table. The page carries no total row count.
 - `/ltwa-export?page=1&page_size=20&order=asc&sort=word` answers 502 Bad
   Gateway (probed twice on 2026-11-27); without parameters it answers 400.
   The CSV export is therefore not wrapped.

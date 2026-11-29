@@ -19,15 +19,15 @@ for entry in page.entries:
 |---|---|---|
 | `search` | free text | Filters by word text |
 | `languages` | ISO 639-2 codes, for example `ger`, `fra` | Repeatable |
-| `page`, `page_size` | any page; 20 default | The Portal serves at most 100 rows per page |
+| `page`, `page_size` | any page; 20 default | `page_size` must be 20, 30, 50, or 100 |
 | `sort` | `word`, `abbreviation` | Default `word` |
 | `order` | `asc`, `desc` | Default `asc` |
 
-The client validates the options before a request: `page_size` must be 1 to
-100 (the Portal serves at most 100 rows per page), and `sort` and `order`
-must be Portal values. A `page_size` above the cap used to make the Portal
-answer a page with an error alert and no table; the client now rejects it
-with `ConfigurationError` instead.
+The client validates the options before a request: `page_size` must be one
+of the sizes the table serves (20, 30, 50, or 100; any other value makes
+the Portal answer a page with an error alert and no rows), and `sort` and
+`order` must be Portal values. Rejected values raise `ConfigurationError`
+instead of a request.
 
 ## Rows
 

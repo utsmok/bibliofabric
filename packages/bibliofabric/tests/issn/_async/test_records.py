@@ -69,7 +69,55 @@ async def test_get_issn_l_parses_cluster(client, httpx_mock):
     assert last_request(httpx_mock).url.path == "/resource/ISSN-L/0028-0836"
 
 
+async def test_get_issn_l_resolves_a_member_issn(client, httpx_mock):
+    httpx_mock.add_response(status_code=404, json=NOT_FOUND)
+    httpx_mock.add_response(json=NATURE)
+    httpx_mock.add_response(json=ISSN_L)
+    cluster = await client.issn_l.get("1476-4687")
+    assert cluster.issn_l == "0028-0836"
+    assert [request.url.path for request in httpx_mock.get_requests()] == [
+        "/resource/ISSN-L/1476-4687",
+        "/resource/ISSN/1476-4687",
+        "/resource/ISSN-L/0028-0836",
+    ]
+
+
+async def test_raw_issn_l_resolves_a_member_issn(client, httpx_mock):
+    httpx_mock.add_response(status_code=404, json=NOT_FOUND)
+    httpx_mock.add_response(json=NATURE)
+    httpx_mock.add_response(json=ISSN_L)
+    assert await client.issn_l.raw("1476-4687") == ISSN_L
+
+
+async def test_issn_l_exists_resolves_a_member_issn(client, httpx_mock):
+    httpx_mock.add_response(status_code=404, json=NOT_FOUND)
+    httpx_mock.add_response(json=NATURE)
+    httpx_mock.add_response(json=ISSN_L)
+    assert await client.issn_l.exists("1476-4687") is True
+
+
+async def test_issn_l_unregistered_issn_stays_not_found(client, httpx_mock):
+    httpx_mock.add_response(status_code=404, json=NOT_FOUND)
+    httpx_mock.add_response(status_code=404, json=NOT_FOUND)
+    with pytest.raises(NotFoundError):
+        await client.issn_l.get("9999-9994")
+    assert [request.url.path for request in httpx_mock.get_requests()] == [
+        "/resource/ISSN-L/9999-9994",
+        "/resource/ISSN/9999-9994",
+    ]
+
+
+async def test_issn_l_without_cluster_raises_not_found(client, httpx_mock):
+    bare = {key: value for key, value in NATURE.items() if key != "identifiedBy"}
+    bare["identifiedBy"] = {"#ISSN": NATURE["identifiedBy"]["#ISSN"]}
+    httpx_mock.add_response(status_code=404, json=NOT_FOUND)
+    httpx_mock.add_response(json=bare)
+    with pytest.raises(NotFoundError, match="no ISSN-L cluster"):
+        await client.issn_l.get("0028-0836")
+
+
 async def test_not_found_maps_to_not_found_error(client, httpx_mock):
+    httpx_mock.add_response(status_code=404, json=NOT_FOUND)
     httpx_mock.add_response(status_code=404, json=NOT_FOUND)
     httpx_mock.add_response(status_code=404, json=NOT_FOUND)
     with pytest.raises(NotFoundError):

@@ -55,9 +55,10 @@ LTWA_SORT_ORDERS = ("asc", "desc")
 #: Default page size of the Title Word Abbreviation table.
 DEFAULT_LTWA_PAGE_SIZE = 20
 
-#: The Title Word Abbreviation table answers an empty table for larger page
-#: sizes; 100 is the largest value that returns rows (verified 2026-11-27).
-MAX_LTWA_PAGE_SIZE = 100
+#: Page sizes the Title Word Abbreviation table serves; the values are the
+#: ones its form offers. Any other value makes the Portal answer a page
+#: with an error alert and no rows (verified 2026-11-29).
+LTWA_PAGE_SIZES = (20, 30, 50, 100)
 
 #: Dialect for the single-node JSON-LD record routes, which have no listing.
 ISSN_ITEM_DIALECT = QueryDialect(
@@ -80,9 +81,9 @@ __all__ = [
     "ISSN_L_TABLE_URL",
     "ISSN_PORTAL_BASE_URL",
     "JSON_LD_ROUTES",
+    "LTWA_PAGE_SIZES",
     "LTWA_SORT_FIELDS",
     "LTWA_SORT_ORDERS",
-    "MAX_LTWA_PAGE_SIZE",
     "PARTNER_REPOSITORIES",
     "RECORD_PATH_PREFIX",
     "SEARCH_CATEGORIES",

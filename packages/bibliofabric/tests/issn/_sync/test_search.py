@@ -87,7 +87,7 @@ def test_search_rejects_unknown_sort_values(client, httpx_mock):
     assert not httpx_mock.get_requests()
 
 
-@pytest.mark.parametrize("page_size", [0, 101])
+@pytest.mark.parametrize("page_size", [0, 5, 19, 101])
 def test_search_rejects_page_sizes_outside_the_form(client, page_size):
     with pytest.raises(ConfigurationError, match="page_size must be"):
         client.search.page("nature", page_size=page_size)
@@ -123,20 +123,20 @@ def test_search_count_reads_total(client, httpx_mock):
 
 def test_search_iterate_stops_at_total(client, httpx_mock):
     httpx_mock.add_response(text=SEARCH_HTML)
-    httpx_mock.add_response(text=SEARCH_HTML)
-    httpx_mock.add_response(text=SEARCH_HTML)
-    hits = [hit for hit in client.search.iterate("nature", page_size=2)]
-    # two hits per page, total 6: exactly three pages, then the total stops it
-    assert [hit.issn for hit in hits] == ["0028-0836", "1476-4687"] * 3
-    assert len(httpx_mock.get_requests()) == 3
+    hits = [hit for hit in client.search.iterate("nature", page_size=20)]
+    # one page of the smallest served size reaches past the total of 6
+    assert [hit.issn for hit in hits] == ["0028-0836", "1476-4687"]
+    assert len(httpx_mock.get_requests()) == 1
 
 
 def test_search_iterate_stops_on_empty_page(client, httpx_mock):
-    # synthesized from the real hits container: a page past the end has no rows
-    empty = '<html><body><div class="search-results__hits-items" data-hits="6"></div></body></html>'
-    httpx_mock.add_response(text=SEARCH_HTML)
+    # synthesized from the real hits container: a page past the end has no
+    # rows; the total of 400 keeps the first stop condition away
+    first = SEARCH_HTML.replace('data-hits="6"', 'data-hits="400"')
+    empty = '<html><body><div class="search-results__hits-items" data-hits="400"></div></body></html>'
+    httpx_mock.add_response(text=first)
     httpx_mock.add_response(text=empty)
-    hits = [hit for hit in client.search.iterate("nature", page_size=2)]
+    hits = [hit for hit in client.search.iterate("nature", page_size=20)]
     assert [hit.issn for hit in hits] == ["0028-0836", "1476-4687"]
     assert len(httpx_mock.get_requests()) == 2
 
@@ -178,9 +178,10 @@ def test_ltwa_page_rejects_page_below_one(client, httpx_mock):
     assert not httpx_mock.get_requests()
 
 
-def test_ltwa_rejects_page_size_above_the_cap(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="page_size must be"):
-        client.ltwa.page(page_size=101)
+@pytest.mark.parametrize("page_size", [1, 5, 19, 101])
+def test_ltwa_rejects_page_sizes_outside_the_form(client, httpx_mock, page_size):
+    with pytest.raises(ConfigurationError, match="page_size must be one of"):
+        client.ltwa.page(page_size=page_size)
     assert not httpx_mock.get_requests()
 
 
@@ -219,7 +220,7 @@ def test_ltwa_iterate_rejects_negative_limit(client):
 def test_ltwa_iterate_stops_on_empty_page(client, httpx_mock):
     httpx_mock.add_response(text=LTWA_HTML)
     httpx_mock.add_response(text=LTWA_EMPTY_HTML)
-    entries = [entry for entry in client.ltwa.iterate(page_size=3)]
+    entries = [entry for entry in client.ltwa.iterate(page_size=20)]
     assert isinstance(entries[0], LtwaEntry)
     assert [entry.word for entry in entries] == [
         "Aabenraa",
@@ -232,5 +233,5 @@ def test_ltwa_iterate_stops_on_empty_page(client, httpx_mock):
 
 def test_ltwa_iterate_limit(client, httpx_mock):
     httpx_mock.add_response(text=LTWA_HTML)
-    entries = [entry for entry in client.ltwa.iterate(page_size=3, limit=2)]
+    entries = [entry for entry in client.ltwa.iterate(page_size=20, limit=2)]
     assert [entry.word for entry in entries] == ["Aabenraa", "Aachen"]

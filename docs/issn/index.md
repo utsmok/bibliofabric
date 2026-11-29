@@ -22,7 +22,7 @@ from bibliofabric.issn import IssnClient
 async def main():
     async with IssnClient() as client:
         record = await client.records.get("0028-0836")
-        print(record.main_title, record.format)  # Nature. medium:Print
+        print(record.title, record.format)  # Nature. medium:Print
 
         cluster = await client.issn_l.get("0028-0836")
         print([(p.identifier, p.format) for p in cluster.has_part])
@@ -75,3 +75,10 @@ need a paid subscription and are not wrapped.
 - [Title Word Abbreviations](ltwa.md)
 - [Upstream quirks](upstream-quirks.md)
 - [Reference](reference.md)
+
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/issn](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/issn):
+a quickstart, an ISSN-L resolution walk-through, an LTWA abbreviation
+lookup, and a sync-client tour.

@@ -61,7 +61,9 @@ def test_record_keeps_every_typed_field():
     key_title = nodes["#KeyTitle"].main_title
     assert isinstance(key_title, LangString)
     assert key_title.language == "und-Latn"
-    title_objects = [entry for entry in record.title if not isinstance(entry, str)]
+    title_objects = [
+        entry for entry in record.title_variants if not isinstance(entry, str)
+    ]
     first_title = title_objects[0].main_title
     assert isinstance(first_title, LangString)
     assert first_title.value == "Nature."
@@ -133,6 +135,28 @@ def test_record_issn_raises_without_value():
         record_issn(parse_issn_record(bad))
 
 
+def test_record_title_flattens_the_main_title():
+    record = parse_issn_record(NATURE)
+    assert record.title == "Nature."
+
+
+def test_record_title_skips_empty_variants():
+    node: dict[str, Any] = {
+        **NATURE,
+        "mainTitle": ["", {"@language": "eng", "@value": "Nature"}],
+    }
+    assert parse_issn_record(node).title == "Nature"
+
+
+def test_record_title_falls_back_to_the_key_title():
+    node = {key: value for key, value in NATURE.items() if key != "mainTitle"}
+    assert parse_issn_record(node).title == "Nature (London)"
+
+
+def test_cancelled_record_has_no_title():
+    assert parse_issn_record(CANCELLED).title is None
+
+
 def test_untagged_str_titles_are_accepted():
     node = {
         "@context": {},
@@ -145,7 +169,7 @@ def test_untagged_str_titles_are_accepted():
         },
     }
     record = parse_issn_record(node)
-    title = record.title[0]
+    title = record.title_variants[0]
     assert isinstance(title, TitleValue)
     assert title.main_title == "Nature."
     flat = record.identified_by

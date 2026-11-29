@@ -31,7 +31,8 @@ the request and response attached.
 | `format` | `format` | `medium:Print` or `medium:Online` |
 | `type` | `type` | The `bf:Work`, `bf:Instance`, `schema:Periodical` set |
 | `type_dct` | `typeDct` | The DCT form-of-material code, for example `formofmaterial:a` |
-| `main_title`, `name`, `alternate_name`, `title` | same keys | Title variants; `title` mixes id references and language-tagged title objects |
+| `main_title`, `name`, `alternate_name`, `title_variants` | same keys | Title variants; `title_variants` (JSON key `title`) mixes id references and language-tagged title objects |
+| `title` | — | Property: the main title flattened to one plain string, or the key title when the record has no main title |
 | `identified_by` | `identifiedBy` | The identifier nodes, including `hasCancelledISSN` lists |
 | `is_part_of` | `isPartOf` | Cluster memberships with ISSN-L and ISSN-H links |
 | `spatial` | `spatial` | Country URIs |
@@ -62,12 +63,15 @@ publishes a field that the model does not carry yet.
 
 ## ISSN-L clusters
 
-`client.issn_l` takes an ISSN value and returns the cluster node. The
-`hasPart` array lists every medium that shares the ISSN-L, print and online
-alike, each with its `identifier` and `format`.
+`client.issn_l` accepts the ISSN-L value itself or any ISSN of the cluster
+(the print or the online medium) and returns the cluster node. The Portal
+serves the route only under the ISSN-L value, so a member ISSN costs one
+extra request: the client reads the record, takes its `#ISSN-L` value, and
+retries. The `hasPart` array lists every medium that shares the ISSN-L,
+print and online alike, each with its `identifier` and `format`.
 
 ```python
-cluster = await client.issn_l.get("0028-0836")
+cluster = await client.issn_l.get("1476-4687")  # the online medium of Nature
 for part in cluster.has_part:
     print(part.identifier, part.format)
 ```

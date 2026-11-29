@@ -38,6 +38,10 @@ call.
 moves it into place at the end, so an interrupted download leaves no
 partial file, and it follows a client `base_url` override.
 
+`IssnLClient.get`, `raw` and `exists` accept the ISSN-L value or any ISSN
+of the cluster; a member ISSN resolves through the record route (one extra
+request) because the Portal serves the route only under the ISSN-L value.
+
 Identifiers normalize through `require_issn`; invalid values raise
 `ConfigurationError` without a request, unregistered values raise
 `NotFoundError`. A node the models cannot read raises `ValidationError`
@@ -60,10 +64,11 @@ with the request and response attached.
 
 ## Models
 
-- `IssnRecord`: one ISSN record node. Properties `issn`, `issn_l`,
-  `key_title`; fields for titles, identifiers, cluster membership,
-  provenance, `url`, and the cancelled and incorrect ISSN lists. Extra keys
-  stay reachable, `raw` holds the node.
+- `IssnRecord`: one ISSN record node. Properties `title` (flattened main
+  title, falling back to the key title), `issn`, `issn_l`, `key_title`;
+  fields for titles (`title_variants` holds the raw variants), identifiers,
+  cluster membership, provenance, `url`, and the cancelled and incorrect
+  ISSN lists. Extra keys stay reachable, `raw` holds the node.
 - `IssnLRecord`: one ISSN-L node with `hasPart` entries (`HasPart`:
   `format`, `id`, `identifier`) and the `issn_l` property.
 - `SearchPage`: `total`, `page`, `page_size`, `hits`.

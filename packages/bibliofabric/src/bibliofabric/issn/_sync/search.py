@@ -47,10 +47,11 @@ def _validate_search_options(
     sort_order: str | None,
 ) -> None:
     """Enforce the limits the Portal search form documents."""
-    largest = max(SEARCH_PAGE_SIZES)
-    if page_size < 1 or page_size > largest:
+    if page_size not in SEARCH_PAGE_SIZES:
         raise ConfigurationError(
-            f"page_size must be between 1 and {largest}, got {page_size}."
+            "page_size must be one of the sizes the search form serves "
+            f"({' / '.join(map(str, SEARCH_PAGE_SIZES))}), got {page_size}; "
+            "any other value answers a page without a result list."
         )
     if sort_field is not None and sort_field not in SEARCH_SORT_FIELDS:
         raise ConfigurationError(
@@ -105,8 +106,10 @@ class SearchSyncClient:
         ``partner_repositories``, ``iso_country``, ``media`` and
         ``category`` filters; sorting flags alone do not search. A bare
         string for a sequence parameter counts as one value. ``page_size``
-        is capped at the largest size the form offers (100) and ``sort_field``
-        and ``sort_order`` must be one of the documented values.
+        must be one of the sizes the form serves (20/30/50/100); any other
+        value answers a page without a result list, so the client rejects it
+        up front. ``sort_field`` and ``sort_order`` must be one of the
+        documented values.
         """
         _validate_search_options(
             page_size=page_size, sort_field=sort_field, sort_order=sort_order

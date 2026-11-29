@@ -114,12 +114,47 @@ class RecordsSyncClient(IssnResourceSyncClient[IssnRecord]):
 class IssnLSyncClient(IssnResourceSyncClient[IssnLRecord]):
     """Client for the ``/resource/ISSN-L/{issn}`` record route.
 
-    The path takes an ISSN value and returns the ISSN-L node whose
-    ``hasPart`` array lists every medium of the cluster.
+    ``get``, ``raw`` and ``exists`` accept the ISSN-L value itself or any
+    ISSN of the cluster (the print or the online medium). The Portal serves
+    the route only under the ISSN-L value; a member ISSN answers 404, so
+    the client resolves it through the record route (one extra request on
+    that path) and retries with the cluster value.
     """
 
     path = "resource/ISSN-L"
     model = IssnLRecord
+
+    @override
+    def _fetch_node(
+        self, id: str | int, params: Mapping[str, Any] | None = None
+    ) -> tuple[dict[str, Any], httpx.Response]:
+        """Return the ISSN-L node of ``id``, resolving a member ISSN first."""
+        try:
+            return super()._fetch_node(id, params=params)
+        except NotFoundError:
+            pass
+        issn_l = self._issn_l_of_record(str(id))
+        return super()._fetch_node(issn_l, params=params)
+
+    @override
+    def exists(self, id: str | int) -> bool:
+        """Return ``True`` when ``id`` names a cluster, directly or as a member."""
+        try:
+            self._fetch_node(id)
+        except NotFoundError:
+            return False
+        return True
+
+    def _issn_l_of_record(self, id: str) -> str:
+        """Return the ISSN-L value the record route lists for ``id``.
+
+        Raises :class:`NotFoundError` when the record route does not know
+        ``id`` either, or when the record carries no ``#ISSN-L`` node.
+        """
+        record = RecordsSyncClient(self._client).get(id)
+        if record.issn_l is None:
+            raise NotFoundError(f"The ISSN Portal lists no ISSN-L cluster for {id!r}.")
+        return record.issn_l
 
     @override
     def get(
@@ -131,10 +166,11 @@ class IssnLSyncClient(IssnResourceSyncClient[IssnLRecord]):
     ) -> IssnLRecord:
         """Fetch one ISSN-L node as a typed :class:`IssnLRecord`.
 
-        ``record.raw`` holds the untouched JSON-LD node. Raises
-        :class:`NotFoundError` when the ISSN is valid but unregistered, and
-        :class:`ValidationError` with the response attached when the body is
-        not one JSON-LD object.
+        Accepts the ISSN-L value or a member ISSN; a member resolves through
+        the record route. ``record.raw`` holds the untouched JSON-LD node.
+        Raises :class:`NotFoundError` when the ISSN is valid but
+        unregistered, and :class:`ValidationError` with the response
+        attached when the body is not one JSON-LD object.
         """
         self._reject_select(select)
         node, response = self._fetch_node(id, params=params)
