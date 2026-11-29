@@ -246,14 +246,20 @@ class _WorksListResource:
         self,
         ids: Sequence[str],
         *,
-        field: str = "id",
+        field: str = "doi",
         select: Sequence[str] | None = None,
         batch_size: int | None = None,
         concurrency: int = 4,
         on_error: OnError = "raise",
         failures: list[tuple[dict[str, Any], Exception]] | None = None,
     ) -> dict[str, Work]:
-        """Fetch works for many ids in bounded, concurrent chunks."""
+        """Fetch many works in bounded, concurrent chunks.
+
+        Crossref has no ``id`` filter for works, so ``field`` defaults to
+        ``doi``. ``batch_get_by_doi()`` makes the same requests and also
+        rejects a DOI without the ``10.<prefix>/<suffix>`` shape before any
+        request.
+        """
         return await self._resource.batch_get(
             ids,
             field=field,

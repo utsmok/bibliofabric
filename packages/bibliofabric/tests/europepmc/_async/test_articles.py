@@ -160,6 +160,9 @@ async def test_supplementary_files_return_bytes(httpx_mock, client):
     httpx_mock.add_response(content=b"PK\x03\x04-zip-bytes")
     bundle = await client.articles.supplementary_files("PMC13810549")
     assert bundle.startswith(b"PK")
+    # The live route answers 406 to ``application/octet-stream``.
+    request = httpx_mock.get_requests()[0]
+    assert request.headers["Accept"] == "application/zip"
 
 
 def load_fixture_text(name: str) -> str:

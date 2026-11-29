@@ -29,6 +29,15 @@ async def test_batch_get_by_doi_splits_into_chunks(httpx_mock, client):
     assert result["10.1000/test000"].doi == "10.1000/test000"
 
 
+async def test_batch_get_filters_by_doi_by_default(httpx_mock, client):
+    httpx_mock.add_response(json=works_envelope([work("10.1038/nature12373")]))
+    result = await client.works.batch_get(["10.1038/nature12373"])
+
+    request = httpx_mock.get_requests()[0]
+    assert request.url.params["filter"] == "doi:10.1038/nature12373"
+    assert list(result) == ["10.1038/nature12373"]
+
+
 async def test_batch_get_by_doi_normalizes_and_deduplicates(httpx_mock, client):
     httpx_mock.add_response(json=works_envelope([work("10.1038/nature12373")]))
     result = await client.works.batch_get_by_doi(

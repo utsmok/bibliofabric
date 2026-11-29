@@ -48,6 +48,10 @@ class CrossrefResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
 
     dialect: ClassVar[QueryDialect] = CrossrefOffsetDialect
     supports_filter: ClassVar[bool] = False
+    # Crossref has no ``id`` filter outside the works routes, so the generic
+    # ``batch_get`` request (``filter=id:...``) is answered with 400 on every
+    # other route; the works family sets its own value.
+    batch_size: ClassVar[int] = 0
 
     # --- hooks ---------------------------------------------------------
 

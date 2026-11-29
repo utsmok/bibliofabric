@@ -80,6 +80,22 @@ def test_prefixes_has_no_list_route(client):
         [item for item in client.prefixes.iterate()]
 
 
+def test_batch_get_is_disabled_outside_works(httpx_mock, client):
+    # Crossref has no ``id`` filter on these routes and answers 400, so the
+    # call must fail before any request goes out.
+    for call in (
+        client.journals.batch_get,
+        client.funders.batch_get,
+        client.members.batch_get,
+        client.types.batch_get,
+        client.prefixes.batch_get,
+        client.licenses.batch_get,
+    ):
+        with pytest.raises(ConfigurationError, match="batch_get is disabled"):
+            call(["1932-6203"])
+    assert httpx_mock.get_requests() == []
+
+
 def test_search_with_cursor_also_rejects_date_sorts(httpx_mock, client):
     with pytest.raises(ConfigurationError, match="published"):
         client.works.search(cursor="*", sort="published:desc")

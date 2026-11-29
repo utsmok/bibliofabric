@@ -13,6 +13,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   attestation for each file with `pypa/gh-action-pypi-publish`; 0.7.0 to
   0.9.0 were uploaded with `uv publish`, which only uploads attestations
   that already exist.
+- Crossref client: `works.batch_get()` filters by `doi` by default. Crossref
+  has no `id` filter for works, so the inherited default made every batch
+  fail with HTTP 400.
+- Crossref client: `batch_get()` on `journals`, `funders`, `members`,
+  `types`, `prefixes`, and `licenses` raises `ConfigurationError` before any
+  request. Crossref has no `id` filter on those routes, so the inherited
+  default made every batch fail with HTTP 400 or 404. The works resources,
+  including the scoped ones such as `journals.works(issn)`, keep
+  `batch_get()`.
+- OpenAlex client: `Award.lead_investigator.affiliation.ids` is a list of
+  `InvestigatorAffiliationId` models. Some awards send a list there, and the
+  old `str` annotation made `awards.search()` raise `ValidationError` on
+  them.
+- Europe PMC client: `articles.supplementary_files()` sends
+  `Accept: application/zip`. The route answers HTTP 406 to the
+  `application/octet-stream` header the method used to send, so every call
+  raised `APIError`.
 
 ## [0.9.0] - 2026-11-29
 

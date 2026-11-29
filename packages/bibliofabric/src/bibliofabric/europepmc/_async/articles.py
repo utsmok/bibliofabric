@@ -144,7 +144,8 @@ class ArticlesClient(EuropepmcResourceClient[SearchResult]):
             "GET",
             f"{_id_path(id)}/supplementaryFiles",
             params=params or None,
-            headers={"Accept": "application/octet-stream"},
+            # The route answers 406 to ``application/octet-stream``.
+            headers={"Accept": "application/zip"},
         )
         return response.content
 

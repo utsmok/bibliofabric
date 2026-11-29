@@ -84,6 +84,34 @@ async def test_award_parses_institution_awarded_list(client, httpx_mock):
     assert isinstance(award.institution_awarded, list)
 
 
+async def test_award_parses_investigator_affiliation_ids_list(client, httpx_mock):
+    # Live awards funded in EUR send ``ids`` as a list of objects, while the
+    # fixture carries ``null``; both must validate.
+    payload = load_fixture("award.json")
+    payload["lead_investigator"] = {
+        "given_name": "Ana",
+        "affiliation": {
+            "name": "UNIVERSITY OF ZAGREB FACULTY OF SCIENCE",
+            "ids": [
+                {
+                    "id": "https://ror.org/02e2c7k09",
+                    "type": "ror",
+                    "asserted_by": "funder",
+                }
+            ],
+        },
+    }
+    award_id = payload["id"].rsplit("/", 1)[-1]
+    httpx_mock.add_response(json=payload)
+    award = await client.awards.get(award_id)
+    assert award.lead_investigator
+    assert award.lead_investigator.affiliation
+    assert [item.id for item in award.lead_investigator.affiliation.ids] == [
+        "https://ror.org/02e2c7k09"
+    ]
+    assert award.lead_investigator.affiliation.ids[0].asserted_by == "funder"
+
+
 async def test_institution_parses_status_and_repositories(client, httpx_mock):
     payload = load_fixture("institution.json")
     institution_id = payload["id"].rsplit("/", 1)[-1]

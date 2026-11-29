@@ -23,12 +23,22 @@ class AwardFunder(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class InvestigatorAffiliationId(BaseModel):
+    """Identifier of an organisation an award investigator is affiliated with."""
+
+    id: SafeStr | None = None
+    type: SafeStr | None = None
+    asserted_by: SafeStr | None = None
+
+    model_config = ConfigDict(extra="allow")
+
+
 class InvestigatorAffiliation(BaseModel):
     """Affiliation of an award investigator."""
 
     name: SafeStr | None = None
     country: SafeStr | None = None
-    ids: SafeStr | None = None
+    ids: SafeList[InvestigatorAffiliationId] = Field(default_factory=list)
 
     model_config = ConfigDict(extra="allow")
 
