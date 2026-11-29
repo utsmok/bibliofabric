@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-11-29
+
+### Changed
+
+- The package README and the documentation site are reorganized around
+  using the clients. The site has one Crossref quick start, a guide for
+  setup, settings, paging, search, identifiers, errors, and combining
+  clients, and a quick start for each client. The guide and client pages
+  name only methods, fields, and settings that exist in the package.
+
 ### Fixed
 
 - Releases carry provenance again. The publish job signs a PEP 740
