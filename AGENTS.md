@@ -106,13 +106,19 @@ the core and one per client, and class renames stay inside a unit; see
    `main`.
 2. Tag `v<version>` (example: `v0.9.0`) and push the tag.
 3. CI runs lint + the test matrix (Python 3.12, 3.13, 3.14), then a publish
-   job that runs `uv build --package bibliofabric` and `uv publish dist/*`
-   via OIDC to the `pypi` environment, followed by a `release` job that
-   creates a GitHub Release from `packages/bibliofabric/CHANGELOG.md` (with
-   `--generate-notes` fallback). One site deploys docs on pushes to `main`.
-4. Verify the release is on PyPI before advertising it; `uv`'s index cache
-   can lag a fresh publish for minutes (`uv cache clean bibliofabric` if
-   `uv add` claims the new version is unavailable).
+   job that runs `uv build --package bibliofabric` and uploads `dist/` with
+   `pypa/gh-action-pypi-publish` via OIDC to the `pypi` environment. That
+   action signs a PEP 740 attestation (provenance) for each file; `uv publish`
+   only uploads attestations that already exist, which is how 0.7.0 to 0.9.0
+   lost theirs. A `release` job then creates a GitHub Release from
+   `packages/bibliofabric/CHANGELOG.md` (with `--generate-notes` fallback).
+   One site deploys docs on pushes to `main`.
+4. Verify the release is on PyPI before advertising it, and that each file
+   has provenance:
+   `https://pypi.org/integrity/bibliofabric/<version>/<filename>/provenance`
+   lists the attestation. `uv`'s index cache can lag a fresh publish for
+   minutes (`uv cache clean bibliofabric` if `uv add` claims the new version
+   is unavailable).
 
 ## Adding a client
 

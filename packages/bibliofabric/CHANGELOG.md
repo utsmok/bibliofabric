@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Releases carry provenance again. The publish job signs a PEP 740
+  attestation for each file with `pypa/gh-action-pypi-publish`; 0.7.0 to
+  0.9.0 were uploaded with `uv publish`, which only uploads attestations
+  that already exist.
+
 ## [0.9.0] - 2026-11-29
 
 ### Breaking
