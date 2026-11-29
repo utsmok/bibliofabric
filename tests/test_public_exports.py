@@ -1,9 +1,10 @@
-"""Workspace-level checks on the public exports of every package.
+"""Workspace-level checks on the public exports of the core and every client.
 
-For each ``packages/*/src/*/__init__.py``: every public name (no leading
-underscore) that the package ``__init__`` defines or imports for re-export
-must be listed in ``__all__``, ``__all__`` must have no duplicates, and every
-exported ``*Client`` class must have its sync twin exported too.
+For ``bibliofabric`` and each ``bibliofabric.<client>`` subpackage: every
+public name (no leading underscore) that the package ``__init__`` defines or
+imports for re-export must be listed in ``__all__``, ``__all__`` must have no
+duplicates, and every exported ``*Client`` class must have its sync twin
+exported too.
 
 Module bindings such as ``import httpx`` or ``from . import models`` are not
 counted: they are implementation imports, not part of the public API. The
@@ -21,16 +22,20 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+SOURCE_ROOT = REPO_ROOT / "packages" / "bibliofabric" / "src" / "bibliofabric"
 
 
-def _package_names() -> list[str]:
-    return sorted(
-        init.parent.name
-        for init in (REPO_ROOT / "packages").glob("*/src/*/__init__.py")
+def _modules() -> list[str]:
+    """Return ``bibliofabric`` and every client subpackage, in stable order."""
+    clients = sorted(
+        path.parent.name
+        for path in SOURCE_ROOT.glob("*/__init__.py")
+        if path.parent.name not in {"_async", "_sync"}
     )
+    return ["bibliofabric", *(f"bibliofabric.{client}" for client in clients)]
 
 
-PACKAGE_NAMES = _package_names()
+MODULES = _modules()
 
 
 def _public_names(module: types.ModuleType, package: str) -> list[str]:
@@ -56,14 +61,14 @@ def _public_names(module: types.ModuleType, package: str) -> list[str]:
     return names
 
 
-@pytest.mark.parametrize("package", PACKAGE_NAMES)
-def test_all_lists_every_public_export(package: str) -> None:
-    module = importlib.import_module(package)
+@pytest.mark.parametrize("module_name", MODULES)
+def test_all_lists_every_public_export(module_name: str) -> None:
+    module = importlib.import_module(module_name)
     declared = getattr(module, "__all__", None)
-    assert declared is not None, f"{package}: __init__.py declares no __all__"
+    assert declared is not None, f"{module_name}: __init__.py declares no __all__"
 
     duplicates = sorted({name for name in declared if declared.count(name) > 1})
-    missing = sorted(set(_public_names(module, package)) - set(declared))
+    missing = sorted(set(_public_names(module, module_name)) - set(declared))
     problems: list[str] = []
     if duplicates:
         problems.append(f"duplicate __all__ entries: {duplicates}")
@@ -80,4 +85,10 @@ def test_all_lists_every_public_export(package: str) -> None:
                 f"{name} has no sync twin in __all__ (expected one of {sorted(twins)})"
             )
 
-    assert not problems, f"{package}: " + "; ".join(problems)
+    assert not problems, f"{module_name}: " + "; ".join(problems)
+
+
+def test_every_client_subpackage_is_covered() -> None:
+    """A new client directory is picked up without editing this file."""
+    assert len(MODULES) > 1
+    assert MODULES[0] == "bibliofabric"

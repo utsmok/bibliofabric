@@ -12,6 +12,7 @@ from urllib.parse import parse_qs
 
 import httpx
 import pytest
+
 from bibliofabric import BasicAuth, RefreshTokenAuth, SyncBaseApiClient, validate_model
 from bibliofabric._sync import _concurrency
 from bibliofabric.auth import (

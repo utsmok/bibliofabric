@@ -1,6 +1,8 @@
 """Safe typed fields, identifier normalizers, settings, redaction, and dialects."""
 
 import pytest
+from pydantic import BaseModel, Field, ValidationError as PydanticValidationError
+
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.ids import (
@@ -22,7 +24,6 @@ from bibliofabric.ids import (
 from bibliofabric.paging import QueryDialect
 from bibliofabric.types import SafeList, SafeStr
 from bibliofabric.utils import sanitize_headers, sanitize_url
-from pydantic import BaseModel, Field, ValidationError as PydanticValidationError
 
 
 class Lists(BaseModel):
@@ -94,7 +95,7 @@ def test_normalize_issn():
     assert normalize_issn("20493630") == "2049-3630"
     assert normalize_issn("2049-3630") == "2049-3630"
     assert normalize_issn("2049363x") == "2049-363X"
-    # ISSN resolver URLs (promised by the diurnalia docs).
+    # ISSN resolver URLs (promised by the bibliofabric.doaj docs).
     assert (
         normalize_issn("https://portal.issn.org/resource/ISSN/2049-3630") == "2049-3630"
     )

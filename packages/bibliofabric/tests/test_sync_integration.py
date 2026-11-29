@@ -4,6 +4,7 @@ import asyncio
 import threading
 
 import pytest
+
 from bibliofabric import BaseApiSettings, SyncBaseApiClient
 from bibliofabric._sync import _concurrency
 

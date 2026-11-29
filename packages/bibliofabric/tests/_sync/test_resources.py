@@ -6,6 +6,8 @@ from typing import Any, cast
 
 import httpx
 import pytest
+from pydantic import BaseModel, ConfigDict, Field
+
 from bibliofabric import QueryParameterAuth, SyncBaseApiClient, SyncResourceClient
 from bibliofabric.exceptions import (
     APIError,
@@ -14,7 +16,6 @@ from bibliofabric.exceptions import (
     ValidationError,
 )
 from bibliofabric.paging import Page, QueryDialect
-from pydantic import BaseModel, ConfigDict, Field
 
 from .conftest import (
     BASE_URL,

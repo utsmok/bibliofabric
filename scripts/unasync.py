@@ -1,17 +1,20 @@
 #!/usr/bin/env python
 """Generate the committed sync twins from the async sources.
 
-Rewrites every ``packages/<pkg>/src/**/_async/*.py`` (except
-``_concurrency.py``, which has hand-written twins) into a sibling ``_sync/``
-module, and ``packages/<pkg>/tests/_async/`` into ``packages/<pkg>/tests/_sync/``.
-Generated files get a header comment and are formatted with ruff.
+Rewrites every ``_async/*.py`` under ``packages/bibliofabric/src/bibliofabric/``
+(except ``_concurrency.py``, which has hand-written twins) and under
+``packages/bibliofabric/tests/`` into a sibling ``_sync/`` module. Generated
+files get a header comment and are formatted with ruff.
 
-Classes defined in a package's ``src/`` tree are renamed: ``X`` becomes
-``SyncX``, except entry points following ``<Name>Client`` ->
-``<Name>SyncClient``. The renames are collected across the whole package's
-sources so every generated file, source and test twin alike, sees the same
-class names. Per-package extra token replacements from ``[tool.unasync]``
-override both the standard replacements and the class renames.
+The package is processed in units: the core (the modules directly under
+``src/bibliofabric`` and the tests directly under ``tests/``) and one unit per
+client subpackage ``src/bibliofabric/<client>/`` together with
+``tests/<client>/``. Classes defined in a unit's ``src/`` sources are renamed:
+``X`` becomes ``SyncX``, except entry points following ``<Name>Client`` ->
+``<Name>SyncClient``. The renames are collected across the whole unit so every
+generated file, source and test twin alike, sees the same class names, and
+they stay inside the unit: a class of one client never renames a token of
+another.
 
 Only the ``_async`` directory component is renamed in output paths; a file
 name that merely contains ``_async`` (``test_async_helpers.py``) keeps its
@@ -33,7 +36,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tomllib
+from dataclasses import dataclass
 from pathlib import Path
 
 # This file is itself called unasync.py; drop its directory from sys.path so
@@ -75,61 +78,68 @@ STANDARD_REPLACEMENTS = {
     "_async": "_sync",
 }
 
+ASYNC_SUFFIX = "_async"
 GENERATED_SUFFIX = "_sync"
+PACKAGE = "bibliofabric"
 
 
-def package_dirs(root: Path, selected: list[str] | None = None) -> list[Path]:
-    """Return the workspace member directories under ``root``, in stable order."""
-    available = {
-        p.name: p.resolve()
-        for p in (root / "packages").iterdir()
-        if (p / "src").is_dir()
-    }
-    if not selected:
-        return [available[name] for name in sorted(available)]
-    unknown = [name for name in selected if name not in available]
-    if unknown:
-        valid = ", ".join(sorted(available))
-        raise SystemExit(
-            f"Unknown package(s): {', '.join(unknown)}. Available: {valid}."
-        )
-    return [available[name] for name in dict.fromkeys(selected)]
+@dataclass(frozen=True)
+class Unit:
+    """One rename scope: a source directory and the tests that exercise it.
+
+    ``nested_src`` and ``nested_tests`` list the directories inside ``src``
+    and ``tests`` that belong to other units and are skipped here.
+    """
+
+    name: str
+    src: Path
+    tests: Path
+    nested_src: tuple[Path, ...]
+    nested_tests: tuple[Path, ...]
 
 
-def collect_existing_sync(package: Path, root: Path) -> set[Path]:
-    """List generated ``_sync`` files currently on disk, excluding hand-written twins."""
-    existing = [
+def units(root: Path) -> list[Unit]:
+    """Return the core unit and one unit per client subpackage, in stable order."""
+    src = root / "packages" / PACKAGE / "src" / PACKAGE
+    tests = root / "packages" / PACKAGE / "tests"
+    clients = sorted(
         path
-        for path in (package / "src").rglob("*.py")
-        if GENERATED_SUFFIX in path.parts and path.name != "_concurrency.py"
+        for path in src.iterdir()
+        if path.is_dir()
+        and (path / "__init__.py").is_file()
+        and path.name not in {ASYNC_SUFFIX, GENERATED_SUFFIX}
+    )
+    core = Unit(
+        name=PACKAGE,
+        src=src,
+        tests=tests,
+        nested_src=tuple(clients),
+        nested_tests=tuple(tests / path.name for path in clients),
+    )
+    return [
+        core,
+        *(Unit(path.name, path, tests / path.name, (), ()) for path in clients),
     ]
-    tests_sync = package / "tests" / GENERATED_SUFFIX
-    if tests_sync.is_dir():
-        existing.extend(tests_sync.rglob("*.py"))
-    return {path.resolve().relative_to(root) for path in existing}
 
 
-def extra_replacements(package: Path) -> dict[str, str]:
-    """Read ``[tool.unasync] replacements`` from the package's pyproject.toml."""
-    pyproject = package / "pyproject.toml"
-    if not pyproject.exists():
-        return {}
-    data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    table = data.get("tool", {}).get("unasync", {}).get("replacements", {})
-    return {str(key): str(value) for key, value in table.items()}
+def twinned_files(
+    directory: Path, component: str, nested: tuple[Path, ...]
+) -> list[Path]:
+    """List the ``*.py`` files below ``directory`` whose path holds ``component``.
 
-
-def collect_sources(package: Path) -> list[Path]:
-    """List every file that generates a sync twin, sorted for stable output."""
-    files = [
+    ``_concurrency.py`` and the files inside the ``nested`` directories are
+    left out: the former has hand-written twins, the latter belong to other
+    units.
+    """
+    if not directory.is_dir():
+        return []
+    return sorted(
         path
-        for path in (package / "src").rglob("*.py")
-        if "_async" in path.parts and path.name != "_concurrency.py"
-    ]
-    tests_async = package / "tests" / "_async"
-    if tests_async.is_dir():
-        files.extend(tests_async.rglob("*.py"))
-    return sorted(set(files))
+        for path in directory.rglob("*.py")
+        if component in path.parts
+        and path.name != "_concurrency.py"
+        and not any(path.is_relative_to(child) for child in nested)
+    )
 
 
 # Core framework classes keep the plain ``Sync`` prefix; the generic
@@ -267,42 +277,52 @@ def render(staged: list[tuple[Path, Path]], config: str) -> dict[Path, str]:
     }
 
 
-def run(root: Path, *, check: bool = False, packages: list[str] | None = None) -> int:
+def run(root: Path, *, check: bool = False) -> int:
     """Generate or verify the sync twins under ``root`` and return the exit code."""
-    selected = package_dirs(root, packages)
+    root = root.resolve()
     config = str(REPO_ROOT / "pyproject.toml")
-    dests_by_package: dict[Path, set[Path]] = {}
+    selected = units(root)
+    dests_by_unit: dict[Unit, set[Path]] = {}
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         staged: list[tuple[Path, Path]] = []
-        for package in selected:
-            files = collect_sources(package)
+        for unit in selected:
+            sources = twinned_files(unit.src, ASYNC_SUFFIX, unit.nested_src)
+            files = [
+                *sources,
+                *twinned_files(unit.tests, ASYNC_SUFFIX, unit.nested_tests),
+            ]
             reject_asyncio_imports(files, root)
             if not files:
                 continue
-            src_files = [path for path in files if path.is_relative_to(package / "src")]
             replacements = {
                 **STANDARD_REPLACEMENTS,
-                **CORE_CLASS_RENAMES,  # client packages subclass the core classes
-                **class_renames(src_files),
-                **extra_replacements(package),  # package settings override the rest
+                **CORE_CLASS_RENAMES,  # client units subclass the core classes
+                **class_renames(sources),
             }
             rule = unasync.Rule(
-                fromdir="_async",
+                fromdir=ASYNC_SUFFIX,
                 todir=GENERATED_SUFFIX,
                 additional_replacements=replacements,
             )
-            package_staged = stage(files, rule, scratch, root)
-            staged.extend(package_staged)
-            dests_by_package[package] = {dest for _, dest in package_staged}
+            unit_staged = stage(files, rule, scratch, root)
+            staged.extend(unit_staged)
+            dests_by_unit[unit] = {dest for _, dest in unit_staged}
         contents = render(staged, config)
 
     stale: list[Path] = []
     orphaned: list[Path] = []
     written = removed = checked = 0
-    for package in selected:
-        existing = collect_existing_sync(package, root)
-        dests = dests_by_package.get(package, set())
+    for unit in selected:
+        existing = {
+            path.relative_to(root)
+            for directory, nested in (
+                (unit.src, unit.nested_src),
+                (unit.tests, unit.nested_tests),
+            )
+            for path in twinned_files(directory, GENERATED_SUFFIX, nested)
+        }
+        dests = dests_by_unit.get(unit, set())
         for rel in sorted(existing - dests):
             if check:
                 orphaned.append(rel)
@@ -332,11 +352,11 @@ def run(root: Path, *, check: bool = False, packages: list[str] | None = None) -
             file=sys.stderr,
         )
     if check:
-        print(f"checked {checked} sync files for {len(selected)} packages")
+        print(f"checked {checked} sync files for {len(selected)} units")
     else:
         print(
             f"generated {written} sync files and removed {removed} orphaned"
-            f" files for {len(selected)} packages"
+            f" files for {len(selected)} units"
         )
     return 1 if stale or orphaned else 0
 
@@ -349,19 +369,13 @@ def main() -> int:
         help="exit non-zero when a generated file is stale or orphaned, without writing",
     )
     parser.add_argument(
-        "--package",
-        action="append",
-        dest="packages",
-        help="workspace package name to process (repeatable; default: all packages)",
-    )
-    parser.add_argument(
         "--root",
         type=Path,
         default=REPO_ROOT,
         help="repository root to process (default: the directory above this script)",
     )
     args = parser.parse_args()
-    return run(args.root.resolve(), check=args.check, packages=args.packages)
+    return run(args.root.resolve(), check=args.check)
 
 
 if __name__ == "__main__":

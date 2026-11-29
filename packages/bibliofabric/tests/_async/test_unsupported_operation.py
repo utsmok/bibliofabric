@@ -3,6 +3,8 @@
 from typing import Any, ClassVar, cast
 
 import pytest
+from pydantic import BaseModel
+
 from bibliofabric import (
     BaseApiClient,
     ConfigurationError,
@@ -10,7 +12,6 @@ from bibliofabric import (
     unsupported_operation,
 )
 from bibliofabric.paging import QueryDialect
-from pydantic import BaseModel
 
 
 class _Item(BaseModel):

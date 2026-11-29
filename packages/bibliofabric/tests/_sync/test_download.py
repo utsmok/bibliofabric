@@ -4,6 +4,7 @@
 from pathlib import Path
 
 import pytest
+
 from bibliofabric import NotFoundError, SyncBaseApiClient
 
 from .conftest import BASE_URL, FakeSettings, FakeUnwrapper

@@ -1,42 +1,116 @@
 """Tests for scripts/unasync.py.
 
-Each test copies a real workspace package into ``tmp_path`` and runs the
-script's functions (or the script itself) against the copy, never against
-this repository in write mode.
+Each test builds a small fake repository under ``tmp_path`` with the real
+layout (``packages/bibliofabric/src/bibliofabric/<client>/`` and
+``packages/bibliofabric/tests/<client>/``) and runs the script's functions or
+the script itself against it, never against this repository in write mode.
 """
 
 from __future__ import annotations
 
 import importlib.util
-import shutil
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "unasync.py"
-PACKAGE = "diurnalia"
+
+ALPHA_ASYNC_CLIENT = '''"""Alpha client; the single source of truth for the sync twin."""
+
+from ..models import Holder
+
+
+class Shared:
+    """A class the beta client also names, for a different thing."""
+
+
+class AlphaClient(Holder):
+    """Entry point."""
+
+    async def fetch(self):
+        return Shared()
+'''
+
+BETA_ASYNC_CLIENT = '''"""Beta client; imports a class with the same name as alpha's."""
+
+from ..models import Shared
+
+
+class BetaClient(Shared):
+    """Entry point."""
+
+    async def fetch(self):
+        return Shared()
+
+
+class BetaPager:
+    """Helper class."""
+'''
+
+CORE_ASYNC_BASE = '''"""Core base client."""
+
+from .config import Settings
+
+
+class BaseApiClient(Settings):
+    """Core entry point."""
+
+    async def fetch(self):
+        return None
+
+
+class ResourceClient(Settings):
+    """Core resource."""
+'''
 
 
 def _script_module():
     spec = importlib.util.spec_from_file_location("bibliofabric_unasync", SCRIPT)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
+    # ``@dataclass`` resolves string annotations through ``sys.modules``.
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
 
-def _copy_package(tmp_path: Path) -> Path:
-    """Copy one workspace package into a fake repository root."""
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _fake_repo(tmp_path: Path) -> Path:
+    """Build a fake repository with the core and two client units."""
     root = tmp_path / "repo"
-    (root / "packages").mkdir(parents=True)
-    shutil.copytree(
-        REPO_ROOT / "packages" / PACKAGE,
-        root / "packages" / PACKAGE,
-        ignore=shutil.ignore_patterns("__pycache__"),
+    src = root / "packages" / "bibliofabric" / "src" / "bibliofabric"
+    tests = root / "packages" / "bibliofabric" / "tests"
+    _write(src / "__init__.py", "")
+    _write(src / "config.py", "class Settings:\n    pass\n")
+    _write(src / "_async" / "__init__.py", "")
+    _write(src / "_async" / "base.py", CORE_ASYNC_BASE)
+    for client in ("alpha", "beta"):
+        _write(src / client / "__init__.py", "")
+        _write(
+            src / client / "models.py",
+            "class Holder:\n    pass\n\n\nclass Shared:\n    pass\n",
+        )
+        _write(src / client / "_async" / "__init__.py", "")
+    _write(src / "alpha" / "_async" / "client.py", ALPHA_ASYNC_CLIENT)
+    _write(src / "beta" / "_async" / "client.py", BETA_ASYNC_CLIENT)
+    _write(tests / "__init__.py", "")
+    _write(tests / "_async" / "__init__.py", "")
+    _write(
+        tests / "_async" / "test_core.py",
+        "from bibliofabric import BaseApiClient\n\n\nasync def test_core():\n    assert BaseApiClient\n",
+    )
+    _write(tests / "alpha" / "__init__.py", "")
+    _write(tests / "alpha" / "_async" / "__init__.py", "")
+    _write(
+        tests / "alpha" / "_async" / "test_client.py",
+        "from bibliofabric.alpha import AlphaClient, Shared\n\n\nasync def test_alpha():\n    assert AlphaClient and Shared\n",
     )
     return root
 
@@ -57,82 +131,169 @@ def tmp_cwd() -> Path:
     return Path("/tmp")
 
 
-def test_write_mode_removes_orphaned_sync_files(tmp_path: Path) -> None:
-    root = _copy_package(tmp_path)
-    pkg = root / "packages" / PACKAGE
-    orphan_src = pkg / "src" / "diurnalia" / "_sync" / "stale_module.py"
-    orphan_src.write_text("# orphan\n", encoding="utf-8")
-    orphan_test = pkg / "tests" / "_sync" / "test_stale.py"
-    orphan_test.write_text("# orphan\n", encoding="utf-8")
-    kept = pkg / "src" / "diurnalia" / "_sync" / "client.py"
+def _generated(root: Path) -> dict[str, str]:
+    """Return every generated twin below the fake package, keyed by relative path."""
+    package = root / "packages" / "bibliofabric"
+    return {
+        path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
+        for path in package.rglob("*.py")
+        if "_sync" in path.parts
+    }
+
+
+def test_class_renames_stay_inside_their_unit(tmp_path: Path) -> None:
+    root = _fake_repo(tmp_path)
 
     unasync = _script_module()
-    assert unasync.run(root, packages=[PACKAGE]) == 0
+    assert unasync.run(root) == 0
 
-    assert not orphan_src.exists()
-    assert not orphan_test.exists()
+    twins = _generated(root)
+    src = "packages/bibliofabric/src/bibliofabric"
+    # The core keeps its plain ``Sync`` prefix and does not swallow the clients.
+    core = twins[f"{src}/_sync/base.py"]
+    assert "class SyncBaseApiClient(Settings):" in core
+    assert "class SyncResourceClient(Settings):" in core
+    # alpha defines ``Shared`` in an ``_async`` source, so its twin renames it.
+    alpha = twins[f"{src}/alpha/_sync/client.py"]
+    assert "class AlphaSyncClient(Holder):" in alpha
+    assert "return SyncShared()" in alpha
+    # beta's ``Shared`` comes from a plain module: the token must not be renamed.
+    beta = twins[f"{src}/beta/_sync/client.py"]
+    assert "class BetaSyncClient(Shared):" in beta
+    assert "from ..models import Shared" in beta
+    assert "SyncShared" not in beta
+    assert "class SyncBetaPager:" in beta
+    # A client unit does not see the core's class renames beyond the base classes.
+    assert "SyncAlphaClient" not in alpha
+    # Test twins follow their client's renames.
+    alpha_test = twins["packages/bibliofabric/tests/alpha/_sync/test_client.py"]
+    assert "from bibliofabric.alpha import AlphaSyncClient, SyncShared" in alpha_test
+    assert "AlphaSyncClient and SyncShared" in alpha_test
+    # Exactly the expected twins exist.
+    assert sorted(twins) == sorted(
+        [
+            "packages/bibliofabric/tests/_sync/__init__.py",
+            "packages/bibliofabric/tests/_sync/test_core.py",
+            "packages/bibliofabric/tests/alpha/_sync/__init__.py",
+            "packages/bibliofabric/tests/alpha/_sync/test_client.py",
+            f"{src}/_sync/__init__.py",
+            f"{src}/_sync/base.py",
+            f"{src}/alpha/_sync/__init__.py",
+            f"{src}/alpha/_sync/client.py",
+            f"{src}/beta/_sync/__init__.py",
+            f"{src}/beta/_sync/client.py",
+        ]
+    )
+
+
+def test_write_mode_removes_orphaned_sync_files(tmp_path: Path) -> None:
+    root = _fake_repo(tmp_path)
+    src = root / "packages" / "bibliofabric" / "src" / "bibliofabric"
+    orphans = [
+        src / "_sync" / "stale_core.py",
+        src / "alpha" / "_sync" / "stale_module.py",
+        root
+        / "packages"
+        / "bibliofabric"
+        / "tests"
+        / "alpha"
+        / "_sync"
+        / "test_stale.py",
+    ]
+    for orphan in orphans:
+        _write(orphan, "# orphan\n")
+    kept = src / "alpha" / "_sync" / "client.py"
+
+    unasync = _script_module()
+    assert unasync.run(root) == 0
+
+    assert not any(orphan.exists() for orphan in orphans)
     assert kept.exists()
 
 
 def test_check_reports_orphans_and_file_count(tmp_path: Path) -> None:
-    root = _copy_package(tmp_path)
+    root = _fake_repo(tmp_path)
     orphan = (
-        root / "packages" / PACKAGE / "src" / "diurnalia" / "_sync" / "stale_module.py"
+        root
+        / "packages"
+        / "bibliofabric"
+        / "src"
+        / "bibliofabric"
+        / "alpha"
+        / "_sync"
+        / "stale_module.py"
     )
-    orphan.write_text("# orphan\n", encoding="utf-8")
+    _write(orphan, "# orphan\n")
 
-    result = _run_script(root, "--check", "--package", PACKAGE)
+    result = _run_script(root, "--check")
 
     assert result.returncode == 1
     assert (
-        f"orphan: packages/{PACKAGE}/src/diurnalia/_sync/stale_module.py"
+        "orphan: packages/bibliofabric/src/bibliofabric/alpha/_sync/stale_module.py"
         in result.stdout
     )
-    assert "checked 0 sync files" not in result.stdout
-    assert "checked " in result.stdout and "sync files" in result.stdout
-    digits = result.stdout.split("checked ", 1)[1].split(" sync files", 1)[0]
-    assert digits.isdigit()
+    assert "checked 10 sync files for 3 units" in result.stdout
+
+
+def test_check_reports_a_stale_twin(tmp_path: Path) -> None:
+    root = _fake_repo(tmp_path)
+    assert _script_module().run(root) == 0
+    twin = (
+        root
+        / "packages"
+        / "bibliofabric"
+        / "src"
+        / "bibliofabric"
+        / "beta"
+        / "_sync"
+        / "client.py"
+    )
+    twin.write_text(
+        twin.read_text(encoding="utf-8") + "\n# edited by hand\n", encoding="utf-8"
+    )
+
+    result = _run_script(root, "--check")
+
+    assert result.returncode == 1
+    assert "stale: " in result.stdout and "beta/_sync/client.py" in result.stdout
 
 
 def test_only_the_async_path_component_is_renamed(tmp_path: Path) -> None:
-    root = _copy_package(tmp_path)
-    helper = root / "packages" / PACKAGE / "tests" / "_async" / "test_async_helpers.py"
-    helper.write_text("def test_helper() -> None:\n    assert True\n", encoding="utf-8")
+    root = _fake_repo(tmp_path)
+    helper = (
+        root
+        / "packages"
+        / "bibliofabric"
+        / "tests"
+        / "alpha"
+        / "_async"
+        / "test_async_helpers.py"
+    )
+    _write(helper, "def test_helper() -> None:\n    assert True\n")
 
     unasync = _script_module()
-    assert unasync.run(root, packages=[PACKAGE]) == 0
+    assert unasync.run(root) == 0
 
-    twin = root / "packages" / PACKAGE / "tests" / "_sync" / "test_async_helpers.py"
-    renamed = root / "packages" / PACKAGE / "tests" / "_sync" / "test_sync_helpers.py"
+    twin_dir = root / "packages" / "bibliofabric" / "tests" / "alpha" / "_sync"
+    twin = twin_dir / "test_async_helpers.py"
+    renamed = twin_dir / "test_sync_helpers.py"
     assert twin.exists()
     assert not renamed.exists()
     assert "def test_helper" in twin.read_text(encoding="utf-8")
 
 
-def test_extra_replacements_override_class_renames(tmp_path: Path) -> None:
-    root = _copy_package(tmp_path)
-    pyproject = root / "packages" / PACKAGE / "pyproject.toml"
-    data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    assert "unasync" not in data.get("tool", {})
-    pyproject.write_text(
-        pyproject.read_text(encoding="utf-8")
-        + '\n[tool.unasync]\nreplacements = { DiurnaliaClient = "DiurnaliaLegacyClient" }\n',
-        encoding="utf-8",
-    )
-
-    unasync = _script_module()
-    assert unasync.run(root, packages=[PACKAGE]) == 0
-
-    client = (
-        root / "packages" / PACKAGE / "src" / "diurnalia" / "_sync" / "client.py"
-    ).read_text(encoding="utf-8")
-    assert "class DiurnaliaLegacyClient" in client
-    assert "class DiurnaliaSyncClient" not in client
-
-
 def test_asyncio_import_in_async_source_is_rejected(tmp_path: Path) -> None:
-    root = _copy_package(tmp_path)
-    source = root / "packages" / PACKAGE / "src" / "diurnalia" / "_async" / "client.py"
+    root = _fake_repo(tmp_path)
+    source = (
+        root
+        / "packages"
+        / "bibliofabric"
+        / "src"
+        / "bibliofabric"
+        / "alpha"
+        / "_async"
+        / "client.py"
+    )
     source.write_text(
         source.read_text(encoding="utf-8") + "\n\nimport asyncio\n",
         encoding="utf-8",
@@ -140,19 +301,28 @@ def test_asyncio_import_in_async_source_is_rejected(tmp_path: Path) -> None:
 
     unasync = _script_module()
     with pytest.raises(SystemExit, match="must not import asyncio"):
-        unasync.run(root, packages=[PACKAGE])
+        unasync.run(root)
 
 
 def test_runs_from_another_working_directory(tmp_path: Path) -> None:
-    root = _copy_package(tmp_path)
+    root = _fake_repo(tmp_path)
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
 
-    result = _run_script(root, "--package", PACKAGE, cwd=elsewhere)
+    result = _run_script(root, cwd=elsewhere)
     assert result.returncode == 0, result.stderr
-    twin = root / "packages" / PACKAGE / "src" / "diurnalia" / "_sync" / "client.py"
-    assert "class DiurnaliaSyncClient" in twin.read_text(encoding="utf-8")
+    twin = (
+        root
+        / "packages"
+        / "bibliofabric"
+        / "src"
+        / "bibliofabric"
+        / "alpha"
+        / "_sync"
+        / "client.py"
+    )
+    assert "class AlphaSyncClient(Holder):" in twin.read_text(encoding="utf-8")
 
-    result = _run_script(root, "--check", "--package", PACKAGE, cwd=elsewhere)
+    result = _run_script(root, "--check", cwd=elsewhere)
     assert result.returncode == 0, result.stderr
-    assert "checked " in result.stdout
+    assert "checked 10 sync files for 3 units" in result.stdout

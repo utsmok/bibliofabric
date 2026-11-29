@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+
 from bibliofabric import BaseApiClient, NotFoundError
 
 from .conftest import BASE_URL, FakeSettings, FakeUnwrapper

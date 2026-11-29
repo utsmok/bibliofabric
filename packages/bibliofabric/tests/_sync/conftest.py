@@ -10,11 +10,12 @@ from typing import Any, ClassVar
 
 import httpx
 import pytest
+from pydantic import BaseModel
+
 from bibliofabric import SyncBaseApiClient, SyncResourceClient
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.ids import normalize_doi
 from bibliofabric.paging import QueryDialect
-from pydantic import BaseModel
 
 BASE_URL = "https://fake.test/api"
 

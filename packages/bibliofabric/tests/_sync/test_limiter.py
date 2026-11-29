@@ -3,6 +3,7 @@
 
 import httpx
 import pytest
+
 from bibliofabric._sync import _concurrency
 from bibliofabric.exceptions import NetworkError
 

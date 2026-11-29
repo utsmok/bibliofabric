@@ -46,11 +46,12 @@ secrets.env
 .roborev/
 /packages/*/.agents/
 
-# One-off analysis data and output (aireloom pulls, marimo sessions)
+# One-off analysis data and output (openaire pulls, marimo sessions)
 reference/
 data/
 output/
 aireloom_analysis.db
+openaire_analysis.db
 .marimo/
 __marimo__/
 *.session

@@ -1,7 +1,7 @@
 """Client settings shared by bibliofabric-family clients.
 
 Subclass :class:`BaseApiSettings` per API and set ``model_config`` with your
-own ``env_prefix`` (for example ``SettingsConfigDict(env_prefix="ALETHECA_",
+own ``env_prefix`` (for example ``SettingsConfigDict(env_prefix="OPENALEX_",
 env_file=".env", extra="ignore")``). Add API-specific fields on the subclass.
 """
 
@@ -66,13 +66,19 @@ class BaseApiSettings(BaseSettings):
     def effective_user_agent(self) -> str:
         """Return ``user_agent`` or the default built from package metadata.
 
-        The default has the form ``<package>/<version> (+<homepage>;
-        mailto:<mailto>)``. ``mailto`` is included only when set, and the
-        parenthesized part is omitted when neither homepage nor mailto exists.
+        The default has the form ``<client>/<version> (+<homepage>;
+        mailto:<mailto>)``. ``<client>`` is the package that defines the
+        settings class, so a bundled client names its subpackage
+        (``bibliofabric.openalex``) and the core settings name ``bibliofabric``.
+        The version and homepage come from the top-level distribution.
+        ``mailto`` is included only when set, and the parenthesized part is
+        omitted when neither homepage nor mailto exists.
         """
         if self.user_agent is not None:
             return self.user_agent
-        package = type(self).__module__.partition(".")[0]
+        module = type(self).__module__
+        package = module.partition(".")[0]
+        client = module.rpartition(".")[0] or package
         version = "0.0.0"
         homepage = ""
         try:
@@ -93,8 +99,8 @@ class BaseApiSettings(BaseSettings):
                 for part in (homepage, f"mailto:{self.mailto}" if self.mailto else "")
                 if part
             )
-            return f"{package}/{version} (+{inner})"
-        return f"{package}/{version}"
+            return f"{client}/{version} (+{inner})"
+        return f"{client}/{version}"
 
 
 __all__ = ["BaseApiSettings"]
