@@ -1,3 +1,7 @@
+---
+title: Resources
+---
+
 # Resources
 
 `Resource[E]` is a generic client for one API endpoint. Declare the
@@ -34,7 +38,7 @@ class Works(Resource[Work]):
 | `iterate(...)` | Yields entities across pages. It uses cursor paging when the dialect has a `cursor_param`, otherwise page or offset paging (or fetches once for unpaged dialects where `page_param` and `offset_param` are `None`). It stops at `limit`, on an empty page, or when there is no next cursor. `on_page(page_number, next_cursor)` checkpoints progress; passing a saved cursor back via `cursor=` resumes a cursor-mode harvest. |
 | `first(...)` | Returns the first matching entity (defaulting `page_size=1`), or `None`. |
 | `count()` | Reads the unwrapper total from a minimal page. |
-| `batch_get(ids, field="id", select=None, batch_size=None, concurrency=4, on_error="raise", failures=None)` | Normalizes and deduplicates ids, fetches them in concurrent chunks (capped at `dialect.max_page_size`), and returns a dict keyed by normalized id. Missing ids are absent from the result. |
+| `batch_get(ids, field="id", select=None, batch_size=None, concurrency=None, on_error="raise", failures=None)` | Normalizes and deduplicates ids, fetches them in concurrent chunks (capped at `dialect.max_page_size`), and returns a dict keyed by normalized id. Missing ids are absent from the result. |
 
 On the default `on_error="raise"` path, `search()`, `batch_get()`, and
 `iterate()` bulk-validate each page or chunk with a lazily cached
@@ -108,6 +112,4 @@ method. `batch_size = 0` disables `batch_get()` the same way.
 
 ## API reference
 
-::: bibliofabric._async.resources
-    options:
-      show_root_heading: true
+::: bibliofabric.Resource

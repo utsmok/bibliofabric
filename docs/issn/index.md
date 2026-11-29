@@ -1,3 +1,7 @@
+---
+title: "ISSN Portal"
+---
+
 # ISSN Portal
 
 The ISSN client (`bibliofabric.issn`) reads records from the [ISSN Portal](https://portal.issn.org/): individual ISSN and ISSN-L records as JSON-LD, the free title search over the Portal's HTML result page, and the list of Title Word Abbreviations (LTWA). Every call returns typed Pydantic models, and every async class has a sync twin.

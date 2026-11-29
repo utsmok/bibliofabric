@@ -1,3 +1,7 @@
+---
+title: "OpenAIRE: Persons"
+---
+
 # Persons
 
 `client.persons` queries `/v4/persons` and returns `Person` records. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus `batch_get_by_orcid` and the aggregation helpers.

@@ -1,3 +1,7 @@
+---
+title: "ISSN Portal: Free search"
+---
+
 # Free search
 
 The Portal search at `https://portal.issn.org/search` answers a server-rendered HTML page for every `Accept` header and format parameter; there is no machine-readable variant. `client.records.search` fetches that page and parses the result rows with the standard library, so this resource is a scrape of the public search form, not an API. When the Portal changes its markup, the parser raises `APIError` with a body excerpt instead of returning guesses.

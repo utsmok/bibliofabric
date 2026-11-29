@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Keywords"
+---
+
 # Keywords
 
 `client.keywords` talks to the `/keywords` endpoint and returns `Keyword` models. Keyword ids are slugs (`photosynthesis`), not `K...` codes, and `get()` normalizes the id before the request; a bare slug and a full URL both resolve. Later blocks reuse the `client` from the first block.

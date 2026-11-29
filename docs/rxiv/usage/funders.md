@@ -1,3 +1,7 @@
+---
+title: "bioRxiv and medRxiv: Funders"
+---
+
 # Funders
 
 `client.funders` reads the `funder` route and returns `Preprint` models, 100 records per page, each with its `funder` declarations filled in. The funder is a ROR id, and the route covers posts from 2025-04-10 on, when the bioRxiv submission system began to record funders. It accepts date ranges only; a `30d` interval answers the upstream date-format error. Later blocks reuse the `client` from the first block.

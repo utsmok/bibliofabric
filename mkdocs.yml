@@ -31,10 +31,26 @@ plugins:
           paths:
             - packages/bibliofabric/src
           options:
+            filters:
+              - "!^_"
+            show_source: false
+            heading_level: 3
             show_root_heading: true
+            show_bases: false
+            show_signature_annotations: true
 
 watch:
   - packages/bibliofabric/src/bibliofabric
+
+markdown_extensions:
+  - toc
+  - tables
+  - fenced_code
+  - pymdownx.snippets:
+      base_path: .
+
+not_in_nav: |
+  roadmap/review-2026-11-28.md
 
 nav:
   - Overview: index.md
@@ -65,7 +81,6 @@ nav:
           - Awards: openalex/usage/awards.md
           - Locations: openalex/usage/locations.md
           - Links: openalex/usage/links.md
-          - Errors: openalex/errors.md
           - Upstream quirks: openalex/upstream-quirks.md
           - API reference: openalex/reference.md
       - OpenAIRE:
@@ -89,7 +104,7 @@ nav:
           - Prefixes: crossref/usage/prefixes.md
           - Licenses: crossref/usage/licenses.md
           - Data citations (beta): crossref/usage/data-citations.md
-          - Errors and quirks: crossref/quirks.md
+          - Upstream quirks: crossref/upstream-quirks.md
           - API reference: crossref/reference.md
       - ROR:
           - Quick start: ror/index.md
@@ -203,9 +218,7 @@ nav:
       - Authentication: bibliofabric/auth.md
       - Identifiers: bibliofabric/ids.md
       - Types: bibliofabric/types.md
-      - Exceptions: bibliofabric/exceptions.md
       - Building a client: bibliofabric/writing-a-client.md
-      - Writing a client with sync support: bibliofabric/authoring-sync.md
   - Roadmap and architecture:
       - Overview: roadmap/index.md
       - Works, Data & OA APIs: roadmap/api-landscape-works.md
@@ -214,7 +227,8 @@ nav:
       - Client Roster: roadmap/wave-1-libraries.md
       - Deferred Work: roadmap/deferred.md
       - Canonical Entity Fusion: roadmap/canonical-fusion.md
-      - Review & Followups (2026-11-28): roadmap/review-2026-11-28.md
   - Migrating: migration.md
-  - Contributing: contributing.md
-  - Changelog: https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/CHANGELOG.md
+  - Contributing:
+      - Contributing guide: contributing.md
+      - Writing a client with sync support: bibliofabric/authoring-sync.md
+  - Changelog: changelog.md

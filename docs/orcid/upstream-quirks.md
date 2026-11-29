@@ -1,3 +1,7 @@
+---
+title: "ORCID upstream quirks"
+---
+
 # Upstream quirks
 
 Findings from about 48 paced requests against the live ORCID Public API

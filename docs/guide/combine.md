@@ -1,3 +1,7 @@
+---
+title: "Use several clients together"
+---
+
 # Use several clients together
 
 The clients share one idiom, so a record that one API returns becomes the
@@ -55,7 +59,7 @@ asyncio.run(main())
 
 ```text
 Crossref: Nanometre-scale thermometry in a living cell - Nature
-OpenAlex: 2196 citations, retracted: False
+OpenAlex: 2198 citations, retracted: False
 OpenCitations: 1806 citations in the index; venue: Nature [issn:0028-0836 issn:1465-7392 issn:1476-4679 issn:1476-4687 issn:1744-7933 omid:br/0626016512]
 ```
 
@@ -80,7 +84,7 @@ ORCID = "0000-0002-4189-3154"
 
 async def main() -> None:
     async with OrcidClient() as orcid:
-        record = await orcid.record.get(ORCID)
+        record = await orcid.records.get(ORCID)
         name = record.person.name
         print("ORCID:", name.given_names.value, name.family_name.value)
 

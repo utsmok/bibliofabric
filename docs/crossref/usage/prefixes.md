@@ -1,3 +1,7 @@
+---
+title: "Crossref: Prefixes"
+---
+
 # Prefixes
 
 A prefix is the `10.x` part of a DOI and belongs to one member. Crossref serves no `/prefixes` list route, so prefixes are addressable only one at a time; `prefixes.search()`, `prefixes.count()`, and `prefixes.iterate()` raise `ConfigurationError`.

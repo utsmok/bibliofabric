@@ -1,3 +1,7 @@
+---
+title: "DOAJ"
+---
+
 # DOAJ
 
 The Doaj client (`bibliofabric.doaj`) reads the [DOAJ API v4](https://doaj.org/api/docs):

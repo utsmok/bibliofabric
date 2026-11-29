@@ -1,3 +1,7 @@
+---
+title: "OpenAIRE: Scholix"
+---
+
 # Scholix
 
 `client.scholix` searches Scholexplorer, the OpenAIRE service for scholarly links. It talks to `api.scholexplorer.openaire.eu` through a second internal client that shares the Graph client's credentials and throttles itself to one request per second, because the host sends no rate-limit headers.

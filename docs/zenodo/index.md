@@ -1,3 +1,7 @@
+---
+title: "Zenodo"
+---
+
 # Zenodo
 
 The Zenodo client (`bibliofabric.zenodo`) is a Python client for the [Zenodo REST API](https://developers.zenodo.org/). It covers records (with versions, files, and downloads), communities, vocabularies, and the OAI-PMH endpoint. Every call returns a typed Pydantic model, and the client paces the search routes to the limits the live API enforces. It ships an async client and a generated sync twin with the same API. Install follows the [setup guide](../guide/setup.md).

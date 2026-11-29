@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Locations"
+---
+
 # Locations
 
 `client.locations` talks to the `/locations` endpoint and returns `LocationRecord` models. The endpoint holds one row per copy of a work at one source, which makes it useful for OA-copy hunting and repository-harvest audits. Later blocks reuse the `client` from the first block.

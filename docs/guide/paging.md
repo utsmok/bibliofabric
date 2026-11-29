@@ -1,3 +1,7 @@
+---
+title: "Page through results"
+---
+
 # Page through results
 
 Every resource exposes the same paging tools: `search()` returns one typed
@@ -37,9 +41,9 @@ print("next_cursor:", page.next_cursor)
 ```
 
 ```text
-total: 420001
+total: 420426
 ids: ['W2239190724', 'W2062280978', 'W1876354170', 'W4213164504', 'W2153355254']
-next_cursor: IlsxMzEuNjk3NjYsIDExMzE2NjcyMDAwMDAsICdodHRwczovL29wZW5hbGV4Lm9yZy9XMjE1MzM1NTI1NCddIg==
+next_cursor: IlsxMzAuMDA4MzksIDExMzE2NjcyMDAwMDAsICdodHRwczovL29wZW5hbGV4Lm9yZy9XMjE1MzM1NTI1NCddIg==
 ```
 
 On OpenAlex, `next_cursor` is set only when the request asks for cursor
@@ -88,7 +92,7 @@ print("collected:", len(collected))
 
 ```text
 first: W2239190724
-count: 420001
+count: 420426
 collected: 3
 ```
 
@@ -109,7 +113,7 @@ print("resumed ids:", [w.id.rsplit("/", 1)[1] for w in resume.results])
 ```
 
 ```text
-resumed ids: ['W2791311992', 'W1965175092', 'W2186989880', 'W3178418858', 'W1600677671']
+resumed ids: ['W2791311992', 'W1965175092', 'W2186989880', 'W3178418858', 'W2047032063']
 ```
 
 The callback receives the page number and the cursor to resume from:
@@ -129,8 +133,8 @@ print("iterated:", count)
 ```
 
 ```text
-page 1 checkpoint, next cursor: IlsxMzEuNjk3NjYsIDExMzE2NjcyMDAwMDAsICdodHRwczovL29wZW5hbGV4Lm9yZy9XMjE1MzM1NTI1NCddIg==
-page 2 checkpoint, next cursor: IlsxMjcuNzQ5MzYsIDE0MzA0Mzg0MDAwMDAsICdodHRwczovL29wZW5hbGV4Lm9yZy9XMTYwMDY3NzY3MSddIg==
+page 1 checkpoint, next cursor: IlsxMzAuMDA4MzksIDExMzE2NjcyMDAwMDAsICdodHRwczovL29wZW5hbGV4Lm9yZy9XMjE1MzM1NTI1NCddIg==
+page 2 checkpoint, next cursor: IlsxMjYuMTc4NjgsIDEyNjI4MjI0MDAwMDAsICdodHRwczovL29wZW5hbGV4Lm9yZy9XMjA0NzAzMjA2MyddIg==
 iterated: 8
 ```
 
@@ -162,9 +166,9 @@ asyncio.run(main())
 ```
 
 ```text
-total: 885239 page: 1
-ids: [10057114, 10141912, 10057066]
-page 2 ids: [15083098, 11494961, 17579089]
+total: 885919 page: 1
+ids: [10057114, 10057066, 10141912]
+page 2 ids: [15083098, 17579089, 11494961]
 ```
 
 `next_cursor` stays `None` on these APIs, and `iterate()` still works: it
@@ -235,7 +239,8 @@ missing id is absent rather than `None`. `field=`
 names the identifier to match (`"doi"`, `"id"`, `"orcid"`, and similar),
 `batch_size=` sets the chunk size, `concurrency=` bounds the parallel
 chunks, and `on_error="skip"` with `failures=` collects rows that fail
-validation instead of raising. Some clients add ready-made batch helpers,
-for example `client.works.batch_get_by_doi()` on
-[OpenAlex](../openalex/index.md) or `client.papers.batch()` on
-[Semantic Scholar](../semanticscholar/index.md).
+validation instead of raising. Some clients add ready-made batch helpers, for
+example `client.works.batch_get_by_doi()` on
+[OpenAlex](../openalex/index.md); the batch routes of the other clients are
+described on their usage pages, for example
+[Semantic Scholar](../semanticscholar/usage/papers.md).

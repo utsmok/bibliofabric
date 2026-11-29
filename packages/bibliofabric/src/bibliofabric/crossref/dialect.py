@@ -1,10 +1,9 @@
 """Crossref query dialect: constants and pure helpers shared by both variants.
 
 ``CrossrefDialect`` declares how Crossref expresses paging, sorting, search,
-and field selection. The resource-client base that applies it lives in
-:mod:`bibliofabric.crossref._async.dialect` (async) and its generated sync twin
-:mod:`bibliofabric.crossref._sync.dialect`; both import the constants and helpers
-defined here. Conventions:
+and field selection. The resource-client base that applies it is internal to
+the client package; import the constants and helpers defined here.
+Conventions:
 
 - one ``filter=key:value,...`` parameter (repeated keys OR, distinct keys AND)
 - ``sort`` split into ``sort=<field>&order=<asc|desc>`` from ``field:desc``

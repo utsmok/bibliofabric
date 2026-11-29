@@ -1,3 +1,7 @@
+---
+title: "Settings and credentials"
+---
+
 # Settings and credentials
 
 Every client reads its settings from a pydantic-settings class. The class
@@ -8,9 +12,9 @@ the working directory, so the same code runs with and without credentials.
 ## How a client finds its settings
 
 Calling `OpenAlexClient()` with no arguments builds an `OpenAlexSettings`
-The settings object reads `OPENALEX_`-prefixed environment variables and a
-`.env` file in the working directory. Real environment variables win over
-`.env`, and constructor arguments win over both:
+object from those sources: it reads `OPENALEX_`-prefixed environment
+variables and a `.env` file in the working directory. Real environment
+variables win over `.env`, and constructor arguments win over both:
 
 ```python
 from bibliofabric.openalex import OpenAlexClient, OpenAlexSettings

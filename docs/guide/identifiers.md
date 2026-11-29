@@ -1,3 +1,7 @@
+---
+title: "Identifiers"
+---
+
 # Identifiers
 
 Every client accepts the identifier spellings that people actually paste: `get()`
@@ -10,7 +14,7 @@ accept which identifier in `get()`.
 ## Clean an identifier
 
 A normalizer returns the one canonical spelling of an identifier, and every
-function is imported from the package root.
+normalizer is imported from the package root.
 
 ```python
 from bibliofabric import (
@@ -100,7 +104,7 @@ yourself. `strip_url_prefix` takes your prefix list, matches
 case-insensitively, and returns the rest:
 
 ```python
-from bibliofabric import strip_url_prefix
+from bibliofabric.ids import strip_url_prefix
 
 print(strip_url_prefix("doi:10.1234/x", ("doi:", "https://doi.org/")))
 ```
@@ -136,8 +140,8 @@ asyncio.run(main())
 ```
 
 The same holds for ORCID iDs on the ORCID client and for arXiv ids on the
-arXiv client: `client.record.get("https://orcid.org/0000-0002-4189-3154")`
-and `client.record.get("0000-0002-4189-3154")` return the same record.
+arXiv client: `client.records.get("https://orcid.org/0000-0002-4189-3154")`
+and `client.records.get("0000-0002-4189-3154")` return the same record.
 
 ## Which clients take which identifier
 
@@ -147,14 +151,14 @@ document the accepted spellings and the quirks.
 
 | Identifier | Clients |
 |---|---|
-| DOI | [Crossref](../crossref/usage/works.md) works and funders, [DataCite](../datacite/usage/dois.md), [DOI](../doi/index.md) (handle, metadata, content negotiation), [OpenAlex](../openalex/usage/works.md) works, [OpenAIRE](../openaire/usage/research_products.md) research products, [bioRxiv and medRxiv](../rxiv/index.md), [Zenodo](../zenodo/usage/records.md) (Zenodo DOIs), [Semantic Scholar](../semanticscholar/papers.md) papers, [DOAJ](../doaj/articles.md) articles, [OpenCitations](../opencitations/index.md) Index and Meta |
-| ORCID iD | [ORCID](../orcid/records.md), [OpenAlex](../openalex/usage/authors.md) authors, [OpenAIRE](../openaire/usage/projects.md) persons, [OpenCitations](../opencitations/meta-api.md) Meta authors and editors |
+| DOI | [Crossref](../crossref/usage/works.md) works and funders, [DataCite](../datacite/usage/dois.md), [DOI](../doi/index.md) (handle, metadata, content negotiation), [OpenAlex](../openalex/usage/works.md) works, [OpenAIRE](../openaire/usage/research_products.md) research products, [bioRxiv and medRxiv](../rxiv/index.md), [Zenodo](../zenodo/usage/records.md) (Zenodo DOIs), [Semantic Scholar](../semanticscholar/usage/papers.md) papers, [DOAJ](../doaj/articles.md) articles, [OpenCitations](../opencitations/index.md) Index and Meta |
+| ORCID iD | [ORCID](../orcid/usage/records.md), [OpenAlex](../openalex/usage/authors.md) authors, [OpenAIRE](../openaire/usage/projects.md) persons, [OpenCitations](../opencitations/meta-api.md) Meta authors and editors |
 | ISSN | [Crossref](../crossref/usage/journals.md) journals, [ISSN Portal](../issn/records.md), [DOAJ](../doaj/journals.md) journals, [OpenAlex](../openalex/usage/sources.md) sources (bare or `issn:` form), [OpenCitations](../opencitations/index-api.md) venue citation counts |
 | ROR id | [ROR](../ror/organizations.md) organizations, [OpenAlex](../openalex/usage/institutions.md) institutions, funders, and publishers (`ror:` form) |
-| arXiv id | [arXiv](../arxiv/query.md) (bare, `arXiv:`, abstract URL), [Semantic Scholar](../semanticscholar/papers.md) papers (`ARXIV:` form) |
-| PMID | [Europe PMC](../europepmc/articles.md) articles (`MED:` form), [OpenAlex](../openalex/usage/works.md) works (bare digits or `pmid:`), [Semantic Scholar](../semanticscholar/papers.md) papers (`PMID:` form) |
-| PMCID | [Europe PMC](../europepmc/articles.md) articles, [OpenAlex](../openalex/usage/works.md) works (`pmcid:`), [Semantic Scholar](../semanticscholar/papers.md) papers (`PMCID:` form) |
-| Wikidata id | [Wikidata](../wikidata/entities.md) entities (`Q42`, `P31`, lexeme ids, wiki URLs) |
+| arXiv id | [arXiv](../arxiv/query.md) (bare, `arXiv:`, abstract URL), [Semantic Scholar](../semanticscholar/usage/papers.md) papers (`ARXIV:` form) |
+| PMID | [Europe PMC](../europepmc/articles.md) articles (`MED:` form), [OpenAlex](../openalex/usage/works.md) works (bare digits or `pmid:`), [Semantic Scholar](../semanticscholar/usage/papers.md) papers (`PMID:` form) |
+| PMCID | [Europe PMC](../europepmc/articles.md) articles, [OpenAlex](../openalex/usage/works.md) works (`pmcid:`), [Semantic Scholar](../semanticscholar/usage/papers.md) papers (`PMCID:` form) |
+| Wikidata id | [Wikidata](../wikidata/usage/entities.md) entities (`Q42`, `P31`, lexeme ids, wiki URLs) |
 | Zenodo record id | [Zenodo](../zenodo/usage/records.md) records (bare id, Zenodo DOI and URLs) |
 | ISBN | No `get()` route; appears in [OpenCitations](../opencitations/meta-api.md) Meta record identifiers |
 | ISNI | No `get()` route; `find_by_external_id` on [ROR](../ror/organizations.md) |

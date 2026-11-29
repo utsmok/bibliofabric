@@ -1,3 +1,7 @@
+---
+title: "DOAJ upstream quirks"
+---
+
 # Upstream quirks
 
 Findings from about 65 requests against the live DOAJ API on 2026-11-27, with the [API documentation](https://doaj.org/api/docs) and its [Swagger page](https://doaj.org/api/v4/docs) as the reference. Where a quirk affects bibliofabric.doaj, the behavior of the client is noted.

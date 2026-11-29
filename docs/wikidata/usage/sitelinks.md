@@ -1,3 +1,7 @@
+---
+title: "Wikidata: Site links"
+---
+
 # Site links
 
 Site links connect an item to its article on a Wikimedia site. Wikidata serves them through `client.sitelinks` (the `wbgetentities` route, all links of an item at once) and through `client.items.sitelink` (the REST route, one link). The examples on this page use the client from the first block; later

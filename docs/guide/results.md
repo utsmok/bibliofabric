@@ -1,3 +1,7 @@
+---
+title: "Results and models"
+---
+
 # Results and models
 
 Every call returns a Pydantic model, not a dictionary. The models map the
@@ -39,7 +43,7 @@ asyncio.run(main())
 ```text
 title: Nanometre-scale thermometry in a living cell
 year: 2013 date: 2013-07-31
-cited_by_count: 2196 retracted: False
+cited_by_count: 2198 retracted: False
 authors: 8 first: Georg Kucsko
 ```
 
@@ -95,7 +99,7 @@ async with OpenAlexClient() as client:
 ```
 
 ```text
-total: 10903785
+total: 10944043
 meta keys: ['cost_usd', 'count', 'db_response_time_ms', 'group_by', 'groups_count', 'page', 'per_page', 'x_query']
 ```
 

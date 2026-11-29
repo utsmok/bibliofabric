@@ -1,3 +1,7 @@
+---
+title: "DOI: Handles"
+---
+
 # Handles
 
 A DOI is a Handle System identifier. The proxy exposes the underlying record

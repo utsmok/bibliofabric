@@ -1,3 +1,7 @@
+---
+title: "OpenAlex"
+---
+
 # OpenAlex
 
 The OpenAlex client (`bibliofabric.openalex`) searches and fetches scholarly metadata from the [OpenAlex API](https://docs.openalex.org/): works, authors, sources, institutions, topics, keywords, publishers, funders, awards, the per-copy `locations` index, and the `links` citation graph. Every call returns typed Pydantic models, and the client paces itself to OpenAlex's budget rules. Install bibliofabric first if you have not ([setup](../guide/setup.md)). An async client and a generated sync twin share the same API.
@@ -114,6 +118,6 @@ Each script states its run command in its docstring.
 ## Next
 
 - [Works](usage/works.md): the endpoint most people start with.
-- [Errors, retries, and rate limits](errors.md): what a daily budget means for your run.
+- [Errors, retries, and rate limits](upstream-quirks.md#errors-retries-and-rate-limits): what a daily budget means for your run.
 - [Upstream quirks](upstream-quirks.md): where the live API differs from its documentation.
 - [API reference](reference.md): every class and filter model.

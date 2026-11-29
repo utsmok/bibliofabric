@@ -1,3 +1,7 @@
+---
+title: bibliofabric
+---
+
 # bibliofabric
 
 `bibliofabric` is one Python package with sixteen clients for scholarly

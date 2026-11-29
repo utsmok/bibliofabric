@@ -1,3 +1,7 @@
+---
+title: Response unwrapping
+---
+
 # Response unwrapping
 
 `ResponseUnwrapper` is the protocol that makes bibliofabric API-agnostic. A
@@ -48,5 +52,3 @@ unwrapper = JsonApiUnwrapper(cursor_param="page[cursor]")
 ## API reference
 
 ::: bibliofabric.unwrap
-    options:
-      show_root_heading: true

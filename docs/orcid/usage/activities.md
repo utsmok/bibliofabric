@@ -1,3 +1,7 @@
+---
+title: "ORCID: Activities"
+---
+
 # Activities
 
 The activities summary (`GET /{orcid}/activities`) lists every section of

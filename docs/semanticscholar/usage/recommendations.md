@@ -1,3 +1,7 @@
+---
+title: "Semantic Scholar: Recommendations"
+---
+
 # Recommendations
 
 `client.recommendations` talks to the `/recommendations/v1` routes and returns `Paper` models. Both routes answer `{"recommendedPapers": [...]}` and work without an API key. Later blocks on this page reuse the `client` created here.

@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Links"
+---
+
 # Links
 
 `client.links` talks to the `/links` endpoint and returns `Link` models for typed one-hop edges between works, each labeled with a link-type URL such as `https://openalex.org/link-types/citation`. OpenAlex renamed these edges from "relationships" on 2026-11-14 and stops serving the old name on 2026-12-07; the models accept either field name until then and map old `/relationships/` ids to `/link-types/`. Later blocks reuse the `client` from the first block.

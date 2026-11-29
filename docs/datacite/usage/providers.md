@@ -1,3 +1,7 @@
+---
+title: "DataCite: Providers"
+---
+
 # Providers
 
 The `providers` resource reads the [DataCite members and consortium

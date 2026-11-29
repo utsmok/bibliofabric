@@ -1,3 +1,7 @@
+---
+title: Writing a client with sync support
+---
+
 # Writing a client with sync support
 
 This page is the recipe for every client in `bibliofabric`: move the I/O code
@@ -25,7 +29,7 @@ tests/<client>/
 ## 2. Rules for `_async` sources
 
 Never import `asyncio` in an `_async` module. Use the primitives from the
-core's `bibliofabric._async._concurrency` (imported as `from ._concurrency
+core's `_concurrency` module (imported as `from ._concurrency
 import ...` inside the package); the generator maps them to their sync twins:
 
 | Write | Async behavior | Generated sync behavior |
@@ -46,14 +50,14 @@ module paths.
 
 The generator processes the package in units: the core (the modules directly
 under `src/bibliofabric/` and the tests directly under `tests/`) and one unit
-per client subpackage together with its tests. Every class `X` defined in a
-unit's `_async` sources becomes `SyncX` in the twin, except classes whose name
-ends in `Client`: `<Name>Client` becomes `<Name>SyncClient`
-(`OpenAlexClient` -> `OpenAlexSyncClient`, `WorksResource` ->
-`WorksSyncClient`, `CrossrefClient` -> `CrossrefSyncClient`). The core
+per client subpackage together with its tests. Class names use the suffix
+style: `XClient` becomes `XSyncClient` (`OpenAlexClient` ->
+`OpenAlexSyncClient`, `CrossrefClient` -> `CrossrefSyncClient`) and
+`XResource` becomes `XSyncResource` (`WorksResource` -> `WorksSyncResource`).
+Any other public class defined in an `_async` module takes a plain `Sync`
+prefix; private classes (leading underscore) keep their name. The core
 framework classes are fixed exceptions: `BaseApiClient` ->
-`BaseApiSyncClient`, `Resource` -> `SyncResource`. Private helper
-classes (leading underscore) keep their name.
+`BaseApiSyncClient`, `Resource` -> `SyncResource`.
 
 A name that a unit imports but does not define is left alone, so a class of
 one client never renames a token of another. The source and test twins of a

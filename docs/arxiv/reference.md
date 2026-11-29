@@ -1,3 +1,7 @@
+---
+title: "arXiv API reference"
+---
+
 # API reference
 
 Generated from the source with mkdocstrings.

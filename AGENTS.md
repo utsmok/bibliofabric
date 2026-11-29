@@ -31,7 +31,7 @@ repository.
 |`packages/bibliofabric/src/bibliofabric/<client>/`|one client: `_async/client.py`, `_async/resources/`, generated `_sync/` twins, pure modules `config.py`, `dialect.py`, `unwrapper.py`, `filters.py`, `models/`, and an `AGENTS.md` with the facts of that client (architecture, upstream quirks, testing patterns)|
 |`packages/bibliofabric/tests/<client>/`|that client's tests: `_async/` written with pytest-httpx and generated `_sync/` twins|
 |`packages/bibliofabric/examples/<client>/`|plain scripts against the live API|
-|`docs/<client>/`|that client's docs pages; `docs/bibliofabric/` documents the core|
+|`docs/<client>/`|that client's docs pages: `index.md`, `upstream-quirks.md`, `reference.md`, and a `usage/` subfolder when the client has more than three how-to pages (flat otherwise); `docs/bibliofabric/` documents the core|
 |`docs/roadmap/`|API landscape, client specs, the client roster, and the deferred list|
 |`scripts/unasync.py`|generates committed `_sync/` source and test twins from `_async/`|
 |`docs/contributing.md`|contributor guide|
@@ -52,7 +52,7 @@ Run everything from the repository root:
 uv sync --all-packages --all-groups               # install the package plus dev/docs groups
 uv run pre-commit install                         # install the hook that runs scripts/unasync.py --check on commit
 uv run pytest                                     # every test suite (live tests deselected)
-uv run pytest tests                               # repository-level tests (public exports, unasync script)
+uv run pytest tests                               # repository-level tests (public exports, unasync script, docs drift)
 uv run pytest packages/bibliofabric/tests/openalex   # one client's suite
 uv run pytest -m live_api                         # live API smoke tests (needs credentials in .env)
 uv run ruff check                                 # lint the package, tests/, and scripts/
@@ -131,6 +131,10 @@ twins, pure modules `config.py`, `dialect.py`, `unwrapper.py`, `filters.py`,
 `uv run python scripts/unasync.py` to generate the sync twins. The root
 `uv run pytest`, `tests/test_public_exports.py`, and mkdocstrings pick the
 subpackage up without configuration. Add its pages to `mkdocs.yml` under
-`Clients` and a row to the client tables in `README.md` and `docs/index.md`.
-See `docs/bibliofabric/authoring-sync.md` for the sync twin rules and
+`Clients`. The canonical client table lives in `docs/index.md`; mirror its
+row in `README.md`. `tests/test_docs_drift.py` fails when the two tables
+drift. Name resources `<Concept>Resource` in `_async/`
+and `<Concept>SyncResource` in `_sync/` (for example `WorksResource` and
+`WorksSyncResource`); the client class stays `<Module>Client`. See
+`docs/bibliofabric/authoring-sync.md` for the sync twin rules and
 `.agents/skills/bibliofabric-new-client/` for the full procedure.

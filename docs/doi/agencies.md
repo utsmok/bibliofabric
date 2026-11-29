@@ -1,3 +1,7 @@
+---
+title: "DOI: Registration agencies"
+---
+
 # Registration agencies
 
 Every DOI is registered with exactly one registration agency (RA). The proxy

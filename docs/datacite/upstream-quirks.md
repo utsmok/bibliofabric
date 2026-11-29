@@ -1,3 +1,7 @@
+---
+title: "DataCite upstream quirks"
+---
+
 # DataCite REST API upstream quirks
 
 The facts below were verified against the live API at

@@ -10,7 +10,8 @@ from bibliofabric.exceptions import ConfigurationError, NotFoundError, Validatio
 from bibliofabric.paging import Page
 
 from ..models import Article
-from .articles import ArticlesResource, ResultType, split_article_id
+from ..models.search import ResultType
+from .articles import ArticlesResource, split_article_id
 
 PPR_SOURCE = "SRC:PPR"
 

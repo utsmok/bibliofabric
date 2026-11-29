@@ -1,3 +1,7 @@
+---
+title: "Contributing"
+---
+
 # Contributing
 
 The `bibliofabric` repository hosts one distribution: the `bibliofabric` core
@@ -59,7 +63,7 @@ Useful local helpers:
 |---|---|
 | `uv run ruff check --fix` / `uv run ruff format` | Apply lint fixes and formatting. |
 | `uv run pytest packages/bibliofabric/tests/<client>` | Run one client's offline unit suite (`pytest-httpx`). |
-| `uv run pytest tests` | Run the repository-level tests (public exports, `scripts/unasync.py`). |
+| `uv run pytest tests` | Run the repository-level tests (public exports, `scripts/unasync.py`, docs drift). |
 | `uv run pytest -m live_api` | Run live API smoke tests (deselected by default; reads credentials from `.env` files that are git-ignored). |
 | `uv run mkdocs serve` | Preview the documentation site locally. |
 
@@ -76,7 +80,8 @@ The `dev` group pins `ty` and `ruff` versions so local checks match CI.
 - Validation failures raise `bibliofabric.ValidationError` with the offending
   payload attached.
 - User-facing changes get a Keep a Changelog entry in
-  `packages/bibliofabric/CHANGELOG.md`.
+  `packages/bibliofabric/CHANGELOG.md`; the site's changelog page
+  (`docs/changelog.md`) includes the same file, so one entry covers both.
 - Write small, focused, conventional commits (`feat:`, `fix:`, `docs:`,
   `chore:`, ...), short and imperative, with no AI attribution.
 

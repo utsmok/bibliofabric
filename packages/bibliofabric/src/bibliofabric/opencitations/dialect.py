@@ -4,8 +4,7 @@ Both REST APIs are served by one host and are built with RAMOSE, so they
 share the row-shaping parameters (``require``, ``filter``, ``sort``,
 ``format``, ``json``) and the documented rate limit. Each dataset also has
 a SPARQL endpoint on a second host. The resource clients that consume
-these constants live in :mod:`bibliofabric.opencitations._async` (their sync twins are
-generated from them).
+these constants are internal to the client package.
 """
 
 #: Base URL of both OpenCitations APIs (Index and Meta).

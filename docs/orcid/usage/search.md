@@ -1,3 +1,7 @@
+---
+title: "ORCID: Search"
+---
+
 # Search
 
 ORCID exposes one Solr index through two routes, and both live on

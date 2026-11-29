@@ -1,3 +1,7 @@
+---
+title: "DataCite: Clients"
+---
+
 # Clients
 
 The `clients` resource reads the [repository and periodical accounts](https://support.datacite.org/reference/get_clients.md)

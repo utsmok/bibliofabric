@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Institutions"
+---
+
 # Institutions
 
 `client.institutions` talks to the `/institutions` endpoint and returns `Institution` models. Later blocks reuse the `client` from the first block.

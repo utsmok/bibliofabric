@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Funders"
+---
+
 # Funders
 
 `client.funders` talks to the `/funders` endpoint and returns `Funder` models. Later blocks reuse the `client` from the first block.

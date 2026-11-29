@@ -1,3 +1,7 @@
+---
+title: Quick start
+---
+
 # Quick start
 
 This tutorial takes you from an empty project to your first Crossref records.
@@ -149,10 +153,11 @@ asyncio.run(main())
 The script prints:
 
 ```text
-not found: 404 https://api.crossref.org/v1/works/10.1000%2Fdoes-not-exist?mailto=you%40example.org
+not found: 404 https://api.crossref.org/v1/works/10.1000%2Fdoes-not-exist?mailto=s.mok%40utwente.nl
 ```
 
-`mailto` carries the contact address from `CROSSREF_MAILTO`. Crossref puts
+`mailto` carries the contact address from `CROSSREF_MAILTO` (here the one in
+this repository's own `.env`, so your URL shows your address). Crossref puts
 requests with a contact address in a faster pool, so set it once in your
 environment and every Crossref call benefits. [Settings and
 credentials](guide/settings.md) lists the variable for each client.

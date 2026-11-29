@@ -1,3 +1,7 @@
+---
+title: "ISSN Portal: ISSN and ISSN-L records"
+---
+
 # ISSN and ISSN-L records
 
 The Portal serves one JSON-LD node per record at

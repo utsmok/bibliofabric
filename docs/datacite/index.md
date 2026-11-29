@@ -1,3 +1,7 @@
+---
+title: "DataCite"
+---
+
 # bibliofabric.datacite
 
 The DataCite client (`bibliofabric.datacite`) reads works registered with

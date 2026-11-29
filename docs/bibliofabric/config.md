@@ -1,3 +1,7 @@
+---
+title: Configuration
+---
+
 # Configuration
 
 `BaseApiSettings` is a [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)
@@ -17,8 +21,10 @@ class FooSettings(BaseApiSettings):
     )
 ```
 
-Each client library exposes one `get_settings()` function decorated with
-`functools.lru_cache` that returns its settings instance.
+Every client constructor resolves its settings through one core helper,
+`resolve_settings` in `bibliofabric.config`: it takes the settings instance the
+caller passed, or builds a default one, applies the constructor's `mailto` and
+credential keywords on top, and returns a frozen instance.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -47,5 +53,3 @@ The version and homepage come from the `bibliofabric` distribution.
 ## API reference
 
 ::: bibliofabric.config
-    options:
-      show_root_heading: true

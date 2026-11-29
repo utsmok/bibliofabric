@@ -1,3 +1,7 @@
+---
+title: "Semantic Scholar: Snippets and patents"
+---
+
 # Snippets and patents
 
 Snippets and patents live on the graph base URL alongside papers and authors. Later blocks on this page reuse the `client` created here.

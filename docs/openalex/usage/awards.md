@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Awards"
+---
+
 # Awards
 
 `client.awards` talks to the `/awards` endpoint and returns `Award` models.

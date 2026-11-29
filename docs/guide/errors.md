@@ -1,3 +1,7 @@
+---
+title: "Errors, retries, and rate limits"
+---
+
 # Errors, retries, and rate limits
 
 Every client raises the same exception hierarchy. A failed call raises a
@@ -8,12 +12,10 @@ its own, and what you tune when an API has its own budget.
 
 ## What a failed call raises
 
-| Status | Exception |
-|---|---|
-| 404 | `NotFoundError` |
-| 429 | `RateLimitError`, with the parsed `Retry-After` in `.retry_after` |
-| 401, 403 | `AuthError` |
-| any other status of 400 or more | `APIError` |
+A 404 raises `NotFoundError`, a 429 raises `RateLimitError` with the parsed
+`Retry-After` in `.retry_after`, 401 and 403 raise `AuthError`, and any
+other status of 400 or more raises `APIError`. The full hierarchy and its
+attributes are in [Errors](../bibliofabric/errors.md).
 
 A network failure raises `NetworkError`, and a request that exceeded the
 timeout raises `TimeoutError`. Passing unsupported search parameters raises
@@ -32,7 +34,7 @@ that matter when you debug.
 ```python
 import asyncio
 
-from bibliofabric.exceptions import NotFoundError
+from bibliofabric import NotFoundError
 from bibliofabric.openalex import OpenAlexClient
 
 
@@ -87,7 +89,8 @@ token refresh and retry before `AuthError` is raised.
 By default, one record that fails validation stops the harvest with
 `ValidationError`. Pass `on_error="skip"` and a list, and the search
 methods (`search`, `iterate`, `collect`, `first`, `batch_get`) drop the bad
-record and append a `(raw_record, exception)` pair to your list instead.
+record and append the `ValidationError` to your list instead; the untouched
+payload is on the exception as `.raw`.
 
 ```python
 import asyncio
@@ -116,8 +119,8 @@ collected: 10 works
 skipped: 0 records
 ```
 
-The list stayed empty because every record validated. The pair in `failures`
-gives you the untouched payload as its first element, which is what you need
+The list stayed empty because every record validated. Each `ValidationError`
+in `failures` keeps the untouched payload in `.raw`, which is what you need
 to report a model gap.
 
 ## Client-side rate limits
@@ -129,14 +132,14 @@ its API tolerates:
 | Client | Default pace (requests/s) | Default concurrency |
 |---|---|---|
 | [arXiv](../arxiv/upstream-quirks.md) | 1/3 | 1 |
-| [Crossref](../crossref/quirks.md#exceptions) | 3 | 3 |
+| [Crossref](../crossref/upstream-quirks.md#exceptions) | 3 | 3 |
 | [DataCite](../datacite/upstream-quirks.md) | 1.5 | 3 |
 | [DOAJ](../doaj/upstream-quirks.md) | 1 | 2 |
 | [DOI](../doi/upstream-quirks.md) | 2 | 2 |
 | [Europe PMC](../europepmc/upstream-quirks.md) | 3 | 2 |
 | [ISSN Portal](../issn/upstream-quirks.md) | 1 | 2 |
-| [OpenAlex](../openalex/errors.md) | 10 (semantic search 1) | 5 |
-| [OpenAIRE](../openaire/errors.md) | 2 (Scholix 1) | 4 |
+| [OpenAlex](../openalex/upstream-quirks.md) | 10 (semantic search 1) | 5 |
+| [OpenAIRE](../openaire/upstream-quirks.md) | 2 (Scholix 1) | 4 |
 | [OpenCitations](../opencitations/upstream-quirks.md) | 3 | 3 |
 | [ORCID](../orcid/upstream-quirks.md) | 4 | 4 |
 | [ROR](../ror/upstream-quirks.md) | 6 | 5 |
@@ -151,9 +154,9 @@ that a client routes separately, such as OpenAlex semantic search or OpenAIRE
 Scholix. Set a class to `None` to remove its cap.
 
 Three clients have limits that the API controls, and their pages document the
-details: [Crossref](../crossref/quirks.md#exceptions) (polite pool and
-`CROSSREF_MAILTO`), [OpenAlex](../openalex/errors.md) (keyed access and the
-daily budget 429), and [OpenAIRE](../openaire/errors.md) (anonymous versus
+details: [Crossref](../crossref/upstream-quirks.md#exceptions) (polite pool and
+`CROSSREF_MAILTO`), [OpenAlex](../openalex/upstream-quirks.md) (keyed access and the
+daily budget 429), and [OpenAIRE](../openaire/upstream-quirks.md) (anonymous versus
 registered quota). The [Semantic Scholar](../semanticscholar/upstream-quirks.md)
 page covers its shared keyless pool, which answers 429 when busy.
 
@@ -165,9 +168,8 @@ error in `.error`, and the model name in `.model_name`. You can wrap your
 own payload with `validate_model` to get the same exception:
 
 ```python
-from bibliofabric import validate_model
+from bibliofabric import validate_model, ValidationError
 from bibliofabric.crossref.models import Journal
-from bibliofabric.exceptions import ValidationError
 
 try:
     validate_model(Journal, {"title": 5})

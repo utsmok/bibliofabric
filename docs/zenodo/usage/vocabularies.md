@@ -1,3 +1,7 @@
+---
+title: "Zenodo: Vocabularies"
+---
+
 # Vocabularies
 
 `client.vocabularies` reads Zenodo's reference lists. A vocabulary is a named list of allowed values (`resourcetypes`, `licenses`, `languages`, `communitytypes`), and each entry is a `ZenodoVocabulary`. Later blocks on this page reuse the `client` created here.

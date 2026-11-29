@@ -1,3 +1,7 @@
+---
+title: "DataCite: Routes bibliofabric does not wrap"
+---
+
 # Routes bibliofabric does not wrap
 
 Several DataCite routes answer 404 or 401 for anonymous callers, and the

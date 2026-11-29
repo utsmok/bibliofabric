@@ -1,3 +1,7 @@
+---
+title: "Crossref upstream quirks"
+---
+
 # Crossref quirks
 
 Behavior of the live API that shapes how the client works. Each item is verified against the live service.
@@ -86,7 +90,7 @@ For the full exception list, retry rules, and the `Retry-After` handling shared 
 
 The client retries 429, 500, 502, 503, and 504 responses, plus network failures and timeouts. A `Retry-After` header is honored; other failures back off with jittered exponential waits capped at `max_retry_wait` (60 seconds by default). 403 and 404 are never retried. `max_retries` defaults to 3 and is configurable through `CROSSREF_MAX_RETRIES`.
 
-A 403 from Crossref means the account was blocked, not throttled; stop and inspect the request rather than retrying.
+A 403 from Crossref means that the account was blocked, not throttled; stop and inspect the request rather than retrying.
 
 ## Rate limits
 

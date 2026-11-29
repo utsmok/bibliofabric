@@ -1,3 +1,7 @@
+---
+title: Paging
+---
+
 # Paging
 
 Paging behavior is declared once per API in a frozen `QueryDialect` and shared
@@ -47,5 +51,3 @@ raises `ConfigurationError` before sending any request.
 ## API reference
 
 ::: bibliofabric.paging
-    options:
-      show_root_heading: true

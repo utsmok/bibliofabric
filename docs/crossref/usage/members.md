@@ -1,3 +1,7 @@
+---
+title: "Crossref: Members"
+---
+
 # Members
 
 `client.members` covers `/members` and `/members/{id}`. A member is the publisher account that deposits records, and member ids are plain integers (`78` is Elsevier). Later blocks reuse the client from the first block.

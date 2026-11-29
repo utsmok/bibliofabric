@@ -1,3 +1,7 @@
+---
+title: "OpenAIRE: Organizations"
+---
+
 # Organizations
 
 `client.organizations` queries `/v4/organizations` and returns `Organization` records. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus `find_variants` for name variants and the aggregation helper `facets`.

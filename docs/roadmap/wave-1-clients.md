@@ -1,3 +1,7 @@
+---
+title: "Wave 1 client specs and core enablers"
+---
+
 # Wave 1 client specs and core enablers
 
 This guide provides the starter specifications that the 11 Wave 1 client

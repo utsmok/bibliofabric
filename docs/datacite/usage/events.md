@@ -1,3 +1,7 @@
+---
+title: "DataCite: Events"
+---
+
 # Events
 
 The `events` resource reads the [event log](https://support.datacite.org/reference/get_events.md)

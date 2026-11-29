@@ -1,3 +1,7 @@
+---
+title: "Install and set up"
+---
+
 # Install and set up
 
 bibliofabric is one Python package with clients for sixteen scholarly metadata
@@ -34,7 +38,7 @@ print(version("bibliofabric"))
 ```
 
 ```text
-0.9.0
+0.9.1
 ```
 
 The printed number is the version you have installed; it may be newer than

@@ -1,3 +1,7 @@
+---
+title: "OpenCitations"
+---
+
 # OpenCitations
 
 The OpenCitations client (`bibliofabric.opencitations`) is a Python client for the [OpenCitations Index API v2](https://opencitations.net/index/api/v2) and the [Meta API v1](https://opencitations.net/meta/api/v1), plus the SPARQL endpoint of each dataset. The Index API records who cites whom; the Meta API holds the bibliographic metadata behind those citations. Every call returns typed Pydantic models, and the client validates the prefixed identifiers before a request is sent. It ships an async client and a generated sync twin with the same API. Install follows the [setup guide](../guide/setup.md).

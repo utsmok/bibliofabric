@@ -1,3 +1,7 @@
+---
+title: "bioRxiv and medRxiv: Preprint details"
+---
+
 # Preprint details
 
 `client.details` reads the `details` routes and returns `Preprint` models, 30 records per page. A `Preprint` carries `doi`, `title`, `authors` (one string with `;` between names), `author_list` (the split list), `date`, `version`, `category`, `abstract`, `license`, `published_doi`, and `funder`. Later blocks reuse the `client` from the first block.

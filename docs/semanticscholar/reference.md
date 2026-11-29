@@ -30,7 +30,7 @@ Generated from the source with mkdocstrings. Import everything from the top-leve
 
 ## Resource clients
 
-Each resource inherits the generic operations (`get`, `search`, `iterate`, `collect`, `first`, `count`, `exists`, `batch_get`) through `bibliofabric.semanticscholar._async.resources.SemanticScholarResource`. Only the members that Semantic Scholar changes or adds are shown here.
+Each resource inherits the generic operations (`get`, `search`, `iterate`, `collect`, `first`, `count`, `exists`, `batch_get`) through the client's internal `SemanticScholarResource` base. Only the members that Semantic Scholar changes or adds are shown here.
 
 ::: bibliofabric.semanticscholar.PapersResource
     options:

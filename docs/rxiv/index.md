@@ -1,3 +1,7 @@
+---
+title: "bioRxiv and medRxiv"
+---
+
 # bioRxiv and medRxiv
 
 The rxiv client (`bibliofabric.rxiv`) reads metadata from the [bioRxiv and medRxiv API](https://api.biorxiv.org/); one client serves both preprint servers. It fetches every version of a preprint by DOI, lists posts in a date window, follows the links from preprints to the journal articles they became, lists preprints that declare one funder, and reads the monthly and yearly content and usage statistics. Install bibliofabric first if you have not ([setup](../guide/setup.md)). An async client and a generated sync twin share the same API.

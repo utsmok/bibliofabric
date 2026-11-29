@@ -1,3 +1,7 @@
+---
+title: "Europe PMC: Articles"
+---
+
 # Articles
 
 `client.articles` covers article records: the `/search` endpoint, the per-article routes (full text, supplementary files, references, citations, database links, data links, labs links, status updates, community evaluations), and the `/fields` index terms. Every method sends `format=json` and returns typed models; paged methods return a `Page` whose records are `Article` models. The examples on this page use the client from the first block; later blocks reuse it.

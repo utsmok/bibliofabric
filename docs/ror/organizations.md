@@ -1,3 +1,7 @@
+---
+title: "ROR: Organizations"
+---
+
 # Organizations
 
 `client.organizations` queries `/organizations` and returns `Organization`

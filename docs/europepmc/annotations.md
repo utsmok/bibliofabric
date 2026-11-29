@@ -1,3 +1,7 @@
+---
+title: "Europe PMC: Annotations"
+---
+
 # Annotations
 
 `client.annotations` talks to the annotations API at `https://www.ebi.ac.uk/europepmc/annotations_api`, a separate service from the REST web services. It serves text-mined annotations, named entities recognized in article sections and linked to ontology terms. The examples on this page use the client from the first block; later blocks reuse it.

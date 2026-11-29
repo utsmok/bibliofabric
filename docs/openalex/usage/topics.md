@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Topics"
+---
+
 # Topics
 
 `client.topics` talks to the `/topics` endpoint and returns `Topic` models. OpenAlex assigns every work exactly one primary topic, and topics nest in a `subfield > field > domain` hierarchy. Later blocks reuse the `client` from the first block.

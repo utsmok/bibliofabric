@@ -1,3 +1,7 @@
+---
+title: "Crossref: Types"
+---
+
 # Types
 
 `client.types` covers `/types` and `/types/{id}`. A type names a kind of work (`journal-article`, `book-chapter`, `posted-content`). Later blocks reuse the client from the first block.

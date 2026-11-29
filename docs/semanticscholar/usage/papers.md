@@ -1,3 +1,7 @@
+---
+title: "Semantic Scholar: Papers"
+---
+
 # Papers
 
 `client.papers` talks to the `/paper` routes and returns `Paper` models. Later blocks on this page reuse the `client` created here.

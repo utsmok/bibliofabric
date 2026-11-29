@@ -1,3 +1,7 @@
+---
+title: "bioRxiv and medRxiv: Statistics"
+---
+
 # Statistics
 
 `client.statistics` reads the `sum` and `usage` routes. `content(interval)`

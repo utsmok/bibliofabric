@@ -1,3 +1,7 @@
+---
+title: "Crossref"
+---
+
 # Crossref
 
 The Crossref client (`bibliofabric.crossref`) covers the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/): works, journals, funders, members, types, prefixes, and licenses, plus the beta [data citations](usage/data-citations.md) route. Every call returns typed Pydantic models, and every async class has a sync twin.
@@ -112,6 +116,6 @@ Runnable scripts live in
 ## Next
 
 - [Works](usage/works.md): search, filters, paging, batch lookup, retractions, facets, scoped routes.
-- [Errors, retries, rate limits](quirks.md#exceptions).
-- [Crossref quirks](quirks.md): live API behavior the client defends against.
+- [Errors, retries, rate limits](upstream-quirks.md#exceptions).
+- [Crossref quirks](upstream-quirks.md): live API behavior the client defends against.
 - [API reference](reference.md).

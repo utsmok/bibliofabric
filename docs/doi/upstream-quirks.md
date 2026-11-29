@@ -1,3 +1,7 @@
+---
+title: "DOI upstream quirks"
+---
+
 # Upstream quirks
 
 Findings from about 60 requests against the live DOI System proxy (doi.org)

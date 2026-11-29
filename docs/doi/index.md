@@ -1,3 +1,7 @@
+---
+title: "DOI"
+---
+
 # DOI resolution
 
 The DOI client (`bibliofabric.doi`) talks to the DOI System proxy at

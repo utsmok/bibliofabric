@@ -1,3 +1,7 @@
+---
+title: "arXiv"
+---
+
 # arXiv
 
 The arXiv client (`bibliofabric.arxiv`) searches arXiv and looks up papers by id through the query route of the [arXiv API](https://info.arxiv.org/help/api/). It parses the Atom feeds into Pydantic models, builds `search_query` strings with small helpers, and paces requests at one every three seconds over one connection, as the [arXiv terms of use](https://info.arxiv.org/help/api/tou.html) ask. Install bibliofabric first if you have not ([setup](../guide/setup.md)). An async client and a generated sync twin share the same API.

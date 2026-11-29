@@ -3,7 +3,7 @@
 
 import re
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from typing import Any, Literal, override
+from typing import Any, override
 from urllib.parse import quote
 
 from pydantic import BaseModel
@@ -26,15 +26,9 @@ from ..models import (
     StatusUpdateResponse,
     XmlDocument,
 )
+from ..models.search import ResultType
 from ._concurrency import maybe_await
 from .resources import EUROPEPMC_DIALECT, EUROPEPMC_LIST_DIALECT, EuropePmcSyncResource
-
-ResultType = Literal["idlist", "lite", "core"]
-"""The ``resultType`` values of the search and article routes.
-
-``format=json`` (the default parameter of every JSON route here) is a
-separate parameter from ``resultType``.
-"""
 
 _SORT_FIELDS = (
     "CITED",

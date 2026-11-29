@@ -54,7 +54,7 @@ class AnnotationsSyncResource:
         Args:
             article_ids: One article id (``"MED:23903748"``) or a list of
                 them, comma-joined into the ``articleIds`` parameter.
-            type: Annotation type filter (for example ``"Chemicals"``).
+            annotation_type: Annotation type filter (for example ``"Chemicals"``).
             section: Article section filter (for example ``"Methods"``).
 
         Returns:

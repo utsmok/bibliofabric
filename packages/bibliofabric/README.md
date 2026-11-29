@@ -61,28 +61,11 @@ quick start and guide at
 
 ## Clients
 
-Each client is a subpackage of `bibliofabric`, named after its source. No
-client needs a key to start. Where a key exists, the table names the variable
-that holds it.
-
-| Client | Import | What you get | Key |
-|---|---|---|---|
-| [OpenAlex](https://utsmok.github.io/bibliofabric/openalex/) | `bibliofabric.openalex` | works, authors, sources, institutions, topics, funders, and the citation graph | free key recommended, `OPENALEX_API_KEY` |
-| [OpenAIRE](https://utsmok.github.io/bibliofabric/openaire/) | `bibliofabric.openaire` | research products, projects, organizations, data sources, persons, and links between publications and data | none, `OPENAIRE_CLIENT_ID` and `OPENAIRE_CLIENT_SECRET` for a larger quota |
-| [Crossref](https://utsmok.github.io/bibliofabric/crossref/) | `bibliofabric.crossref` | works, journals, funders, members, prefixes, licenses, and the beta data citation index | none, `CROSSREF_MAILTO` for the faster pool |
-| [ROR](https://utsmok.github.io/bibliofabric/ror/) | `bibliofabric.ror` | research organizations and funders, with search and bulk data dumps | none |
-| [Zenodo](https://utsmok.github.io/bibliofabric/zenodo/) | `bibliofabric.zenodo` | records, files, communities, vocabularies, and OAI-PMH harvesting | none, `ZENODO_API_TOKEN` for private records |
-| [DataCite](https://utsmok.github.io/bibliofabric/datacite/) | `bibliofabric.datacite` | DOIs, clients, providers, repositories, prefixes, events, and GraphQL | none |
-| [OpenCitations](https://utsmok.github.io/bibliofabric/opencitations/) | `bibliofabric.opencitations` | citation links between DOI-identified publications, and their metadata | none |
-| [DOI](https://utsmok.github.io/bibliofabric/doi/) | `bibliofabric.doi` | the registration agency of a DOI, metadata as CSL, DataCite, or Schema.org, and Handle records | none |
-| [Semantic Scholar](https://utsmok.github.io/bibliofabric/semanticscholar/) | `bibliofabric.semanticscholar` | papers, authors, citations, references, recommendations, datasets, snippets, and patents | key recommended, `SEMANTICSCHOLAR_API_KEY` |
-| [ORCID](https://utsmok.github.io/bibliofabric/orcid/) | `bibliofabric.orcid` | researcher records with works, employment, education, and peer reviews | none, `ORCID_ACCESS_TOKEN` for a larger quota |
-| [Europe PMC](https://utsmok.github.io/bibliofabric/europepmc/) | `bibliofabric.europepmc` | articles, full text, citations, references, annotations, grants, and preprints | none |
-| [Wikidata](https://utsmok.github.io/bibliofabric/wikidata/) | `bibliofabric.wikidata` | entities, claims, search, site links, lexemes, and SPARQL | none |
-| [DOAJ](https://utsmok.github.io/bibliofabric/doaj/) | `bibliofabric.doaj` | open access journals and articles | none |
-| [ISSN Portal](https://utsmok.github.io/bibliofabric/issn/) | `bibliofabric.issn` | ISSN records and title word abbreviations | none |
-| [arXiv](https://utsmok.github.io/bibliofabric/arxiv/) | `bibliofabric.arxiv` | preprints by query, with paging | none |
-| [bioRxiv and medRxiv](https://utsmok.github.io/bibliofabric/rxiv/) | `bibliofabric.rxiv` | preprints, their versions, the articles they became, funders, and usage statistics | none |
+The sixteen clients are subpackages of `bibliofabric`, named after their
+source. The [client table](https://utsmok.github.io/bibliofabric/#pick-a-client)
+in the documentation is the canonical list: for each client it shows the
+import, what you get, and the optional credential. No client needs a key to
+start.
 
 ## What every client does the same way
 
@@ -96,7 +79,7 @@ retry after a rate limit on their own.
 ## Build a client on the core
 
 A client for a source that isn't covered yet defines four things: a settings
-subclass, a response unwrapper, a query dialect, and one `ResourceClient`
+subclass, a response unwrapper, a query dialect, and one `Resource`
 subclass per endpoint. The sync twin is generated from the async code. The
 [guide to building a client](https://utsmok.github.io/bibliofabric/bibliofabric/writing-a-client/)
 walks through every step with a complete example, and the pages next to it

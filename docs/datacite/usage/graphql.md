@@ -1,3 +1,7 @@
+---
+title: "DataCite: GraphQL"
+---
+
 # GraphQL
 
 The `graphql` resource sends queries to the public GraphQL API of DataCite

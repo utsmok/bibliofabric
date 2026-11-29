@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Works"
+---
+
 # Works
 
 `client.works` talks to the `/works` endpoint and returns `Work` models. This page shows the calls a works-based project needs: lookups, searches, iteration, batches, PDF links, the citation graph, samples, and group counts. Paging, sorting, and `select=` work the same on every resource; they are explained in [paging](../../guide/paging.md) and [search](../../guide/search.md). Later blocks reuse the `client` from the first block.
@@ -30,7 +34,7 @@ print(work.id)
 https://openalex.org/W2741809807
 ```
 
-An unknown id raises `NotFoundError`; see [errors, retries, and rate limits](../errors.md).
+An unknown id raises `NotFoundError`; see [errors, retries, and rate limits](../upstream-quirks.md#errors-retries-and-rate-limits).
 
 ## Search with filters
 
@@ -206,7 +210,7 @@ print(page.total, "|", page.results[0].title)
 124787 | The Heroes of CRISPR
 ```
 
-Scopes are `title`, `title_and_abstract`, `title_abstract_keywords`, `exact` (wildcards and proximity operators), and `semantic` (embedding search, at most 50 results and one request per second, with a restricted filter set). Free-text search costs more credits than a plain list request; the numbers are in [errors, retries, and rate limits](../errors.md).
+Scopes are `title`, `title_and_abstract`, `title_abstract_keywords`, `exact` (wildcards and proximity operators), and `semantic` (embedding search, at most 50 results and one request per second, with a restricted filter set). Free-text search costs more credits than a plain list request; the numbers are in [errors, retries, and rate limits](../upstream-quirks.md#errors-retries-and-rate-limits).
 
 ## Rebuild an abstract
 

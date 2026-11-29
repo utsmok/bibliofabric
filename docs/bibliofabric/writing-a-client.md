@@ -1,3 +1,7 @@
+---
+title: Building a client
+---
+
 # Building a client on `bibliofabric`
 
 This guide walks through adding a new client to `bibliofabric`: the subpackage
@@ -42,12 +46,11 @@ naming conventions (`FooClient` → `FooSyncClient`, `WorksResource` →
 ## 2. Configuration (`BaseApiSettings`)
 
 Subclass `BaseApiSettings` with a unique `env_prefix` so that environment
-variables never collide across clients, and expose an `lru_cache`-backed
-`get_settings()`:
+variables never collide across clients. The client constructor resolves the
+settings with the core helper `resolve_settings`; you do not write a
+`get_settings()` function:
 
 ```python
-from functools import lru_cache
-
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
@@ -67,11 +70,6 @@ class ExampleSettings(BaseApiSettings):
     rate_limits: dict[str, float | None] = Field(
         default_factory=lambda: {"search": 2.0, "single": 10.0}
     )
-
-
-@lru_cache(maxsize=1)
-def get_settings() -> ExampleSettings:
-    return ExampleSettings()
 ```
 
 Inherited behaviors worth knowing:
@@ -196,8 +194,9 @@ resource attributes, and optional HTTP lifecycle hooks:
 import httpx
 
 from bibliofabric import AuthStrategy, BaseApiClient, HeaderAuth, NoAuth
+from bibliofabric.config import resolve_settings
 
-from ..config import ExampleSettings, get_settings
+from ..config import ExampleSettings
 from ..unwrap import ExampleUnwrapper
 from .resources import WorksResource
 
@@ -205,13 +204,15 @@ from .resources import WorksResource
 class ExampleClient(BaseApiClient):
     def __init__(
         self,
-        *,
         settings: ExampleSettings | None = None,
-        auth: AuthStrategy | None = None,
+        *,
+        base_url: str | None = None,
+        mailto: str | None = None,
+        auth_strategy: AuthStrategy | None = None,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
-        resolved = settings or get_settings()
-        effective_auth = auth
+        resolved = resolve_settings(settings, ExampleSettings, mailto=mailto)
+        effective_auth = auth_strategy
         if effective_auth is None:
             effective_auth = (
                 HeaderAuth("x-api-key", resolved.api_key)
@@ -219,7 +220,7 @@ class ExampleClient(BaseApiClient):
                 else NoAuth()
             )
         super().__init__(
-            base_url="https://api.example.org/v1",
+            base_url=base_url or "https://api.example.org/v1",
             settings=resolved,
             unwrapper=ExampleUnwrapper(),
             auth=effective_auth,
@@ -369,14 +370,14 @@ from ._async.client import ExampleClient
 from ._async.resources import WorksResource
 from ._sync.client import ExampleSyncClient
 from ._sync.resources import WorksSyncResource
-from .config import ExampleSettings, get_settings
+from .config import ExampleSettings
 ```
 
 ## 9. Testing and quality gates
 
 Write offline unit tests in `packages/bibliofabric/tests/example/_async/` using
 `pytest-httpx` (never import `asyncio` in `_async` tests; use
-`bibliofabric._async._concurrency` primitives if testing concurrency). Running
+`_concurrency` primitives if testing concurrency). Running
 `scripts/unasync.py` mirrors your async tests into `tests/_sync/` automatically.
 
 Mark any live-network smoke tests with `@pytest.mark.live_api` (deselected by
@@ -413,8 +414,9 @@ When adding a new client to `utsmok/bibliofabric`:
    generated `_sync/` modules of the subpackage and of its tests.
 2. **Documentation (`mkdocs.yml`):** Add the client's pages under
    `docs/<client>/` and register them under `nav:` in the `Clients` section.
-   Add a row to the client table in `docs/index.md` and in the root
-   `README.md`.
+   Add a row to the client table in `docs/index.md` and mirror it in the
+   root `README.md`; the repository-level test in `tests/` fails when the
+   two tables drift apart.
 3. **Exports:** `__init__.py` lists every public name in `__all__`.
    `tests/test_public_exports.py` checks this for every subpackage it finds,
    and `tests/test_unasync_script.py` covers the generator.

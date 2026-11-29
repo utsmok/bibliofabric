@@ -1,3 +1,7 @@
+---
+title: "Semantic Scholar upstream quirks"
+---
+
 # Upstream quirks
 
 Findings from 67 requests against the live Semantic Scholar APIs on

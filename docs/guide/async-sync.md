@@ -1,3 +1,7 @@
+---
+title: "Async and sync clients"
+---
+
 # Async and sync clients
 
 Every client ships two variants. `OpenAlexClient` runs on asyncio;

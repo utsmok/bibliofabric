@@ -1,3 +1,7 @@
+---
+title: "bioRxiv and medRxiv: Published articles"
+---
+
 # Published articles
 
 `client.published` reads the `pubs`, `publisher`, and `pub` routes and returns `PublishedArticle` models, 100 records per page. Each record links one preprint to the journal article it became, with `preprint_doi`, `published_doi`, `published_journal`, `preprint_title`, `preprint_category`, and the dates of both. The `search_by_publisher` and `search_biorxiv` routes cover bioRxiv only. Later blocks reuse the `client` from the first block.

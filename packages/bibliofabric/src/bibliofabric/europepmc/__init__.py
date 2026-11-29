@@ -1,7 +1,7 @@
 """bibliofabric.europepmc: Python interface for the Europe PMC REST web services."""
 
 from ._async.annotations import AnnotationsResource
-from ._async.articles import ArticlesResource, ResultType, split_article_id
+from ._async.articles import ArticlesResource, split_article_id
 from ._async.client import EuropePmcClient
 from ._async.grants import GrantsResource
 from ._async.preprints import PPR_SOURCE, PreprintsResource
@@ -27,6 +27,7 @@ from .models import (
     StatusUpdateResponse,
     XmlDocument,
 )
+from .models.search import ResultType
 
 __all__ = [
     "AnnotationsResource",

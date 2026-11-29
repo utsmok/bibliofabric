@@ -1,3 +1,7 @@
+---
+title: "Example scripts"
+---
+
 # Example scripts
 
 Every client ships runnable scripts under
@@ -53,12 +57,14 @@ SEMANTICSCHOLAR_API_KEY="" uv run python packages/bibliofabric/examples/semantic
 |---|---|---|
 | `quickstart.py` | A work's title and DOI, which pool served the request, cited-by counts, and a bounded cursor iteration | `CROSSREF_MAILTO` optional |
 | `batch_and_scopes.py` | Batch DOI lookup with a missing-DOI check, type facets, works scoped to a funder, and the caught error for a bad id | `CROSSREF_MAILTO` optional |
+| `sync_quickstart.py` | The same calls as `quickstart.py` without asyncio | `CROSSREF_MAILTO` optional |
 
 ## ROR
 
 | Script | What it prints | Credentials |
 |---|---|---|
 | `quickstart.py` | One organization by id, a filtered search page, and a bounded iteration | None |
+| `sync_quickstart.py` | The same lookups as `quickstart.py` without asyncio | None |
 | `affiliation_matching.py` | Matcher answers for free-text affiliation strings and the funder lookup by DOI | None |
 | `dumps.py` | The latest ROR dump on Zenodo with its zip file and size, plus recent releases | None |
 

@@ -1,3 +1,7 @@
+---
+title: "ROR"
+---
+
 # ROR
 
 The Ror client (`bibliofabric.ror`) reads the [ROR API v2](https://ror.readme.io/docs/rest-api):

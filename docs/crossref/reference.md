@@ -1,3 +1,7 @@
+---
+title: "Crossref API reference"
+---
+
 # API reference
 
 The public surface lives in `bibliofabric.crossref`. Everything below is

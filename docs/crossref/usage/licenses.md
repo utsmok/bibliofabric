@@ -1,3 +1,7 @@
+---
+title: "Crossref: Licenses"
+---
+
 # Licenses
 
 `client.licenses` covers the `/licenses` list route, which lists the license URIs Crossref records carry. Crossref has no single-license route, so `licenses.get()` and `licenses.exists()` raise `ConfigurationError`.

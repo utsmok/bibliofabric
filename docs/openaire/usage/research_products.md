@@ -1,3 +1,7 @@
+---
+title: "OpenAIRE: Research products"
+---
+
 # Research products
 
 `client.research_products` queries `/v4/research-products` and `/v3/research-products/{id}`. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus DOI batch lookups, author lookup, sparse `select` fetches, and aggregations. All criteria go into one V4 `filter` expression; the [search guide](../../guide/search.md) explains the shared `search()` parameters.

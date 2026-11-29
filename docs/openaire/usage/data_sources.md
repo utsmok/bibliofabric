@@ -1,3 +1,7 @@
+---
+title: "OpenAIRE: Data sources"
+---
+
 # Data sources
 
 `client.data_sources` queries `/v4/datasources` and returns `DataSource` records: journals, repositories, aggregators, and CRIS systems that feed the Graph. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus the aggregation helper `facets`.

@@ -1,3 +1,7 @@
+---
+title: "Europe PMC upstream quirks"
+---
+
 # Upstream quirks
 
 Findings from about 70 requests against the live Europe PMC services on

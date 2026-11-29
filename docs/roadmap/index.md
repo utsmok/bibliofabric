@@ -1,3 +1,7 @@
+---
+title: "Ecosystem roadmap and architecture"
+---
+
 # Ecosystem roadmap and architecture
 
 Status on 2026-11-29: `bibliofabric` is one distribution. The core and the

@@ -1,3 +1,7 @@
+---
+title: "Wikidata: Claims and statements"
+---
+
 # Claims and statements
 
 Wikidata serves statements in two shapes: the Action API shape through `client.claims`, and the Wikibase REST shape through `client.statements`. The examples on this page use the client from the first block; later

@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Authors"
+---
+
 # Authors
 
 `client.authors` talks to the `/authors` endpoint and returns `Author` models. Later blocks reuse the `client` from the first block.

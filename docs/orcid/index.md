@@ -1,3 +1,7 @@
+---
+title: "ORCID"
+---
+
 # bibliofabric.orcid
 
 The ORCID client (`bibliofabric.orcid`) reads public researcher profiles

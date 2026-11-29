@@ -1,3 +1,7 @@
+---
+title: "Crossref: Journals"
+---
+
 # Journals
 
 `client.journals` covers `/journals` and `/journals/{issn}`. Later blocks reuse the client from the first block.

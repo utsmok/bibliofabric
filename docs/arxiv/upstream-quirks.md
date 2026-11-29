@@ -1,3 +1,7 @@
+---
+title: "arXiv upstream quirks"
+---
+
 # Upstream quirks
 
 These behaviors were checked against the live API on 2026-11-28.

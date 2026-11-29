@@ -1,3 +1,7 @@
+---
+title: "Wikidata: Search"
+---
+
 # Search
 
 Search lives on the resource whose records it finds: `client.entities.search()` runs `wbsearchentities`, and the REST routes answer through `client.items.search()` and `client.properties.search()`. There is no `client.search`. The examples on this page use one client from the first block; later blocks reuse it.

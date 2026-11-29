@@ -1,3 +1,7 @@
+---
+title: "OpenAlex: Sources"
+---
+
 # Sources
 
 `client.sources` talks to the `/sources` endpoint and returns `Source` models: journals, repositories, and conference proceedings. Later blocks reuse the `client` from the first block.

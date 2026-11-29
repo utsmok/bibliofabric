@@ -1,3 +1,7 @@
+---
+title: "Academic APIs catalog: works, citations, preprints, data, software, OA and integrity"
+---
+
 # Academic APIs catalog: works, citations, preprints, data, software, OA and integrity
 
 This catalog evaluates scholarly literature, citation graph, preprint, research

@@ -1,3 +1,7 @@
+---
+title: "Zenodo upstream quirks"
+---
+
 # Upstream quirks
 
 Findings from about 40 requests against the live Zenodo REST API on

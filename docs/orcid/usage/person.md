@@ -1,3 +1,7 @@
+---
+title: "ORCID: Person"
+---
+
 # Person
 
 The person section (`GET /{orcid}/person`) holds the name, other names,

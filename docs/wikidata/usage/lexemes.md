@@ -1,3 +1,7 @@
+---
+title: "Wikidata: Lexemes"
+---
+
 # Lexemes
 
 `client.lexemes` reads lexemes through the WikibaseLexeme REST API at `/w/rest.php/wikibaselexeme/v0`. A lexeme bundles the forms of a word and the senses of those forms. The examples on this page use the client from the first block; later

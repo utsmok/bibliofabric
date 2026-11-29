@@ -1,3 +1,7 @@
+---
+title: "Academic APIs catalog: authority registries, organizations, venues, funders and taxonomies"
+---
+
 # Academic APIs catalog: authority registries, organizations, venues, funders and taxonomies
 
 This catalog covers the canonical authority registries, persistent-identifier

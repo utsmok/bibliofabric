@@ -1,3 +1,7 @@
+---
+title: "ORCID: Records"
+---
+
 # Records
 
 The record summary route (`GET /{orcid}/record`) returns everything

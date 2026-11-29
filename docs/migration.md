@@ -1,3 +1,7 @@
+---
+title: "Migrating from the standalone packages"
+---
+
 # Migrating from the standalone packages
 
 bibliofabric 0.9.0 replaces the packages `aireloom`, `aletheca`, and

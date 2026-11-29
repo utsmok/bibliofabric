@@ -1,3 +1,7 @@
+---
+title: "Semantic Scholar: Authors"
+---
+
 # Authors
 
 `client.authors` talks to the `/author` routes and returns `Author` models. Later blocks on this page reuse the `client` created here.

@@ -1,3 +1,7 @@
+---
+title: "DOI: Metadata"
+---
+
 # Metadata
 
 Content negotiation turns a plain DOI URL into a metadata endpoint. Send an

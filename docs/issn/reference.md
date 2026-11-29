@@ -1,3 +1,7 @@
+---
+title: "ISSN Portal API reference"
+---
+
 # Reference
 
 Classes, methods, and models of `bibliofabric.issn`. All names are importable from

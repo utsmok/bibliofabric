@@ -1,3 +1,7 @@
+---
+title: "Zenodo: Records"
+---
+
 # Records
 
 `client.records` talks to Zenodo's record routes and returns `ZenodoRecord` models. Later blocks on this page reuse the `client` created here.

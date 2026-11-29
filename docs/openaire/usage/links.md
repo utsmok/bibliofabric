@@ -1,3 +1,7 @@
+---
+title: "OpenAIRE: Links"
+---
+
 # Links
 
 The Graph links route (`/v3/research-products/links`) returns relations between research products. `LinksFilters` takes individual parameters, not the V4 filter expression, and the route requires at least one of the pid, publisher, or type parameters; a bare query returns HTTP 400. Reach it through `client.research_products` (`relations`, `iterate_relations`, `relation_types`). The exported `LinksResource` class serves list reads only: `get`, `exists`, and `batch_get` on it raise `ConfigurationError`, because relation records carry no id and the route has no by-id form.

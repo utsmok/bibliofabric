@@ -1,3 +1,7 @@
+---
+title: "Crossref: Data citations (beta)"
+---
+
 # Data citations (beta)
 
 `client.data_citations` covers the Crossref Data Citations API at `https://api.crossref.org/beta/datacitations`. Each record links a citing work (`subject`) to a cited dataset, software, or other work (`object`) with a relation type such as `references`. Crossref marks the route as beta, so its contents and output format may change. This resource has no single-record methods: it offers `search`, `iterate`, `collect`, `first`, and `count`.

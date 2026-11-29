@@ -1,3 +1,7 @@
+---
+title: "DOAJ: Journals"
+---
+
 # Journals
 
 `client.journals` queries `/api/v4/search/journals/{query}` and `/api/v4/journals/{id}` and returns `Journal` models. DOAJ has no journal listing route, so searches and the ISSN lookup go through the search route; one query reaches at most 1,000 records, and a full harvest uses the [CSV export](#every-journal-as-csv).

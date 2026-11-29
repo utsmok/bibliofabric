@@ -1,3 +1,7 @@
+---
+title: "Crossref: Funders"
+---
+
 # Funders
 
 `client.funders` covers `/funders` and `/funders/{doi}`. Funder ids are DOIs from the [Funder Registry](https://www.crossref.org/documentation/funder-registry/), for example `10.13039/100000001` (National Science Foundation). Later blocks reuse the client from the first block.

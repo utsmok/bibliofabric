@@ -1,3 +1,7 @@
+---
+title: "ISSN Portal upstream quirks"
+---
+
 # Upstream quirks
 
 Facts verified against the live ISSN Portal with curl on 2026-11-27, in

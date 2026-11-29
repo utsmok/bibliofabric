@@ -1,3 +1,7 @@
+---
+title: "Semantic Scholar: Datasets"
+---
+
 # Datasets
 
 `client.datasets` talks to the `/datasets/v1` routes. A release is a dated snapshot of the whole Academic Graph, refreshed weekly, and the routes use snake_case field names. Listing releases and reading a release's dataset summaries works without a key. Later blocks on this page reuse the `client` created here.

@@ -1,3 +1,7 @@
+---
+title: "OpenCitations: Meta API"
+---
+
 # Meta API
 
 The Meta API v1 (`https://api.opencitations.net/meta/v1`) holds the bibliographic metadata of the documents in the OpenCitations Index. `client.meta` exposes one method per documented operation; the rows share the shape of `MetadataRecord`. Later blocks on this page reuse the `client` created here.

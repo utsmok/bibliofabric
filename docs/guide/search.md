@@ -1,3 +1,7 @@
+---
+title: "Search and filter"
+---
+
 # Search and filter
 
 A resource's `search()` takes a free-text query, typed filters, and the
@@ -29,7 +33,7 @@ for work in page.results:
 ```
 
 ```text
-total: 420001
+total: 420426
 2016 | The Heroes of CRISPR
 2010 | The Small, Slow and Specialized CRISPR and Anti-CRISPR of Escherichia and Salmonella
 2015 | CRISPR, the disruptor
@@ -61,7 +65,7 @@ for work in filtered.results:
 ```
 
 ```text
-filtered total: 47198
+filtered total: 47231
 2024 | Role of CRISPR-Cas systems and anti-CRISPR proteins in bacterial antibiotic resistance
 2024 | CRISPR Advancements for Human Health.
 2024 | Past, present, and future of CRISPR genome editing technologies
@@ -78,7 +82,7 @@ print("dict filters total:", same.total)
 ```
 
 ```text
-dict filters total: 47198
+dict filters total: 47231
 ```
 
 Filter fields are client-specific, so each client page lists the fields its
@@ -104,9 +108,9 @@ for work in page.results:
 ```
 
 ```text
-2024 | NF-κB in biology and targeted therapy: new insights and translational implications
-2024 | The cell biology of ferroptosis
-2024 | Exploring treatment options in cancer: tumor treatment strategies
+2014 | Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2
+2015 | limma powers differential expression analyses for RNA-sequencing and microarray studies
+2012 | A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity
 ```
 
 The keyword is always `select=`, but the API parameter behind it differs:
@@ -154,27 +158,27 @@ resource whose API lacks the feature, and a `page_size` below 1.
 
 ## Where each client takes its query
 
-The table comes from the source code of every client. The `query=` keyword is
-the default. Two clients pass the query text positionally, and three have no
-free-text search at all.
+The table comes from the source code of every client. Every client that
+supports free-text search takes the text as the `query=` keyword; four
+clients have no free-text search at all.
 
 | Client | Where to call | How the query text is passed |
 |---|---|---|
-| `arxiv` | `client.query.search(...)` | Positional first argument, arXiv syntax |
+| `arxiv` | `client.query.search(...)` | `query=` keyword, arXiv syntax |
 | `crossref` | `client.works.search(...)` and the other list resources | `query=` keyword |
 | `datacite` | `client.dois.search(...)` and the other list resources | `query=` keyword |
 | `doaj` | `client.articles.search(...)`, `client.journals.search(...)` | `query=` keyword; the text goes into the path, and an empty query raises `ConfigurationError` |
 | `doi` | No search | The client resolves and describes one DOI at a time |
-| `europepmc` | `client.search.search(...)` | `query=` keyword, Europe PMC syntax |
-| `issn` | `client.search.page(...)` | Positional first argument, mirroring the portal's search form |
+| `europepmc` | `client.articles.search(...)` and the other list resources | `query=` keyword, Europe PMC syntax |
+| `issn` | `client.records.search(...)` | `query=` keyword, mirroring the portal's search form |
 | `openaire` | `client.research_products.search(...)` and the other graph resources | `query=` keyword |
 | `openalex` | `client.works.search(...)` and the other resources | `query=` keyword |
 | `opencitations` | No search | `client.index.citations(id)` and similar look up one id |
-| `orcid` | `client.search.search(...)` | `query=` keyword, Solr syntax |
+| `orcid` | `client.records.search(...)` | `query=` keyword, Solr syntax |
 | `ror` | `client.organizations.search(...)` | `query=` keyword |
-| `rxiv` | No free-text search | Date-window routes such as `client.details.search(server, start, end)` |
+| `rxiv` | No free-text search | Date-window routes such as `client.details.search(start, end, server=...)` |
 | `semanticscholar` | `client.papers.search(...)` | `query=` keyword |
-| `wikidata` | `client.search.search(...)` | `query=` keyword |
+| `wikidata` | `client.entities.search(...)`, plus `client.items.search(...)` and `client.properties.search(...)` | `query=` keyword |
 | `zenodo` | `client.records.search(...)` | `query=` keyword |
 
 A resource not listed for search, such as `crossref.types` or

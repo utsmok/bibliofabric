@@ -1,3 +1,7 @@
+---
+title: "bioRxiv and medRxiv API reference"
+---
+
 # API reference
 
 Generated from the source with mkdocstrings.

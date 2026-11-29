@@ -1,3 +1,7 @@
+---
+title: "Zenodo: Communities"
+---
+
 # Communities
 
 `client.communities` talks to Zenodo's community routes and returns `ZenodoCommunity` models. Later blocks on this page reuse the `client` created here.

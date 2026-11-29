@@ -1,8 +1,8 @@
 """OpenAlex query dialect constants.
 
 ``OPENALEX_DIALECT`` tells bibliofabric how OpenAlex names its query
-parameters. The resource-client base that consumes these constants lives in
-:mod:`bibliofabric.openalex._async.dialect` (its sync twin is generated from it).
+parameters. The resource-client base that consumes these constants is
+internal to the client package.
 """
 
 from bibliofabric.paging import QueryDialect

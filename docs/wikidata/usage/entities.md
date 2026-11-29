@@ -1,3 +1,7 @@
+---
+title: "Wikidata: Entities"
+---
+
 # Entities
 
 `client.entities` wraps the `wbgetentities` module of the MediaWiki Action API. It returns one entity, a batch, or a long id list, typed as `Entity`. The examples on this page use the client from the first block; later

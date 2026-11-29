@@ -1,3 +1,7 @@
+---
+title: "Wikidata"
+---
+
 # Wikidata
 
 `bibliofabric.wikidata` is a Python client for Wikidata's three read interfaces: the MediaWiki Action API (`wbgetentities`, `wbsearchentities`, `wbgetclaims`), the Wikibase REST API (items, properties, statements, lexemes), and the SPARQL query service. Every call returns typed Pydantic models, id batches are chunked at the API's 50-id limit, and each client ships as an async class plus a generated sync twin.

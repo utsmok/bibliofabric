@@ -1,3 +1,7 @@
+---
+title: "ROR: Data dumps"
+---
+
 # Data dumps
 
 ROR publishes a dump of the whole registry with every release, in the `ror-data` community on Zenodo. Use a dump when you need every record, because the API reaches at most 10,000 records per query. The dump of 2026-11-19 (v2.16) holds 152,297 records in a 40.9 MB zip file.

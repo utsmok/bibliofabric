@@ -1,3 +1,7 @@
+---
+title: How the core works
+---
+
 # How the core works
 
 All sixteen clients stand on one core, and this section describes that core.
@@ -41,4 +45,4 @@ covers the generated sync twins (`BaseApiSyncClient`, `SyncResource`),
 covers the response envelope protocol, and [Errors, retries, and
 limits](errors.md) covers the failure paths. The reference pages cover
 [Configuration](config.md), [Authentication](auth.md), [Identifiers](ids.md),
-[Types](types.md), and [Exceptions](exceptions.md).
+and [Types](types.md).

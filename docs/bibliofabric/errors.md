@@ -1,3 +1,7 @@
+---
+title: Errors, retries, and limits
+---
+
 # Errors, retries, and limits
 
 ## Status mapping
@@ -23,6 +27,26 @@ upstream body in `str(err)`, so callers see details like OpenAlex's
 `reason=daily_budget` immediately. Custom credential query parameters declared
 by an auth strategy (`redacted_query_params`) are scrubbed from both logs and
 exception strings.
+
+## The exception hierarchy
+
+All exceptions derive from `BibliofabricError`:
+
+```
+BibliofabricError
+├── ConfigurationError
+├── AuthError                 # 401/403, token fetch failure
+├── NetworkError              # DNS failure, connection refused
+├── TimeoutError              # also a builtin TimeoutError
+├── ValidationError           # response record failed pydantic validation
+└── APIError                  # other error statuses
+    ├── NotFoundError         # 404
+    └── RateLimitError        # 429
+```
+
+Import every exception from the package root. `APIError` and its subclasses
+also carry `body`, the parsed JSON error payload (or `None`), so callers can
+read fields like OpenAlex's `reason`.
 
 ## Retries
 
@@ -88,5 +112,12 @@ endpoints for the same wrapping). `get()` raises the same `ValidationError`
 with the request and response attached when the unwrapped item contains none
 of the keys the model declares. `search()`, `batch_get()`, `iterate()`,
 `collect()`, and `first()` can tolerate bad records with
-`on_error="skip", failures=my_list`; each skipped record is appended to
-`failures` as a `(raw_record, exception)` pair.
+`on_error="skip", failures=my_list`; each skipped record appends its
+`ValidationError`, which carries the untouched payload in `.raw`, to the list.
+
+Error strings redact credential query parameters such as `api_key` and token
+values from URLs.
+
+## API reference
+
+::: bibliofabric.exceptions

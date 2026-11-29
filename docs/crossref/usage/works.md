@@ -1,3 +1,7 @@
+---
+title: "Crossref: Works"
+---
+
 # Works
 
 `client.works` covers the `/works` route: search, filters, sorting, field selection, cursor paging, and batch DOI lookup. Later blocks on this page reuse the client from the first block.
@@ -159,7 +163,7 @@ The retraction notices themselves are works with `update-to` entries. Search the
 ## Facets and sample
 
 ```python
-facets = await client.works.facets(query="crispr", fields="type-name",), count=5)
+facets = await client.works.facets(query="crispr", fields="type-name", count=5)
 print("facets:", facets["type-name"])
 
 sample = await client.works.sample(sample_size=3, select=["DOI", "title"])

@@ -1,3 +1,7 @@
+---
+title: "OpenAIRE upstream quirks"
+---
+
 # Upstream quirks
 
 Behavior of the OpenAIRE and Scholexplorer services that the client works
@@ -51,7 +55,7 @@ or at the reported total, which bounds the walk but cannot prevent shifts.
 
 ## V3 by-id routes need raw colons
 
-The `/v3/{entity}/{id}` routes expect `prefix::suffix` identifiers with the
+The `/v3/{entity}/{id}` routes take `prefix::suffix` identifiers with the
 colons unencoded; percent-encoding them returns 404. The client leaves
 colons in place.
 

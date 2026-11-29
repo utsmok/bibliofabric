@@ -1,3 +1,7 @@
+---
+title: Identifiers
+---
+
 # Identifiers
 
 `bibliofabric.ids` holds the canonical identifier normalizers shared by all
@@ -25,8 +29,9 @@ The normalizers that strip URL prefixes also remove a `#fragment` and a
 normalizes like the bare id (`normalize_isbn`, `normalize_isni`). Digit checks
 reject non-ASCII digits such as `²` instead of raising `ValueError`.
 
+The package root exports every `normalize_*` function and `is_doi`;
+`strip_url_prefix` is importable from `bibliofabric.ids` only.
+
 ## API reference
 
 ::: bibliofabric.ids
-    options:
-      show_root_heading: true

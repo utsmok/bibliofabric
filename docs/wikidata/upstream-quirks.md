@@ -1,3 +1,7 @@
+---
+title: "Wikidata upstream quirks"
+---
+
 # Upstream quirks
 
 Findings from the live study of Wikidata's three read interfaces on 2026-11-27, at about 60 paced requests, with the [Action API self-documentation](https://www.wikidata.org/w/api.php?action=help&modules=wbgetentities), the [Wikibase REST OpenAPI document](https://www.wikidata.org/w/rest.php/wikibase/v1/openapi.json), and the [data access guides](https://www.wikidata.org/wiki/Wikidata:Data_access) as references. Where a quirk affects bibliofabric.wikidata, the behavior of the client is noted.

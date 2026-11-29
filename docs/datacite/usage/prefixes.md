@@ -1,3 +1,7 @@
+---
+title: "DataCite: Prefixes"
+---
+
 # Prefixes
 
 The `prefixes` resource lists the [DOI prefixes](https://support.datacite.org/reference/get_prefixes.md)

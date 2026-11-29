@@ -1,3 +1,7 @@
+---
+title: "Wikidata: Utility modules"
+---
+
 # Utility modules
 
 `client.utilities` wraps the small read modules of the Action API: `wbavailablebadges`, `wbformatentities`, `wbformatvalue`, `wbparsevalue`, `wbsgetsuggestions`, and `wbcheckconstraints`. Every method raises on an HTTP 200 error body instead of returning an empty answer: `no-such-entity` becomes `NotFoundError`, `ratelimited` becomes `RateLimitError`, and every other error envelope becomes `APIError`. The examples on this page use the client from the first block; later

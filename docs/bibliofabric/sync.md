@@ -1,3 +1,7 @@
+---
+title: Sync twins
+---
+
 # Sync usage
 
 Every bibliofabric-based client ships two variants. The async code is the
@@ -11,8 +15,7 @@ single source of truth; the sync twins are generated from it with
 | `FooClient` | `FooSyncClient` | a concrete client entry point |
 
 Everything the package root exports is exported for both variants; import from
-the package root, not from `bibliofabric._async` or `bibliofabric._sync`
-directly.
+the package root, not from the internal `_async` or `_sync` packages directly.
 
 ## When to use which
 

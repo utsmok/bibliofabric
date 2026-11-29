@@ -1,3 +1,7 @@
+---
+title: Authentication
+---
+
 # Authentication
 
 Auth strategies implement the `AuthStrategy` protocol:
@@ -82,5 +86,3 @@ exception messages.
 ## API reference
 
 ::: bibliofabric.auth
-    options:
-      show_root_heading: true

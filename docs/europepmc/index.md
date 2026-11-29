@@ -1,3 +1,7 @@
+---
+title: "Europe PMC"
+---
+
 # Europe PMC
 
 `bibliofabric.europepmc` is a Python client for the Europe PMC REST web services, the annotations API, and the grants API. It covers article search, article records with full text and citations, text-mined annotations, grants, author and grant profiles, and the preprint subset. Every call returns typed Pydantic models, and each client ships as an async class plus a generated sync twin.

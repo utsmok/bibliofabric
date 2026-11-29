@@ -1,3 +1,7 @@
+---
+title: "ROR upstream quirks"
+---
+
 # Upstream quirks
 
 Findings from about 110 requests against the live ROR v2 API on 2026-11-27 and a second round on 2026-11-28 that also covered Zenodo, with the [REST API documentation](https://ror.readme.io/docs/rest-api) as the reference. Where a quirk affects bibliofabric.ror, the behavior of the client is noted.

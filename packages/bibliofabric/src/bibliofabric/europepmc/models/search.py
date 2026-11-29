@@ -1,8 +1,13 @@
 """Pydantic models for Europe PMC article records and their nested structures."""
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from bibliofabric import SafeStr
+
+#: ``result_type`` values the Europe PMC search routes accept.
+ResultType = Literal["idlist", "lite", "core"]
 
 _YN_TRUE = frozenset({"y", "true"})
 _YN_FALSE = frozenset({"n", "false"})

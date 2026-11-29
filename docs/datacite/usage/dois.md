@@ -1,3 +1,7 @@
+---
+title: "DataCite: DOIs"
+---
+
 # DOIs
 
 The `dois` resource reads [DataCite DOI records](https://support.datacite.org/reference/get_dois.md).
@@ -9,7 +13,7 @@ states need a login. This page shows the calls you will use most; the
 
 ## Get a DOI
 
-The snippets of this page run top to bottom with top-level `await`, so
+The snippets of this page run top to bottom with top-level `await`, so that
 you can paste them into Jupyter or an async REPL, or wrap them in
 `asyncio.run()`. The first block creates the client every later block
 reuses.

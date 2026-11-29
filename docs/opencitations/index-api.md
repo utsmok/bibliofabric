@@ -1,3 +1,7 @@
+---
+title: "OpenCitations: Index API"
+---
+
 # Index API
 
 The Index API v2 (`https://api.opencitations.net/index/v2`) stores who cites whom. `client.index` exposes one method per documented operation; every method sends one GET and returns the complete result. Later blocks on this page reuse the `client` created here.

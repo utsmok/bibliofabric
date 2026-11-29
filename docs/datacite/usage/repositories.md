@@ -1,3 +1,7 @@
+---
+title: "DataCite: Repositories"
+---
+
 # Repositories
 
 The `repositories` resource is the [repository view](https://support.datacite.org/reference/get_repositories.md)

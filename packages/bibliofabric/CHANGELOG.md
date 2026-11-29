@@ -7,46 +7,168 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+This release redesigns the public API in one step. Code written for 0.9
+needs changes; the list below names every rename. No old name is kept as an
+alias.
+
+### Breaking
+
+Core:
+
+- `ResourceClient` is `Resource`. Sync twins add `Sync` before the kind
+  word: `BaseApiSyncClient`, `SyncResource`, `WorksSyncResource`,
+  `OpenAlexSyncClient`.
+- Every resource class is named `<Concept>Resource` (`WorksResource`,
+  `RecordsResource`), without a source prefix. Client-specific resource
+  bases are no longer exported.
+- Hook and helper methods are private: `_build_filter_params`,
+  `_format_sort`, `_build_batch_params`, `_default_params`, `_search_path`,
+  `_normalize_id`, `_record_keys`, `_item_path` on resources, and
+  `_rate_class`, `_on_response`, `_is_retryable`, `_parse_json`,
+  `_default_headers`, `_unwrapper` on clients.
+- Client packages no longer re-export the core exceptions, `Page`,
+  `get_settings`, unwrappers, dialect objects, or internal constants. Import
+  exceptions and `Page` from `bibliofabric`.
+- `failures` lists hold `ValidationError` instances (with `.raw`) instead
+  of `(dict, Exception)` tuples.
+- `count()` raises `ConfigurationError` when the API reports no total.
+  `search()` raises when `page_size` is unsupported or when `page` and
+  `cursor` are both given.
+- `batch_get()` caps each chunk at the resource's `batch_size`;
+  `concurrency=None` uses the client's limiter bound.
+- `QueryDialect` parameter names default to `None`. `filters_model` is
+  gone. Settings objects are frozen, and `get_settings()` no longer caches.
+- `unsupported_operation()` stubs are typed `NoReturn`.
+- `strip_url_prefix` is no longer exported from `bibliofabric`.
+
+Parameters and return types in every client:
+
+- No resource attribute is named `search`. Search lives on the resource
+  whose records it finds: Europe PMC `client.articles.search()`, ORCID
+  `client.records.search()` and `client.records.expanded_search()`,
+  Wikidata `client.entities.search()`, `client.items.search()` and
+  `client.properties.search()`, ISSN `client.records.search()`.
+- The field projection is `select` everywhere (was `fields` or `props`),
+  rows per page are `page_size` (was `limit` or `rows`), a row offset is
+  `offset` (was `start`), and sorting takes one `sort` value such as
+  `"submitted_date:desc"` (was `sort_by`/`sort_order`, `sort_field`, or
+  `order`).
+- Parameters no longer use builtin names: `type` became `entity_type`,
+  `annotation_type`, or `value_type`; `format` became `output_format`;
+  `filter` became `filters` or `filter_query`; `set` became `oai_set`;
+  `property` became `property_id`.
+- Methods that return one page return `Page`: ISSN search and LTWA,
+  Europe PMC grants and annotations, Semantic Scholar patent citations,
+  and the REST search routes of Wikidata.
+- Models use snake_case fields with the wire names as aliases (OpenAIRE,
+  Semantic Scholar, DOI, Wikidata, Europe PMC). Convenience values are plain
+  properties and no longer appear in `model_dump()`.
+
+Per client:
+
+- OpenAlex: `search_scoped(text)` is `search_scoped(query)`,
+  `sample(n)` is `sample(sample_size)`, `group_by(group_by)` is
+  `group_by(field)`, and `batch_get_by_openalex_id()` is removed (use
+  `batch_get(ids)`).
+- OpenAIRE: the `auth` parameter is removed (use `auth_strategy=`).
+  `get_fields()` is removed (use `batch_get(ids, select=[...])`).
+  `research_products.search_links()` and `iterate_links()` are
+  `relations()` and `iterate_relations()`; `get_relations_info()` is
+  `relation_types()`. Scholix `search_links()` and `iterate_links()` are
+  `search()` and `iterate()`, the `_v2` variants are removed, and
+  `get_kpi()` is `kpi()`. `group_by()` is removed (use `facets()`).
+- Crossref: `CrossRefDate` and `CrossRefType` are `CrossrefDate` and
+  `CrossrefType`. `ScopedWorksResource` is removed; `works()` on journals,
+  members, types, and prefixes returns a `WorksResource`.
+  `facets(facets=...)` is `facets(fields=...)` and `sample(n)` is
+  `sample(sample_size)`. Pool selection lives in `CrossrefSettings.pool`.
+- ROR: `dumps.list()` is `dumps.releases()`. `find_by_external_id()` and
+  `find_by_funder_doi()` are `by_external_id()` and `by_funder_doi()`.
+  `OrganizationFilters` fields lose the doubled words
+  (`country_country_code` is `country_code`).
+- Zenodo: `ZenodoRecordsClient` and `ZenodoCommunitiesClient` are
+  `RecordsResource` and `CommunitiesResource`. `ZenodoFiles.keys` is
+  `filenames`. `export(id, format)` is `export(id, output_format=)`. The
+  OAI methods take `oai_set=`, and `metadata_prefix` defaults to `oai_dc`.
+  `OaiError` is removed.
+- DataCite: `dois()` on clients, providers, repositories, and prefixes
+  takes the explicit search keywords instead of `**kwargs`.
+- OpenCitations: `meta.author()` and `meta.editor()` are `by_author()` and
+  `by_editor()`. `SparqlTerm` is `SparqlBindingValue`, from
+  `bibliofabric.sparql`.
+- DOI: `handle(type=)` is `handle(value_type=)`. `AgencyAnswer.RA` is
+  `agency`, `AgencyAnswer.DOI` is `doi`, and `HandleRecord.responseCode`
+  is `response_code`.
+- Semantic Scholar: `papers.batch()` and `authors.batch()` are removed;
+  `batch_get()` uses the POST batch routes. `datasets.latest()` is removed
+  (use `release("latest")`). `papers.iterate()` walks the bulk route by
+  default (`via="search"` keeps the relevance search). `PatentCitations` is
+  removed.
+- ORCID: `client.record` is `client.records`; `client.search` and
+  `client.expanded_search` are removed (see above), and `csv()` takes
+  `select=`, `page_size=`, and `offset=`. `NormalizationError` is
+  `NormalizationFailure`. The `text()` helper is removed. Single-item
+  readers return typed models instead of dicts.
+- Europe PMC: the `SearchResult` model is `Article`. `client.search` is
+  merged into `client.articles`, and `fields()` there is `index_terms()`.
+  Y/N flags are `bool`. `AnnotationPage` is removed.
+- Wikidata: `client.search` is removed (see above).
+  `WikidataQueryClient` is private.
+- DOAJ: `get_by_id()` is removed; `get()` accepts an ISSN, a DOI, a DOAJ
+  id, or a doaj.org URL.
+- ISSN: `client.search.page()` is `client.records.search()`, and
+  `ltwa.page()` is `ltwa.search()`. `SearchPage` and `LtwaPage` are
+  removed.
+- arXiv: `search(start=)` is `search(offset=)`. `ArxivEntry.version` is
+  `version_number`, and `published` and `updated` are `datetime`. The
+  constants carry the `ARXIV_` prefix.
+- bioRxiv and medRxiv: `details.get()` and `published.get()` are
+  `by_doi()`. `published.biorxiv()` and `by_publisher()` are
+  `search_biorxiv()` and `search_by_publisher()`. `server` is a keyword
+  that defaults to `biorxiv`. Dates are `datetime.date`, and statistic
+  years are `int`.
+
 ### Added
 
 - Every client constructor takes `mailto=`, and the clients with
   credentials take them as keywords: `ZenodoClient(api_token=)`,
   `SemanticScholarClient(api_key=)`, and
   `OrcidClient(access_token=, client_id=, client_secret=)`.
-  `CrossrefClient` takes `http_client=` like the other clients.
-- `Page` iterates over its records, and `len(page)` counts them.
-- `unsupported_operation()` takes `use=`, and every disabled method on a
-  resource names the call that works, for example
-  `Use client.search.search(query=...) instead.`
-- Europe PMC client: `preprints.get()` and `preprints.exists()` fetch a
-  preprint by its `PPR` id. `articles.get()` accepts Europe PMC, PubMed, and
-  PubMed Central URLs and bare `PMC` accessions.
-- Semantic Scholar client: paper and author methods accept
-  semanticscholar.org URLs, including `batch()`, `citations()`,
-  `references()`, and `authors()`.
-- bioRxiv and medRxiv client: `details.get()` and `published.get()` accept
-  content page URLs, and `server` defaults to the server that the URL names.
-- DOAJ client: `get_by_id()` accepts a doaj.org article URL, and the ISSN
-  lookups accept a doaj.org journal URL.
-- `normalize_issn()` accepts the printed `ISSN 2049-3630` form.
+  `CrossrefClient` takes `http_client=`.
+- `Page` iterates over its records and supports `len()`; its `total`,
+  `next_cursor`, and `page` fields have defaults.
+- New core modules: `bibliofabric.concurrency` (`Limiter`, `run_bounded`,
+  `maybe_await`), `bibliofabric.filters` (`serialize_filter_params` and the
+  filter type aliases), and `bibliofabric.sparql` (SPARQL result models).
+  `SafeInt`, `NullUnwrapper`, and `TokenAuthMethod` are exported from
+  `bibliofabric`.
+- `batch_get(params=...)`, and `exists()` falls back to `GET` when the API
+  answers `HEAD` with 405 or 501.
+- Every disabled method names the call that works, for example
+  `Use client.articles.search(query=...) instead.`
+- More id forms: Europe PMC and PubMed URLs, `PPR` preprint ids,
+  semanticscholar.org URLs, bioRxiv content URLs, doaj.org URLs, and the
+  printed `ISSN 2049-3630` form.
+- New methods: rxiv and ISSN `first()` and `count()`, arXiv `exists()`,
+  Zenodo vocabulary `collect()`, `first()`, and `count()`, Europe PMC
+  `preprints.get()` and `exists()`, and DOAJ `Article.year`,
+  `Article.abstract`, and `Article.journal_title`.
+- Examples: `sync_quickstart.py` for Crossref and ROR.
 
 ### Fixed
 
-- `batch_get()` on a resource without a batch route raises
-  `ConfigurationError` even when the caller passes `batch_size=`, and the
-  message says to call `get()` per id. A bare string passed as the ids
-  raises `ConfigurationError` instead of fetching one id per character.
-- OpenAlex client: `links` methods that `/links` cannot serve (`get`,
-  `exists`, `batch_get`, `group_by`, `sample`, and list reads without an
-  `origin` or `target` filter) raise `ConfigurationError` before a request.
-- OpenAIRE client: `links` by-id methods raise `ConfigurationError` before a
-  request, and `batch_get_by_doi()` and `batch_get_by_orcid()` accept any
-  sequence of ids.
-- DataCite client: `batch_get()` raises `ConfigurationError`; DataCite has
-  no route that returns many records by id.
-- DOAJ client: `get_by_id()` with an ISSN or a DOI raises
-  `ConfigurationError` that points to `get()`, because the record routes
-  take the DOAJ id only.
+- `batch_get()` raises `ConfigurationError` on a resource without a batch
+  route, and when given a bare string instead of a list of ids.
+- Unsupported methods on OpenAlex and OpenAIRE `links`, DataCite
+  `batch_get()`, and ROR `search(query=, advanced=)` raise before any
+  request. Zenodo `export()` rejects an unknown format before the request.
+- DOAJ `iterate()` stops at the 1,000-record cap with a warning instead of
+  raising.
+- Wikidata entities no longer leak a redirect marker into
+  `model_extra`.
+- Semantic Scholar patent search sends `/patent/search`.
+- The default filter serialization joins list values with commas instead
+  of sending their Python repr.
 
 ## [0.9.1] - 2026-11-29
 
@@ -428,11 +550,12 @@ release: aireloom 0.8.0, aletheca 0.4.0, stavrophora 0.3.0; they pin
 
 ### Added
 
-- Sync twins generated from the async source (D-17): the I/O modules live in
-  `bibliofabric._async`, and `scripts/unasync.py` generates the committed
-  `bibliofabric._sync` package plus sync test modules. The package root now
-  also exports `SyncBaseApiClient` and `SyncResourceClient`; sync twins work
-  inside a running event loop because they never touch one.
+- Sync twins generated from the async source (D-17): the I/O modules moved
+  into the internal async package, and `scripts/unasync.py` generates the
+  committed sync package plus sync test modules. The package root now
+  also exports the sync base client and resource classes (renamed in the
+  current release); sync twins work inside a running event loop because they
+  never touch one.
 - Request-class limiter (D-19): `BaseApiSettings.rate_limits` declares
   requests-per-second per class (`max_requests_per_second` remains the rate of
   the `"default"` class), and `BaseApiClient.rate_class(request)` is the

@@ -1,3 +1,7 @@
+---
+title: The HTTP client
+---
+
 # The HTTP client
 
 `BaseApiClient` owns the HTTP lifecycle for every client in the package: it
@@ -88,6 +92,4 @@ A caller-owned `http_client` passed to the constructor is not closed by
 
 ## API reference
 
-::: bibliofabric._async.client
-    options:
-      show_root_heading: true
+::: bibliofabric.BaseApiClient

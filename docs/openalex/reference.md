@@ -1,3 +1,7 @@
+---
+title: "OpenAlex API reference"
+---
+
 # API reference
 
 Generated from the source with mkdocstrings.
@@ -72,11 +76,11 @@ async resource clients method for method.
 
 Each resource client inherits the generic operations from
 `bibliofabric.Resource` (`get`, `search`, `iterate`,
-`collect`, `first`, `count`, `batch_get`) through
-`bibliofabric.openalex._async.dialect.OpenAlexResource`. Only class-specific members are
+`collect`, `first`, `count`, `batch_get`) through the client's internal
+`OpenAlexResource` base. Only class-specific members are
 shown here.
 
-::: bibliofabric.openalex._async.works.WorksResource
+::: bibliofabric.openalex.WorksResource
     options:
       heading_level: 3
       show_source: false
@@ -90,21 +94,21 @@ shown here.
         - referenced
         - oa_pdf_urls
 
-::: bibliofabric.openalex._async.authors.AuthorsResource
+::: bibliofabric.openalex.AuthorsResource
     options:
       heading_level: 3
       show_source: false
       members:
         - batch_get
 
-::: bibliofabric.openalex._async.locations.LocationsResource
+::: bibliofabric.openalex.LocationsResource
     options:
       heading_level: 3
       show_source: false
       members:
         - _normalize_id
 
-::: bibliofabric.openalex._async.links.LinksResource
+::: bibliofabric.openalex.LinksResource
     options:
       heading_level: 3
       show_source: false
@@ -184,10 +188,11 @@ keys and allows extra fields.
         - MAX_BASIC_PAGING_RESULTS
         - MAX_SAMPLE_SIZE
 
-::: bibliofabric.openalex._async.dialect.OpenAlexResource
-    options:
-      heading_level: 3
-      show_source: false
+## Shared resource helpers
+
+Every OpenAlex resource adds `sample(sample_size)`, `group_by(field)`, and
+`iterate_group_by(field)` on top of the common operations. The [works
+page](usage/works.md) shows them with their corpus and pagination options.
 
 ::: bibliofabric.openalex.reconstruct_abstract
     options:

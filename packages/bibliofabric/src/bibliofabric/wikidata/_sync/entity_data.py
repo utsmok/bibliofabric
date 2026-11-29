@@ -63,7 +63,7 @@ class EntityDataSyncResource:
         self,
         id: str,
         *,
-        output_format: str = JSON_FORMAT,
+        output_format: str = "json",
         revision: int | None = None,
     ) -> EntityDataResult:
         """Fetch the full entity in one serialization.

@@ -1,3 +1,7 @@
+---
+title: "OpenAIRE"
+---
+
 # OpenAIRE
 
 The OpenAire client (`bibliofabric.openaire`) reads the [OpenAIRE Graph API](https://graph.openaire.eu/docs/apis/)

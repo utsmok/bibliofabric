@@ -1,3 +1,7 @@
+---
+title: "Zenodo: OAI-PMH"
+---
+
 # OAI-PMH
 
 `client.oai` wraps Zenodo's OAI-PMH 2.0 endpoint at `https://zenodo.org/oai2d`. The REST API cannot list the whole repository by date or set; the OAI endpoint can. The client parses the XML answers into typed models, and `OaiRecord.metadata` keeps the raw XML string plus the prefix and its namespace URI. Later blocks on this page reuse the `client` created here.

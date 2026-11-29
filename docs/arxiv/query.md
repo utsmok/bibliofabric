@@ -1,3 +1,7 @@
+---
+title: "arXiv: Query"
+---
+
 # Query
 
 `client.query` wraps `GET https://export.arxiv.org/api/query`, the one read route of the arXiv API. Every result is one paper version as an `ArxivEntry`. Later blocks reuse the `client` from the first block.

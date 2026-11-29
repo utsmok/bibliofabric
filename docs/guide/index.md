@@ -1,3 +1,7 @@
+---
+title: "What every client gives you"
+---
+
 # What every client gives you
 
 All sixteen clients stand on one core, so they work the same way. You learn
@@ -24,9 +28,9 @@ client lists the few resources where the API has no route for one of them.
 | `batch_get(ids)` | a dict keyed by id | the last chunk |
 
 When an API has no route for a method, the call raises `ConfigurationError`
-before any request goes out. Europe PMC serves each article by id, and its
-search route lives on the separate `client.search` resource, so the call
-fails at once with a message that names the method:
+before any request goes out. Europe PMC serves each article by id and has no
+route that returns many records at once, so a batch call fails at once with a
+message that names the fix:
 
 ```python
 from bibliofabric import ConfigurationError
@@ -34,13 +38,13 @@ from bibliofabric.europepmc import EuropePmcSyncClient
 
 with EuropePmcSyncClient() as client:
     try:
-        client.articles.search(query="crispr")
+        client.articles.batch_get(["MED:23903748"])
     except ConfigurationError as error:
         print(error)
 ```
 
 ```text
-ArticlesSyncClient does not support search(): the upstream API has no route for it. Use client.search.search(query=...) instead.
+ArticlesSyncResource.batch_get is disabled: the upstream API has no route that returns many records by id. Call get() per id.
 ```
 
 [Page through results](paging.md) and [Search and filter](search.md) cover
