@@ -61,7 +61,7 @@ combine(
 # 'cat:cs.CL AND submittedDate:[202601010000 TO 202606302359]'
 ```
 
-`clause(prefix, value)` strips the value, wraps a value with whitespace in double quotes, and raises `ConfigurationError` for an empty value or a double quote. `date_range(field, start, end)` formats `date` bounds as midnight and 23:59 GMT, converts `datetime` bounds to UTC, and fills a missing bound with `*`. `combine(*clauses, operator="AND")` joins clauses with `AND`, `OR`, or `ANDNOT`.
+`clause(prefix, value)` strips the value, wraps a value with whitespace in double quotes, and raises `ConfigurationError` for an empty value or a double quote. `date_range(field, start, end)` formats `date` bounds as midnight and 23:59 GMT and converts `datetime` bounds to UTC. A missing bound is filled with a concrete date the API accepts (1991-01-01 for the start, 2099-12-31 for the end), because arXiv answers HTTP 500 for an open `*` bound. `combine(*clauses, operator="AND")` joins clauses with `AND`, `OR`, or `ANDNOT`.
 
 ## The entry model
 

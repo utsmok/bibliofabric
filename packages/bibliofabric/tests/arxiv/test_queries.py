@@ -36,21 +36,24 @@ def test_date_range_formats_gmt_stamps():
     )
 
 
-def test_date_range_fills_missing_bounds_with_a_star():
+def test_date_range_fills_missing_bounds_with_dates_the_api_accepts():
     assert (
         date_range("submittedDate", start=date(2026, 1, 2))
-        == "submittedDate:[202601020000 TO *]"
+        == "submittedDate:[202601020000 TO 209912312359]"
     )
     assert (
         date_range("submittedDate", end=date(2026, 2, 3))
-        == "submittedDate:[* TO 202602032359]"
+        == "submittedDate:[199101010000 TO 202602032359]"
     )
-    assert date_range("submittedDate") == "submittedDate:[* TO *]"
+    assert date_range("submittedDate") == "submittedDate:[199101010000 TO 209912312359]"
 
 
 def test_date_range_converts_datetimes_to_utc():
     moment = datetime(2026, 1, 2, 3, 4, tzinfo=timezone(timedelta(hours=2)))
-    assert date_range("submittedDate", moment) == "submittedDate:[202601020104 TO *]"
+    assert (
+        date_range("submittedDate", moment)
+        == "submittedDate:[202601020104 TO 209912312359]"
+    )
 
 
 def test_combine_joins_with_the_operator():

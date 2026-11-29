@@ -50,6 +50,9 @@ or `datetime` objects. `category` filters by subject category, written with
 spaces or underscores (`cell biology`). The funder route covers posts from
 2025-04-10 on.
 
+`details`, `published`, and `funders` also have `collect(...)`, which
+gathers `iterate()` output into a list; pass `limit=` to bound it.
+
 Errors the API reports with HTTP 200 raise `APIError` with the request and
 response attached; empty answers are empty results. See
 [Upstream quirks](upstream-quirks.md) for the details, and the
@@ -60,3 +63,11 @@ response attached; empty answers are empty results. See
 Settings load from the environment with the `RXIV_` prefix. The API
 publishes no rate limit; the client defaults to one request per second over
 one connection.
+
+## Examples
+
+Runnable scripts live at
+[packages/bibliofabric/examples/rxiv](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/rxiv):
+`quickstart.py` (versions by DOI, a date window, bounded collect),
+`rxiv_sync.py` (the sync client and published-article links), and
+`published_links.py` (preprint-to-journal links for bioRxiv and medRxiv).

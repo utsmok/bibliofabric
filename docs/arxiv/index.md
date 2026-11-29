@@ -27,6 +27,14 @@ async with ArxivClient() as client:
 
 The sync twin `ArxivSyncClient` has the same methods without `await`.
 
+## Examples
+
+Runnable scripts live at
+[packages/bibliofabric/examples/arxiv](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/arxiv):
+`quickstart.py` (get, search, bounded iterate), `arxiv_sync.py` (the sync
+client and batch lookups by id), and `query_builder.py` (clause, date
+range, and combine helpers).
+
 ## Where to go next
 
 - [Query](query.md) covers search syntax, paging, and lookups by id.

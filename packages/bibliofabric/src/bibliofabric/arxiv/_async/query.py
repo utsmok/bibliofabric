@@ -232,6 +232,56 @@ class QueryClient:
         page = await self.search(query, ids=ids, page_size=1)
         return page.total or 0
 
+    async def collect(
+        self,
+        query: str | None = None,
+        *,
+        ids: Sequence[str] | None = None,
+        sort_by: str | None = None,
+        sort_order: str | None = None,
+        page_size: int = 100,
+        limit: int | None = None,
+        on_error: OnError = "raise",
+        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+    ) -> list[ArxivEntry]:
+        """Collect ``iterate()`` output into a list, optionally bounded."""
+        return [
+            entry
+            async for entry in self.iterate(
+                query,
+                ids=ids,
+                sort_by=sort_by,
+                sort_order=sort_order,
+                page_size=page_size,
+                limit=limit,
+                on_error=on_error,
+                failures=failures,
+            )
+        ]
+
+    async def first(
+        self,
+        query: str | None = None,
+        *,
+        ids: Sequence[str] | None = None,
+        sort_by: str | None = None,
+        sort_order: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+    ) -> ArxivEntry | None:
+        """Return the first matching entry, or ``None`` when there is none."""
+        results = await self.collect(
+            query,
+            ids=ids,
+            sort_by=sort_by,
+            sort_order=sort_order,
+            page_size=1,
+            limit=1,
+            on_error=on_error,
+            failures=failures,
+        )
+        return results[0] if results else None
+
     async def _fetch(
         self, params: dict[str, Any]
     ) -> tuple[dict[str, Any], httpx.Response]:

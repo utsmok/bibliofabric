@@ -7,9 +7,9 @@ bibliofabric.arxiv is an async + generated-sync Python client for the arXiv API.
 | Path | Contents |
 |---|---|
 | `_async/client.py` | `ArxivClient(BaseApiClient)`: base URL, `Accept: application/atom+xml`, the `query` resource |
-| `_async/query.py` | `QueryClient`: `search`, `iterate`, `get`, `batch_get`, `count` on `/api/query`; eager argument checks; HTTP 400 bodies are parsed as Atom error feeds |
+| `_async/query.py` | `QueryClient`: `search`, `iterate`, `collect`, `first`, `get`, `batch_get`, `count` on `/api/query`; eager argument checks; HTTP 400 bodies are parsed as Atom error feeds |
 | `atom.py` | `parse_feed()`: Atom XML to plain dicts with the stdlib `xml.etree` parser; non-XML and non-feed bodies raise `APIError`, error feeds raise `ConfigurationError` |
-| `queries.py` | `clause()`, `date_range()`, `combine()`: pure `search_query` builders |
+| `queries.py` | `clause()`, `date_range()` (a missing bound is filled with 1991-01-01 or 2099-12-31; arXiv answers HTTP 500 for an open `*` bound), `combine()`: pure `search_query` builders |
 | `unwrapper.py` | `ArxivUnwrapper` over the parsed feed dict |
 | `models.py` | `ArxivEntry`, `ArxivAuthor`, `ArxivLink` (`extra="allow"`) |
 | `dialect.py` | Base URL, page size limits, sort values |

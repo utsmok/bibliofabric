@@ -46,7 +46,9 @@ def date_range(
 
     A ``date`` bound becomes midnight (``0000``) for ``start`` and ``2359``
     for ``end`` of that day; a ``datetime`` bound is converted to UTC; a
-    missing bound becomes ``*``. Naive ``datetime`` bounds are read as GMT.
+    naive ``datetime`` is read as GMT. A missing bound is filled with a
+    concrete date the API accepts (arXiv's start, or 2099-12-31), because
+    arXiv answers HTTP 500 for an open ``*`` bound.
     """
     return f"{field}:[{_stamp_of(start, end=False)} TO {_stamp_of(end, end=True)}]"
 
@@ -67,10 +69,18 @@ def combine(*clauses: str, operator: str = "AND") -> str:
     return f" {operator} ".join(clauses)
 
 
+#: Low bound sent in place of a missing start: before the first arXiv
+#: paper (1991-08-14).
+_OPEN_START = "199101010000"
+
+#: High bound sent in place of a missing end.
+_OPEN_END = "209912312359"
+
+
 def _stamp_of(value: date | datetime | None, *, end: bool) -> str:
-    """Return the stamp of a bound, or ``*`` when the bound is missing."""
+    """Return the stamp of one bound, or the open-range fill value."""
     if value is None:
-        return "*"
+        return _OPEN_END if end else _OPEN_START
     if isinstance(value, datetime):
         moment = value.astimezone(UTC) if value.tzinfo else value
         return moment.strftime(_STAMP)

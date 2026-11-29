@@ -104,6 +104,25 @@ class _RoutesClient:
             following = unwrapper.next_cursor(body)
             cursor = int(following) if following is not None else None
 
+    def _collect[M: BaseModel](
+        self, records: Iterator[M], *, limit: int | None
+    ) -> list[M]:
+        """Collect ``iterate()`` output into a list, optionally bounded.
+
+        ``limit=0`` returns an empty list without a request; a negative
+        ``limit`` raises ``ConfigurationError``.
+        """
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must not be negative, got {limit}.")
+        collected: list[M] = []
+        if limit == 0:
+            return collected
+        for record in records:
+            collected.append(record)
+            if limit is not None and len(collected) >= limit:
+                break
+        return collected
+
 
 def _category(category: str | None) -> dict[str, str] | None:
     """Return the ``category`` query parameter (spaces as underscores)."""
@@ -206,6 +225,20 @@ class DetailsSyncClient(_RoutesClient):
             lambda cursor: f"{prefix}/{cursor}", Preprint, _category(category)
         )
 
+    def collect(
+        self,
+        server: str,
+        start: date | str,
+        end: date | str,
+        *,
+        category: str | None = None,
+        limit: int | None = None,
+    ) -> list[Preprint]:
+        """Collect ``iterate()`` output into a list, optionally bounded."""
+        return self._collect(
+            self.iterate(server, start, end, category=category), limit=limit
+        )
+
     def recent(
         self,
         server: str,
@@ -265,6 +298,17 @@ class PublishedSyncClient(_RoutesClient):
         """Yield every preprint published as an article between two dates."""
         prefix = f"pubs/{server_segment(server)}/{date_range(start, end)}"
         return self._iterate(lambda cursor: f"{prefix}/{cursor}", PublishedArticle)
+
+    def collect(
+        self,
+        server: str,
+        start: date | str,
+        end: date | str,
+        *,
+        limit: int | None = None,
+    ) -> list[PublishedArticle]:
+        """Collect ``iterate()`` output into a list, optionally bounded."""
+        return self._collect(self.iterate(server, start, end), limit=limit)
 
     def by_publisher(
         self, prefix: str, start: date | str, end: date | str, *, cursor: int = 0
@@ -378,6 +422,21 @@ class FundersSyncClient(_RoutesClient):
         )
         return self._iterate(
             lambda cursor: f"{prefix}/{cursor}", Preprint, _category(category)
+        )
+
+    def collect(
+        self,
+        server: str,
+        ror_id: str,
+        start: date | str,
+        end: date | str,
+        *,
+        category: str | None = None,
+        limit: int | None = None,
+    ) -> list[Preprint]:
+        """Collect ``iterate()`` output into a list, optionally bounded."""
+        return self._collect(
+            self.iterate(server, ror_id, start, end, category=category), limit=limit
         )
 
 
