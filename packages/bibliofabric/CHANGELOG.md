@@ -50,6 +50,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (DOAJ), `bibliofabric.issn` (ISSN Portal), `bibliofabric.arxiv` (arXiv),
   and `bibliofabric.rxiv` (bioRxiv and medRxiv). Thirteen of them were never
   released as separate packages.
+- Runnable example scripts for every client under
+  `packages/bibliofabric/examples/<client>/`, each with a README; every
+  client's docs index links its folder.
+- OpenAire client: `research_products.get()` accepts a DOI (bare or as a
+  resolver URL) and `persons.get()` accepts an ORCID iD. Both resolve through
+  the `ids` filters and raise `NotFoundError` when nothing matches; internal
+  OpenAIRE ids keep the by-id route.
 - Crossref client (changes after `stavrophora` 0.5.0):
   `client.data_citations.iterate()` accepts `limit=`, `cursor=` (the 0-based
   page number to resume from; `Page.next_cursor` holds it as a string),
@@ -60,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `x-rate-limit` header into `last_rate_limit_headers`.
 - Crossref client: `UpdateTo` is exported from `bibliofabric.crossref` and
   listed in `__all__`.
+- Crossref client: `works.batch_get_by_doi()` raises `ConfigurationError`
+  before any request when a DOI lacks the `10.<prefix>/<suffix>` shape.
+  Crossref answers the whole batch with HTTP 400 for one malformed DOI.
 - `attached_request(response)` exported from `bibliofabric`: returns the
   request that produced a response, or `None` when the response is detached
   (hand-built or mocked), so callers never trip over the `RuntimeError` that
