@@ -1,6 +1,7 @@
 """Request shape and response parsing for the per-article routes (mocked)."""
 
 import json
+import re
 
 import pytest
 
@@ -28,8 +29,63 @@ async def test_get_article_by_combined_id(httpx_mock, client):
 
 
 async def test_get_article_rejects_bare_ids(client):
-    with pytest.raises(ConfigurationError):
+    with pytest.raises(ConfigurationError, match="EXT_ID"):
         await client.articles.get("23903748")
+
+
+@pytest.mark.parametrize(
+    ("id", "path"),
+    [
+        (
+            "https://europepmc.org/article/MED/23903748",
+            "/europepmc/webservices/rest/article/MED/23903748",
+        ),
+        (
+            "https://europepmc.org/abstract/MED/23903748",
+            "/europepmc/webservices/rest/article/MED/23903748",
+        ),
+        (
+            "https://pubmed.ncbi.nlm.nih.gov/23903748/",
+            "/europepmc/webservices/rest/article/MED/23903748",
+        ),
+        (
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC4221854/",
+            "/europepmc/webservices/rest/article/PMC/PMC4221854",
+        ),
+        ("PMC4221854", "/europepmc/webservices/rest/article/PMC/PMC4221854"),
+    ],
+)
+async def test_get_accepts_url_and_accession_id_forms(httpx_mock, client, id, path):
+    httpx_mock.add_response(json=lite_record())
+
+    await client.articles.get(id)
+
+    assert httpx_mock.get_requests()[0].url.path == path
+
+
+@pytest.mark.parametrize(
+    ("name", "hint"),
+    [
+        ("search", "client.search.search"),
+        ("iterate", "client.search.iterate"),
+        ("collect", "client.search.collect"),
+        ("first", "client.search.first"),
+        ("count", "client.search.count"),
+    ],
+)
+async def test_disabled_query_entry_points_name_the_alternative(
+    httpx_mock, client, name, hint
+):
+    method = getattr(client.articles, name)
+    with pytest.raises(ConfigurationError, match=re.escape(hint)):
+        method(query="cancer")
+    assert httpx_mock.get_requests() == []
+
+
+async def test_batch_get_is_disabled_and_names_the_alternative(httpx_mock, client):
+    with pytest.raises(ConfigurationError, match=r"get\(\) per id"):
+        await client.articles.batch_get(["MED:23903748"])
+    assert httpx_mock.get_requests() == []
 
 
 async def test_exists_is_false_on_404(httpx_mock, client):

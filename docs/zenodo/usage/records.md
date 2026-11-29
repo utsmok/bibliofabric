@@ -182,7 +182,7 @@ print([entry.slug for entry in page.results])
 
 ## The access token
 
-Without a token the client sends no `Authorization` header and clamps `page_size` to 25. Set `ZENODO_API_TOKEN` and every request carries `Authorization: Bearer`; the page size cap rises to the documented 100 and private record reads become available. See [settings](../../guide/settings.md).
+Without a token the client sends no `Authorization` header and clamps `page_size` to 25. Set `ZENODO_API_TOKEN` (or pass `api_token=` to the constructor; the explicit argument wins) and every request carries `Authorization: Bearer`; the page size cap rises to the documented 100 and private record reads become available. See [settings](../../guide/settings.md).
 
 ## Where to go next
 

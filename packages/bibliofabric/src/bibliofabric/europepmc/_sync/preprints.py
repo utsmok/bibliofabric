@@ -6,13 +6,39 @@ from typing import Any, override
 
 from pydantic import BaseModel
 
-from bibliofabric import OnError
+from bibliofabric import OnError, unsupported_operation
+from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.paging import Page
 
 from ..models import SearchResult
+from .articles import ArticlesSyncClient, split_article_id
 from .search import ResultType, SearchSyncClient
 
 PPR_SOURCE = "SRC:PPR"
+
+
+def _ppr_id(id: str | int) -> str:
+    """Return the combined ``PPR:<accession>`` id for a preprint id.
+
+    Accepts the bare accession (``PPR1380554``), the combined forms
+    (``PPR:PPR1380554``, ``PPR/PPR1380554``), and a copied Europe PMC
+    preprint URL. A combined id with another source raises
+    :class:`~bibliofabric.exceptions.ConfigurationError`: journal articles
+    belong to ``client.articles.get(id)``.
+    """
+    text = str(id).strip()
+    if not text:
+        raise ConfigurationError("A preprint id must be non-empty.")
+    if ":" in text or "/" in text:
+        source, bare = split_article_id(text)
+        if source != "PPR":
+            raise ConfigurationError(
+                f"PreprintsClient.get expects a PPR id, got {text!r} "
+                f"(source {source}); use client.articles.get(id) for "
+                "journal articles."
+            )
+        return f"PPR:{bare}"
+    return f"PPR:{text}"
 
 
 class PreprintsSyncClient(SearchSyncClient):
@@ -22,7 +48,48 @@ class PreprintsSyncClient(SearchSyncClient):
     through the same ``/search`` route. The client adds ``SRC:PPR`` to every
     query so callers search the preprint subset only, on every entry point
     (``search``, ``iterate``, ``count``, ``search_post``, ``iterate_post``).
+    ``get()`` and ``exists()`` fetch a single preprint through the article
+    route with the ``PPR`` source.
     """
+
+    # A batch route does not exist for preprint records; get() fetches one.
+    batch_get = unsupported_operation("batch_get", use="get() per id")
+
+    @override
+    def get(
+        self,
+        id: str | int,
+        *,
+        params: Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> SearchResult:
+        """Fetch one preprint record as ``resultType=core``.
+
+        The search route serves no single record, so this goes through the
+        article route with the ``PPR`` source.
+
+        Args:
+            id: Preprint accession in any accepted form: the bare accession
+                (``PPR1380554``), the combined forms (``PPR:PPR1380554``,
+                ``PPR/PPR1380554``), or a copied Europe PMC preprint URL.
+            params: Extra query parameters for the article route.
+
+        Raises:
+            ConfigurationError: when the id names another source (use
+                ``client.articles.get(id)`` for journal articles).
+        """
+        return ArticlesSyncClient(self._client).get(
+            _ppr_id(id), params=params, **kwargs
+        )
+
+    @override
+    def exists(self, id: str | int) -> bool:
+        """Return ``True`` when the preprint exists; 404 returns ``False``."""
+        try:
+            self.get(id)
+        except NotFoundError:
+            return False
+        return True
 
     @override
     def search(

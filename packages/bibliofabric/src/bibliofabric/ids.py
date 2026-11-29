@@ -48,6 +48,7 @@ _ISSN_PREFIXES = (
     "http://www.issn.org/issn/",
     "urn:issn:",
     "issn:",
+    "issn ",
 )
 _ARXIV_PREFIXES = (
     "https://arxiv.org/abs/",
@@ -191,8 +192,8 @@ def normalize_ror(value: str) -> str:
 def normalize_issn(value: str) -> str:
     """Return the ISSN in hyphenated uppercase form (``2049-3630``).
 
-    ISSN Portal URLs are accepted too, for example
-    ``https://portal.issn.org/resource/ISSN/2049-3630``.
+    ISSN Portal URLs and the printed ``ISSN 2049-3630`` form are accepted
+    too, for example ``https://portal.issn.org/resource/ISSN/2049-3630``.
     """
     stripped = _tidy(strip_url_prefix(value, _ISSN_PREFIXES)).upper()
     compact = _compact(stripped)

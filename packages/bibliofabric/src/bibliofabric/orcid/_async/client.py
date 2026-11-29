@@ -4,6 +4,7 @@ import logging
 from functools import cached_property
 
 import httpx
+from pydantic import SecretStr
 
 from bibliofabric import BaseApiClient
 from bibliofabric.auth import (
@@ -76,13 +77,19 @@ class OrcidClient(BaseApiClient):
     ``settings.client_id`` and ``settings.client_secret`` pair mints a
     ``/read-public`` token at ``https://orcid.org/oauth/token`` on the first
     request and reuses it; a 401 mints a new one. Setting only one of the
-    pair raises :class:`ConfigurationError`.
+    pair raises :class:`ConfigurationError`. The constructor accepts
+    ``access_token``, ``client_id``, ``client_secret``, and ``mailto`` as
+    keyword shortcuts; an explicit value overrides the settings entry.
     """
 
     def __init__(
         self,
         settings: OrcidSettings | None = None,
         *,
+        access_token: str | None = None,
+        client_id: str | None = None,
+        client_secret: str | None = None,
+        mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
@@ -90,11 +97,30 @@ class OrcidClient(BaseApiClient):
 
         Args:
             settings: Settings instance; ``None`` loads from the environment.
+            access_token: Held ORCID token; overrides the settings value. It
+                wins over ``client_id``/``client_secret`` when both are set.
+            client_id: Public API client id for minting a ``/read-public``
+                token; overrides the settings value. Needs ``client_secret``.
+            client_secret: Public API client secret; overrides the settings
+                value. Needs ``client_id``.
+            mailto: Contact address for the ``User-Agent``; overrides the
+                settings value.
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
         resolved = settings or get_settings()
+        overrides: dict[str, str | SecretStr] = {}
+        if access_token is not None:
+            overrides["access_token"] = SecretStr(access_token)
+        if client_id is not None:
+            overrides["client_id"] = client_id
+        if client_secret is not None:
+            overrides["client_secret"] = SecretStr(client_secret)
+        if mailto is not None:
+            overrides["mailto"] = mailto
+        if overrides:
+            resolved = resolved.model_copy(update=overrides)
         super().__init__(
             base_url=base_url or ORCID_API_BASE_URL,
             settings=resolved,

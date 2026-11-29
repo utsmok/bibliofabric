@@ -104,6 +104,7 @@ def test_normalize_issn():
         "2049-3630"
     )
     assert normalize_issn("urn:issn:2049-3630") == "2049-3630"
+    assert normalize_issn("ISSN 2049-3630") == "2049-3630"
 
 
 def test_strip_url_prefix():

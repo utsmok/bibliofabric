@@ -77,12 +77,16 @@ class EntitiesClient(WikidataResourceClient[Entity]):
     model = Entity
     batch_size = MAX_IDS_PER_REQUEST
 
-    # ``wbgetentities`` has no search route; use ``iterate_ids`` for id lists.
-    search = unsupported_operation("search")
-    iterate = unsupported_operation("iterate")
-    collect = unsupported_operation("collect")
-    first = unsupported_operation("first")
-    count = unsupported_operation("count")
+    # ``wbgetentities`` has no search route; ``iterate_ids`` walks id lists.
+    search = unsupported_operation("search", use="client.search.search(query=...)")
+    iterate = unsupported_operation(
+        "iterate", use="client.search.iterate(query=...) or iterate_ids(ids)"
+    )
+    collect = unsupported_operation(
+        "collect", use="client.search.collect(query=...) or iterate_ids(ids)"
+    )
+    first = unsupported_operation("first", use="client.search.first(query=...)")
+    count = unsupported_operation("count", use="client.search.count(query=...)")
 
     @override
     def record_keys(self, entity: Entity, field: str) -> list[str]:

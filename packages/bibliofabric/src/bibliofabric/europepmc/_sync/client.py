@@ -36,6 +36,7 @@ class EuropePmcSyncClient(SyncBaseApiClient):
         *,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        mailto: str | None = None,
     ) -> None:
         """Build the client.
 
@@ -44,10 +45,15 @@ class EuropePmcSyncClient(SyncBaseApiClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            mailto: Contact address appended to the ``User-Agent``; an
+                explicit value overrides the settings ``mailto``.
         """
+        resolved = settings or get_settings()
+        if mailto is not None:
+            resolved = resolved.model_copy(update={"mailto": mailto})
         super().__init__(
             base_url=base_url or EUROPEPMC_API_BASE_URL,
-            settings=settings or get_settings(),
+            settings=resolved,
             unwrapper=EuropePmcUnwrapper(),
             http_client=http_client,
         )

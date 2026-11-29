@@ -38,6 +38,13 @@ from ..unwrapper import check_status
 
 _DOI_PREFIX = re.compile(r"10\.\d{4,9}")
 
+#: The content page of a preprint; the rest of the path carries the DOI with
+#: page-suffix decorations and an optional version.
+_RXIV_URL = re.compile(
+    r"^https?://(?:www\.)?(?P<server>biorxiv|medrxiv)\.org/content/(?P<rest>10\.\S+)",
+    re.IGNORECASE,
+)
+
 
 class _RoutesClient:
     """Shared request, paging, and validation helpers."""
@@ -161,6 +168,26 @@ def _doi(doi: str) -> str:
     return quote(wanted, safe="/")
 
 
+def _preprint_doi(value: str) -> tuple[str, str | None]:
+    """Return the bare DOI and the server a preprint page URL names.
+
+    The content pages (``https://www.biorxiv.org/content/10.1101/...v1``,
+    ``...v1.full``, ``...full.pdf``) carry the DOI with page decorations and
+    a version suffix. The API answers a version-suffixed DOI with ``DOI not
+    recognizable`` (verified 2026-11-29), so decorations and the suffix are
+    stripped here. ``doi.org`` URLs pass through
+    :func:`bibliofabric.ids.normalize_doi` in the callers.
+    """
+    value = value.strip().partition("#")[0].partition("?")[0]
+    match = _RXIV_URL.match(value)
+    if match is None:
+        return value, None
+    doi = match.group("rest").rstrip("/")
+    doi = re.sub(r"\.(?:full(?:\.pdf|\.xml)?|pdf|abstract)$", "", doi)
+    doi = re.sub(r"v\d+$", "", doi)
+    return doi, match.group("server").lower()
+
+
 def _ror(ror_id: str) -> str:
     """Normalize one ROR id or raise for an empty one."""
     wanted = normalize_ror(ror_id)
@@ -172,16 +199,23 @@ def _ror(ror_id: str) -> str:
 class DetailsClient(_RoutesClient):
     """Preprint metadata from the ``details`` routes (30 records per page)."""
 
-    async def get(self, doi: str, *, server: str = "biorxiv") -> list[Preprint]:
+    async def get(self, doi: str, *, server: str | None = None) -> list[Preprint]:
         """Return every version of one preprint, oldest first.
 
-        An unknown DOI raises :class:`NotFoundError`.
+        ``doi`` accepts the bare DOI, a ``doi.org`` URL, and the content
+        page URL of bioRxiv or medRxiv with its version suffix. A content
+        URL names its server, so ``server`` may stay ``None``; without one,
+        the preprint is looked up on bioRxiv. An unknown DOI raises
+        :class:`NotFoundError`.
         """
+        wanted_doi, url_server = _preprint_doi(doi)
+        wanted_server = server or url_server or "biorxiv"
+        segment = server_segment(wanted_server)
         versions = await self._records(
-            f"details/{server_segment(server)}/{_doi(doi)}/na/json", Preprint
+            f"details/{segment}/{_doi(wanted_doi)}/na/json", Preprint
         )
         if not versions:
-            raise NotFoundError(f"No {server} preprint with DOI {doi!r}.")
+            raise NotFoundError(f"No {segment} preprint with DOI {doi!r}.")
         return versions
 
     async def search(
@@ -266,17 +300,25 @@ class DetailsClient(_RoutesClient):
 class PublishedClient(_RoutesClient):
     """Preprints and the journal articles they became (100 records per page)."""
 
-    async def get(self, doi: str, *, server: str = "biorxiv") -> list[PublishedArticle]:
+    async def get(
+        self, doi: str, *, server: str | None = None
+    ) -> list[PublishedArticle]:
         """Return the publication links of one preprint or journal DOI.
 
-        Both the preprint DOI and the published DOI work. A DOI without a
-        link raises :class:`NotFoundError`.
+        ``doi`` accepts the bare DOI, a ``doi.org`` URL, and the content
+        page URL of bioRxiv or medRxiv. Both the preprint DOI and the
+        published DOI work. A content URL names its server, so ``server``
+        may stay ``None``; without one, the DOI is looked up on bioRxiv.
+        A DOI without a link raises :class:`NotFoundError`.
         """
+        wanted_doi, url_server = _preprint_doi(doi)
+        wanted_server = server or url_server or "biorxiv"
+        segment = server_segment(wanted_server)
         links = await self._records(
-            f"pubs/{server_segment(server)}/{_doi(doi)}/na/json", PublishedArticle
+            f"pubs/{segment}/{_doi(wanted_doi)}/na/json", PublishedArticle
         )
         if not links:
-            raise NotFoundError(f"No {server} publication link for DOI {doi!r}.")
+            raise NotFoundError(f"No {segment} publication link for DOI {doi!r}.")
         return links
 
     async def search(

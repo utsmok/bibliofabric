@@ -158,3 +158,11 @@ def test_aclose_closes_scholix_even_if_graph_close_raises(monkeypatch):
     with pytest.raises(RuntimeError, match="graph close failed"):
         client.close()
     assert scholix_closed
+
+
+def test_mailto_kwarg_lands_in_user_agent(httpx_mock):
+    httpx_mock.add_response(**json_response(load("rp_page.json")))
+    with OpenAireSyncClient(settings=make_settings(), mailto="x@example.org") as c:
+        c.research_products.search()
+    user_agent = httpx_mock.get_requests()[-1].headers["user-agent"]
+    assert "mailto:x@example.org" in user_agent

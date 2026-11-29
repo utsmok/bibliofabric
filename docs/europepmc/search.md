@@ -111,7 +111,7 @@ count: 23
 
 `POST /searchPOST` is the same search with the parameters in a form-encoded body. `search_post()` mirrors `search()`, and cursor paging works on the route, so `iterate_post()` mirrors `iterate()` with the same `limit`, `cursor`, `on_error`, `on_page`, and `failures` parameters. `limit=0` sends no request, and a negative `limit` raises `ConfigurationError`.
 
-Europe PMC serves no single-record route under `/search`, so `client.search.get()` and `client.search.exists()` raise `ConfigurationError`. Fetch one record through `client.articles.get()`, which serves `GET /article/{source}/{id}` for preprints too.
+Europe PMC serves no single-record route under `/search`, so `client.search.get()` and `client.search.exists()` raise `ConfigurationError` that names `client.articles` as the way to fetch a record. `client.articles.get()` serves `GET /article/{source}/{id}` for preprints too, and `client.preprints.get(id)` does the same for preprint ids in any accepted form.
 
 ```python
 page = await client.search.search_post(

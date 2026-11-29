@@ -137,6 +137,14 @@ async def test_licenses_has_no_single_item_route(httpx_mock, client):
     assert httpx_mock.get_requests() == []
 
 
+async def test_licenses_batch_get_names_the_list_methods(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match=r"Use search\(\) or iterate\(\)"):
+        await client.licenses.batch_get(
+            ["https://creativecommons.org/licenses/by/4.0/"]
+        )
+    assert httpx_mock.get_requests() == []
+
+
 def test_scoped_works_omits_single_work_methods(client):
     scope = client.journals.works("2049-3630")
     assert isinstance(client.works, _WorksListResource)

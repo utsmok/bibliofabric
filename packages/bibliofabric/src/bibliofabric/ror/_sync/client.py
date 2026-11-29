@@ -22,13 +22,16 @@ class RorSyncClient(SyncBaseApiClient):
     """Client for the ROR v2 API.
 
     The API needs no credentials. The client sends ``Accept: application/json``
-    on every request; the API answers no other representation.
+    on every request; the API answers no other representation. ``mailto``
+    sets the contact address in the ``User-Agent``; an explicit argument
+    wins over the settings value.
     """
 
     def __init__(
         self,
         settings: RorSettings | None = None,
         *,
+        mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
     ) -> None:
@@ -36,13 +39,18 @@ class RorSyncClient(SyncBaseApiClient):
 
         Args:
             settings: Settings instance; ``None`` loads from the environment.
+            mailto: Contact address; overrides the settings value and lands
+                in the ``User-Agent``.
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
+        resolved = settings or get_settings()
+        if mailto is not None:
+            resolved = resolved.model_copy(update={"mailto": mailto})
         super().__init__(
             base_url=base_url or ROR_API_BASE_URL,
-            settings=settings or get_settings(),
+            settings=resolved,
             unwrapper=RorUnwrapper(),
             http_client=http_client,
         )

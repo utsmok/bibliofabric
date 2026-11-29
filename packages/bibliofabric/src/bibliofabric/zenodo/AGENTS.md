@@ -20,7 +20,7 @@ ZenodoClient / ZenodoSyncClient        # _async/client.py -> _sync/client.py
 
 | File(s) | Role |
 |---|---|
-| `_async/client.py` | `ZenodoClient(BaseApiClient)` on `https://zenodo.org/api` with `ZenodoUnwrapper`; pins `Accept: application/json`. The framework sends the `User-Agent` Zenodo requires. `rate_class()` puts the two search routes in the `search` rate class. |
+| `_async/client.py` | `ZenodoClient(BaseApiClient)` on `https://zenodo.org/api` with `ZenodoUnwrapper`; pins `Accept: application/json`. The framework sends the `User-Agent` Zenodo requires. Keyword-only `api_token=` and `mailto=` override the settings values (an explicit `api_token=""` forces anonymous access). `rate_class()` puts the two search routes in the `search` rate class. |
 | `dialect.py`, `_async/dialect.py` | `ZENODO_DIALECT` (`size` max 25, `page` from 1, `q`, `sort`, `max_offset` 9,999), `ZENODO_DIALECT_AUTHED` (max 100), `dialect_for(api_token)`, `is_search_route(path, api_path)`, and `ZenodoResourceClient` with the `with_params(all_versions=)` helper. |
 | `_async/records.py` | `ZenodoRecordsClient` (`path="records"`): `get()` follows redirects so concept ids answer the newest version; `versions()` lists a concept family; `latest()` follows the 301 of `versions/latest`; `files()` parses the full listing; `download_file()` streams `.../files/{key}/content` to disk through the core atomic download with the client's JSON `Accept` (the route answers 406 to `application/octet-stream`; key is URL-quoted). `search`/`iterate`/`collect`/`first`/`count` add `all_versions`. |
 | `_async/communities.py` | `ZenodoCommunitiesClient` (`path="communities"`): `search`/`get`/`iterate` on communities, plus `records()` searching the records of one community (`/communities/{slug}/records`, slug URL-quoted, validated through the records client so `on_error` matches `ResourceClient.search()`) and `subcommunities()` listing the children of one community. |
@@ -36,7 +36,8 @@ ZenodoClient / ZenodoSyncClient        # _async/client.py -> _sync/client.py
 ## Conventions
 
 - Reads need no credentials. The optional `api_token` settings field
-  (`ZENODO_API_TOKEN`) sends `Authorization: Bearer` via
+  (`ZENODO_API_TOKEN`, or the `api_token=` constructor argument) sends
+  `Authorization: Bearer` via
   `StaticTokenAuth` and selects `ZENODO_DIALECT_AUTHED` (page size 100,
   documented but unverified). Write routes remain out of scope.
 - Zenodo rejects requests without a `User-Agent`; the framework's

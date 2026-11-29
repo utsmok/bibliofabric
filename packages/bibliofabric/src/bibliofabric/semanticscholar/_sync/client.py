@@ -5,6 +5,7 @@ import logging
 from functools import cached_property
 
 import httpx
+from pydantic import SecretStr
 
 from bibliofabric import HeaderAuth, SyncBaseApiClient
 
@@ -38,8 +39,9 @@ def _api_key_auth(settings: SemanticScholarSettings) -> HeaderAuth | None:
 class SemanticScholarSyncClient(SyncBaseApiClient):
     """Client for the Semantic Scholar Academic Graph API.
 
-    The API key is optional. When the settings carry one, the client
-    sends it in the ``x-api-key`` header on every request and the caller
+    The API key is optional. When one is set, through the settings or an
+    ``api_key`` argument, the client sends it in the ``x-api-key`` header
+    on every request and the caller
     gets a guaranteed 1 request per second allocation. Without a key the
     client runs on the shared anonymous pool, where any request may
     answer HTTP 429.
@@ -49,6 +51,8 @@ class SemanticScholarSyncClient(SyncBaseApiClient):
         self,
         settings: SemanticScholarSettings | None = None,
         *,
+        api_key: str | None = None,
+        mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
     ) -> None:
@@ -56,11 +60,22 @@ class SemanticScholarSyncClient(SyncBaseApiClient):
 
         Args:
             settings: Settings instance; ``None`` loads from the environment.
+            api_key: API key; overrides the settings value. A blank string
+                counts as no key and runs the client on the shared pool.
+            mailto: Contact address for the ``User-Agent``; overrides the
+                settings value.
             base_url: Graph API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
         effective_settings = settings or get_settings()
+        overrides: dict[str, str | SecretStr] = {}
+        if api_key is not None:
+            overrides["api_key"] = SecretStr(api_key)
+        if mailto is not None:
+            overrides["mailto"] = mailto
+        if overrides:
+            effective_settings = effective_settings.model_copy(update=overrides)
         super().__init__(
             base_url=base_url or SEMANTICSCHOLAR_GRAPH_BASE_URL,
             settings=effective_settings,

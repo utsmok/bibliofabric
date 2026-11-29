@@ -47,10 +47,10 @@ def require_issn(value: str) -> str:
     """Return the hyphenated uppercase ISSN, or raise.
 
     The value must be a syntactically valid ISSN. URL forms work too: the
-    plain Portal URL, the JSON-LD node form with the ``#ISSN`` fragment, and
-    the ``?format=json`` spelling. Raises
-    :class:`bibliofabric.exceptions.ConfigurationError` for anything else,
-    because the Portal answers those with HTTP 400.
+    plain Portal URL, the JSON-LD node form with the ``#ISSN`` fragment, the
+    ``?format=json`` spelling, and the printed ``ISSN 0028-0836`` word form.
+    Raises :class:`bibliofabric.exceptions.ConfigurationError` for anything
+    else, because the Portal answers those with HTTP 400.
     """
     trimmed = value.strip()
     if "/" in trimmed:

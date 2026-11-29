@@ -30,4 +30,4 @@ print([(edge.origin, edge.target) for edge in citations])
 reviews = await client.links.target("W2741809807", limit=10, link_type="review")
 ```
 
-For plain works lists without the typed edges, `client.works.citing()` and `client.works.referenced()` ([works](works.md#follow-the-citation-graph)) are the cheaper helpers. For raw queries beyond the two helpers, use `client.links.search({"origin": "W..."})` or `iterate()`.
+For plain works lists without the typed edges, `client.works.citing()` and `client.works.referenced()` ([works](works.md#follow-the-citation-graph)) are the cheaper helpers. For raw queries beyond the two helpers, use `client.links.search({"origin": "W..."})` or `client.links.iterate(...)`. OpenAlex rejects `/links` requests that do not name a work, so `search()`, `count()`, `first()`, `collect()`, and `iterate()` raise `ConfigurationError` when the filters carry neither `origin` nor `target`. The route has no by-id form and its records carry no `id`, so `get()`, `exists()`, `batch_get()`, `group_by()`, `iterate_group_by()`, and `sample()` always raise `ConfigurationError`; use `origin()` or `target()` instead.

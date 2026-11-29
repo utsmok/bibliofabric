@@ -50,3 +50,29 @@ async def test_batch_size_zero_disables_batch_get():
     resource = _ReadOnly(cast(BaseApiClient, _NoHttp()))
     with pytest.raises(ConfigurationError, match=r"batch_get is disabled"):
         await resource.batch_get(["1"])
+
+
+async def test_batch_size_zero_ignores_an_explicit_batch_size():
+    resource = _ReadOnly(cast(BaseApiClient, _NoHttp()))
+    with pytest.raises(ConfigurationError, match=r"Call get\(\) per id"):
+        await resource.batch_get(["1"], batch_size=5)
+
+
+def test_unsupported_operation_names_the_replacement():
+    class _Hinted(_ReadOnly):
+        first = unsupported_operation("first", use="client.search.first()")
+
+    resource = _Hinted(cast(BaseApiClient, _NoHttp()))
+    with pytest.raises(
+        ConfigurationError, match=r"Use client\.search\.first\(\) instead\."
+    ):
+        resource.first()
+
+
+async def test_batch_get_rejects_a_bare_string():
+    class _Batchable(_ReadOnly):
+        batch_size = 50
+
+    resource = _Batchable(cast(BaseApiClient, _NoHttp()))
+    with pytest.raises(ConfigurationError, match=r"not a single string"):
+        await resource.batch_get("W123")

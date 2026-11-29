@@ -24,6 +24,8 @@ the client one of two things through the environment (prefix `ORCID_`):
   request, reuses it, and mints a new one after a 401. Setting only one
   of the pair raises `ConfigurationError`.
 
+Each credential also takes a constructor shortcut: `OrcidClient(access_token="...")`, or `OrcidClient(client_id="...", client_secret="...")`; `mailto="you@example.org"` sets the contact address in the `User-Agent`. An explicit argument overrides the environment, and the token wins when a token and a credential pair are both given.
+
 The client paces itself at 4 requests per second, inside the documented
 12 requests per second for public callers. See
 [settings](../guide/settings.md) for the shared knobs such as

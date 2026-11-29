@@ -16,7 +16,10 @@ src/bibliofabric/openaire/
     resources.py        # GraphResource, entity resources, LinksResource, ScholixResource
                         # ResearchProductsResource.get and PersonsResource.get accept
                         # DOI- and ORCID-shaped ids, resolving through ids.doi /
-                        # ids.original filters and raising NotFoundError on no match
+                        # ids.original filters and raising NotFoundError on no match;
+                        # batch_get_by_doi/batch_get_by_orcid take any Sequence[str];
+                        # LinksResource.get/exists/batch_get raise ConfigurationError
+                        # (relation records carry no id; use search_links())
   _sync/                # Generated sync twins (scripts/unasync.py; never edit by hand)
     client.py           # OpenAireSyncClient(SyncBaseApiClient)
     resources.py        # SyncGraphResource, Sync*Resource

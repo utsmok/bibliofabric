@@ -107,11 +107,13 @@ class AuthorsSyncClient(SemanticScholarResourceSyncClient[Author]):
     ) -> list[Author]:
         """Fetch many authors in one or more ``POST /author/batch`` calls.
 
-        Blank ids raise :class:`ConfigurationError`. The API answers
-        ``null`` for unknown ids; those entries are dropped. Requests
-        chunk at 1000 ids (the API maximum) and are sent with retries.
+        Ids use the same forms as :meth:`get`; a semanticscholar.org author
+        URL reduces to its trailing numeric id. Blank ids raise
+        :class:`ConfigurationError`. The API answers ``null`` for unknown
+        ids; those entries are dropped. Requests chunk at 1000 ids (the
+        API maximum) and are sent with retries.
         """
-        cleaned = [raw_id.strip() for raw_id in ids]
+        cleaned = [self.normalize_id(raw_id) for raw_id in ids]
         if not all(cleaned):
             raise ConfigurationError("Each id must be a non-empty string.")
         results: list[Author] = []

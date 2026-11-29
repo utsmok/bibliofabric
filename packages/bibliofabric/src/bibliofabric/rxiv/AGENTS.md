@@ -6,8 +6,8 @@ bibliofabric.rxiv is an async + generated-sync Python client for the bioRxiv and
 
 | Path | Contents |
 |---|---|
-| `_async/client.py` | `RxivClient(BaseApiClient)`: the four resources |
-| `_async/routes.py` | `DetailsClient`, `PublishedClient`, `FundersClient`, `StatisticsClient` on a private `_RoutesClient` with request, page, and iterate helpers; the three paging clients also have `collect()` (bounded list). Errors carry `request` and `response`; DOIs are percent-escaped in paths; empty ids and bad categories raise `ConfigurationError` before a request; `recent()` wraps the cursorless N and Nd forms into one page. |
+| `_async/client.py` | `RxivClient(BaseApiClient)`: the four resources, and a keyword-only `mailto=` shortcut that feeds the `User-Agent` and wins over the `mailto` of `settings` |
+| `_async/routes.py` | `DetailsClient`, `PublishedClient`, `FundersClient`, `StatisticsClient` on a private `_RoutesClient` with request, page, and iterate helpers; the three paging clients also have `collect()` (bounded list). Errors carry `request` and `response`; DOIs are percent-escaped in paths; empty ids and bad categories raise `ConfigurationError` before a request; `recent()` wraps the cursorless N and Nd forms into one page. `details.get()` and `published.get()` also accept a `doi.org` URL and the bioRxiv/medRxiv content page URL: the client strips the version suffix and page decorations (the API answers a version-suffixed DOI with `DOI not recognizable`, verified 2026-11-29), and a content URL names its server, so `server` may stay `None` (the lookup then defaults to bioRxiv). |
 | `unwrapper.py` | `RxivUnwrapper` (`collection` or the `... content statistics` key, `messages[0]` totals and cursor) and `check_status()` |
 | `models.py` | `Preprint`, `FunderDeclaration`, `PublishedArticle`, `ContentStatistic`, `UsageStatistic` (`extra="allow"`). The statistics models map blank, `NA`, and `n/a` markers on the count and year fields to `None` before validation. |
 | `dialect.py` | Base URL, servers, page sizes, `date_range()` (accepts `date` and `datetime` and rejects dates that do not exist), `server_segment()` |

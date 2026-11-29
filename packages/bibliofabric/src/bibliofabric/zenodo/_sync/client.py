@@ -34,12 +34,17 @@ class ZenodoSyncClient(SyncBaseApiClient):
     authenticated page size. The client sends ``Accept: application/json``
     and a ``User-Agent`` on every request; Zenodo rejects requests without
     a ``User-Agent``.
+
+    Credentials resolve in the constructor: an explicit ``api_token`` or
+    ``mailto`` argument wins, then :class:`ZenodoSettings`.
     """
 
     def __init__(
         self,
         settings: ZenodoSettings | None = None,
         *,
+        api_token: str | None = None,
+        mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
     ) -> None:
@@ -47,12 +52,20 @@ class ZenodoSyncClient(SyncBaseApiClient):
 
         Args:
             settings: Settings instance; ``None`` loads from the environment.
+            api_token: Zenodo access token; overrides the settings value.
+                Pass ``""`` to force anonymous access even when the settings
+                carry a token.
+            mailto: Contact address; overrides the settings value and lands
+                in the ``User-Agent``.
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
         resolved = settings or get_settings()
-        token = (resolved.api_token or "").strip() or None
+        if mailto is not None:
+            resolved = resolved.model_copy(update={"mailto": mailto})
+        raw_token = resolved.api_token if api_token is None else api_token
+        token = (raw_token or "").strip() or None
         super().__init__(
             base_url=base_url or ZENODO_API_BASE_URL,
             settings=resolved,

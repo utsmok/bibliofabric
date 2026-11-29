@@ -63,12 +63,12 @@ references: 22
 
 | Attribute | Resource | Common methods | Client-specific methods |
 |---|---|---|---|
-| `client.search` | `/search` and `/fields` | `search`, `iterate`, `collect`, `first`, `count`; `get` and `exists` raise `ConfigurationError` | `search_post`, `iterate_post`, `fields` |
-| `client.articles` | Article record and per-article routes | `get`, `exists`; `search`, `iterate`, `collect`, `first`, `count` raise `ConfigurationError` | `full_text_xml`, `book_xml`, `supplementary_files`, `references`, `citations`, `database_links`, `data_links`, `labs_links`, `status_updates`, `evaluations` |
+| `client.search` | `/search` and `/fields` | `search`, `iterate`, `collect`, `first`, `count`; `get`, `exists`, and `batch_get` raise `ConfigurationError` | `search_post`, `iterate_post`, `fields` |
+| `client.articles` | Article record and per-article routes | `get`, `exists`; `search`, `iterate`, `collect`, `first`, `count`, and `batch_get` raise `ConfigurationError` | `full_text_xml`, `book_xml`, `supplementary_files`, `references`, `citations`, `database_links`, `data_links`, `labs_links`, `status_updates`, `evaluations` |
 | `client.annotations` | Annotations API | none of the common methods | `by_article_ids`, `by_entity`, `by_provider`, `by_relationship`, `by_section` |
 | `client.grants` | Grants (Grist) API | none of the common methods | `search`, `iterate` |
 | `client.profiles` | `/profile` and `/fields` | none of the common methods | `profile`, `fields` |
-| `client.preprints` | `/search` scoped to `SRC:PPR` | `search`, `iterate`, `collect`, `first`, `count`; `get` and `exists` raise `ConfigurationError` | `search_post`, `iterate_post` |
+| `client.preprints` | `/search` scoped to `SRC:PPR` | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists`; `batch_get` raises `ConfigurationError` | `search_post`, `iterate_post` |
 
 Methods a resource does not support raise `ConfigurationError` before any request. The shared behavior of `search`, `iterate`, `collect`, `first`, and `count` is described in [Paging](../guide/paging.md), and `search(query=...)` query strings in [Search](../guide/search.md).
 

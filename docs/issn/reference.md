@@ -15,8 +15,10 @@ The async client. `IssnSyncClient` exposes the same API synchronously.
 | `ltwa` | property | `LtwaClient` for the LTWA table |
 | `default_headers` | property | `{"Accept": "application/ld+json"}` |
 
-Constructor arguments: `settings` (defaults to `get_settings()`), `base_url`
-override for tests, and an optional caller-owned `http_client`.
+Constructor arguments: `settings` (defaults to `get_settings()`), a
+keyword-only `mailto` contact address for the `User-Agent` (wins over the
+`mailto` value of `settings`), a `base_url` override for tests, and an
+optional caller-owned `http_client`.
 
 ## RecordsClient and IssnLClient
 
@@ -29,8 +31,9 @@ Both share the same shape; the model differs.
 | `exists(id)` | `bool` | `GET` based; `False` on 404 |
 
 The Portal has no list routes for these resources, so the inherited
-`search`, `iterate`, `collect`, `first`, `count`, and `batch_get` methods
-raise `ConfigurationError` naming the client and method before any HTTP
+`search`, `iterate`, `collect`, `first`, and `count` methods raise
+`ConfigurationError` naming the `client.search` method that works instead,
+and `batch_get` raises `ConfigurationError`. Both happen before any HTTP
 call.
 
 `IssnLClient.download_table(dest)` streams the public ISSN-L table zip to

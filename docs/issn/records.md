@@ -39,7 +39,7 @@ issn: 0028-0836 issn-l: 0028-0836 key title: Nature (London)
 
 ## Identifier forms
 
-`get()`, `raw()`, and `exists()` accept any spelling the normalizer understands. The compact form `00280836` and URL forms such as `https://portal.issn.org/resource/ISSN/0028-0836` normalize to `0028-0836`:
+`get()`, `raw()`, and `exists()` accept any spelling the normalizer understands. The compact form `00280836`, the printed word form `ISSN 0028-0836`, and URL forms such as `https://portal.issn.org/resource/ISSN/0028-0836` normalize to `0028-0836`:
 
 ```python
 from bibliofabric.issn import is_valid_issn, require_issn

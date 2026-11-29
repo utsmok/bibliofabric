@@ -99,8 +99,9 @@ KRIT - Aarhus University
 
 Every resource supports `get()`, `exists()`, `search()`, `iterate()`,
 `collect()`, `first()`, and `count()`. The table marks the resources that
-add helpers. `batch_get()` is disabled on every resource, because DataCite
-has no route that reads several records by id.
+add helpers. `batch_get()` raises `ConfigurationError` on every resource,
+because DataCite has no route that reads several records by id; fetch each
+record with `get()`.
 
 | Attribute | Returns | Adds |
 |---|---|---|

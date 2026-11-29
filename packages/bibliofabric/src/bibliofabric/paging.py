@@ -5,6 +5,7 @@ text search, and field selection. :class:`Page` is the uniform result of
 ``ResourceClient.search()``.
 """
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -75,7 +76,11 @@ class QueryDialect:
 
 @dataclass(frozen=True, slots=True)
 class Page[E]:
-    """Uniform result envelope for ``ResourceClient.search()``."""
+    """Uniform result envelope for ``ResourceClient.search()``.
+
+    Iterating a page or taking its ``len()`` uses ``results``, so
+    ``for work in page:`` walks the records of this page.
+    """
 
     results: list[E]
     total: int | None
@@ -83,6 +88,12 @@ class Page[E]:
     page: int | None
     meta: dict[str, Any] = field(default_factory=dict)
     """The raw envelope minus the results, for API extras such as facets."""
+
+    def __iter__(self) -> Iterator[E]:
+        return iter(self.results)
+
+    def __len__(self) -> int:
+        return len(self.results)
 
 
 __all__ = ["Page", "QueryDialect"]

@@ -36,7 +36,7 @@ print(full.id, "|", full.es_type, "|", full.admin.in_doaj if full.admin else Non
 57dfae3d0df24509a5f65fc0498f72fc | article | True
 ```
 
-`get_by_id()` runs the record route with the DOAJ record id that every search result carries as `id`. The record holds the fields of a search result plus `es_type` and an `admin` block with `in_doaj` and `publisher_record_id`. An id without a record raises `NotFoundError`.
+`get_by_id()` runs the record route with the DOAJ record id that every search result carries as `id`. The id can be pasted as a `doaj.org` URL; the client takes its last path segment. The record holds the fields of a search result plus `es_type` and an `admin` block with `in_doaj` and `publisher_record_id`. An id without a record raises `NotFoundError`. A DOI is not a record id: passing one raises `ConfigurationError` that points to `get()`.
 
 ## The record model
 

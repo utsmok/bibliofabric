@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Every client constructor takes `mailto=`, and the clients with
+  credentials take them as keywords: `ZenodoClient(api_token=)`,
+  `SemanticScholarClient(api_key=)`, and
+  `OrcidClient(access_token=, client_id=, client_secret=)`.
+  `CrossrefClient` takes `http_client=` like the other clients.
+- `Page` iterates over its records, and `len(page)` counts them.
+- `unsupported_operation()` takes `use=`, and every disabled method on a
+  resource names the call that works, for example
+  `Use client.search.search(query=...) instead.`
+- Europe PMC client: `preprints.get()` and `preprints.exists()` fetch a
+  preprint by its `PPR` id. `articles.get()` accepts Europe PMC, PubMed, and
+  PubMed Central URLs and bare `PMC` accessions.
+- Semantic Scholar client: paper and author methods accept
+  semanticscholar.org URLs, including `batch()`, `citations()`,
+  `references()`, and `authors()`.
+- bioRxiv and medRxiv client: `details.get()` and `published.get()` accept
+  content page URLs, and `server` defaults to the server that the URL names.
+- DOAJ client: `get_by_id()` accepts a doaj.org article URL, and the ISSN
+  lookups accept a doaj.org journal URL.
+- `normalize_issn()` accepts the printed `ISSN 2049-3630` form.
+
+### Fixed
+
+- `batch_get()` on a resource without a batch route raises
+  `ConfigurationError` even when the caller passes `batch_size=`, and the
+  message says to call `get()` per id. A bare string passed as the ids
+  raises `ConfigurationError` instead of fetching one id per character.
+- OpenAlex client: `links` methods that `/links` cannot serve (`get`,
+  `exists`, `batch_get`, `group_by`, `sample`, and list reads without an
+  `origin` or `target` filter) raise `ConfigurationError` before a request.
+- OpenAIRE client: `links` by-id methods raise `ConfigurationError` before a
+  request, and `batch_get_by_doi()` and `batch_get_by_orcid()` accept any
+  sequence of ids.
+- DataCite client: `batch_get()` raises `ConfigurationError`; DataCite has
+  no route that returns many records by id.
+- DOAJ client: `get_by_id()` with an ISSN or a DOI raises
+  `ConfigurationError` that points to `get()`, because the record routes
+  take the DOAJ id only.
+
 ## [0.9.1] - 2026-11-29
 
 ### Changed

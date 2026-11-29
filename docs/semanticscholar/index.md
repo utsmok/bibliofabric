@@ -4,7 +4,7 @@ The Semantic Scholar client (`bibliofabric.semanticscholar`) is a Python client 
 
 ## Credentials
 
-The API key is optional. Request one through [the Semantic Scholar key form](https://www.semanticscholar.org/product/api#api-key-form), export it as `SEMANTICSCHOLAR_API_KEY`, and the client sends it as an `x-api-key` header, which moves you from the shared anonymous pool to your own 1 request per second allocation. A value that is blank after trimming counts as no key. Without a key you share one pool with every other anonymous caller, and any request may answer HTTP 429. See [settings](../guide/settings.md) for the `SEMANTICSCHOLAR_` variables.
+The API key is optional. Request one through [the Semantic Scholar key form](https://www.semanticscholar.org/product/api#api-key-form), export it as `SEMANTICSCHOLAR_API_KEY`, and the client sends it as an `x-api-key` header, which moves you from the shared anonymous pool to your own 1 request per second allocation. A value that is blank after trimming counts as no key. Without a key you share one pool with every other anonymous caller, and any request may answer HTTP 429. You can also pass the key directly with `SemanticScholarClient(api_key="...")`, and `mailto="you@example.org"` sets the contact address in the `User-Agent`; an explicit argument overrides the environment. See [settings](../guide/settings.md) for the `SEMANTICSCHOLAR_` variables.
 
 ## Quick start
 
@@ -32,7 +32,7 @@ async def main():
 asyncio.run(main())
 ```
 
-`get()` accepts every documented paper id form (`DOI:`, `ARXIV:`, `PMID:`, `CorpusId:`, and others) plus DOI resolver URLs. Without `fields` the API answers the paper id only, so the examples select fields. `batch()` fetches up to 500 papers per POST. The script prints:
+`get()` accepts every documented paper id form (`DOI:`, `ARXIV:`, `PMID:`, `CorpusId:`, and others) plus DOI resolver URLs and semanticscholar.org paper URLs, which reduce to their trailing id. Without `fields` the API answers the paper id only, so the examples select fields. `batch()` fetches up to 500 papers per POST. The script prints:
 
 ```text
 Nanometer scale thermometry in a living cell 2013 1847

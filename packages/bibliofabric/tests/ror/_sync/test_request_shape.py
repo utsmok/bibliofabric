@@ -9,6 +9,7 @@ from bibliofabric.ror import (
     ConfigurationError,
     NotFoundError,
     OrganizationFilters,
+    RorSettings,
     RorSyncClient,
 )
 
@@ -481,3 +482,12 @@ def test_rate_class_separates_zenodo(settings):
             client.rate_class(httpx.Request("GET", "https://zenodo.org/api/records"))
             == "zenodo"
         )
+
+
+def test_mailto_kwarg_rides_user_agent(httpx_mock):
+    httpx_mock.add_response(json=ORGANIZATION)
+    settings = RorSettings(_env_file=None, mailto=None, user_agent=None)
+    with RorSyncClient(settings=settings, mailto="kwarg@example.org") as client:
+        client.organizations.get("006hf6230")
+    request = last_request(httpx_mock)
+    assert "mailto:kwarg@example.org" in request.headers["user-agent"]

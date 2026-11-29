@@ -26,6 +26,17 @@ Two spec errors are more than omissions:
 
 OpenAlex's models use `extra="allow"` everywhere, so fields that are missing from the spec and from the models still survive parsing.
 
+## The /links endpoint only answers queries that name a work
+
+On 2026-11-29, `/links` without `filter=origin:` or `filter=target:` returned
+HTTP 400 ("Name a work ..."). `group_by` and `sample` are rejected even when
+combined with the filter, and `/links/{id}` returns 404 ("OpenAlex ID format
+not recognized") because link records carry no `id` field at all. The client
+guards `search`/`count`/`iterate`/`first`/`collect` (they require an
+`origin` or `target` filter) and raises `ConfigurationError` for
+`get`/`exists`/`batch_get`/`group_by`/`iterate_group_by`/`sample` before any
+request; `origin()` and `target()` are the intended reads.
+
 ## Documentation gaps
 
 - `per_page` was documented as capped at 100 while 200 still worked. The August 2026 documentation update now documents 100 as the supported maximum; 200 is deprecated legacy behavior slated for removal. OpenAlex caps at 100.

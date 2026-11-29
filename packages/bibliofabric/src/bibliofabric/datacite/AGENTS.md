@@ -21,7 +21,7 @@ DataCiteClient / DataCiteSyncClient    # _async/client.py -> _sync/client.py
 
 | File(s) | Role |
 |---|---|
-| `_async/client.py` | `DataCiteClient(BaseApiClient)` with `JsonApiUnwrapper(cursor_param="page[cursor]")`, `Accept: application/vnd.api+json`, cached resource properties. No credentials, ever. |
+| `_async/client.py` | `DataCiteClient(BaseApiClient)` with `JsonApiUnwrapper(cursor_param="page[cursor]")`, `Accept: application/vnd.api+json`, cached resource properties, and the `mailto=` User-Agent shortcut. No credentials, ever. |
 | `dialect.py`, `_async/dialect.py` | `DATACITE_DIALECT` (`page[size]`, `page[number]`, `page[cursor]` start `"1"`, `sort`, `query`, `fields[dois]`, max page size 1000) and `dialect_with()` to re-point `select_param` per resource. `DataCiteResourceClient` serializes filters as one query parameter per criterion with comma-joined sequence values; `DataCiteDoiClient` normalizes DOI ids with `bibliofabric.ids.normalize_doi`. |
 | `filters.py` | `DoiFilters`, `ClientFilters`, `ProviderFilters`, `RepositoryFilters`, `PrefixFilters`, `EventFilters` with hyphenated aliases, plus `serialize_filter_params()` (sequences join with commas, booleans lowercase). |
 | `models/common.py` | `DataCiteResource` flattens the JSON:API envelope in a before-validator (attributes merge into the top level, `relationships` and `links` kept); `JsonApiRelationship`/`JsonApiIdentifier`; `resource_ids()`. |

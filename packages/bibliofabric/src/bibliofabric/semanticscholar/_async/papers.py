@@ -25,6 +25,7 @@ from .resources import (
     batch_records,
     fetch_list_page,
     id_path,
+    strip_site_url,
 )
 
 
@@ -68,7 +69,8 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
     ``select`` argument everywhere. ``get`` accepts every id form the API
     documents (``S2 id``, ``DOI:``, ``ARXIV:``, ``PMID:``, ``PMCID:``,
     ``MAG:``, ``ACL:``, ``PubMedCentral:``, ``CorpusId:``, ``URL:``) and
-    also DOI resolver URLs, which normalize to the ``DOI:`` form.
+    also DOI resolver URLs, which normalize to the ``DOI:`` form, and
+    semanticscholar.org paper URLs, which reduce to their trailing id.
     """
 
     path = "paper"
@@ -77,8 +79,8 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
 
     @override
     def normalize_id(self, value: str) -> str:
-        """Normalize DOI resolver URLs; every other id stays verbatim."""
-        return normalize_paper_id(value)
+        """Normalize DOI resolver and site URLs; other ids stay verbatim."""
+        return normalize_paper_id(strip_site_url(value))
 
     @override
     async def get(
@@ -152,7 +154,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         ids; those entries are dropped. Requests chunk at 500 ids (the
         API maximum) and are sent with retries.
         """
-        cleaned = [normalize_paper_id(raw_id) for raw_id in ids]
+        cleaned = [self.normalize_id(raw_id) for raw_id in ids]
         if not all(cleaned):
             raise ConfigurationError("Each id must be a non-empty string.")
         results: list[Paper] = []
@@ -320,7 +322,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         """
         return await fetch_list_page(
             self._client,
-            f"paper/{id_path(normalize_paper_id(id))}/citations",
+            f"paper/{id_path(self.normalize_id(id))}/citations",
             Citation,
             fields=fields,
             limit=limit,
@@ -343,7 +345,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         """
         return await fetch_list_page(
             self._client,
-            f"paper/{id_path(normalize_paper_id(id))}/references",
+            f"paper/{id_path(self.normalize_id(id))}/references",
             Reference,
             fields=fields,
             limit=limit,
@@ -361,7 +363,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         """Fetch one page of the authors of ``id``."""
         return await fetch_list_page(
             self._client,
-            f"paper/{id_path(normalize_paper_id(id))}/authors",
+            f"paper/{id_path(self.normalize_id(id))}/authors",
             Author,
             fields=fields,
             limit=limit,

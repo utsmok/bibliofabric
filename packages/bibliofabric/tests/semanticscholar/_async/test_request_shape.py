@@ -91,6 +91,57 @@ async def test_batch_normalizes_resolver_urls(client, httpx_mock):
     }
 
 
+async def test_get_paper_unwraps_a_site_url(client, httpx_mock):
+    httpx_mock.add_response(json=PAPER)
+    await client.papers.get(
+        "https://www.semanticscholar.org/paper/Attention-Is-All-You-Need"
+        "/204e3073870fae3d05bcbc2f6a4e753039f8f863"
+    )
+    assert last_request(httpx_mock).url.path == (
+        "/graph/v1/paper/204e3073870fae3d05bcbc2f6a4e753039f8f863"
+    )
+
+
+async def test_get_paper_keeps_a_url_prefixed_id_verbatim(client, httpx_mock):
+    httpx_mock.add_response(json=PAPER)
+    await client.papers.get("URL:https://example.org/paper")
+    assert (
+        last_request(httpx_mock).url.path
+        == "/graph/v1/paper/URL:https://example.org/paper"
+    )
+
+
+async def test_batch_unwraps_site_urls(client, httpx_mock):
+    httpx_mock.add_response(json=[paper("P1")])
+    await client.papers.batch(
+        [
+            "https://semanticscholar.org/paper/x/204e3073870fae3d05bcbc2f6a4e753039f8f863",
+            "10.1038/nature12373",
+        ]
+    )
+    assert json.loads(last_request(httpx_mock).read()) == {
+        "ids": ["204e3073870fae3d05bcbc2f6a4e753039f8f863", "10.1038/nature12373"]
+    }
+
+
+async def test_get_author_unwraps_a_site_url(client, httpx_mock):
+    httpx_mock.add_response(json=AUTHOR)
+    await client.authors.get(
+        "https://www.semanticscholar.org/author/Some-Author/144219281"
+    )
+    assert last_request(httpx_mock).url.path == "/graph/v1/author/144219281"
+
+
+async def test_author_batch_unwraps_site_urls(client, httpx_mock):
+    httpx_mock.add_response(json=[author("A1")])
+    await client.authors.batch(
+        ["https://www.semanticscholar.org/author/Some-Author/144219281", "144219282"]
+    )
+    assert json.loads(last_request(httpx_mock).read()) == {
+        "ids": ["144219281", "144219282"]
+    }
+
+
 async def test_get_sends_fields_param(client, httpx_mock):
     httpx_mock.add_response(json=PAPER)
     await client.papers.get("DOI:10.1038/nature12373", select=["title", "year"])

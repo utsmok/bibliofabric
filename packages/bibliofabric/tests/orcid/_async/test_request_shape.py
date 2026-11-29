@@ -275,27 +275,52 @@ async def test_blank_orcid_raises_before_any_request(client, httpx_mock):
 
 
 async def test_record_bound_clients_reject_search_operations(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="does not support search"):
+    with pytest.raises(
+        ConfigurationError,
+        match="does not support search\\(\\).*Use client\\.record\\.get\\(\\) instead",
+    ):
         await client.record.search(query="x")
-    with pytest.raises(ConfigurationError, match="does not support iterate"):
+    with pytest.raises(
+        ConfigurationError,
+        match="does not support iterate\\(\\).*Use client\\.person\\.get\\(\\) instead",
+    ):
         client.person.iterate()
-    with pytest.raises(ConfigurationError, match="does not support count"):
+    with pytest.raises(
+        ConfigurationError,
+        match="does not support count\\(\\).*Use client\\.activities\\.get\\(\\) instead",
+    ):
         await client.activities.count()
-    with pytest.raises(ConfigurationError, match="batch_get is disabled"):
+    with pytest.raises(
+        ConfigurationError, match="batch_get is disabled.*Call get\\(\\) per id"
+    ):
         await client.record.batch_get([ORCID_ID])
     assert not httpx_mock.get_requests()
 
 
 async def test_search_clients_reject_get_exists_and_batch(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="does not support get"):
+    with pytest.raises(
+        ConfigurationError,
+        match="does not support get\\(\\).*Use client\\.expanded_search\\.search\\(\\) instead",
+    ):
         await client.expanded_search.get(ORCID_ID)
-    with pytest.raises(ConfigurationError, match="does not support exists"):
+    with pytest.raises(
+        ConfigurationError,
+        match="does not support exists\\(\\).*Use client\\.expanded_search\\.search\\(\\) instead",
+    ):
         await client.expanded_search.exists(ORCID_ID)
-    with pytest.raises(ConfigurationError, match="does not support get"):
+    with pytest.raises(
+        ConfigurationError,
+        match="does not support get\\(\\).*Use client\\.search\\.search\\(\\) instead",
+    ):
         await client.search.get(ORCID_ID)
-    with pytest.raises(ConfigurationError, match="does not support exists"):
+    with pytest.raises(
+        ConfigurationError,
+        match="does not support exists\\(\\).*Use client\\.search\\.search\\(\\) instead",
+    ):
         await client.search.exists(ORCID_ID)
-    with pytest.raises(ConfigurationError, match="batch_get is disabled"):
+    with pytest.raises(
+        ConfigurationError, match="batch_get is disabled.*Call get\\(\\) per id"
+    ):
         await client.search.batch_get([ORCID_ID])
     assert not httpx_mock.get_requests()
 

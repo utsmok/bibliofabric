@@ -39,6 +39,7 @@ class DataCiteSyncClient(SyncBaseApiClient):
         self,
         settings: DataCiteSettings | None = None,
         *,
+        mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
     ) -> None:
@@ -46,13 +47,18 @@ class DataCiteSyncClient(SyncBaseApiClient):
 
         Args:
             settings: Settings instance; ``None`` loads from the environment.
+            mailto: Contact address for the ``User-Agent``; overrides the
+                ``mailto`` value of ``settings``.
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
+        resolved = settings or get_settings()
+        if mailto is not None:
+            resolved = resolved.model_copy(update={"mailto": mailto})
         super().__init__(
             base_url=base_url or DATACITE_API_BASE_URL,
-            settings=settings or get_settings(),
+            settings=resolved,
             unwrapper=JsonApiUnwrapper(cursor_param="page[cursor]"),
             http_client=http_client,
         )

@@ -13,6 +13,19 @@ ORCID iD, so every client overrides `item_path()` to produce
 record-bound routes; `ORCID_SEARCH_DIALECT` maps `rows` to page size and
 `start` to a zero-based offset.
 
+The client constructor takes keyword shortcuts `access_token=`,
+`client_id=`, `client_secret=`, and `mailto=`; an explicit value overrides
+the settings entry through `settings.model_copy(update=...)` before auth
+resolution, and a held token still wins over a credential pair.
+
+The record-bound clients (`RecordClient`, `PersonClient`,
+`ActivitiesClient`) disable the inherited search operations with
+`unsupported_operation(..., use="client.<resource>.get()")` so the
+`ConfigurationError` names the call that works. The search clients
+(`ExpandedSearchClient`, `SolrSearchClient`) disable `get()` and `exists()`
+the same way, pointing at `search()`. `batch_get` is disabled through
+`batch_size = 0`, and the shared core message points at `get()` per id.
+
 ## Upstream facts (verified 2026-11-27, about 48 paced requests)
 
 - The models keep the API's own field names and wrappers. `Title.text` is

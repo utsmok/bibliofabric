@@ -64,6 +64,7 @@ class OpenAlexSyncClient(SyncBaseApiClient):
         base_url: str | None = None,
         auth_strategy: AuthStrategy | None = None,
         auth_scheme: AuthScheme | None = None,
+        mailto: str | None = None,
         http_client: httpx.Client | None = None,
     ) -> None:
         """Build the client.
@@ -77,10 +78,15 @@ class OpenAlexSyncClient(SyncBaseApiClient):
                 ``api_key``/``auth_scheme``.
             auth_scheme: ``"query"`` (default, ``?api_key=``) or ``"bearer"``
                 (``Authorization: Bearer``); overrides the settings value.
+            mailto: Contact address merged into the settings before the
+                client is built, so it lands in the ``User-Agent``; overrides
+                the settings value.
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
         """
         resolved_settings = settings or get_settings()
+        if mailto is not None:
+            resolved_settings = resolved_settings.model_copy(update={"mailto": mailto})
         raw_key = resolved_settings.api_key if api_key is None else api_key
         key = raw_key or None
         scheme = resolved_settings.auth_scheme if auth_scheme is None else auth_scheme

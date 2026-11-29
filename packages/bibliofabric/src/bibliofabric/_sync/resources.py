@@ -78,19 +78,20 @@ def _fire_on_page(
     maybe_await(on_page(page_number, next_cursor))
 
 
-def unsupported_operation(name: str) -> Callable[..., Any]:
+def unsupported_operation(name: str, *, use: str | None = None) -> Callable[..., Any]:
     """Build a method that raises :class:`ConfigurationError` when called.
 
     Assign it in a :class:`ResourceClient` subclass for an inherited entry
     point the upstream route cannot serve, for example
-    ``search = unsupported_operation("search")``. The message names the class
-    and the method.
+    ``search = unsupported_operation("search", use="client.search.search()")``.
+    The message names the class and the method, and ``use`` when given.
     """
+    hint = f" Use {use} instead." if use else ""
 
     def _unsupported(self: Any, *args: Any, **kwargs: Any) -> Any:
         raise ConfigurationError(
             f"{type(self).__name__} does not support {name}(): "
-            "the upstream API has no route for it."
+            f"the upstream API has no route for it.{hint}"
         )
 
     return _unsupported
@@ -560,12 +561,18 @@ class SyncResourceClient[E: BaseModel]:
         skipped and recorded in ``failures`` with ``on_error="skip"``.
         """
         _check_on_error(on_error)
+        if self.batch_size <= 0:
+            raise ConfigurationError(
+                f"{type(self).__name__}.batch_get is disabled: the upstream API "
+                "has no route that returns many records by id. Call get() per id."
+            )
+        if isinstance(ids, str):
+            raise ConfigurationError(
+                "batch_get takes a sequence of ids, not a single string. "
+                "Wrap the id in a list, or call get() for one id."
+            )
         if batch_size is None:
             size = self.batch_size
-            if size <= 0:
-                raise ConfigurationError(
-                    f"{type(self).__name__}.batch_get is disabled (batch_size={size})."
-                )
         else:
             if batch_size <= 0:
                 raise ConfigurationError(

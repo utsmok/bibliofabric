@@ -47,6 +47,9 @@ paging with `cursor="*"`; the client page explains its basic-paging limit.
 Cursor-paged APIs take different start tokens, and page-numbered APIs take
 `page=` instead, so check the client page for the first call.
 
+A `Page` also iterates over its records, and `len(page)` counts them, so
+`for work in page:` is the same as `for work in page.results:`.
+
 ## Walk every match
 
 `iterate()` walks all matches and yields one model at a time, whatever

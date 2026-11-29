@@ -280,10 +280,11 @@ async def test_base_url_override_points_elsewhere(httpx_mock, settings):
     assert str(last_request(httpx_mock).url).startswith("https://api.test.datacite.org")
 
 
-async def test_batch_get_is_disabled(client):
-    """No DataCite route reads several records by id."""
-    with pytest.raises(ConfigurationError):
+async def test_batch_get_is_disabled(client, httpx_mock):
+    """No DataCite route reads several records by id; the message names get()."""
+    with pytest.raises(ConfigurationError, match="get\\(\\)"):
         await client.dois.batch_get(["10.5438/0012"])
+    assert httpx_mock.get_requests() == []
 
 
 @pytest.mark.parametrize("page", [0, -1, 401])

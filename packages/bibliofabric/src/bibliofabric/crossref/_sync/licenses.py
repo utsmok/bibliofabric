@@ -8,6 +8,7 @@ returns 404); only the list endpoint exists.
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from bibliofabric import OnError
 from bibliofabric.exceptions import ConfigurationError
 
 from ..models import License
@@ -30,6 +31,23 @@ class SyncLicensesResource(CrossrefResourceSyncClient[License]):
         """Not supported: Crossref has no ``/licenses/{id}`` route."""
         raise ConfigurationError(
             "Crossref has no /licenses/{id} route; use search() or iterate()."
+        )
+
+    def batch_get(
+        self,
+        ids: Sequence[str],
+        *,
+        field: str = "id",
+        select: Sequence[str] | None = None,
+        batch_size: int | None = None,
+        concurrency: int = 4,
+        on_error: OnError = "raise",
+        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+    ) -> dict[str, License]:
+        """Not supported: the ``/licenses`` route accepts no id filter."""
+        raise ConfigurationError(
+            f"{type(self).__name__}.batch_get is disabled: the /licenses "
+            "route accepts no id filter. Use search() or iterate()."
         )
 
     def exists(self, id: str | int) -> bool:

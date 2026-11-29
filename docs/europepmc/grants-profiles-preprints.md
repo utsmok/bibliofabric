@@ -73,7 +73,7 @@ The query is a Europe PMC query string, usually an author query such as `'AUTH:"
 
 ## Search preprints only
 
-Europe PMC indexes preprints under the `PPR` source. `client.preprints` is the search resource scoped to that source. It wraps every query in `SRC:PPR AND (...)`, with the caller query parenthesized so that its `OR` branches stay inside the scope. Every entry point applies the scope, including `count()`, `search_post()`, and `iterate_post()`.
+Europe PMC indexes preprints under the `PPR` source. `client.preprints` is the search resource scoped to that source. It wraps every query in `SRC:PPR AND (...)`, with the caller query parenthesized so that its `OR` branches stay inside the scope. Every entry point applies the scope, including `count()`, `search_post()`, and `iterate_post()`. `get()` and `exists()` fetch a single preprint through the article route with the `PPR` source; the id accepts `PPR1380554`, `PPR:PPR1380554`, `PPR/PPR1380554`, or a copied Europe PMC preprint URL, and a combined id with another source raises `ConfigurationError` that names `client.articles.get()`. `batch_get()` raises `ConfigurationError` naming `get()`, because no route returns many preprints at once.
 
 ```python
 page = await client.preprints.search(query="nanodiamond", page_size=3)

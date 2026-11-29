@@ -10,6 +10,7 @@ from bibliofabric.zenodo import (
     APIError,
     ConfigurationError,
     NotFoundError,
+    ZenodoSettings,
     ZenodoSyncClient,
 )
 
@@ -358,3 +359,26 @@ def test_rate_class_follows_the_base_url_path(settings):
             client.rate_class(httpx.Request("GET", "https://example.org/api/records"))
             == "default"
         )
+
+
+def test_mailto_kwarg_rides_user_agent(httpx_mock):
+    httpx_mock.add_response(json=RECORD_PAYLOAD)
+    settings = ZenodoSettings(
+        _env_file=None, api_token=None, mailto=None, user_agent=None
+    )
+    with ZenodoSyncClient(settings=settings, mailto="kwarg@example.org") as client:
+        client.records.get(RECORD_ID)
+    request = last_request(httpx_mock)
+    assert "mailto:kwarg@example.org" in request.headers["user-agent"]
+
+
+def test_records_batch_get_is_rejected_without_a_request(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match=r"get\(\) per id"):
+        client.records.batch_get([str(RECORD_ID)])
+    assert httpx_mock.get_requests() == []
+
+
+def test_communities_batch_get_is_rejected_without_a_request(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match=r"get\(\) per id"):
+        client.communities.batch_get([COMMUNITY_SLUG])
+    assert httpx_mock.get_requests() == []

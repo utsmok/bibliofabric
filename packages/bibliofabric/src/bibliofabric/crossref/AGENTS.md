@@ -11,6 +11,8 @@ CrossrefClient (_async/client.py, extends bibliofabric.BaseApiClient)
  ├─ generated sync twin: CrossrefSyncClient (_sync/client.py, via scripts/unasync.py)
  ├─ resolves credentials: auth_strategy > plus_token (HeaderAuth) > mailto (QueryParameterAuth) > NoAuth
  │   (mailto is always propagated into settings so User-Agent carries mailto: even with plus_token)
+ │   (keyword-only constructor shortcuts: mailto=, plus_token=, auth_strategy=, base_url=, http_client=;
+ │    an explicit argument wins over the settings value; a caller-owned http_client stays open on aclose())
  ├─ pool-aware defaults (when rate_limits / max_concurrency / max_requests_per_second unset): Plus 50/50 (10 conc), Polite 10/3 (3 conc), Public 5/1 (1 conc), every pool's `datacitations` class at 3; on_response tracks last_pool & last_rate_limit_headers (including the beta route's singular `x-rate-limit` header)
  ├─ CrossrefUnwrapper (unwrapper.py): message / message.items / total-results / next-cursor
  └─ cached_property resources (_async/*.py + generated _sync/*.py), all on CrossrefResourceClient (_async/dialect.py):
@@ -24,7 +26,7 @@ CrossrefClient (_async/client.py, extends bibliofabric.BaseApiClient)
      ├─ MembersResource      /members  (CrossrefOffsetDialect; + works)
      ├─ TypesResource        /types    (CrossrefUnpagedDialect: single unpaged fetch for count/iterate; + works)
      ├─ PrefixesResource     /prefixes (no list route; search/count/iterate raise ConfigurationError)
-     └─ LicensesResource     /licenses (CrossrefOffsetDialect; list/iterate only; get/exists raise ConfigurationError)
+     └─ LicensesResource     /licenses (CrossrefOffsetDialect; list/iterate only; get/exists/batch_get raise ConfigurationError)
 ```
 
 | Layer | File(s) | Role |

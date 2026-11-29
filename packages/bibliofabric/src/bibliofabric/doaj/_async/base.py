@@ -8,8 +8,9 @@ resource runs a fielded search. The record routes (``/journals/{id}`` and
 search result.
 """
 
+import re
 from collections.abc import Mapping, Sequence
-from typing import Any, ClassVar, override
+from typing import Any, ClassVar, Literal, override
 from urllib.parse import quote
 
 from pydantic import BaseModel
@@ -18,11 +19,24 @@ from bibliofabric import ResourceClient, attached_request
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 
 from ..dialect import DOAJ_DIALECT, DOAJ_MAX_RECORDS
+from ..filters import ISSN_SHAPE
+
+#: Shape of a DOI prefix, ``10.1234/``.
+_DOI_SHAPE = re.compile(r"^10\.\d{4,9}/")
 
 
 def quote_query(query: str | None) -> str:
     """Return the path segment for a query; a missing query is match-all ``*``."""
     return quote(query, safe="") if query else "*"
+
+
+def _record_id(value: str) -> str:
+    """Return the record id from a bare id or the last segment of a URL."""
+    value = value.strip()
+    if value.lower().startswith(("http://", "https://")):
+        value = value.partition("://")[2].partition("#")[0].partition("?")[0]
+        value = value.rstrip("/").rsplit("/", 1)[-1].strip()
+    return value
 
 
 class DoajResourceClient[E: BaseModel](ResourceClient[E]):
@@ -107,6 +121,29 @@ class DoajResourceClient[E: BaseModel](ResourceClient[E]):
         return value
 
     @override
+    async def batch_get(
+        self,
+        ids: Sequence[str],
+        *,
+        field: str = "id",
+        select: Sequence[str] | None = None,
+        batch_size: int | None = None,
+        concurrency: int = 4,
+        on_error: Literal["raise", "skip"] = "raise",
+        failures: list[tuple[dict[str, Any], Exception]] | None = None,
+    ) -> dict[str, E]:
+        """Not supported: DOAJ has no route that reads several records by id.
+
+        The generic ``batch_get`` would silently run an unfiltered match-all
+        search. Call :meth:`get_by_id` (or :meth:`get` for ISSN and DOI
+        lookups) per id instead.
+        """
+        raise ConfigurationError(
+            f"{type(self).__name__} has no batch route; call get_by_id(id) "
+            "(or get(identifier) for ISSN and DOI lookups) per id."
+        )
+
+    @override
     async def exists(self, id: str | int) -> bool:
         """Return ``True`` when the identifier matches a record.
 
@@ -121,15 +158,29 @@ class DoajResourceClient[E: BaseModel](ResourceClient[E]):
     async def get_by_id(self, id: str) -> E:
         """Return the full record behind a DOAJ record id.
 
-        A search result carries the id as ``id``. The record route adds
-        fields that the search result lacks, such as ``es_type`` and the
-        editorial flags in ``admin``. Raises ``NotFoundError`` when no
+        The record id is the hexadecimal ``id`` of a search result, such as
+        ``2fdf1470373343b7bd4f825179c685f5``; a ``doaj.org`` URL is accepted
+        and its last path segment is taken. A search result carries fewer
+        fields than the record route answers, such as ``es_type`` and the
+        editorial flags in ``admin``. An ISSN or a DOI is not a record id:
+        passing one raises ``ConfigurationError`` that points to
+        :meth:`get`, before any request. Raises ``NotFoundError`` when no
         record has the id and ``ConfigurationError`` when the id is blank.
         """
-        id = id.strip()
+        id = _record_id(id)
         if not id:
             raise ConfigurationError(
                 f"{type(self).__name__}.get_by_id requires a non-empty id."
+            )
+        if ISSN_SHAPE.match(id):
+            raise ConfigurationError(
+                f"{id!r} is an ISSN, not a DOAJ record id; call get({id!r}) "
+                "to look the journal up by identifier."
+            )
+        if _DOI_SHAPE.match(id):
+            raise ConfigurationError(
+                f"{id!r} is a DOI, not a DOAJ record id; call get({id!r}) "
+                "to look the article up by identifier."
             )
         response = await self._client.request(
             "GET", f"{self.record_path}/{quote(id, safe='')}"

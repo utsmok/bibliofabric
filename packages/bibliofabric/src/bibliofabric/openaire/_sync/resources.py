@@ -9,7 +9,13 @@ from urllib.parse import quote
 
 from pydantic import BaseModel
 
-from bibliofabric import OnError, SyncBaseApiClient, SyncResourceClient, validate_model
+from bibliofabric import (
+    OnError,
+    SyncBaseApiClient,
+    SyncResourceClient,
+    unsupported_operation,
+    validate_model,
+)
 from bibliofabric._sync._concurrency import run_bounded
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.ids import is_doi, normalize_doi, normalize_orcid
@@ -292,8 +298,8 @@ class SyncPersonsResource(SyncGraphResource[Person]):
     ) -> Person:
         """Accept ORCID-shaped ids by resolving them through ``ids.original``.
 
-        V4 has no by-id route and V3 takes internal OpenAIRE ids only, which
-        An ORCID-shaped id therefore resolves through the ``ids.original``
+        V4 has no by-id route and V3 takes internal OpenAIRE ids only. An
+        ORCID-shaped id therefore resolves through the ``ids.original``
         filter; internal ids keep the V3 by-id route. Raises
         :class:`NotFoundError` when no person record matches.
         """
@@ -323,7 +329,7 @@ class SyncPersonsResource(SyncGraphResource[Person]):
 
     def batch_get_by_orcid(
         self,
-        orcids: list[str] | tuple[str, ...],
+        orcids: Sequence[str],
         *,
         batch_size: int | None = None,
         concurrency: int = 4,
@@ -363,6 +369,10 @@ class SyncLinksResource(SyncResourceClient[Relation]):
     shift and relations can be skipped or duplicated. The iterator stops on an
     empty page or when the reported total has been fetched, which bounds the
     walk but cannot remove that upstream hazard.
+
+    Relation records carry no id and the route has no by-id form, so
+    ``get``, ``exists``, and ``batch_get`` raise :class:`ConfigurationError`;
+    reach this route through ``client.research_products.search_links()``.
     """
 
     path = "v3/research-products/links"
@@ -370,6 +380,14 @@ class SyncLinksResource(SyncResourceClient[Relation]):
     dialect = LINKS_DIALECT
     filters_model = LinksFilters
     batch_size = 0
+
+    get = unsupported_operation("get", use="client.research_products.search_links()")
+    exists = unsupported_operation(
+        "exists", use="client.research_products.search_links()"
+    )
+    batch_get = unsupported_operation(
+        "batch_get", use="client.research_products.search_links()"
+    )
 
     def get_relations_info(self) -> list[RelationInfo]:
         """Return the relation types the links endpoint can produce."""
@@ -454,7 +472,7 @@ class SyncResearchProductsResource(SyncGraphResource[ResearchProduct]):
 
     def batch_get_by_doi(
         self,
-        dois: list[str] | tuple[str, ...],
+        dois: Sequence[str],
         *,
         batch_size: int | None = None,
         concurrency: int = 4,

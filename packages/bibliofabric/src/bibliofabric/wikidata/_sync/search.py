@@ -33,10 +33,11 @@ class SearchSyncClient(WikidataResourceSyncClient[EntitySearchResult]):
     path = "w/api.php"
     model = EntitySearchResult
 
-    # ``wbsearchentities`` searches; it has no per-id route.
-    batch_size = 0
-    get = unsupported_operation("get")
-    exists = unsupported_operation("exists")
+    # ``wbsearchentities`` searches; it has no per-id route, and entities
+    # are fetched through ``wbgetentities``.
+    get = unsupported_operation("get", use="client.entities.get(id)")
+    exists = unsupported_operation("exists", use="client.entities.exists(id)")
+    batch_get = unsupported_operation("batch_get", use="client.entities.batch_get(ids)")
 
     @override
     def default_params(self) -> Mapping[str, Any]:

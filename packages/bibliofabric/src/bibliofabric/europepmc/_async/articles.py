@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from bibliofabric import attached_request, unsupported_operation, validate_model
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric.ids import normalize_pmcid, normalize_pmid
 from bibliofabric.paging import Page
 
 from ..models import (
@@ -23,27 +24,87 @@ from ..models import (
 )
 from .resources import EUROPEPMC_LIST_DIALECT, EuropepmcResourceClient
 
+_PMID_URL_HOSTS = (
+    "pubmed.ncbi.nlm.nih.gov/",
+    "www.ncbi.nlm.nih.gov/pubmed/",
+)
+_PMC_URL_HOSTS = (
+    "pmc.ncbi.nlm.nih.gov/articles/",
+    "www.ncbi.nlm.nih.gov/pmc/articles/",
+)
+
+
+def _article_id_from_url(text: str) -> tuple[str, str]:
+    """Return the ``(source, id)`` pair a copied article URL points at.
+
+    Accepts Europe PMC article and abstract links
+    (``https://europepmc.org/article/MED/23903748``), PubMed article links
+    such as ``https://pubmed.ncbi.nlm.nih.gov/23903748/`` (source ``MED``),
+    and PubMed Central links such as
+    ``https://pmc.ncbi.nlm.nih.gov/articles/PMC4221854/`` (source ``PMC``).
+    """
+    lowered = text.lower()
+    if "europepmc.org/" in lowered:
+        tail = text[lowered.index("europepmc.org/") + len("europepmc.org/") :]
+        parts = [part for part in tail.split("/") if part]
+        if parts and parts[0].lower() in ("article", "abstract"):
+            parts = parts[1:]
+        match parts:
+            case [source, bare]:
+                return source.upper(), bare
+        raise ConfigurationError(
+            f"Cannot read a source and id from the Europe PMC URL {text!r}; "
+            "expected the /article/{source}/{id} path form."
+        )
+    if any(host in lowered for host in _PMID_URL_HOSTS):
+        bare = normalize_pmid(text)
+        if bare.isdigit():
+            return "MED", bare
+    elif any(host in lowered for host in _PMC_URL_HOSTS):
+        bare = normalize_pmcid(text)
+        if bare.upper().startswith("PMC"):
+            return "PMC", bare
+    raise ConfigurationError(
+        f"{text!r} is not a Europe PMC, PubMed, or PubMed Central article "
+        "URL this client can read."
+    )
+
 
 def split_article_id(id: str) -> tuple[str, str]:
-    """Split ``"MED:23903748"`` or ``"MED/23903748"`` into source and id.
+    """Split an article id into its source code and bare id.
+
+    Accepts the combined forms ``MED:23903748`` and ``MED/23903748``, a bare
+    accession whose source code the value itself carries
+    (``PMC13810549``), and copied article URLs (see
+    :func:`_article_id_from_url`).
 
     Raises:
-        ConfigurationError: when the id carries no source part. Europe PMC
-            answers a source-less id only through the search route.
+        ConfigurationError: when the id carries no source. Europe PMC
+            answers a source-less id (a bare PMID such as ``23903748``)
+            only through the search route; search it with
+            ``client.search.search(query="EXT_ID:23903748")``.
     """
-    text = str(id)
+    text = str(id).strip()
+    if "://" in text:
+        return _article_id_from_url(text)
     if ":" in text:
         source, _, bare = text.partition(":")
     elif "/" in text:
         source, _, bare = text.partition("/")
+    elif text.startswith(("PMC", "pmc")) and text[3:].isdigit():
+        return "PMC", text
     else:
         raise ConfigurationError(
-            f"Europe PMC article ids must look like 'MED:23903748', got {text!r}."
+            f"Europe PMC article ids must name their source, as in "
+            f"'MED:23903748' or 'PMC13810549', got {text!r}. Search a "
+            f"source-less id with client.search.search(query='EXT_ID:{text}')."
         )
     source = source.strip().upper()
     if not source or not bare.strip():
         raise ConfigurationError(
-            f"Europe PMC article ids must look like 'MED:23903748', got {text!r}."
+            f"Europe PMC article ids must name their source, as in "
+            f"'MED:23903748' or 'PMC13810549', got {text!r}. Search a "
+            f"source-less id with client.search.search(query='EXT_ID:{text}')."
         )
     return source, bare.strip()
 
@@ -70,22 +131,27 @@ def _id_path(id: str) -> str:
 class ArticlesClient(EuropepmcResourceClient[SearchResult]):
     """Client for the article routes: ``/article/{source}/{id}`` and friends.
 
-    ``get("MED:23903748")`` returns the ``resultType=core`` record. The
-    sibling routes (references, citations, database links, XML full text,
-    and more) hang off the same resource as named methods; the list routes
-    reuse the framework paging support. The ``/article`` path itself serves
-    no query route, so the framework search entry points are disabled.
+    ``get("MED:23903748")`` returns the ``resultType=core`` record. Ids
+    accept the combined forms (``MED:23903748``, ``MED/23903748``), bare
+    accessions such as ``PMC13810549``, and copied article URLs (Europe PMC,
+    PubMed, and PubMed Central links). The sibling routes (references,
+    citations, database links, XML full text, and more) hang off the same
+    resource as named methods; the list routes reuse the framework paging
+    support. The ``/article`` path itself serves no query route, so the
+    framework search entry points are disabled; ``client.search`` runs
+    queries.
     """
 
     path = "article"
     model = SearchResult
     batch_size = 0
 
-    search = unsupported_operation("search")
-    iterate = unsupported_operation("iterate")
-    collect = unsupported_operation("collect")
-    first = unsupported_operation("first")
-    count = unsupported_operation("count")
+    # The /article path serves no query route; search lives on client.search.
+    search = unsupported_operation("search", use="client.search.search(query=...)")
+    iterate = unsupported_operation("iterate", use="client.search.iterate(query=...)")
+    collect = unsupported_operation("collect", use="client.search.collect(query=...)")
+    first = unsupported_operation("first", use="client.search.first(query=...)")
+    count = unsupported_operation("count", use="client.search.count(query=...)")
 
     @override
     def item_path(self, id: str | int) -> str:

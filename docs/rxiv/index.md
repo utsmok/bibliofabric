@@ -77,7 +77,7 @@ These routes page by an offset in the path, so they do not use the generic `sear
 | `client.funders` | `Preprint` | `search(server, ror_id, start, end, category=)`, `iterate(...)`, `collect(...)` |
 | `client.statistics` | `ContentStatistic` / `UsageStatistic` | `content(interval)`, `usage(server, interval)` |
 
-`server` is `biorxiv` or `medrxiv` everywhere. Dates are `YYYY-MM-DD` strings or `date` and `datetime` objects. `get()` accepts the preprint DOI and, on `published`, the journal DOI too. The helpers `date_range()` and `server_segment()` build path segments if you need them.
+`server` is `biorxiv` or `medrxiv` everywhere. Dates are `YYYY-MM-DD` strings or `date` and `datetime` objects. `get()` accepts the preprint DOI and, on `published`, the journal DOI too; the DOI may be pasted as a `doi.org` URL or as the content page URL of bioRxiv or medRxiv (for example `https://www.biorxiv.org/content/10.1101/339747v1.full`), version suffix included. A content URL names its server, so the `server` argument of `get()` may stay unset; without it the DOI is looked up on bioRxiv. The helpers `date_range()` and `server_segment()` build path segments if you need them.
 
 ## Examples
 

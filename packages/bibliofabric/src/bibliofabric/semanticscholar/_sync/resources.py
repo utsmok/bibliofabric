@@ -45,6 +45,33 @@ def id_path(id: str) -> str:
     return quote(text, safe="")
 
 
+_SITE_URL_PREFIXES = (
+    "https://www.semanticscholar.org/",
+    "http://www.semanticscholar.org/",
+    "https://semanticscholar.org/",
+    "http://semanticscholar.org/",
+)
+
+
+def strip_site_url(value: str) -> str:
+    """Return the id from a semanticscholar.org paper or author URL.
+
+    The id is the last path segment: the hex id of a paper URL
+    (``/paper/<slug>/<id>``) or the numeric id of an author URL
+    (``/author/<slug>/<id>``). Any other value comes back stripped but
+    otherwise unchanged, so prefixed ids such as ``URL:https://example.org``
+    are never touched.
+    """
+    text = value.strip()
+    for prefix in _SITE_URL_PREFIXES:
+        if text.lower().startswith(prefix):
+            path = text[len(prefix) :].split("?", 1)[0].split("#", 1)[0]
+            segments = [segment for segment in path.split("/") if segment]
+            if segments:
+                return segments[-1]
+    return text
+
+
 def batch_records(response: httpx.Response, body: Any, route: str) -> list[Any]:
     """Return the records of a batch POST body.
 
@@ -150,8 +177,8 @@ class SemanticScholarResourceSyncClient[E: BaseModel](SyncResourceClient[E]):
 
     @override
     def normalize_id(self, value: str) -> str:
-        """Return the id without surrounding whitespace; ids are exact strings."""
-        return value.strip()
+        """Unwrap site URLs; every other id keeps its prefix and case."""
+        return strip_site_url(value)
 
     @override
     def batch_get(
@@ -188,4 +215,5 @@ __all__ = [
     "batch_records",
     "fetch_list_page",
     "id_path",
+    "strip_site_url",
 ]

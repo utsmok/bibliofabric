@@ -23,7 +23,7 @@ print(journal.title, "-", journal.publisher_name, journal.issns)
 PLoS ONE - Public Library of Science (PLoS) ['1932-6203']
 ```
 
-`get()` runs the search route with the `issn:` clause and accepts the grouped (`1932-6203`) and the compact (`19326203`) spelling and an ISSN URL such as `https://portal.issn.org/resource/ISSN/1932-6203`. The clause matches the print and the electronic ISSN, because DOAJ indexes both in one field. An ISSN that no journal carries raises `NotFoundError`, and `exists()` returns `False` for it.
+`get()` runs the search route with the `issn:` clause and accepts the grouped (`1932-6203`), the compact (`19326203`), and the printed (`ISSN 1932-6203`) spelling, an ISSN URL such as `https://portal.issn.org/resource/ISSN/1932-6203`, and the public DOAJ journal page `https://doaj.org/toc/1932-6203`. The clause matches the print and the electronic ISSN, because DOAJ indexes both in one field. An ISSN that no journal carries raises `NotFoundError`, and `exists()` returns `False` for it.
 
 ## Get one journal by record id
 
@@ -44,7 +44,7 @@ print(
 2fdf1470373343b7bd4f825179c685f5 | journal | True | 2026-02-24T15:59:14Z
 ```
 
-`get_by_id()` runs the record route with the DOAJ record id that every search result carries as `id`. The record holds the fields of a search result plus `es_type`, `last_manual_update`, and `in_doaj` inside `admin`. An id without a record raises `NotFoundError`.
+`get_by_id()` runs the record route with the DOAJ record id that every search result carries as `id`. The id can be pasted as a `doaj.org` URL; the client takes its last path segment. The record holds the fields of a search result plus `es_type`, `last_manual_update`, and `in_doaj` inside `admin`. An id without a record raises `NotFoundError`. An ISSN or a DOI is not a record id: passing one raises `ConfigurationError` that points to `get()`.
 
 ## Search
 

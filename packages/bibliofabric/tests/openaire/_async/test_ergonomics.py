@@ -5,6 +5,7 @@ import pytest
 from bibliofabric.openaire import (
     RELATION_INVERSES,
     ConfigurationError,
+    LinksResource,
     NotFoundError,
     relation_inverse,
 )
@@ -185,3 +186,14 @@ async def test_get_still_accepts_internal_ids(httpx_mock, client):
         "/v3/research-products/doi_dedup___::f1fa2076e55135dec9460db8704912d7"
     )
     assert record.id
+
+
+async def test_links_resource_by_id_methods_raise_without_request(httpx_mock, client):
+    links = LinksResource(client)
+    with pytest.raises(ConfigurationError, match="search_links"):
+        await links.get("rel::1")
+    with pytest.raises(ConfigurationError, match="search_links"):
+        await links.exists("rel::1")
+    with pytest.raises(ConfigurationError, match="search_links"):
+        await links.batch_get(["rel::1"])
+    assert httpx_mock.get_requests() == []

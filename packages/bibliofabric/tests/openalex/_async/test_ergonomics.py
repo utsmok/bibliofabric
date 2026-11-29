@@ -3,7 +3,9 @@ and works.oa_pdf_urls."""
 
 import json
 
-from bibliofabric.openalex import Link, LocationRecord
+import pytest
+
+from bibliofabric.openalex import ConfigurationError, Link, LocationRecord
 
 from ..conftest import envelope, load_fixture
 
@@ -89,6 +91,51 @@ async def test_links_target_sends_target_filter(client, httpx_mock):
     edges = await client.links.target("W2741809807", limit=5)
     assert last_params(httpx_mock)["filter"] == "target:W2741809807"
     assert edges[0].origin == LINKS_PAGE["results"][0]["origin"]
+
+
+# --- /links guards: the route only answers work-scoped list reads ------
+async def test_links_get_exists_batch_get_raise_without_request(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="links\\.(origin|target)\\(\\)"):
+        await client.links.get("L1")
+    with pytest.raises(ConfigurationError, match="links\\.(origin|target)\\(\\)"):
+        await client.links.exists("L1")
+    with pytest.raises(ConfigurationError, match="links\\.(origin|target)\\(\\)"):
+        await client.links.batch_get(["L1"])
+    assert httpx_mock.get_requests() == []
+
+
+async def test_links_aggregations_and_sample_raise(client, httpx_mock):
+    with pytest.raises(
+        ConfigurationError, match="does not support (iterate_)?group_by"
+    ):
+        await client.links.group_by("link_type")
+    with pytest.raises(
+        ConfigurationError, match="does not support (iterate_)?group_by"
+    ):
+        async for _bucket in client.links.iterate_group_by("link_type"):
+            pass
+    with pytest.raises(ConfigurationError, match="does not support sample"):
+        await client.links.sample(10)
+    assert httpx_mock.get_requests() == []
+
+
+async def test_links_list_reads_require_origin_or_target(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="origin or target filter"):
+        await client.links.search()
+    with pytest.raises(ConfigurationError, match="origin or target filter"):
+        await client.links.count()
+    with pytest.raises(ConfigurationError, match="origin or target filter"):
+        await client.links.first()
+    with pytest.raises(ConfigurationError, match="origin or target filter"):
+        [edge async for edge in client.links.iterate()]
+    assert httpx_mock.get_requests() == []
+
+
+async def test_links_list_reads_pass_with_origin_filter(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([LINKS_PAGE["results"][0]], count=1))
+    page = await client.links.search({"origin": "W2741809807"})
+    assert last_params(httpx_mock)["filter"] == "origin:W2741809807"
+    assert page.results[0].origin == LINKS_PAGE["results"][0]["origin"]
 
 
 # --- rerank -----------------------------------------------------------

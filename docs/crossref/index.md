@@ -11,7 +11,7 @@ The API works without credentials. Two optional credentials raise your rate limi
 | Polite pool email | `CrossrefClient(mailto=...)` or `CROSSREF_MAILTO` | Sent as a `mailto` query parameter; Crossref asks for a contact email |
 | Metadata Plus key | `CrossrefClient(plus_token=...)` or `CROSSREF_PLUS_TOKEN` | Sent as a `crossref-api-key` header; the highest rate limits |
 
-A `plus_token` replaces `mailto` when both are set. Without credentials the client runs in the public pool at 1 request per second for list routes. The settings class `CrossrefSettings` reads both from the environment; see [Settings](../guide/settings.md).
+A `plus_token` replaces `mailto` when both are set. Without credentials the client runs in the public pool at 1 request per second for list routes. The settings class `CrossrefSettings` reads both from the environment; see [Settings](../guide/settings.md). The constructor also takes `http_client=` for a caller-owned `httpx.AsyncClient`; the caller keeps ownership and closes it.
 
 ## Quick start
 

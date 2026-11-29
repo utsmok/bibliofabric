@@ -89,7 +89,22 @@ class CrossrefSyncClient(SyncBaseApiClient):
         plus_token: str | None = None,
         base_url: str | None = None,
         auth_strategy: AuthStrategy | None = None,
+        http_client: httpx.Client | None = None,
     ) -> None:
+        """Build the client.
+
+        Args:
+            settings: Settings instance; ``None`` loads from the environment.
+            mailto: Contact address; overrides the settings value, selects
+                the polite pool, and lands in the ``User-Agent``.
+            plus_token: Metadata Plus key; overrides the settings value and
+                is sent as a bearer token.
+            base_url: API base URL override (testing).
+            auth_strategy: Fully custom auth strategy; takes precedence over
+                ``mailto`` and ``plus_token``.
+            http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
+                retains ownership and is responsible for closing it).
+        """
         resolved = settings or get_settings()
         mailto = mailto or resolved.mailto
         plus_token = plus_token or resolved.plus_token
@@ -131,6 +146,7 @@ class CrossrefSyncClient(SyncBaseApiClient):
             settings=resolved,
             unwrapper=CrossrefUnwrapper(),
             auth=auth,
+            http_client=http_client,
         )
         self._last_pool: str | None = None
         self._last_rate_limit_headers: dict[str, str] = {}

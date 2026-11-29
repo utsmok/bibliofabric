@@ -67,7 +67,7 @@ Nature. - medium:Print
 
 | Attribute | Returns | Methods |
 |---|---|---|
-| `client.records` | `IssnRecord` | `get`, `raw`, `exists`; the inherited `search`, `iterate`, `collect`, `first`, `count`, and `batch_get` raise `ConfigurationError` because the Portal has no list route |
+| `client.records` | `IssnRecord` | `get`, `raw`, `exists`; the inherited `search`, `iterate`, `collect`, `first`, and `count` raise `ConfigurationError` naming the `client.search` method to use instead, and `batch_get` raises `ConfigurationError` because the Portal has no list route |
 | `client.issn_l` | `IssnLRecord` | `get`, `raw`, `exists` (accept any member ISSN of a cluster), plus `download_table()` |
 | `client.search` | `SearchPage` of `SearchHit` | `page`, `iterate`, `count`; a scrape of the Portal's HTML result page |
 | `client.ltwa` | `LtwaPage` of `LtwaEntry` | `page`, `iterate`; a scrape of the abbreviation table |

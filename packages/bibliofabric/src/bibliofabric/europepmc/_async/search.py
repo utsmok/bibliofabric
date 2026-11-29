@@ -52,11 +52,16 @@ class SearchClient(EuropepmcResourceClient[SearchResult]):
 
     path = "search"
     model = SearchResult
-    batch_size = 0
     dialect = EUROPEPMC_DIALECT
-    # Europe PMC serves no HEAD /search/{id} route and no /search/{id} route.
-    exists = unsupported_operation("exists")
-    get = unsupported_operation("get")
+    # The /search route serves no /search/{id} route and no HEAD variant;
+    # article records live on the /article/{source}/{id} routes.
+    exists = unsupported_operation("exists", use="client.articles.exists(id)")
+    get = unsupported_operation("get", use="client.articles.get(id)")
+    # A batch would need an id-list route; the search query can match ids.
+    batch_get = unsupported_operation(
+        "batch_get",
+        use="client.search.search(query='(EXT_ID:id1 OR EXT_ID:id2)')",
+    )
 
     @override
     async def search(

@@ -12,22 +12,36 @@ import re
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.ids import is_doi, normalize_doi, normalize_issn
 
-_ISSN_SHAPE = re.compile(r"^\d{4}-\d{3}[\dX]$")
+#: Shape of a normalized ISSN: four digits, a hyphen, then the check digit.
+ISSN_SHAPE = re.compile(r"^\d{4}-\d{3}[\dX]$")
+
+#: The public DOAJ journal page, whose path segment is the ISSN.
+_TOC_URL = re.compile(r"^https?://(?:www\.)?doaj\.org/toc/([^/?#]+)", re.IGNORECASE)
+
 _LUCENE_SPECIALS = '\\+-&|!(){}[]^"~*?:<>= '
+
+
+def _issn_value(issn: str) -> str:
+    """Return the ISSN part of a DOAJ journal URL, or the value itself."""
+    value = issn.strip()
+    if (match := _TOC_URL.match(value)) is not None:
+        return match.group(1)
+    return value
 
 
 def issn_query(issn: str) -> str:
     """Return the `issn:` clause for a journal ISSN.
 
     Accepts the grouped (``1932-6203``) and the compact (``19326203``)
-    spelling and an ISSN URL such as
-    ``https://portal.issn.org/resource/ISSN/1932-6203``. Anything that does
+    spelling, the printed ``ISSN 1932-6203`` word form, an ISSN Portal URL,
+    and the public DOAJ journal URL
+    (``https://doaj.org/toc/1932-6203``). Anything that does
     not normalize to an ISSN shape raises ``ConfigurationError``. The clause
     matches the print and the electronic ISSN of a journal, because DOAJ
     indexes both in one field.
     """
-    normalized = normalize_issn(issn)
-    if not _ISSN_SHAPE.match(normalized):
+    normalized = normalize_issn(_issn_value(issn))
+    if not ISSN_SHAPE.match(normalized):
         raise ConfigurationError(f"not a recognizable ISSN: {issn!r}")
     return f"issn:{normalized}"
 
@@ -51,4 +65,4 @@ def doi_query(doi: str) -> str:
     return f"doi:{quoted}"
 
 
-__all__ = ["doi_query", "issn_query"]
+__all__ = ["ISSN_SHAPE", "doi_query", "issn_query"]

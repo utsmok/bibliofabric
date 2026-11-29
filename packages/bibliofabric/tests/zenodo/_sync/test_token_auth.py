@@ -18,6 +18,17 @@ TOKEN_SETTINGS = ZenodoSettings(
     max_retry_wait=0.05,
     timeout=5.0,
 )
+NO_TOKEN_SETTINGS = ZenodoSettings(
+    _env_file=None,
+    api_token=None,
+    mailto=None,
+    user_agent=None,
+    max_requests_per_second=1_000_000.0,
+    max_concurrency=5,
+    max_retries=0,
+    max_retry_wait=0.05,
+    timeout=5.0,
+)
 
 
 def test_token_is_sent_as_a_bearer_header(httpx_mock):
@@ -45,3 +56,23 @@ def test_no_token_sends_no_authorization_header(settings, httpx_mock):
     request = httpx_mock.get_requests()[-1]
     assert "Authorization" not in request.headers
     assert request.url.params["size"] == "25"
+
+
+def test_api_token_kwarg_overrides_settings(httpx_mock):
+    httpx_mock.add_response(json=RECORD_PAYLOAD)
+    with ZenodoSyncClient(
+        settings=NO_TOKEN_SETTINGS, api_token="kwarg-token"
+    ) as client:
+        client.records.get(RECORD_ID)
+    request = httpx_mock.get_requests()[-1]
+    assert request.headers["Authorization"] == "Bearer kwarg-token"
+    assert client.records.dialect.max_page_size == 100
+
+
+def test_empty_api_token_kwarg_forces_anonymous_access(httpx_mock):
+    httpx_mock.add_response(json=RECORD_PAYLOAD)
+    with ZenodoSyncClient(settings=TOKEN_SETTINGS, api_token="") as client:
+        client.records.get(RECORD_ID)
+    request = httpx_mock.get_requests()[-1]
+    assert "Authorization" not in request.headers
+    assert client.records.dialect.max_page_size == 25

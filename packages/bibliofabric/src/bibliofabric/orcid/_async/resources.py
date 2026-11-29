@@ -169,11 +169,11 @@ class RecordClient(OrcidResourceClient[OrcidRecord]):
     model = OrcidRecord
     suffix = "record"
 
-    search = unsupported_operation("search")
-    iterate = unsupported_operation("iterate")
-    collect = unsupported_operation("collect")
-    first = unsupported_operation("first")
-    count = unsupported_operation("count")
+    search = unsupported_operation("search", use="client.record.get()")
+    iterate = unsupported_operation("iterate", use="client.record.get()")
+    collect = unsupported_operation("collect", use="client.record.get()")
+    first = unsupported_operation("first", use="client.record.get()")
+    count = unsupported_operation("count", use="client.record.get()")
 
     async def representation(self, orcid: str, accept: str = "application/xml") -> str:
         """Return the record in another representation as text.
@@ -197,11 +197,11 @@ class PersonClient(OrcidResourceClient[Person]):
     model = Person
     suffix = "person"
 
-    search = unsupported_operation("search")
-    iterate = unsupported_operation("iterate")
-    collect = unsupported_operation("collect")
-    first = unsupported_operation("first")
-    count = unsupported_operation("count")
+    search = unsupported_operation("search", use="client.person.get()")
+    iterate = unsupported_operation("iterate", use="client.person.get()")
+    collect = unsupported_operation("collect", use="client.person.get()")
+    first = unsupported_operation("first", use="client.person.get()")
+    count = unsupported_operation("count", use="client.person.get()")
 
     async def personal_details(self, orcid: str) -> PersonalDetails | None:
         """Fetch ``/{orcid}/personal-details``; ``None`` on a missing record."""
@@ -306,11 +306,11 @@ class ActivitiesClient(OrcidResourceClient[ActivitiesSummary]):
     model = ActivitiesSummary
     suffix = "activities"
 
-    search = unsupported_operation("search")
-    iterate = unsupported_operation("iterate")
-    collect = unsupported_operation("collect")
-    first = unsupported_operation("first")
-    count = unsupported_operation("count")
+    search = unsupported_operation("search", use="client.activities.get()")
+    iterate = unsupported_operation("iterate", use="client.activities.get()")
+    collect = unsupported_operation("collect", use="client.activities.get()")
+    first = unsupported_operation("first", use="client.activities.get()")
+    count = unsupported_operation("count", use="client.activities.get()")
 
     async def works(self, orcid: str) -> WorksSection | None:
         """Fetch ``/{orcid}/works``."""
@@ -560,8 +560,8 @@ class ExpandedSearchClient(OrcidResourceClient[ExpandedResult]):
     dialect = ORCID_SEARCH_DIALECT
     model = ExpandedResult
 
-    get = unsupported_operation("get")
-    exists = unsupported_operation("exists")
+    get = unsupported_operation("get", use="client.expanded_search.search()")
+    exists = unsupported_operation("exists", use="client.expanded_search.search()")
 
     @override
     async def search(self, filters=None, *, query=None, **kwargs):
@@ -625,8 +625,8 @@ class SolrSearchClient(OrcidResourceClient[SolrResult]):
     dialect = ORCID_SEARCH_DIALECT
     model = SolrResult
 
-    get = unsupported_operation("get")
-    exists = unsupported_operation("exists")
+    get = unsupported_operation("get", use="client.search.search()")
+    exists = unsupported_operation("exists", use="client.search.search()")
 
     @override
     async def search(self, filters=None, *, query=None, **kwargs):

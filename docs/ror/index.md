@@ -13,7 +13,9 @@ The API needs no credentials. The client paces itself to 6 requests per
 second with 5 concurrent requests, and its Zenodo requests run at one every
 2 seconds because the anonymous Zenodo search accepts 30 per minute. Tune
 both with `ROR_MAX_REQUESTS_PER_SECOND`, `ROR_MAX_CONCURRENCY`, and
-`ROR_RATE_LIMITS`; see the [settings guide](../guide/settings.md).
+`ROR_RATE_LIMITS`; see the [settings guide](../guide/settings.md). The
+constructor also takes a keyword-only `mailto=` contact address; it
+overrides `ROR_MAILTO` and appears in the `User-Agent` the client sends.
 
 ## Quick start
 

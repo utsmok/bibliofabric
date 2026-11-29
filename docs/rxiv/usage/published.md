@@ -10,7 +10,7 @@ client = RxivClient()
 
 ## Look up where a preprint was published
 
-`get()` accepts both the preprint DOI and the published DOI, and returns the link records. A DOI without a link raises `NotFoundError`.
+`get()` accepts both the preprint DOI and the published DOI, plus a `doi.org` or bioRxiv/medRxiv content page URL, and returns the link records. A DOI without a link raises `NotFoundError`.
 
 ```python
 page = await client.published.search("biorxiv", "2026-11-01", "2026-11-01")

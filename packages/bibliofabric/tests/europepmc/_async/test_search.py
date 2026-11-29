@@ -7,7 +7,7 @@ import pytest
 from bibliofabric.europepmc import SearchResult
 from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 
-from ..conftest import lite_record, load_fixture, search_envelope
+from ..conftest import core_record, lite_record, load_fixture, search_envelope
 
 
 async def test_search_sends_europepmc_params(httpx_mock, client):
@@ -213,22 +213,65 @@ async def test_iterate_post_limit_zero_sends_no_request(httpx_mock, client):
 
 
 def test_search_exists_is_unsupported(httpx_mock, client):
-    with pytest.raises(ConfigurationError, match="does not support exists"):
+    with pytest.raises(ConfigurationError, match="client.articles.exists"):
         client.search.exists("PMC13810549")
     assert httpx_mock.get_requests() == []
 
 
 def test_search_get_is_unsupported(httpx_mock, client):
-    with pytest.raises(ConfigurationError, match="does not support get"):
+    with pytest.raises(ConfigurationError, match="client.articles.get"):
         client.search.get("PMC13810549")
     assert httpx_mock.get_requests() == []
 
 
-def test_preprints_inherits_unsupported_exists_and_get(client):
-    with pytest.raises(ConfigurationError, match="does not support exists"):
-        client.preprints.exists("PPR324115")
-    with pytest.raises(ConfigurationError, match="does not support get"):
-        client.preprints.get("PPR324115")
+async def test_search_batch_get_is_unsupported(httpx_mock, client):
+    with pytest.raises(ConfigurationError, match="EXT_ID"):
+        await client.search.batch_get(["23903748"])
+    assert httpx_mock.get_requests() == []
+
+
+async def test_preprints_get_fetches_the_article_route(httpx_mock, client):
+    httpx_mock.add_response(json=core_record(record_id="PPR1380554", source="PPR"))
+
+    record = await client.preprints.get("PPR1380554")
+
+    request = httpx_mock.get_requests()[0]
+    assert request.url.path == "/europepmc/webservices/rest/article/PPR/PPR1380554"
+    assert request.url.params["resultType"] == "core"
+    assert record.id == "PPR1380554"
+
+
+@pytest.mark.parametrize(
+    "id",
+    [
+        "PPR:PPR1380554",
+        "PPR/PPR1380554",
+        "https://europepmc.org/article/PPR/PPR1380554",
+    ],
+)
+async def test_preprints_get_accepts_prefixed_and_url_ids(httpx_mock, client, id):
+    httpx_mock.add_response(json=core_record(record_id="PPR1380554", source="PPR"))
+
+    await client.preprints.get(id)
+
+    request = httpx_mock.get_requests()[0]
+    assert request.url.path == "/europepmc/webservices/rest/article/PPR/PPR1380554"
+
+
+async def test_preprints_get_rejects_another_source(client):
+    with pytest.raises(ConfigurationError, match="client.articles.get"):
+        await client.preprints.get("MED:23903748")
+
+
+async def test_preprints_exists_is_false_on_404(httpx_mock, client):
+    httpx_mock.add_response(status_code=404, json={"error": "not found"})
+    assert await client.preprints.exists("PPR1380554") is False
+
+
+async def test_preprints_batch_get_is_unsupported(httpx_mock, client):
+    with pytest.raises(ConfigurationError, match=r"get\(\) per id"):
+        await client.preprints.batch_get(["PPR1380554"])
+    assert httpx_mock.get_requests() == []
 
 
 async def test_iterate_post_negative_limit_raises(client):

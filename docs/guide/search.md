@@ -146,7 +146,7 @@ async with OrcidClient() as orcid:
 ```text
 string as filters: Got a string as filters ('crispr'). Pass search text as query='crispr'; filters takes a filter model or a mapping.
 no query support: TypesResource does not support free-text query (dialect.query_param is None and search_path is not overridden).
-no search route: PersonClient does not support search(): the upstream API has no route for it.
+no search route: PersonClient does not support search(): the upstream API has no route for it. Use client.person.get() instead.
 ```
 
 The same guard rejects `cursor=`, `page=`, `select=`, or `sort=` on a

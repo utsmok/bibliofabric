@@ -10,7 +10,7 @@ client = RxivClient()
 
 ## Get every version of one preprint
 
-`get()` returns all versions, oldest first. It accepts the preprint DOI; an unknown DOI raises `NotFoundError`. The DOI is percent-escaped in the path, so DOIs with parentheses also work.
+`get()` returns all versions, oldest first. It accepts the preprint DOI, a `doi.org` URL, and the content page URL of bioRxiv or medRxiv with its version suffix (for example `https://www.biorxiv.org/content/10.1101/339747v1`); the client strips the suffix because the API answers a version-suffixed DOI with `DOI not recognizable`. An unknown DOI raises `NotFoundError`. The DOI is percent-escaped in the path, so DOIs with parentheses also work.
 
 ```python
 versions = await client.details.get("10.1101/339747")
@@ -21,7 +21,7 @@ print([(v.version, v.date) for v in versions])
 [('1', '2018-06-05'), ('2', '2019-02-07'), ('3', '2019-02-07'), ('4', '2019-05-10')]
 ```
 
-Pass `server="medrxiv"` to look on medRxiv instead of bioRxiv.
+Pass `server="medrxiv"` to look on medRxiv instead of bioRxiv. A bioRxiv or medRxiv content URL names its server, so `server` may stay unset for those.
 
 ## List posts in a date window
 

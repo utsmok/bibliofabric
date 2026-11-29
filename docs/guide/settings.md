@@ -28,11 +28,12 @@ print(client.settings.timeout)
 5.0
 ```
 
-The settings live on the client as `client.settings`. Client constructors
-also take keyword shortcuts for the contact and credential fields, such as
-`mailto=` or `api_key=`, which override the settings object the same way.
-There are no constructor keywords for the other tunables; pass a settings
-object for those.
+The settings live on the client as `client.settings`. Every client
+constructor also takes `mailto=`, and a client with credentials takes each
+credential field as a keyword, such as `api_key=` on `OpenAlexClient` or
+`access_token=` on `OrcidClient`. A keyword overrides the settings object
+and the environment. There are no constructor keywords for the other
+tunables; pass a settings object for those.
 
 ## Fields every client shares
 

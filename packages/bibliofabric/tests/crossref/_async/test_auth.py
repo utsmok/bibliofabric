@@ -1,5 +1,7 @@
 """Credential wiring: what each credential form puts on the wire."""
 
+import httpx
+
 from bibliofabric.auth import StaticTokenAuth
 from bibliofabric.crossref import CrossrefClient, CrossrefSettings, get_settings
 
@@ -259,3 +261,14 @@ async def test_request_forwards_follow_redirects(httpx_mock):
         assert followed.status_code == 200
         assert httpx_mock.get_requests()[2].url.path == "/v1/journals"
         assert len(httpx_mock.get_requests()) == 3
+
+
+async def test_injected_http_client_is_used_and_kept_open(httpx_mock):
+    httpx_mock.add_response(json=EMPTY)
+    shared = httpx.AsyncClient()
+    async with CrossrefClient(settings=settings(), http_client=shared) as client:
+        await client.works.search()
+    assert httpx_mock.get_requests()[-1].url.path == "/v1/works"
+    # A caller-owned client must remain open after aclose().
+    assert not shared.is_closed
+    await shared.aclose()

@@ -46,6 +46,16 @@ upstream route, so the client percent-escapes the DOI segment of
 `details.get()` and `published.get()` paths. Empty DOIs and ROR ids raise
 `ConfigurationError` before a request.
 
+## The details and pub routes reject version-suffixed DOIs
+
+The content pages of bioRxiv and medRxiv carry the DOI with a version
+suffix (`https://www.biorxiv.org/content/10.1101/339747v1`), but the
+`details` and `pub` routes answer that DOI with `DOI not recognizable`
+(verified 2026-11-29). `details.get()` and `published.get()` strip the
+suffix and the page decorations (`.full`, `.full.pdf`, `.abstract`)
+before they build the path, so a pasted content URL works. A content URL
+also names its server, which `get()` uses when `server` is not passed.
+
 ## No published rate limit
 
 The API publishes no rate limit. The client defaults to one request per

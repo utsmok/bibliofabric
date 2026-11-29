@@ -62,10 +62,9 @@ class OpenAireClient(BaseApiClient):
 
     Entity resources are available as typed attributes; single-entity lookups
     go through the V3 by-id routes because V4 has none. Authentication
-    resolves in the constructor: set ``refresh_token`` /
-    ``refresh_token`` for OAuth2 refresh-token access, or set both
-    ``client_id`` and ``client_secret`` (settings,
-    ``OPENAIRE_CLIENT_ID`` / ``OPENAIRE_CLIENT_SECRET``, or
+    resolves in the constructor: set ``refresh_token`` for OAuth2
+    refresh-token access, or set both ``client_id`` and ``client_secret``
+    (settings, ``OPENAIRE_CLIENT_ID`` / ``OPENAIRE_CLIENT_SECRET``, or
     ``client_id`` / ``client_secret``) for OAuth2 client-credentials access
     against the Keycloak token endpoint; partial client credentials raise
     :class:`ConfigurationError`, and without credentials the client is

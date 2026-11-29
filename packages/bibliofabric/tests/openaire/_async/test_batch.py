@@ -94,3 +94,13 @@ async def test_batch_get_by_orcid_matches_pid_field(httpx_mock, client):
     fetched = await client.persons.batch_get_by_orcid(["0000-0002-5965-6560"])
     assert list(fetched) == ["0000-0002-5965-6560"]
     assert fetched["0000-0002-5965-6560"].id == "person::1"
+
+
+async def test_batch_get_by_doi_accepts_tuple(httpx_mock, client):
+    record = load("rp_by_id.json")
+    record["pids"] = [{"scheme": "doi", "value": "10.1234/abc"}]
+    httpx_mock.add_response(**json_response(_page_of([record])))
+    fetched = await client.research_products.batch_get_by_doi(("10.1234/abc",))
+    params = params_of(httpx_mock.get_request())
+    assert params["filter"] == "ids.doi:10.1234/abc"
+    assert list(fetched) == ["10.1234/abc"]

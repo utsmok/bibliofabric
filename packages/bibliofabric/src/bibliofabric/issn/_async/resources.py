@@ -69,11 +69,11 @@ class IssnResourceClient[E: BaseModel](ResourceClient[E]):
             return False
         return True
 
-    search = unsupported_operation("search")
-    iterate = unsupported_operation("iterate")
-    collect = unsupported_operation("collect")
-    first = unsupported_operation("first")
-    count = unsupported_operation("count")
+    search = unsupported_operation("search", use="client.search.page()")
+    iterate = unsupported_operation("iterate", use="client.search.iterate()")
+    collect = unsupported_operation("collect", use="list(client.search.iterate())")
+    first = unsupported_operation("first", use="next(client.search.iterate())")
+    count = unsupported_operation("count", use="client.search.count()")
 
     @staticmethod
     def _reject_select(select: Any) -> None:

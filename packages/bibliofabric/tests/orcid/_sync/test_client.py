@@ -117,3 +117,53 @@ def test_failed_token_mint_raises_auth_error(httpx_mock, settings):
             client.record.get(ORCID_ID)
     finally:
         client.close()
+
+
+def test_access_token_shortcut_sends_bearer(httpx_mock, settings):
+    httpx_mock.add_response(json=RECORD)
+    with OrcidSyncClient(settings=settings, access_token="kwarg-token") as client:
+        client.record.get(ORCID_ID)
+    assert httpx_mock.get_requests()[0].headers["authorization"] == "Bearer kwarg-token"
+
+
+def test_client_credential_shortcuts_mint_a_token(httpx_mock, settings):
+    httpx_mock.add_response(
+        url=TOKEN_URL,
+        method="POST",
+        json={
+            "access_token": "minted-token",
+            "token_type": "bearer",
+            "expires_in": 631138518,
+            "scope": "/read-public",
+        },
+    )
+    httpx_mock.add_response(json=RECORD)
+    with OrcidSyncClient(
+        settings=settings, client_id="APP-2", client_secret="app-secret"
+    ) as client:
+        client.record.get(ORCID_ID)
+    hosts = [r.url.host for r in httpx_mock.get_requests()]
+    assert hosts == ["orcid.org", "pub.orcid.org"]
+    api_request = httpx_mock.get_requests()[1]
+    assert api_request.headers["authorization"] == "Bearer minted-token"
+
+
+def test_access_token_shortcut_wins_over_credential_shortcuts(httpx_mock, settings):
+    httpx_mock.add_response(json=RECORD)
+    with OrcidSyncClient(
+        settings=settings,
+        access_token="held-token",
+        client_id="APP-2",
+        client_secret="app-secret",
+    ) as client:
+        client.record.get(ORCID_ID)
+    assert [r.url.host for r in httpx_mock.get_requests()] == ["pub.orcid.org"]
+    assert httpx_mock.get_requests()[0].headers["authorization"] == "Bearer held-token"
+
+
+def test_mailto_sets_user_agent(httpx_mock, settings):
+    httpx_mock.add_response(json=RECORD)
+    with OrcidSyncClient(settings=settings, mailto="x@example.org") as client:
+        client.record.get(ORCID_ID)
+    agent = httpx_mock.get_requests()[0].headers["user-agent"]
+    assert "mailto:x@example.org" in agent

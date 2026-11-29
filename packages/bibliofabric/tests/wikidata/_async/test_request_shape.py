@@ -1,5 +1,7 @@
 """Outgoing request shape: paths, parameters, batching, paging, guards."""
 
+import re
+
 import pytest
 
 from bibliofabric.exceptions import (
@@ -537,18 +539,33 @@ async def test_claim_helpers_expose_models(client, httpx_mock):
 
 
 @pytest.mark.parametrize(
-    "call",
+    ("call", "hint"),
     [
-        lambda entities: entities.search("douglas"),
-        lambda entities: entities.iterate(query="douglas"),
-        lambda entities: entities.collect(query="douglas"),
-        lambda entities: entities.first(query="douglas"),
-        lambda entities: entities.count(query="douglas"),
+        (
+            lambda entities: entities.search("douglas"),
+            "client.search.search(query=...)",
+        ),
+        (
+            lambda entities: entities.iterate(query="douglas"),
+            "client.search.iterate(query=...) or iterate_ids(ids)",
+        ),
+        (
+            lambda entities: entities.collect(query="douglas"),
+            "client.search.collect(query=...) or iterate_ids(ids)",
+        ),
+        (
+            lambda entities: entities.first(query="douglas"),
+            "client.search.first(query=...)",
+        ),
+        (
+            lambda entities: entities.count(query="douglas"),
+            "client.search.count(query=...)",
+        ),
     ],
     ids=["search", "iterate", "collect", "first", "count"],
 )
-async def test_entities_rejects_search_entry_points(client, httpx_mock, call):
-    with pytest.raises(ConfigurationError, match="Client does not support"):
+async def test_entities_rejects_search_entry_points(client, httpx_mock, call, hint):
+    with pytest.raises(ConfigurationError, match=re.escape(hint)):
         call(client.entities)
     assert httpx_mock.get_requests() == []
 
@@ -571,19 +588,19 @@ async def test_entities_exists_false_on_no_such_entity(client, httpx_mock):
 
 
 async def test_search_get_unsupported(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="Client does not support get"):
+    with pytest.raises(ConfigurationError, match="client.entities.get"):
         client.search.get("Q42")
     assert httpx_mock.get_requests() == []
 
 
 async def test_search_exists_unsupported(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="Client does not support exists"):
+    with pytest.raises(ConfigurationError, match="client.entities.exists"):
         client.search.exists("Q42")
     assert httpx_mock.get_requests() == []
 
 
-async def test_search_batch_get_disabled(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="batch_size=0"):
+async def test_search_batch_get_unsupported(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="client.entities.batch_get"):
         await client.search.batch_get(["Q42"])
     assert httpx_mock.get_requests() == []
 

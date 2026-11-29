@@ -40,7 +40,7 @@ with EuropePmcSyncClient() as client:
 ```
 
 ```text
-ArticlesSyncClient does not support search(): the upstream API has no route for it.
+ArticlesSyncClient does not support search(): the upstream API has no route for it. Use client.search.search(query=...) instead.
 ```
 
 [Page through results](paging.md) and [Search and filter](search.md) cover

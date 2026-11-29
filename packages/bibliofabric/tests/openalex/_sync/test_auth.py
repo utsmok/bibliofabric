@@ -149,3 +149,11 @@ def test_rate_class_routes_semantic_search(client):
     )
     assert client.rate_class(normal) == "default"
     assert client.rate_class(semantic) == "semantic"
+
+
+def test_mailto_kwarg_lands_in_user_agent(settings, httpx_mock):
+    httpx_mock.add_response(json=entity("W1"))
+    with OpenAlexSyncClient(settings=settings, mailto="x@example.org") as keyed:
+        keyed.works.get("W1")
+    user_agent = httpx_mock.get_requests()[0].headers["user-agent"]
+    assert "mailto:x@example.org" in user_agent

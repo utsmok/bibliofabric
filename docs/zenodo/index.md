@@ -4,7 +4,7 @@ The Zenodo client (`bibliofabric.zenodo`) is a Python client for the [Zenodo RES
 
 ## Credentials
 
-Public reads need no token. The optional `ZENODO_API_TOKEN` environment variable raises the page size cap from 25 to 100 and unlocks private record reads; the client sends it as an `Authorization: Bearer` header. See [settings](../guide/settings.md) for the `ZENODO_` variables.
+Public reads need no token. The optional `ZENODO_API_TOKEN` environment variable raises the page size cap from 25 to 100 and unlocks private record reads; the client sends it as an `Authorization: Bearer` header. You can also pass both values as constructor arguments, `ZenodoClient(api_token=...)` and `ZenodoClient(mailto=...)`; an explicit argument wins over the environment value. `mailto=` sets the contact address in the `User-Agent`. See [settings](../guide/settings.md) for the `ZENODO_` variables.
 
 ## Quick start
 

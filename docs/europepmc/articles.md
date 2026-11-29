@@ -12,7 +12,7 @@ client = EuropePmcClient()
 
 ## Get one article
 
-Combined ids use the `SOURCE:ID` form: `MED:23903748` (PubMed), `PMC:PMC4221854` (PubMed Central), or `PPR:PPR324115` (preprints). The `/article` path serves no query route, so `search()`, `iterate()`, `collect()`, `first()`, and `count()` raise `ConfigurationError`; searching belongs to `client.search`.
+Combined ids use the `SOURCE:ID` form: `MED:23903748` (PubMed), `PMC:PMC4221854` (PubMed Central), or `PPR:PPR324115` (preprints). A bare accession whose source the value carries (`PMC13810549`) also works, as do copied article URLs: Europe PMC article and abstract links (`https://europepmc.org/article/MED/23903748`), PubMed links (`https://pubmed.ncbi.nlm.nih.gov/23903748/`), and PubMed Central links (`https://pmc.ncbi.nlm.nih.gov/articles/PMC4221854/`). A bare PMID (`23903748`) carries no source, so `get()` rejects it with `ConfigurationError` that names the `client.search.search(query="EXT_ID:...")` alternative. The `/article` path serves no query route, so `search()`, `iterate()`, `collect()`, `first()`, `count()`, and `batch_get()` raise `ConfigurationError`; searching belongs to `client.search`, and there is no route that returns many articles at once.
 
 ```python
 article = await client.articles.get("MED:23903748")
@@ -31,7 +31,7 @@ first author ORCID: 0000-0002-4189-3154
 exists: True
 ```
 
-`get()` requests `resultType=core`. A miss behaves in two ways: an unknown source code or an id missing from the database answers HTTP 200 with an error payload or an empty record, and the client raises `ValidationError` for both. `exists()` sends `GET` (the gateway answers `HEAD` with 405) and returns `False` when the answer is a `NotFoundError`.
+`get()` requests `resultType=core`. A miss behaves in two ways: an unknown source code or an id missing from the database answers HTTP 200 with an error payload or an empty record, and the client raises `ValidationError` for both. `exists()` sends `GET` and returns `False` when the answer is a `NotFoundError`; `HEAD` is not usable because the gateway answers it with 200 whether the article exists or not (checked 2026-11-29).
 
 ## Fetch full text and supplementary files
 
