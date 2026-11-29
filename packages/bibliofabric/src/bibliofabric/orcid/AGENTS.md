@@ -15,6 +15,9 @@ record-bound routes; `ORCID_SEARCH_DIALECT` maps `rows` to page size and
 
 ## Upstream facts (verified 2026-11-27, about 48 paced requests)
 
+- The models keep the API's own field names and wrappers. `Title.text` is
+  the one convenience property: it reads `title.title.text` (a work's main
+  title) so callers do not repeat the wrapper name.
 - The record, person, and activities routes answer JSON with
   `Accept: application/json` (also with `application/vnd.orcid+json`) and
   XML with `application/xml` or no `Accept` header. `application/ld+json`

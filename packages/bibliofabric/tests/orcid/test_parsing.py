@@ -123,6 +123,15 @@ def test_work_and_funding_from_real_payload():
     assert funding.start_date.iso() == "1979-08"
 
 
+def test_title_text_reads_the_main_title():
+    work = Work.model_validate(load_fixture("work.json"))
+    assert work.title is not None
+    assert work.title.text == "Parsing and Matching Dates in VIAF"
+    empty = Work.model_validate({"title": {"title": None}})
+    assert empty.title is not None
+    assert empty.title.text is None
+
+
 def test_value_accessor_reads_wrapped_text():
     assert text(TextValue(value="2020")) == "2020"
     assert text(None) is None

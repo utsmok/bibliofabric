@@ -17,9 +17,13 @@ found = await client.papers.exists("DOI:10.1038/nature12373")
 
 Every documented id form works in the path: a bare S2 paper id, `DOI:`,
 `ARXIV:`, `PMID:`, `PMCID:`, `MAG:`, `ACL:`, `PubMedCentral:`,
-`CorpusId:`, and `URL:`. The client percent-encodes every id as one path
+`CorpusId:`, and `URL:`. A DOI resolver URL such as
+`https://doi.org/10.1038/nature12373` normalizes to the `DOI:` form in
+`get`, `batch`, `citations`, `references`, and `authors`. The client
+percent-encodes every id as one path
 segment, so pass the URL value itself and not a pre-encoded one. Ids
-travel verbatim otherwise; an unknown id raises `NotFoundError`.
+travel verbatim otherwise (a bare DOI stays bare; the API accepts it); an
+unknown id raises `NotFoundError`.
 
 Without `fields` the API answers with `paperId` only. Select fields with
 `select=`:

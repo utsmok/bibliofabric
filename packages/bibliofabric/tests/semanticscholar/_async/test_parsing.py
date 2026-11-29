@@ -53,6 +53,12 @@ def test_paper_parses_every_documented_field():
     assert paper.s2FieldsOfStudy[0].source
 
 
+def test_paper_doi_reads_external_ids():
+    paper = Paper.model_validate(PAPER)
+    assert paper.doi == "10.1038/nature12373"
+    assert Paper.model_validate({"paperId": "p1"}).doi is None
+
+
 def test_external_ids_keys_are_exact():
     ids = ExternalIds.model_validate(PAPER["externalIds"])
     assert ids.ArXiv == "1304.1068"

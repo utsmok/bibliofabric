@@ -75,6 +75,15 @@ with SemanticScholarSyncClient() as client:
     print(paper.title)
 ```
 
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/semanticscholar](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/semanticscholar):
+`quickstart.py` for get, search, and bounded iteration,
+`batch_and_citations.py` for batch lookup and the citation graph,
+`sync_quickstart.py` for the sync twin, and `snippet_search.py` for
+snippet search (needs a key with snippet access).
+
 ## Rate limits
 
 Semantic Scholar publishes 1000 requests per second for the whole

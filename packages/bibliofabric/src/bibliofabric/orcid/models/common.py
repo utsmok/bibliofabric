@@ -194,6 +194,11 @@ class Title(BaseModel):
 
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
+    @property
+    def text(self) -> str | None:
+        """The main title text, or ``None`` when the entry has none."""
+        return self.title.text if self.title is not None else None
+
 
 class Citation(BaseModel):
     """A formatted citation of a work, as supplied by the source."""

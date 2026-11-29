@@ -27,7 +27,7 @@ works = await client.activities.works("0000-0002-1694-233X")
 print(works.put_codes()[:5])
 for group in works.group:
     for summary in group.work_summary:
-        print(summary.put_code, summary.title.title.text, summary.type)
+        print(summary.put_code, summary.title.text, summary.type)
 
 peer_reviews = await client.activities.peer_reviews("0000-0002-1694-233X")
 for grouping in peer_reviews.group:
@@ -56,7 +56,7 @@ Each put-code has a full route that returns the complete element, not the summar
 
 ```python
 work = await client.activities.work("0000-0002-1694-233X", 145464015)
-print(work.title.title.text)  # Parsing and Matching Dates in VIAF
+print(work.title.text)  # Parsing and Matching Dates in VIAF
 print(work.title.subtitle.text)  # Issue 26, 2014-10-21
 print(work.journal_title.text)  # Code4Lib Journal
 print(work.publication_date.iso())  # 2014-10-21

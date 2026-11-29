@@ -37,6 +37,29 @@ def _filter_params(filters: BaseModel | Mapping[str, Any] | None) -> dict[str, A
     return {key: value for key, value in filters.items() if value is not None}
 
 
+_DOI_URL_PREFIXES = (
+    "https://doi.org/",
+    "http://doi.org/",
+    "https://dx.doi.org/",
+    "http://dx.doi.org/",
+)
+
+
+def normalize_paper_id(value: str) -> str:
+    """Return the paper id in a form the API documents.
+
+    A DOI resolver URL such as ``https://doi.org/10.1038/nature12373``
+    becomes ``DOI:10.1038/nature12373``. Every other id stays verbatim:
+    prefixes keep their case (``DOI:``, ``ARXIV:``), and a bare DOI stays
+    bare, which the API also accepts.
+    """
+    text = value.strip()
+    for prefix in _DOI_URL_PREFIXES:
+        if text.lower().startswith(prefix):
+            return f"DOI:{text[len(prefix) :].strip()}"
+    return text
+
+
 class PapersClient(SemanticScholarResourceClient[Paper]):
     """Client for the ``/paper`` routes.
 
@@ -44,12 +67,38 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
     and ``exists`` come from the resource base; ``fields`` is the
     ``select`` argument everywhere. ``get`` accepts every id form the API
     documents (``S2 id``, ``DOI:``, ``ARXIV:``, ``PMID:``, ``PMCID:``,
-    ``MAG:``, ``ACL:``, ``PubMedCentral:``, ``CorpusId:``, ``URL:``).
+    ``MAG:``, ``ACL:``, ``PubMedCentral:``, ``CorpusId:``, ``URL:``) and
+    also DOI resolver URLs, which normalize to the ``DOI:`` form.
     """
 
     path = "paper"
     model = Paper
     batch_size = PAPER_BATCH_MAX_IDS
+
+    @override
+    def normalize_id(self, value: str) -> str:
+        """Normalize DOI resolver URLs; every other id stays verbatim."""
+        return normalize_paper_id(value)
+
+    @override
+    async def get(
+        self,
+        id: str | int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+        fields: Sequence[str] | None = None,
+    ) -> Paper:
+        """Fetch one paper; 404 raises :class:`NotFoundError`.
+
+        ``fields`` selects the returned fields (the API's ``fields``
+        parameter; the same list ``select`` accepts).
+        """
+        return await super().get(
+            id,
+            select=fields if fields is not None else select,
+            params=params,
+        )
 
     @override
     def search_path(self, query: str | None) -> str:
@@ -103,7 +152,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         ids; those entries are dropped. Requests chunk at 500 ids (the
         API maximum) and are sent with retries.
         """
-        cleaned = [raw_id.strip() for raw_id in ids]
+        cleaned = [normalize_paper_id(raw_id) for raw_id in ids]
         if not all(cleaned):
             raise ConfigurationError("Each id must be a non-empty string.")
         results: list[Paper] = []
@@ -271,7 +320,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         """
         return await fetch_list_page(
             self._client,
-            f"paper/{id_path(id)}/citations",
+            f"paper/{id_path(normalize_paper_id(id))}/citations",
             Citation,
             fields=fields,
             limit=limit,
@@ -294,7 +343,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         """
         return await fetch_list_page(
             self._client,
-            f"paper/{id_path(id)}/references",
+            f"paper/{id_path(normalize_paper_id(id))}/references",
             Reference,
             fields=fields,
             limit=limit,
@@ -312,7 +361,7 @@ class PapersClient(SemanticScholarResourceClient[Paper]):
         """Fetch one page of the authors of ``id``."""
         return await fetch_list_page(
             self._client,
-            f"paper/{id_path(id)}/authors",
+            f"paper/{id_path(normalize_paper_id(id))}/authors",
             Author,
             fields=fields,
             limit=limit,

@@ -26,7 +26,7 @@ SemanticScholarClient / SemanticScholarSyncClient
 | `_async/client.py` | `SemanticScholarClient(BaseApiClient)`. Base URL is the graph API; recommendations and datasets pass absolute URLs. An auth strategy sends `x-api-key` when the settings carry a non-blank key. |
 | `dialect.py` | Constants: the three base URLs, `SEMANTICSCHOLAR_DIALECT` (`limit` page size up to 100, `offset` paging capped at 9900, `query` param, `fields` select), the search window cap (`SEARCH_WINDOW_MAX`, `offset + page size` must stay below 10,000), batch limits (500 papers, 1000 authors), bulk-search limit (1000). |
 | `_async/resources.py` | `SemanticScholarResourceClient[E]`: ids travel verbatim, `exists()` uses `GET` (the gateway answers `HEAD` with 405), `fetch_list_page()` reads the `{data, next, offset}` envelopes of the sub-list routes, `_search_params()` rejects a search window whose `offset + page size` reaches 10,000, and `batch_records()` raises `APIError` when a batch POST answers without an array. |
-| `_async/papers.py` | `PapersClient`. `search_path` is `paper/search`; `search()` adds `fields=`; `batch_get` is disabled in favor of `batch()` (POST, chunked at 500, blank ids rejected, nulls dropped, `retry=True`); `bulk_search`/`bulk_iterate` page by token (a repeated token raises `APIError`; `limit` below 0 raises `ConfigurationError` and `0` sends no request); `citations`, `references`, `authors` are offset-paged pages. |
+| `_async/papers.py` | `PapersClient`. `search_path` is `paper/search`; `search()` adds `fields=`; `batch_get` is disabled in favor of `batch()` (POST, chunked at 500, blank ids rejected, nulls dropped, `retry=True`); `bulk_search`/`bulk_iterate` page by token (a repeated token raises `APIError`; `limit` below 0 raises `ConfigurationError` and `0` sends no request); `citations`, `references`, `authors` are offset-paged pages. `normalize_paper_id()` turns a DOI resolver URL (`https://doi.org/...`, `dx.doi.org`) into the `DOI:` form and is applied in `get`, `batch`, `citations`, `references`, and `authors`; every other id stays verbatim (a bare DOI stays bare; the API accepts it). |
 | `_async/authors.py` | `AuthorsClient`. `search_path` is `author/search`; `search()` adds `fields=`; `papers()` page; `batch()` POST chunked at 1000 with blank ids rejected and nulls dropped. |
 | `_async/recommendations.py` | `RecommendationsClient`: `for_paper()` GET and `for_list()` POST (`retry=True`) against `/recommendations/v1`; both read `recommendedPapers`, and a body without that key raises `APIError`. |
 | `_async/datasets.py` | `DatasetsClient` against `/datasets/v1`: `releases()` (plain string array), `release()`/`latest()`, `dataset()` (key-gated), `diffs()` (key-gated). |
@@ -56,6 +56,8 @@ SemanticScholarClient / SemanticScholarSyncClient
   `externalIds`/`papers`) answer HTTP 400 keyless; the client sends them
   and lets the API decide.
 - Paper ids travel verbatim (colons and slashes included); never normalize.
+  The one exception: `PapersClient.normalize_paper_id()` maps DOI resolver
+  URLs to the `DOI:` prefix; a bare DOI is accepted by the API and stays bare.
 - No sessions, no loguru: stdlib logging throughout.
 
 ## Development
@@ -66,7 +68,8 @@ Package-specific bits: regenerate sync twins with
 suite with `uv run pytest packages/bibliofabric/tests/semanticscholar`, and run the
 live tests with `uv run pytest -m live_api
 packages/bibliofabric/tests/semanticscholar` (no credentials needed; the repo
-`.env` key answered 403 on 2026-11-27 and is inactive).
+`.env` key answered 403 on 2026-11-27 and again on 2026-11-29 and is
+inactive; keyless reads answer 200).
 
 ## Testing
 
@@ -85,10 +88,10 @@ spec and marked in `docs/semanticscholar/upstream-quirks.md`).
 
 ## Known gaps
 
-- The relevance-search route (`/paper/search`) never answered 200 keyless
-  during the study; its envelope is implemented from the docs and the
-  parent's earlier verification. Live coverage of it will pass once a key
-  with access is available.
+- The relevance-search route (`/paper/search`) answered 200 keyless on
+  2026-11-29 (`{total, offset, next, data}`, totals in the millions), so
+  the envelope is verified live; the offline fixtures still stand in for
+  the automated suite because the shared pool 429s under load.
 - `URL:` and `PubMedCentral:` paper ids and the patent search routes were
   not observed with a 200 keyless (429 window); they are implemented per
   the published spec.

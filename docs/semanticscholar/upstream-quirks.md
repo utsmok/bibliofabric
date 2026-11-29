@@ -113,7 +113,8 @@ shape varies.
   `{total, offset, next, data}`. A paper that no patent cites answers
   HTTP 404, not an empty list, which the client raises as `NotFoundError`.
 - `GET /snippet/search` is documented with a 1000 max limit; keyless it
-  stayed at 429 in the study, so the client wraps it but the payload
+  stayed at 429 (2026-11-27, 2026-11-28, and 2026-11-29), and the repo
+  `.env` key answers 403, so the client wraps it but the payload
   shape comes from the spec only. The spec types `snippetOffset` as a
   `{"start", "end"}` object, the captured fixture carries a
   `[start, end]` array, and the model accepts both shapes.

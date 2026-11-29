@@ -59,9 +59,46 @@ def test_get_paper_by_doi_id_form(client, httpx_mock):
     assert request.url.path == "/graph/v1/paper/DOI:10.1038/nature12373"
 
 
+def test_get_paper_normalizes_a_doi_resolver_url(client, httpx_mock):
+    httpx_mock.add_response(json=PAPER)
+    record = client.papers.get("https://doi.org/10.1038/nature12373")
+    assert record.paperId == PAPER["paperId"]
+    assert (
+        last_request(httpx_mock).url.path == "/graph/v1/paper/DOI:10.1038/nature12373"
+    )
+
+
+def test_get_paper_keeps_a_bare_doi_verbatim(client, httpx_mock):
+    httpx_mock.add_response(json=PAPER)
+    client.papers.get("10.1038/nature12373")
+    assert last_request(httpx_mock).url.path == "/graph/v1/paper/10.1038/nature12373"
+
+
+def test_citations_normalize_the_id_too(client, httpx_mock):
+    httpx_mock.add_response(json=list_envelope([{"citingPaper": paper("P1")}]))
+    client.papers.citations("https://doi.org/10.1038/nature12373", limit=5)
+    assert last_request(httpx_mock).url.path == (
+        "/graph/v1/paper/DOI:10.1038/nature12373/citations"
+    )
+
+
+def test_batch_normalizes_resolver_urls(client, httpx_mock):
+    httpx_mock.add_response(json=[paper("P1")])
+    client.papers.batch(["https://doi.org/10.1038/nature12373", "ARXIV:2106.15928"])
+    assert json.loads(last_request(httpx_mock).read()) == {
+        "ids": ["DOI:10.1038/nature12373", "ARXIV:2106.15928"]
+    }
+
+
 def test_get_sends_fields_param(client, httpx_mock):
     httpx_mock.add_response(json=PAPER)
     client.papers.get("DOI:10.1038/nature12373", select=["title", "year"])
+    assert last_params(httpx_mock) == {"fields": "title,year"}
+
+
+def test_get_accepts_the_fields_alias(client, httpx_mock):
+    httpx_mock.add_response(json=PAPER)
+    client.papers.get("DOI:10.1038/nature12373", fields=["title", "year"])
     assert last_params(httpx_mock) == {"fields": "title,year"}
 
 

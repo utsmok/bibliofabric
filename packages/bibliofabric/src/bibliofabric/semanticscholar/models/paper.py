@@ -132,6 +132,11 @@ class Paper(BaseModel):
 
     model_config = ConfigDict(extra="allow")
 
+    @property
+    def doi(self) -> str | None:
+        """The DOI from ``externalIds``, or ``None`` when the paper has none."""
+        return self.externalIds.DOI if self.externalIds is not None else None
+
 
 class CitationContext(BaseModel):
     """One citation context paired with the intents it declares.

@@ -52,8 +52,15 @@ from bibliofabric.orcid import OrcidSyncClient
 
 with OrcidSyncClient() as client:
     work = client.activities.work("0000-0002-1694-233X", 145464015)
-    print(work.title.title.text)
+    print(work.title.text)
 ```
+
+## Examples
+
+Runnable scripts live in
+[packages/bibliofabric/examples/orcid](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/orcid):
+`quickstart.py` for record, works, and search, `works_detail.py` for the
+works section and bulk details, and `sync_quickstart.py` for the sync twin.
 
 ## Settings
 
