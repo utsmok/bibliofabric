@@ -349,6 +349,42 @@ class ThemesSyncResource(SyncResource[Theme]):
     count = unsupported_operation("count", use="search()")
     batch_get = unsupported_operation("batch_get", use="search()")
 
+    @override
+    def first(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        on_error: Literal["raise", "skip"] = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> Theme | None:
+        """Return the first theme of the taxonomy, fetching the whole tree.
+
+        ``/themes`` has no page-size parameter: ``first()`` ignores
+        ``page_size`` and reads the first node of the one complete answer.
+        """
+        if page_size is not None:
+            raise ConfigurationError(
+                f"{type(self).__name__}.first() does not support page_size: "
+                "/themes answers the complete taxonomy in one call."
+            )
+        return super().first(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=None,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+
     def by_revue(self, revue_id: int | str) -> list[Theme]:
         """Return the themes attributed to one journal."""
         return self._fetch_themes(f"themes/revue/{revue_id}")

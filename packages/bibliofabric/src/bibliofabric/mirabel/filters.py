@@ -2,7 +2,8 @@
 
 Every field maps to one query parameter of the route it belongs to. List
 values join with commas (the API accepts at most 200 identifiers per list),
-booleans travel as ``true``/``false``, and ``None`` fields drop out.
+booleans travel as ``1``/``0`` (the API rejects ``true``/``false`` with
+HTTP 400), and ``None`` fields drop out.
 
 The text filter ``titre`` ignores the leading article, ``"Monde%"`` anchors
 the match at the start, and ``"Monde"`` (no wildcard) matches anywhere. At

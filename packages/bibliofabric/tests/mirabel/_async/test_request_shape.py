@@ -240,6 +240,19 @@ async def test_themes_search_answers_the_taxonomy(client, httpx_mock):
     assert page.total is None
 
 
+async def test_themes_first_returns_the_root_of_the_tree(client, httpx_mock):
+    httpx_mock.add_response(json=THEMES_LIST)
+    theme = await client.themes.first()
+    assert theme is not None
+    assert last_path(httpx_mock) == "/themes"
+    assert "page_size" not in last_params(httpx_mock)
+
+
+async def test_themes_first_rejects_page_size(client):
+    with pytest.raises(ConfigurationError, match="page_size"):
+        await client.themes.first(page_size=5)
+
+
 async def test_theme_anchored_routes(client, httpx_mock):
     httpx_mock.add_response(json=THEMES_LIST)
     httpx_mock.add_response(json=THEMES_LIST)

@@ -9,7 +9,9 @@ The Mir@bel client (`bibliofabric.mirabel`) reads the
 Mir@bel network for online access to journals. It answers titles, journal
 histories, publishers, online-access declarations, the subject taxonomy, and
 the partner-scoped `/mes/` routes, and returns typed Pydantic models. An
-async client and a generated sync twin expose the same calls.
+async client and a generated sync twin expose the same calls. Mir@bel
+publishes the data under the open licence (Licence Ouverte, Etalab:
+[licence-ouverte-open-licence](https://www.etalab.gouv.fr/licence-ouverte-open-licence)).
 
 ## Credentials
 
@@ -98,7 +100,7 @@ see [async and sync clients](../guide/async-sync.md).
 | `client.revues` | `Revue` records | `get` | the publication history of one journal, titles included |
 | `client.editeurs` | `EditeurDetail` records | `get`, `by_idref` | by Mir@bel id or IdRef PPN |
 | `client.acces` | `Acces` records | `by_revue`, `by_titre` | complete, unpaged lists; at least one filter criterion required |
-| `client.themes` | `Theme` records | `search`, `by_revue`, `by_titre`, `by_grappe` | the whole taxonomy in one call |
+| `client.themes` | `Theme` records | `search`, `first`, `iterate`, `collect`, `by_revue`, `by_titre`, `by_grappe` | the whole taxonomy in one call |
 | `client.mes` | `Acces`, `AccesChanges`, `Titre` | `acces`, `acces_changes`, `titres` | partner key required; written from the published spec, not verified against the live API |
 
 Mir@bel reports no matched totals, so `count()` is not available on any
