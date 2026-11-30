@@ -6,11 +6,21 @@ title: "ChemRxiv upstream quirks"
 
 These are behaviors of the ChemRxiv public API (Cambridge Open Engage),
 with the final published OpenAPI specification (0.0.102) as the reference.
-Each quirk was verified live; the chemrxiv.org host stopped serving the API
-on 2026-01-21, so the live checks ran against the sibling Engage instance at
+Each quirk was verified live; ChemRxiv retired the public API on
+2026-01-21 when it moved to Wiley Research Exchange Preprints, so the live
+checks ran against the sibling Engage instance at
 `https://www.cambridge.org/engage/coe/public-api/v1` (spec 0.0.112), which
-serves the same platform. Where a quirk affects bibliofabric.chemrxiv, the
-behavior of the client is noted.
+serves the same platform. Point the client at a live instance through the
+`base_url` argument:
+
+```python
+from bibliofabric.chemrxiv import ChemRxivClient
+
+client = ChemRxivClient(base_url="https://www.cambridge.org/engage/coe/public-api/v1")
+```
+
+Where a quirk affects bibliofabric.chemrxiv, the behavior of the client is
+noted.
 
 ## Paging
 

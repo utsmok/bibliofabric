@@ -44,7 +44,8 @@ class ChemRxivSyncClient(BaseApiSyncClient):
 
         Args:
             settings: Settings instance; ``None`` loads from the environment.
-            base_url: API base URL override (testing).
+            base_url: API base URL override; the chemrxiv.org API is retired,
+                so point it at a live Engage instance to read records.
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
             mailto: Contact address for the ``User-Agent``; overrides the

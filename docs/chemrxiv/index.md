@@ -33,6 +33,12 @@ second; tune it with `CHEMRXIV_MAX_REQUESTS_PER_SECOND` and
 `CHEMRXIV_MAX_CONCURRENCY`, as the [settings guide](../guide/settings.md)
 describes.
 
+## License
+
+Every item record carries its license in the `license` field, and the
+`client.licenses` route lists the five licenses ChemRxiv uses: CC0 1.0,
+CC BY 4.0, CC BY NC ND 4.0, CC BY NC SA 4.0, and All Rights Reserved.
+
 ## Quick start
 
 ```python
