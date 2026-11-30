@@ -68,7 +68,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Forty clients ship in the package:
+Forty-six clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -112,6 +112,12 @@ Forty clients ship in the package:
 |`codemeta`| | |CodeMeta and CITATION.cff parsers (no client class)|
 |`hkdir`|`Hkdir`|`HKDIR_`|HK-dir kanalregister, DBH tables 850 to 853|
 |`signposting`|`Signposting`|`SIGNPOSTING_`|FAIR signposting typed links and RFC 9264 link sets|
+|`jufo`|`Jufo`|`JUFO_`|JUFO|
+|`pubmed`|`Pubmed`|`PUBMED_`|PubMed (NCBI E-utilities)|
+|`re3data`|`Re3data`|`RE3DATA_`|re3data|
+|`viaf`|`Viaf`|`VIAF_`|VIAF|
+|`nasads`|`NasAds`|`NASADS_`|NASA ADS|
+|`base`|`Base`|`BASE_`|BASE Search Interface|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

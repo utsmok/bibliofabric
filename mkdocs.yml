@@ -302,6 +302,30 @@ nav:
           - Quick start: signposting/index.md
           - Upstream quirks: signposting/upstream-quirks.md
           - API reference: signposting/reference.md
+      - JUFO:
+          - Quick start: jufo/index.md
+          - Upstream quirks: jufo/upstream-quirks.md
+          - API reference: jufo/reference.md
+      - PubMed:
+          - Quick start: pubmed/index.md
+          - Upstream quirks: pubmed/upstream-quirks.md
+          - API reference: pubmed/reference.md
+      - re3data:
+          - Quick start: re3data/index.md
+          - Upstream quirks: re3data/upstream-quirks.md
+          - API reference: re3data/reference.md
+      - VIAF:
+          - Quick start: viaf/index.md
+          - Upstream quirks: viaf/upstream-quirks.md
+          - API reference: viaf/reference.md
+      - NASA ADS:
+          - Quick start: nasads/index.md
+          - Upstream quirks: nasads/upstream-quirks.md
+          - API reference: nasads/reference.md
+      - BASE:
+          - Quick start: base/index.md
+          - Upstream quirks: base/upstream-quirks.md
+          - API reference: base/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

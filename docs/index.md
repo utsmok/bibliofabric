@@ -4,7 +4,7 @@ title: bibliofabric
 
 # bibliofabric
 
-`bibliofabric` is one Python package with forty clients for scholarly
+`bibliofabric` is one Python package with forty-six clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -73,6 +73,12 @@ that holds it, and the client's quick start says what the key changes.
 | [CodeMeta and CFF](codemeta/index.md) | `bibliofabric.codemeta` | parsers for the repository metadata files codemeta.json and CITATION.cff into typed records | none, no network |
 | [HK-dir kanalregister](hkdir/index.md) | `bibliofabric.hkdir` | publication-channel publishers, journals, and their levels per year (DBH tables 850 to 853) | none |
 | [Signposting](signposting/index.md) | `bibliofabric.signposting` | the FAIR signposting of a landing page or DOI: cite-as, author, describedby, license, item, and type links, plus RFC 9264 link set documents | none |
+| [JUFO](jufo/index.md) | `bibliofabric.jufo` | Publication Forum channels: journals and series, book publishers by ISBN prefix, and conferences, with lookups by ISSN, ISBN prefix, name, abbreviation, and JUFO id, plus the nightly full-corpus dump through `iter_dump_records()` | none |
+| [PubMed](pubmed/index.md) | `bibliofabric.pubmed` | PubMed uid search, document summaries, full records, cross-database links, and database metadata through the NCBI E-utilities | none; optional NCBI API key |
+| [re3data](re3data/index.md) | `bibliofabric.re3data` | filtered repository search (schema 4.0) and full repository descriptions | none |
+| [VIAF](viaf/index.md) | `bibliofabric.viaf` | authority clusters by id, LCCN, or source id, CQL search in full and BriefVIAF schemas, and AutoSuggest | none |
+| [NASA ADS](nasads/index.md) | `bibliofabric.nasads` | Solr search over the astronomy and physics literature with bibcode bigquery, query tokenization, and BibTeX, AASTeX, RIS, and XML exports | token required, `NASADS_API_TOKEN` |
+| [BASE](base/index.md) | `bibliofabric.base` | documents by SOLR query with facets, field projection, and offset paging, plus the repository directory and per-repository profiles | IP whitelist or `BASE_API_KEY` |
 
 ## What every client does the same way
 

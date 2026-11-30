@@ -1,0 +1,16 @@
+{
+ "header": {
+  "type": "einfo",
+  "version": "0.3"
+ },
+ "einforesult": {
+  "dblist": [
+   "pubmed",
+   "protein",
+   "nuccore",
+   "ipg",
+   "nucleotide"
+  ],
+  "dbinfo": []
+ }
+}

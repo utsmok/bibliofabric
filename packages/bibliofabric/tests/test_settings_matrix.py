@@ -16,6 +16,7 @@ from dataclasses import dataclass
 import pytest
 
 from bibliofabric.arxiv import ArxivSettings
+from bibliofabric.base import BaseSettings
 from bibliofabric.chemrxiv import ChemRxivSettings
 from bibliofabric.clinicaltrials import ClinicalTrialsSettings
 from bibliofabric.config import BaseApiSettings
@@ -35,9 +36,11 @@ from bibliofabric.hkdir import HkdirSettings
 from bibliofabric.identifiersdotorg import IdentifiersDotOrgSettings
 from bibliofabric.inspirehep import InspireHepSettings
 from bibliofabric.issn import IssnSettings
+from bibliofabric.jufo import JufoSettings
 from bibliofabric.lobidgnd import LobidGndSettings
 from bibliofabric.mesh import MeshSettings
 from bibliofabric.mirabel import MirabelSettings
+from bibliofabric.nasads import NasAdsSettings
 from bibliofabric.nihreporter import NihReporterSettings
 from bibliofabric.nsfawards import NsfAwardsSettings
 from bibliofabric.openaire import OpenAireSettings
@@ -46,13 +49,16 @@ from bibliofabric.opencitations import OpenCitationsSettings
 from bibliofabric.openpolicyfinder import OpenPolicyFinderSettings
 from bibliofabric.orcid import OrcidSettings
 from bibliofabric.osfpreprints import OsfPreprintsSettings
+from bibliofabric.pubmed import PubmedSettings
 from bibliofabric.raid import RaidSettings
+from bibliofabric.re3data import Re3dataSettings
 from bibliofabric.ror import RorSettings
 from bibliofabric.rxiv import RxivSettings
 from bibliofabric.semanticscholar import SemanticScholarSettings
 from bibliofabric.signposting import SignpostingSettings
 from bibliofabric.softwareheritage import SoftwareHeritageSettings
 from bibliofabric.ukrigtr import UkriGtrSettings
+from bibliofabric.viaf import ViafSettings
 from bibliofabric.wikidata import WikidataSettings
 from bibliofabric.zenodo import ZenodoSettings
 
@@ -89,6 +95,7 @@ CASES = [
     SettingsCase(DoajSettings, "doaj", 1.0, 2),
     SettingsCase(IssnSettings, "issn", 1.0, 2),
     SettingsCase(ArxivSettings, "arxiv", 1 / 3, 1),
+    SettingsCase(ViafSettings, "viaf", 2.0, 2),
     SettingsCase(RxivSettings, "rxiv", 1.0, 1),
     SettingsCase(ClinicalTrialsSettings, "clinicaltrials", 0.5, 2),
     SettingsCase(InspireHepSettings, "inspirehep", 2.0, 2),
@@ -115,6 +122,11 @@ CASES = [
     SettingsCase(IdentifiersDotOrgSettings, "identifiersdotorg", 1.0, 2),
     SettingsCase(HkdirSettings, "hkdir", 1.0, 2),
     SettingsCase(SignpostingSettings, "signposting", 2.0, 2, timeout=60.0),
+    SettingsCase(JufoSettings, "jufo", 2.0, 2),
+    SettingsCase(PubmedSettings, "pubmed", 3.0, 2),
+    SettingsCase(Re3dataSettings, "re3data", 2.0, 1),
+    SettingsCase(NasAdsSettings, "nasads", 1.0, 1, secrets=("api_token",)),
+    SettingsCase(BaseSettings, "base", 1.0, 1),
 ]
 
 

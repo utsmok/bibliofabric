@@ -4,7 +4,7 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the forty clients built in
+`bibliofabric` is one distribution. The core and the forty-six clients built in
 Wave 1 and Wave 2 ship together as subpackages named after their sources; the
 wave clients merged into the distribution in 0.9.0. This roadmap keeps the
 wave names as history.
@@ -182,7 +182,8 @@ The wave adds two shared protocol adapters, the FAIR Signposting
 `HEAD`/`Link` resolver and the CodeMeta and `CITATION.cff` software metadata
 parsers. The generic OAI-PMH harvester is built (Phase 0).
 
-Twenty-six Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
+Twenty-six Wave 2 libraries are built, and the six later additions of the
+wave bring the count to thirty-two. `bibliofabric.arxiv` covers the arXiv query
 API (search, lookups by id, paging) and the OAI-PMH interface through the
 shared harvester. `bibliofabric.rxiv` covers every route of
 `api.biorxiv.org` for bioRxiv and medRxiv. `bibliofabric.clinicaltrials`
@@ -249,7 +250,24 @@ DBH kanalregister API: the publication-channel tables 850 to 853, one query
 per request, and `download_csv()` streams each whole table.
 `bibliofabric.signposting` resolves the FAIR signposting of a landing page
 or a DOI: typed links with their attributes and RFC 9264 link set
-documents. See
+documents. `bibliofabric.jufo` covers the JUFO publication channel API v1.1:
+channel search by name, ISSN, ISBN prefix, and abbreviation, channel records
+with level history, and `iter_dump_records()` for the nightly
+`massa.json.zip` dump. `bibliofabric.pubmed` covers the NCBI E-utilities:
+PubMed uid search, document summaries, full XML records, cross-database
+links, and database metadata. `bibliofabric.re3data` covers the re3data API
+v40: repository search with the schema 4.0 filters and full repository
+descriptions. `bibliofabric.viaf` covers VIAF: authority cluster lookups by
+id, LCCN, and source id, CQL search in the full and BriefVIAF schemas, the
+SRU explain answer, and AutoSuggest. `bibliofabric.nasads` covers the NASA
+ADS API: Solr search with cursor paging, bibcode bigquery, query
+tokenization, and text exports; no live check ran. `bibliofabric.base`
+covers the BASE search interface: SOLR document search with facets, field
+projection, and offset paging, record lookup by `dcdocid`, and the
+repository directory with profiles; no live check ran. Two Wave 2
+candidates in the lists above have no client: Open Library, and OpenDOAR as
+a source of its own, whose repository directory ships through
+`bibliofabric.openpolicyfinder`. See
 [Deferred work](deferred.md).
 
 ### Phase 3: canonical entity fusion MVP
@@ -315,7 +333,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the forty clients with their
+- [Client roster](wave-1-libraries.md): the forty-six clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.

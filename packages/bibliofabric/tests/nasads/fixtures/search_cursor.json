@@ -1,0 +1,22 @@
+{
+  "responseHeader": {
+    "status": 0,
+    "QTime": 14,
+    "params": {
+      "q": "transiting exoplanets",
+      "fl": "bibcode,title",
+      "rows": "5",
+      "sort": "bibcode desc",
+      "cursorMark": "*",
+      "wt": "json"
+    }
+  },
+  "response": {
+    "numFound": 7,
+    "start": 0,
+    "nextCursorMark": "AoEwOTQ0YThmMGRlMWQ1MTFlOGFlYTQ0YTY4MjY1MjE0",
+    "docs": [
+      {"bibcode": "2018Sci...359.1453C", "title": ["A terrestrial-mass exoplanet"]}
+    ]
+  }
+}

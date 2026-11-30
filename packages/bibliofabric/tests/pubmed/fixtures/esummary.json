@@ -1,0 +1,246 @@
+{
+ "header": {
+  "type": "esummary",
+  "version": "0.3"
+ },
+ "result": {
+  "uids": [
+   "43111037",
+   "29141180"
+  ],
+  "43111037": {
+   "uid": "43111037",
+   "pubdate": "2026 Nov 29",
+   "epubdate": "2026 Nov 29",
+   "source": "Int Immunopharmacol",
+   "authors": [
+    {
+     "name": "Xu S",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Tian Z",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Bi J",
+     "authtype": "Author",
+     "clusterid": ""
+    }
+   ],
+   "lastauthor": "Bi J",
+   "title": "CRISPR functional screening for natural killer cells.",
+   "sorttitle": "crispr functional screening for natural killer cells",
+   "volume": "191",
+   "issue": "Pt 2",
+   "pages": "117746",
+   "lang": [
+    "eng"
+   ],
+   "nlmuniqueid": "100965259",
+   "issn": "1567-5769",
+   "essn": "1878-1705",
+   "pubtype": [
+    "Journal Article",
+    "Review"
+   ],
+   "recordstatus": "PubMed - as supplied by publisher",
+   "pubstatus": "10",
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "idtypen": 1,
+     "value": "43111037"
+    },
+    {
+     "idtype": "doi",
+     "idtypen": 3,
+     "value": "10.1016/j.intimp.2026.117746"
+    },
+    {
+     "idtype": "pii",
+     "idtypen": 4,
+     "value": "S1567-5769(26)01594-8"
+    }
+   ],
+   "history": [
+    {
+     "pubstatus": "medline",
+     "date": "2026/11/30 11:32"
+    },
+    {
+     "pubstatus": "pubmed",
+     "date": "2026/11/30 11:32"
+    },
+    {
+     "pubstatus": "received",
+     "date": "2026/09/11 00:00"
+    },
+    {
+     "pubstatus": "revised",
+     "date": "2026/11/10 00:00"
+    },
+    {
+     "pubstatus": "accepted",
+     "date": "2026/11/23 00:00"
+    },
+    {
+     "pubstatus": "entrez",
+     "date": "2026/11/30 09:33"
+    }
+   ],
+   "references": [],
+   "attributes": [
+    "Has Abstract"
+   ],
+   "pmcrefcount": "",
+   "fulljournalname": "International immunopharmacology",
+   "elocationid": "doi: 10.1016/j.intimp.2026.117746",
+   "doctype": "citation",
+   "srccontriblist": [],
+   "booktitle": "",
+   "medium": "",
+   "edition": "",
+   "publisherlocation": "",
+   "publishername": "",
+   "srcdate": "",
+   "reportnumber": "",
+   "availablefromurl": "",
+   "locationlabel": "",
+   "doccontriblist": [],
+   "docdate": "",
+   "bookname": "",
+   "chapter": "",
+   "sortpubdate": "2026/11/29 00:00",
+   "sortfirstauthor": "Xu S",
+   "vernaculartitle": ""
+  },
+  "29141180": {
+   "uid": "29141180",
+   "pubdate": "2019 Jan",
+   "epubdate": "2017 Nov 14",
+   "source": "Semin Cell Dev Biol",
+   "authors": [
+    {
+     "name": "Kim M",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Bjorke B",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Mastick GS",
+     "authtype": "Author",
+     "clusterid": ""
+    }
+   ],
+   "lastauthor": "Mastick GS",
+   "title": "Motor neuron migration and positioning mechanisms: New roles for guidance cues.",
+   "sorttitle": "motor neuron migration and positioning mechanisms new roles for guidance cues",
+   "volume": "85",
+   "issue": "",
+   "pages": "78-83",
+   "lang": [
+    "eng"
+   ],
+   "nlmuniqueid": "9607332",
+   "issn": "1084-9521",
+   "essn": "1096-3634",
+   "pubtype": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Review"
+   ],
+   "recordstatus": "PubMed - indexed for MEDLINE",
+   "pubstatus": "256",
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "idtypen": 1,
+     "value": "29141180"
+    },
+    {
+     "idtype": "mid",
+     "idtypen": 8,
+     "value": "NIHMS920756"
+    },
+    {
+     "idtype": "pmc",
+     "idtypen": 8,
+     "value": "PMC5951725"
+    },
+    {
+     "idtype": "pmcid",
+     "idtypen": 5,
+     "value": "pmc-id: PMC5951725;manuscript-id: NIHMS920756;"
+    },
+    {
+     "idtype": "doi",
+     "idtypen": 3,
+     "value": "10.1016/j.semcdb.2017.11.016"
+    },
+    {
+     "idtype": "pii",
+     "idtypen": 4,
+     "value": "S1084-9521(17)30465-2"
+    }
+   ],
+   "history": [
+    {
+     "pubstatus": "received",
+     "date": "2017/09/21 00:00"
+    },
+    {
+     "pubstatus": "accepted",
+     "date": "2017/11/10 00:00"
+    },
+    {
+     "pubstatus": "pubmed",
+     "date": "2017/11/16 06:00"
+    },
+    {
+     "pubstatus": "medline",
+     "date": "2019/05/15 06:00"
+    },
+    {
+     "pubstatus": "entrez",
+     "date": "2017/11/16 06:00"
+    },
+    {
+     "pubstatus": "pmc-release",
+     "date": "2020/01/01 00:00"
+    }
+   ],
+   "references": [],
+   "attributes": [
+    "Has Abstract"
+   ],
+   "pmcrefcount": 56,
+   "fulljournalname": "Seminars in cell & developmental biology",
+   "elocationid": "doi: 10.1016/j.semcdb.2017.11.016",
+   "doctype": "citation",
+   "srccontriblist": [],
+   "booktitle": "",
+   "medium": "",
+   "edition": "",
+   "publisherlocation": "",
+   "publishername": "",
+   "srcdate": "",
+   "reportnumber": "",
+   "availablefromurl": "",
+   "locationlabel": "",
+   "doccontriblist": [],
+   "docdate": "",
+   "bookname": "",
+   "chapter": "",
+   "sortpubdate": "2019/01/01 00:00",
+   "sortfirstauthor": "Kim M",
+   "vernaculartitle": ""
+  }
+ }
+}

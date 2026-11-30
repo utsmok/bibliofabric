@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<response>
+<lst name="responseHeader">
+  <bool name="zkConnected">true</bool>
+  <int name="status">0</int>
+  <int name="QTime">128</int>
+  <lst name="params">
+    <str name="q">creator:summann</str>
+    <str name="facet">true</str>
+    <arr name="facet.field">
+      <str>f_dcsubject</str>
+      <str>f_dcyear</str>
+    </arr>
+    <str name="facet.limit">10</str>
+    <str name="facet.mincount">1</str>
+    <str name="facet.sort">count</str>
+    <str name="fq">collection:ftubbiepub</str>
+  </lst>
+</lst>
+<result name="response" numFound="70" start="0" maxScore="8.910765">
+  <doc>
+    <date name="dchdate">2019-09-23T12:46:37Z</date>
+    <str name="dcdocid">a3e98a979171fc179135968f2e5bbf5d7e8696f2ff964b6f02050bb479bcdf8b</str>
+    <str name="dccontinent">ceu</str>
+    <str name="dccountry">de</str>
+    <str name="dccollection">ftubbiepub</str>
+    <str name="dcprovider">PUB-Publications at Bielefeld University</str>
+    <str name="dctitle">10 years BASE: A contribution to the worldwide development of repositories</str>
+    <arr name="dccreator">
+      <str>Pieper, Dirk</str>
+      <str>Summann, Friedrich</str>
+    </arr>
+    <arr name="dcperson">
+      <str>Pieper, Dirk</str>
+      <str>Summann, Friedrich</str>
+    </arr>
+    <arr name="dcauthorid">
+      <str>Pieper, Dirk | orcid:0000-0002-6083-9348</str>
+      <str>Summann, Friedrich | orcid:0000-0002-6297-3348</str>
+    </arr>
+    <arr name="dcsubject">
+      <str>Bielefeld Academic Search Engine</str>
+      <str>ddc:020</str>
+    </arr>
+    <str name="dcdate">2014</str>
+    <int name="dcyear">2014</int>
+    <arr name="dctype">
+      <str>info:eu-repo/semantics/conferenceObject</str>
+      <str>doc-type:conferenceObject</str>
+      <str>text</str>
+    </arr>
+    <arr name="dctypenorm">
+      <str>13</str>
+    </arr>
+    <arr name="dcidentifier">
+      <str>https://pub.uni-bielefeld.de/record/2710028</str>
+    </arr>
+    <str name="dclink">https://pub.uni-bielefeld.de/record/2710028</str>
+    <str name="dcsource">Pieper D, Summann F. 10 years BASE: A contribution to the worldwide development of repositories. Presented at the China IR Seminar 2014.</str>
+    <arr name="dclanguage">
+      <str>eng</str>
+    </arr>
+    <str name="dcrights">info:eu-repo/semantics/openAccess</str>
+    <arr name="dcdeweyfull">
+      <str>020</str>
+    </arr>
+    <arr name="dcdeweyhuns">
+      <str>0</str>
+    </arr>
+    <arr name="dcdeweytens">
+      <str>02</str>
+    </arr>
+    <arr name="dcdeweyones">
+      <str>020</str>
+    </arr>
+    <arr name="dcclasscode">
+      <str>020</str>
+    </arr>
+    <int name="dcoa">1</int>
+    <arr name="dclang">
+      <str>eng</str>
+    </arr>
+  </doc>
+  <doc>
+    <date name="dchdate">2019-09-23T12:46:40Z</date>
+    <str name="dcdocid">0b1d0f2c2a9f4f88b6b4e79f1f6ff96a1e08d3c6b7a5d2f4ef3a9c8d1e2b0a9f</str>
+    <str name="dccontinent">ceu</str>
+    <str name="dccountry">de</str>
+    <str name="dccollection">ftubbiepub</str>
+    <str name="dcprovider">PUB-Publications at Bielefeld University</str>
+    <str name="dctitle">An example journal article record</str>
+    <arr name="dccreator">
+      <str>Muster, Marta</str>
+    </arr>
+    <arr name="dccontributor">
+      <str>Weber, Anna</str>
+    </arr>
+    <arr name="dcsubject">
+      <str>ddc:004</str>
+    </arr>
+    <str name="dcdescription">An abstract that the published example leaves out.</str>
+    <str name="dcdate">2017</str>
+    <int name="dcyear">2017</int>
+    <arr name="dcdoi">
+      <str>https://doi.org/10.1000/example</str>
+    </arr>
+    <arr name="dcformat">
+      <str>application/pdf</str>
+    </arr>
+    <arr name="dctype">
+      <str>info:eu-repo/semantics/article</str>
+    </arr>
+    <arr name="dctypenorm">
+      <str>121</str>
+    </arr>
+    <arr name="dccontenttype">
+      <str>Text</str>
+    </arr>
+    <arr name="dcidentifier">
+      <str>https://pub.uni-bielefeld.de/record/2901123</str>
+    </arr>
+    <str name="dclink">https://pub.uni-bielefeld.de/record/2901123</str>
+    <arr name="dcpublisher">
+      <str>Bielefeld University</str>
+    </arr>
+    <arr name="dcrelation">
+      <str>info:eu-repo/semantics/isPartOf</str>
+    </arr>
+    <arr name="dclanguage">
+      <str>eng</str>
+    </arr>
+    <str name="dcrights">info:eu-repo/semantics/copyrightNotReserved</str>
+    <arr name="dcrightsnorm">
+      <str>cc0</str>
+    </arr>
+    <str name="dcsource">Journal of Example Studies, volume 12</str>
+    <str name="dccoverage">Bielefeld</str>
+    <arr name="dcautoclasscode">
+      <str>004</str>
+    </arr>
+    <int name="dcoa">2</int>
+    <arr name="dclang">
+      <str>eng</str>
+    </arr>
+  </doc>
+</result>
+<lst name="facet_counts">
+  <lst name="facet_queries"/>
+  <lst name="facet_fields">
+    <lst name="f_dcsubject">
+      <int name="ddc:020">42</int>
+      <int name="Bielefeld Academic Search Engine">12</int>
+    </lst>
+    <lst name="f_dcyear">
+      <int name="2014">5</int>
+      <int name="2017">5</int>
+    </lst>
+  </lst>
+  <lst name="facet_ranges"/>
+  <lst name="facet_intervals"/>
+  <lst name="facet_heatmaps"/>
+</lst>
+</response>
+
+<!-- Shape recorded from the example response of the BASE Interface Guide
+(v1.27, March 2023), trimmed to two documents. The first document matches
+the published example; the second is composed from the documented field
+list to cover the fields the example omits. -->

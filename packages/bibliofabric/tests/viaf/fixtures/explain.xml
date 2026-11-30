@@ -1,0 +1,246 @@
+<ns0:explainResponse xmlns:ns0="http://www.loc.gov/zing/srw/" xmlns:ns1="http://explain.z3950.org/dtd/2.0/">
+  <ns0:version>1.1</ns0:version>
+  <ns0:record>
+    <ns0:recordSchema>http://explain.z3950.org/dtd/2.0/</ns0:recordSchema>
+    <ns0:recordPacking>xml</ns0:recordPacking>
+    <ns0:recordData>
+      <ns1:explain authoritative="true">
+        <ns1:serverInfo protocol="SRW/U">
+          <ns1:host>viafpews-m1.prod.oclc.org</ns1:host>
+          <ns1:port>80</ns1:port>
+          <ns1:database lastUpdate="2026-11-23T12:25:58-05:00" numRecs="41,582,598">viaf/search</ns1:database>
+        </ns1:serverInfo>
+        <ns1:databaseInfo>
+          <ns1:title>VIAF: The Virtual International Authority File</ns1:title>
+          <ns1:description>The union of many national name authority files</ns1:description>
+          <ns1:contact>Ralph LeVan (mailto:levan@oclc.org)</ns1:contact>
+          <ns1:implementation version="1.1" identifier="http://www.oclc.org/research/software/srw">
+            <ns1:title>OCLC Research SRW Server version 1.1</ns1:title>
+          </ns1:implementation>
+        </ns1:databaseInfo>
+        <ns1:metaInfo>
+          </ns1:metaInfo>
+        <ns1:indexInfo>
+          <ns1:set identifier="info:srw/cql-context-set/1/cql-v1.1" name="cql" />
+          <ns1:index>
+            <ns1:title>cql.any</ns1:title>
+            <ns1:map>
+              <ns1:name set="cql">any</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:set identifier="http://viaf.org/localContextSets/VIAFCluster" name="local" />
+          <ns1:index>
+            <ns1:title>local.length</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">length</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+              <ns1:supports type="relation">exact</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.personalNames</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">personalNames</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.sources</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">sources</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.uniformTitleExpressions</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">uniformTitleExpressions</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.corporateNames</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">corporateNames</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.geographicNames</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">geographicNames</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.uniformTitleWorks</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">uniformTitleWorks</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.source</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">source</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+              <ns1:supports type="relation">exact</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.LCCN</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">LCCN</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">exact</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:set identifier="info:srw/cql-context-set/1/oai-v1.0" name="oai" />
+          <ns1:index>
+            <ns1:title>oai.datestamp</ns1:title>
+            <ns1:map>
+              <ns1:name set="oai">datestamp</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>cql.resultSetId</ns1:title>
+            <ns1:map>
+              <ns1:name set="cql">resultSetId</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">exact</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.viafID</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">viafID</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+              <ns1:supports type="relation">exact</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.mainHeadingEl</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">mainHeadingEl</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+              <ns1:supports type="relation">exact</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.title</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">title</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+              <ns1:supports type="relation">exact</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>cql.serverChoice</ns1:title>
+            <ns1:map>
+              <ns1:name set="cql">serverChoice</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+          <ns1:index>
+            <ns1:title>local.names</ns1:title>
+            <ns1:map>
+              <ns1:name set="local">names</ns1:name>
+            </ns1:map>
+            <ns1:configInfo>
+              <ns1:supports type="relation">=</ns1:supports>
+              <ns1:supports type="relation">all</ns1:supports>
+              <ns1:supports type="relation">any</ns1:supports>
+              <ns1:supports type="relation">exact</ns1:supports>
+            </ns1:configInfo>
+          </ns1:index>
+        </ns1:indexInfo>
+        <ns1:schemaInfo>
+          <ns1:schema sort="false" retrieve="true" name="VIAF" identifier="http://viaf.org/VIAFCluster" location="http://viaf.org/VIAFCluster/VIAFCluster-xsd-public-v1-0.xsd">
+            <ns1:title>VIAF records</ns1:title>
+          </ns1:schema>
+          <ns1:schema sort="false" retrieve="true" name="BriefVIAF" identifier="http://viaf.org/BriefVIAFCluster" location="http://viaf.org/VIAFCluster/VIAFCluster-xsd-public-v1-0.xsd">
+            <ns1:title>Brief VIAF: VIAF Cluster records with just their viafID, nameType, mainHeadings, titles elements</ns1:title>
+          </ns1:schema>
+          <ns1:schema sort="false" retrieve="true" name="XER" identifier="info:srw/schema/1/xer/Identities" location="http://www.oclc.org/standards/xer/schema/xer.xsd">
+            <ns1:title>XER: viaf records in their raw format</ns1:title>
+          </ns1:schema>
+          <ns1:schema sort="false" retrieve="true" name="MARC-21" identifier="info:srw/schema/1/marcxml-v1.1" location="http://www.loc.gov/standards/marcxml/schema/MARC21slim.xsd">
+            <ns1:title>MARC-21: MARC-21 records in XML</ns1:title>
+          </ns1:schema>
+          <ns1:schema sort="false" retrieve="true" name="Unimarc" identifier="info:srw/schema/1/unimarc-v0.1" location="http://www.bncf.firenze.sbn.it/progetti/unimarc/slim/documentat">
+            <ns1:title>Unimarc: Unimarc records in XML</ns1:title>
+          </ns1:schema>
+          <ns1:schema sort="false" retrieve="true" name="RDF" identifier="http://www.w3.org/1999/02/22-rdf-syntax-ns#" location="http://www.w3.org/2000/07/rdf.xsd">
+            <ns1:title>RDF: VIAF records as FOAF records in RDF</ns1:title>
+          </ns1:schema>
+          <ns1:schema sort="false" retrieve="true" name="JSON" identifier="info:srw/schema/1/JSON" location="http://json.org/json.xsd">
+            <ns1:title>JSON: VIAF records in JSON</ns1:title>
+          </ns1:schema>
+        </ns1:schemaInfo>
+        <ns1:configInfo>
+          <ns1:default type="maximumRecords">250</ns1:default>
+          <ns1:default type="numberOfRecords">100</ns1:default>
+          <ns1:default type="retrieveSchema">http://viaf.org/VIAFCluster</ns1:default>
+          <ns1:supports type="recordPacking">json</ns1:supports>
+        </ns1:configInfo>
+      </ns1:explain>
+    </ns0:recordData>
+  </ns0:record>
+</ns0:explainResponse>

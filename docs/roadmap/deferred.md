@@ -33,17 +33,20 @@ wave. Four loaders wait there: the OpenCitations database dumps, the ORCID
 public data file, the Europe PMC full-text corpus and supplementary files,
 and the arXiv request-pays S3 buckets.
 
-No shipped loader passed that bar before Wave 2 closed, so none was an
-example. Two loaders pass it now. `download_csv()` of `bibliofabric.hkdir`
+Five loaders ship under this rule. `download_csv()` of `bibliofabric.hkdir`
 streams each whole DBH table, and its test reads a verbatim table 850
 download kept as the fixture. `client.exports` of `bibliofabric.nsfawards`
 reads the fiscal-year export zips, and its test reads a real 1960 zip of
-5 KB. The ROR dump
-loader (`bibliofabric.ror.iter_dump_records()`) streams real dump zips in
-production, but its tests build small synthetic zips. `journals.download_csv()`
-of `bibliofabric.doaj` downloads the real public journal CSV export, but its
-tests mock the download and read synthetic CSV text. Those two tests read no
-real file of their dump.
+5 KB. `iter_resolver_dataset()` of `bibliofabric.identifiersdotorg` reads
+the resolver dataset snapshot, and its test reads a trimmed slice of the
+real snapshot kept as the fixture. `iter_dump_records()` of
+`bibliofabric.jufo` reads the nightly `massa.json.zip` full corpus, and its
+test reads the first 200 records of a real nightly kept as the fixture. The
+ROR dump loader (`bibliofabric.ror.iter_dump_records()`) streams real dump
+zips in production, but its tests build small synthetic zips.
+`journals.download_csv()` of `bibliofabric.doaj` downloads the real public
+journal CSV export, but its tests mock the download and read synthetic CSV
+text. Those two tests read no real file of their dump.
 
 ## Core framework
 
@@ -297,6 +300,7 @@ Every route needs an API key, and none was available, so no live check ran.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
+| Iterating the merged `/outcomes` route and `batch_get` on the merged route | The merged route repeats records across pages, so `iterate()` and `collect()` raise `ConfigurationError` on it, and `batch_get` is disabled because upstream ignores id filters. Both raise before sending. | Upstream serving distinct records per page on `/outcomes` and honoring id filters. |
 | `/outcomes/exploitations`, `/outcomes/otherresearchitems`, and `/outcomes/researchdatabasesandmodels` | The upstream API answers 404 for all three; the records still appear in the merged `/outcomes` stream, which the client wraps. | The upstream API serving the routes. |
 | The GTR-3 API at `https://gtr.ukri.org/api/v3` (persons, organisations, awards, outcomes, metadata) | It is a newer separate service outside the wrapped GTR-2 scope, and wrapping it is a new client. | A decision to build a client for the v3 service. |
 
@@ -400,3 +404,71 @@ partner key, and none was available, so no live check ran.
 | HTML `<link>` signposting | Springer and others put signposting in the HTML head instead of the HTTP header. | A mandate to parse HTML landing pages. |
 | Bypassing the Harvard Dataverse WAF challenge (HTTP 202, no links) | A CAPTCHA-style challenge, not a protocol behavior; an empty result is the honest answer. | Nothing on our side. |
 | `author` links on a live server | Implemented and tested from the signposting.org example header; no swept server served them. | A live provider that serves `author` (Frontiers stopped). |
+
+## JUFO (`bibliofabric.jufo`)
+
+The nightly `massa.json.zip` dump ships with a loader: `iter_dump_records()`
+streams a downloaded zip as validated `Channel` records. The upstream pages
+name no data license for the dump.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The `virta-additions-massa.json.zip` dump | A full-corpus nightly file with its own schema (`Jufo_ID`, `JulkaisunTunnus`, `CreatedAt`, `ModifiedAt`); no slice is small enough for a fixture. | The dump loader rule in [Dump loaders](#dump-loaders). |
+| The v2 API (`/v2.0/search`, `/v2.0/channel/{id}`) | A richer schema (OpenSearch paging, localized labels, license and OA fields); the client targets v1.1. | A `jufo_v2` module or a v2 redesign of this one. |
+
+## PubMed (`bibliofabric.pubmed`)
+
+NCBI retired the PMC OA Web Service on 2026-08-25 with the PMC Article
+Dataset changes, so nothing wraps it.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The PMC OA Web Service (`oa.fcgi`) | NCBI retired the service on 2026-08-25; both hosts answered HTTP 404 during verification. | Nothing. Bulk PMC content moved to the PMC Article Datasets distribution, a full-corpus dump a later loader could wrap. |
+| `efetch` `rettype=medline` and `rettype=html` | Plain-text formats; the client sends `retmode=xml`, which answers the full record regardless of `rettype`. | A caller that needs the plain-text formats. |
+| `PubmedBookArticle` records in `efetch` answers | Book records are a different XML tree; the parser skips them and the docs say so. | A typed book model. |
+| `esummary` and `efetch` through form-encoded POST | Only relevant for single requests over 200 ids; the client chunks GETs at 200 ids. | Nothing. |
+| Other E-utilities databases (protein, gene, and so on) | The resources default to `db=pubmed` and the models are PubMed-shaped; `params={"db": ...}` passes other databases through. | Per-database docsum models. |
+| The PMC OAI-PMH service and the BioC API | Outside the assigned route list. | A task naming them. |
+
+## re3data (`bibliofabric.re3data`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The `/api/v1` list and detail routes | Legacy schema 2.2; the list ignores every query parameter, which makes it the only unfiltered full index. | A schema-2.2 client or a stated need for the unfiltered corpus. |
+| The `/api/beta` list and detail routes | Schema 2.2 with the old filter vocabulary (`205 Medicine` subjects, `dataProvider` provider types). | A stated need. |
+| `/api/opensearch/suggest` and `/api/opensearch/opensearch.xml` | Search-completion feeds, not repository data. | A typed need. |
+| The remaining about 30 v40 list filters (`dataUploads[]`, `pidSystems[]`, `apis[]`, and so on) | Reachable today through raw `params=`. | Typed filter fields on request. |
+| `count` and `batch_get` on both resources, `get`/`exists` on the list resource, and `search`/`iterate` on the detail resource | No upstream route serves them. | Nothing; the routes do not exist. |
+
+## VIAF (`bibliofabric.viaf`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `/processed/{code or id}` and `/processed/search/processed` | The processed search answered `numberOfRecords` 0 for normal CQL in live probes, and the id route answered 404. | Upstream fixing or documenting the routes. |
+| MARC XML, RDF, and JSON-LD cluster variants | The client reads the default XML representation only. | A consumer that needs a typed crosswalk model. |
+| The full-corpus dumps | VIAF gates them behind an OCLC download agreement; no open bulk endpoint exists. | The agreement, then the dump loader rule in [Dump loaders](#dump-loaders). |
+
+## NASA ADS (`bibliofabric.nasads`)
+
+No live check ran: no ADS token exists in the build environment, so every
+model is built from the published documentation.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| A live check of every route | Zero live requests were sent; the shapes come from the published notebooks and OpenAPI file. | An ADS token, then one smoke call per resource. |
+| The `tokens.parse()` answer shape | The help page names the route but publishes no schema. | One live call with a token to fix the `Token` model. |
+| The export GET route answer encoding | The spec says a JSON string; the live encoding is unverified. | One live call. |
+| `/search/qtree` and `/search/tvrh` | Query parse tree and table-of-contents view, outside the task route list. | A request for them. |
+| The other route families (metrics, `biblib/libraries`, `vault/query*`, visualizations, and siblings) | Separate surfaces on the same host, outside the task route list. | Each needs its own client slice. |
+| The `q` length cap of 1,000 characters | Documented but not enforced by the client. | A policy decision after live use. |
+
+## BASE (`bibliofabric.base`)
+
+No live check ran: the developer pages sit behind a proof-of-work gate, so
+the client is built from archived copies of the Interface Guide.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `format=json` answers | The guide publishes no JSON example and no live check was possible. | A documented JSON sample or live access to build models from. |
+| The BASE OAI interface and metadata dumps | A partner-gated full-corpus dump with no small testable file. | Partnership credentials, then the dump loader rule in [Dump loaders](#dump-loaders). |
+| Typed facet models | Facet counts stay the raw dict in `Page.meta`. | A request for typed facets. |

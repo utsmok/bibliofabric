@@ -109,7 +109,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   API: project, person, organisation, and fund search and records,
   per-entity sub-routes, the merged outcomes stream plus 13 typed outcome
   resources with project-scoped variants, and the configs and examples
-  metadata routes.
+  metadata routes. `batch_get` is disabled (upstream ignores id filters)
+  and the merged outcomes route supports no `iterate()`/`collect()`
+  (upstream repeats records across pages); both raise
+  `ConfigurationError`.
 - `bibliofabric.core`: client for the CORE API v3 (works, outputs,
   journals, and data providers, with the shared GET and POST search routes,
   aggregates, per-record stats, full text downloads, raw XML records, TEI
@@ -169,6 +172,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is retried with `GET`), follow redirect hops themselves, parse the
   `Link` header into every typed link with its attributes, and follow a
   `linkset` link into an RFC 9264 JSON or `application/linkset` document.
+- `bibliofabric.jufo`: new client for the JUFO publication channel REST API
+  v1.1. It covers the search route (`etsi.php`) through the `journals`,
+  `book_publishers`, `conferences`, and `channels` resources with lookups
+  by ISSN, ISBN prefix, name, conference abbreviation, and type, and the
+  single-channel route (`kanava/{id}`) through `channels.get()` and
+  `exists()`. The API pages no results, so `count()` is disabled and
+  iteration sends one request. A dump reader ships with the client:
+  `iter_dump_records()` streams the nightly `massa.json.zip` full corpus, a
+  local path or an open binary file object, as validated `Channel` records.
+- `bibliofabric.pubmed`: a client for the NCBI E-utilities, the
+  programmatic interface of PubMed. `client.ids` wraps `esearch.fcgi`
+  (offset paging, `usehistory` support), `client.summaries` wraps
+  `esummary.fcgi` (by id and composed history searches), `client.records`
+  wraps `efetch.fcgi` (PubmedArticleSet XML parsed into typed
+  `PubmedArticle` models), `client.links` wraps `elink.fcgi` (neighbor and
+  provider links), and `client.info` wraps `einfo.fcgi`. Optional
+  `PUBMED_API_KEY` rides requests through `QueryParameterAuth`; `tool` and
+  `email` contact parameters are configurable. The keyless default pace is
+  the documented 3 requests per second.
+- re3data: `Re3dataClient` and `Re3dataSyncClient` for the re3data API v40
+  (Metadata Schema 4.0): filtered repository search (`query` plus the
+  `countries`, `subjects`, and `types` array filters, and raw `params` for
+  the rest), and full repository descriptions by re3data id. Two requests
+  per second by default; no credentials.
+- VIAF client: `bibliofabric.viaf` looks up authority clusters by id, LCCN,
+  or source-local id (`client.clusters.get`, `by_lccn`, `by_source_id`),
+  searches them with CQL in the full 10-per-page and BriefVIAF 100-per-page
+  schemas (`search`, `iterate`, `collect`, `first`, `count`), reads the SRU
+  `explain` answer (`client.clusters.explain`), and queries AutoSuggest
+  (`client.suggest.clusters`). The parsers `parse_cluster`,
+  `parse_search_response`, and `parse_explain` and the `cql()` helper are
+  exported. `ViafSyncClient` is the generated sync twin.
+- NASA ADS client: `bibliofabric.nasads` searches the ADS Solr index
+  (`client.records.search/iterate/count/get`), queries up to 2,000 bibcodes
+  per request (`client.records.bigquery`), tokenizes queries
+  (`client.tokens.parse`), and exports BibTeX, AASTeX, RIS, CSL, custom,
+  and XML formats (`client.exports`). Every route needs an ADS token
+  (`NASADS_API_TOKEN`). Built from the published API documentation; no live
+  API check ran.
+- `bibliofabric.base`, a client for the BASE HTTP interface: SOLR query
+  search with facets, field projection, and offset paging (`hits` at most
+  125, `offset` at most 999), record lookup by `dcdocid`, and the
+  repository directory with per-repository profiles. Access needs a
+  whitelisted IP or an apikey (`BASE_API_KEY`); the default pace is the
+  documented one request per second.
 
 ## [0.11.0] - 2026-11-30
 

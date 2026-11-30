@@ -1,0 +1,29 @@
+{
+  "responseHeader": {
+    "status": 0,
+    "QTime": 1031,
+    "params": {
+      "q": "body:('transiting exoplanets' +JWST)",
+      "hl": "true",
+      "hl.fl": "body",
+      "hl.snippets": "2",
+      "hl.fragsize": "100",
+      "fl": "title,id",
+      "wt": "json"
+    }
+  },
+  "response": {
+    "numFound": 3371,
+    "start": 0,
+    "docs": [
+      {"id": "21464311", "title": ["Identification of carbon dioxide in an exoplanet atmosphere"]}
+    ]
+  },
+  "highlighting": {
+    "21464311": {
+      "body": [
+        "Identification of carbon dioxide in an <em>exoplanet</em> atmosphere <em>JWST</em> <em>Transiting</em> <em>Exoplanet</em> Community"
+      ]
+    }
+  }
+}

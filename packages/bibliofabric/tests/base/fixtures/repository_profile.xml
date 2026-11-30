@@ -1,0 +1,15 @@
+
+<repository>
+  <activation_date>2011-10-07</activation_date>
+  <country>de</country>
+  <name>PUB-Publikationen an der Universität Bielefeld</name>
+  <name_en>PUB-Publications at Bielefeld University</name_en>
+  <num_non_oa_records>56424</num_non_oa_records>
+  <num_oa_cc_records>1525</num_oa_cc_records>
+  <num_oa_pd_records>118</num_oa_pd_records>
+  <num_oa_records>12790</num_oa_records>
+  <num_records>69223</num_records>
+</repository>
+
+<!-- Shape recorded from the ListProfile example of the BASE Interface Guide
+(v1.27): the profile of the repository "ftubbiepub". -->

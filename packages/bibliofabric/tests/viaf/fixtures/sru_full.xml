@@ -1,0 +1,283 @@
+<ns0:searchRetrieveResponse xmlns:ns0="http://www.loc.gov/zing/srw/" xmlns:ns2="http://viaf.org/viaf/terms#" xmlns:ns3="http://www.loc.gov/zing/cql/xcql/" xmlns:ns4="http://oclc.org/srw/extraData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/zing/srw/ http://www.loc.gov/standards/sru/sru1-1archive/xml-files/srw-types.xsd">
+  <ns0:version xsi:type="xsd:string">1.1</ns0:version>
+  <ns0:numberOfRecords xsi:type="xsd:nonNegativeInteger">93</ns0:numberOfRecords>
+  <ns0:resultSetIdleTime xsi:type="xsd:positiveInteger">1</ns0:resultSetIdleTime>
+  <ns0:records xsi:type="ns1:recordsType">
+    <ns0:record xsi:type="ns1:recordType">
+      <ns0:recordSchema xsi:type="xsd:string">http://viaf.org/VIAFCluster</ns0:recordSchema>
+      <ns0:recordPacking xsi:type="xsd:string">xml</ns0:recordPacking>
+      <ns0:recordData xsi:type="ns1:stringOrXmlFragment">
+        <ns2:VIAFCluster>
+          <ns2:viafID>9943178467128835190009</ns2:viafID>
+          <ns2:Document about="http://viaf.org/viaf/9943178467128835190009/">
+            <ns2:inDataset resource="http://viaf.org/viaf/data" />
+            <ns2:primaryTopic resource="http://viaf.org/viaf/9943178467128835190009" />
+          </ns2:Document>
+          <ns2:nameType>Personal</ns2:nameType>
+          <ns2:sources>
+            <ns2:source nsid="Q22109568">WKP|Q22109568</ns2:source>
+            <ns2:source nsid="no2026060946">LC|no2026060946</ns2:source>
+          </ns2:sources>
+          <ns2:length>36</ns2:length>
+          <ns2:mainHeadings>
+            <ns2:data>
+              <ns2:text>G.B. Smith schoolfriend of J. Tolkien</ns2:text>
+              <ns2:sources>
+                <ns2:s>WKP</ns2:s>
+                <ns2:sid>WKP|Q22109568</ns2:sid>
+              </ns2:sources>
+            </ns2:data>
+            <ns2:data>
+              <ns2:text>Smith, Geoffrey Bache, 1894-1916</ns2:text>
+              <ns2:sources>
+                <ns2:s>LC</ns2:s>
+                <ns2:sid>LC|no2026060946</ns2:sid>
+              </ns2:sources>
+            </ns2:data>
+            <ns2:mainHeadingEl>
+              <ns2:datafield dtype="MARC21" ind1="0" ind2=" " tag="100">
+                <ns2:subfield code="a">G.B. Smith</ns2:subfield>
+                <ns2:subfield code="c">schoolfriend of J. Tolkien</ns2:subfield>
+                <ns2:subfield code="9">en</ns2:subfield>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>WKP</ns2:s>
+                <ns2:sid>WKP|Q22109568</ns2:sid>
+              </ns2:sources>
+              <ns2:id>WKP|Q22109568</ns2:id>
+            </ns2:mainHeadingEl>
+            <ns2:mainHeadingEl>
+              <ns2:datafield dtype="MARC21" ind1="1" ind2=" " tag="100">
+                <ns2:subfield code="a">Smith, Geoffrey Bache,</ns2:subfield>
+                <ns2:subfield code="d">1894-1916</ns2:subfield>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>LC</ns2:s>
+                <ns2:sid>LC|no2026060946</ns2:sid>
+              </ns2:sources>
+              <ns2:id>LC|no2026060946</ns2:id>
+            </ns2:mainHeadingEl>
+          </ns2:mainHeadings>
+          <ns2:fixed>
+            <ns2:gender>b</ns2:gender>
+          </ns2:fixed>
+          <ns2:x400s>
+            <ns2:x400>
+              <ns2:datafield dtype="MARC21" ind1="1" ind2=" " tag="400">
+                <ns2:subfield code="a">Bache Smith, Geoffrey,</ns2:subfield>
+                <ns2:subfield code="d">1894-1916</ns2:subfield>
+                <ns2:normalized>bache smith geoffrey 1894 1916</ns2:normalized>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>LC</ns2:s>
+                <ns2:sid>LC|no2026060946</ns2:sid>
+              </ns2:sources>
+            </ns2:x400>
+            <ns2:x400>
+              <ns2:datafield dtype="MARC21" ind1="0" ind2=" " tag="400">
+                <ns2:subfield code="a">G.B. Smith</ns2:subfield>
+                <ns2:subfield code="c">Brits dichter (1894-1916)</ns2:subfield>
+                <ns2:normalized>g b smith brits dichter 1894 1916</ns2:normalized>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>WKP</ns2:s>
+                <ns2:sid>WKP|Q22109568</ns2:sid>
+              </ns2:sources>
+            </ns2:x400>
+            <ns2:x400>
+              <ns2:datafield dtype="MARC21" ind1="0" ind2=" " tag="400">
+                <ns2:subfield code="a">G.B. Smith</ns2:subfield>
+                <ns2:subfield code="c">poeta britannico</ns2:subfield>
+                <ns2:normalized>g b smith poeta britannico</ns2:normalized>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>WKP</ns2:s>
+                <ns2:sid>WKP|Q22109568</ns2:sid>
+              </ns2:sources>
+            </ns2:x400>
+          </ns2:x400s>
+          <ns2:birthDate>1894-10-18</ns2:birthDate>
+          <ns2:deathDate>1916-12-03</ns2:deathDate>
+          <ns2:dateType>lived</ns2:dateType>
+          <ns2:languageOfEntity>
+            <ns2:data>
+              <ns2:text>eng</ns2:text>
+              <ns2:sources>
+                <ns2:s>LC</ns2:s>
+              </ns2:sources>
+            </ns2:data>
+          </ns2:languageOfEntity>
+          <ns2:nationalityOfEntity>
+            <ns2:data>
+              <ns2:text>GB</ns2:text>
+              <ns2:sources>
+                <ns2:s>WKP</ns2:s>
+                <ns2:s>LC</ns2:s>
+              </ns2:sources>
+            </ns2:data>
+          </ns2:nationalityOfEntity>
+          <ns2:occupation>
+            <ns2:data>
+              <ns2:text>poets</ns2:text>
+              <ns2:sources>
+                <ns2:s>LC</ns2:s>
+              </ns2:sources>
+            </ns2:data>
+          </ns2:occupation>
+          <ns2:xLinks>
+            <ns2:xLink type="Wikipedia">https://fr.wikipedia.org/wiki/Geoffrey_Bache_Smith<ns2:sources>
+                <ns2:s>WKP</ns2:s>
+                <ns2:sid>WKP|Q22109568</ns2:sid>
+              </ns2:sources>
+            </ns2:xLink>
+            <ns2:xLink type="Wikipedia">https://gl.wikipedia.org/wiki/Geoffrey_Bache_Smith<ns2:sources>
+                <ns2:s>WKP</ns2:s>
+                <ns2:sid>WKP|Q22109568</ns2:sid>
+              </ns2:sources>
+            </ns2:xLink>
+          </ns2:xLinks>
+          <ns2:titles>
+            <ns2:work>
+              <ns2:sources>
+                <ns2:s>WKP</ns2:s>
+                <ns2:sid>WKP|Q22109568</ns2:sid>
+              </ns2:sources>
+              <ns2:title>A Spring Harvest</ns2:title>
+            </ns2:work>
+          </ns2:titles>
+          <ns2:history>
+            <ns2:ht recid="WKP|Q22109568" time="2026-07-21T13:01:28.374020+00:00" type="add" />
+            <ns2:ht recid="LC|no2026060946" time="2026-07-21T13:01:28.376336+00:00" type="add" />
+          </ns2:history>
+          <ns2:creationtime>2026-07-21T13:01:28.387607+00:00</ns2:creationtime>
+        </ns2:VIAFCluster>
+      </ns0:recordData>
+      <ns0:recordPosition xsi:type="xsd:positiveInteger">1</ns0:recordPosition>
+    </ns0:record>
+    <ns0:record xsi:type="ns1:recordType">
+      <ns0:recordSchema xsi:type="xsd:string">http://viaf.org/VIAFCluster</ns0:recordSchema>
+      <ns0:recordPacking xsi:type="xsd:string">xml</ns0:recordPacking>
+      <ns0:recordData xsi:type="ns1:stringOrXmlFragment">
+        <ns2:VIAFCluster>
+          <ns2:viafID>9807172519941826660002</ns2:viafID>
+          <ns2:Document about="http://viaf.org/viaf/9807172519941826660002/">
+            <ns2:inDataset resource="http://viaf.org/viaf/data" />
+            <ns2:primaryTopic resource="http://viaf.org/viaf/9807172519941826660002" />
+          </ns2:Document>
+          <ns2:nameType>Personal</ns2:nameType>
+          <ns2:sources>
+            <ns2:source nsid="9814255036105606">PLWABN|9814255036105606</ns2:source>
+          </ns2:sources>
+          <ns2:length>28</ns2:length>
+          <ns2:mainHeadings>
+            <ns2:data>
+              <ns2:text>Sauron (postać fikcyjna)</ns2:text>
+              <ns2:sources>
+                <ns2:s>PLWABN</ns2:s>
+                <ns2:sid>PLWABN|9814255036105606</ns2:sid>
+              </ns2:sources>
+            </ns2:data>
+            <ns2:mainHeadingEl>
+              <ns2:datafield dtype="MARC21" ind1="0" ind2=" " tag="100">
+                <ns2:subfield code="a">Sauron</ns2:subfield>
+                <ns2:subfield code="c">(postać fikcyjna)</ns2:subfield>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>PLWABN</ns2:s>
+                <ns2:sid>PLWABN|9814255036105606</ns2:sid>
+              </ns2:sources>
+              <ns2:id>PLWABN|9814255036105606</ns2:id>
+            </ns2:mainHeadingEl>
+          </ns2:mainHeadings>
+          <ns2:fixed>
+            <ns2:gender>u</ns2:gender>
+          </ns2:fixed>
+          <ns2:x400s>
+            <ns2:x400>
+              <ns2:datafield dtype="MARC21" ind1="0" ind2=" " tag="400">
+                <ns2:subfield code="a">Artano (postać fikcyjna)</ns2:subfield>
+                <ns2:normalized>artano postac fikcyjna</ns2:normalized>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>PLWABN</ns2:s>
+                <ns2:sid>PLWABN|9814255036105606</ns2:sid>
+              </ns2:sources>
+            </ns2:x400>
+            <ns2:x400>
+              <ns2:datafield dtype="MARC21" ind1="0" ind2=" " tag="400">
+                <ns2:subfield code="a">Aulendil (postać fikcyjna)</ns2:subfield>
+                <ns2:normalized>aulendil postac fikcyjna</ns2:normalized>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>PLWABN</ns2:s>
+                <ns2:sid>PLWABN|9814255036105606</ns2:sid>
+              </ns2:sources>
+            </ns2:x400>
+            <ns2:x400>
+              <ns2:datafield dtype="MARC21" ind1="0" ind2=" " tag="400">
+                <ns2:subfield code="a">Czarnoksiężnik (postać fikcyjna)</ns2:subfield>
+                <ns2:normalized>czarnoksieznik postac fikcyjna</ns2:normalized>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>PLWABN</ns2:s>
+                <ns2:sid>PLWABN|9814255036105606</ns2:sid>
+              </ns2:sources>
+            </ns2:x400>
+          </ns2:x400s>
+          <ns2:x500s>
+            <ns2:x500>
+              <ns2:datafield dtype="MARC21" ind1="1" ind2=" " tag="500">
+                <ns2:subfield code="a">Tolkien, J. R. R.</ns2:subfield>
+                <ns2:subfield code="d">(1892-1973)</ns2:subfield>
+                <ns2:normalized>tolkien j r r 1892 1973</ns2:normalized>
+              </ns2:datafield>
+              <ns2:sources>
+                <ns2:s>PLWABN</ns2:s>
+                <ns2:sid>PLWABN|9814255036105606</ns2:sid>
+              </ns2:sources>
+            </ns2:x500>
+          </ns2:x500s>
+          <ns2:birthDate>0</ns2:birthDate>
+          <ns2:deathDate>0</ns2:deathDate>
+          <ns2:dateType>lived</ns2:dateType>
+          <ns2:titles>
+            <ns2:work>
+              <ns2:sources>
+                <ns2:s>PLWABN</ns2:s>
+                <ns2:sid>PLWABN|9814255036105606</ns2:sid>
+              </ns2:sources>
+              <ns2:title>1600 postaci literackich</ns2:title>
+            </ns2:work>
+          </ns2:titles>
+          <ns2:history>
+            <ns2:ht recid="PLWABN|9814255036105606" time="2024-09-01T05:03:38.097185+00:00" type="add" />
+          </ns2:history>
+          <ns2:creationtime>2026-10-30T07:12:54.979094+00:00</ns2:creationtime>
+        </ns2:VIAFCluster>
+      </ns0:recordData>
+      <ns0:recordPosition xsi:type="xsd:positiveInteger">2</ns0:recordPosition>
+    </ns0:record>
+  </ns0:records>
+  <ns0:nextRecordPosition xsi:type="xsd:positiveInteger">3</ns0:nextRecordPosition>
+  <ns0:echoedSearchRetrieveRequest xsi:type="ns5:echoedSearchRetrieveRequestType">
+    <ns0:version xsi:type="xsd:string">1.1</ns0:version>
+    <ns0:query xsi:type="xsd:string">local.personalNames all "tolkien"</ns0:query>
+    <ns0:xQuery>
+      <ns3:searchClause xsi:type="ns6:searchClauseType">
+        <ns3:index xsi:type="xsd:string">local.personalNames</ns3:index>
+        <ns3:relation xsi:type="ns6:relationType">
+          <ns3:value xsi:type="xsd:string">all</ns3:value>
+        </ns3:relation>
+        <ns3:term xsi:type="xsd:string">tolkien</ns3:term>
+      </ns3:searchClause>
+    </ns0:xQuery>
+    <ns0:maximumRecords xsi:type="xsd:nonNegativeInteger">3</ns0:maximumRecords>
+    <ns0:recordPacking xsi:type="xsd:string">xml</ns0:recordPacking>
+    <ns0:recordSchema xsi:type="xsd:string">VIAF</ns0:recordSchema>
+  </ns0:echoedSearchRetrieveRequest>
+  <ns0:extraResponseData xsi:type="ns7:extraDataType">
+    <ns4:extraData>
+      <ns4:databaseTitle>VIAF: The Virtual International Authority File</ns4:databaseTitle>
+    </ns4:extraData>
+  </ns0:extraResponseData>
+</ns0:searchRetrieveResponse>

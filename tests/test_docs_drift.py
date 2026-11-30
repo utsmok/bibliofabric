@@ -62,10 +62,18 @@ SECTION_DIRS = {
     "CodeMeta and CFF": "codemeta",
     "HK-dir kanalregister": "hkdir",
     "Signposting": "signposting",
+    "JUFO": "jufo",
+    "PubMed": "pubmed",
+    "re3data": "re3data",
+    "VIAF": "viaf",
+    "NASA ADS": "nasads",
+    "BASE": "base",
 }
 
-CLIENT_COUNT = 40
-_MODULE_ROW = re.compile(r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z]+)`")
+CLIENT_COUNT = 46
+_MODULE_ROW = re.compile(
+    r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z0-9]+)`"
+)
 
 
 def _client_modules(path: Path) -> list[str]:
@@ -119,8 +127,8 @@ def test_examples_index_matches_scripts() -> None:
 # The client modules, in the canonical order of docs/index.md.
 MODULES = list(SECTION_DIRS.values())
 
-_AGENTS_ROW = re.compile(r"^\|`([a-z]+)`\|", re.MULTILINE)
-_ROSTER_ROW = re.compile(r"^\|[^|]+\|\s*`bibliofabric\.([a-z]+)`\s*\|", re.MULTILINE)
+_AGENTS_ROW = re.compile(r"^\|`([a-z0-9]+)`\|", re.MULTILINE)
+_ROSTER_ROW = re.compile(r"^\|[^|]+\|\s*`bibliofabric\.([a-z0-9]+)`\s*\|", re.MULTILINE)
 _CODE_BLOCK = re.compile(r"```python\n(.*?)```", re.DOTALL)
 
 

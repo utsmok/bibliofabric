@@ -1,0 +1,58 @@
+{
+  "query": "austen",
+  "result": [
+    {
+      "term": "Austen, Jane, 1775-1817",
+      "displayForm": "Austen, Jane, 1775-1817",
+      "nametype": "personal",
+      "lc": "n79032879",
+      "dnb": "118505173",
+      "selibr": "207420",
+      "bav": "495_131061",
+      "bnf": "11889603",
+      "jpg": "500249665",
+      "iccu": "cfiv017136",
+      "bne": "981060881094408606",
+      "egaxa": "vtls823272",
+      "nkc": "jn19990000321",
+      "nla": "000035010277",
+      "ptbnp": "8531",
+      "viafid": "102333412",
+      "score": "22262",
+      "recordID": "102333412"
+    },
+    {
+      "term": "Austen Henry Layard, 1817-1894",
+      "displayForm": "Austen Henry Layard, 1817-1894",
+      "nametype": "personal",
+      "lc": "n50039774",
+      "dnb": "118570390",
+      "bav": "495_3934",
+      "bnf": "12451525",
+      "jpg": "500218501",
+      "iccu": "bvev034162",
+      "bne": "981060885459108606",
+      "nkc": "mzk2008443174",
+      "nla": "000035294862",
+      "viafid": "9943394",
+      "score": "5915",
+      "recordID": "9943394"
+    },
+    {
+      "term": "Austen Chamberlain, 1863-1937",
+      "displayForm": "Austen Chamberlain, 1863-1937",
+      "nametype": "personal",
+      "lc": "n85298947",
+      "dnb": "118520016",
+      "selibr": "182795",
+      "bav": "495_265131",
+      "bnf": "12029953",
+      "nkc": "jcu20201080852",
+      "nla": "000036512271",
+      "ptbnp": "166169",
+      "viafid": "66482160",
+      "score": "5408",
+      "recordID": "66482160"
+    }
+  ]
+}

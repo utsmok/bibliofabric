@@ -4,9 +4,9 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships forty clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other thirty-seven were built in
-Wave 1 (eleven clients) and Wave 2 (twenty-six clients) and ship for the first
+`bibliofabric` ships forty-six clients, one subpackage per source. The first
+three were separate packages until 0.9.0; the other forty-three were built in
+Wave 1 (eleven clients) and Wave 2 (thirty-two clients) and ship for the first
 time. Each client covers every public read endpoint of its upstream API and models
 every field the API returns. The exception is `bibliofabric.codemeta`: its source
 has no API, so it ships as pure parsers for `codemeta.json` and `CITATION.cff`.
@@ -58,6 +58,12 @@ out.
 | CodeMeta and CFF | `bibliofabric.codemeta` | Parsers for `codemeta.json` and `CITATION.cff` into typed records; the source has no API, so there is no client | [CodeMeta](https://codemeta.github.io/), [CFF](https://citation-file-format.github.io/) |
 | HK-dir kanalregister | `bibliofabric.hkdir` | The DBH publication-channel tables 850 to 853 (publishers, journals, and their levels per year) with one query per request and whole-table bulk CSV downloads | [DBH API documentation](https://dbh.hkdir.no/static/files/dokumenter/api/api_dokumentasjon.pdf) |
 | Signposting | `bibliofabric.signposting` | The FAIR signposting of a landing page or DOI: typed links with attributes and RFC 9264 link set documents | [Signposting](https://signposting.org) |
+| JUFO | `bibliofabric.jufo` | Publication channel search by name, ISSN, ISBN prefix, and abbreviation, channel records with level history, and the nightly `massa.json.zip` dump through `iter_dump_records()` | [REST API wiki](https://wiki.eduuni.fi/spaces/cscvirtajtp/pages/48922203/Julkaisukanavatietokannan+REST-rajapinta) |
+| PubMed | `bibliofabric.pubmed` | PubMed uid search, document summaries, full XML records, cross-database links, and database metadata through the NCBI E-utilities | [E-utilities documentation](https://www.ncbi.nlm.nih.gov/books/NBK25501/) |
+| re3data | `bibliofabric.re3data` | Repository search with the schema 4.0 filters (countries, subjects, types) and full repository descriptions by re3data id | [API documentation](https://www.re3data.org/api/doc) |
+| VIAF | `bibliofabric.viaf` | Authority cluster lookups by id, LCCN, and source id, CQL search in the full and BriefVIAF schemas, the SRU explain answer, and AutoSuggest | [VIAF API](https://developer.api.oclc.org/viaf-api) |
+| NASA ADS | `bibliofabric.nasads` | Solr search with cursor paging, bibcode bigquery, query tokenization, and BibTeX, AASTeX, RIS, and XML exports; no live check ran | [API documentation](https://adsabs.github.io/help/api/) |
+| BASE | `bibliofabric.base` | SOLR document search with facets, field projection, and offset paging, record lookup by `dcdocid`, and the repository directory with per-repository profiles; no live check ran | [Developer documentation](https://www.base-search.net/about/en/about_develop.php) |
 
 ## Naming
 
@@ -112,3 +118,9 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [CodeMeta and CFF](../codemeta/index.md): [upstream quirks](../codemeta/upstream-quirks.md), [API reference](../codemeta/reference.md)
 - [HK-dir kanalregister](../hkdir/index.md): [upstream quirks](../hkdir/upstream-quirks.md), [API reference](../hkdir/reference.md)
 - [Signposting](../signposting/index.md): [upstream quirks](../signposting/upstream-quirks.md), [API reference](../signposting/reference.md)
+- [JUFO](../jufo/index.md): [upstream quirks](../jufo/upstream-quirks.md), [API reference](../jufo/reference.md)
+- [PubMed](../pubmed/index.md): [upstream quirks](../pubmed/upstream-quirks.md), [API reference](../pubmed/reference.md)
+- [re3data](../re3data/index.md): [upstream quirks](../re3data/upstream-quirks.md), [API reference](../re3data/reference.md)
+- [VIAF](../viaf/index.md): [upstream quirks](../viaf/upstream-quirks.md), [API reference](../viaf/reference.md)
+- [NASA ADS](../nasads/index.md): [upstream quirks](../nasads/upstream-quirks.md), [API reference](../nasads/reference.md)
+- [BASE](../base/index.md): [upstream quirks](../base/upstream-quirks.md), [API reference](../base/reference.md)

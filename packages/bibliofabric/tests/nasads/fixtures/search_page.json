@@ -1,0 +1,62 @@
+{
+  "responseHeader": {
+    "status": 0,
+    "QTime": 3,
+    "params": {
+      "q": "bibcode:2012A%26A...542A..16R",
+      "fl": "bibcode,author,pub,identifier,title,property,abstract,keyword",
+      "start": "0",
+      "rows": "10",
+      "wt": "json"
+    }
+  },
+  "response": {
+    "numFound": 1,
+    "start": 0,
+    "docs": [
+      {
+        "identifier": [
+          "2012arXiv1204.4485R",
+          "2012A&A...542A..16R",
+          "10.1051/0004-6361/201118723",
+          "arXiv:1204.4485"
+        ],
+        "abstract": "X-ray surveys contain sizable numbers of star forming galaxies.",
+        "property": [
+          "ARTICLE",
+          "ASSOCIATED",
+          "DATA",
+          "EPRINT_OPENACCESS",
+          "ESOURCE",
+          "OPENACCESS",
+          "PUB_OPENACCESS",
+          "REFEREED"
+        ],
+        "bibcode": "2012A&A...542A..16R",
+        "author": [
+          "Ranalli, P.",
+          "Comastri, A.",
+          "Zamorani, G."
+        ],
+        "pub": "Astronomy and Astrophysics",
+        "keyword": [
+          "X-rays: galaxies",
+          "radio continuum: galaxies"
+        ],
+        "title": [
+          "X-ray properties of radio-selected star forming galaxies in the Chandra-COSMOS survey"
+        ],
+        "citation_count": 42,
+        "read_count": 130,
+        "year": 2012,
+        "doi": "10.1051/0004-6361/201118723",
+        "first_author": "Ranalli, P.",
+        "pubdate": "2012-09-00",
+        "date": "2012-09-00",
+        "bibstem": ["A&A"],
+        "database": ["astronomy"],
+        "doctype": "article"
+      }
+    ]
+  }
+}

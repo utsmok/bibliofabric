@@ -1,0 +1,67 @@
+{
+ "header": {
+  "type": "einfo",
+  "version": "0.3"
+ },
+ "einforesult": {
+  "dbinfo": [
+   {
+    "dbname": "pubmed",
+    "menuname": "PubMed",
+    "description": "PubMed bibliographic record",
+    "dbbuild": "Build-2026.11.30.05.56",
+    "count": "41518389",
+    "lastupdate": "2026/11/30 05:56",
+    "fieldlist": [
+     {
+      "name": "ALL",
+      "fullname": "All Fields",
+      "description": "All terms from all searchable fields",
+      "termcount": "",
+      "isdate": "N",
+      "isnumerical": "N",
+      "singletoken": "N",
+      "hierarchy": "N",
+      "ishidden": "N"
+     },
+     {
+      "name": "UID",
+      "fullname": "UID",
+      "description": "Unique number assigned to publication",
+      "termcount": "",
+      "isdate": "N",
+      "isnumerical": "Y",
+      "singletoken": "Y",
+      "hierarchy": "N",
+      "ishidden": "Y"
+     },
+     {
+      "name": "FILT",
+      "fullname": "Filter",
+      "description": "Limits the records",
+      "termcount": "",
+      "isdate": "N",
+      "isnumerical": "N",
+      "singletoken": "Y",
+      "hierarchy": "N",
+      "ishidden": "N"
+     }
+    ],
+    "linklist": [
+     {
+      "name": "pubmed_assembly",
+      "menu": "Assembly",
+      "description": "Assembly",
+      "dbto": "assembly"
+     },
+     {
+      "name": "pubmed_bioproject",
+      "menu": "Project Links",
+      "description": "Related Projects",
+      "dbto": "bioproject"
+     }
+    ]
+   }
+  ]
+ }
+}

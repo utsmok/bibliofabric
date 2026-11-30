@@ -1,0 +1,20 @@
+[
+ {
+  "Jufo_ID": "51837",
+  "Link": "https://jufo-rest.csc.fi/v1.1/kanava/51837",
+  "Name": "Artificial intelligence",
+  "Type": "Lehti/sarja"
+ },
+ {
+  "Jufo_ID": "51463",
+  "Link": "https://jufo-rest.csc.fi/v1.1/kanava/51463",
+  "Name": "Applied artificial intelligence",
+  "Type": "Lehti/sarja"
+ },
+ {
+  "Jufo_ID": "51841",
+  "Link": "https://jufo-rest.csc.fi/v1.1/kanava/51841",
+  "Name": "Artificial intelligence review",
+  "Type": "Lehti/sarja"
+ }
+]

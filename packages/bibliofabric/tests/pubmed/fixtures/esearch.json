@@ -1,0 +1,31 @@
+{
+ "header": {
+  "type": "esearch",
+  "version": "0.3"
+ },
+ "esearchresult": {
+  "count": "13291",
+  "retmax": "3",
+  "retstart": "0",
+  "querykey": "1",
+  "webenv": "MCID_6b0db34b57c4de9d34046ac8",
+  "idlist": [
+   "43111037",
+   "43110557",
+   "43110019"
+  ],
+  "translationset": [
+   {
+    "from": "CRISPR",
+    "to": "\"clustered regularly interspaced short palindromic repeats\"[MeSH Terms] OR (\"clustered\"[All Fields] AND \"regularly\"[All Fields] AND \"interspaced\"[All Fields] AND \"short\"[All Fields] AND \"palindromic\"[All Fields] AND \"repeats\"[All Fields]) OR \"clustered regularly interspaced short palindromic repeats\"[All Fields] OR \"crispr\"[All Fields] OR \"crisprs\"[All Fields]"
+   }
+  ],
+  "querytranslation": "(\"clustered regularly interspaced short palindromic repeats\"[MeSH Terms] OR (\"clustered\"[All Fields] AND \"regularly\"[All Fields] AND \"interspaced\"[All Fields] AND \"short\"[All Fields] AND \"palindromic\"[All Fields] AND \"repeats\"[All Fields]) OR \"clustered regularly interspaced short palindromic repeats\"[All Fields] OR \"crispr\"[All Fields] OR \"crisprs\"[All Fields]) AND (\"review\"[Publication Type] OR \"review literature as topic\"[MeSH Terms] OR \"review\"[All Fields])",
+  "warninglist": {
+   "outputmessages": [],
+   "quotedphrasenotfound": [],
+   "ignoredquoteliterals": [],
+   "quotedphrasesnotfound": []
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "responseHeader": {
+    "status": 0,
+    "QTime": 42,
+    "params": {
+      "q": "*:*",
+      "fl": "bibcode,title",
+      "start": "0",
+      "fq": "{!bitset}",
+      "rows": "2000",
+      "wt": "json"
+    }
+  },
+  "response": {
+    "numFound": 3,
+    "start": 0,
+    "docs": [
+      {
+        "bibcode": "1989LNP...334..242S",
+        "title": ["The Optical and Radio Properties of X-Ray Selected Bl-Lacertae Objects"]
+      },
+      {"bibcode": "1907AN....174...59.", "title": ["Kleine Mitteilungen"]},
+      {"bibcode": "1908PA.....16..445.", "title": ["Variable Stars"]}
+    ]
+  }
+}

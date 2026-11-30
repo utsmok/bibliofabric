@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<collection>
+  <collection_name>ceu</collection_name>
+  <list_repositories>
+    <repository>
+      <activation_date>2020-08-26</activation_date>
+      <name>OPUS-Publikationsserver der Hochschule Augsburg</name>
+      <name_en>OPUS-Publication Server of Hochschule Augsburg</name_en>
+      <internal_name>fthsaugsburg</internal_name>
+    </repository>
+    <repository>
+      <activation_date>2020-08-26</activation_date>
+      <name>Publikationsserver der Hochschule Landshut</name>
+      <name_en>Publication Server of Hochschule Landshut</name_en>
+      <internal_name>fthslandshut</internal_name>
+    </repository>
+  </list_repositories>
+</collection>
+
+<!-- Shape recorded from the ListRepositories example of the BASE Interface
+Guide (v1.27): the pre-defined collection "ceu" (repositories in Europe),
+trimmed to the two published entries. -->

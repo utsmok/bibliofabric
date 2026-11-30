@@ -339,3 +339,46 @@ this page.
 |---|---|---|
 | `quickstart.py` | The signposting of a Dataverse dataset DOI and a Zenodo record landing page, with the link set document | None |
 | `sync_quickstart.py` | The same for a Zenodo record with the sync client | None |
+
+## JUFO
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One channel by id with its level history, a name search page, book publishers by ISBN prefix, and a conference by abbreviation | None |
+| `sync_quickstart.py` | The same lookups with `JufoSyncClient` | None |
+| `read_dump.py` | Channel counts by type and level, read offline from a downloaded dump zip you pass as an argument | None |
+
+## PubMed
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A search hit list, one document summary, one full record with authors and abstract, the PMC links of the record, and a bounded full-record harvest | None; `PUBMED_API_KEY` and `PUBMED_EMAIL` optional |
+| `records_sync.py` | A record count, the first collected records of a query with pmid, DOI, and first author, and the PubMed build info and database list | None; `PUBMED_EMAIL` optional |
+
+## re3data
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A filtered search (country and repository type) and one full repository description with subjects and APIs | None |
+| `sync_quickstart.py` | A free-text search and one description through the sync client | None |
+
+## VIAF
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One cluster by id with a heading, a CQL search page, a BriefVIAF search total, and AutoSuggest hits | None |
+| `sync_quickstart.py` | The same cluster and AutoSuggest lookups with a count query, without asyncio | None |
+
+## NASA ADS
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One record by bibcode, the count of a filtered query, one sorted page, and a bounded cursor iteration | `NASADS_API_TOKEN` |
+| `export_records.py` | A bigquery over four bibcodes, the page as BibTeX, and the tokens of a sample query | `NASADS_API_TOKEN` |
+
+## BASE
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A fielded search page, one record by `dcdocid`, the count of a query, and a few iterated hits | IP whitelist or `BASE_API_KEY` |
+| `repositories.py` | The repositories of the `ceu` collection and the profile of the first one | IP whitelist or `BASE_API_KEY` |

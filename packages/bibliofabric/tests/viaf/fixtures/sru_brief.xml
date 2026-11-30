@@ -1,0 +1,86 @@
+<ns0:searchRetrieveResponse xmlns:ns0="http://www.loc.gov/zing/srw/" xmlns:ns2="http://viaf.org/viaf/terms#" xmlns:ns3="http://www.loc.gov/zing/cql/xcql/" xmlns:ns4="http://oclc.org/srw/extraData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/zing/srw/ http://www.loc.gov/standards/sru/sru1-1archive/xml-files/srw-types.xsd">
+  <ns0:version xsi:type="xsd:string">1.1</ns0:version>
+  <ns0:numberOfRecords xsi:type="xsd:nonNegativeInteger">936</ns0:numberOfRecords>
+  <ns0:resultSetIdleTime xsi:type="xsd:positiveInteger">1</ns0:resultSetIdleTime>
+  <ns0:records xsi:type="ns1:recordsType">
+    <ns0:record xsi:type="ns1:recordType">
+      <ns0:recordSchema xsi:type="xsd:string">http://viaf.org/BriefVIAFCluster</ns0:recordSchema>
+      <ns0:recordPacking xsi:type="xsd:string">xml</ns0:recordPacking>
+      <ns0:recordData xsi:type="ns1:stringOrXmlFragment">
+        <ns2:VIAFCluster>
+          <ns2:viafID>9797161211932540070004</ns2:viafID>
+          <ns2:nameType>Personal</ns2:nameType>
+          <ns2:mainHeadings>
+            <ns2:data>
+              <ns2:text>Pāṇḍeya Sūraja Kānta Śarmā</ns2:text>
+              <ns2:sources>
+                <ns2:s>NTA</ns2:s>
+                <ns2:sid>NTA|212360469</ns2:sid>
+              </ns2:sources>
+            </ns2:data>
+          </ns2:mainHeadings>
+          <ns2:titles />
+        </ns2:VIAFCluster>
+      </ns0:recordData>
+      <ns0:recordPosition xsi:type="xsd:positiveInteger">1</ns0:recordPosition>
+    </ns0:record>
+    <ns0:record xsi:type="ns1:recordType">
+      <ns0:recordSchema xsi:type="xsd:string">http://viaf.org/BriefVIAFCluster</ns0:recordSchema>
+      <ns0:recordPacking xsi:type="xsd:string">xml</ns0:recordPacking>
+      <ns0:recordData xsi:type="ns1:stringOrXmlFragment">
+        <ns2:VIAFCluster>
+          <ns2:viafID>9502159477840027990001</ns2:viafID>
+          <ns2:nameType>Personal</ns2:nameType>
+          <ns2:mainHeadings>
+            <ns2:data>
+              <ns2:text>Kent, Michael</ns2:text>
+              <ns2:sources>
+                <ns2:s>CAOONL</ns2:s>
+                <ns2:sid>CAOONL|ncf11263515</ns2:sid>
+              </ns2:sources>
+            </ns2:data>
+          </ns2:mainHeadings>
+          <ns2:titles>
+            <ns2:work>
+              <ns2:sources>
+                <ns2:s>CAOONL</ns2:s>
+                <ns2:sid>CAOONL|ncf11263515</ns2:sid>
+              </ns2:sources>
+              <ns2:title>Daḳah aḥat li-Yerushalayim, 1985:</ns2:title>
+            </ns2:work>
+            <ns2:work>
+              <ns2:sources>
+                <ns2:s>CAOONL</ns2:s>
+                <ns2:sid>CAOONL|ncf11263515</ns2:sid>
+              </ns2:sources>
+              <ns2:title>Search for munoic radicals (μ⁺) radicals in condensed media</ns2:title>
+            </ns2:work>
+          </ns2:titles>
+        </ns2:VIAFCluster>
+      </ns0:recordData>
+      <ns0:recordPosition xsi:type="xsd:positiveInteger">2</ns0:recordPosition>
+    </ns0:record>
+  </ns0:records>
+  <ns0:nextRecordPosition xsi:type="xsd:positiveInteger">3</ns0:nextRecordPosition>
+  <ns0:echoedSearchRetrieveRequest xsi:type="ns2:echoedSearchRetrieveRequestType">
+    <ns0:version xsi:type="xsd:string">1.1</ns0:version>
+    <ns0:query xsi:type="xsd:string">local.personalNames all "kant"</ns0:query>
+    <ns0:xQuery>
+      <ns3:searchClause xsi:type="ns3:searchClauseType">
+        <ns3:index xsi:type="xsd:string">local.personalNames</ns3:index>
+        <ns3:relation xsi:type="ns3:relationType">
+          <ns3:value xsi:type="xsd:string">all</ns3:value>
+        </ns3:relation>
+        <ns3:term xsi:type="xsd:string">kant</ns3:term>
+      </ns3:searchClause>
+    </ns0:xQuery>
+    <ns0:maximumRecords xsi:type="xsd:nonNegativeInteger">100</ns0:maximumRecords>
+    <ns0:recordPacking xsi:type="xsd:string">xml</ns0:recordPacking>
+    <ns0:recordSchema xsi:type="xsd:string">BriefVIAF</ns0:recordSchema>
+  </ns0:echoedSearchRetrieveRequest>
+  <ns0:extraResponseData xsi:type="ns4:extraDataType">
+    <ns4:extraData>
+      <ns4:databaseTitle>VIAF: The Virtual International Authority File</ns4:databaseTitle>
+    </ns4:extraData>
+  </ns0:extraResponseData>
+</ns0:searchRetrieveResponse>

@@ -1,0 +1,15 @@
+
+<response>
+<lst name="responseHeader">
+  <bool name="zkConnected">true</bool>
+  <int name="status">0</int>
+  <int name="QTime">11</int>
+  <lst name="params">
+    <str name="q">dcdocid:does-not-exist</str>
+  </lst>
+</lst>
+<result name="response" numFound="0" start="0"/>
+</response>
+
+<!-- Shape recorded from the BASE Interface Guide (v1.27): the documented
+response with an empty result element, numFound 0 and no doc children. -->

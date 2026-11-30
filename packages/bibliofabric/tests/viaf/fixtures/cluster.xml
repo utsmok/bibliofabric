@@ -1,0 +1,864 @@
+<ns0:VIAFCluster xmlns:ns0="http://viaf.org/viaf/terms#">
+  <ns0:viafID>102333412</ns0:viafID>
+  <ns0:Document about="http://viaf.org/viaf/102333412/">
+    <ns0:inDataset resource="http://viaf.org/viaf/data" />
+    <ns0:primaryTopic resource="http://viaf.org/viaf/102333412" />
+  </ns0:Document>
+  <ns0:nameType>Personal</ns0:nameType>
+  <ns0:sources>
+    <ns0:source nsid="RU\NLR\AUTH\777880">NLR|RU NLR AUTH 777880</ns0:source>
+    <ns0:source nsid="DA00467633">NII|DA00467633</ns0:source>
+    <ns0:source nsid="Q36322">WKP|Q36322</ns0:source>
+    <ns0:source nsid="A002952833">RERO|A002952833</ns0:source>
+    <ns0:source nsid="58822">NYNYRILM|58822</ns0:source>
+    <ns0:source nsid="gdsvwng02fdsq4t">SELIBR|207420</ns0:source>
+    <ns0:source nsid="BNC10000000000000000007429">BNCHL|10000000000000000007429</ns0:source>
+    <ns0:source nsid="0000093839">B2Q|0000093839</ns0:source>
+    <ns0:source nsid="8965475">SIMACOB|8965475</ns0:source>
+    <ns0:source nsid="000565666">BLBNB|000565666</ns0:source>
+    <ns0:source nsid="vtls823272">EGAXA|vtls823272</ns0:source>
+    <ns0:source nsid="http://d-nb.info/gnd/118505173">SZ|118505173</ns0:source>
+    <ns0:source nsid="987007258075105171">J9U|987007258075105171</ns0:source>
+    <ns0:source nsid="FRBNF11889603X">BNF|11889603</ns0:source>
+    <ns0:source nsid="981058521698906706">BNC|981058521698906706</ns0:source>
+    <ns0:source nsid="500249665">JPG|500249665</ns0:source>
+    <ns0:source nsid="000003754">NSK|000003754</ns0:source>
+    <ns0:source nsid="vtls004561498">SKMASNL|vtls004561498</ns0:source>
+    <ns0:source nsid="495/131061">BAV|495_131061</ns0:source>
+    <ns0:source nsid="61290">GRATEVE|61290</ns0:source>
+  </ns0:sources>
+  <ns0:length>21262</ns0:length>
+  <ns0:mainHeadings>
+    <ns0:data>
+      <ns0:text>Austen, Jane, 1775-1817.</ns0:text>
+      <ns0:sources>
+        <ns0:s>BNCHL</ns0:s>
+        <ns0:sid>BNCHL|10000000000000000007429</ns0:sid>
+        <ns0:s>SZ</ns0:s>
+        <ns0:sid>SZ|118505173</ns0:sid>
+        <ns0:s>ERRR</ns0:s>
+        <ns0:sid>ERRR|a1112555x</ns0:sid>
+        <ns0:s>LIH</ns0:s>
+        <ns0:sid>LIH|LNB:V-2317;=1A</ns0:sid>
+        <ns0:s>NLA</ns0:s>
+        <ns0:sid>NLA|000035010277</ns0:sid>
+        <ns0:s>N6I</ns0:s>
+        <ns0:sid>N6I|vtls000071750</ns0:sid>
+        <ns0:s>J9U</ns0:s>
+        <ns0:sid>J9U|987007258075105171</ns0:sid>
+        <ns0:s>NTA</ns0:s>
+        <ns0:sid>NTA|068721722</ns0:sid>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>DE633</ns0:s>
+        <ns0:sid>DE633|people50042442</ns0:sid>
+        <ns0:s>W2Z</ns0:s>
+        <ns0:sid>W2Z|90068190</ns0:sid>
+        <ns0:s>BAV</ns0:s>
+        <ns0:sid>BAV|495_131061</ns0:sid>
+        <ns0:s>PLWABN</ns0:s>
+        <ns0:sid>PLWABN|9810594970205606</ns0:sid>
+        <ns0:s>GRATEVE</ns0:s>
+        <ns0:sid>GRATEVE|61290</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>BNE</ns0:s>
+        <ns0:sid>BNE|981060881094408606</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:sid>SKMASNL|vtls004561498</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:sid>DE633|pe50042442</ns0:sid>
+        <ns0:s>PTBNP</ns0:s>
+        <ns0:sid>PTBNP|8531</ns0:sid>
+        <ns0:s>CAOONL</ns0:s>
+        <ns0:sid>CAOONL|ncf10138109</ns0:sid>
+        <ns0:s>ARBABN</ns0:s>
+        <ns0:sid>ARBABN|000021711</ns0:sid>
+        <ns0:s>B2Q</ns0:s>
+        <ns0:sid>B2Q|0000093839</ns0:sid>
+        <ns0:s>NDL</ns0:s>
+        <ns0:sid>NDL|00431922</ns0:sid>
+        <ns0:s>KRNLK</ns0:s>
+        <ns0:sid>KRNLK|KAC199601201</ns0:sid>
+        <ns0:s>LC</ns0:s>
+        <ns0:sid>LC|n  79032879</ns0:sid>
+        <ns0:s>LNB</ns0:s>
+        <ns0:sid>LNB|LNC10-000021599</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>RERO</ns0:s>
+        <ns0:sid>RERO|A002952833</ns0:sid>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:sid>NUKAT|n  93080119</ns0:sid>
+        <ns0:s>BNF</ns0:s>
+        <ns0:sid>BNF|11889603</ns0:sid>
+        <ns0:s>BLBNB</ns0:s>
+        <ns0:sid>BLBNB|000565666</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data>
+      <ns0:text>Austen, Jane</ns0:text>
+      <ns0:sources>
+        <ns0:s>NII</ns0:s>
+        <ns0:sid>NII|DA00467633</ns0:sid>
+        <ns0:s>ICCU</ns0:s>
+        <ns0:sid>ICCU|CFIV017136</ns0:sid>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+        <ns0:s>DBC</ns0:s>
+        <ns0:sid>DBC|87097968082900</ns0:sid>
+        <ns0:s>NYNYRILM</ns0:s>
+        <ns0:sid>NYNYRILM|58822</ns0:sid>
+        <ns0:s>NSK</ns0:s>
+        <ns0:sid>NSK|000003754</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data>
+      <ns0:text>Jane Austen</ns0:text>
+      <ns0:sources>
+        <ns0:s>WKP</ns0:s>
+        <ns0:sid>WKP|Q36322</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:mainHeadingEl>
+      <ns0:datafield dtype="MARC21" ind1="1" ind2=" " tag="100">
+        <ns0:subfield code="a">أوستن، جين،</ns0:subfield>
+        <ns0:subfield code="d">1775-1817</ns0:subfield>
+      </ns0:datafield>
+      <ns0:sources>
+        <ns0:s>EGAXA</ns0:s>
+        <ns0:sid>EGAXA|vtls823272</ns0:sid>
+      </ns0:sources>
+      <ns0:id>EGAXA|vtls823272</ns0:id>
+    </ns0:mainHeadingEl>
+    <ns0:mainHeadingEl>
+      <ns0:datafield dtype="UNIMARC" ind1=" " ind2="1" tag="200">
+        <ns0:subfield code="a">Austen</ns0:subfield>
+        <ns0:subfield code="b">, Jane</ns0:subfield>
+      </ns0:datafield>
+      <ns0:sources>
+        <ns0:s>ICCU</ns0:s>
+        <ns0:sid>ICCU|CFIV017136</ns0:sid>
+      </ns0:sources>
+      <ns0:id>ICCU|CFIV017136</ns0:id>
+    </ns0:mainHeadingEl>
+    <ns0:mainHeadingEl>
+      <ns0:datafield dtype="UNIMARC" ind1=" " ind2="1" tag="200">
+        <ns0:subfield code="8">eng</ns0:subfield>
+        <ns0:subfield code="7">ba</ns0:subfield>
+        <ns0:subfield code="a">Austen</ns0:subfield>
+      </ns0:datafield>
+      <ns0:sources>
+        <ns0:s>NLR</ns0:s>
+        <ns0:sid>NLR|RU NLR AUTH 770143336</ns0:sid>
+      </ns0:sources>
+      <ns0:id>NLR|RU NLR AUTH 770143336</ns0:id>
+    </ns0:mainHeadingEl>
+  </ns0:mainHeadings>
+  <ns0:fixed>
+    <ns0:gender>a</ns0:gender>
+  </ns0:fixed>
+  <ns0:x400s>
+    <ns0:x400>
+      <ns0:datafield dtype="MARC21" ind1="1" ind2=" " tag="400">
+        <ns0:subfield code="a">أوستن، جان،</ns0:subfield>
+        <ns0:subfield code="d">1775-1817</ns0:subfield>
+        <ns0:normalized>اوستن جان 1775 1817</ns0:normalized>
+      </ns0:datafield>
+      <ns0:sources>
+        <ns0:s>EGAXA</ns0:s>
+        <ns0:sid>EGAXA|vtls823272</ns0:sid>
+      </ns0:sources>
+    </ns0:x400>
+    <ns0:x400>
+      <ns0:datafield dtype="MARC21" ind1="1" ind2=" " tag="400">
+        <ns0:subfield code="a">أوستين، جين،</ns0:subfield>
+        <ns0:subfield code="d">1775-1817</ns0:subfield>
+        <ns0:normalized>اوستين جين 1775 1817</ns0:normalized>
+      </ns0:datafield>
+      <ns0:sources>
+        <ns0:s>EGAXA</ns0:s>
+        <ns0:sid>EGAXA|vtls823272</ns0:sid>
+      </ns0:sources>
+    </ns0:x400>
+    <ns0:x400>
+      <ns0:datafield dtype="MARC21" ind1="0" ind2=" " tag="400">
+        <ns0:subfield code="a">جين أوستن،</ns0:subfield>
+        <ns0:subfield code="d">1775-1817</ns0:subfield>
+        <ns0:normalized>جين اوستن 1775 1817</ns0:normalized>
+      </ns0:datafield>
+      <ns0:sources>
+        <ns0:s>EGAXA</ns0:s>
+        <ns0:sid>EGAXA|vtls823272</ns0:sid>
+      </ns0:sources>
+    </ns0:x400>
+  </ns0:x400s>
+  <ns0:x500s>
+    <ns0:x500>
+      <ns0:datafield dtype="MARC21" ind1="1" ind2=" " tag="500">
+        <ns0:subfield code="a">Austen, Cassandra</ns0:subfield>
+        <ns0:subfield code="d">1773-1845</ns0:subfield>
+        <ns0:normalized>austen cassandra 1773 1845</ns0:normalized>
+      </ns0:datafield>
+      <ns0:sources>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+      </ns0:sources>
+    </ns0:x500>
+    <ns0:x500>
+      <ns0:datafield dtype="MARC21" ind1="1" ind2=" " tag="500">
+        <ns0:subfield code="a">Austen, Cassandra</ns0:subfield>
+        <ns0:subfield code="d">1773-1845</ns0:subfield>
+        <ns0:subfield code="4">bezf</ns0:subfield>
+        <ns0:normalized>austen cassandra 1773 1845</ns0:normalized>
+      </ns0:datafield>
+      <ns0:sources>
+        <ns0:s>SZ</ns0:s>
+        <ns0:sid>SZ|118505173</ns0:sid>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+      </ns0:sources>
+    </ns0:x500>
+  </ns0:x500s>
+  <ns0:coauthors>
+    <ns0:data count="104" tag="950">
+      <ns0:text>Kinsley, James.</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>NTA</ns0:s>
+        <ns0:sid>NTA|068721722</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>LC</ns0:s>
+        <ns0:sid>LC|n  79032879</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="80" tag="950">
+      <ns0:text>Alfsen, Merete 1950-</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>W2Z</ns0:s>
+        <ns0:sid>W2Z|90068190</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="76" tag="950">
+      <ns0:text>Thomson, Hugh.</ns0:text>
+      <ns0:sources>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>NTA</ns0:s>
+        <ns0:sid>NTA|068721722</ns0:sid>
+        <ns0:s>LNB</ns0:s>
+        <ns0:sid>LNB|LNC10-000021599</ns0:sid>
+        <ns0:s>BAV</ns0:s>
+        <ns0:sid>BAV|495_131061</ns0:sid>
+        <ns0:s>B2Q</ns0:s>
+        <ns0:sid>B2Q|0000093839</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>N6I</ns0:s>
+        <ns0:sid>N6I|vtls000071750</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>BLBNB</ns0:s>
+        <ns0:sid>BLBNB|000565666</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:coauthors>
+  <ns0:publishers>
+    <ns0:data count="404">
+      <ns0:text>Oxford University press</ns0:text>
+      <ns0:sources>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>BNCHL</ns0:s>
+        <ns0:sid>BNCHL|10000000000000000007429</ns0:sid>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:sid>SKMASNL|vtls004561498</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>CAOONL</ns0:s>
+        <ns0:sid>CAOONL|ncf10138109</ns0:sid>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+        <ns0:s>N6I</ns0:s>
+        <ns0:sid>N6I|vtls000071750</ns0:sid>
+        <ns0:s>NTA</ns0:s>
+        <ns0:sid>NTA|068721722</ns0:sid>
+        <ns0:s>J9U</ns0:s>
+        <ns0:sid>J9U|987007258075105171</ns0:sid>
+        <ns0:s>KRNLK</ns0:s>
+        <ns0:sid>KRNLK|KAC199601201</ns0:sid>
+        <ns0:s>LC</ns0:s>
+        <ns0:sid>LC|n  79032879</ns0:sid>
+        <ns0:s>LNB</ns0:s>
+        <ns0:sid>LNB|LNC10-000021599</ns0:sid>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>PLWABN</ns0:s>
+        <ns0:sid>PLWABN|9810594970205606</ns0:sid>
+        <ns0:s>RERO</ns0:s>
+        <ns0:sid>RERO|A002952833</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:sid>NUKAT|n  93080119</ns0:sid>
+        <ns0:s>BNF</ns0:s>
+        <ns0:sid>BNF|11889603</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="399">
+      <ns0:text>Penguin Books</ns0:text>
+      <ns0:sources>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:sid>SKMASNL|vtls004561498</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>PTBNP</ns0:s>
+        <ns0:sid>PTBNP|8531</ns0:sid>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+        <ns0:s>NTA</ns0:s>
+        <ns0:sid>NTA|068721722</ns0:sid>
+        <ns0:s>KRNLK</ns0:s>
+        <ns0:sid>KRNLK|KAC199601201</ns0:sid>
+        <ns0:s>LC</ns0:s>
+        <ns0:sid>LC|n  79032879</ns0:sid>
+        <ns0:s>LNB</ns0:s>
+        <ns0:sid>LNB|LNC10-000021599</ns0:sid>
+        <ns0:s>NSK</ns0:s>
+        <ns0:sid>NSK|000003754</ns0:sid>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>W2Z</ns0:s>
+        <ns0:sid>W2Z|90068190</ns0:sid>
+        <ns0:s>NLR</ns0:s>
+        <ns0:sid>NLR|RU NLR AUTH 770143336</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>PLWABN</ns0:s>
+        <ns0:sid>PLWABN|9810594970205606</ns0:sid>
+        <ns0:s>RERO</ns0:s>
+        <ns0:sid>RERO|A002952833</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:sid>NUKAT|n  93080119</ns0:sid>
+        <ns0:s>BNF</ns0:s>
+        <ns0:sid>BNF|11889603</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="157">
+      <ns0:text>Reclam</ns0:text>
+      <ns0:sources>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:publishers>
+  <ns0:birthDate>1775-12-16</ns0:birthDate>
+  <ns0:deathDate>1817-07-18</ns0:deathDate>
+  <ns0:dateType>lived</ns0:dateType>
+  <ns0:dates max="202" min="181">
+    <ns0:date count="32" scaled="5.00">181</ns0:date>
+    <ns0:date count="10" scaled="3.32">182</ns0:date>
+  </ns0:dates>
+  <ns0:RecFormats>
+    <ns0:data count="5">
+      <ns0:text />
+      <ns0:sources>
+        <ns0:s>PTBNP</ns0:s>
+        <ns0:sid>PTBNP|8531</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="22">
+      <ns0:text>a</ns0:text>
+      <ns0:sources>
+        <ns0:s>DBC</ns0:s>
+        <ns0:sid>DBC|87097968082900</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="2">
+      <ns0:text>aa</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:RecFormats>
+  <ns0:RelatorCodes>
+    <ns0:data count="602">
+      <ns0:text>070</ns0:text>
+      <ns0:sources>
+        <ns0:s>NLR</ns0:s>
+        <ns0:sid>NLR|RU NLR AUTH 770143336</ns0:sid>
+        <ns0:sid>NLR|RU NLR AUTH 777880</ns0:sid>
+        <ns0:s>BNF</ns0:s>
+        <ns0:sid>BNF|11889603</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="68">
+      <ns0:text>100</ns0:text>
+      <ns0:sources>
+        <ns0:s>BNF</ns0:s>
+        <ns0:sid>BNF|11889603</ns0:sid>
+        <ns0:s>PTBNP</ns0:s>
+        <ns0:sid>PTBNP|8531</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="1">
+      <ns0:text>280</ns0:text>
+      <ns0:sources>
+        <ns0:s>NLR</ns0:s>
+        <ns0:sid>NLR|RU NLR AUTH 777880</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:RelatorCodes>
+  <ns0:ISBNs unique="3096">
+    <ns0:data count="23">
+      <ns0:text>9780140430721</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>KRNLK</ns0:s>
+        <ns0:sid>KRNLK|KAC199601201</ns0:sid>
+        <ns0:s>LC</ns0:s>
+        <ns0:sid>LC|n  79032879</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="21">
+      <ns0:text>9780140430103</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+        <ns0:s>NSK</ns0:s>
+        <ns0:sid>NSK|000003754</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="20">
+      <ns0:text>9780140430745</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:sid>SKMASNL|vtls004561498</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+        <ns0:s>NSK</ns0:s>
+        <ns0:sid>NSK|000003754</ns0:sid>
+        <ns0:s>LC</ns0:s>
+        <ns0:sid>LC|n  79032879</ns0:sid>
+        <ns0:s>LNB</ns0:s>
+        <ns0:sid>LNB|LNC10-000021599</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:ISBNs>
+  <ns0:covers>
+    <ns0:data count="23">
+      <ns0:text>0140430725</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>KRNLK</ns0:s>
+        <ns0:sid>KRNLK|KAC199601201</ns0:sid>
+        <ns0:s>LC</ns0:s>
+        <ns0:sid>LC|n  79032879</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="21">
+      <ns0:text>0140430105</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+        <ns0:s>NSK</ns0:s>
+        <ns0:sid>NSK|000003754</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="18">
+      <ns0:text>0140430059</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>NTA</ns0:s>
+        <ns0:sid>NTA|068721722</ns0:sid>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:sid>SKMASNL|vtls004561498</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>NLR</ns0:s>
+        <ns0:sid>NLR|RU NLR AUTH 770143336</ns0:sid>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:sid>ISNI|000000012283635X</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:sid>NUKAT|n  93080119</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:covers>
+  <ns0:countries>
+    <ns0:data count="2010" scaled="10">
+      <ns0:text>GB</ns0:text>
+      <ns0:sources>
+        <ns0:s>BNCHL</ns0:s>
+        <ns0:sid>BNCHL|10000000000000000007429</ns0:sid>
+        <ns0:s>N6I</ns0:s>
+        <ns0:sid>N6I|vtls000071750</ns0:sid>
+        <ns0:s>J9U</ns0:s>
+        <ns0:sid>J9U|987007258075105171</ns0:sid>
+        <ns0:s>NTA</ns0:s>
+        <ns0:sid>NTA|068721722</ns0:sid>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>BAV</ns0:s>
+        <ns0:sid>BAV|495_131061</ns0:sid>
+        <ns0:s>PLWABN</ns0:s>
+        <ns0:sid>PLWABN|9810594970205606</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>NSK</ns0:s>
+        <ns0:sid>NSK|000003754</ns0:sid>
+        <ns0:s>BNE</ns0:s>
+        <ns0:sid>BNE|981060881094408606</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:sid>SKMASNL|vtls004561498</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>CAOONL</ns0:s>
+        <ns0:sid>CAOONL|ncf10138109</ns0:sid>
+        <ns0:s>KRNLK</ns0:s>
+        <ns0:sid>KRNLK|KAC199601201</ns0:sid>
+        <ns0:s>LC</ns0:s>
+        <ns0:sid>LC|n  79032879</ns0:sid>
+        <ns0:s>LNB</ns0:s>
+        <ns0:sid>LNB|LNC10-000021599</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:sid>NUKAT|n  93080119</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="1139" scaled="10">
+      <ns0:text>DE</ns0:text>
+      <ns0:sources>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>J9U</ns0:s>
+        <ns0:sid>J9U|987007258075105171</ns0:sid>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:sid>SKMASNL|vtls004561498</ns0:sid>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>PLWABN</ns0:s>
+        <ns0:sid>PLWABN|9810594970205606</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:sid>NUKAT|n  93080119</ns0:sid>
+        <ns0:s>KRNLK</ns0:s>
+        <ns0:sid>KRNLK|KAC199601201</ns0:sid>
+        <ns0:s>BNF</ns0:s>
+        <ns0:sid>BNF|11889603</ns0:sid>
+        <ns0:s>LNB</ns0:s>
+        <ns0:sid>LNB|LNC10-000021599</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data count="786" scaled="9">
+      <ns0:text>US</ns0:text>
+      <ns0:sources>
+        <ns0:s>BNCHL</ns0:s>
+        <ns0:sid>BNCHL|10000000000000000007429</ns0:sid>
+        <ns0:s>J9U</ns0:s>
+        <ns0:sid>J9U|987007258075105171</ns0:sid>
+        <ns0:s>NTA</ns0:s>
+        <ns0:sid>NTA|068721722</ns0:sid>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:sid>BIBSYS|90068190</ns0:sid>
+        <ns0:s>BAV</ns0:s>
+        <ns0:sid>BAV|495_131061</ns0:sid>
+        <ns0:s>PLWABN</ns0:s>
+        <ns0:sid>PLWABN|9810594970205606</ns0:sid>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:sid>SELIBR|207420</ns0:sid>
+        <ns0:s>NSK</ns0:s>
+        <ns0:sid>NSK|000003754</ns0:sid>
+        <ns0:s>SUDOC</ns0:s>
+        <ns0:sid>SUDOC|02669719X</ns0:sid>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:sid>SKMASNL|vtls004561498</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+        <ns0:s>BNC</ns0:s>
+        <ns0:sid>BNC|981058521698906706</ns0:sid>
+        <ns0:s>CAOONL</ns0:s>
+        <ns0:sid>CAOONL|ncf10138109</ns0:sid>
+        <ns0:s>B2Q</ns0:s>
+        <ns0:sid>B2Q|0000093839</ns0:sid>
+        <ns0:s>KRNLK</ns0:s>
+        <ns0:sid>KRNLK|KAC199601201</ns0:sid>
+        <ns0:s>LC</ns0:s>
+        <ns0:sid>LC|n  79032879</ns0:sid>
+        <ns0:s>LNB</ns0:s>
+        <ns0:sid>LNB|LNC10-000021599</ns0:sid>
+        <ns0:s>NLR</ns0:s>
+        <ns0:sid>NLR|RU NLR AUTH 770143336</ns0:sid>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:sid>SIMACOB|8965475</ns0:sid>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:sid>NUKAT|n  93080119</ns0:sid>
+        <ns0:s>BNF</ns0:s>
+        <ns0:sid>BNF|11889603</ns0:sid>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:countries>
+  <ns0:languageOfEntity>
+    <ns0:data>
+      <ns0:text>eng</ns0:text>
+      <ns0:sources>
+        <ns0:s>B2Q</ns0:s>
+        <ns0:s>SIMACOB</ns0:s>
+        <ns0:s>SZ</ns0:s>
+        <ns0:s>J9U</ns0:s>
+        <ns0:s>BNF</ns0:s>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:s>CAOONL</ns0:s>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:s>N6I</ns0:s>
+        <ns0:s>DNB</ns0:s>
+        <ns0:s>PLWABN</ns0:s>
+        <ns0:s>NKC</ns0:s>
+        <ns0:s>ARBABN</ns0:s>
+        <ns0:s>LNB</ns0:s>
+        <ns0:s>LIH</ns0:s>
+        <ns0:s>NLA</ns0:s>
+        <ns0:s>ICCU</ns0:s>
+        <ns0:s>LC</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data>
+      <ns0:text>eng</ns0:text>
+      <ns0:sources>
+        <ns0:s>EGAXA</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:languageOfEntity>
+  <ns0:nationalityOfEntity>
+    <ns0:data>
+      <ns0:text>GB</ns0:text>
+      <ns0:sources>
+        <ns0:s>SELIBR</ns0:s>
+        <ns0:s>SZ</ns0:s>
+        <ns0:s>J9U</ns0:s>
+        <ns0:s>BNF</ns0:s>
+        <ns0:s>ISNI</ns0:s>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:s>DNB</ns0:s>
+        <ns0:s>PLWABN</ns0:s>
+        <ns0:s>DE633</ns0:s>
+        <ns0:s>ARBABN</ns0:s>
+        <ns0:s>PTBNP</ns0:s>
+        <ns0:s>LIH</ns0:s>
+        <ns0:s>NLA</ns0:s>
+        <ns0:s>ICCU</ns0:s>
+        <ns0:s>LC</ns0:s>
+        <ns0:s>NTA</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data>
+      <ns0:text>gb</ns0:text>
+      <ns0:sources>
+        <ns0:s>BIBSYS</ns0:s>
+        <ns0:s>W2Z</ns0:s>
+        <ns0:s>DBC</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data>
+      <ns0:text>Grande-Bretagne</ns0:text>
+      <ns0:sources>
+        <ns0:s>B2Q</ns0:s>
+        <ns0:s>CAOONL</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:nationalityOfEntity>
+  <ns0:fieldOfActivity>
+    <ns0:data>
+      <ns0:text>literatura</ns0:text>
+      <ns0:sources>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:s>NUKAT</ns0:s>
+        <ns0:s>NKC</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data>
+      <ns0:text>lettres anglaises genre litteraire</ns0:text>
+      <ns0:sources>
+        <ns0:s>B2Q</ns0:s>
+        <ns0:s>CAOONL</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data>
+      <ns0:text>fiction</ns0:text>
+      <ns0:sources>
+        <ns0:s>J9U</ns0:s>
+        <ns0:s>LC</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:fieldOfActivity>
+  <ns0:occupation>
+    <ns0:data>
+      <ns0:text>novelists</ns0:text>
+      <ns0:sources>
+        <ns0:s>J9U</ns0:s>
+        <ns0:s>NLA</ns0:s>
+        <ns0:s>LC</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data>
+      <ns0:text>authors</ns0:text>
+      <ns0:sources>
+        <ns0:s>J9U</ns0:s>
+        <ns0:s>NLA</ns0:s>
+        <ns0:s>LC</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+    <ns0:data>
+      <ns0:text>spisovatelky</ns0:text>
+      <ns0:sources>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:s>NKC</ns0:s>
+      </ns0:sources>
+    </ns0:data>
+  </ns0:occupation>
+  <ns0:xLinks>
+    <ns0:xLink type="Wikipedia">https://af.wikipedia.org/wiki/Jane_Austen<ns0:sources>
+        <ns0:s>WKP</ns0:s>
+        <ns0:sid>WKP|Q36322</ns0:sid>
+      </ns0:sources>
+    </ns0:xLink>
+    <ns0:xLink type="Wikipedia">https://am.wikipedia.org/wiki/ጀይን_ኦስትን<ns0:sources>
+        <ns0:s>WKP</ns0:s>
+        <ns0:sid>WKP|Q36322</ns0:sid>
+      </ns0:sources>
+    </ns0:xLink>
+  </ns0:xLinks>
+  <ns0:titles>
+    <ns0:work>
+      <ns0:sources>
+        <ns0:s>SKMASNL</ns0:s>
+        <ns0:sid>SKMASNL|vtls004561498</ns0:sid>
+        <ns0:s>NKC</ns0:s>
+        <ns0:sid>NKC|jn19990000321</ns0:sid>
+      </ns0:sources>
+      <ns0:title>Anna Elliotová</ns0:title>
+    </ns0:work>
+    <ns0:work>
+      <ns0:sources>
+        <ns0:s>SZ</ns0:s>
+        <ns0:sid>SZ|118505173</ns0:sid>
+        <ns0:s>DNB</ns0:s>
+        <ns0:sid>DNB|118505173</ns0:sid>
+      </ns0:sources>
+      <ns0:title>Anne Elliot Roman</ns0:title>
+    </ns0:work>
+  </ns0:titles>
+  <ns0:history>
+    <ns0:ht recid="BNF|11889603" time="2010-01-25T08:34:29+00:00" type="add" />
+    <ns0:ht recid="SELIBR|207420" time="2010-01-25T08:34:29+00:00" type="add" />
+  </ns0:history>
+  <ns0:creationtime>2026-10-30T06:29:29.873091+00:00</ns0:creationtime>
+</ns0:VIAFCluster>
