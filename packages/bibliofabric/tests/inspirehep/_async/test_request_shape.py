@@ -10,7 +10,7 @@ from bibliofabric.exceptions import (
 )
 from bibliofabric.inspirehep import InspireHepClient
 
-from ..conftest import envelope, literature_hit, load_fixture
+from ..conftest import FIXTURES, envelope, literature_hit, load_fixture
 
 LITERATURE = load_fixture("literature.json")
 SEARCH_PAGE = load_fixture("literature_search.json")
@@ -165,7 +165,7 @@ async def test_formatted_rejects_unknown_format(client, httpx_mock, output_forma
 
 
 async def test_formatted_returns_text(client, httpx_mock):
-    bibtex = load_fixture("bibtex.txt") if False else "@article{Maldacena:1997re}"
+    bibtex = (FIXTURES / "bibtex.txt").read_text()
     httpx_mock.add_response(
         status_code=200, text=bibtex, headers={"content-type": "application/x-bibtex"}
     )
