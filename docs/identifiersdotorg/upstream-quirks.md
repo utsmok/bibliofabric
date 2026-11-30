@@ -44,7 +44,10 @@ no namespace claims the URL, and one match object otherwise.
 `POST /reverse/bySimilarity` answers a ranked list in the same envelope.
 The client maps the 204 to `None` for `reverse()` and to an empty list for
 `similar()`. The `accession` payload field is optional; without it the
-resolver guesses the local identifier from the URL components.
+resolver guesses the local identifier from the URL components. The match
+payload alone uses snake_case keys (`possible_idorg_url`,
+`similarity_score`); every other payload of both APIs uses camelCase. The
+`ReverseMatch` model accepts both spellings.
 
 ## Registry pages are HAL
 

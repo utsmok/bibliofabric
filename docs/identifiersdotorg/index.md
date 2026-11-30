@@ -20,6 +20,12 @@ with `IDENTIFIERSDOTORG_MAX_REQUESTS_PER_SECOND` and
 `IDENTIFIERSDOTORG_MAX_CONCURRENCY`, as the
 [settings guide](../guide/settings.md) describes.
 
+## License
+
+Identifiers.org data, including the resolver dataset this client downloads,
+falls under the [Creative Commons Attribution 4.0 license](https://creativecommons.org/licenses/by/4.0/).
+The [terms of use](https://docs.identifiers.org/pages/terms_of_use.html) govern the services themselves.
+
 ## Quick start
 
 ```python
