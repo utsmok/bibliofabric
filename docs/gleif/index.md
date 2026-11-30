@@ -18,7 +18,10 @@ and the [live route list](https://api.gleif.org/api/v1/).
 
 ## Credentials
 
-The API needs no credentials. The client paces itself at 0.95 requests per
+The API needs no credentials. The LEI data and reference data served by the
+API are published under the [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+license (see the [GLEIF terms of use](https://www.gleif.org/en/meta/lei-data-terms-of-use)).
+The client paces itself at 0.95 requests per
 second, inside the documented budget of 60 requests per minute. The Golden
 Copy and delta files are full downloads, not API routes; the client does not
 wrap them (see [upstream quirks](upstream-quirks.md)).
@@ -33,12 +36,13 @@ from bibliofabric.gleif import GleifClient, LeiRecordFilters
 
 async def main() -> None:
     async with GleifClient() as client:
-        record = await client.lei_records.get("529900T8ZE494Q4XLD43")
+        record = await client.lei_records.get("529900IYQRX2JSSIZA36")
         print(record.lei, "-", record.legal_name, f"({record.country})")
 
         page = await client.lei_records.search(
-            LeiRecordFilters(country="DE", registration_status="ISSUED"),
-            query="bank",
+            LeiRecordFilters(
+                country="DE", registration_status="ISSUED", fulltext="bank"
+            ),
             page_size=5,
         )
         print(f"{page.total} German banks match 'bank'")
@@ -73,7 +77,7 @@ needs an event loop, so it works in scripts, Jupyter, and threads. See
 from bibliofabric.gleif import GleifSyncClient
 
 with GleifSyncClient() as client:
-    record = client.lei_records.get("529900T8ZE494Q4XLD43")
+    record = client.lei_records.get("529900IYQRX2JSSIZA36")
     print(record.legal_name)
 ```
 
@@ -91,7 +95,7 @@ async def main() -> None:
         print(f"{page.total} legal forms")
 
         hits = await client.autocompletions.search(
-            CompletionFilters(field="entity.legalName"), query="bank"
+            CompletionFilters(field="fulltext"), query="bank"
         )
         for hit in hits.results:
             print(hit.value)

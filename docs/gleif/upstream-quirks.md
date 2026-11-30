@@ -39,7 +39,16 @@ values.`. Only the keys that answered 200 live are wrapped in
 `registration.managingLou`, `owns`, and `ownedBy`. The API rejects
 `entity.status`, `entity.legalForm.id`, and
 `registration.nextRenewalDate` as filter keys, so the client does not
-offer them.
+offer them. `/lei-records` has no free-text `query` parameter; free text
+travels in the `fulltext` filter, and passing `query=` raises
+`ConfigurationError` before a request goes out.
+
+## Completion fields differ per route
+
+`/autocompletions` rejects `field=entity.legalName` with HTTP 400 and the
+message `Unsupported Autocompletion Field`; `field=fulltext` answers 200.
+`/fuzzycompletions` accepts `entity.legalName`. Both routes share the
+`CompletionFilters` model, so choose the field per route.
 
 ## Rate limit and errors
 
@@ -70,3 +79,7 @@ are the scope of this client; there is no dump loader in
   (`spglobal` observed as a list live). The models accept both.
 - `DataField.enum` is a label map for some fields and a plain list for
   others.
+- A registration agent that is not itself an LEI holder reports
+  `lei` as the all-zero placeholder `00000000000000000000`, which fails
+  `bibliofabric.ids.is_lei()`. Treat `RegistrationAgent.lei` as absent
+  when it is that value.

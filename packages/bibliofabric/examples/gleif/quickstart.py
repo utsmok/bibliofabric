@@ -7,12 +7,13 @@ from bibliofabric.gleif import GleifClient, LeiRecordFilters
 
 async def main() -> None:
     async with GleifClient() as client:
-        record = await client.lei_records.get("529900T8ZE494Q4XLD43")
+        record = await client.lei_records.get("529900IYQRX2JSSIZA36")
         print(record.lei, "-", record.legal_name, f"({record.country})")
 
         page = await client.lei_records.search(
-            LeiRecordFilters(country="DE", registration_status="ISSUED"),
-            query="bank",
+            LeiRecordFilters(
+                country="DE", registration_status="ISSUED", fulltext="bank"
+            ),
             page_size=5,
         )
         print(f"{page.total} German bank records")

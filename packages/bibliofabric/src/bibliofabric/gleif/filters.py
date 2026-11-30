@@ -64,7 +64,10 @@ class CompletionFilters(BaseModel):
     """Filter model for the ``fuzzycompletions`` and ``autocompletions`` routes.
 
     ``field`` is required and chooses the searchable field; the search term
-    travels in the ``query=`` argument of ``search()``.
+    travels in the ``query=`` argument of ``search()``. The routes differ
+    per field: ``autocompletions`` rejects ``entity.legalName`` with a 400
+    answer, so use ``fulltext`` there; ``fuzzycompletions`` accepts
+    ``entity.legalName``.
     """
 
     model_config = _SharedConfig
