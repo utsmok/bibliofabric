@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
 ### Breaking
 
 - `OpenAlexClient` and `CrossrefClient` expose the rate-limit headers of
