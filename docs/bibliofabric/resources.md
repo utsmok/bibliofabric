@@ -93,6 +93,98 @@ map the call to a wildcard, or reject it by raising. `query` is `None` for
 `params=` is the escape hatch for API extras (facets, `sample`, `seed`); typed
 wrappers for those belong on resource subclasses.
 
+## POST search bodies
+
+Set `search_method = "POST"` on a subclass to send `search()`, `count()`,
+`iterate()`, and `batch_get()` chunks as JSON bodies instead of query
+strings. The body comes from `_build_search_body(query_params)`, which
+receives exactly what a GET search would send as the query string and
+returns the mapping unchanged by default, so the body mirrors the GET
+parameters.
+
+Override `_build_search_body` for APIs that nest or rename keys. NIH
+RePORTER v2 wraps the filters in `criteria` and keeps the paging and sort
+fields at the top level:
+
+```python
+from collections.abc import Mapping
+from typing import Any
+
+from bibliofabric import Resource
+
+
+class ReporterProjects(Resource[Project]):
+    search_method = "POST"
+
+    def _build_search_body(self, query_params: Mapping[str, Any]) -> Any:
+        body = dict(query_params)
+        body["criteria"] = {
+            key: body.pop(key)
+            for key in ("term", "org_names", "fiscal_years")
+            if key in body
+        }
+        return body
+```
+
+A POST search goes out as one JSON body with no query string, and the POST
+carries `retry=True`, because a search only reads.
+
+## Paging through Link headers
+
+`search()` and cursor-mode `iterate()` read the next cursor through
+`_next_cursor(response, body)`. The default reads the client unwrapper's
+`next_cursor` from the body. A resource whose API pages through the RFC 5988
+`Link` header overrides the hook and parses the header with
+`parse_link_header`, exported from `bibliofabric`:
+
+```python
+import httpx
+
+from bibliofabric import Resource, parse_link_header
+
+
+class OriginSearch(Resource[Origin]):
+    def _next_cursor(self, response: httpx.Response, body: Any) -> str | None:
+        return parse_link_header(response.headers.get("link")).get("next")
+```
+
+Software Heritage answers
+`Link: <https://archive.softwareheritage.org/api/1/origin/search/https/?page=2>; rel="next"`,
+so `Page.next_cursor` holds that URL and the next call resumes from it. For
+a route outside `search()`, walk it with `_walk_pages` and pass the header
+URL back to your `fetch_page` as the cursor.
+
+## SPARQL endpoints
+
+The module `bibliofabric._async.sparql` (generated sync twin:
+`bibliofabric._sync.sparql`) holds the shared sender for SPARQL endpoints.
+`send_sparql(client, endpoint, query, *, method="GET", accept=None,
+timeout=None, extra_params=None)` sends one request: the query travels as a
+`query` parameter with GET or as a form body with POST (`retry=True`),
+`accept` goes into the `Accept` header, and `extra_params` travel alongside
+the query. A blank query or a method other than `GET` and `POST` raises
+`ConfigurationError` before any request. `run_sparql(...)` takes the same
+arguments and validates the SPARQL 1.1 JSON answer into a `SparqlResult`; a
+body of another shape raises `ValidationError` with the request and
+response attached. Import from the module path, like `_walk_pages`:
+
+```python
+from bibliofabric._async.sparql import run_sparql
+
+result = await run_sparql(
+    client,
+    "https://query.wikidata.org/sparql",
+    query,
+    extra_params={"format": "json"},
+)
+for row in result.rows():
+    print(row)
+```
+
+The result models live in `bibliofabric.sparql`. Wikidata's
+`client.sparql` and the OpenCitations `sparql()` methods are built on these
+two functions.
+
 ## Unsupported operations
 
 `Resource` entry points that a route cannot serve should fail before

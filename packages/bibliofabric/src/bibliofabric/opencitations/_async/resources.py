@@ -16,6 +16,7 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
+from bibliofabric._async.sparql import run_sparql, send_sparql
 from bibliofabric.exceptions import APIError, ConfigurationError
 from bibliofabric.sparql import SparqlResult
 
@@ -181,29 +182,12 @@ async def _send_sparql(
 
     The endpoints answer XML unless asked otherwise, so ``accept`` always
     travels. ``POST`` carries the query in a form body, which has no length
-    limit; the request only reads, so it passes ``retry=True``. The method
-    is uppercased and must be ``GET`` or ``POST``; anything else raises
-    :class:`ConfigurationError`.
+    limit; the request only reads, so the shared sender passes
+    ``retry=True``. A blank query or a method other than ``GET`` and
+    ``POST`` raises :class:`ConfigurationError` before any request.
     """
-    if not query.strip():
-        raise ConfigurationError("The SPARQL query must be non-empty.")
-    sent_method = method.upper()
-    if sent_method not in ("GET", "POST"):
-        raise ConfigurationError(
-            f"The SPARQL method must be 'GET' or 'POST', got {sent_method!r}."
-        )
-    headers = {"Accept": accept}
-    if sent_method == "POST":
-        return await client.request(
-            "POST",
-            endpoint,
-            data={"query": query},
-            headers=headers,
-            timeout=timeout,
-            retry=True,
-        )
-    return await client.request(
-        "GET", endpoint, params={"query": query}, headers=headers, timeout=timeout
+    return await send_sparql(
+        client, endpoint, query, method=method, accept=accept, timeout=timeout
     )
 
 
@@ -216,19 +200,13 @@ async def _run_sparql(
     timeout: float | None,
 ) -> SparqlResult:
     """Run a SPARQL query and validate the SPARQL 1.1 JSON answer."""
-    response = await _send_sparql(
+    return await run_sparql(
         client,
         endpoint,
         query,
         method=method,
         accept=SPARQL_MEDIA_TYPES["json"],
         timeout=timeout,
-    )
-    return validate_model(
-        SparqlResult,
-        client._parse_body(response),
-        request=attached_request(response),
-        response=response,
     )
 
 

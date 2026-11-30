@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Resource.search_method`: set it to `"POST"` to send `search()`,
+  `count()`, `iterate()`, and `batch_get()` chunks as JSON bodies instead of
+  query strings. The body comes from the new `_build_search_body(params)`
+  hook, which receives exactly what a GET search would send as the query
+  string and returns it unchanged by default.
+- `Resource._next_cursor(response, body)`: `search()` and cursor-mode
+  `iterate()` read the next cursor through it, so a resource can page
+  through a response header instead of the body.
+- `parse_link_header(value)`, exported from `bibliofabric`: reads an RFC 5988
+  `Link` header into a mapping of `rel` token to URL. `None` or an
+  unparsable value returns an empty dict.
+- `send_sparql(client, endpoint, query, ...)` and
+  `run_sparql(client, endpoint, query, ...)` in `bibliofabric._async.sparql`
+  and its generated `_sync` twin: the shared sender for SPARQL endpoints.
+  The Wikidata SPARQL resource and the OpenCitations `sparql()` methods are
+  built on them with unchanged wire behavior.
+
 ## [0.11.0] - 2026-11-30
 
 ### Breaking

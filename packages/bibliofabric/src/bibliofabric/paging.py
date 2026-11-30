@@ -96,4 +96,64 @@ class Page[E]:
         return len(self.results)
 
 
-__all__ = ["Page", "QueryDialect"]
+def parse_link_header(value: str | None) -> dict[str, str]:
+    """Map the ``rel`` tokens of an RFC 5988 ``Link`` header to their URLs.
+
+    Each ``<url>; rel="next last"`` entry registers every space-separated
+    token of its ``rel`` parameter under the entry's URL; when a token
+    repeats across entries, the first entry wins. ``None``, an empty value,
+    or entries without a ``<url>`` and ``rel`` pair contribute nothing, so an
+    unparsable value returns ``{}``.
+    """
+    links: dict[str, str] = {}
+    if value is None or not value.strip():
+        return links
+    for entry in _split_link_entries(value):
+        if not entry.startswith("<"):
+            continue
+        end = entry.find(">")
+        if end == -1:
+            continue
+        url = entry[1:end].strip()
+        rel = _link_rel(entry[end + 1 :])
+        if not url or rel is None:
+            continue
+        for token in rel.split():
+            links.setdefault(token, url)
+    return links
+
+
+def _split_link_entries(value: str) -> list[str]:
+    """Split a ``Link`` header on commas outside ``<...>`` and quoted values."""
+    entries: list[str] = []
+    current: list[str] = []
+    depth = 0
+    in_quotes = False
+    for char in value:
+        if char == "<":
+            depth += 1
+        elif char == ">":
+            depth = max(depth - 1, 0)
+        elif depth == 0 and char == '"':
+            in_quotes = not in_quotes
+        if char == "," and depth == 0 and not in_quotes:
+            entries.append("".join(current).strip())
+            current = []
+        else:
+            current.append(char)
+    tail = "".join(current).strip()
+    if tail:
+        entries.append(tail)
+    return entries
+
+
+def _link_rel(params: str) -> str | None:
+    """Return the ``rel`` parameter of one ``Link`` entry, or ``None``."""
+    for param in params.split(";"):
+        name, _, token = param.partition("=")
+        if name.strip().lower() == "rel":
+            return token.strip().strip('"')
+    return None
+
+
+__all__ = ["Page", "QueryDialect", "parse_link_header"]

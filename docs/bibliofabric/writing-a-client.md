@@ -89,8 +89,9 @@ the exceptions, auth strategies, `SafeStr`, `SafeList`, `SafeInt`, the
 
 Hooks and plumbing stay private. On `Resource` the hooks include
 `_build_filter_params`, `_format_sort`, `_build_batch_params`,
-`_default_params`, `_search_path`, `_normalize_id`, `_record_keys`,
-`_item_path`, and the `_unwrapper` property. On the client they include
+`_default_params`, `_search_path`, `_build_search_body`, `_search_request`,
+`_next_cursor`, `_normalize_id`, `_record_keys`, `_item_path`, and the
+`_unwrapper` property. On the client they include
 `_rate_class`, `_on_response`, `_is_retryable`, `_default_headers`, and
 `_unwrapper`, with the constructor keyword `unwrapper=` staying public.
 Client-specific helpers follow the same split: private like
@@ -100,6 +101,18 @@ clients are `request`, `stream`, `download`, `get_json`, the context
 managers, `settings`, `base_url`, the resource attributes, and real user
 methods such as `rate_limit()` and `autocomplete()`. Resources keep
 `dialect` as their class attribute name.
+
+A search endpoint that reads JSON bodies sets `search_method = "POST"` on
+the resource and overrides `_build_search_body(query_params)` to shape the
+body. The hook receives what a GET search would send as the query string;
+the default returns it unchanged, so only override it when the API nests or
+renames keys.
+
+An API that pages through the RFC 5988 `Link` header overrides
+`_next_cursor(response, body)` to return
+`parse_link_header(response.headers.get("link")).get("next")`, and walks a
+route outside `search()` with `_walk_pages`, passing the next URL back to
+`fetch_page` as the cursor.
 
 ### Models and construction
 
@@ -431,7 +444,8 @@ class WorksResource(Resource[Work]):
 Several `Resource[E]` details are worth knowing. The hook checklist is
 `_build_filter_params()`, `_format_sort()`, `_build_batch_params()`,
 `_fetch_batch_chunk()`, `_normalize_id()`, `_record_keys()`, `_item_path()`,
-`_default_params()`, and `_search_path()`.
+`_default_params()`, `_search_path()`, `_build_search_body()`, and
+`_next_cursor()`.
 
 `_default_params()` returns a `Mapping[str, Any]` (default `{}`) sent as query
 parameters with every list request (`search()`, `iterate()`, `count()`, and

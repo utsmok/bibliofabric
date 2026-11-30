@@ -1,8 +1,8 @@
 """Client for the SPARQL query service on ``query.wikidata.org``."""
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from bibliofabric import attached_request, validate_model
+from bibliofabric._async.sparql import run_sparql, send_sparql
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import SPARQL_BASE_URL, SPARQL_PATH
@@ -10,6 +10,8 @@ from ..models import SparqlResult
 
 if TYPE_CHECKING:
     from .client import _WikidataQueryClient
+
+_SPARQL_ENDPOINT = f"{SPARQL_BASE_URL}/{SPARQL_PATH}"
 
 _ACCEPT_FORMATS = {
     "json": "application/sparql-results+json",
@@ -50,12 +52,12 @@ class SparqlResource:
         A ``SELECT`` answer carries ``results``; an ``ASK`` answer carries
         ``boolean``.
         """
-        response = await self._send(query, method="GET", timeout=timeout)
-        return validate_model(
-            SparqlResult,
-            self._client._parse_body(response),
-            request=attached_request(response),
-            response=response,
+        return await run_sparql(
+            self._client,
+            _SPARQL_ENDPOINT,
+            query,
+            timeout=timeout,
+            extra_params={"format": "json"},
         )
 
     async def query_post(
@@ -70,12 +72,13 @@ class SparqlResource:
         apply. The POST is read-only, so the request carries ``retry=True``
         for the framework's transient-failure retries.
         """
-        response = await self._send(query, method="POST", timeout=timeout)
-        return validate_model(
-            SparqlResult,
-            self._client._parse_body(response),
-            request=attached_request(response),
-            response=response,
+        return await run_sparql(
+            self._client,
+            _SPARQL_ENDPOINT,
+            query,
+            method="POST",
+            timeout=timeout,
+            extra_params={"format": "json"},
         )
 
     async def query_text(
@@ -100,47 +103,14 @@ class SparqlResource:
                 f"output_format must be one of {sorted(_ACCEPT_FORMATS)}, "
                 f"got {output_format!r}."
             )
-        response = await self._send(
+        response = await send_sparql(
+            self._client,
+            _SPARQL_ENDPOINT,
             query,
-            method="GET",
-            timeout=timeout,
             accept=accept,
-            format_param=None,
+            timeout=timeout,
         )
         return response.text
-
-    async def _send(
-        self,
-        query: str,
-        *,
-        method: str,
-        timeout: float | None,
-        accept: str | None = None,
-        format_param: str | None = "json",
-    ) -> Any:
-        if not query.strip():
-            raise ConfigurationError("The SPARQL query must be non-empty.")
-        endpoint = f"{SPARQL_BASE_URL}/{SPARQL_PATH}"
-        headers = {"Accept": accept} if accept is not None else None
-        params = {"query": query}
-        if format_param is not None:
-            params["format"] = format_param
-        if method == "POST":
-            return await self._client.request(
-                "POST",
-                endpoint,
-                data={"query": query, "format": "json"},
-                headers=headers,
-                timeout=timeout,
-                retry=True,
-            )
-        return await self._client.request(
-            "GET",
-            endpoint,
-            params=params,
-            headers=headers,
-            timeout=timeout,
-        )
 
 
 __all__ = ["SparqlResource"]

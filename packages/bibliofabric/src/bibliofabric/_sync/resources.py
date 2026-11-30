@@ -163,6 +163,9 @@ class SyncResource[E: BaseModel]:
       also be overridden per instance via ``dialect=``.
     - ``batch_size``: hard cap on the ids per ``batch_get`` chunk; ``0``
       disables ``batch_get``.
+    - ``search_method``: ``"GET"`` (default) or ``"POST"``. ``"POST"`` sends
+      ``search()``, ``count()``, iteration, and batch chunks as a JSON body
+      built by :meth:`_build_search_body` instead of a query string.
       Assign ``unsupported_operation("search")`` (or another inherited name)
       for entry points the route cannot serve.
     """
@@ -171,6 +174,7 @@ class SyncResource[E: BaseModel]:
     model: type[E]
     dialect: ClassVar[QueryDialect]
     batch_size: ClassVar[int] = 50
+    search_method: ClassVar[Literal["GET", "POST"]] = "GET"
     _list_adapter: ClassVar[TypeAdapter[Any] | None] = None
     _list_adapter_model: ClassVar[type[BaseModel] | None] = None
     _declared_keys: ClassVar[frozenset[str] | None] = None
@@ -256,6 +260,60 @@ class SyncResource[E: BaseModel]:
         """
         return self.path
 
+    def _build_search_body(self, query_params: Mapping[str, Any]) -> Any:
+        """Return the JSON body a POST search sends.
+
+        ``query_params`` is exactly what a GET search would send as the query
+        string: ``_default_params()``, the serialized filters, the page size,
+        the page, offset, or cursor, the query, ``select``, ``sort``, and
+        caller ``params``. The default returns the mapping unchanged, so the
+        body mirrors the GET parameters. Override to nest or rename keys for
+        APIs that read JSON search bodies: NIH RePORTER v2 wraps the filters
+        in ``criteria`` and keeps ``offset``, ``limit``, and ``sort_field``
+        at the top level, Figshare and CORE v3 take top-level keys, and
+        Lens.org nests everything under ``query``.
+        """
+        return query_params
+
+    def _search_request(
+        self, query: str | None, query_params: Mapping[str, Any]
+    ) -> httpx.Response:
+        """Send one list request for search, count, iteration, and batch chunks.
+
+        ``query_params`` is the mapping a GET search would send as the query
+        string. ``search_method="GET"`` sends it as query parameters;
+        ``search_method="POST"`` sends ``_build_search_body(query_params)``
+        as the JSON body with no query string. Any other value raises
+        :class:`ConfigurationError`.
+        """
+        method = self.search_method
+        if method not in ("GET", "POST"):
+            raise ConfigurationError(
+                f"{type(self).__name__} has an invalid search_method {method!r}; "
+                'set search_method to "GET" or "POST".'
+            )
+        if method == "POST":
+            return self._client.request(
+                "POST",
+                self._search_path(query),
+                json=self._build_search_body(query_params),
+                retry=True,
+            )
+        return self._client.request(
+            "GET", self._search_path(query), params=query_params
+        )
+
+    def _next_cursor(self, response: httpx.Response, body: Any) -> str | None:
+        """Return the cursor that continues the paging of one search response.
+
+        ``search()`` and ``_iterate_cursor()`` read the next cursor through
+        this hook. The default delegates to the client unwrapper's
+        ``next_cursor``. Override for APIs that page through the RFC 5988
+        ``Link`` header instead of the body, for example
+        ``parse_link_header(response.headers.get("link")).get("next")``.
+        """
+        return self._unwrapper.next_cursor(body)
+
     def _batch_chunk_cap(self) -> int:
         """Return the most ids one ``batch_get`` chunk may carry.
 
@@ -275,7 +333,9 @@ class SyncResource[E: BaseModel]:
     ) -> tuple[list[dict[str, Any]], httpx.Response]:
         """Fetch raw records for one ``batch_get`` chunk.
 
-        The default issues a ``GET`` using :meth:`_build_batch_params` and
+        The default issues one search request through
+        :meth:`_search_request` (a GET, or a POST body for
+        ``search_method="POST"``) using :meth:`_build_batch_params` and
         unwraps records via ``self._unwrapper.results``. Override for APIs that use
         ``POST`` batch bodies (for example Semantic Scholar) or path-encoded
         batch endpoints while inheriting chunking, deduplication, concurrency,
@@ -297,9 +357,7 @@ class SyncResource[E: BaseModel]:
                 query_params[self.dialect.select_param] = ",".join(select)
         if params is not None:
             query_params.update(params)
-        response = self._client.request(
-            "GET", self._search_path(None), params=query_params
-        )
+        response = self._search_request(None, query_params)
         with self._unwrap_context(response):
             records = self._unwrapper.results(self._client._parse_body(response))
         return records, response
@@ -434,9 +492,7 @@ class SyncResource[E: BaseModel]:
             cursor=cursor,
             params=params,
         )
-        response = self._client.request(
-            "GET", self._search_path(query), params=query_params
-        )
+        response = self._search_request(query, query_params)
         body = self._client._parse_body(response)
         with self._unwrap_context(response):
             results = self._validate_records(
@@ -447,7 +503,7 @@ class SyncResource[E: BaseModel]:
                 response=response,
             )
             total = self._unwrapper.total(body)
-            next_cursor = self._unwrapper.next_cursor(body)
+            next_cursor = self._next_cursor(response, body)
             meta = self._unwrapper.meta(body)
         effective_page = page
         if (
@@ -616,9 +672,7 @@ class SyncResource[E: BaseModel]:
             cursor=cursor,
             params=params,
         )
-        response = self._client.request(
-            "GET", self._search_path(query), params=query_params
-        )
+        response = self._search_request(query, query_params)
         with self._unwrap_context(response):
             total = self._unwrapper.total(self._client._parse_body(response))
         if total is None:
@@ -1078,13 +1132,11 @@ class SyncResource[E: BaseModel]:
                 cursor=current,
                 params=params,
             )
-            response = self._client.request(
-                "GET", self._search_path(query), params=query_params
-            )
+            response = self._search_request(query, query_params)
             body = self._client._parse_body(response)
             with self._unwrap_context(response):
                 results = self._unwrapper.results(body)
-                next_cursor = self._unwrapper.next_cursor(body)
+                next_cursor = self._next_cursor(response, body)
             if next_cursor == current:  # Solr-style APIs echo the cursor when exhausted
                 next_cursor = None
             page_number += 1
@@ -1144,9 +1196,7 @@ class SyncResource[E: BaseModel]:
                 page_size=page_size,
                 params=params,
             )
-            response = self._client.request(
-                "GET", self._search_path(query), params=query_params
-            )
+            response = self._search_request(query, query_params)
             body = self._client._parse_body(response)
             with self._unwrap_context(response):
                 results = self._unwrapper.results(body)

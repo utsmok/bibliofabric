@@ -48,6 +48,26 @@ raises `ConfigurationError` before sending any request.
 | `page` | The requested page number |
 | `meta` | The raw envelope minus the results (facets, group-by) |
 
+## Parsing Link headers
+
+`parse_link_header(value)` reads an RFC 5988 `Link` header into a dict that
+maps each `rel` token to its URL. Every space-separated token of an entry's
+`rel` parameter maps to the entry's URL, and the first entry for a repeated
+token wins. `None` or an unparsable value returns `{}`:
+
+```python
+from bibliofabric import parse_link_header
+
+parse_link_header(
+    '<https://archive.softwareheritage.org/api/1/origin/search/https/?page=2>; rel="next"'
+)
+# {"next": "https://archive.softwareheritage.org/api/1/origin/search/https/?page=2"}
+```
+
+Pair it with the `_next_cursor(response, body)` hook on `Resource` for APIs
+that page through the header instead of the body; see
+[Resources](resources.md).
+
 ## API reference
 
 ::: bibliofabric.paging

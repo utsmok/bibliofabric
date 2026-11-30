@@ -59,7 +59,7 @@ from .ids import (
     normalize_viaf,
     normalize_wikidata_qid,
 )
-from .paging import Page, QueryDialect
+from .paging import Page, QueryDialect, parse_link_header
 from .types import SafeInt, SafeList, SafeStr
 from .unwrap import JsonApiUnwrapper, NullUnwrapper, ResponseUnwrapper
 
@@ -113,6 +113,7 @@ __all__ = [
     "normalize_ror",
     "normalize_viaf",
     "normalize_wikidata_qid",
+    "parse_link_header",
     "unsupported_operation",
     "validate_model",
 ]
