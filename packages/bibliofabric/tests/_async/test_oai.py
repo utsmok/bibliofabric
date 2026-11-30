@@ -10,11 +10,11 @@ from bibliofabric._async.oai import OaiPmhResource
 from .conftest import FakeSettings
 
 ENDPOINT = "https://example.org/oai2d"
-FIXTURES = Path(__file__).parent / "fixtures"
+FIXTURES = Path(__file__).parent.parent / "fixtures"
 
 
 def load_text(name: str) -> str:
-    """Load a trimmed real-API XML fixture from ``tests/_async/fixtures``."""
+    """Load a trimmed real-API XML fixture from ``tests/fixtures``."""
     return (FIXTURES / name).read_text()
 
 
