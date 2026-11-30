@@ -69,6 +69,31 @@ class HalSyncResource[E: BaseModel](SyncResource[E]):
     #: (``docid`` and ``label_s`` on the document index).
     default_fields: ClassVar[tuple[str, ...]] = ()
 
+    #: Model attribute that ``batch_get`` addresses when the caller keeps
+    #: the core default ``field="id"``; HAL records key on ``docid``.
+    batch_field: ClassVar[str] = "docid"
+
+    @override
+    def _record_keys(self, entity: E, field: str) -> list[str]:
+        """Key records by ``batch_field`` when the caller keeps ``id``."""
+        return super()._record_keys(
+            entity, self.batch_field if field == "id" else field
+        )
+
+    @override
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, str]:
+        """OR the ids of one chunk into one quoted Solr query.
+
+        Values are quoted because HAL ids carry dashes (``hal-03923934``,
+        ``164005-0``) and DOIs carry slashes, which an unquoted OR group
+        misparses. ``field`` is a model attribute name; it serializes under
+        its Solr alias.
+        """
+        field = self.batch_field if field == "id" else field
+        alias = self.model.model_fields[field].alias or field
+        quoted = " OR ".join(f'"{value}"' for value in values)
+        return {"q": f"{alias}:({quoted})"}
+
     def _default_params(self) -> dict[str, str]:
         """Parameters sent with every request of this resource."""
         params = {"wt": "json"}

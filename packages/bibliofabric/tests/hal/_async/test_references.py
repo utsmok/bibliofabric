@@ -93,10 +93,52 @@ async def test_instances_page_by_offset_without_cursor(httpx_mock, client):
 
 
 async def test_instances_get_by_id(httpx_mock, client):
-    httpx_mock.add_response(json=search_envelope([instance_record()]))
-    instance = await client.instances.get("9")
-    assert httpx_mock.get_requests()[0].url.params["q"] == 'id:"9"'
-    assert instance.name == "TEL - Thèses en ligne"
+    httpx_mock.add_response(
+        json=search_envelope(
+            [
+                instance_record(),
+                instance_record("10", code="hal", name="HAL"),
+            ],
+            num_found=199,
+        )
+    )
+    instance = await client.instances.get("10")
+    # /ref/instance ignores q, so the client matches against the full table.
+    request = httpx_mock.get_requests()[0]
+    assert request.url.path == "/ref/instance"
+    assert instance.code == "hal"
+
+
+async def test_instances_get_miss_raises_not_found(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([instance_record()], num_found=199))
+    with pytest.raises(NotFoundError):
+        await client.instances.get("999")
+
+
+async def test_instances_exists_reads_the_table(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([instance_record()], num_found=199))
+    assert await client.instances.exists("9") is True
+    httpx_mock.add_response(json=search_envelope([instance_record()], num_found=199))
+    assert await client.instances.exists("999") is False
+
+
+async def test_instances_batch_get_keys_by_id(httpx_mock, client):
+    httpx_mock.add_response(
+        json=search_envelope(
+            [instance_record(), instance_record("10", code="hal", name="HAL")],
+            num_found=199,
+        )
+    )
+    got = await client.instances.batch_get(["10"])
+    assert httpx_mock.get_requests()[0].url.params["q"] == 'id:("10")'
+    assert sorted(got) == ["10"]
+
+
+async def test_ref_batch_get_defaults_to_docid(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([structure_record()]))
+    got = await client.structures.batch_get(["121353"])
+    assert httpx_mock.get_requests()[0].url.params["q"] == 'docid:("121353")'
+    assert sorted(got) == ["121353"]
 
 
 async def test_deprecated_instance_flag_reads_as_bool(httpx_mock, client):

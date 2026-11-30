@@ -103,6 +103,7 @@ from `bibliofabric.hal`; nested value models stay importable from
         - count
         - get
         - exists
+        - batch_get
 
 ::: bibliofabric.hal.ProjectsResource
     options:

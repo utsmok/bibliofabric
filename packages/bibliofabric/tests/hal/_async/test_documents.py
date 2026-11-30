@@ -144,9 +144,25 @@ async def test_batch_get_ors_the_ids(httpx_mock, client):
     )
     assert documents["3923934"].hal_id == "hal-03923934"
     request = httpx_mock.get_requests()[0]
-    assert request.url.params["q"] == "docid:(3923934 OR 564083)"
+    assert request.url.params["q"] == 'docid:("3923934" OR "564083")'
     assert request.url.params["rows"] == "2"
     assert sorted(documents) == ["3923934", "564083"]
+
+
+async def test_batch_get_defaults_to_docid(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([document_record()]))
+    documents = await client.documents.batch_get(["3923934"], select=["docid"])
+    assert httpx_mock.get_requests()[0].url.params["q"] == 'docid:("3923934")'
+    assert sorted(documents) == ["3923934"]
+
+
+async def test_batch_get_field_serializes_the_model_alias(httpx_mock, client):
+    httpx_mock.add_response(json=search_envelope([document_record()]))
+    documents = await client.documents.batch_get(
+        ["hal-03923934"], field="hal_id", select=["docid", "halId_s"]
+    )
+    assert httpx_mock.get_requests()[0].url.params["q"] == 'halId_s:("hal-03923934")'
+    assert sorted(documents) == ["hal-03923934"]
 
 
 async def test_error_envelope_raises_api_error(httpx_mock, client):

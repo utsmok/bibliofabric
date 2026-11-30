@@ -145,11 +145,5 @@ class DocumentsResource(HalResource[HalDocument]):
         )
         return page.results
 
-    @override
-    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
-        """OR the ids of one chunk into a single Solr query."""
-        joined = " OR ".join(values)
-        return {"q": f"{field}:({joined})"}
-
 
 __all__ = ["DocumentsResource", "document_query"]

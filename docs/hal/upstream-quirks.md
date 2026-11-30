@@ -26,7 +26,7 @@ This page lists where the HAL API behaves differently from its documentation. Th
 ## Referentials
 
 - Every `/ref/<name>` route speaks the same Solr envelope as `/search/`; the unique key is `docid` everywhere except `ref/instance`.
-- `/ref/instance` carries its own small schema (`id`, `code`, `name`, `url`, `deprecated`) and ignores `rows` and `start`: every answer carries the full table (about 200 records). The client pages it by offset for consistency, and `count()` still reports the total.
+- `/ref/instance` carries its own small schema (`id`, `code`, `name`, `url`, `deprecated`) and ignores `q` as well as `rows` and `start`: every answer carries the full table (about 200 records) whatever the query says. The client therefore matches `get()` and `exists()` against the full table on the client side. `count()` still reports the total.
 - `/ref/doctype` does not speak the Solr envelope at all. It answers `{"response": {"lst": ..., "result": {"doc": [{"str": [code, label], "arr": {"doc": [...]}}]}}}` in one unpaged request; the client parses that shape into `Doctype` records with their subtypes.
 - `/ref/metadata` answers HTTP 500 with an empty body; the documented route appears broken. The metadata value table lives at `/ref/metadatalist`.
 - A referential `docid` can carry a dash, for example `164005-0` in `/ref/author`. The client quotes `docid` queries for that reason.

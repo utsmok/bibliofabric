@@ -144,6 +144,8 @@ class Doctype(BaseModel):
     ``children`` holds the subtypes (for example ``ARTREV`` under ``ART``).
     """
 
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
+
     code: SafeStr = ""
     label: SafeStr = ""
     children: list["Doctype"] = Field(default_factory=list)

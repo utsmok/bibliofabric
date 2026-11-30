@@ -149,13 +149,33 @@ class InstancesResource(RefResource[HalInstance]):
     """Client for ``/ref/instance``, the portal instances.
 
     This index has no ``docid`` field, so it pages by ``start`` offset and
-    sorts on its own ``id`` field instead.
+    sorts on its own ``id`` field instead. The route ignores ``q`` and
+    answers the full table for every query, so ``get()`` and ``exists()``
+    match the requested ``id`` against that table on the client side.
     """
 
     path = "ref/instance"
     model = HalInstance
     dialect = HAL_INSTANCE_DIALECT
+    batch_field = "id"
     default_fields = ("id", "code", "name", "url", "deprecated")
+
+    async def _find(
+        self,
+        id: str | int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> HalInstance | None:
+        """Return the table record whose ``id`` matches, or ``None``."""
+        wanted = self._normalize_id(str(id))
+        if not wanted:
+            return None
+        page = await self.search(query="*", select=select, params=params)
+        for record in page.results:
+            if self._normalize_id(record.id) == wanted:
+                return record
+        return None
 
     @override
     async def get(
@@ -166,15 +186,15 @@ class InstancesResource(RefResource[HalInstance]):
         params: Mapping[str, Any] | None = None,
     ) -> HalInstance:
         """Fetch one portal instance by its ``id``."""
-        code = self._normalize_id(str(id))
-        if not code:
-            raise NotFoundError(f"{type(self).__name__} requires a non-empty id.")
-        page = await self.search(
-            query=f'id:"{code}"', select=select, page_size=1, params=params
-        )
-        if not page.results:
+        record = await self._find(id, select=select, params=params)
+        if record is None:
             raise NotFoundError(f"HAL has no portal instance with id {id!r}.")
-        return page.results[0]
+        return record
+
+    @override
+    async def exists(self, id: str | int) -> bool:
+        """Return ``True`` when a portal instance has this ``id``."""
+        return await self._find(id, select=["id"]) is not None
 
 
 class ProjectsResource(RefResource[HalProject]):
