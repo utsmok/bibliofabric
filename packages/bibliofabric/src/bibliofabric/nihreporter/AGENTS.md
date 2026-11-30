@@ -24,7 +24,7 @@ NihReporterClient / NihReporterSyncClient
 | `unwrapper.py` | `NihReporterUnwrapper`: `results`/`meta.total` out of the `{"meta": ..., "results": [...]}` envelope; no cursors. |
 | `_async/resources.py` | `NihReporterResource` base: `search_method="POST"`, JSON-native filter serialization (`_build_filter_params`), `sort` split into `sort_field`/`sort_order` (`_format_sort`), criteria nesting (`_build_search_body`), `select=` as an `include_fields` list (`_search_params`), batch field to criteria-key mapping (`_build_batch_params`). |
 | `_async/projects.py` | `ProjectsResource` (`/v2/projects/search`), dialect with the 14,999 offset cap, batch by `appl_id`. |
-| `_async/publications.py` | `PublicationsResource` (`/v2/publications/search`), batch by `pmid`, `appl_id`, or `core_project_num`. |
+| `_async/publications.py` | `PublicationsResource` (`/v2/publications/search`), batch by `pmid` or `core_project_num`, one id per request (`batch_size = 1`). |
 | `filters.py` | `ProjectFilters` and `PublicationFilters` with the nested criterion models. Names match the snake_case wire keys, so no aliases. |
 | `models.py` | `Project` and `Publication` plus the nested record models; `Publication` aliases the camelCase wire keys (`coreproject`, `applid`). |
 
@@ -35,7 +35,11 @@ NihReporterClient / NihReporterSyncClient
   booleans stay booleans), never joined strings.
 - `get()` and `exists()` are `unsupported_operation` on both resources: the
   API has no single-record route. `batch_get()` reads through the search
-  route via `_batch_criteria_keys`.
+  route via `_batch_criteria_keys`; an unmapped field raises
+  `ConfigurationError`, because unknown criteria keys are silently ignored
+  upstream. Publications batch by `pmid` or `core_project_num` only, one id
+  per request, since the `appl_ids` criterion of the publications route
+  matches a whole project family and the records sort by `coreproject desc`.
 - `sort=` takes `"field"` or `"field:desc"`; one field only. Without a
   direction, `sort_order` is omitted and the API defaults to ascending.
 - Unknown criteria keys are silently ignored upstream, so the filter models

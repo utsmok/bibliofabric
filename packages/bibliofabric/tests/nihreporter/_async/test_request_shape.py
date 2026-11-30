@@ -185,6 +185,23 @@ async def test_publications_batch_fields(client, httpx_mock):
     assert body["criteria"] == {"core_project_nums": ["UG1HD078437"]}
 
 
+async def test_publications_batch_sends_one_id_per_request(client, httpx_mock):
+    httpx_mock.add_response(json=PUB_PAGE)
+    httpx_mock.add_response(json=PUB_PAGE)
+    await client.publications.batch_get(["24815056", "24806181"], field="pmid")
+    bodies = [request_body(request) for request in httpx_mock.get_requests()]
+    assert len(bodies) == 2
+    assert {b["criteria"]["pmids"][0] for b in bodies} == {"24815056", "24806181"}
+    assert all(b["limit"] == 1 for b in bodies)
+
+
+async def test_batch_get_rejects_unmapped_fields(client):
+    with pytest.raises(ConfigurationError, match="appl_id"):
+        await client.publications.batch_get(["10426088"], field="appl_id")
+    with pytest.raises(ConfigurationError, match="pmid"):
+        await client.projects.batch_get(["24815056"], field="pmid")
+
+
 def test_settings_defaults_and_env_prefix():
     settings = NihReporterSettings(_env_file=None)
     assert settings.max_requests_per_second == 1.0

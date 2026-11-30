@@ -122,8 +122,19 @@ class NihReporterSyncResource[E: BaseModel](SyncResource[E]):
 
     @override
     def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
-        """Send batch ids under the plural criteria key of the route."""
-        key = self._batch_criteria_keys.get(field, field)
+        """Send batch ids under the plural criteria key of the route.
+
+        Unknown fields raise instead of travelling as criteria keys, because
+        the API silently ignores unknown criteria and would answer with
+        unfiltered records.
+        """
+        try:
+            key = self._batch_criteria_keys[field]
+        except KeyError:
+            raise ConfigurationError(
+                f"{type(self).__name__} batches by "
+                f"{sorted(self._batch_criteria_keys)}, not {field!r}."
+            ) from None
         return {key: list(values)}
 
 

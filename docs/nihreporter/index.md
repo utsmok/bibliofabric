@@ -79,8 +79,11 @@ The API has two routes and the client wraps both:
 
 `get()` and `exists()` raise `ConfigurationError` on both resources, because
 the API has no single-record route. `batch_get()` reads through the search
-route: pass `field="appl_id"` on projects and `field="pmid"`,
-`"appl_id"`, or `"core_project_num"` on publications.
+route: pass `field="appl_id"` on projects and `field="pmid"` or
+`"core_project_num"` on publications. A publication id matches several
+records (one publication appears once per linked project), so the
+publications resource batches one id per request and `batch_get()` returns
+one record per id.
 
 A sample run of the quick start prints:
 

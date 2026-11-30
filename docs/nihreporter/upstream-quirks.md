@@ -40,6 +40,17 @@ Facts of the NIH RePORTER API v2 that shape how the client works.
 - Some typed criteria still 400 on bad values: a bare string in
   `full_study_sections` (the API wants objects such as
   `{"srg_code": "SBIA"}`) or an unknown `funding_mechanism` code.
+- On the publications route, the `appl_ids` criterion matches the
+  publications of the application's whole project family. Querying one
+  application id answered with 580 records across more than 50 core project
+  numbers, so `appl_id` cannot key a batch lookup; `batch_get()` on
+  publications accepts `pmid` and `core_project_num` only. Both criteria
+  match several records per id, and records sort by `coreproject desc`, so
+  the resource sends one id per request; `batch_get()` still returns one
+  record per id.
+- Unknown fields raise `ConfigurationError` in `batch_get(field=...)`. The
+  API silently ignores unknown criteria keys, so sending an unmapped field
+  would answer with unfiltered records.
 - The `publications_search` criterion that the OpenAPI document lists on the
   projects criteria is ignored by the live API under both spellings.
 
