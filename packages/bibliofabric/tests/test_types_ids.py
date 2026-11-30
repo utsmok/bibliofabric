@@ -7,12 +7,14 @@ from bibliofabric import ConfigurationError
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.ids import (
     is_doi,
+    is_lei,
     normalize_arxiv,
     normalize_doi,
     normalize_gnd,
     normalize_isbn,
     normalize_isni,
     normalize_issn,
+    normalize_lei,
     normalize_orcid,
     normalize_pmcid,
     normalize_pmid,
@@ -64,6 +66,30 @@ def test_is_doi():
     assert is_doi("https://doi.org/10.1234/abc")
     assert not is_doi("https://example.com/10.1234/abc")
     assert not is_doi("not-a-doi")
+
+
+def test_normalize_lei():
+    assert normalize_lei("529900IYQRX2JSSIZA36") == "529900IYQRX2JSSIZA36"
+    assert (
+        normalize_lei("https://search.gleif.org/#/records/529900iyqrx2jssiza36")
+        == "529900IYQRX2JSSIZA36"
+    )
+    assert normalize_lei(" 529900-IYQRX2-JSSIZA36 ") == "529900IYQRX2JSSIZA36"
+    assert normalize_lei("nope") == "NOPE"
+
+
+def test_is_lei():
+    # Real LEIs from live GLEIF records.
+    assert is_lei("529900IYQRX2JSSIZA36")
+    assert is_lei("3358006NHDBD9D603178")
+    assert is_lei("213800WAVVOPS85N2205")
+    assert is_lei("https://search.gleif.org/#/records/549300O2RJD085G2U755")
+    # Wrong check digits, wrong length, letter in the check digits, and a
+    # non-ASCII character all fail.
+    assert not is_lei("529900IYQRX2JSSIZA37")
+    assert not is_lei("529900IYQRX2JSSIZA3")
+    assert not is_lei("529900IYQRX2JSSIZA3X")
+    assert not is_lei("52990ØIYQRX2JSSIZA36")
 
 
 def test_normalize_orcid():

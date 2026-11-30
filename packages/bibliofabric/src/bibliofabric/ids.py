@@ -94,7 +94,12 @@ _VIAF_PREFIXES = ("https://viaf.org/viaf/", "http://viaf.org/viaf/", "viaf:")
 _ORCID_LENGTH = 16
 _ISSN_LENGTH = 8
 _ISBN_10_LENGTH = 10
+_LEI_PREFIXES = (
+    "https://search.gleif.org/#/records/",
+    "http://search.gleif.org/#/records/",
+)
 _ISNI_LENGTH = 16
+_LEI_LENGTH = 20
 _DIGITS_X = "0123456789X"
 
 _DOI_PATTERN = re.compile(r"^10\.\d{4,9}/\S+$")
@@ -143,6 +148,21 @@ def _is_valid_isbn_10(isbn10: str) -> bool:
         for index, digit in enumerate(isbn10)
     )
     return total % 11 == 0
+
+
+def _is_valid_lei_check(lei: str) -> bool:
+    """Whether the code passes the ISO 7064 MOD 97-10 check of ISO 17442.
+
+    The digits and letters (``A``=10 to ``Z``=35) form one number that must
+    leave remainder 1 under MOD 97.
+    """
+    total = 0
+    for char in lei:
+        if char.isdigit():
+            total = (total * 10 + int(char)) % 97
+        else:
+            total = (total * 100 + ord(char) - ord("A") + 10) % 97
+    return total == 1
 
 
 def strip_url_prefix(value: str, prefixes: Iterable[str]) -> str:
@@ -235,6 +255,31 @@ def normalize_isni(value: str) -> str:
     return compact
 
 
+def normalize_lei(value: str) -> str:
+    """Return the bare 20-character LEI in upper case (``529900T8ZE49XQ3CZQ45``).
+
+    Accepts ``search.gleif.org/#/records/`` links in either scheme; hyphens
+    and spaces disappear like in :func:`normalize_isni`.
+    """
+    return _compact(_tidy(strip_url_prefix(value, _LEI_PREFIXES)))
+
+
+def is_lei(value: str) -> bool:
+    """Whether the value is a valid LEI (ISO 17442).
+
+    A valid LEI has 20 ASCII letters and digits whose last two characters
+    are the ISO 7064 MOD 97-10 check digits of the first 18.
+    """
+    lei = normalize_lei(value)
+    return (
+        len(lei) == _LEI_LENGTH
+        and lei.isascii()
+        and lei.isalnum()
+        and _is_ascii_digits(lei[18:])
+        and _is_valid_lei_check(lei)
+    )
+
+
 def normalize_arxiv(value: str) -> str:
     """Return the bare arXiv id, lowercased (``1706.03762v1``).
 
@@ -282,12 +327,14 @@ def normalize_viaf(value: str) -> str:
 
 __all__ = [
     "is_doi",
+    "is_lei",
     "normalize_arxiv",
     "normalize_doi",
     "normalize_gnd",
     "normalize_isbn",
     "normalize_isni",
     "normalize_issn",
+    "normalize_lei",
     "normalize_orcid",
     "normalize_pmcid",
     "normalize_pmid",
