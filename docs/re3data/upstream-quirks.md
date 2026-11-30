@@ -56,15 +56,21 @@ leaves the model field as `None`.
 ## Unrecognized filter names crash differently
 
 A filter value the vocabulary does not know answers a clean empty
-`<list>`, while a parameter name the route does not know falls through to
-the unfiltered error path and answers HTTP 500.
+`<list>`, while a lone parameter name the route does not know (no other
+parameter present) falls through to the unfiltered error path and answers
+HTTP 500. The client blocks that case: `search()` raises
+`ConfigurationError` before sending when no recognized parameter narrows
+the request. An unknown parameter sent alongside a valid `query` or filter
+is ignored and answers a normal 200 `<list>`; the client does not screen
+those.
 
 ## Error bodies are XML
 
 Every error answers with `text/xml`:
 `<response><title>An error occurred</title><status>404</status><detail>Not Found</detail></response>`.
 An unknown re3data id on the detail route answers 404 and maps to
-`NotFoundError`.
+`NotFoundError`; any other error status (for example the unfiltered 500)
+maps to `APIError`.
 
 ## The schema comment names 4.0, the namespace 4-0
 

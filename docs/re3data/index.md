@@ -10,7 +10,10 @@ the [re3data Metadata Schema 4.0](https://doi.org/10.48440/re3.014): a
 filtered index of research data repositories and one full description per
 repository. It returns typed Pydantic models and paces requests at two per
 second on one connection. An async client and a generated sync twin expose
-the same calls.
+the same calls. The database entries of re3data.org are open data under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); content on
+the re3data site itself carries
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Credentials
 
