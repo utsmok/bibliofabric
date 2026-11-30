@@ -4,7 +4,7 @@ title: bibliofabric
 
 # bibliofabric
 
-`bibliofabric` is one Python package with twenty clients for scholarly
+`bibliofabric` is one Python package with twenty-four clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -53,6 +53,10 @@ that holds it, and the client's quick start says what the key changes.
 | [INSPIRE-HEP](inspirehep/index.md) | `bibliofabric.inspirehep` | high-energy physics literature, authors, institutions, journals, jobs, seminars, conferences, experiments, and data, with DOI, arXiv, and ORCID lookups, citation formats, and citing records | none |
 | [HAL](hal/index.md) | `bibliofabric.hal` | documents by query or identifier, portal-scoped searches, and the structures, journals, authors, domains, instances, projects, metadata, and document type tables | none |
 | [DBLP](dblp/index.md) | `bibliofabric.dblp` | publication, author, and venue search plus per-record XML pages | none |
+| [GLEIF](gleif/index.md) | `bibliofabric.gleif` | LEI records, parent and child relations, ISIN mappings, issuers, code lists, and CSV export | none |
+| [Dryad](dryad/index.md) | `bibliofabric.dryad` | datasets, versions, files, digest lookup, reports, and downloads | none, `DRYAD_CLIENT_ID` and `DRYAD_CLIENT_SECRET` for downloads |
+| [Figshare](figshare/index.md) | `bibliofabric.figshare` | articles, collections, projects, categories, licenses, item types, and downloads | none, `FIGSHARE_API_TOKEN` for private records |
+| [NIH RePORTER](nihreporter/index.md) | `bibliofabric.nihreporter` | NIH-funded projects with principal investigators, organizations, and award amounts, and the publications linked to them | none |
 
 ## What every client does the same way
 

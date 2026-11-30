@@ -59,6 +59,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `bibliofabric.dblp`: a DBLP client with publication, person, and venue
   search, prefix completions in the page metadata, and full record pages by
   DBLP key.
+- GLEIF client `bibliofabric.gleif`: LEI records with the relationship, ISIN,
+  and field-modification routes, the autocompletion endpoints, the registry
+  code lists, and `export_lei_records()` for CSV, XLSX, and JSON export, with
+  the `normalize_lei()` and `is_lei()` helpers of `bibliofabric.ids`
+  normalizing and checking the identifier.
+- Dryad client (`bibliofabric.dryad`): dataset search, records, versions,
+  files, digest lookup, reports, and downloads, which need a Dryad
+  application token.
+- Figshare client (`bibliofabric.figshare`): articles, collections, projects,
+  the category, license, and item type vocabularies, and file downloads, with
+  optional token auth for private records.
+- NIH RePORTER client (`bibliofabric.nihreporter`): project and publication
+  searches with criteria nesting, field selection, offset paging, and batch
+  reads by application id, PMID, or core project number.
 
 ## [0.11.0] - 2026-11-30
 

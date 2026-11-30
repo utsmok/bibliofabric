@@ -42,9 +42,13 @@ SECTION_DIRS = {
     "INSPIRE-HEP": "inspirehep",
     "HAL": "hal",
     "DBLP": "dblp",
+    "GLEIF": "gleif",
+    "Dryad": "dryad",
+    "Figshare": "figshare",
+    "NIH RePORTER": "nihreporter",
 }
 
-CLIENT_COUNT = 20
+CLIENT_COUNT = 24
 _MODULE_ROW = re.compile(r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z]+)`")
 
 

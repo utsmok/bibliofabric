@@ -55,8 +55,8 @@ rest stays open.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| Window limiter and daily quota hooks | No Wave 1 API enforces a window or daily quota that the per-second limiter cannot respect. | LoC, GLEIF, or NASA ADS, which ban or throttle by minute or by day. |
-| Identifier normalizers for LEI, ARK, RAiD, SWHID, and SPDX | No Wave 1 payload carries these identifiers as first-class fields. | GLEIF LEI, arXiv, DataCite (RAiD), or Software Heritage clients. |
+| Window limiter and daily quota hooks | No shipped client needs a window or daily quota that the per-second limiter cannot respect. | LoC or NASA ADS, which ban or throttle by minute or by day. |
+| Identifier normalizers for ARK, RAiD, SWHID, and SPDX | No shipped payload carries these identifiers as first-class fields. | arXiv, DataCite (RAiD), or Software Heritage clients. |
 
 ## ROR (`bibliofabric.ror`)
 
@@ -205,3 +205,35 @@ browser pass through https://dblp.org.
 | `format=jsonp` | It wraps the JSON in a JavaScript callback for browsers, and the client always requests JSON. | A caller that needs JSONP. |
 | A completion-only endpoint | No separate endpoint exists; the completions arrive with every search page in `Page.meta["completions"]`. | The service adding one. |
 | The XML and RDF dumps | They are the full corpus, so no real file fits a test fixture. | The dump loader rule in [Dump loaders](#dump-loaders). |
+
+## GLEIF (`bibliofabric.gleif`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The documented routes `/legal-entities`, `/registered-entities`, `/filtering`, and `/lei-files` | The API answers 404 for all four. | The service adding the routes. |
+| The Golden Copy and daily delta files of lei.info | They are full-corpus dumps of the same LEI records the API serves. The project ships no loader for them, by decision. | Nothing on our side. |
+
+## Dryad (`bibliofabric.dryad`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Dataset, version, and file downloads | They answer 401 without an application token. | A Dryad application client id and secret. |
+| The `/processor_results` routes and the `/test` auth probe | They serve an authenticated internal flow, and the public reads do not need them. | A caller with a use for them. |
+
+## Figshare (`bibliofabric.figshare`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Deep paging past 5,000 records | The `x-cursor` request header is the only way past the 5,000-record wall of `page` and `page_size`, and the core sends cursors as query parameters, not headers. `client.request()` sends the header today. | A header-based cursor mode in the core. |
+| The `/account` routes, `/token`, and the private and write reads | They serve the account of an authenticated user. | A caller with credentials, then a decision to wrap private reads. |
+| `/symplectic`, `/institution/hrfeed`, and stats.figshare.com | They serve institution integrations and a separate statistics host. | A caller that needs one of them. |
+| The OAI-PMH endpoint | The client wraps the search API. | A caller that needs the OAI-PMH flow itself. |
+
+## NIH RePORTER (`bibliofabric.nihreporter`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The bulk export at reporter.nih.gov | It is a full-corpus dump of the same records the search routes serve, and no real file fits a test fixture. | The dump loader rule in [Dump loaders](#dump-loaders). |
+| `/v2/AppSettings/getSettingByName` | It is an internal route of the documentation site, not a public data route. | Nothing on our side. |
+| Replaying a stored `search_id` | The route accepts `params={"search_id": ...}`, and no typed keyword covers it. | A decision to type it. |
+| `criteria.publications_search` | The OpenAPI document lists the key, and the live API ignores it under both key spellings. | An upstream fix. |

@@ -1,0 +1,52 @@
+[
+ {
+  "is_selectable": false,
+  "has_children": true,
+  "id": 23815,
+  "title": "Agricultural biotechnology",
+  "parent_id": 23812,
+  "path": "/23812/23815",
+  "source_id": "3001",
+  "taxonomy_id": 100
+ },
+ {
+  "is_selectable": true,
+  "has_children": false,
+  "id": 23818,
+  "title": "Agricultural biotechnology diagnostics (incl. biosensors)",
+  "parent_id": 23815,
+  "path": "/23812/23815/23818",
+  "source_id": "300101",
+  "taxonomy_id": 100
+ },
+ {
+  "is_selectable": true,
+  "has_children": false,
+  "id": 23821,
+  "title": "Agricultural marine biotechnology",
+  "parent_id": 23815,
+  "path": "/23812/23815/23821",
+  "source_id": "300102",
+  "taxonomy_id": 100
+ },
+ {
+  "is_selectable": true,
+  "has_children": false,
+  "id": 23824,
+  "title": "Agricultural molecular engineering of nucleic acids and proteins",
+  "parent_id": 23815,
+  "path": "/23812/23815/23824",
+  "source_id": "300103",
+  "taxonomy_id": 100
+ },
+ {
+  "is_selectable": true,
+  "has_children": false,
+  "id": 23827,
+  "title": "Genetically modified animals",
+  "parent_id": 23815,
+  "path": "/23812/23815/23827",
+  "source_id": "300104",
+  "taxonomy_id": 100
+ }
+]

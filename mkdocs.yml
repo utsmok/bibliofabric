@@ -222,6 +222,22 @@ nav:
           - Venues: dblp/venues.md
           - Upstream quirks: dblp/upstream-quirks.md
           - API reference: dblp/reference.md
+      - GLEIF:
+          - Quick start: gleif/index.md
+          - Upstream quirks: gleif/upstream-quirks.md
+          - API reference: gleif/reference.md
+      - Dryad:
+          - Quick start: dryad/index.md
+          - Upstream quirks: dryad/upstream-quirks.md
+          - API reference: dryad/reference.md
+      - Figshare:
+          - Quick start: figshare/index.md
+          - Upstream quirks: figshare/upstream-quirks.md
+          - API reference: figshare/reference.md
+      - NIH RePORTER:
+          - Quick start: nihreporter/index.md
+          - Upstream quirks: nihreporter/upstream-quirks.md
+          - API reference: nihreporter/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

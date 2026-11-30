@@ -1,0 +1,102 @@
+[
+ {
+  "id": 2,
+  "name": "Loughborough University",
+  "custom_domain": "repository.lboro.ac.uk"
+ },
+ {
+  "id": 5,
+  "name": "Public Library of Science",
+  "custom_domain": "plos.figshare.com"
+ },
+ {
+  "id": 8,
+  "name": "The University of Melbourne",
+  "custom_domain": "figshare.unimelb.edu.au"
+ },
+ {
+  "id": 11,
+  "name": "Brunel University London",
+  "custom_domain": "brunel.figshare.com"
+ },
+ {
+  "id": 12,
+  "name": "The University of Auckland",
+  "custom_domain": "auckland.figshare.com"
+ },
+ {
+  "id": 15,
+  "name": "Lilliput University",
+  "custom_domain": "lilliput.figsharelabs.io"
+ },
+ {
+  "id": 18,
+  "name": "Stockholm University",
+  "custom_domain": "su.figshare.com"
+ },
+ {
+  "id": 21,
+  "name": "Monash University",
+  "custom_domain": "bridges.monash.edu"
+ },
+ {
+  "id": 30,
+  "name": "St. Edward's University",
+  "custom_domain": "stedwards.figshare.com"
+ },
+ {
+  "id": 33,
+  "name": "Optica Publishing Group",
+  "custom_domain": "opticapublishing.figshare.com"
+ },
+ {
+  "id": 36,
+  "name": "VIVO",
+  "custom_domain": "vivo.figshare.com"
+ },
+ {
+  "id": 54,
+  "name": "The University of Sheffield",
+  "custom_domain": "orda.shef.ac.uk"
+ },
+ {
+  "id": 63,
+  "name": "American Chemical Society",
+  "custom_domain": "acs.figshare.com"
+ },
+ {
+  "id": 75,
+  "name": "University of Salford",
+  "custom_domain": "salford.figshare.com"
+ },
+ {
+  "id": 78,
+  "name": "f1000research.com",
+  "custom_domain": "f1000.figshare.com"
+ },
+ {
+  "id": 81,
+  "name": "Springer Nature",
+  "custom_domain": "springernature.figshare.com"
+ },
+ {
+  "id": 84,
+  "name": "Palgrave",
+  "custom_domain": "palgrave.figshare.com"
+ },
+ {
+  "id": 87,
+  "name": "Taylor & Francis Group",
+  "custom_domain": "tandf.figshare.com"
+ },
+ {
+  "id": 90,
+  "name": "Brill Online",
+  "custom_domain": "brill.figshare.com"
+ },
+ {
+  "id": 93,
+  "name": "IOP Publishing",
+  "custom_domain": "iop.figshare.com"
+ }
+]

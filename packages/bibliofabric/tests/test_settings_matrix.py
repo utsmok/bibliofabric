@@ -23,10 +23,14 @@ from bibliofabric.datacite import DataCiteSettings
 from bibliofabric.dblp import DblpSettings
 from bibliofabric.doaj import DoajSettings
 from bibliofabric.doi import DoiSettings
+from bibliofabric.dryad import DryadSettings
 from bibliofabric.europepmc import EuropePmcSettings
+from bibliofabric.figshare import FigshareSettings
+from bibliofabric.gleif import GleifSettings
 from bibliofabric.hal import HalSettings
 from bibliofabric.inspirehep import InspireHepSettings
 from bibliofabric.issn import IssnSettings
+from bibliofabric.nihreporter import NihReporterSettings
 from bibliofabric.openaire import OpenAireSettings
 from bibliofabric.openalex import OpenAlexSettings
 from bibliofabric.opencitations import OpenCitationsSettings
@@ -75,6 +79,10 @@ CASES = [
     SettingsCase(InspireHepSettings, "inspirehep", 2.0, 2),
     SettingsCase(HalSettings, "hal", 3.0, 2),
     SettingsCase(DblpSettings, "dblp", 1.0, 1),
+    SettingsCase(GleifSettings, "gleif", 0.95, 3),
+    SettingsCase(DryadSettings, "dryad", 0.5, 2, secrets=("client_secret",)),
+    SettingsCase(FigshareSettings, "figshare", 0.9, 4),
+    SettingsCase(NihReporterSettings, "nihreporter", 1.0, 1),
 ]
 
 

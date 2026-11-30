@@ -1,0 +1,14 @@
+{
+ "type": "vlei-issuers",
+ "id": "3003006UVF25XTIMJ336",
+ "attributes": {
+  "lei": "3003006UVF25XTIMJ336",
+  "name": "亚数信息科技（上海）有限公司",
+  "website": "https://www.trustasia.com/",
+  "marketingName": "TrustAsia",
+  "qualificationDate": "2026-10-12T00:00:00+00:00"
+ },
+ "links": {
+  "self": "https://api.gleif.org/api/v1/vlei-issuers/3003006UVF25XTIMJ336"
+ }
+}

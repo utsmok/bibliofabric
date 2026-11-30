@@ -1,0 +1,38 @@
+"""Settings for the GLEIF API client.
+
+Loaded from environment variables prefixed with ``GLEIF_`` and a ``.env``
+file in the working directory.
+"""
+
+from pydantic import Field
+from pydantic_settings import SettingsConfigDict
+
+from bibliofabric.config import BaseApiSettings
+
+#: GLEIF rate-limits the API at 60 requests per minute (1 request per
+#: second) per user. The default paces the client just under that budget.
+DEFAULT_MAX_REQUESTS_PER_SECOND = 0.95
+DEFAULT_MAX_CONCURRENCY = 3
+
+
+class GleifSettings(BaseApiSettings):
+    """GLEIF-specific client settings.
+
+    Inherits ``timeout``, ``max_retries``, ``max_retry_wait``,
+    ``max_requests_per_second``, ``max_concurrency``, ``user_agent`` and
+    ``mailto`` from :class:`bibliofabric.config.BaseApiSettings` and sets
+    GLEIF defaults (0.95 requests per second, concurrency 3). The API
+    needs no credentials.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix="GLEIF_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    max_requests_per_second: float | None = Field(
+        default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0
+    )
+    max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)

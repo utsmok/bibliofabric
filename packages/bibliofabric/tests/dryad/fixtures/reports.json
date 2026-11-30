@@ -1,0 +1,15 @@
+{
+ "_links": {
+  "self": {"href": "/api/v2/"},
+  "reports": [
+   {"href": "/api/v2/reports/datasets_with_possible_articles"},
+   {"href": "/api/v2/reports/orchid_conflicts"},
+   {"href": "/api/v2/reports/pal_withdrawn"},
+   {"href": "/api/v2/reports/sri_lanka_remapping_2025-11-18"},
+   {"href": "/api/v2/reports/pakistan_remapping_2025-11-18"}
+  ],
+  "curies": [
+   {"name": "stash", "href": "https://github.com/datadryad/dryad-app/blob/main/documentation/apis/link_relations.md#{rel}", "templated": "true"}
+  ]
+ }
+}

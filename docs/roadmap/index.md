@@ -4,7 +4,7 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the twenty clients built in
+`bibliofabric` is one distribution. The core and the twenty-four clients built in
 Wave 1 and Wave 2 ship together as subpackages named after their sources; the
 wave clients merged into the distribution in 0.9.0. This roadmap keeps the
 wave names as history.
@@ -181,7 +181,7 @@ The wave adds two shared protocol adapters, the FAIR Signposting
 `HEAD`/`Link` resolver and the CodeMeta and `CITATION.cff` software metadata
 parsers. The generic OAI-PMH harvester is built (Phase 0).
 
-Six Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
+Ten Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
 API (search, lookups by id, paging) and the OAI-PMH interface through the
 shared harvester. `bibliofabric.rxiv` covers every route of
 `api.biorxiv.org` for bioRxiv and medRxiv. `bibliofabric.clinicaltrials`
@@ -192,7 +192,15 @@ and citing records. `bibliofabric.hal` covers the HAL search API: document
 search with cursor paging, lookups by identifier, portal and collection
 searches, and the referential tables. `bibliofabric.dblp` covers the DBLP
 search API: publication, author, and venue search, completions, and record
-pages, behind the Anubis challenge the client does not solve. See
+pages, behind the Anubis challenge the client does not solve.
+`bibliofabric.gleif` covers the GLEIF API: LEI record search, lookups, batch
+reads, relationship routes, ISIN mappings, autocompletions, registry code
+lists, and CSV, XLSX, and JSON export. `bibliofabric.dryad` covers the Dryad
+API v2: dataset search, records, versions, files, reports, and downloads.
+`bibliofabric.figshare` covers Figshare API v2: article, collection, and
+project search, versions, files, downloads, and vocabularies.
+`bibliofabric.nihreporter` covers the NIH RePORTER API v2: project and
+publication searches with criteria, counts, and batch reads. See
 [Deferred work](deferred.md).
 
 ### Phase 3: canonical entity fusion MVP
@@ -258,7 +266,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the twenty clients with their
+- [Client roster](wave-1-libraries.md): the twenty-four clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.

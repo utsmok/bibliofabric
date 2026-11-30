@@ -1,0 +1,476 @@
+{
+ "version": 1,
+ "resource_id": "2051749",
+ "resource_doi": "10.3389/fcvm.2026.2051749",
+ "resource_title": "Acute cardiac effects of an ultra-trail race assessed by serial echocardiography and biomarkers: the ULTRA-ECHO study protocol",
+ "resource_link": "https://www.frontiersin.org/articles/10.3389/fcvm.2026.2051749/full",
+ "resource_version": 0,
+ "description": "Background<p>Ultra-trail running has experienced rapid worldwide growth. Prolonged exercise is known to induce acute, transient myocardial dysfunction and cardiac biomarker release, but data specific ",
+ "categories": [
+  {
+   "id": 140,
+   "title": "Cardiology",
+   "parent_id": 48,
+   "path": "",
+   "source_id": "",
+   "taxonomy_id": 10
+  }
+ ],
+ "references": [
+  "https://doi.org//10.1056/NEJM199302253280803",
+  "https://doi.org//10.1136/heartjnl-2012-302886",
+  "https://doi.org//10.1093/ehjci/jeac093",
+  "https://doi.org//10.1016/j.jacc.2014.11.023",
+  "https://doi.org//10.1152/japplphysiol.01151.2009",
+  "https://doi.org//10.1093/eurheartj/ehi813",
+  "https://doi.org//10.1161/CIRCULATIONAHA.106.647461",
+  "https://doi.org//10.1111/j.1600-0838.2007.00647.x",
+  "https://doi.org//10.1136/hrt.2006.101063",
+  "https://doi.org//10.1093/eurheartj/ehr397",
+  "https://doi.org//10.1249/MSS.0b013e31818313ff",
+  "https://doi.org//10.1093/ehjci/jeab017",
+  "https://doi.org//10.1161/CIRCIMAGING.110.961938",
+  "https://doi.org//10.1016/j.jcmg.2016.03.016",
+  "https://doi.org//10.1249/01.mss.0000210203.10200.12",
+  "https://doi.org//10.1177/2047487318820203",
+  "https://doi.org//10.1016/j.amjcard.2015.07.045",
+  "https://doi.org//10.1080/00015385.2020.1778871",
+  "https://doi.org//10.1152/ajpheart.00037.2016",
+  "https://doi.org//10.1007/s00421-014-2995-6",
+  "https://doi.org//10.1016/j.ijcard.2013.11.050",
+  "https://doi.org//10.1055/s-0028-1104572",
+  "https://doi.org//10.1097/JSM.0000000000000130",
+  "https://doi.org//10.3389/fcvm.2022.954032",
+  "https://doi.org//10.1111/sms.14590",
+  "https://doi.org//10.1186/s40798-026-01041-w",
+  "https://doi.org//10.14814/phy2.15935",
+  "https://doi.org//10.3390/diagnostics11030573",
+  "https://doi.org//10.3390/jcm11040912",
+  "https://doi.org//10.1016/j.jcmg.2017.11.017",
+  "https://doi.org//10.1093/ehjimp/qyaf101",
+  "https://doi.org//10.1002/ejhf.154",
+  "https://doi.org//10.3389/fspor.2019.00071",
+  "https://doi.org//10.1093/eurjpc/zwag396",
+  "https://doi.org/10.3389/fcvm.2026.2051749"
+ ],
+ "tags": [
+  "open access",
+  "cardiac biomarkers",
+  "echocardiography",
+  "exercise-induced cardiac fatigue",
+  "global longitudinal strain",
+  "sports cardiology",
+  "ultra-trail"
+ ],
+ "keywords": [
+  "open access",
+  "cardiac biomarkers",
+  "echocardiography",
+  "exercise-induced cardiac fatigue",
+  "global longitudinal strain",
+  "sports cardiology",
+  "ultra-trail"
+ ],
+ "authors": [
+  {
+   "id": 26538943,
+   "full_name": "Ninon Mougel",
+   "first_name": "Ninon",
+   "last_name": "Mougel",
+   "is_active": false,
+   "url_name": "_",
+   "orcid_id": ""
+  },
+  {
+   "id": 9507473,
+   "full_name": "Nathalie Thilly",
+   "first_name": "Nathalie",
+   "last_name": "Thilly",
+   "is_active": false,
+   "url_name": "_",
+   "orcid_id": ""
+  },
+  {
+   "id": 3737914,
+   "full_name": "Mathias Poussel",
+   "first_name": "Mathias",
+   "last_name": "Poussel",
+   "is_active": false,
+   "url_name": "_",
+   "orcid_id": ""
+  },
+  {
+   "id": 22892446,
+   "full_name": "Jean-Charles Vauthier",
+   "first_name": "Jean-Charles",
+   "last_name": "Vauthier",
+   "is_active": false,
+   "url_name": "_",
+   "orcid_id": ""
+  },
+  {
+   "id": 585508,
+   "full_name": "Nicolas Girerd",
+   "first_name": "Nicolas",
+   "last_name": "Girerd",
+   "is_active": false,
+   "url_name": "_",
+   "orcid_id": ""
+  },
+  {
+   "id": 718773,
+   "full_name": "Olivier Huttin",
+   "first_name": "Olivier",
+   "last_name": "Huttin",
+   "is_active": false,
+   "url_name": "_",
+   "orcid_id": ""
+  },
+  {
+   "id": 12216110,
+   "full_name": "Nathalie Pace",
+   "first_name": "Nathalie",
+   "last_name": "Pace",
+   "is_active": false,
+   "url_name": "_",
+   "orcid_id": ""
+  }
+ ],
+ "funding": [],
+ "institution_id": 316,
+ "group_id": 11920,
+ "group_resource_id": "",
+ "articles_count": 1,
+ "public": true,
+ "custom_fields": [],
+ "citation": "Mougel, Ninon; Thilly, Nathalie; Poussel, Mathias; Vauthier, Jean-Charles; Girerd, Nicolas; Huttin, Olivier; et al. (2026). Acute cardiac effects of an ultra-trail race assessed by serial echocardiography and biomarkers: the ULTRA-ECHO study protocol. Frontiers. Collection. https://doi.org/10.3389/fcvm.2026.2051749",
+ "created_date": "2026-11-30T15:42:51Z",
+ "modified_date": "2026-11-30T15:42:51Z",
+ "related_materials": [
+  {
+   "id": 296396860,
+   "identifier": "https://doi.org//10.1056/NEJM199302253280803",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1056/NEJM199302253280803"
+  },
+  {
+   "id": 296396863,
+   "identifier": "https://doi.org//10.1136/heartjnl-2012-302886",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1136/heartjnl-2012-302886"
+  },
+  {
+   "id": 296396866,
+   "identifier": "https://doi.org//10.1093/ehjci/jeac093",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1093/ehjci/jeac093"
+  },
+  {
+   "id": 296396869,
+   "identifier": "https://doi.org//10.1016/j.jacc.2014.11.023",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1016/j.jacc.2014.11.023"
+  },
+  {
+   "id": 296396872,
+   "identifier": "https://doi.org//10.1152/japplphysiol.01151.2009",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1152/japplphysiol.01151.2009"
+  },
+  {
+   "id": 296396875,
+   "identifier": "https://doi.org//10.1093/eurheartj/ehi813",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1093/eurheartj/ehi813"
+  },
+  {
+   "id": 296396878,
+   "identifier": "https://doi.org//10.1161/CIRCULATIONAHA.106.647461",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1161/CIRCULATIONAHA.106.647461"
+  },
+  {
+   "id": 296396881,
+   "identifier": "https://doi.org//10.1111/j.1600-0838.2007.00647.x",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1111/j.1600-0838.2007.00647.x"
+  },
+  {
+   "id": 296396884,
+   "identifier": "https://doi.org//10.1136/hrt.2006.101063",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1136/hrt.2006.101063"
+  },
+  {
+   "id": 296396887,
+   "identifier": "https://doi.org//10.1093/eurheartj/ehr397",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1093/eurheartj/ehr397"
+  },
+  {
+   "id": 296396890,
+   "identifier": "https://doi.org//10.1249/MSS.0b013e31818313ff",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1249/MSS.0b013e31818313ff"
+  },
+  {
+   "id": 296396893,
+   "identifier": "https://doi.org//10.1093/ehjci/jeab017",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1093/ehjci/jeab017"
+  },
+  {
+   "id": 296396896,
+   "identifier": "https://doi.org//10.1161/CIRCIMAGING.110.961938",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1161/CIRCIMAGING.110.961938"
+  },
+  {
+   "id": 296396899,
+   "identifier": "https://doi.org//10.1016/j.jcmg.2016.03.016",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1016/j.jcmg.2016.03.016"
+  },
+  {
+   "id": 296396902,
+   "identifier": "https://doi.org//10.1249/01.mss.0000210203.10200.12",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1249/01.mss.0000210203.10200.12"
+  },
+  {
+   "id": 296396905,
+   "identifier": "https://doi.org//10.1177/2047487318820203",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1177/2047487318820203"
+  },
+  {
+   "id": 296396908,
+   "identifier": "https://doi.org//10.1016/j.amjcard.2015.07.045",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1016/j.amjcard.2015.07.045"
+  },
+  {
+   "id": 296396911,
+   "identifier": "https://doi.org//10.1080/00015385.2020.1778871",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1080/00015385.2020.1778871"
+  },
+  {
+   "id": 296396914,
+   "identifier": "https://doi.org//10.1152/ajpheart.00037.2016",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1152/ajpheart.00037.2016"
+  },
+  {
+   "id": 296396917,
+   "identifier": "https://doi.org//10.1007/s00421-014-2995-6",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1007/s00421-014-2995-6"
+  },
+  {
+   "id": 296396920,
+   "identifier": "https://doi.org//10.1016/j.ijcard.2013.11.050",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1016/j.ijcard.2013.11.050"
+  },
+  {
+   "id": 296396923,
+   "identifier": "https://doi.org//10.1055/s-0028-1104572",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1055/s-0028-1104572"
+  },
+  {
+   "id": 296396926,
+   "identifier": "https://doi.org//10.1097/JSM.0000000000000130",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1097/JSM.0000000000000130"
+  },
+  {
+   "id": 296396929,
+   "identifier": "https://doi.org//10.3389/fcvm.2022.954032",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.3389/fcvm.2022.954032"
+  },
+  {
+   "id": 296396932,
+   "identifier": "https://doi.org//10.1111/sms.14590",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1111/sms.14590"
+  },
+  {
+   "id": 296396935,
+   "identifier": "https://doi.org//10.1186/s40798-026-01041-w",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1186/s40798-026-01041-w"
+  },
+  {
+   "id": 296396938,
+   "identifier": "https://doi.org//10.14814/phy2.15935",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.14814/phy2.15935"
+  },
+  {
+   "id": 296396941,
+   "identifier": "https://doi.org//10.3390/diagnostics11030573",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.3390/diagnostics11030573"
+  },
+  {
+   "id": 296396944,
+   "identifier": "https://doi.org//10.3390/jcm11040912",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.3390/jcm11040912"
+  },
+  {
+   "id": 296396947,
+   "identifier": "https://doi.org//10.1016/j.jcmg.2017.11.017",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1016/j.jcmg.2017.11.017"
+  },
+  {
+   "id": 296396950,
+   "identifier": "https://doi.org//10.1093/ehjimp/qyaf101",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1093/ehjimp/qyaf101"
+  },
+  {
+   "id": 296396953,
+   "identifier": "https://doi.org//10.1002/ejhf.154",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1002/ejhf.154"
+  },
+  {
+   "id": 296396956,
+   "identifier": "https://doi.org//10.3389/fspor.2019.00071",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.3389/fspor.2019.00071"
+  },
+  {
+   "id": 296396959,
+   "identifier": "https://doi.org//10.1093/eurjpc/zwag396",
+   "title": "",
+   "relation": "References",
+   "identifier_type": "URL",
+   "is_linkout": false,
+   "link": "https://doi.org//10.1093/eurjpc/zwag396"
+  },
+  {
+   "id": 296396962,
+   "identifier": "10.3389/fcvm.2026.2051749",
+   "title": "Acute cardiac effects of an ultra-trail race assessed by serial echocardiography and biomarkers: the ULTRA-ECHO study protocol",
+   "relation": "IsSupplementTo",
+   "identifier_type": "DOI",
+   "is_linkout": true,
+   "link": "https://doi.org/10.3389/fcvm.2026.2051749"
+  }
+ ],
+ "id": 8875204,
+ "title": "Acute cardiac effects of an ultra-trail race assessed by serial echocardiography and biomarkers: the ULTRA-ECHO study protocol",
+ "doi": "10.3389/fcvm.2026.2051749",
+ "handle": "",
+ "url": "https://api.figshare.com/v2/collections/8875204",
+ "published_date": "2026-11-30T15:42:51Z",
+ "timeline": {
+  "posted": "2026-11-30T15:42:51",
+  "revision": "2026-11-30T15:42:50"
+ }
+}

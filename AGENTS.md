@@ -68,7 +68,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Twenty clients ship in the package:
+Twenty-four clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -92,6 +92,10 @@ Twenty clients ship in the package:
 |`inspirehep`|`InspireHep`|`INSPIREHEP_`|INSPIRE-HEP|
 |`hal`|`Hal`|`HAL_`|HAL (CCSD)|
 |`dblp`|`Dblp`|`DBLP_`|DBLP|
+|`gleif`|`Gleif`|`GLEIF_`|GLEIF|
+|`dryad`|`Dryad`|`DRYAD_`|Dryad API v2|
+|`figshare`|`Figshare`|`FIGSHARE_`|Figshare|
+|`nihreporter`|`NihReporter`|`NIHREPORTER_`|NIH RePORTER|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

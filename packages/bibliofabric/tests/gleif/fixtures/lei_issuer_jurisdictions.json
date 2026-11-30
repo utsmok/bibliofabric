@@ -1,0 +1,28 @@
+{
+ "data": [
+  {
+   "type": "lei-issuer-accredited-jurisdictions",
+   "id": "100292-620cf78b1c6fc8.90754909",
+   "attributes": {
+    "countryCode": "NG",
+    "accreditedAs": "FULLY\\/PARTIALLY CORROBORATED",
+    "startDate": "2018-02-20T00:00:00+00:00",
+    "endDate": null,
+    "isAccreditedForFunds": true
+   }
+  }
+ ],
+ "meta": {
+  "goldenCopy": {
+   "publishDate": "2026-11-30T08:00:00Z"
+  },
+  "pagination": {
+   "currentPage": 1,
+   "perPage": 1,
+   "from": 1,
+   "to": 1,
+   "total": 1,
+   "lastPage": 1
+  }
+ }
+}

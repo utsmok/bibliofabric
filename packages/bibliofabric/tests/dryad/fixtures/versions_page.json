@@ -1,0 +1,320 @@
+{
+ "_links": {
+  "self": {
+   "href": "/api/v2/datasets/doi:10.5061%2Fdryad.7rh4625/versions?page=1&per_page=5"
+  },
+  "first": {
+   "href": "/api/v2/datasets/doi:10.5061%2Fdryad.7rh4625/versions?per_page=5"
+  },
+  "last": {
+   "href": "/api/v2/datasets/doi:10.5061%2Fdryad.7rh4625/versions?page=1&per_page=5"
+  }
+ },
+ "count": 2,
+ "total": 2,
+ "_embedded": {
+  "stash:versions": [
+   {
+    "_links": {
+     "self": {
+      "href": "/api/v2/versions/93"
+     },
+     "stash:dataset": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.7rh4625"
+     },
+     "stash:files": {
+      "href": "/api/v2/versions/93/files"
+     },
+     "stash:download": {
+      "href": "/api/v2/versions/93/download"
+     },
+     "curies": [
+      {
+       "name": "stash",
+       "href": "https://github.com/datadryad/dryad-app/blob/main/documentation/apis/link_relations.md#{rel}",
+       "templated": "true"
+      }
+     ]
+    },
+    "title": "Data from: Distinct predatory behaviors in scimitar- and dirk-toothed sabertooth cats",
+    "authors": [
+     {
+      "firstName": "Borja",
+      "lastName": "Figueirido",
+      "email": null,
+      "affiliation": null,
+      "affiliationROR": null,
+      "affiliations": [],
+      "orcid": null,
+      "order": null,
+      "roles": []
+     },
+     {
+      "firstName": "Stephan",
+      "lastName": "Lautenschlager",
+      "email": null,
+      "affiliation": "University of Birmingham",
+      "affiliationROR": "https://ror.org/03angcq70",
+      "affiliations": [
+       {
+        "organization": "University of Birmingham",
+        "identifier": "https://ror.org/03angcq70"
+       }
+      ],
+      "orcid": null,
+      "order": null,
+      "roles": []
+     },
+     {
+      "firstName": "Alejandro",
+      "lastName": "Perez-Ramos",
+      "email": null,
+      "affiliation": null,
+      "affiliationROR": null,
+      "affiliations": [],
+      "orcid": null,
+      "order": null,
+      "roles": []
+     },
+     {
+      "firstName": "Blaire",
+      "lastName": "Van Valkenburgh",
+      "email": null,
+      "affiliation": "University of California System",
+      "affiliationROR": "https://ror.org/00pjdza24",
+      "affiliations": [
+       {
+        "organization": "University of California System",
+        "identifier": "https://ror.org/00pjdza24"
+       }
+      ],
+      "orcid": null,
+      "order": null,
+      "roles": []
+     }
+    ],
+    "abstract": "Over the Cenozoic, large cat-like forms have convergently evolved into specialized killers of \u2018megaherbivores\u2019 that relied on their large, and laterally-compressed (saber-like) canines to rapidly subdue their prey [1-5].  Scimitar- and dirk-toothed sabertooths are distinct ecomorphs that differ in canine tooth length, degree of serration, and postcranial features indicative of dissimilar predatory behavior [6-13].  Despite these differences, it is assumed that they used a similar \u2018canine-shear\u2019 bite to kill their prey [14,15]. We investigated the killing behavior of the scimitar-toothed Homotherium serum and the dirk-toothed Smilodon fatalis using a comparative sample of living carnivores and a new quantitative approach to the analysis of skull function. For the first time, we quantified differences in the relative amount and distribution of cortical and trabecular bone in coronal sections of skulls to assess relative skull stiffness and flexibility [16-19]. We also use finite element analysis to simulate various killing scenarios that load skulls in ways that likely favor distinct proportions of cortical versus trabecular bone across the skull. Our data reveal that S. fatalis had an extremely thick skull and relatively little trabecular bone, consistent with a large investment in cranial strength for a stabbing canine-shear-bite. However, H. serum had more trabecular bone, and likely deployed an unusual predatory behavior more similar to the clamp-and-hold technique of the lion than S. fatalis. These data broaden the killing repertoire of sabertooths and highlight the degree of ecological specialization among members of the large carnivore guild during the Late Pleistocene of North America.",
+    "keywords": [
+     "cranial biomechanics",
+     "Paleobiology",
+     "trabecular bone",
+     "Finite element analysis",
+     "Crocuta crocuta",
+     "killing bite",
+     "scimitar-tooths",
+     "Lycaon pictus",
+     "Smilodon fatalis",
+     "Homotherium serum",
+     "dirk-tooths",
+     "Holocene",
+     "cortical bone"
+    ],
+    "usageNotes": "<div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Crocuta_bite</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Crocuta_lateral</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Crocuta_pull</h4><div class=\"o-metadata__file-description\">FEA model</div><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Crocuta_stab</h4><div class=\"o-metadata__file-description\">FEA MODEL</div><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Homotherium_bite</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Homotherium_lateral</h4><div class=\"o-metadata__file-description\">FEA MODEL</div><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Homotherium_pull</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Homotherium_stab</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Lycaon_bite</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Lycaon_lateral</h4><div class=\"o-metadata__file-description\">FEA MODEL</div><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Lycaon_pull</h4><div class=\"o-metadata__file-description\">FEA MODEL</div><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Lycaon_stab</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Panthera_bite</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Panthera_lateral</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Panthera_pull</h4><div class=\"o-metadata__file-description\">FEA MODEL</div><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Panthera_stab</h4><div class=\"o-metadata__file-description\">FEA MODEL</div><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Smilodon_bite</h4><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Smilodon_lateral</h4><div class=\"o-metadata__file-description\">FEA MODEL</div><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Smilodon_pull</h4><div class=\"o-metadata__file-description\">FEA MODEL</div><div class=\"o-metadata__file-name\"></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Smilodon_stab</h4><div class=\"o-metadata__file-description\">FEA MODEL</div><div class=\"o-metadata__file-name\"></div></div>",
+    "locations": [
+     {
+      "place": "Africa"
+     },
+     {
+      "place": "North America"
+     }
+    ],
+    "relatedWorks": [
+     {
+      "relationship": "primary_article",
+      "identifierType": "DOI",
+      "identifier": "https://doi.org/10.1016/j.cub.2018.08.012"
+     }
+    ],
+    "versionNumber": 1,
+    "versionStatus": "submitted",
+    "curationStatus": "Published",
+    "versionChanges": "none",
+    "publicationDate": "2019-08-14",
+    "lastModificationDate": "2019-06-17",
+    "visibility": "public",
+    "sharingLink": "http://datadryad.org/dataset/doi:10.5061/dryad.7rh4625"
+   },
+   {
+    "_links": {
+     "self": {
+      "href": "/api/v2/versions/124910"
+     },
+     "stash:dataset": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.7rh4625"
+     },
+     "stash:files": {
+      "href": "/api/v2/versions/124910/files"
+     },
+     "stash:download": {
+      "href": "/api/v2/versions/124910/download"
+     },
+     "curies": [
+      {
+       "name": "stash",
+       "href": "https://github.com/datadryad/dryad-app/blob/main/documentation/apis/link_relations.md#{rel}",
+       "templated": "true"
+      }
+     ]
+    },
+    "title": "Distinct predatory behaviors in scimitar- and dirk-toothed sabertooth cats",
+    "authors": [
+     {
+      "firstName": "Borja",
+      "lastName": "Figueirido",
+      "email": "borja.figueirido@uma.es",
+      "affiliation": "Universidad de M\u00e1laga",
+      "affiliationROR": "https://ror.org/036b2ww28",
+      "affiliations": [
+       {
+        "organization": "Universidad de M\u00e1laga",
+        "identifier": "https://ror.org/036b2ww28"
+       }
+      ],
+      "orcid": "0000-0003-2542-3977",
+      "order": null,
+      "roles": []
+     },
+     {
+      "firstName": "Stephan",
+      "lastName": "Lautenschlager",
+      "email": null,
+      "affiliation": "University of Birmingham",
+      "affiliationROR": "https://ror.org/03angcq70",
+      "affiliations": [
+       {
+        "organization": "University of Birmingham",
+        "identifier": "https://ror.org/03angcq70"
+       }
+      ],
+      "orcid": null,
+      "order": null,
+      "roles": []
+     },
+     {
+      "firstName": "Alejandro",
+      "lastName": "Perez-Ramos",
+      "email": "",
+      "affiliation": "Universidad de M\u00e1laga",
+      "affiliationROR": "https://ror.org/036b2ww28",
+      "affiliations": [
+       {
+        "organization": "Universidad de M\u00e1laga",
+        "identifier": "https://ror.org/036b2ww28"
+       }
+      ],
+      "orcid": null,
+      "order": null,
+      "roles": []
+     },
+     {
+      "firstName": "Blaire",
+      "lastName": "Van Valkenburgh",
+      "email": null,
+      "affiliation": "University of California System",
+      "affiliationROR": "https://ror.org/00pjdza24",
+      "affiliations": [
+       {
+        "organization": "University of California System",
+        "identifier": "https://ror.org/00pjdza24"
+       }
+      ],
+      "orcid": null,
+      "order": null,
+      "roles": []
+     }
+    ],
+    "abstract": "<p>Over the Cenozoic, large cat-like forms have convergently evolved into specialized killers of \u2018megaherbivores\u2019 that relied on their large, and laterally-compressed (saber-like) canines to rapidly subdue their prey [1-5]. Scimitar- and dirk-toothed sabertooths are distinct ecomorphs that differ in canine tooth length, degree of serration, and postcranial features indicative of dissimilar predatory behavior [6-13]. Despite these differences, it is assumed that they used a similar \u2018canine-shear\u2019 bite to kill their prey [14,15]. We investigated the killing behavior of the scimitar-toothed Homotherium serum and the dirk-toothed Smilodon fatalis using a comparative sample of living carnivores and a new quantitative approach to the analysis of skull function. For the first time, we quantified differences in the relative amount and distribution of cortical and trabecular bone in coronal sections of skulls to assess relative skull stiffness and flexibility [16-19]. We also use finite element analysis to simulate various killing scenarios that load skulls in ways that likely favor distinct proportions of cortical versus trabecular bone across the skull. Our data reveal that S. fatalis had an extremely thick skull and relatively little trabecular bone, consistent with a large investment in cranial strength for a stabbing canine-shear-bite. However, H. serum had more trabecular bone, and likely deployed an unusual predatory behavior more similar to the clamp-and-hold technique of the lion than S. fatalis. These data broaden the killing repertoire of sabertooths and highlight the degree of ecological specialization among members of the large carnivore guild during the Late Pleistocene of North America.</p>\r\n",
+    "funders": [
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities",
+      "identifierType": null,
+      "identifier": "",
+      "awardNumber": "BES-2013-065469",
+      "awardURI": null,
+      "awardDescription": null,
+      "awardTitle": null,
+      "order": null
+     },
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities",
+      "identifierType": null,
+      "identifier": "",
+      "awardNumber": "CGL2012",
+      "awardURI": null,
+      "awardDescription": null,
+      "awardTitle": null,
+      "order": null
+     },
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities*",
+      "identifierType": null,
+      "identifier": "",
+      "awardNumber": "37866",
+      "awardURI": null,
+      "awardDescription": null,
+      "awardTitle": null,
+      "order": null
+     },
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities",
+      "identifierType": null,
+      "identifier": "",
+      "awardNumber": "68300P",
+      "awardURI": null,
+      "awardDescription": null,
+      "awardTitle": null,
+      "order": null
+     },
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities*",
+      "identifierType": null,
+      "identifier": "",
+      "awardNumber": "CGL2015",
+      "awardURI": null,
+      "awardDescription": null,
+      "awardTitle": null,
+      "order": null
+     }
+    ],
+    "keywords": [
+     "cranial biomechanics",
+     "Paleobiology",
+     "trabecular bone",
+     "Finite element analysis",
+     "Crocuta crocuta",
+     "killing bite",
+     "scimitar-tooths",
+     "Lycaon pictus",
+     "Smilodon fatalis",
+     "Homotherium serum",
+     "dirk-tooths",
+     "Holocene",
+     "cortical bone"
+    ],
+    "locations": [
+     {
+      "place": "Africa"
+     },
+     {
+      "place": "North America"
+     }
+    ],
+    "relatedWorks": [
+     {
+      "relationship": "primary_article",
+      "identifierType": "DOI",
+      "identifier": "https://doi.org/10.1016/j.cub.2018.08.012"
+     }
+    ],
+    "versionNumber": 2,
+    "versionStatus": "submitted",
+    "curationStatus": "Published",
+    "versionChanges": "metadata_changed",
+    "publicationDate": "2021-06-15",
+    "lastModificationDate": "2023-12-14",
+    "visibility": "public",
+    "sharingLink": "http://datadryad.org/dataset/doi:10.5061/dryad.7rh4625"
+   }
+  ]
+ }
+}

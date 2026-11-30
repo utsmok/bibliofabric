@@ -1,0 +1,98 @@
+{
+ "files": [
+  {
+   "id": 72056014,
+   "name": "Penguino.zip",
+   "size": 1057077536,
+   "is_link_only": false,
+   "download_url": "https://ndownloader.figshare.com/files/72056014",
+   "supplied_md5": "fe0c783fcbc77b0de0958549ae2ad201",
+   "computed_md5": "fe0c783fcbc77b0de0958549ae2ad201",
+   "mimetype": "application/zip"
+  }
+ ],
+ "folder_structure": {},
+ "authors": [
+  {
+   "id": 4783899,
+   "full_name": "James Redcliffe",
+   "first_name": "James",
+   "last_name": "Redcliffe",
+   "is_active": false,
+   "url_name": "_",
+   "orcid_id": ""
+  }
+ ],
+ "custom_fields": [],
+ "figshare_url": "https://figshare.com/articles/dataset/Phoenix_Penguin_triaxial_accelerometry_data_for_comparative_analysis_of_walking_behaviour/35160265",
+ "download_disabled": false,
+ "description": "<p dir=\"ltr\">This dataset contains triaxial accelerometry data from annotated penguin walking bouts, comparing departing (empty) and returning (full) conditions to investigate movement differences ass",
+ "funding": null,
+ "funding_list": [],
+ "version": 1,
+ "status": "public",
+ "size": 1057077536,
+ "created_date": "2026-11-30T15:44:21Z",
+ "modified_date": "2026-11-30T15:44:27Z",
+ "is_public": true,
+ "is_confidential": false,
+ "is_metadata_record": false,
+ "confidential_reason": "",
+ "metadata_reason": "",
+ "license": {
+  "value": 1,
+  "name": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "tags": [
+  "penguins",
+  "biologging",
+  "animal behaviour",
+  "accelerometry"
+ ],
+ "keywords": [
+  "penguins",
+  "biologging",
+  "animal behaviour",
+  "accelerometry"
+ ],
+ "categories": [
+  {
+   "id": 24400,
+   "title": "Animal behaviour",
+   "parent_id": 24397,
+   "path": "/24130/24397/24400",
+   "source_id": "310901",
+   "taxonomy_id": 100
+  }
+ ],
+ "references": [],
+ "has_linked_file": false,
+ "citation": "Redcliffe, James (2026). Phoenix: Penguin triaxial accelerometry data for comparative analysis of walking behaviour. figshare. Dataset. https://doi.org/10.6084/m9.figshare.35160265.v1",
+ "related_materials": [],
+ "is_embargoed": false,
+ "embargo_date": null,
+ "embargo_type": null,
+ "embargo_title": "",
+ "embargo_reason": "",
+ "embargo_options": [],
+ "id": 35160265,
+ "title": "Phoenix: Penguin triaxial accelerometry data for comparative analysis of walking behaviour",
+ "doi": "10.6084/m9.figshare.35160265.v1",
+ "handle": "",
+ "url": "https://api.figshare.com/v2/articles/35160265",
+ "published_date": "2026-11-30T15:44:21Z",
+ "thumb": "",
+ "defined_type": 3,
+ "defined_type_name": "dataset",
+ "group_id": null,
+ "url_private_api": "https://api.figshare.com/v2/account/articles/35160265",
+ "url_public_api": "https://api.figshare.com/v2/articles/35160265",
+ "url_private_html": "https://figshare.com/account/articles/35160265",
+ "url_public_html": "https://figshare.com/articles/dataset/Phoenix_Penguin_triaxial_accelerometry_data_for_comparative_analysis_of_walking_behaviour/35160265",
+ "timeline": {
+  "posted": "2026-11-30T15:44:21"
+ },
+ "resource_title": null,
+ "resource_doi": null
+}

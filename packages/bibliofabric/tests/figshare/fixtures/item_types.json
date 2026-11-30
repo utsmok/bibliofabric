@@ -1,0 +1,110 @@
+[
+ {
+  "id": 1,
+  "name": "figure",
+  "string_id": "figure",
+  "icon": "figure",
+  "public_description": "Figures are generally photos, graphs and static images that would be represented in traditional pdf publications.",
+  "is_selectable": true,
+  "url_name": "figure"
+ },
+ {
+  "id": 2,
+  "name": "media",
+  "string_id": "media",
+  "icon": "media",
+  "public_description": "Media is any form of research output that is recorded and played. This is most commonly video, but can be audio or 3D representations.",
+  "is_selectable": true,
+  "url_name": "media"
+ },
+ {
+  "id": 3,
+  "name": "dataset",
+  "string_id": "dataset",
+  "icon": "dataset",
+  "public_description": "Datasets usually provide raw data for analysis. This raw data often comes in spreadsheet form, but can be any collection of data, on which analysis can be performed.",
+  "is_selectable": true,
+  "url_name": "dataset"
+ },
+ {
+  "id": 5,
+  "name": "poster",
+  "string_id": "poster",
+  "icon": "poster",
+  "public_description": "Poster sessions are particularly prominent at academic conferences. Posters are usually one frame of a powerpoint (or similar) presentation and are represented at full resolution to make them zoomable.",
+  "is_selectable": true,
+  "url_name": "poster"
+ },
+ {
+  "id": 6,
+  "name": "journal contribution",
+  "string_id": "journal_contribution",
+  "icon": "paper",
+  "public_description": "Any type of content formally published in an academic journal, usually following a peer-review process.",
+  "is_selectable": true,
+  "url_name": "journal_contribution"
+ },
+ {
+  "id": 7,
+  "name": "presentation",
+  "string_id": "presentation",
+  "icon": "presentation",
+  "public_description": "Academic presentations can be uploaded in their original slide format. Presentations are usually represented as slide decks. Videos of presentations can be uploaded as media.",
+  "is_selectable": true,
+  "url_name": "presentation"
+ },
+ {
+  "id": 8,
+  "name": "thesis",
+  "string_id": "thesis",
+  "icon": "thesis",
+  "public_description": "In order to distinguish essays and pre-prints from academic theses, we have a separate category. These are often much longer text based documents than a paper.",
+  "is_selectable": true,
+  "url_name": "thesis"
+ },
+ {
+  "id": 9,
+  "name": "software",
+  "string_id": "code",
+  "icon": "code",
+  "public_description": "Code as a research output can either be uploaded directly from your computer or through the code management system GitHub. Versioning of code repositories is supported.",
+  "is_selectable": true,
+  "url_name": "software"
+ },
+ {
+  "id": 11,
+  "name": "online resource",
+  "string_id": "online_resource",
+  "icon": "onlineresource",
+  "public_description": "Any type of resource available online.",
+  "is_selectable": true,
+  "url_name": "online_resource"
+ },
+ {
+  "id": 12,
+  "name": "preprint",
+  "string_id": "preprint",
+  "icon": "preprint",
+  "public_description": "Preprints are manuscripts made publicly available before they have been submitted for formal peer review and publication. They might contain new research findings or data. Preprints can be a draft or final version of an author's research but must not have been accepted for publication at the time of submission.",
+  "is_selectable": true,
+  "url_name": "preprint"
+ },
+ {
+  "id": 13,
+  "name": "book",
+  "string_id": "book",
+  "icon": "book",
+  "public_description": "Books are generally long-form documents, a specialist work of writing that contains multiple chapters or a detailed written study.",
+  "is_selectable": true,
+  "url_name": "book"
+ },
+ {
+  "id": 14,
+  "name": "conference contribution",
+  "string_id": "conference_contribution",
+  "icon": "paper",
+  "public_description": "Any type of content contributed to an academic conference, such as papers, presentations, lectures or proceedings.",
+  "is_selectable": true,
+  "url_name": "conference_contribution"
+ }
+]

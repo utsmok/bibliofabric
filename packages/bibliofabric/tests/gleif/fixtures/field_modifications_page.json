@@ -1,0 +1,48 @@
+{
+ "meta": {
+  "goldenCopy": {
+   "publishDate": "2026-11-30T08:00:00Z"
+  },
+  "pagination": {
+   "currentPage": 1,
+   "perPage": 15,
+   "from": 1,
+   "to": 15,
+   "total": 2,
+   "lastPage": 1
+  }
+ },
+ "data": [
+  {
+   "type": "field-modifications",
+   "id": "862a497e-15ae-4d38-b421-3d898e30607f",
+   "attributes": {
+    "lei": "549300O2RJD085G2U755",
+    "recordType": "LEI",
+    "modificationType": "UPDATE",
+    "field": "/lei:LEIData/lei:LEIRecords/lei:LEIRecord/lei:Registration/lei:RegistrationStatus",
+    "date": "2023-09-08T08:00:00Z",
+    "valueOld": "ISSUED",
+    "valueNew": "LAPSED",
+    "context": null
+   }
+  },
+  {
+   "type": "field-modifications",
+   "id": "70c35a88-966d-46e6-82f5-4b3fa4db89c6",
+   "attributes": {
+    "lei": "549300O2RJD085G2U755",
+    "recordType": "RR",
+    "modificationType": "UPDATE",
+    "field": "/rr:RelationshipData/rr:RelationshipRecords/rr:RelationshipRecord/rr:Registration/rr:RegistrationStatus",
+    "date": "2023-09-08T08:00:00Z",
+    "valueOld": "PUBLISHED",
+    "valueNew": "LAPSED",
+    "context": {
+     "relationshipType": "IS_ULTIMATELY_CONSOLIDATED_BY",
+     "endNode": "529900IYQRX2JSSIZA36"
+    }
+   }
+  }
+ ]
+}

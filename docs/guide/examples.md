@@ -200,3 +200,31 @@ this page.
 |---|---|---|
 | `quickstart.py` | Publication, person, and venue search plus one full record page | None |
 | `sync_quickstart.py` | The same calls without asyncio | None |
+
+## GLEIF
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One LEI record by id, a filtered search, the ultimate parent of one record, the children of another, and a bounded iteration | None |
+| `sync_quickstart.py` | One record, a search page, and a CSV export through the sync client | None |
+
+## Dryad
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A dataset search, one dataset, its versions, and the files of the newest version | None; `DRYAD_CLIENT_ID` and `DRYAD_CLIENT_SECRET` unlock the download routes |
+| `reports_and_files.py` | The report index, one report CSV, and files fetched by digest | None |
+
+## Figshare
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | An article search, one article record, the newest articles, and collections | None |
+| `files.py` | The files of one article with their checksums and one small download | None |
+
+## NIH RePORTER
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A filtered project page, a count with a second criterion, linked publications, and a batch by application id | None |
+| `projects_sync.py` | The same searches through the sync client, plus a bounded `iterate()` harvest | None |

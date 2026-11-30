@@ -1,0 +1,26 @@
+{
+ "type": "lei-issuers",
+ "id": "029200067A7K6CH0H586",
+ "attributes": {
+  "lei": "029200067A7K6CH0H586",
+  "name": "Central Securities Clearing System PLC",
+  "marketingName": "Central Securities Clearing System plc of Nigeria",
+  "website": "https://lei.cscs.ng/cscslei/cscs-lei.php",
+  "accreditationDate": "2018-01-30T00:00:00+00:00"
+ },
+ "relationships": {
+  "jurisdictions": {
+   "links": {
+    "related": "https://api.gleif.org/api/v1/lei-issuers/029200067A7K6CH0H586/jurisdictions"
+   }
+  },
+  "fundJurisdictions": {
+   "links": {
+    "related": "https://api.gleif.org/api/v1/lei-issuers/029200067A7K6CH0H586/fundJurisdictions"
+   }
+  }
+ },
+ "links": {
+  "self": "https://api.gleif.org/api/v1/lei-issuers/029200067A7K6CH0H586"
+ }
+}

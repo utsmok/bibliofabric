@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "status": "404",
+   "title": "Not Found",
+   "detail": "Resource lei-records with id ZZZZZZZZZZZZZZZZZZ00 does not exist."
+  }
+ ]
+}

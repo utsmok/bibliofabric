@@ -1,0 +1,37 @@
+[
+ {
+  "value": 1,
+  "name": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ {
+  "value": 3,
+  "name": "MIT",
+  "url": "https://opensource.org/licenses/MIT"
+ },
+ {
+  "value": 4,
+  "name": "GPL",
+  "url": "https://www.gnu.org/copyleft/gpl.html"
+ },
+ {
+  "value": 5,
+  "name": "GPL 2.0+",
+  "url": "https://www.gnu.org/licenses/gpl-2.0.html"
+ },
+ {
+  "value": 6,
+  "name": "GPL 3.0+",
+  "url": "https://www.gnu.org/licenses/gpl-3.0.html"
+ },
+ {
+  "value": 7,
+  "name": "Apache 2.0",
+  "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+ },
+ {
+  "value": 2,
+  "name": "CC0",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+ }
+]

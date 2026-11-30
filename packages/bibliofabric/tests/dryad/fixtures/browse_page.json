@@ -1,0 +1,363 @@
+{
+ "_links": {
+  "self": {
+   "href": "/api/v2/datasets?page=0&per_page=5"
+  },
+  "first": {
+   "href": "/api/v2/datasets?per_page=5"
+  },
+  "last": {
+   "href": "/api/v2/datasets?page=14679&per_page=5"
+  },
+  "next": {
+   "href": "/api/v2/datasets?page=2&per_page=5"
+  }
+ },
+ "count": 5,
+ "total": 73394,
+ "_embedded": {
+  "stash:datasets": [
+   {
+    "_links": {
+     "self": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.7rh4625"
+     },
+     "stash:versions": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.7rh4625/versions"
+     },
+     "stash:version": {
+      "href": "/api/v2/versions/124910"
+     },
+     "stash:download": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.7rh4625/download"
+     },
+     "curies": [
+      {
+       "name": "stash",
+       "href": "https://github.com/datadryad/dryad-app/blob/main/documentation/apis/link_relations.md#{rel}",
+       "templated": "true"
+      }
+     ]
+    },
+    "identifier": "doi:10.5061/dryad.7rh4625",
+    "id": 93,
+    "storageSize": 999864909,
+    "relatedPublicationISSN": "0960-9822",
+    "title": "Distinct predatory behaviors in scimitar- and dirk-toothed sabertooth cats",
+    "authors": [
+     {
+      "firstName": "Borja",
+      "lastName": "Figueirido",
+      "email": "borja.figueirido@uma.es",
+      "affiliation": "Universidad de M\u00e1laga",
+      "affiliationROR": "https://ror.org/036b2ww28",
+      "affiliations": [
+       {
+        "organization": "Universidad de M\u00e1laga",
+        "identifier": "https://ror.org/036b2ww28"
+       }
+      ],
+      "orcid": "0000-0003-2542-3977"
+     },
+     {
+      "firstName": "Stephan",
+      "lastName": "Lautenschlager",
+      "affiliation": "University of Birmingham",
+      "affiliationROR": "https://ror.org/03angcq70",
+      "affiliations": [
+       {
+        "organization": "University of Birmingham",
+        "identifier": "https://ror.org/03angcq70"
+       }
+      ]
+     },
+     {
+      "firstName": "Alejandro",
+      "lastName": "Perez-Ramos",
+      "email": "",
+      "affiliation": "Universidad de M\u00e1laga",
+      "affiliationROR": "https://ror.org/036b2ww28",
+      "affiliations": [
+       {
+        "organization": "Universidad de M\u00e1laga",
+        "identifier": "https://ror.org/036b2ww28"
+       }
+      ]
+     },
+     {
+      "firstName": "Blaire",
+      "lastName": "Van Valkenburgh",
+      "affiliation": "University of California System",
+      "affiliationROR": "https://ror.org/00pjdza24",
+      "affiliations": [
+       {
+        "organization": "University of California System",
+        "identifier": "https://ror.org/00pjdza24"
+       }
+      ]
+     }
+    ],
+    "abstract": "<p>Over the Cenozoic, large cat-like forms have convergently evolved into specialized killers of \u2018megaherbivores\u2019 that relied on their large, and laterally-compressed (saber-like) canines to rapidly subdue their prey [1-5]. Scimitar- and dirk-toothed sabertooths are distinct ecomorphs that differ in canine tooth length, degree of serration, and postcranial features indicative of dissimilar predatory behavior [6-13]. Despite these differences, it is assumed that they used a similar \u2018canine-shear\u2019 bite to kill their prey [14,15]. We investigated the killing behavior of the scimitar-toothed Homotherium serum and the dirk-toothed Smilodon fatalis using a comparative sample of living carnivores and a new quantitative approach to the analysis of skull function. For the first time, we quantified differences in the relative amount and distribution of cortical and trabecular bone in coronal sections of skulls to assess relative skull stiffness and flexibility [16-19]. We also use finite element analysis to simulate various killing scenarios that load skulls in ways that likely favor distinct proportions of cortical versus trabecular bone across the skull. Our data reveal that S. fatalis had an extremely thick skull and relatively little trabecular bone, consistent with a large investment in cranial strength for a stabbing canine-shear-bite. However, H. serum had more trabecular bone, and likely deployed an unusual predatory behavior more similar to the clamp-and-hold technique of the lion than S. fatalis. These data broaden the killing repertoire of sabertooths and highlight the degree of ecological specialization among members of the large carnivore guild during the Late Pleistocene of North America.</p>\r\n",
+    "funders": [
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities",
+      "identifier": "",
+      "awardNumber": "BES-2013-065469"
+     },
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities",
+      "identifier": "",
+      "awardNumber": "CGL2012"
+     },
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities*",
+      "identifier": "",
+      "awardNumber": "37866"
+     },
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities",
+      "identifier": "",
+      "awardNumber": "68300P"
+     },
+     {
+      "organization": "Spanish Ministry of Science, Innovation, and Universities*",
+      "identifier": "",
+      "awardNumber": "CGL2015"
+     }
+    ],
+    "keywords": [
+     "cranial biomechanics",
+     "Paleobiology",
+     "trabecular bone",
+     "Finite element analysis",
+     "Crocuta crocuta",
+     "killing bite",
+     "scimitar-tooths",
+     "Lycaon pictus",
+     "Smilodon fatalis",
+     "Homotherium serum",
+     "dirk-tooths",
+     "Holocene",
+     "cortical bone"
+    ],
+    "locations": [
+     {
+      "place": "Africa"
+     },
+     {
+      "place": "North America"
+     }
+    ],
+    "relatedWorks": [
+     {
+      "relationship": "primary_article",
+      "identifierType": "DOI",
+      "identifier": "https://doi.org/10.1016/j.cub.2018.08.012"
+     }
+    ],
+    "versionNumber": 2,
+    "versionStatus": "submitted",
+    "curationStatus": "Published",
+    "versionChanges": "metadata_changed",
+    "publicationDate": "2021-06-15",
+    "lastModificationDate": "2023-12-14",
+    "visibility": "public",
+    "sharingLink": "http://datadryad.org/dataset/doi:10.5061/dryad.7rh4625",
+    "license": "https://spdx.org/licenses/CC0-1.0.html",
+    "metrics": {
+     "views": 929,
+     "downloads": 176,
+     "citations": 0
+    }
+   },
+   {
+    "_links": {
+     "self": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.r8d4q"
+     },
+     "stash:versions": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.r8d4q/versions"
+     },
+     "stash:version": {
+      "href": "/api/v2/versions/94"
+     },
+     "stash:download": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.r8d4q/download"
+     },
+     "curies": [
+      {
+       "name": "stash",
+       "href": "https://github.com/datadryad/dryad-app/blob/main/documentation/apis/link_relations.md#{rel}",
+       "templated": "true"
+      }
+     ]
+    },
+    "identifier": "doi:10.5061/dryad.r8d4q",
+    "id": 94,
+    "storageSize": 997494025,
+    "relatedPublicationISSN": "0960-9822",
+    "title": "Data from: Phylogenomic insights into the evolution of stinging wasps and the origins of ants and bees",
+    "authors": [
+     {
+      "firstName": "Michael G.",
+      "lastName": "Branstetter",
+      "affiliation": "University of Utah",
+      "affiliationROR": "https://ror.org/03r0ha626",
+      "affiliations": [
+       {
+        "organization": "University of Utah",
+        "identifier": "https://ror.org/03r0ha626"
+       }
+      ]
+     },
+     {
+      "firstName": "Bryan N.",
+      "lastName": "Danforth",
+      "affiliation": "Utah State University",
+      "affiliationROR": "https://ror.org/00h6set76",
+      "affiliations": [
+       {
+        "organization": "Utah State University",
+        "identifier": "https://ror.org/00h6set76"
+       }
+      ]
+     },
+     {
+      "firstName": "James P.",
+      "lastName": "Pitts",
+      "affiliation": "Utah State University",
+      "affiliationROR": "https://ror.org/00h6set76",
+      "affiliations": [
+       {
+        "organization": "Utah State University",
+        "identifier": "https://ror.org/00h6set76"
+       }
+      ]
+     },
+     {
+      "firstName": "Brant C.",
+      "lastName": "Faircloth",
+      "affiliation": "Louisiana State University of Alexandria",
+      "affiliationROR": "https://ror.org/043z25g17",
+      "affiliations": [
+       {
+        "organization": "Louisiana State University of Alexandria",
+        "identifier": "https://ror.org/043z25g17"
+       }
+      ]
+     },
+     {
+      "firstName": "Philip S.",
+      "lastName": "Ward",
+      "affiliation": "University of California System",
+      "affiliationROR": "https://ror.org/00pjdza24",
+      "affiliations": [
+       {
+        "organization": "University of California System",
+        "identifier": "https://ror.org/00pjdza24"
+       }
+      ]
+     },
+     {
+      "firstName": "Matthew L.",
+      "lastName": "Buffington",
+      "affiliation": "Smithsonian Institution",
+      "affiliationROR": "https://ror.org/01pp8nd67",
+      "affiliations": [
+       {
+        "organization": "Smithsonian Institution",
+        "identifier": "https://ror.org/01pp8nd67"
+       }
+      ]
+     },
+     {
+      "firstName": "Michael W.",
+      "lastName": "Gates",
+      "affiliation": "Smithsonian Institution",
+      "affiliationROR": "https://ror.org/01pp8nd67",
+      "affiliations": [
+       {
+        "organization": "Smithsonian Institution",
+        "identifier": "https://ror.org/01pp8nd67"
+       }
+      ]
+     },
+     {
+      "firstName": "Robert R.",
+      "lastName": "Kula",
+      "affiliation": "Smithsonian Institution",
+      "affiliationROR": "https://ror.org/01pp8nd67",
+      "affiliations": [
+       {
+        "organization": "Smithsonian Institution",
+        "identifier": "https://ror.org/01pp8nd67"
+       }
+      ]
+     },
+     {
+      "firstName": "Se\u00e1n G.",
+      "lastName": "Brady",
+      "affiliation": "Smithsonian Institution",
+      "affiliationROR": "https://ror.org/01pp8nd67",
+      "affiliations": [
+       {
+        "organization": "Smithsonian Institution",
+        "identifier": "https://ror.org/01pp8nd67"
+       }
+      ]
+     }
+    ],
+    "abstract": "The stinging wasps (Hymenoptera: Aculeata) are an extremely diverse lineage of hymenopteran insects, encompassing over 70,000 described species and a diversity of life history traits, including ectoparasitism, cleptoparasitism, predation, pollen feeding (bees [Anthophila] and Masarinae) and eusociality (social vespid wasps, ants, and some bees) [1]. The most well-studied lineages of Aculeata are the ants, which are ecologically dominant in most terrestrial ecosystems [2], and the bees, the most important lineage of angiosperm-pollinating insects [3]. Establishing the phylogenetic affinities of ants and bees helps us understand and reconstruct patterns of social evolution as well as fully appreciate the biological implications of the switch from carnivory to pollen feeding (pollenivory). Despite recent advancements in aculeate phylogeny [4\u201311], considerable uncertainty remains regarding higher level relationships within Aculeata, including the phylogenetic affinities of ants and bees [5\u20137]. We used ultraconserved element (UCE) phylogenomics [7,12] to resolve relationships among stinging wasp families, gathering sequence data from > 800 UCE loci and 187 samples, including 30 out of 31 aculeate families. We analyzed the 187-taxon data set using multiple analytical approaches, and we evaluated several alternative taxon sets. We also tested alternative hypotheses for the phylogenetic positions of ants and bees. Our results present a highly supported phylogeny of the stinging wasps. Most importantly, we find unequivocal evidence that ants are the sister group to bees+apoid wasps (Apoidea) and that bees are nested within a paraphyletic Crabronidae. We also demonstrate that taxon choice can fundamentally impact tree topology and clade support in phylogenomic inference.",
+    "funders": [
+     {
+      "organization": "U.S. National Science Foundation",
+      "identifierType": "ror",
+      "identifier": "https://ror.org/021nxhr62",
+      "awardNumber": "DEB-1354996, DEB-0814544, DEB-0742998, DEB-1555905"
+     }
+    ],
+    "keywords": [
+     "Next-generation sequencing",
+     "social insects",
+     "Anthophila",
+     "taxon sampling",
+     "Molecular systematics",
+     "Aculeata",
+     "Apocrita"
+    ],
+    "usageNotes": "<div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Raw sequence reads.</h4><div class=\"o-metadata__file-description\">Raw Illumina reads for all newly sequenced samples from this study.</div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Alignment supermatrices.</h4><div class=\"o-metadata__file-description\">All alignment supermatrices from this study. In NEXUS format. Includes UCE locus character set information.</div><div class=\"o-metadata__file-name\">all-alignment-supermatrices.zip</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">BEAST XML data files.</h4><div class=\"o-metadata__file-description\">All BEAST XML data files generated for this study.</div><div class=\"o-metadata__file-name\">all-beast-xml-files.zip</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Phylogenetic trees.</h4><div class=\"o-metadata__file-description\">All phylogenetic trees generated in this study.</div><div class=\"o-metadata__file-name\">all-phylogenetic-trees-results.zip</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Data tables.</h4><div class=\"o-metadata__file-description\">All data tables from this study.</div><div class=\"o-metadata__file-name\">all-tables.xlsx</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Partitioning files.</h4><div class=\"o-metadata__file-description\">Partitioning files for the Hym-187T-F75 alignment supermatrix. Includes bylocus, hcluster, rcluster, and kmeans partitioning schemes. In RAxML format.</div><div class=\"o-metadata__file-name\">partition-files-for-hym-187t-f75-supermatrix.zip</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Alternative topologies for SH-tests.</h4><div class=\"o-metadata__file-description\">All alternative topologies used to test the position of ants and bees. SH-tests were performed using RAxML.</div><div class=\"o-metadata__file-name\">sh-test-alternative-topologies.zip</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Supplemental figures S1 and S2 combined.</h4><div class=\"o-metadata__file-description\">The supplemental figures combined into a single pdf figure.</div><div class=\"o-metadata__file-name\">supplemental-figure-complete.pdf</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">UCE contigs - aligned, untrimmed, and unfiltered.</h4><div class=\"o-metadata__file-description\">Trinity contigs containing UCE loci. The contigs have been extracted from the bulk set of Trinity contigs using Phyluce and aligned, but they have not been trimmed to remove ambiguously aligned sites or filtered to remove loci with missing data.</div><div class=\"o-metadata__file-name\">uce-aligments-untrimmed-unfiltered.zip</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">UCE loci from genome-enabled samples.</h4><div class=\"o-metadata__file-description\">UCE loci extracted from available genome-enabled Hymenoptera. Each UCE locus consists of a core region plus 400 bp of flanking DNA on either side. Includes a lastz match-counts database and fasta files for use with Phyluce.</div><div class=\"o-metadata__file-name\">uce-loci-extracted-from-genome-enabled-samples.zip</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">Trinity assemblies - bulk.</h4><div class=\"o-metadata__file-description\">The bulk set of Trinity assemblies for all enriched samples analyzed in this study. Includes assemblies from the previous Faircloth et al. (2015) study. Cleaned reads were assembled using Trinity ver. r2013-02-25.</div><div class=\"o-metadata__file-name\">trinity-assemblies-all-samples.zip</br></div></div><div class=\"o-metadata__file-usage-entry\"><h4 class=\"o-heading__level3-file-title\">BaCoCa results</h4><div class=\"o-metadata__file-description\">BaCoCa analysis results. Performed on the Hym-187T-F75 locus set.</div><div class=\"o-metadata__file-name\">bacoca-results.xlsx</br></div></div>",
+    "locations": [
+     {
+      "place": "global"
+     }
+    ],
+    "relatedWorks": [
+     {
+      "relationship": "primary_article",
+      "identifierType": "DOI",
+      "identifier": "https://doi.org/10.1016/j.cub.2017.03.027"
+     },
+     {
+      "relationship": "dataset",
+      "identifierType": "URL",
+      "identifier": "https://www.ncbi.nlm.nih.gov/nuccore/..%2Fbioproject%2F%3Fterm%3DPRJNA379583"
+     }
+    ],
+    "versionNumber": 1,
+    "versionStatus": "submitted",
+    "curationStatus": "Published",
+    "versionChanges": "none",
+    "publicationDate": "2018-04-03",
+    "lastModificationDate": "2020-06-24",
+    "visibility": "public",
+    "sharingLink": "http://datadryad.org/dataset/doi:10.5061/dryad.r8d4q",
+    "license": "https://spdx.org/licenses/CC0-1.0.html",
+    "metrics": {
+     "views": 1126,
+     "downloads": 180,
+     "citations": 0
+    }
+   }
+  ]
+ }
+}

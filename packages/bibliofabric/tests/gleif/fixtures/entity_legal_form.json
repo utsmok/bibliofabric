@@ -1,0 +1,24 @@
+{
+ "type": "entity-legal-forms",
+ "id": "09K3",
+ "attributes": {
+  "code": "09K3",
+  "country": "Faroe Islands",
+  "jurisdiction": null,
+  "countryCode": "FO",
+  "subdivisionCode": null,
+  "dateCreated": "2026-02-19",
+  "status": "ACTV",
+  "names": [
+   {
+    "localName": "Samstarvsfelag við ábyrgd",
+    "language": "Faroese",
+    "languageCode": "fo",
+    "transliteratedName": "Samstarvsfelag við ábyrgd"
+   }
+  ]
+ },
+ "links": {
+  "self": "https://api.gleif.org/api/v1/entity-legal-forms/09K3"
+ }
+}

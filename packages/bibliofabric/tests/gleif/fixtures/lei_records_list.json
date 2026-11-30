@@ -1,0 +1,385 @@
+{
+ "meta": {
+  "goldenCopy": {
+   "publishDate": "2026-11-30T08:00:00Z"
+  },
+  "pagination": {
+   "currentPage": 1,
+   "perPage": 3,
+   "from": 1,
+   "to": 3,
+   "total": 3511034,
+   "lastPage": 1170345
+  }
+ },
+ "links": {
+  "first": "https://api.gleif.org/api/v1/lei-records?page%5Bnumber%5D=1&page%5Bsize%5D=3",
+  "next": "https://api.gleif.org/api/v1/lei-records?page%5Bnumber%5D=2&page%5Bsize%5D=3",
+  "last": "https://api.gleif.org/api/v1/lei-records?page%5Bnumber%5D=1170345&page%5Bsize%5D=3"
+ },
+ "data": [
+  {
+   "type": "lei-records",
+   "id": "3358006NHDBD9D603178",
+   "attributes": {
+    "lei": "3358006NHDBD9D603178",
+    "entity": {
+     "legalName": {
+      "name": "BARKHA TRADING COMPANY",
+      "language": "en"
+     },
+     "otherNames": [],
+     "transliteratedOtherNames": [],
+     "legalAddress": {
+      "language": "en",
+      "addressLines": [
+       "20, BAMASHAH NAGAR, NEAR C.A.V. SCHOOL, BALSAMAND ROAD"
+      ],
+      "addressNumber": null,
+      "addressNumberWithinBuilding": null,
+      "mailRouting": null,
+      "city": "HISAR",
+      "region": "IN-HR",
+      "country": "IN",
+      "postalCode": "125001"
+     },
+     "headquartersAddress": {
+      "language": "en",
+      "addressLines": [
+       "20, BAMASHAH NAGAR, NEAR C.A.V. SCHOOL, BALSAMAND ROAD"
+      ],
+      "addressNumber": null,
+      "addressNumberWithinBuilding": null,
+      "mailRouting": null,
+      "city": "HISAR",
+      "region": "IN-HR",
+      "country": "IN",
+      "postalCode": "125001"
+     },
+     "registeredAt": {
+      "id": "RA000754",
+      "other": null
+     },
+     "registeredAs": "06BNEPB1271L1Z8",
+     "jurisdiction": "IN",
+     "category": "SOLE_PROPRIETOR",
+     "legalForm": {
+      "id": "4QIE",
+      "other": null
+     },
+     "associatedEntity": {
+      "lei": null,
+      "name": null
+     },
+     "status": "ACTIVE",
+     "expiration": {
+      "date": null,
+      "reason": null
+     },
+     "successorEntity": {
+      "lei": null,
+      "name": null
+     },
+     "successorEntities": [],
+     "creationDate": "2017-06-30T18:30:00Z",
+     "subCategory": null,
+     "otherAddresses": [],
+     "eventGroups": []
+    },
+    "registration": {
+     "initialRegistrationDate": "2026-11-30T07:29:41Z",
+     "lastUpdateDate": "2026-11-30T07:29:41Z",
+     "status": "ISSUED",
+     "nextRenewalDate": "2027-11-29T18:30:00Z",
+     "managingLou": "335800FVH4MOKZS9VH40",
+     "corroborationLevel": "FULLY_CORROBORATED",
+     "validatedAt": {
+      "id": "RA000754",
+      "other": null
+     },
+     "validatedAs": "06BNEPB1271L1Z8",
+     "otherValidationAuthorities": []
+    },
+    "bic": null,
+    "mic": null,
+    "ocid": null,
+    "qcc": null,
+    "gem": null,
+    "spglobal": null,
+    "conformityFlag": null
+   },
+   "relationships": {
+    "managing-lou": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/3358006NHDBD9D603178/managing-lou"
+     }
+    },
+    "lei-issuer": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/3358006NHDBD9D603178/lei-issuer"
+     }
+    },
+    "field-modifications": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/3358006NHDBD9D603178/field-modifications"
+     }
+    },
+    "direct-parent": {
+     "links": {
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/3358006NHDBD9D603178/direct-parent-reporting-exception"
+     }
+    },
+    "ultimate-parent": {
+     "links": {
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/3358006NHDBD9D603178/ultimate-parent-reporting-exception"
+     }
+    }
+   },
+   "links": {
+    "self": "https://api.gleif.org/api/v1/lei-records/3358006NHDBD9D603178"
+   }
+  },
+  {
+   "type": "lei-records",
+   "id": "3358008E9HA88BKV3A13",
+   "attributes": {
+    "lei": "3358008E9HA88BKV3A13",
+    "entity": {
+     "legalName": {
+      "name": "PUNJAB TRUNK-HOUSE",
+      "language": "en"
+     },
+     "otherNames": [],
+     "transliteratedOtherNames": [],
+     "legalAddress": {
+      "language": "en",
+      "addressLines": [
+       "OLD ANAJ MANDI, BASSI ROAD, SIRHIND"
+      ],
+      "addressNumber": null,
+      "addressNumberWithinBuilding": null,
+      "mailRouting": null,
+      "city": "SIRHIND",
+      "region": "IN-PB",
+      "country": "IN",
+      "postalCode": "140406"
+     },
+     "headquartersAddress": {
+      "language": "en",
+      "addressLines": [
+       "OLD ANAJ MANDI, BASSI ROAD, SIRHIND"
+      ],
+      "addressNumber": null,
+      "addressNumberWithinBuilding": null,
+      "mailRouting": null,
+      "city": "SIRHIND",
+      "region": "IN-PB",
+      "country": "IN",
+      "postalCode": "140406"
+     },
+     "registeredAt": {
+      "id": "RA000754",
+      "other": null
+     },
+     "registeredAs": "03AABFP0199E1ZM",
+     "jurisdiction": "IN",
+     "category": "GENERAL",
+     "legalForm": {
+      "id": "A0PS",
+      "other": null
+     },
+     "associatedEntity": {
+      "lei": null,
+      "name": null
+     },
+     "status": "ACTIVE",
+     "expiration": {
+      "date": null,
+      "reason": null
+     },
+     "successorEntity": {
+      "lei": null,
+      "name": null
+     },
+     "successorEntities": [],
+     "creationDate": "1992-03-31T18:30:00Z",
+     "subCategory": null,
+     "otherAddresses": [],
+     "eventGroups": []
+    },
+    "registration": {
+     "initialRegistrationDate": "2026-11-30T07:27:08Z",
+     "lastUpdateDate": "2026-11-30T07:27:08Z",
+     "status": "ISSUED",
+     "nextRenewalDate": "2027-11-29T18:30:00Z",
+     "managingLou": "335800FVH4MOKZS9VH40",
+     "corroborationLevel": "FULLY_CORROBORATED",
+     "validatedAt": {
+      "id": "RA000754",
+      "other": null
+     },
+     "validatedAs": "03AABFP0199E1ZM",
+     "otherValidationAuthorities": []
+    },
+    "bic": null,
+    "mic": null,
+    "ocid": null,
+    "qcc": null,
+    "gem": null,
+    "spglobal": null,
+    "conformityFlag": null
+   },
+   "relationships": {
+    "managing-lou": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/3358008E9HA88BKV3A13/managing-lou"
+     }
+    },
+    "lei-issuer": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/3358008E9HA88BKV3A13/lei-issuer"
+     }
+    },
+    "field-modifications": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/3358008E9HA88BKV3A13/field-modifications"
+     }
+    },
+    "direct-parent": {
+     "links": {
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/3358008E9HA88BKV3A13/direct-parent-reporting-exception"
+     }
+    },
+    "ultimate-parent": {
+     "links": {
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/3358008E9HA88BKV3A13/ultimate-parent-reporting-exception"
+     }
+    }
+   },
+   "links": {
+    "self": "https://api.gleif.org/api/v1/lei-records/3358008E9HA88BKV3A13"
+   }
+  },
+  {
+   "type": "lei-records",
+   "id": "335800KRW0QGVFXG3Q80",
+   "attributes": {
+    "lei": "335800KRW0QGVFXG3Q80",
+    "entity": {
+     "legalName": {
+      "name": "GENFO BIOCEUTICALS PRIVATE LIMITED",
+      "language": "en"
+     },
+     "otherNames": [],
+     "transliteratedOtherNames": [],
+     "legalAddress": {
+      "language": "en",
+      "addressLines": [
+       "H.NO: 2-17/127/13 EAST KALYANPURI, HYDERABAD"
+      ],
+      "addressNumber": null,
+      "addressNumberWithinBuilding": null,
+      "mailRouting": null,
+      "city": "UPPAL",
+      "region": "IN-TS",
+      "country": "IN",
+      "postalCode": "500039"
+     },
+     "headquartersAddress": {
+      "language": "en",
+      "addressLines": [
+       "H.NO: 2-17/127/13 EAST KALYANPURI, HYDERABAD"
+      ],
+      "addressNumber": null,
+      "addressNumberWithinBuilding": null,
+      "mailRouting": null,
+      "city": "UPPAL",
+      "region": "IN-TS",
+      "country": "IN",
+      "postalCode": "500039"
+     },
+     "registeredAt": {
+      "id": "RA000394",
+      "other": null
+     },
+     "registeredAs": "U51909TG2013PTC089846",
+     "jurisdiction": "IN",
+     "category": "GENERAL",
+     "legalForm": {
+      "id": "YSP9",
+      "other": null
+     },
+     "associatedEntity": {
+      "lei": null,
+      "name": null
+     },
+     "status": "ACTIVE",
+     "expiration": {
+      "date": null,
+      "reason": null
+     },
+     "successorEntity": {
+      "lei": null,
+      "name": null
+     },
+     "successorEntities": [],
+     "creationDate": "2013-09-13T18:30:00Z",
+     "subCategory": null,
+     "otherAddresses": [],
+     "eventGroups": []
+    },
+    "registration": {
+     "initialRegistrationDate": "2026-11-30T07:21:15Z",
+     "lastUpdateDate": "2026-11-30T07:21:15Z",
+     "status": "ISSUED",
+     "nextRenewalDate": "2027-11-29T18:30:00Z",
+     "managingLou": "335800FVH4MOKZS9VH40",
+     "corroborationLevel": "FULLY_CORROBORATED",
+     "validatedAt": {
+      "id": "RA000394",
+      "other": null
+     },
+     "validatedAs": "U51909TG2013PTC089846",
+     "otherValidationAuthorities": []
+    },
+    "bic": null,
+    "mic": null,
+    "ocid": null,
+    "qcc": null,
+    "gem": null,
+    "spglobal": null,
+    "conformityFlag": null
+   },
+   "relationships": {
+    "managing-lou": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/335800KRW0QGVFXG3Q80/managing-lou"
+     }
+    },
+    "lei-issuer": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/335800KRW0QGVFXG3Q80/lei-issuer"
+     }
+    },
+    "field-modifications": {
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/335800KRW0QGVFXG3Q80/field-modifications"
+     }
+    },
+    "direct-parent": {
+     "links": {
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/335800KRW0QGVFXG3Q80/direct-parent-reporting-exception"
+     }
+    },
+    "ultimate-parent": {
+     "links": {
+      "reporting-exception": "https://api.gleif.org/api/v1/lei-records/335800KRW0QGVFXG3Q80/ultimate-parent-reporting-exception"
+     }
+    }
+   },
+   "links": {
+    "self": "https://api.gleif.org/api/v1/lei-records/335800KRW0QGVFXG3Q80"
+   }
+  }
+ ]
+}

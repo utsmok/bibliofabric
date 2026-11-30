@@ -1,0 +1,40 @@
+{
+ "data": [
+  {
+   "type": "autocompletions",
+   "attributes": {
+    "value": "BANK",
+    "highlighting": "<b>BANK</b>"
+   },
+   "relationships": {
+    "lei-records": {
+     "data": {
+      "type": "lei-records",
+      "id": "2549000C5KZ15Q2U9V68"
+     },
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/2549000C5KZ15Q2U9V68"
+     }
+    }
+   }
+  },
+  {
+   "type": "autocompletions",
+   "attributes": {
+    "value": "Bank3",
+    "highlighting": "<b>Bank</b>3"
+   },
+   "relationships": {
+    "lei-records": {
+     "data": {
+      "type": "lei-records",
+      "id": "5493003QDHMW1W0GEH16"
+     },
+     "links": {
+      "related": "https://api.gleif.org/api/v1/lei-records/5493003QDHMW1W0GEH16"
+     }
+    }
+   }
+  }
+ ]
+}

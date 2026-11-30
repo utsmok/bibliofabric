@@ -1,0 +1,33 @@
+{
+ "path": "Crocuta_bite.inp",
+ "size": 42193027,
+ "mimeType": "application/octet-stream",
+ "status": "created",
+ "digest": "b52af8901f4407b559a42a7273907681",
+ "digestType": "md5",
+ "description": null,
+ "_links": {
+  "self": {
+   "href": "/api/v2/files/1"
+  },
+  "stash:dataset": {
+   "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.7rh4625"
+  },
+  "stash:version": {
+   "href": "/api/v2/versions/93"
+  },
+  "stash:files": {
+   "href": "/api/v2/versions/93/files"
+  },
+  "stash:download": {
+   "href": "/api/v2/files/1/download"
+  },
+  "curies": [
+   {
+    "name": "stash",
+    "href": "https://github.com/datadryad/dryad-app/blob/main/documentation/apis/link_relations.md#{rel}",
+    "templated": "true"
+   }
+  ]
+ }
+}

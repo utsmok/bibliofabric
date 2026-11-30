@@ -4,9 +4,9 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships twenty clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other seventeen were built in
-Wave 1 (eleven clients) and Wave 2 (six clients) and ship for the first time.
+`bibliofabric` ships twenty-four clients, one subpackage per source. The first
+three were separate packages until 0.9.0; the other twenty-one were built in
+Wave 1 (eleven clients) and Wave 2 (ten clients) and ship for the first time.
 Each client covers every public read endpoint of its upstream API and models
 every field the API returns. Write endpoints are out of scope for all of
 them, and the [deferred list](deferred.md) records what else each one leaves
@@ -36,6 +36,10 @@ out.
 | INSPIRE-HEP | `bibliofabric.inspirehep` | Literature, authors, institutions, journals, jobs, seminars, conferences, experiments, and data records, with DOI, arXiv, and ORCID lookups, citing records, and formatted citations | [REST API docs](https://github.com/inspirehep/rest-api-doc) |
 | HAL | `bibliofabric.hal` | Document search, lookups by docid, HAL id, DOI, or URL, portal and collection searches, referentials | [API](https://api.archives-ouvertes.fr/docs) |
 | DBLP | `bibliofabric.dblp` | Publication, author, and venue search, completions, record pages; every DBLP host fronts the client with an Anubis challenge that the client does not solve | [Search API](https://dblp.org/faq/How+to+use+the+dblp+search+API.html) |
+| GLEIF | `bibliofabric.gleif` | LEI record search, lookups, batch reads, parent and child relationships, ISIN mappings, field modifications, autocompletions, registry code lists, and CSV, XLSX, and JSON export | [API documentation](https://www.gleif.org/en/lei-data/gleif-api) |
+| Dryad | `bibliofabric.dryad` | Dataset search, records, versions, files, digest lookup, reports, and downloads | [REST API](https://datadryad.org/api/v2/docs/) |
+| Figshare | `bibliofabric.figshare` | Article, collection, and project search, records, versions, files, downloads, and the category, license, and item type vocabularies | [API docs](https://docs.figshare.com/) |
+| NIH RePORTER | `bibliofabric.nihreporter` | Project and publication searches with criteria, counts, batch reads, and award fields | [API docs](https://api.reporter.nih.gov/) |
 
 ## Naming
 
@@ -70,3 +74,7 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [INSPIRE-HEP](../inspirehep/index.md): [upstream quirks](../inspirehep/upstream-quirks.md), [API reference](../inspirehep/reference.md)
 - [HAL](../hal/index.md): [upstream quirks](../hal/upstream-quirks.md), [API reference](../hal/reference.md)
 - [DBLP](../dblp/index.md): [publications](../dblp/publications.md), [authors](../dblp/authors.md), [venues](../dblp/venues.md), [upstream quirks](../dblp/upstream-quirks.md), [API reference](../dblp/reference.md)
+- [GLEIF](../gleif/index.md): [upstream quirks](../gleif/upstream-quirks.md), [API reference](../gleif/reference.md)
+- [Dryad](../dryad/index.md): [upstream quirks](../dryad/upstream-quirks.md), [API reference](../dryad/reference.md)
+- [Figshare](../figshare/index.md): [upstream quirks](../figshare/upstream-quirks.md), [API reference](../figshare/reference.md)
+- [NIH RePORTER](../nihreporter/index.md): [upstream quirks](../nihreporter/upstream-quirks.md), [API reference](../nihreporter/reference.md)

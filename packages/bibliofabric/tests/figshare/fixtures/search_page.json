@@ -1,0 +1,74 @@
+[
+ {
+  "project_id": null,
+  "id": 35160553,
+  "title": "Orientacion tecnica Programa CERO 2017\u200b",
+  "doi": "10.6084/m9.figshare.35160553.v1",
+  "handle": "",
+  "url": "https://api.figshare.com/v2/articles/35160553",
+  "published_date": "2026-11-30T15:58:45Z",
+  "thumb": "https://s3-eu-west-1.amazonaws.com/pfigshare-u-previews/72056626/thumb.png",
+  "defined_type": 11,
+  "defined_type_name": "online resource",
+  "group_id": 0,
+  "url_private_api": "https://api.figshare.com/v2/account/articles/35160553",
+  "url_public_api": "https://api.figshare.com/v2/articles/35160553",
+  "url_private_html": "https://figshare.com/account/articles/35160553",
+  "url_public_html": "https://figshare.com/articles/online_resource/Orientacion_tecnica_Programa_CERO_2017_/35160553",
+  "timeline": {
+   "posted": "2026-11-30T15:58:45"
+  },
+  "resource_title": "",
+  "resource_doi": "",
+  "created_date": "2026-11-30T15:58:45Z",
+  "modified_date": "2026-11-30T15:58:53Z"
+ },
+ {
+  "project_id": null,
+  "id": 35160529,
+  "title": "<b>Climate extremes in Bangladesh</b>",
+  "doi": "10.6084/m9.figshare.35160529.v1",
+  "handle": "",
+  "url": "https://api.figshare.com/v2/articles/35160529",
+  "published_date": "2026-11-30T15:58:06Z",
+  "thumb": "",
+  "defined_type": 9,
+  "defined_type_name": "software",
+  "group_id": 0,
+  "url_private_api": "https://api.figshare.com/v2/account/articles/35160529",
+  "url_public_api": "https://api.figshare.com/v2/articles/35160529",
+  "url_private_html": "https://figshare.com/account/articles/35160529",
+  "url_public_html": "https://figshare.com/articles/software/_b_Climate_extremes_in_Bangladesh_b_/35160529",
+  "timeline": {
+   "posted": "2026-11-30T15:58:06"
+  },
+  "resource_title": "",
+  "resource_doi": "",
+  "created_date": "2026-11-30T15:58:06Z",
+  "modified_date": "2026-11-30T15:58:07Z"
+ },
+ {
+  "project_id": null,
+  "id": 35160484,
+  "title": "Redefining the Null Void: On why the default assumption of non-consciousness is not a neutral posture",
+  "doi": "10.6084/m9.figshare.35160484.v1",
+  "handle": "",
+  "url": "https://api.figshare.com/v2/articles/35160484",
+  "published_date": "2026-11-30T15:56:33Z",
+  "thumb": "https://s3-eu-west-1.amazonaws.com/pfigshare-u-previews/72056515/thumb.png",
+  "defined_type": 12,
+  "defined_type_name": "preprint",
+  "group_id": 0,
+  "url_private_api": "https://api.figshare.com/v2/account/articles/35160484",
+  "url_public_api": "https://api.figshare.com/v2/articles/35160484",
+  "url_private_html": "https://figshare.com/account/articles/35160484",
+  "url_public_html": "https://figshare.com/articles/preprint/Redefining_the_Null_Void_On_why_the_default_assumption_of_non-consciousness_is_not_a_neutral_posture/35160484",
+  "timeline": {
+   "posted": "2026-11-30T15:56:33"
+  },
+  "resource_title": "",
+  "resource_doi": "",
+  "created_date": "2026-11-30T15:56:33Z",
+  "modified_date": "2026-11-30T15:56:34Z"
+ }
+]

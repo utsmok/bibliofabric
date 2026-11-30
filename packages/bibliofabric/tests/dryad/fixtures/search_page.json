@@ -1,0 +1,244 @@
+{
+ "_links": {
+  "self": {
+   "href": "/api/v2/search?q=climate%20data&per_page=3"
+  },
+  "first": {
+   "href": "/api/v2/search?per_page=3&q=climate+data"
+  },
+  "last": {
+   "href": "/api/v2/search?page=2451&per_page=3&q=climate+data"
+  },
+  "next": {
+   "href": "/api/v2/search?page=2&per_page=3&q=climate+data"
+  }
+ },
+ "count": 3,
+ "total": 7351,
+ "_embedded": {
+  "stash:datasets": [
+   {
+    "_links": {
+     "self": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.sn02v6xct"
+     },
+     "stash:versions": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.sn02v6xct/versions"
+     },
+     "stash:version": {
+      "href": "/api/v2/versions/300344"
+     },
+     "stash:download": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.sn02v6xct/download"
+     },
+     "curies": [
+      {
+       "name": "stash",
+       "href": "https://github.com/datadryad/dryad-app/blob/main/documentation/apis/link_relations.md#{rel}",
+       "templated": "true"
+      }
+     ]
+    },
+    "identifier": "doi:10.5061/dryad.sn02v6xct",
+    "id": 134729,
+    "storageSize": 2783613,
+    "relatedPublicationISSN": "0022-0477",
+    "title": "The niche through time: Considering phenology and demographic stages in plant distribution models",
+    "authors": [
+     {
+      "firstName": "Damaris",
+      "lastName": "Zurell",
+      "email": "damaris@zurell.de",
+      "affiliation": "University of Potsdam",
+      "affiliationROR": "https://ror.org/03bnmw459",
+      "affiliations": [
+       {
+        "organization": "University of Potsdam",
+        "identifier": "https://ror.org/03bnmw459"
+       }
+      ],
+      "orcid": "0000-0002-4628-3558"
+     },
+     {
+      "firstName": "Niklaus",
+      "lastName": "Zimmermann",
+      "email": "",
+      "affiliation": "Swiss Federal Institute for Forest, Snow and Landscape Research",
+      "affiliationROR": "https://ror.org/04bs5yc70",
+      "affiliations": [
+       {
+        "organization": "Swiss Federal Institute for Forest, Snow and Landscape Research",
+        "identifier": "https://ror.org/04bs5yc70"
+       }
+      ]
+     },
+     {
+      "firstName": "Philipp",
+      "lastName": "Brun",
+      "email": "",
+      "affiliation": "Swiss Federal Institute for Forest, Snow and Landscape Research",
+      "affiliationROR": "https://ror.org/04bs5yc70",
+      "affiliations": [
+       {
+        "organization": "Swiss Federal Institute for Forest, Snow and Landscape Research",
+        "identifier": "https://ror.org/04bs5yc70"
+       }
+      ]
+     }
+    ],
+    "abstract": "<p>Species distribution models (SDMs) are widely used to infer species-environment relationships, predict spatial distributions, and characterise species\u2019 environmental niches. While the importance of space and spatial scales is widely acknowledged in SDM applications, temporal components of the niche are rarely addressed. We discuss how phenology and demographic stages affect model inference in plant SDMs. Ignoring conspicuousness and timing of phenological stages may bias niche estimates through increased observer bias, while ignoring stand age may bias niche estimates through temporal mismatches with environmental variables, especially during times of rapid global warming. We present different methods to consider phenology and demographic stages in plant SDMs, including the selection of causal, spatiotemporally explicit predictors, and the calibration of stage-specific SDMs. Based on a case study with citizen science data, we illustrate how spatiotemporal SDMs provide deeper insights on the coincidence of range and phenological shifts under climate change. The proliferation of digitally available biodiversity and citizen science data increasingly allows considering time explicitly in SDMs. This offers a more mechanistic understanding of plant distributions, and more robust predictions under global change, especially if the reporting of phenological stages and age is facilitated and promoted by relevant data portals.</p>",
+    "funders": [
+     {
+      "organization": "Swiss Data Science Center *",
+      "identifierType": "crossref_funder_id",
+      "identifier": "",
+      "awardNumber": "c19-09",
+      "awardDescription": "",
+      "order": 0
+     },
+     {
+      "organization": "Deutsche Forschungsgemeinschaft",
+      "identifierType": "ror",
+      "identifier": "https://ror.org/018mejw64",
+      "awardNumber": "ZU 361/3-1",
+      "awardDescription": "",
+      "order": 1
+     }
+    ],
+    "keywords": [
+     "species distribution models ",
+     "ecological niche models",
+     "Phenology",
+     "Demography",
+     "life stages",
+     "Citizen science",
+     "Climate change"
+    ],
+    "fieldOfScience": "Biological sciences",
+    "methods": "<p>We conducted a keyword-based search in the Web of Science to quantify how often temporal components related to phenology and demographic stages are explicitly considered in plant SDMs. A full list of keywords is provided in the Supporting Information Table S1. We used a nested set of keywords to identify all studies that mentioned SDMs (or common synonyms), were focused on plants, and were listing relevant keywords related to phenology or to demographic stages, respectively. The search was carried out on 5-Oct-2023 and was restricted to English-language journal articles in the period 1945-2022 (no studies using SDMs were published before that start year). Overall, we found more than 40,000 articles mentioning SDM and over 10,000 articles in our refined search for plant SDMs, with a strong increase in the number of articles over time. Among these, phenology (or related search terms) was mentioned in 970 articles and demographic stages (or related terms) in 1188 articles, each averaging\u00a0<em>c</em>. 10% of the plant SDM articles. The search categories phenology and demographic stages, thereby, were largely mutually exclusive.</p>\n<p>For each search category, phenology and demographic stages, we assessed a random subset of 300 articles to gain more insights about how these temporal components of the niche were considered in SDMs. To do so, we separated all articles published after 1990 in 11-year bins (1990-2000, 2001-2011, 2012-2022) and aimed at assessing 100 papers per bin and category (phenology vs. demographic stages). As fewer than 100 papers were published in the first time period (1990-2000), we drew slightly more articles from the latter two periods. This resulted in sample sizes of <em>n</em>=28, <em>n</em>=123 and <em>n</em>=149 of publications mentioning phenology in the three 11-year bins, respectively, and <em>n</em>=41, <em>n</em>=130 and <em>n</em>=129 mentioning demographic stages. We then scanned the abstracts for information that the articles indeed fitted plant SDMs and explicitly considered phenology or demographic stages. In cases where the abstract was inconclusive, we also scanned the methods. If the papers fulfilled these search criteria, we extracted additional information from abstract and methods regarding the taxa and region studied, and spatial and temporal scale.</p>",
+    "relatedWorks": [
+     {
+      "relationship": "primary_article",
+      "identifierType": "DOI",
+      "identifier": "https://doi.org/10.1111/1365-2745.14361"
+     }
+    ],
+    "versionNumber": 5,
+    "versionStatus": "submitted",
+    "curationStatus": "Published",
+    "versionChanges": "files_changed",
+    "publicationDate": "2024-06-19",
+    "lastModificationDate": "2024-06-19",
+    "visibility": "public",
+    "sharingLink": "http://datadryad.org/dataset/doi:10.5061/dryad.sn02v6xct",
+    "license": "https://spdx.org/licenses/CC0-1.0.html",
+    "metrics": {
+     "views": 59,
+     "downloads": 12,
+     "citations": 1
+    }
+   },
+   {
+    "_links": {
+     "self": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.cc2fqz6fd"
+     },
+     "stash:versions": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.cc2fqz6fd/versions"
+     },
+     "stash:version": {
+      "href": "/api/v2/versions/300150"
+     },
+     "stash:download": {
+      "href": "/api/v2/datasets/doi%3A10.5061%2Fdryad.cc2fqz6fd/download"
+     },
+     "curies": [
+      {
+       "name": "stash",
+       "href": "https://github.com/datadryad/dryad-app/blob/main/documentation/apis/link_relations.md#{rel}",
+       "templated": "true"
+      }
+     ]
+    },
+    "identifier": "doi:10.5061/dryad.cc2fqz6fd",
+    "id": 134241,
+    "storageSize": 615556,
+    "relatedPublicationISSN": "1365-2486",
+    "title": "Northeast Atlantic species distribution shifts over the last two decades",
+    "authors": [
+     {
+      "firstName": "Emilie",
+      "lastName": "Le Luherne",
+      "email": "e.leluherne@hotmail.fr",
+      "affiliation": "Falkland Islands Fisheries Department",
+      "affiliationROR": "https://ror.org/014g4a840",
+      "affiliations": [
+       {
+        "organization": "Falkland Islands Fisheries Department",
+        "identifier": "https://ror.org/014g4a840"
+       }
+      ],
+      "orcid": "0009-0000-5931-8564"
+     }
+    ],
+    "abstract": "<p>Marine species are widely shifting their distributions in response to global changes, and it is commonly expected they will move northward and to greater depths to reach cooler, less disturbed habitats. However, local manifestations of global changes, anthropogenic pressures, and species characteristics may lead to unanticipated and varied responses by individual species. In this regard, the Celtic-Biscay Shelf is a particularly interesting study system because it has historically been heavily fished and occurs at the interface between two distinct biogeographic provinces, its community is thus comprised of species with diverse thermal preferenda. In the context of rapidly warming temperatures and intense fishery exploitation, we investigated the distribution shifts of 93 taxa (65 Actinopteri, 10 Elasmobranchii, 11 Cephalopoda, 5 Malacostraca, and 2 Bivalvia), which were sampled annually from 1997 to 2020 during a scientific bottom trawl survey. We used a set of 11 complementary spatial indices to quantify taxon distribution shifts over time. Then, we explored the relative effect of taxon abundance, fishing pressure, and climatic conditions on taxon\u2019s distribution shift when a significant shift was detected. We observed that 56% of the taxa significantly shifted. Not all taxa will necessarily shift northward and to deeper areas, as is often expected. Two opposite patterns were identified: taxa either moving deeper and to the southeast, or moving closer to the surface and to the northwest. The main explanatory factors were climate change (short- and long-term temperatures) and taxon abundance. Fishing pressure was the third, but still significant, explanatory factor of taxa of greater commercial importance. Our research highlights that taxa are displaying complex distribution shifts in response to the combined anthropogenic disturbances and underscores the need to conduct regional studies to better understand these responses at the ecosystem scale to develop more suitable management plans and policies.</p>",
+    "funders": [
+     {
+      "organization": "Ifremer",
+      "identifierType": "ror",
+      "identifier": "https://ror.org/044jxhp58",
+      "awardNumber": "",
+      "awardDescription": "",
+      "order": 0
+     },
+     {
+      "organization": "European Union Data Collection Framework*",
+      "identifierType": "crossref_funder_id",
+      "identifier": "",
+      "awardNumber": "",
+      "awardDescription": "",
+      "order": 1
+     }
+    ],
+    "keywords": [
+     "Climate change",
+     "Fishing pressure",
+     "functional ecology",
+     "marine taxa",
+     "spatial indices",
+     "distribution shift",
+     "Celtic Sea",
+     "Bay of Biscay"
+    ],
+    "fieldOfScience": "Biological sciences",
+    "methods": "<p>This dataset was collected during the scientific bottom trawl survey EVHOE (Evaluation of fishing resources of Western Europe; EVHOE cruise, R/V Thalassa, IFREMER, DOI: <a href=\"https://doi.org/10.18142/8\">10.18142/8</a>) carried out between October and December from 1997 to 2020 along the Celtic-Biscay Shelf.</p>",
+    "relatedWorks": [
+     {
+      "relationship": "dataset",
+      "identifierType": "DOI",
+      "identifier": "https://doi.org/10.18142/8"
+     },
+     {
+      "relationship": "primary_article",
+      "identifierType": "DOI",
+      "identifier": "https://doi.org/10.1111/gcb.17383"
+     }
+    ],
+    "versionNumber": 3,
+    "versionStatus": "submitted",
+    "curationStatus": "Published",
+    "versionChanges": "files_changed",
+    "publicationDate": "2024-06-18",
+    "lastModificationDate": "2024-06-18",
+    "visibility": "public",
+    "sharingLink": "http://datadryad.org/dataset/doi:10.5061/dryad.cc2fqz6fd",
+    "license": "https://spdx.org/licenses/CC0-1.0.html",
+    "metrics": {
+     "views": 67,
+     "downloads": 14,
+     "citations": 1
+    }
+   }
+  ]
+ }
+}

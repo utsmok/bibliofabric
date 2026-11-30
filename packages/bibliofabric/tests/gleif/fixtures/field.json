@@ -1,0 +1,25 @@
+{
+ "type": "fields",
+ "id": "LEIREC_LEI",
+ "attributes": {
+  "field": "lei",
+  "label": "LEI Code",
+  "data_type": "STRING",
+  "enum": null,
+  "resource": null,
+  "sortable": true,
+  "operators": [
+   "MATCH",
+   "NOT_MATCH"
+  ],
+  "contexts": [
+   "FILTER_LEIREC",
+   "MODIFICATION_HISTORY"
+  ],
+  "jsonPath": "$.lei",
+  "xpath": "/lei:LEIData/lei:LEIRecords/lei:LEIRecord/lei:LEI"
+ },
+ "links": {
+  "self": "https://api.gleif.org/api/v1/fields/LEIREC_LEI"
+ }
+}
