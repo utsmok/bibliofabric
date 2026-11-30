@@ -1,7 +1,7 @@
 """Resource clients for the re3data v40 routes."""
 
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Any, override
 
 import httpx
@@ -95,40 +95,6 @@ class RepositoriesResource(Resource[RepositorySummary]):
         "count", use="len() on the Page of search(); every match arrives at once"
     )
     batch_get = unsupported_operation("batch_get", use="client.repository.get(id)")
-
-    @override
-    async def first(
-        self,
-        filters: Any = None,
-        *,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page_size: int | None = None,
-        cursor: str | None = None,
-        on_error: Any = "raise",
-        failures: list[Any] | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> RepositorySummary | None:
-        """Return the first matching summary, or ``None`` when there is none.
-
-        The override drops the ``page_size=1`` default of the base
-        implementation, which the route (no page-size parameter) would
-        reject; an explicit ``page_size`` still forwards.
-        """
-        results = await self.collect(
-            filters,
-            limit=1,
-            query=query,
-            sort=sort,
-            select=select,
-            page_size=page_size,
-            cursor=cursor,
-            on_error=on_error,
-            failures=failures,
-            params=params,
-        )
-        return results[0] if results else None
 
 
 class RepositoryResource(Resource[Repository]):

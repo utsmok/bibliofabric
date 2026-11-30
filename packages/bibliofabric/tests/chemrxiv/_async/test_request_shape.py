@@ -180,6 +180,14 @@ async def test_listing_routes_send_no_paging_params(client, httpx_mock):
     ]
 
 
+async def test_first_on_an_unpaged_list_sends_no_paging_params(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("categories.json"))
+    category = await client.categories.first()
+    assert category is not None
+    assert last_path(httpx_mock) == "/engage/chemrxiv/public-api/v1/categories"
+    assert last_request(httpx_mock).url.params.multi_items() == []
+
+
 async def test_count_requests_one_record(client, httpx_mock):
     httpx_mock.add_response(json=items_page([], total=23017))
     assert await client.items.count() == 23017

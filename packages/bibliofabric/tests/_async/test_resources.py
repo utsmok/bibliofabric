@@ -630,6 +630,36 @@ async def test_first_defaults_page_size_one_and_empty_returns_none(
     assert await PageWidgets(client).first() is None
 
 
+async def test_first_unpaged_dialect_drops_page_size(httpx_mock, make_client):
+    unpaged_dialect = QueryDialect(
+        page_size_param=None,
+        page_param=None,
+        offset_param=None,
+        cursor_param=None,
+        sort_param=None,
+    )
+    client = make_client()
+    works = PageWidgets(client, dialect=unpaged_dialect)
+
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json=_json_page([{"id": "w1"}, {"id": "w2"}]),
+    )
+    widget = await works.first()
+    assert widget is not None
+    assert widget.id == "w1"
+    assert "pageSize" not in httpx_mock.get_requests()[0].url.params
+
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json=_json_page([{"id": "w3"}]),
+    )
+    widget = await works.first(page_size=5)
+    assert widget is not None
+    assert widget.id == "w3"
+    assert "pageSize" not in httpx_mock.get_requests()[1].url.params
+
+
 async def test_validation_error_carries_raw_payload_and_request(
     httpx_mock, make_client
 ):

@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - arXiv: `parse_feed` takes the root `Element` that `decode_xml(response)`
   returns instead of the response text.
 
+### Changed
+
+- `Resource.first()` works on resources whose dialect has
+  `page_size_param=None`: it drops `page_size` and reads the first record
+  of the page at the API's natural size. The `first()` overrides that
+  existed only for that case are gone (hkdir, mirabel, re3data).
+
 ### Added
 
 - `Resource.search_method`: set it to `"POST"` to send `search()`,

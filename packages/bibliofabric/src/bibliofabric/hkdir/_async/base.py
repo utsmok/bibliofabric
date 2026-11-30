@@ -17,9 +17,7 @@ from pydantic import BaseModel
 from bibliofabric import (
     ConfigurationError,
     NotFoundError,
-    OnError,
     Resource,
-    ValidationError,
     unsupported_operation,
 )
 
@@ -162,38 +160,6 @@ class HkdirResource[E: BaseModel](Resource[E]):
         except NotFoundError:
             return False
         return True
-
-    @override
-    async def first(
-        self,
-        filters: BaseModel | Mapping[str, Any] | None = None,
-        *,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page_size: int | None = None,
-        cursor: str | None = None,
-        on_error: OnError = "raise",
-        failures: list[ValidationError] | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> E | None:
-        """Return the first matching record, or ``None`` when there is none.
-
-        The DBH answers carry every match in one list, so the default
-        ``page_size=1`` of the core method is dropped: the dialect has no
-        page-size parameter and a passed ``page_size`` would raise.
-        """
-        return await super().first(
-            filters,
-            query=query,
-            sort=sort,
-            select=select,
-            page_size=page_size,
-            cursor=cursor,
-            on_error=on_error,
-            failures=failures,
-            params=params,
-        )
 
     async def download_csv(self, dest: Path | str) -> Path:
         """Stream the whole table from ``bulk-csv`` to ``dest``.

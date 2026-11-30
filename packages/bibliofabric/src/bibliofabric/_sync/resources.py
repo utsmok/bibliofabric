@@ -632,7 +632,13 @@ class SyncResource[E: BaseModel]:
         failures: list[ValidationError] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> E | None:
-        """Return the first matching entity, or ``None`` when there is none."""
+        """Return the first matching entity, or ``None`` when there is none.
+
+        On a dialect without a page size parameter, the page is fetched at
+        the API's natural size whatever ``page_size`` says.
+        """
+        if self.dialect.page_size_param is None:
+            page_size = None
         results = self.collect(
             filters,
             limit=1,

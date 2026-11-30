@@ -80,8 +80,9 @@ async def test_first_fetches_one_fixed_window(client, httpx_mock):
     assert titre is not None
     assert last_params(httpx_mock) == {"offset": "0", "issn": "1660-7880"}
     assert len(httpx_mock.get_requests()) == 1
-    with pytest.raises(ConfigurationError, match="page_size"):
-        await client.titres.first(page_size=5)
+    httpx_mock.add_response(json=TITRES_LIST)
+    await client.titres.first(page_size=5)
+    assert "page_size" not in last_params(httpx_mock)
 
 
 async def test_iterate_walks_the_offset_windows(client, httpx_mock):
@@ -246,11 +247,6 @@ async def test_themes_first_returns_the_root_of_the_tree(client, httpx_mock):
     assert theme is not None
     assert last_path(httpx_mock) == "/themes"
     assert "page_size" not in last_params(httpx_mock)
-
-
-async def test_themes_first_rejects_page_size(client):
-    with pytest.raises(ConfigurationError, match="page_size"):
-        await client.themes.first(page_size=5)
 
 
 async def test_theme_anchored_routes(client, httpx_mock):

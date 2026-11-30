@@ -36,7 +36,7 @@ class Works(Resource[Work]):
 | `exists(id)` | Sends a `HEAD` request and returns `True` or `False` (on 404). |
 | `search(filters, ..., on_error="raise", failures=None)` | Fetches one page and returns a `Page[E]` with `results`, `total`, `next_cursor`, `page`, and `meta`. Filters accept a pydantic model or a plain dict. Passing unsupported dialect parameters (`query`, `select`, `sort`, `cursor`, or `page`) or exceeding `dialect.max_offset` raises `ConfigurationError` before any request is sent. |
 | `iterate(...)` | Yields entities across pages. It uses cursor paging when the dialect has a `cursor_param`, otherwise page or offset paging (or fetches once for unpaged dialects where `page_param` and `offset_param` are `None`). It stops at `limit`, on an empty page, or when there is no next cursor. `on_page(page_number, next_cursor)` checkpoints progress; passing a saved cursor back via `cursor=` resumes a cursor-mode harvest. |
-| `first(...)` | Returns the first matching entity (defaulting `page_size=1`), or `None`. |
+| `first(...)` | Returns the first matching entity (defaulting `page_size=1`), or `None`. On a dialect with `page_size_param=None`, the page is fetched at the API's natural size whatever `page_size` says. |
 | `count()` | Reads the unwrapper total from a minimal page. |
 | `batch_get(ids, field="id", select=None, batch_size=None, concurrency=None, on_error="raise", failures=None)` | Normalizes and deduplicates ids, fetches them in concurrent chunks (capped at `dialect.max_page_size`), and returns a dict keyed by normalized id. Missing ids are absent from the result. |
 

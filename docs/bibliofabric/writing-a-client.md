@@ -257,7 +257,9 @@ DIALECT = QueryDialect(
 
 Several `QueryDialect` details are worth knowing. `page_size_param=None`
 omits the page-size parameter altogether, which fits unpaged endpoints like
-OpenCitations or fixed-page-size APIs like ROR v2. `cursor_start=None` sends
+OpenCitations or fixed-page-size APIs like ROR v2; `first()` drops
+`page_size` on such dialects and reads the first record of the natural
+page. `cursor_start=None` sends
 the initial cursor request without the cursor parameter; token-based APIs
 such as Semantic Scholar bulk search or ClinicalTrials.gov `pageToken` need
 it. `max_offset` guards page and offset paging before sending a request,
