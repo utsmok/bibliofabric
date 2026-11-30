@@ -24,7 +24,7 @@ identifier normalizers; `openalex/` is the canonical shape.
   CapWords (`RorClient`, `RorSettings`, `RorSyncClient`), and the settings
   environment prefix in upper case (`ROR_`). No invented names.
 - Create `packages/bibliofabric/src/bibliofabric/<module>/` with: `_async/client.py` (`<Name>Client(BaseApiClient)`, resources as `functools.cached_property`), `_async/resources/` (one small module per entity subclassing the dialect-aware base), generated `_sync/` twins (from `uv run python scripts/unasync.py`), pure modules `config.py` (pydantic-settings, `<NAME>_` env prefix, one `@lru_cache get_settings()`), `dialect.py` (`QueryDialect` instances plus the resource base subclass with hook overrides), `unwrapper.py`, `filters.py` (pydantic filter models), `models/` (pydantic `extra="allow"`, all fields optional, SafeStr/SafeList coercion), `__init__.py` whose `__all__` lists every public name (no `__version__`; only `bibliofabric.__version__` exists), and an `AGENTS.md` with the facts of the client (architecture, upstream quirks, testing patterns).
-- Tests live in `packages/bibliofabric/tests/<module>/` (`__init__.py`, `conftest.py`, `_async/` written with pytest-httpx) with generated `_sync/` twins. Examples go to `packages/bibliofabric/examples/<module>/`, docs pages to `docs/<module>/`.
+- Tests live in `packages/bibliofabric/tests/<module>/` (`__init__.py`, `conftest.py`, `_async/` written with pytest-httpx). The root `conftest.py` generates the `_sync/` test twins before every pytest run; they are not committed and need no step of yours. Examples go to `packages/bibliofabric/examples/<module>/`, docs pages to `docs/<module>/`.
 - Nothing is configured per client: no `pyproject.toml`, dev group, ruff or pytest config, lock file, license, or CI workflow. All of that is root-level. The root pytest `testpaths`, `tests/test_public_exports.py`, and the mkdocstrings path already cover every subpackage.
 - Conventional commits, no AI attribution.
 - Tests: build settings in a test with every credential field explicit (for example `_env_file=None, api_key=None`). `_env_file=None` does not hide variables exported in the shell.
@@ -39,7 +39,7 @@ identifier normalizers; `openalex/` is the canonical shape.
 
 ## 3. Gates
 
-- From the repository root: `uv sync --all-packages --all-groups`, `uv run python scripts/unasync.py`, `uv run python scripts/unasync.py --check`, `uv run pytest packages/bibliofabric/tests/<module>`, `uv run ruff check`, `uv run ruff format --check`, `uv run ty check packages/bibliofabric/src packages/bibliofabric/tests tests scripts/unasync.py` (ty is the type checker, no mypy), and `uv run mkdocs build --strict`.
+- From the repository root: `uv sync --all-packages --all-groups`, `uv run python scripts/unasync.py`, `uv run python scripts/unasync.py --check`, `uv run pytest packages/bibliofabric/tests/<module>`, `uv run ruff check`, `uv run ruff format --check`, `uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py conftest.py` (ty is the type checker, no mypy), and `uv run mkdocs build --strict`.
 - Class renames of the generator stay inside a client: a class defined in the client's `_async` sources becomes `SyncX` (or `<Name>SyncClient`) only in that client's twins and its test twins.
 - Known gotcha: runtime-valid but spec-invalid annotations (e.g. `TTLCache[str, Any]` with non-generic cachetools classes) pass pytest but fail newer ty — fix the annotation, not the pin.
 

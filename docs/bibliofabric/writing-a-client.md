@@ -377,8 +377,10 @@ from .config import ExampleSettings
 
 Write offline unit tests in `packages/bibliofabric/tests/example/_async/` using
 `pytest-httpx` (never import `asyncio` in `_async` tests; use
-`_concurrency` primitives if testing concurrency). Running
-`scripts/unasync.py` mirrors your async tests into `tests/_sync/` automatically.
+`_concurrency` primitives if testing concurrency). The repository ships no
+live-network tests; the example scripts are the live checks. The root
+`conftest.py` generates the sync copies of these tests into `tests/_sync/`
+before every pytest run, and git ignores that directory.
 
 Mark any live-network smoke tests with `@pytest.mark.live_api` (deselected by
 default in `pytest`).

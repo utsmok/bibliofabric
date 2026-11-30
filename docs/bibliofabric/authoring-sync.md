@@ -23,7 +23,7 @@ src/bibliofabric/<client>/
   __init__.py                     # exports async and sync names
 tests/<client>/
   _async/test_client.py           # moved; the source of truth for behavior
-  _sync/                          # GENERATED copies
+  _sync/                          # GENERATED copies, regenerated before every pytest run (not committed)
 ```
 
 ## 2. Rules for `_async` sources
@@ -94,4 +94,6 @@ write concurrency tests with `run_bounded` and the `_concurrency` primitives
 so that the generated `tests/_sync/` copy runs unchanged. A test that only makes
 sense for the sync variant (for example calling the sync client inside a
 running event loop) lives in `tests/<client>/` outside `_async/` and is not
-generated.
+generated. The `tests/_sync/` copies are not committed: the root
+`conftest.py` regenerates them before every pytest run, and `--check` does
+not look at them.

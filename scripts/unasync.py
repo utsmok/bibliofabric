@@ -1,10 +1,14 @@
 #!/usr/bin/env python
-"""Generate the committed sync twins from the async sources.
+"""Generate the sync twins from the async sources.
 
 Rewrites every ``_async/*.py`` under ``packages/bibliofabric/src/bibliofabric/``
 (except ``_concurrency.py``, which has hand-written twins) and under
 ``packages/bibliofabric/tests/`` into a sibling ``_sync/`` module. Generated
 files get a header comment and are formatted with ruff.
+
+The source twins are committed. The test twins are not: git ignores
+``packages/bibliofabric/tests/**/_sync/``, and the repository ``conftest.py``
+regenerates them with ``--tests-only`` before every pytest run.
 
 The package is processed in units: the core (the modules directly under
 ``src/bibliofabric`` and the tests directly under ``tests/``) and one unit per
@@ -25,7 +29,10 @@ exists; ``--check`` reports them as orphans. An ``_async`` source that
 imports ``asyncio`` is rejected, because the generated twin would run
 without an event loop.
 
-Run ``uv run python scripts/unasync.py`` after changing any ``_async`` module;
+``--check`` compares the committed source twins only, so a stale or missing
+test twin in a working tree is not an error. ``--tests-only`` writes the
+test twins and leaves the source twins alone. Run
+``uv run python scripts/unasync.py`` after changing any ``_async`` module;
 CI and pre-commit run ``--check`` to fail on stale output. The script runs
 from any working directory.
 """
@@ -34,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import os
 import re
 import shutil
 import subprocess
@@ -315,8 +323,30 @@ def render(staged: list[tuple[Path, Path]], config: str) -> dict[Path, str]:
     }
 
 
-def run(root: Path, *, check: bool = False) -> int:
-    """Generate or verify the sync twins under ``root`` and return the exit code."""
+def write_twin(path: Path, text: str) -> int:
+    """Write ``text`` to ``path`` unless it already holds it; return 1 if written.
+
+    The content goes to a temporary file next to the target and is renamed
+    into place, so a pytest run that starts while another one is still
+    generating never imports a half-written twin.
+    """
+    if path.is_file() and path.read_text(encoding="utf-8") == text:
+        return 0
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    temporary.write_text(text, encoding="utf-8")
+    temporary.replace(path)
+    return 1
+
+
+def run(root: Path, *, check: bool = False, tests_only: bool = False) -> int:
+    """Generate or verify the sync twins under ``root`` and return the exit code.
+
+    Write mode puts the source twins and the test twins on disk, unless
+    ``tests_only`` leaves the source twins alone. ``check`` compares the
+    source twins only: test twins are regenerated before every test run and
+    are not committed, so a stale or missing one is not an error.
+    """
     root = root.resolve()
     config = str(REPO_ROOT / "pyproject.toml")
     selected = units(root)
@@ -327,8 +357,12 @@ def run(root: Path, *, check: bool = False) -> int:
         for unit in selected:
             sources = twinned_files(unit.src, ASYNC_SUFFIX, unit.nested_src)
             files = [
-                *sources,
-                *twinned_files(unit.tests, ASYNC_SUFFIX, unit.nested_tests),
+                *(sources if not tests_only else []),
+                *(
+                    twinned_files(unit.tests, ASYNC_SUFFIX, unit.nested_tests)
+                    if not check
+                    else []
+                ),
             ]
             reject_asyncio_imports(files, root)
             if not files:
@@ -352,12 +386,15 @@ def run(root: Path, *, check: bool = False) -> int:
     orphaned: list[Path] = []
     written = removed = checked = 0
     for unit in selected:
+        # Check mode manages the source twins, tests-only mode the test twins.
+        managed = [
+            (unit.src, unit.nested_src) if check else (unit.tests, unit.nested_tests)
+        ]
+        if not (check or tests_only):
+            managed.append((unit.src, unit.nested_src))
         existing = {
             path.relative_to(root)
-            for directory, nested in (
-                (unit.src, unit.nested_src),
-                (unit.tests, unit.nested_tests),
-            )
+            for directory, nested in managed
             for path in twinned_files(directory, GENERATED_SUFFIX, nested)
         }
         dests = dests_by_unit.get(unit, set())
@@ -375,9 +412,7 @@ def run(root: Path, *, check: bool = False) -> int:
                     stale.append(target)
                 checked += 1
             else:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(contents[rel], encoding="utf-8")
-                written += 1
+                written += write_twin(target, contents[rel])
 
     if stale or orphaned:
         for path in stale:
@@ -401,10 +436,18 @@ def run(root: Path, *, check: bool = False) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--check",
         action="store_true",
-        help="exit non-zero when a generated file is stale or orphaned, without writing",
+        help="compare the committed source twins with fresh output and exit non-zero"
+        " on a stale or orphaned file, without writing",
+    )
+    mode.add_argument(
+        "--tests-only",
+        action="store_true",
+        help="write the test twins only and leave the source twins alone"
+        " (what conftest.py runs before every pytest run)",
     )
     parser.add_argument(
         "--root",
@@ -413,7 +456,7 @@ def main() -> int:
         help="repository root to process (default: the directory above this script)",
     )
     args = parser.parse_args()
-    return run(args.root.resolve(), check=args.check)
+    return run(args.root.resolve(), check=args.check, tests_only=args.tests_only)
 
 
 if __name__ == "__main__":

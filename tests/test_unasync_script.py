@@ -211,6 +211,33 @@ def test_write_mode_removes_orphaned_sync_files(tmp_path: Path) -> None:
     assert kept.exists()
 
 
+def test_tests_only_leaves_source_twins_alone(tmp_path: Path) -> None:
+    root = _fake_repo(tmp_path)
+    assert _script_module().run(root) == 0
+    src = root / "packages/bibliofabric/src/bibliofabric"
+    edited = src / "beta/_sync/client.py"
+    edited.write_text(
+        edited.read_text(encoding="utf-8") + "# edited by hand\n", encoding="utf-8"
+    )
+    orphan = src / "beta/_sync/stale_module.py"
+    _write(orphan, "# orphan\n")
+    removed_twin = root / "packages/bibliofabric/tests/alpha/_sync/test_client.py"
+    removed_twin.unlink()
+
+    result = _run_script(root, "--tests-only")
+
+    assert result.returncode == 0, result.stderr
+    assert "generated 1 sync files and removed 0 orphaned files" in result.stdout
+    assert "AlphaSyncClient" in removed_twin.read_text(encoding="utf-8")
+    # The committed source twins are not a test run's business.
+    assert edited.read_text(encoding="utf-8").endswith("# edited by hand\n")
+    assert orphan.exists()
+
+    again = _run_script(root, "--tests-only")
+
+    assert "generated 0 sync files and removed 0 orphaned files" in again.stdout
+
+
 def test_check_reports_orphans_and_file_count(tmp_path: Path) -> None:
     root = _fake_repo(tmp_path)
     orphan = (
@@ -224,6 +251,11 @@ def test_check_reports_orphans_and_file_count(tmp_path: Path) -> None:
         / "stale_module.py"
     )
     _write(orphan, "# orphan\n")
+    # Test twins are generated before every pytest run and not committed, so
+    # a stale one and an orphaned one are not the check's business.
+    tests = root / "packages/bibliofabric/tests"
+    _write(tests / "_sync/test_core.py", "# stale\n")
+    _write(tests / "alpha/_sync/test_stale.py", "# orphan\n")
 
     result = _run_script(root, "--check")
 
@@ -232,7 +264,8 @@ def test_check_reports_orphans_and_file_count(tmp_path: Path) -> None:
         "orphan: packages/bibliofabric/src/bibliofabric/alpha/_sync/stale_module.py"
         in result.stdout
     )
-    assert "checked 10 sync files for 3 units" in result.stdout
+    assert "packages/bibliofabric/tests" not in result.stdout
+    assert "checked 6 sync files for 3 units" in result.stdout
 
 
 def test_check_reports_a_stale_twin(tmp_path: Path) -> None:
@@ -325,4 +358,4 @@ def test_runs_from_another_working_directory(tmp_path: Path) -> None:
 
     result = _run_script(root, "--check", cwd=elsewhere)
     assert result.returncode == 0, result.stderr
-    assert "checked 10 sync files for 3 units" in result.stdout
+    assert "checked 6 sync files for 3 units" in result.stdout

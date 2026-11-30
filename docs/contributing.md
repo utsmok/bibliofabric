@@ -26,20 +26,28 @@ the `dev` (`pytest`,
 `pytest-asyncio`, `pytest-httpx`, `ruff`, `ty`, `unasync`) and `docs`
 (`mkdocs`, `mkdocs-material`, `mkdocstrings`) dependency groups. The
 `pre-commit install` command installs the hook that runs
-`scripts/unasync.py --check` on every commit, so a stale `_sync/` twin fails
-the commit instead of a red CI run.
+`scripts/unasync.py --check` on every commit, so a stale `_sync/` source twin
+fails the commit instead of a red CI run.
 
 ## Async sources and generated `_sync/` twins
 
 Async modules under `packages/bibliofabric/src/bibliofabric/` (the core and
 every client subpackage) and under `packages/bibliofabric/tests/` are the
-single source of truth. Never hand-edit generated `_sync/` files; regenerate
-them with `scripts/unasync.py`:
+single source of truth. Never hand-edit generated `_sync/` files.
+
+The twins under `src/` are committed. Regenerate them after an `_async` edit;
+the pre-commit hook and CI fail on stale output:
 
 ```bash
 uv run python scripts/unasync.py            # regenerate every twin
-uv run python scripts/unasync.py --check    # fail on stale or orphaned twins
+uv run python scripts/unasync.py --check    # fail on a stale or orphaned source twin
 ```
+
+The twins of the tests are not committed. Git ignores
+`packages/bibliofabric/tests/**/_sync/`, and the root `conftest.py`
+regenerates them at the start of every pytest run. `uv run pytest` therefore
+works on a fresh clone, and a sync test cannot drift from its `_async/`
+source.
 
 See [Writing a client with sync support](bibliofabric/authoring-sync.md) for
 the sync-twin rules.
@@ -52,7 +60,7 @@ Every pull request must pass the same gates CI runs:
 uv run python scripts/unasync.py --check
 uv run ruff check
 uv run ruff format --check
-uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py
+uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py conftest.py
 uv run pytest
 uv run mkdocs build --strict
 ```

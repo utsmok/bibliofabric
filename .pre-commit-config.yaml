@@ -15,4 +15,4 @@ repos:
         entry: uv run python scripts/unasync.py --check
         language: system
         pass_filenames: false
-        files: ^(packages/[^/]+/(src|tests)/.*\.py|scripts/unasync\.py)$
+        files: ^(packages/[^/]+/src/.*\.py|scripts/unasync\.py)$
