@@ -184,7 +184,8 @@ class Product(Outcome):
     year_development_completed: int | None = Field(
         None, alias="yearDevelopmentCompleted"
     )
-    clinical_trial: str | None = Field(None, alias="clinicalTrial")
+    #: upstream serves this as a boolean on some records and as a string on others
+    clinical_trial: bool | str | None = Field(None, alias="clinicalTrial")
     ukcrn_isctn_id: str | None = Field(None, alias="ukcrnIsctnId")
     impact: str | None = None
     supporting_url: str | None = Field(None, alias="supportingUrl")
@@ -244,8 +245,9 @@ class ResearchMaterial(Outcome):
 
     type: str | None = None
     provided_to_others: bool | None = Field(None, alias="providedToOthers")
-    software_developed: str | None = Field(None, alias="softwareDeveloped")
-    software_open_sourced: str | None = Field(None, alias="softwareOpenSourced")
+    #: upstream serves these yes/no fields as booleans on some records
+    software_developed: bool | str | None = Field(None, alias="softwareDeveloped")
+    software_open_sourced: bool | str | None = Field(None, alias="softwareOpenSourced")
     year_first_provided: int | None = Field(None, alias="yearFirstProvided")
     impact: str | None = None
     supporting_url: str | None = Field(None, alias="supportingUrl")
@@ -259,7 +261,7 @@ class SoftwareAndTechnicalProduct(Outcome):
     type: str | None = None
     impact: str | None = None
     open_source_license: str | None = Field(None, alias="openSourceLicense")
-    software_open_sourced: str | None = Field(None, alias="softwareOpenSourced")
+    software_open_sourced: bool | str | None = Field(None, alias="softwareOpenSourced")
     year_first_provided: int | None = Field(None, alias="yearFirstProvided")
     supporting_url: str | None = Field(None, alias="supportingUrl")
 

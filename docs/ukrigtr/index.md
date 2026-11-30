@@ -6,7 +6,9 @@ title: "UKRI Gateway to Research"
 
 `bibliofabric.ukrigtr` is a Python client for the GTR-2 API of the UKRI Gateway to Research. It covers project, person, organisation, and fund search and records, all outcomes types, and the API metadata routes. Every call returns typed Pydantic models, and each client ships as an async class plus a generated sync twin.
 
-The API needs no credentials.
+The API needs no credentials. Gateway to Research publishes no numeric rate limit and asks clients to pace themselves; the client defaults to 2 requests per second. GtR is open and free to use under the Open Government Licence; the [terms of use](https://gtr.ukri.org/terms-of-use-for-gtr) govern API use.
+
+The API rejects page sizes under 10 and over 100 with HTTP 400, so `first()` requests a page of 10. `batch_get` is disabled on every resource: upstream has no query that returns many records by id, so calling it raises `ConfigurationError` and you call `get()` per id.
 
 ## Quick start
 
@@ -59,7 +61,7 @@ person: Beverly Frain
 from bibliofabric.ukrigtr import UkriGtrSyncClient
 
 with UkriGtrSyncClient() as client:
-    page = client.projects.search(query="graphene", page_size=5)
+    page = client.projects.search(query="graphene", page_size=10)
     print("projects:", page.total)
     fund = client.projects.funds(page.results[0].id).results[0]
     print("funded:", fund.value_pounds.amount, fund.value_pounds.currency_code)
@@ -69,11 +71,11 @@ with UkriGtrSyncClient() as client:
 
 | Attribute | Resource | Common methods | Client-specific methods |
 |---|---|---|---|
-| `client.projects` | `/projects`, `/projects/{id}`, and the per-project sub-routes | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists`, `batch_get` | `funds`, `persons`, `organisations`, `outcomes` |
+| `client.projects` | `/projects`, `/projects/{id}`, and the per-project sub-routes | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists` | `funds`, `persons`, `organisations`, `outcomes` |
 | `client.persons` | `/persons`, `/persons/{id}`, and the per-person sub-routes | the common methods | `projects`, `organisations` |
 | `client.organisations` | `/organisations`, `/organisations/{id}`, and the per-organisation sub-routes | the common methods | `funds`, `persons`, `projects` |
 | `client.funds` | `/funds`, `/funds/{id}` | the common methods | none |
-| `client.outcomes` | `/outcomes` (all types merged) | `search`, `iterate`, `collect`, `first`, `count` | 13 typed resources; see below |
+| `client.outcomes` | `/outcomes` (all types merged) | `search`, `first`, `count`; `iterate` and `collect` raise `ConfigurationError` | 13 typed resources; see below |
 | `client.configs` | `/configs/{resource}` and `/examples` | `get` | `examples` |
 
 The typed resources on `client.outcomes` offer `search`, `iterate`, `collect`, `first`, `count`, `get`, and `exists` against one outcome type each, plus `for_project(id)` for the project-scoped route: `key_findings`, `impact_summaries`, `publications`, `collaborations`, `intellectual_properties`, `policy_influences`, `products`, `research_materials`, `spin_outs`, `further_fundings`, `disseminations`, `artistic_products`, and `software_products`. Upstream serves no per-type route for exploitation, other research item, or research database and model outcomes; accessing those attributes raises `ConfigurationError`, and the records still appear in the merged `/outcomes` stream.

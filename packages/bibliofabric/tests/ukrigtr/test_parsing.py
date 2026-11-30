@@ -8,8 +8,11 @@ from bibliofabric.ukrigtr import (
     GtrLink,
     Organisation,
     Outcome,
+    Product,
     Project,
     Publication,
+    ResearchMaterial,
+    SoftwareAndTechnicalProduct,
 )
 
 from .conftest import load_fixture
@@ -83,3 +86,30 @@ def test_unknown_fields_are_kept():
     project = Project.model_validate({"id": "X", "someFutureField": {"nested": [1, 2]}})
     extra = project.model_extra or {}
     assert extra["someFutureField"] == {"nested": [1, 2]}
+
+
+def test_product_clinical_trial_accepts_bool_and_string():
+    """Upstream serves ``clinicalTrial`` as a boolean on some product records."""
+    assert (
+        Product.model_validate({"id": "P-1", "clinicalTrial": True}).clinical_trial
+        is True
+    )
+    assert (
+        Product.model_validate({"id": "P-1", "clinicalTrial": "ISRCTN1"}).clinical_trial
+        == "ISRCTN1"
+    )
+    assert Product.model_validate({"id": "P-1"}).clinical_trial is None
+
+
+def test_yes_no_outcome_fields_accept_bool_and_string():
+    """Upstream serves ``softwareDeveloped``/``softwareOpenSourced`` as booleans
+    on some records and as strings on others."""
+    material = ResearchMaterial.model_validate(
+        {"id": "R-1", "softwareDeveloped": True, "softwareOpenSourced": "yes"}
+    )
+    assert material.software_developed is True
+    assert material.software_open_sourced == "yes"
+    product = SoftwareAndTechnicalProduct.model_validate(
+        {"id": "S-1", "softwareOpenSourced": False}
+    )
+    assert product.software_open_sourced is False

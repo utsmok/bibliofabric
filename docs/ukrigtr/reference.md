@@ -36,7 +36,6 @@ from `bibliofabric.ukrigtr`; nested value models stay importable from
         - count
         - get
         - exists
-        - batch_get
         - funds
         - persons
         - organisations
@@ -84,8 +83,6 @@ from `bibliofabric.ukrigtr`; nested value models stay importable from
     options:
       members:
         - search
-        - iterate
-        - collect
         - first
         - count
         - key_findings

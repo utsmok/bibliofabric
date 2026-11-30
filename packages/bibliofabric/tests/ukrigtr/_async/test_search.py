@@ -44,6 +44,24 @@ async def test_search_page_size_below_10_is_sent_as_is(httpx_mock, client):
         await client.projects.search(page_size=5)
 
 
+async def test_first_requests_a_legal_page_size(httpx_mock, client):
+    """``first()`` must not send the framework default ``s=1``; the API
+    rejects page sizes under 10 with HTTP 400."""
+    httpx_mock.add_response(json=envelope("project", [project_record()]))
+    first = await client.projects.first(query="graphene")
+    assert first.id == PROJECT_ID
+    request = httpx_mock.get_requests()[0]
+    assert request.url.params["s"] == "10"
+    assert request.url.params["p"] == "1"
+
+
+async def test_batch_get_is_disabled(client):
+    """Upstream ignores the ``id`` query parameter, so a batch lookup would
+    fetch unrelated records; the client refuses before any request."""
+    with pytest.raises(ConfigurationError, match="per id"):
+        await client.projects.batch_get([PROJECT_ID])
+
+
 async def test_search_sends_the_query_as_q(httpx_mock, client):
     httpx_mock.add_response(json=envelope("project", []))
     await client.projects.search(query="graphene")

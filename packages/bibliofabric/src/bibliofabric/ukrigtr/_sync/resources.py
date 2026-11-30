@@ -36,6 +36,10 @@ UKRIGTR_DIALECT = QueryDialect(
 _SORT_DIRECTIONS = {"asc": "A", "a": "A", "desc": "D", "d": "D"}
 _MAX_SORT_PARTS = 2
 
+#: The API rejects page sizes under 10 with HTTP 400; ``first()`` must not
+#: ask for a smaller page than this.
+UKRIGTR_MIN_PAGE_SIZE = 10
+
 
 class UkriGtrSyncResource[E: BaseModel](SyncResource[E]):
     """Base client for Gateway to Research resources.
@@ -45,6 +49,14 @@ class UkriGtrSyncResource[E: BaseModel](SyncResource[E]):
     ``asc``/``desc`` (or ``A``/``D``). ``sort="pro.sd desc"`` sends
     ``sf=pro.sd&so=D``; a bare ``sort="score"`` sends ``sf=score`` only.
     """
+
+    #: ``0`` disables ``batch_get``. The API has no query that returns many
+    #: records by id: the ``id`` query parameter is documented nowhere in
+    #: ``/configs`` and upstream ignores it, so a batch request would fetch
+    #: unrelated records and silently return the wrong result.
+    batch_size = 0
+
+    dialect = UKRIGTR_DIALECT
 
     def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Convert a sort request into the ``sf`` and ``so`` parameters."""
@@ -65,6 +77,36 @@ class UkriGtrSyncResource[E: BaseModel](SyncResource[E]):
                 )
             params["so"] = direction
         return params
+
+    def first(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = UKRIGTR_MIN_PAGE_SIZE,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> E | None:
+        """Return the first matching entity, or ``None`` when there is none.
+
+        Overrides the framework default of a 1-record page, which the API
+        rejects with HTTP 400 (page sizes must be 10 to 100).
+        """
+        return super().first(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
 
 
 __all__ = ["UKRIGTR_API_BASE_URL", "UKRIGTR_DIALECT", "UkriGtrSyncResource", "sub_page"]

@@ -92,6 +92,24 @@ async def test_typed_route_404_raises_not_found(httpx_mock, client):
         await client.outcomes.further_fundings.search()
 
 
+async def test_merged_route_iterate_is_disabled(client):
+    """The merged stream repeats records across pages upstream, so iterating
+    it would yield mostly duplicates."""
+    with pytest.raises(ConfigurationError, match="typed"):
+        async for _ in client.outcomes.iterate(limit=2):
+            pass
+
+
+async def test_merged_first_reads_one_search_page(httpx_mock, client):
+    """``first()`` works on the merged route without the disabled iterate."""
+    records = [publication_record(), key_finding_record()]
+    httpx_mock.add_response(json=outcome_page(records[:1], {"keyFinding": records[1:]}))
+    first = await client.outcomes.first()
+    assert first is not None
+    assert first.id in {record["id"] for record in records}
+    assert httpx_mock.get_requests()[0].url.params["s"] == "10"
+
+
 async def test_merged_outcome_records_validate_into_the_base_model(httpx_mock, client):
     """Every outcome type carries the base fields, whatever its type adds."""
     httpx_mock.add_response(

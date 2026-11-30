@@ -1,9 +1,12 @@
 """Clients for outcome search: the merged route and the per-type routes."""
 
-from typing import Self
+from collections.abc import AsyncIterator, Mapping, Sequence
+from typing import Any, Self
 from urllib.parse import quote
 
-from bibliofabric import BaseApiClient
+from pydantic import BaseModel
+
+from bibliofabric import BaseApiClient, OnError, ValidationError
 from bibliofabric.exceptions import ConfigurationError
 
 from ..models.outcome import (
@@ -25,7 +28,7 @@ from ..models.outcome import (
     SpinOut,
 )
 from ..unwrapper import GtrOutcomesUnwrapper
-from .resources import UKRIGTR_DIALECT, UkriGtrResource
+from .resources import UKRIGTR_DIALECT, UKRIGTR_MIN_PAGE_SIZE, UkriGtrResource
 
 _OUTCOMES_UNWRAPPER = GtrOutcomesUnwrapper()
 
@@ -77,6 +80,52 @@ class OutcomesResource(UkriGtrResource[Outcome]):
     def _unwrapper(self) -> GtrOutcomesUnwrapper:
         """The merged envelope carries one list per outcome type."""
         return _OUTCOMES_UNWRAPPER
+
+    async def iterate(self, *args: Any, **kwargs: Any) -> AsyncIterator[Outcome]:
+        """Unavailable on the merged route: upstream repeats records across pages.
+
+        Neighboring pages of the merged stream share most of their records
+        (9 of 10 ids in an observed page 1 and 2 pair), so iterating it would
+        yield mostly duplicates. The typed routes page cleanly; iterate one of
+        those instead, for example ``client.outcomes.publications.iterate()``.
+        """
+        raise ConfigurationError(
+            "OutcomesResource.iterate() is unavailable: the merged /outcomes "
+            "route repeats records across pages upstream. Iterate a typed "
+            "route such as client.outcomes.publications.iterate() instead."
+        )
+        yield  # unreachable; present so this override stays an async generator
+
+    async def first(
+        self,
+        filters: BaseModel | Mapping[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page_size: int | None = UKRIGTR_MIN_PAGE_SIZE,
+        cursor: str | None = None,
+        on_error: OnError = "raise",
+        failures: list[ValidationError] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> Outcome | None:
+        """Return the first merged outcome, or ``None`` when there is none.
+
+        Reads one page of ``search()`` directly because ``collect()`` routes
+        through the disabled merged ``iterate()``.
+        """
+        page = await self.search(
+            filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
+            on_error=on_error,
+            failures=failures,
+            params=params,
+        )
+        return page.results[0] if page.results else None
 
     @property
     def key_findings(self) -> OutcomeTypeResource[KeyFinding]:
