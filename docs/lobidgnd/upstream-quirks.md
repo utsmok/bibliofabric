@@ -28,9 +28,10 @@ bibliofabric.lobidgnd, the behavior of the client is noted.
   unknown field (`bogusfield:value` answers 0 results). The
   `GndFilter` model exists so typos on `entity_type` fail on the client
   side, but any other free-form filter value stays unvalidated.
-- The reconciliation manifest publishes eight entity types
-  (`GND_ENTITY_TYPES`), but the index also answers broader and more
-  specific ones, for example `filter=type:Person` (which matches
+- The reconciliation manifest publishes eight entity types;
+  `GND_ENTITY_TYPES` adds `Person`, which the API documentation uses as a
+  filter value. The index also answers broader and more specific ones, for
+  example `filter=type:Person` (which matches
   `DifferentiatedPerson` records and answers 4 hits for
   `preferredName:Twain`) and `MusicalCorporateBody`.
 - `size` accepts at least 500; the client caps `page_size` at 1000.

@@ -6,7 +6,8 @@ title: "lobid-gnd"
 
 `bibliofabric.lobidgnd` is a Python client for the [lobid-gnd API](https://lobid.org/gnd/api), the linked-data service of the Integrated Authority File (Gemeinsame Normdatei, GND). It covers record search with paging and sorting, single record lookup, autocomplete suggestions, the JSONL bulk format, and the GND reconciliation service. Every call returns typed Pydantic models, and the client ships as an async class plus a generated sync twin.
 
-The API needs no credentials.
+The API needs no credentials, and the GND data is licensed
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Quick start
 
