@@ -49,10 +49,6 @@ markdown_extensions:
   - pymdownx.snippets:
       base_path: .
 
-not_in_nav: |
-  roadmap/review-2026-11-28.md
-  roadmap/test-suite-review-2026-11-30.md
-
 nav:
   - Overview: index.md
   - Quick start: quickstart.md
@@ -222,12 +218,12 @@ nav:
       - Building a client: bibliofabric/writing-a-client.md
   - Roadmap and architecture:
       - Overview: roadmap/index.md
-      - Works, Data & OA APIs: roadmap/api-landscape-works.md
-      - Authority Registries & PIDs: roadmap/api-landscape-registries.md
-      - Wave 1 Client Specs & Core Enablers: roadmap/wave-1-clients.md
-      - Client Roster: roadmap/wave-1-libraries.md
-      - Deferred Work: roadmap/deferred.md
-      - Canonical Entity Fusion: roadmap/canonical-fusion.md
+      - Works, data and OA APIs: roadmap/api-landscape-works.md
+      - Authority registries and PIDs: roadmap/api-landscape-registries.md
+      - Wave 1 client specs and core enablers: roadmap/wave-1-clients.md
+      - Client roster: roadmap/wave-1-libraries.md
+      - Deferred work: roadmap/deferred.md
+      - Canonical entity fusion: roadmap/canonical-fusion.md
   - Migrating: migration.md
   - Contributing:
       - Contributing guide: contributing.md

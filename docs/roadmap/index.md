@@ -4,10 +4,10 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-Status on 2026-11-29: `bibliofabric` is one distribution. The core and the
-sixteen clients built in Wave 1 and Wave 2 ship together in 0.9.0 as
-subpackages named after their sources. This roadmap keeps the wave names as
-history.
+`bibliofabric` is one distribution. The core and the sixteen clients built in
+Wave 1 and Wave 2 ship together as subpackages named after their sources; the
+wave clients merged into the distribution in 0.9.0. This roadmap keeps the
+wave names as history.
 
 The `bibliofabric` monorepo is designed as a three-layer open scholarly
 infrastructure stack:
@@ -42,50 +42,50 @@ export live strictly in the canonical fusion layer above them.
 API choices and build order reflect concrete platform changes across the
 scholarly metadata ecosystem in 2025 and 2026.
 
-**OpenAlex credit tiers (2025 to 2026):** OpenAlex moved to usage-based daily
-budgets. A free API key grants **$1.00/day** (resetting at midnight UTC and
-required for cursor paging past page 1), alongside prepaid credits and
-institutional tiers, exposing `X-RateLimit-Credits-Used` and `cost_usd`.
-Free/CC0 complementary sources (**DataCite, Europe PMC, OpenCitations,
-Semantic Scholar, ROR, DOAJ**) are increasingly valuable so pipelines avoid
-spending OpenAlex budget on metadata and crosswalks served elsewhere for free.
+OpenAlex moved to usage-based daily budgets. A free API key grants $1.00 per
+day (resetting at midnight UTC and required for cursor paging past page 1),
+alongside prepaid credits and institutional tiers, and the responses expose
+`X-RateLimit-Credits-Used` and `cost_usd`. Free and CC0 complementary sources
+such as DataCite, Europe PMC, OpenCitations, Semantic Scholar, ROR, and DOAJ
+are increasingly valuable so that pipelines avoid spending OpenAlex budget on
+metadata and crosswalks served elsewhere for free.
 
-**Crossref transitions (2026):** The **Crossref Event Data** public API was
-**sunset on April 23, 2026** (historical dump archived on Academic Torrents),
-replaced by the **Crossref Data Citation API** (`/beta/datacitations/`,
-targeting GA late 2026). **Retraction Watch** data is now integrated into
-Crossref REST (`updated-by` / `update-type:retraction` with
-`source: retraction-watch`) alongside a daily GitLab CSV
-(`crossref/retraction-watch-data`). The Crossref **Open Funder Registry** is
-formally transitioning into **ROR** (2024 to 2026); keep `/funders` for the
-legacy `10.13039/...` to ROR crosswalks.
+The Crossref Event Data public API was sunset on April 23, 2026, and its
+historical dump is archived on Academic Torrents; the Crossref Data Citation
+API (`/beta/datacitations/`, targeting GA late 2026) replaces it. Retraction
+Watch data is now integrated into Crossref REST (`updated-by` /
+`update-type:retraction` with `source: retraction-watch`) alongside a daily
+GitLab CSV (`crossref/retraction-watch-data`). The Crossref Open Funder
+Registry is formally transitioning into ROR (2024 to 2026); keep `/funders`
+for the legacy `10.13039/...` to ROR crosswalks.
 
-**ROR v2:** API and schema **v1 were sunset in late 2025**. **ROR v2**
+The ROR API and schema v1 were sunset in late 2025. ROR v2
 (`api.ror.org/v2/organizations`, with v2.1 adding continents, domains,
-timestamps, and a simplified `single_search` affiliation matching) is required
-and now serves as the canonical registry for both organizations and funders.
+timestamps, and a simplified `single_search` affiliation matching) is
+required and now serves as the canonical registry for both organizations and
+funders.
 
-**Open Policy Finder (Jisc):** It replaced legacy **Sherpa RoMEO and Juliet**
-(`v2.sherpa.ac.uk` retired July 2026) at `api.openpolicyfinder.jisc.ac.uk`
-using `x-api-key` header authentication under **CC BY-NC-ND 4.0**.
-**OpenDOAR** migrated onto the same API and paused new submissions/updates
-pending review until January 2027.
+Open Policy Finder (Jisc) replaced the legacy Sherpa RoMEO and Juliet
+services (`v2.sherpa.ac.uk` retired July 2026) at
+`api.openpolicyfinder.jisc.ac.uk`, using `x-api-key` header authentication
+under CC BY-NC-ND 4.0. OpenDOAR migrated onto the same API and paused new
+submissions and updates pending review until January 2027.
 
-**OpenCitations consolidation:** Legacy `COCI`, `POCI`, and `/index/v1` are
-**deprecated/archived** in favor of unified **Index v2**
-(`api.opencitations.net/index/v2`) and **Meta v1**
+OpenCitations consolidated its services: legacy `COCI`, `POCI`, and
+`/index/v1` are deprecated or archived in favor of the unified Index v2
+(`api.opencitations.net/index/v2`) and Meta v1
 (`api.opencitations.net/meta/v1`).
 
-**Unpaywall (September 2026):** It retired `/v2/search` (`410 Gone`,
-redirecting callers to OpenAlex). Single-DOI lookup
-(`GET /v2/{doi}?email=...`) remains active (100k calls/day).
+Unpaywall retired `/v2/search` in September 2026 (`410 Gone`, redirecting
+callers to OpenAlex). The single-DOI lookup (`GET /v2/{doi}?email=...`)
+remains active at 100k calls per day.
 
-**DOAJ v4:** API v1 to v3 are deprecated; **API v4** (`doaj.org/api/v4`) is
-the active CC0 endpoint.
+DOAJ API v1 to v3 are deprecated; API v4 (`doaj.org/api/v4`) is the active
+CC0 endpoint.
 
-**arXiv (October 2026):** It completed its cloud/database migration
-(arXiv-CE) and spun out as an independent nonprofit; Atom 1.0 XML and OAI-PMH
-remain the primary machine interfaces.
+arXiv completed its cloud and database migration (arXiv-CE) in October 2026
+and spun out as an independent nonprofit; Atom 1.0 XML and OAI-PMH remain the
+primary machine interfaces.
 
 ## Gaps in the original three clients
 
@@ -95,71 +95,76 @@ already provide broad scholarly literature coverage, but leave five gaps. The
 with public read clients. The other sources named below stay Wave 2
 candidates.
 
-1. **Authority registries and PID crosswalks:** The gap covers canonical
-   organization/funder
-   hierarchies (**ROR v2**, **GLEIF LEI**), researcher-asserted profiles
-   (**ORCID v3**), journal OA/APC/preservation metadata (**DOAJ v4**,
-   **ISSN Portal / Keepers**, **Open Policy Finder**), universal PID bridging
-   (**Wikidata**), and DOI Registration Agency routing (**`doi.org/ra`**).
-2. **Research data and software:** Crossref is literature-centric and OpenAlex
-   lacks file manifests, concept↔version DOIs, checksums, and intrinsic code
-   identifiers. **DataCite**, **Zenodo (InvenioRDM)**, **Dryad**, **Dataverse**,
-   **Figshare**, and **Software Heritage** fill this gap.
-3. **Abstracts and full-text / bio-annotations:** Crossref lacks abstracts for
-   many publishers and OpenAlex omits restricted abstracts. **Europe PMC**,
-   **Semantic Scholar**, **PubMed**, and **CORE v3** provide rich abstracts,
-   full-text links, and text-mined entities.
-4. **Auditable citations and citation semantics:** **OpenCitations** provides 100%
-   CC0 auditable citation links (OCIs) and OMID crosswalks; **Semantic Scholar**
-   adds influential citations, TLDRs, citation intents, and SPECTER2 embeddings.
-5. **Preprint versioning and research integrity:** **arXiv** and
-   **bioRxiv/medRxiv** track preprint versions and preprint↔journal publication
-   links; **Retraction Watch** + Crossref Crossmark provide safety-critical
+1. The first gap is authority registries and PID crosswalks. It covers
+   canonical organization and funder hierarchies (ROR v2, GLEIF LEI),
+   researcher-asserted profiles (ORCID v3), journal OA, APC, and preservation
+   metadata (DOAJ v4, the ISSN Portal and Keepers, Open Policy Finder),
+   universal PID bridging (Wikidata), and DOI Registration Agency routing
+   (`doi.org/ra`).
+2. The second gap is research data and software. Crossref is
+   literature-centric and OpenAlex lacks file manifests, concept↔version
+   DOIs, checksums, and intrinsic code identifiers. DataCite, Zenodo
+   (InvenioRDM), Dryad, Dataverse, Figshare, and Software Heritage fill this
+   gap.
+3. The third gap is abstracts and full-text or bio-annotations. Crossref
+   lacks abstracts for many publishers and OpenAlex omits restricted
+   abstracts. Europe PMC, Semantic Scholar, PubMed, and CORE v3 provide rich
+   abstracts, full-text links, and text-mined entities.
+4. The fourth gap is auditable citations and citation semantics.
+   OpenCitations provides fully CC0 auditable citation links (OCIs) and OMID
+   crosswalks; Semantic Scholar adds influential citations, TLDRs, citation
+   intents, and SPECTER2 embeddings.
+5. The fifth gap is preprint versioning and research integrity. arXiv and
+   bioRxiv/medRxiv track preprint versions and preprint↔journal publication
+   links; Retraction Watch and Crossref Crossmark provide safety-critical
    retraction coverage.
 
 ## Consolidated build-order roadmap
 
 ### Phase 0: core enablers and existing-client extensions
 
-1. **Six targeted `bibliofabric` core additions** (detailed in
-   [Wave 1 Client Specs and Core Enablers](wave-1-clients.md#bibliofabric-core-enablers)):
-   default per-client `Accept` headers, header-aware `ResponseUnwrapper` /
-   RFC 5988 `Link` pagination, POST-body search dialect, sliding/fixed-window
-   rate limiter + daily quota hooks, pluggable non-JSON (XML/SRU/Atom) decoder
-   hook, and expanded `bibliofabric.ids` normalizers.
-   Status on 2026-11-27: per-client headers and the JSON:API unwrapper are in
-   `bibliofabric` 0.8, together with identifier normalizers for ISBN, ISNI,
-   Wikidata, GND, and VIAF. The rest is listed in [Deferred work](deferred.md).
-2. **Existing client updates:**
-   Add the **Crossref Data Citation API** (`/beta/datacitations/`) and
-   **Retraction Watch** (`updated-by` / `update-type:retraction`) helpers to
-   `bibliofabric.crossref` (Crossref). Expose the OpenAlex credit/budget
-   telemetry headers (`X-RateLimit-Credits-Used`, `cost_usd`) cleanly via
-   `_on_response()` in `bibliofabric.openalex` (OpenAlex).
+Phase 0 is partly done. Per-client headers, the JSON:API unwrapper, and the
+ISBN, ISNI, Wikidata, GND, and VIAF normalizers ship in `bibliofabric` 0.8,
+and the Crossref and OpenAlex extensions are built. The next step is the rest
+of the enablers:
 
-   Status on 2026-11-28: all three are done. `bibliofabric.crossref` has
-   `client.data_citations` for the beta route and `Work.retractions` /
-   `Work.is_retracted` for the Retraction Watch data, and the bibliofabric.openalex docs
-   describe the credit and cost headers.
+1. The remaining `bibliofabric` core additions (detailed in
+   [Wave 1 client specs and core enablers](wave-1-clients.md#bibliofabric-core-enablers)):
+   the POST-body search dialect and the pluggable non-JSON (XML/SRU/Atom)
+   decoder hook, whose triggers have fired; the RFC 5988 `Link` header parser
+   for paging and the sliding and fixed-window rate limiter with daily quota
+   hooks, which stay gated until a client needs them; and expanded
+   `bibliofabric.ids` normalizers for LEI, ARK, RAiD, SWHID, and SPDX.
+   Everything still open is listed in [Deferred work](deferred.md).
+2. The shared OAI-PMH XML harvester, which the arXiv OAI-PMH interface and
+   later repositories wait for.
+3. The existing-client extensions, which are done: `bibliofabric.crossref`
+   has `client.data_citations` for the beta Crossref Data Citation route and
+   `Work.retractions` / `Work.is_retracted` for the Retraction Watch data,
+   and the OpenAlex docs describe the credit and cost headers
+   (`X-RateLimit-Credits-Used`, `cost_usd`).
+
+After these enablers, work moves to Phase 2 and the `bibliocanon` fusion
+layer.
 
 ### Phase 1: Wave 1 authorities and open scholarly graphs
 
 Wave 1 targets the sources with the highest canonical ROI, open/free access,
 and permissive licensing (predominantly CC0 / ODC-By / Public Domain).
 
-**Authorities and routers:** The wave adds ROR v2 (+ Zenodo dump loader and
-FundRef crosswalk), ORCID v3.0, DOAJ v4, DOI RA/ConNeg + ISSN Portal ConNeg,
-Wikidata (REST + `wbgetentities` batch).
+The wave adds authorities and routers: ROR v2 (plus the Zenodo dump loader
+and the FundRef crosswalk), ORCID v3.0, DOAJ v4, DOI RA and content
+negotiation plus ISSN Portal content negotiation, and Wikidata (REST plus the
+`wbgetentities` batch).
 
-**Works, citations, data, and software:** The wave adds DataCite REST
-(+ optional GraphQL), Semantic Scholar (Graph + Bulk + POST batch),
-OpenCitations (Index v2 + Meta v1), Europe PMC, Zenodo (reusable InvenioRDM
-pattern).
+The wave adds works, citations, data, and software clients: DataCite REST
+(plus optional GraphQL), Semantic Scholar (Graph, Bulk, and the POST batch),
+OpenCitations (Index v2 and Meta v1), Europe PMC, and Zenodo (the reusable
+InvenioRDM pattern).
 
-Status on 2026-11-28: all eleven libraries are built under their final names
-and cover the public read endpoints of their APIs. See
-[Wave 1 libraries](wave-1-libraries.md) for the roster and
-[Deferred work](deferred.md) for what was left out.
+All eleven libraries are built under their final names and cover the public
+read endpoints of their APIs. See [Wave 1 libraries](wave-1-libraries.md) for
+the roster and [Deferred work](deferred.md) for what was left out.
 
 ### Phase 2: canonical entity fusion MVP
 
@@ -176,74 +181,75 @@ clients:
   Retraction Watch CSV, SPDX, CRediT), and lossy exporters (CSL-JSON, BibTeX,
   Schema.org JSON-LD, MLCommons Croissant, RIS, Parquet).
 
+Phase 2 has not started. It waits for the remaining Phase 0 enablers listed
+above.
+
 ### Phase 3: Wave 2 specialists and shared protocol adapters
 
-**Preprints, data, software, and OA:** The wave adds arXiv, bioRxiv/medRxiv,
-CORE API v3, Dryad v2, Harvard Dataverse (reusable across 100+ Dataverse
-instances), Figshare v2, Software Heritage, re3data, Unpaywall (lightweight
-lookup).
+The wave adds preprints, data, software, and OA clients: arXiv,
+bioRxiv/medRxiv, CORE API v3, Dryad v2, Harvard Dataverse (reusable across
+100+ Dataverse instances), Figshare v2, Software Heritage, and re3data.
 
-**Domain indexes and registries:** The wave adds DBLP, INSPIRE-HEP, NASA ADS
-/ SciXplorer, HAL, ClinicalTrials.gov v2, PubMed / NCBI E-utilities, OSF
-Preprints, ChemRxiv, GLEIF LEI, Open Policy Finder (with `CC-BY-NC-ND`
+The wave adds domain indexes and registries: DBLP, INSPIRE-HEP, NASA ADS /
+SciXplorer, HAL, ClinicalTrials.gov v2, PubMed / NCBI E-utilities, OSF
+Preprints, ChemRxiv, GLEIF LEI, Open Policy Finder (with a `CC-BY-NC-ND`
 license guard), Open Library, Lobid-GND, VIAF, Mir@bel, HK-dir, JUFO, NIH
-RePORTER v2, NSF Award Search, UKRI GtR, RAiD, Identifiers.org, MeSH RDF.
+RePORTER v2, NSF Award Search, UKRI GtR, RAiD, Identifiers.org, and MeSH RDF.
 
-**Shared protocol adapters:** The wave adds the generic **OAI-PMH** XML
-harvester mixin, the **FAIR Signposting** `HEAD`/`Link` resolver, and
-**CodeMeta / `CITATION.cff`** software metadata parsers.
+The wave adds shared protocol adapters: the generic OAI-PMH XML harvester
+mixin, the FAIR Signposting `HEAD`/`Link` resolver, and CodeMeta and
+`CITATION.cff` software metadata parsers.
 
-Status on 2026-11-28: two Wave 2 libraries are built. `bibliofabric.arxiv` covers the
-arXiv query API (search, lookups by id, paging) with an Atom parser of its
-own; its OAI-PMH interface waits for the shared harvester above. `bibliofabric.rxiv`
+Two Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
+API (search, lookups by id, paging) with an Atom parser of its own; its
+OAI-PMH interface waits for the shared harvester above. `bibliofabric.rxiv`
 covers every route of `api.biorxiv.org` for bioRxiv and medRxiv. See
 [Deferred work](deferred.md).
 
 ### Restricted, commercial and do-not-build list
 
-Keep the open core free of legal/licensing blockers and deprecated endpoints.
+Keep the open core free of legal and licensing blockers and deprecated
+endpoints.
 
-**Do not build (sunset/deprecated):** The ban covers Crossref Event Data
-(sunset April 23, 2026), ROR v1 (sunset late 2025), Sherpa v2
+The do-not-build ban covers sunset and deprecated services: Crossref Event
+Data (sunset April 23, 2026), ROR v1 (sunset late 2025), Sherpa v2
 (`v2.sherpa.ac.uk`, retired July 2026), OpenCitations
-`COCI`/`POCI`/`/index/v1`, Unpaywall `/v2/search` (retired September 2026),
-and DOAJ v1 to v3.
+`COCI`/`POCI`/`/index/v1`, Unpaywall (deprecated; `/v2/search` retired
+September 2026 and OpenAlex replaces its OA status data, so no client is
+planned), and DOAJ v1 to v3.
 
-**Do not scrape (closed/no public API):** The ban covers ResearchGate, Loop
-(Frontiers), DFG GEPRIS (consume via OpenAIRE/Crossref), and Ringgold
+The no-scraping ban covers closed services without a public API: ResearchGate,
+Loop (Frontiers), DFG GEPRIS (consume via OpenAIRE/Crossref), and Ringgold
 Identify (resolve legacy IDs passively via Wikidata/ORCID/ISNI crosswalks).
 
-**Optional user-credentialed plugins only (proprietary / restricted ToS):**
-Restrict Lens.org, Dimensions, Scite, Altmetric, PlumX, PubPeer, OpenSyllabus,
-Elsevier Scopus/ScienceDirect, Springer Nature, IEEE Xplore, Wiley TDM, ACM
-DL, WorldCat v2, ISBNdb, OpenCorporates (ODbL + 50/day free cap), BASE
-(strictly non-commercial), OpenDOAR (CC BY-NC-ND + paused until Jan 2027),
-and Google Books (non-redistributable caching ToS) to optional
-user-credentialed plugins.
+Proprietary and restricted-ToS services stay optional user-credentialed
+plugins: Lens.org, Dimensions, Scite, Altmetric, PlumX, PubPeer,
+OpenSyllabus, Elsevier Scopus/ScienceDirect, Springer Nature, IEEE Xplore,
+Wiley TDM, ACM DL, WorldCat v2, ISBNdb, OpenCorporates (ODbL and a 50 per
+day free cap), BASE (strictly non-commercial), OpenDOAR (CC BY-NC-ND and
+paused until January 2027), and Google Books (non-redistributable caching
+ToS).
 
-**Periodic local tables (no live REST API):** Keep Latindex, Scimago (SJR),
-CWTS Journal Indicators, and MIAR as periodic local tables.
+Latindex, Scimago (SJR), CWTS Journal Indicators, and MIAR have no live REST
+API; keep them as periodic local tables.
 
 ## Roadmap guides
 
-- [Works, Citations, Preprints, Data and OA Catalog](api-landscape-works.md):
+- [Works, citations, preprints, data, and OA catalog](api-landscape-works.md):
   structured catalog of scholarly work, citation, preprint, repository, data,
   software, integrity, and protocol APIs.
-- [Authority Registries, Organizations, Venues, Funders and Taxonomies](api-landscape-registries.md):
+- [Authority registries, organizations, venues, funders, and taxonomies](api-landscape-registries.md):
   structured catalog of researcher, organization, venue, funder, PID, and
   controlled-vocabulary APIs.
-- [Wave 1 Client Specs and Core Enablers](wave-1-clients.md): starter
+- [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client Roster](wave-1-libraries.md): the sixteen clients with their
+- [Client roster](wave-1-libraries.md): the sixteen clients with their
   subpackage names and what each covers.
-- [Deferred Work](deferred.md): everything the clients left out, with the
+- [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.
-- [Canonical Entity Fusion Architecture](canonical-fusion.md): end-to-end
+- [Canonical entity fusion architecture](canonical-fusion.md): end-to-end
   architecture blueprint for the canonical entity fusion library.
-- [Post-sprint code review and followups (2026-11-28)](review-2026-11-28.md):
-  consolidated bugs, risks, test gaps, doc drift, and release checklist from
-  the post-Wave-1/Wave-2 audit.
 - [Building a client on `bibliofabric`](../bibliofabric/writing-a-client.md):
   practical guide to writing, testing, and shipping a new client in this
   repository.

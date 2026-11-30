@@ -61,4 +61,4 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [DOAJ](../doaj/index.md): [journals](../doaj/journals.md), [articles](../doaj/articles.md), [upstream quirks](../doaj/upstream-quirks.md), [API reference](../doaj/reference.md)
 - [ISSN Portal](../issn/index.md): [records](../issn/records.md), [search](../issn/search.md), [Title Word Abbreviations](../issn/ltwa.md), [upstream quirks](../issn/upstream-quirks.md), [API reference](../issn/reference.md)
 - [arXiv](../arxiv/index.md): [query](../arxiv/query.md), [upstream quirks](../arxiv/upstream-quirks.md), [API reference](../arxiv/reference.md)
-- [bioRxiv and medRxiv](../rxiv/index.md): [upstream quirks](../rxiv/upstream-quirks.md), [API reference](../rxiv/reference.md)
+- [bioRxiv and medRxiv](../rxiv/index.md): [preprint details](../rxiv/usage/details.md), [published versions](../rxiv/usage/published.md), [funders](../rxiv/usage/funders.md), [usage statistics](../rxiv/usage/statistics.md), [upstream quirks](../rxiv/upstream-quirks.md), [API reference](../rxiv/reference.md)
