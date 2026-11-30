@@ -150,7 +150,8 @@ layer.
 ### Phase 1: Wave 1 authorities and open scholarly graphs
 
 Wave 1 targets the sources with the highest canonical ROI, open/free access,
-and permissive licensing (predominantly CC0 / ODC-By / Public Domain).
+and clean REST/JSON. A restrictive data license does not rule a source out:
+`bibliofabric` ships an interface and never redistributes data.
 
 The wave adds authorities and routers: ROR v2 (plus the Zenodo dump loader
 and the FundRef crosswalk), ORCID v3.0, DOAJ v4, DOI RA and content
@@ -192,8 +193,8 @@ bioRxiv/medRxiv, CORE API v3, Dryad v2, Harvard Dataverse (reusable across
 
 The wave adds domain indexes and registries: DBLP, INSPIRE-HEP, NASA ADS /
 SciXplorer, HAL, ClinicalTrials.gov v2, PubMed / NCBI E-utilities, OSF
-Preprints, ChemRxiv, GLEIF LEI, Open Policy Finder (with a `CC-BY-NC-ND`
-license guard), Open Library, Lobid-GND, VIAF, Mir@bel, HK-dir, JUFO, NIH
+Preprints, ChemRxiv, GLEIF LEI, Open Policy Finder, Open Library, Lobid-GND,
+VIAF, Mir@bel, HK-dir, JUFO, NIH
 RePORTER v2, NSF Award Search, UKRI GtR, RAiD, Identifiers.org, and MeSH RDF.
 
 The wave adds shared protocol adapters: the generic OAI-PMH XML harvester
@@ -208,8 +209,10 @@ covers every route of `api.biorxiv.org` for bioRxiv and medRxiv. See
 
 ### Restricted, commercial and do-not-build list
 
-Keep the open core free of legal and licensing blockers and deprecated
-endpoints.
+The bans below cover deprecated endpoints, closed portals, and services that
+require paid or contracted credentials. A restrictive license on a source's
+data is not a blocker: `bibliofabric` ships an interface and never
+redistributes data, so a client for an NC-licensed source infringes nothing.
 
 The do-not-build ban covers sunset and deprecated services: Crossref Event
 Data (sunset April 23, 2026), ROR v1 (sunset late 2025), Sherpa v2
@@ -226,9 +229,8 @@ Proprietary and restricted-ToS services stay optional user-credentialed
 plugins: Lens.org, Dimensions, Scite, Altmetric, PlumX, PubPeer,
 OpenSyllabus, Elsevier Scopus/ScienceDirect, Springer Nature, IEEE Xplore,
 Wiley TDM, ACM DL, WorldCat v2, ISBNdb, OpenCorporates (ODbL and a 50 per
-day free cap), BASE (strictly non-commercial), OpenDOAR (CC BY-NC-ND and
-paused until January 2027), and Google Books (non-redistributable caching
-ToS).
+day free cap), BASE (registration required), OpenDOAR (paused until January
+2027), and Google Books.
 
 Latindex, Scimago (SJR), CWTS Journal Indicators, and MIAR have no live REST
 API; keep them as periodic local tables.

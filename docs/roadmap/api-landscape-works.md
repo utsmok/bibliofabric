@@ -11,14 +11,20 @@ data, software, open-access, and research-integrity APIs against their
 
 Priority tiers:
 
-Tier 1 (Wave 1 / Next Up) covers APIs with the highest canonical value,
-open/permissive licensing, and clean REST/JSON (or essential preprint coverage).
+Tier 1 (Wave 1 / Next Up) covers APIs with the highest canonical value and
+clean REST/JSON (or essential preprint coverage).
 
 Tier 2 (Wave 2 / High-Value Specialist) covers APIs with strong
 domain/data/software authority or reusable protocol adapters.
 
-Tier 3 (Restricted / Niche / Deprecated) covers paywalled, non-redistributable
-ToS, narrow niche, or sunset endpoints.
+Tier 3 (Restricted / Niche / Deprecated) covers paywalled services, narrow
+niche, or sunset endpoints.
+
+A restrictive license on a source's data does not lower its priority.
+`bibliofabric` ships an interface and never redistributes data, so building a
+client for an NC-licensed or otherwise restricted source does not infringe
+anything. Deferrals happen for cost, credentials, technical fit, or
+deprecation, not for data licenses.
 
 ## General scholarly indexes and citation graphs
 
@@ -60,8 +66,8 @@ ToS, narrow niche, or sunset endpoints.
 | Figshare v2 | [Docs](https://docs.figshare.com/)<br>`https://api.figshare.com/v2/` | REST/JSON | Read: none. Write/private: `Authorization: token <PAT>` or OAuth2. | Metadata open; per-item CC license (CC0/CC-BY). | `page` + `page_size` (max 1,000); search via `POST /articles/search`. Polite <1 RPS. | Datasets, figures, media, institutional portals, versions, SPDX-mapped licenses. | GET ready; search needs POST-body search dialect. | Tier 2 |
 | Harvard Dataverse | [Docs](https://guides.dataverse.org/en/latest/api/index.html)<br>`https://dataverse.harvard.edu/api/v1/` | REST/JSON (+ OAI-PMH, SWORD) | Read: none; optional `X-Dataverse-key` header. | Default CC0 1.0 (depositor-overridable). | `/api/search`: `start` (0-based) + `per_page` (max 1,000). | Social/tabular datasets, rich domain metadata blocks. One client works across 100+ Dataverse instances. | Ready today (`HeaderAuth("X-Dataverse-key")` + offset paging). | Tier 2 |
 | re3data | [Docs](https://www.re3data.org/api/doc)<br>`https://www.re3data.org/api/v1/` | REST XML (Schema 4.0) | Open/free, no API key. | CC0 1.0 (API data). | `/repositories` + `/repository/{id}` XML. Polite limits. | Global registry of 3,000+ research data repositories (PIDs, policies, certificates, subjects, APIs). | Needs XML decoder (small catalog; easy local snapshot cache). | Tier 2 |
-| BASE | [Docs](https://www.base-search.net/about/en/about_develop.php)<br>`https://api.base-search.net/cgi-bin/BaseHttpSearchInterface.fcgi` | XML & JSON + OAI-PMH | Registration required (IP whitelist or `apikey`). | Strictly Non-Commercial only. | `offset` + `hits` (max 125). Strict 1 QPS. | 350M+ OAI-PMH documents (strong EU/German thesis & grey-lit coverage). | Deprioritize due to non-commercial license restriction. | Tier 3 |
-| OpenDOAR (Jisc) | [Docs](https://opendoar.ac.uk/)<br>`https://api.openpolicyfinder.jisc.ac.uk` | REST/JSON | Required API key (`x-api-key` header). | CC BY-NC-ND 4.0. | Standard Open Policy Finder pagination. *(Paused new updates pending review until Jan 2027.)* | Directory of OA literature repositories. | Deprioritize due to CC BY-NC-ND + review pause. | Tier 3 |
+| BASE | [Docs](https://www.base-search.net/about/en/about_develop.php)<br>`https://api.base-search.net/cgi-bin/BaseHttpSearchInterface.fcgi` | XML & JSON + OAI-PMH | Registration required (IP whitelist or `apikey`). | Strictly Non-Commercial only. | `offset` + `hits` (max 125). Strict 1 QPS. | 350M+ OAI-PMH documents (strong EU/German thesis & grey-lit coverage). | The non-commercial data license governs what users do with the data, not the client; registration is the only hurdle. | Tier 2 |
+| OpenDOAR (Jisc) | [Docs](https://opendoar.ac.uk/)<br>`https://api.openpolicyfinder.jisc.ac.uk` | REST/JSON | Required API key (`x-api-key` header). | CC BY-NC-ND 4.0. | Standard Open Policy Finder pagination. *(Paused new updates pending review until Jan 2027.)* | Directory of OA literature repositories. | The CC BY-NC-ND license governs the data, not the client; the review pause is the only hurdle. | Tier 2 |
 
 ## Decentralized standards and shared protocol adapters
 
@@ -84,4 +90,4 @@ standards as reusable protocol adapters:
 | Crossref Event Data | *(Archived on Academic Torrents)* | SUNSET (April 23, 2026) | N/A | N/A | N/A | Replaced by Crossref Data Citation API + DataCite PID Graph. | Do not build. | Deprecated |
 | Scite (Smart Citations) | [Docs](https://scite.ai/docs)<br>`https://api.scite.ai` | REST/JSON (GET + POST) | Limited public `/tallies/{doi}`; Pro eval only; Enterprise for full/commercial use. | Proprietary / Commercial ToS. | `POST /tallies` (up to 500 DOIs); dynamic limits. | Supporting / mentioning / contrasting citation stance & section statements. | Keep optional / BYO-key enrichment plugin only. | Tier 3 |
 | PubPeer | [pubpeer.com](https://pubpeer.com) | Proprietary / Contract API | Institutional/publisher screening contract only (no public API; scraping prohibited). | Proprietary. | Contract-defined. | Early-warning post-publication peer review & image/data integrity flags. | Not viable for open stack. | Tier 3 |
-| Altmetric / PlumX / OpenSyllabus | `api.altmetric.com`<br>`plumanalytics.com`<br>`opensyllabus.org` | REST/JSON or Subscribed Portal | Free non-commercial academic project grant (Altmetric) or paid institutional subscription (PlumX/OpenSyllabus). | Proprietary / No redistribution. | Rate-limited / contract-defined. | News/policy/social attention (Altmetric/PlumX) and university syllabus co-assignment impact (OpenSyllabus). | Blocked legally for open canonical redistribution; BYO-key plugins only. | Tier 3 |
+| Altmetric / PlumX / OpenSyllabus | `api.altmetric.com`<br>`plumanalytics.com`<br>`opensyllabus.org` | REST/JSON or Subscribed Portal | Free non-commercial academic project grant (Altmetric) or paid institutional subscription (PlumX/OpenSyllabus). | Proprietary / No redistribution. | Rate-limited / contract-defined. | News/policy/social attention (Altmetric/PlumX) and university syllabus co-assignment impact (OpenSyllabus). | The client itself is fine to build; plugin status reflects the credentials each source needs (grant, subscription), not the license. | Tier 3 |
