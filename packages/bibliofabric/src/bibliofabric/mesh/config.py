@@ -9,9 +9,9 @@ from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
 
-#: The MeSH acceptable use policy asks for moderate request rates; the
-#: documentation publishes no numeric limit. The default paces the client
-#: at 2 requests per second.
+#: The MeSH acceptable use policy caps the SPARQL endpoint at 500 requests
+#: per minute per IP address, about 8 per second. The default paces the
+#: client at 2 requests per second, well under that cap.
 DEFAULT_MAX_REQUESTS_PER_SECOND = 2.0
 DEFAULT_MAX_CONCURRENCY = 2
 

@@ -57,6 +57,8 @@ async def test_query_post_sends_a_form_body(client, httpx_mock):
     request = last_request(httpx_mock)
     assert request.method == "POST"
     assert request.url.path == "/mesh/sparql"
+    # The endpoint answers XML without an explicit JSON Accept header.
+    assert request.headers["accept"] == "application/sparql-results+json"
     body = request.read().decode()
     assert f"query={QUERY}" in body.replace("%20", "+") or "SELECT" in body
     assert "limit=10" in body

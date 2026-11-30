@@ -81,5 +81,17 @@ routes the Swagger document lists.
 ## Records and rate limits
 
 The API updates nightly; a record can change between one day and the next.
-The acceptable use policy asks for moderate request rates and publishes no
-numeric limit; bibliofabric.mesh defaults to 2 requests per second.
+The [acceptable use policy](https://hhs.github.io/meshrdf/acceptable-use-policy)
+caps the SPARQL endpoint at 500 requests per minute per IP address and
+pauses service to an address for 30 seconds once the client exceeds the
+cap; bibliofabric.mesh defaults to 2 requests per second, well under the
+cap.
+
+## The service sometimes answers empty or drops the connection
+
+Under repeated identical requests the service intermittently answers HTTP
+200 with a zero-byte body, truncates the connection, or serves a partial
+answer (observed once on `/lookup/details`: valid JSON with empty `terms`
+and `qualifiers` lists). A zero-byte body raises `APIError`; a truncated
+connection raises `NetworkError` after the configured `max_retries`.
+Rerun the call; a repeat usually answers with the full data.

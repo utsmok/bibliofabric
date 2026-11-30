@@ -24,7 +24,7 @@ MeshClient / MeshSyncClient
 | `_async/sparql.py` | `SparqlResource` (a plain class holding the client, like Wikidata's). `query`/`query_post` wrap the core `run_sparql` and validate `SparqlResult`; `query_text` sends `format=` plus a matching `Accept` for JSON, XML, CSV, TSV (SELECT) and RDF/XML, JSON-LD, TURTLE, N3 (CONSTRUCT); `iterate` pages SELECT rows through the endpoint `offset` and stops on a short page. Guards: `limit` 1 to 1000, non-negative `offset`, `page_size` 1 to 1000. |
 | `dialect.py` | `MESH_BASE_URL`, `MESH_DIALECT` (defaults; only guards `select`), `LOOKUP_LIMIT_MAX` (50), `SPARQL_LIMIT_MAX` (1000). |
 | `ids.py` | `normalize_mesh_id`: bare id, full URI (including `/2015/` versioned graph URIs), or with a format suffix to the bare id. Exported. |
-| `config.py` | `MeshSettings(BaseApiSettings)`, env prefix `MESH_`. Defaults: 2 requests per second, concurrency 2 (the acceptable use policy asks for moderate rates and publishes no number). |
+| `config.py` | `MeshSettings(BaseApiSettings)`, env prefix `MESH_`. Defaults: 2 requests per second, concurrency 2 (the acceptable use policy caps the SPARQL endpoint at 500 requests per minute per IP). |
 | `models/` | `LookupHit` (`resource`, `label`), `DescriptorTerm`, `DescriptorDetails`, `JsonLdText`, `MeshRecord` (`@id` to `resource`, `@type` to `record_type`, plus `identifier`, `label`, `label_text` property; every RDF predicate stays through `extra="allow"`), and the core `Sparql*` models re-exported. |
 
 ## Conventions

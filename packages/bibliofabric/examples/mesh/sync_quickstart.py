@@ -28,9 +28,12 @@ def main() -> None:
         record = client.records.get(descriptor)
         print(record.identifier, record.label_text)
 
+        # The REGEX filter keeps only the current copy of each resource;
+        # without it the answer carries one row per MeSH year graph.
         csv_body = client.sparql.query_text(
             "SELECT ?d ?l WHERE { ?d <http://www.w3.org/2000/01/rdf-schema#label> "
-            "'Asthma'@en . ?d <http://www.w3.org/2000/01/rdf-schema#label> ?l }",
+            "'Asthma'@en . ?d <http://www.w3.org/2000/01/rdf-schema#label> ?l . "
+            "FILTER(REGEX(STR(?d), '^http://id.nlm.nih.gov/mesh/[A-Z]')) }",
             output_format="CSV",
         )
         print(csv_body.splitlines()[:4])

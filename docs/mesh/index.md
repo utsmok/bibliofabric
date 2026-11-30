@@ -11,14 +11,22 @@ supplementary concept records. It covers the lookup service, the per-id
 record routes, and the SPARQL endpoint on `id.nlm.nih.gov`. Calls return
 typed Pydantic models through an async client and a generated sync twin.
 
-## Credentials
+## Credentials and terms
 
-The API needs no credentials. The client paces itself to 2 requests per
-second with 2 concurrent requests, the courtesy pace the MeSH acceptable
-use policy asks for. Tune both with `MESH_MAX_REQUESTS_PER_SECOND` and
+The API needs no credentials. The [acceptable use
+policy](https://hhs.github.io/meshrdf/acceptable-use-policy) caps the
+SPARQL endpoint at 500 requests per minute per IP address; the client
+paces itself to 2 requests per second with 2 concurrent requests, well
+under that cap. Tune both with `MESH_MAX_REQUESTS_PER_SECOND` and
 `MESH_MAX_CONCURRENCY`; see the [settings guide](../guide/settings.md).
 The constructor also takes a keyword-only `mailto=` contact address; it
 overrides `MESH_MAILTO` and appears in the `User-Agent` the client sends.
+
+NLM provides MeSH data freely under its [Terms and Conditions for
+MeSH](https://www.nlm.nih.gov/databases/download/terms_and_conditions_mesh.html).
+The conditions ask you to acknowledge NLM as the data source, not to imply
+NLM endorsement of your product, and to state the MeSH version when you
+redistribute data that is not the most current one.
 
 ## Quick start
 

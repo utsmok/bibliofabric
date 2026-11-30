@@ -29,10 +29,13 @@ async def main() -> None:
         )
 
         # SPARQL against the MeSH graph; the typed answer carries bindings.
+        # The REGEX filter keeps only the current copy of each resource;
+        # without it the answer carries one row per MeSH year graph.
         result = await client.sparql.query(
             "SELECT ?d ?l WHERE { ?d a <http://id.nlm.nih.gov/mesh/vocab#TopicalDescriptor> . "
             "?d <http://www.w3.org/2000/01/rdf-schema#label> 'Asthma'@en . "
-            "?d <http://www.w3.org/2000/01/rdf-schema#label> ?l }"
+            "?d <http://www.w3.org/2000/01/rdf-schema#label> ?l . "
+            "FILTER(REGEX(STR(?d), '^http://id.nlm.nih.gov/mesh/[A-Z]')) }"
         )
         for row in result.rows():
             print(row)

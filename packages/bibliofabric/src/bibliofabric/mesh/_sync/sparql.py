@@ -104,6 +104,7 @@ class SparqlSyncResource:
             "sparql",
             query,
             method="POST",
+            accept="application/sparql-results+json",
             timeout=timeout,
             extra_params=self._params(
                 inference=inference, offset=offset, limit=limit, year=year
