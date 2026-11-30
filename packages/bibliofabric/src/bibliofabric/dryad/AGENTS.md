@@ -64,5 +64,7 @@ DryadClient / DryadSyncClient          # _async/client.py -> _sync/client.py
 
 See `docs/dryad/upstream-quirks.md` for the live-verified list: page 0
 aliases page 1, `per_page` silently clamps at 100, ids live in `_links`,
-download routes need tokens, `/reports/{name}` 404s for the names the
-index lists, and the report route answers 406 to any `Accept` but `*/*`.
+download routes need tokens (large version zips answer 405 first), the
+report index can answer an empty list, `/reports/{name}` serves the
+CSVs today but has answered 404, and the report route once answered 406
+to any `Accept` but `*/*`.

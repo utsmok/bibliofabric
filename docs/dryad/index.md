@@ -10,7 +10,9 @@ repository. It covers datasets (browse, search, versions), version files,
 file digest lookup, and the scheduled CSV reports. Every call returns a
 typed Pydantic model, and the client paces itself to the limits the API
 enforces. It ships an async client and a generated sync twin with the same
-API. Install follows the [setup guide](../guide/setup.md).
+API. Every public dataset carries a CC0 1.0 license; the `license` field
+of a `DryadDataset` holds the SPDX URL. Install follows the
+[setup guide](../guide/setup.md).
 
 ## Credentials
 

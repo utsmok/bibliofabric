@@ -172,6 +172,13 @@ async def test_reports_names_parses_the_link_list(client, httpx_mock):
     assert last_path(httpx_mock) == "/api/v2/reports"
 
 
+async def test_report_download_rejects_bad_names(tmp_path, client, httpx_mock):
+    for value in ("", "has/slash"):
+        with pytest.raises(ConfigurationError):
+            await client.reports.download(value, tmp_path / "r.csv")
+    assert httpx_mock.get_requests() == []
+
+
 async def test_report_download_sends_star_accept(tmp_path, client, httpx_mock):
     httpx_mock.add_response(
         content=b"col1,col2\n1,2\n", headers={"content-type": "text/csv"}

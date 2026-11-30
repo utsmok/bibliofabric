@@ -16,17 +16,20 @@ async def main() -> None:
         names = await client.reports.names()
         print("scheduled reports:", names)
 
-        # The report files are CSV; the route answers 406 to any Accept
-        # other than */*, which the client handles.
+        # The index can answer an empty list, and the report route has
+        # answered 404 in the past; the client sends Accept: */*.
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "report.csv"
-            try:
-                await client.reports.download(names[0], dest)
-                with dest.open(newline="") as handle:
-                    rows = list(csv.reader(handle))
-                print(f"{names[0]}: {len(rows) - 1} rows, header {rows[0]}")
-            except Exception as error:  # noqa: BLE001 - report demo
-                print(f"{names[0]} is not served right now: {error}")
+            if not names:
+                print("the report index is empty right now")
+            else:
+                try:
+                    await client.reports.download(names[0], dest)
+                    with dest.open(newline="") as handle:
+                        rows = list(csv.reader(handle))
+                    print(f"{names[0]}: {len(rows) - 1} rows, header {rows[0]}")
+                except Exception as error:  # noqa: BLE001 - report demo
+                    print(f"{names[0]} is not served right now: {error}")
 
         # Find every public copy of a file by its checksum.
         digest = "b52af8901f4407b559a42a7273907681"

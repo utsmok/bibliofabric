@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from bibliofabric import attached_request
-from bibliofabric.exceptions import APIError
+from bibliofabric.exceptions import APIError, ConfigurationError
 
 
 class ReportsResource:
@@ -47,7 +47,7 @@ class ReportsResource:
         """
         wanted = name.strip()
         if not wanted or "/" in wanted:
-            raise APIError(f"{name!r} is not a Dryad report name.")
+            raise ConfigurationError(f"{name!r} is not a Dryad report name.")
         return await self._client.download(
             f"reports/{wanted}",
             dest,

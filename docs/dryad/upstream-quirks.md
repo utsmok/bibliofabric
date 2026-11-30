@@ -77,17 +77,29 @@ wraps all three and they carry the token when `DRYAD_CLIENT_ID` and
 behave the same. `exists()` falls back to one GET when HEAD fails, so
 probes stay correct.
 
-## The report index lists reports the report route does not serve
+## The report index can be empty, and the report route serves the CSVs
 
-`GET /reports` answers the names of the scheduled reports
-(`datasets_with_possible_articles`, `orchid_conflicts`, and others), but
-`GET /reports/{name}` answers 404
+`GET /reports` answers the report names under `_links.reports`
+(`datasets_with_possible_articles`, `orchid_conflicts`, and others). The
+index is served by more than one backend node: on 2026-11-30 the same
+route answered a list of five names and, minutes later, an empty list.
+Callers must handle an empty list; `reports.names()` then returns `[]`.
+`GET /reports/{name}` serves the CSV (HTTP 200, `text/plain`) for the
+names the index lists; earlier in 2026 the same route answered 404
 (`{"error": "Could not find requested report <name>"}`) for every name
-checked. bibliofabric.dryad exposes `reports.names()` (verified) and
-`reports.download()` (from the OpenAPI document, which documents a
-`text/csv` answer). Two more quirks of the report route: it answers 406 to
-any `Accept` other than `*/*`, and the report names carry dates
+and 406 to any `Accept` other than `*/*`, so both behaviors can return.
+bibliofabric.dryad sends `Accept: */*`, maps a 404 to
+`NotFoundError`, and guards the name client-side with
+`ConfigurationError`. The report names carry dates
 (`sri_lanka_remapping_2025-11-18`), so they change over time.
+
+## Large version zips answer 405 before the auth check
+
+`GET /versions/{id}/download` answers 405 (`The dataset is too large for
+zip file generation`) for versions whose dataset is about a gigabyte or
+larger, and it does so before the token check, so an anonymous caller
+sees 405 (`APIError`) instead of 401. Download such files individually
+through `client.files.download()`.
 
 ## Unknown query parameters are ignored
 

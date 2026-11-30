@@ -13,6 +13,7 @@ reports, downloads one as CSV, and looks files up by digest.
 
 No credentials are needed for these scripts. Set `DRYAD_CLIENT_ID` and
 `DRYAD_CLIENT_SECRET` (from a Dryad account's Applications page) to use
-the download routes, which answer 401 without a token. The report files
-may answer 404 even when the index lists them; `reports_and_files.py`
-prints that case instead of failing.
+the download routes, which answer 401 without a token (large version
+zips answer 405 before the token check). The report index can answer an
+empty list, and the report route has answered 404 in the past;
+`reports_and_files.py` prints both cases instead of failing.
