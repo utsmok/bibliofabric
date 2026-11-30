@@ -23,7 +23,14 @@ from .article import (
 )
 from .info import DbField, DbInfo, DbLink
 from .link import IdUrlSet, LinkProvider, LinkSet, LinkSetDb, LinkUrl
-from .summary import ArticleId, PubStatusDate, Summary, SummaryAuthor, Uid
+from .summary import (
+    ArticleId,
+    PubStatusDate,
+    Summary,
+    SummaryAuthor,
+    SummaryReference,
+    Uid,
+)
 
 __all__ = [
     "AbstractSection",
@@ -57,5 +64,6 @@ __all__ = [
     "Reference",
     "Summary",
     "SummaryAuthor",
+    "SummaryReference",
     "Uid",
 ]

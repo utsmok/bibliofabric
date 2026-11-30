@@ -39,6 +39,8 @@ E-utilities (PubMed).
 - elink merges input uids with identical link results into one `LinkSet`
   with several `ids`; JSON works for `neighbor` and `prlinks`.
 - `pmcrefcount` is a string or an int depending on the record.
+- `references` entries of an esummary record are usually citation strings;
+  some arrive as objects, so `Summary.references` accepts both.
 
 ## Testing
 

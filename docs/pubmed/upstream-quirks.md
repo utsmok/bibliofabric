@@ -16,6 +16,11 @@ Facts below are verified against the live API.
   an empty `idlist`. `client.ids.count()` uses it.
 - `retstart` beyond the hit count answers an empty `idlist` and echoes
   `retmax` as `0`. The iterator stops on the empty page.
+- PubMed can retrieve only the first 10,000 records of a query. Past
+  `retstart` 9998, esearch can answer an `esearchresult.ERROR` whose text
+  carries a raw control character, which makes the JSON body unparseable;
+  the client then raises `APIError`. Iterating more than 10,000 records of
+  one query therefore fails instead of wrapping around.
 - A JSON body sent by POST is ignored: the answer is the XML `Empty term`
   error document. The E-utilities read POST bodies only as
   `application/x-www-form-urlencoded`, so the client sends every search as
@@ -30,6 +35,10 @@ Facts below are verified against the live API.
   returns the record with `Summary.error` set.
 - `pmcrefcount` arrives as a string for most records and as an int for
   some, so the model accepts both.
+- `references` entries are usually plain citation strings; some arrive as
+  objects (for example `{"refsource": ..., "reftype": "Erratum in",
+  "pmid": ..., "note": ""}`). The `references` field of `Summary` accepts
+  both shapes.
 
 ## Records (`efetch.fcgi`)
 
@@ -67,9 +76,9 @@ Facts below are verified against the live API.
 ## Other
 
 - The PMC OA Web Service (`https://www.ncbi.nlm.nih.gov/pmc/utils/oa/oa.fcgi`)
-  is retired: NCBI announced the shutdown with the PMC Article Dataset
-  changes, and the endpoint answers HTTP 404. This client therefore does
-  not wrap it. Bulk PubMed Central content ships as the PMC Article
-  Datasets distribution instead.
+  is retired: NCBI announced the shutdown on 2026-08-25 with the PMC
+  Article Dataset changes, and the endpoint answers HTTP 404. This client
+  therefore does not wrap it. Bulk PubMed Central content ships as the PMC
+  Article Datasets distribution instead.
 - Rate-limit answers carry no rate-limit headers; the documented limits are
   3 requests per second without an API key and 10 with one.

@@ -42,6 +42,11 @@ method, with `IdsSyncResource`, `SummariesSyncResource`, `RecordsSyncResource`,
       heading_level: 3
       show_source: false
 
+::: bibliofabric.pubmed.SummaryReference
+    options:
+      heading_level: 3
+      show_source: false
+
 ::: bibliofabric.pubmed.PubmedArticle
     options:
       heading_level: 3

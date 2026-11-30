@@ -43,6 +43,35 @@ async def test_by_ids_keeps_extra_keys(httpx_mock, client):
     assert summaries[0].pmcrefcount == 7
 
 
+async def test_references_accept_structured_entries(httpx_mock, client):
+    httpx_mock.add_response(
+        json=esummary_envelope(
+            [
+                summary_record(
+                    "111",
+                    references=[
+                        "Smith J. Some citation. Some Journal. 2026.",
+                        {
+                            "refsource": "Am J Hum Biol. 2026 Sep.",
+                            "reftype": "Erratum in",
+                            "pmid": 42681992,
+                            "note": "",
+                        },
+                    ],
+                )
+            ]
+        )
+    )
+
+    summaries = await client.summaries.by_ids(["111"])
+
+    references = summaries[0].references
+    assert references[0] == "Smith J. Some citation. Some Journal. 2026."
+    structured = references[1]
+    assert structured.reftype == "Erratum in"
+    assert structured.pmid == 42681992
+
+
 async def test_search_runs_history_flow(httpx_mock, client):
     httpx_mock.add_response(json=esearch_history_envelope(["111", "222"]))
     httpx_mock.add_response(

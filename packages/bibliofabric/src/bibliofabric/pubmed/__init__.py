@@ -45,6 +45,7 @@ from .models import (
     Reference,
     Summary,
     SummaryAuthor,
+    SummaryReference,
     Uid,
 )
 
@@ -93,5 +94,6 @@ __all__ = [
     "SummariesSyncResource",
     "Summary",
     "SummaryAuthor",
+    "SummaryReference",
     "Uid",
 ]

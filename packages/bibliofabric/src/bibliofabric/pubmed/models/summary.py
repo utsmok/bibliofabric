@@ -42,6 +42,21 @@ class PubStatusDate(BaseModel):
     date: str | None = None
 
 
+class SummaryReference(BaseModel):
+    """One structured reference entry of an esummary record.
+
+    Most records carry plain citation strings; some entries arrive as
+    objects, for example an erratum note with its own pmid.
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    refsource: str | None = None
+    reftype: str | None = None
+    pmid: str | int | None = None
+    note: str | None = None
+
+
 class Summary(BaseModel):
     """One document summary of an ``esummary.fcgi`` answer.
 
@@ -73,7 +88,8 @@ class Summary(BaseModel):
     pubstatus: str | None = None
     articleids: list[ArticleId] | None = None
     history: list[PubStatusDate] | None = None
-    references: list[str] | None = None
+    references: list[str | SummaryReference] | None = None
+    """Citation strings; some entries arrive as structured objects."""
     attributes: list[str] | None = None
     pmcrefcount: str | int | None = None
     """The number of free full-text references in PMC; upstream serves it
@@ -102,4 +118,11 @@ class Summary(BaseModel):
         return None
 
 
-__all__ = ["ArticleId", "PubStatusDate", "Summary", "SummaryAuthor", "Uid"]
+__all__ = [
+    "ArticleId",
+    "PubStatusDate",
+    "Summary",
+    "SummaryAuthor",
+    "SummaryReference",
+    "Uid",
+]

@@ -17,7 +17,8 @@ requests per second; the default settings pace the client accordingly. With
 `PUBMED_API_KEY` set the upstream ceiling rises to 10 requests per second;
 set `PUBMED_MAX_REQUESTS_PER_SECOND=10` to use it. NCBI asks every caller
 to send `tool` and `email` contact parameters; the client sends them from
-`PUBMED_TOOL` (default `bibliofabric`) and `PUBMED_EMAIL`.
+`PUBMED_TOOL` (default `bibliofabric`) and `PUBMED_EMAIL`. PubMed records
+come from NLM and are in the public domain in the United States.
 
 ## Quick start
 
