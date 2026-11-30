@@ -117,9 +117,12 @@ class SignpostingLinksetGroup(_LinksView):
 
 
 class SignpostingLinkset(BaseModel):
-    """A link set document (RFC 9264) with one group per anchor."""
+    """A link set document (RFC 9264) with one group per anchor.
 
-    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+    ``extra="allow"`` keeps members an RFC 9264 extension profile adds.
+    """
+
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     groups: list[SignpostingLinksetGroup] = Field(default_factory=list, alias="linkset")
 

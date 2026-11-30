@@ -46,8 +46,9 @@ RFC 9264.
   `text/html`. The resolver sends no `Accept` header on chase hops, so the
   httpx default `*/*` travels and the 301 arrives.
 - Harvard Dataverse sits behind an AWS WAF: a `HEAD` answers HTTP 202 with
-  an `x-amzn-waf-action: challenge` header and no links. The resolver
-  returns an empty result for it; no error is raised.
+  an `x-amzn-waf-action: challenge` header and no links; figshare landing
+  pages answer the same challenge. The resolver returns an empty result
+  for it; no error is raised.
 
 ## Link set documents
 

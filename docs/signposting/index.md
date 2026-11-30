@@ -59,7 +59,7 @@ https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/SRSB8I 200
 cite-as: ['https://doi.org/10.34894/SRSB8I']
 items: [('https://dataverse.nl/api/access/datafile/192733', 'application/x-spss-sav'), ('https://dataverse.nl/api/access/datafile/192732', 'application/pdf')]
 license: ['http://creativecommons.org/publicdomain/zero/1.0']
-metadata formats: ['application/vnd.citationstyles.csl+json', 'application/json', 'application/xml']
+metadata formats: ['application/vnd.citationstyles.csl+json', 'application/json', 'application/xml', 'application/xml', 'application/xml', 'application/ld+json', 'application/xml', 'application/json', 'application/xml', 'text/html', 'application/json', 'application/json', 'application/xml']
 linkset group: https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/SRSB8I 19 links
 ```
 

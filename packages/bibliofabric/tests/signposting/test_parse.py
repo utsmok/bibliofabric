@@ -121,6 +121,17 @@ def test_zenodo_json_linkset_validates():
     assert len(linkset.groups[2].describes) == 1
 
 
+def test_unknown_document_members_stay_on_the_linkset_model():
+    data = load_json("dataverse_linkset.json")
+    assert isinstance(data, dict)
+    data["linkset+json-profile"] = "https://signposting.org/profiles/linkset+json/2023"
+    linkset = SignpostingLinkset.model_validate(data)
+    extra = linkset.model_extra or {}
+    assert extra["linkset+json-profile"] == (
+        "https://signposting.org/profiles/linkset+json/2023"
+    )
+
+
 def test_citef_body_groups_links_by_anchor():
     body = (
         "<https://authors.example.net/johndoe>\n"
