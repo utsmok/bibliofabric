@@ -104,7 +104,7 @@ Forty clients ship in the package:
 |`ukrigtr`|`UkriGtr`|`UKRIGTR_`|UKRI Gateway to Research|
 |`core`|`Core`|`CORE_`|CORE|
 |`raid`|`Raid`|`RAID_`|RAiD Federation API|
-|`nsfawards`|`NsfAwards`|`NSF_`|NSF Award Search (v1 awards, v2 lookups, S3 export files)|
+|`nsfawards`|`NsfAwards`|`NSFAWARDS_`|NSF Award Search (v1 awards, v2 lookups, S3 export files)|
 |`mirabel`|`Mirabel`|`MIRABEL_`|Mir@bel|
 |`mesh`|`Mesh`|`MESH_`|MeSH RDF|
 |`lobidgnd`|`LobidGnd`|`LOBIDGND_`|Lobid-GND|

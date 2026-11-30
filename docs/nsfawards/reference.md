@@ -69,11 +69,29 @@ with the same methods without `async` and `await`. See
 
 ::: bibliofabric.nsfawards.AwardFilters
 
+::: bibliofabric.nsfawards.CodeNameMap
+
+::: bibliofabric.nsfawards.CongressionalDistricts
+
 ::: bibliofabric.nsfawards.ExportAward
 
 ::: bibliofabric.nsfawards.ExportFile
 
+::: bibliofabric.nsfawards.ExportFund
+
+::: bibliofabric.nsfawards.ExportInstitution
+
+::: bibliofabric.nsfawards.ExportObligation
+
+::: bibliofabric.nsfawards.ExportPerformanceSite
+
+::: bibliofabric.nsfawards.ExportPrincipalInvestigator
+
+::: bibliofabric.nsfawards.ExportProgramElement
+
 ::: bibliofabric.nsfawards.Institution
+
+::: bibliofabric.nsfawards.JournalArticle
 
 ::: bibliofabric.nsfawards.PrincipalInvestigator
 
@@ -85,9 +103,21 @@ with the same methods without `async` and `await`. See
 
 ::: bibliofabric.nsfawards.RefineBucket
 
+::: bibliofabric.nsfawards.RefineResponse
+
 ::: bibliofabric.nsfawards.S3FileList
 
 ::: bibliofabric.nsfawards.ServiceNotification
+
+## Dialect constants
+
+`NSFAWARDS_DIALECT` declares the paging names of the search route (`offset`,
+`rpp`, the 3,000 page-size clamp, and the `offset + rpp <= 10000` window that
+`NSFAWARDS_MAX_WINDOW` names). `NSFAWARDS_API_BASE_URL` is
+`https://api.nsf.gov/services`. `SORT_FIELDS` lists the `sortKey` values and
+`NSFAWARDS_ITERATE_PAGE_SIZE`, `NSFAWARDS_MAX_PAGE_SIZE`, and
+`NSFAWARDS_MAX_OFFSET` carry the limits. They are exported for inspection,
+not for composition.
 
 ## Helpers
 

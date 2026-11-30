@@ -33,6 +33,7 @@ from .models import (
     ExportPrincipalInvestigator,
     ExportProgramElement,
     Institution,
+    JournalArticle,
     PrincipalInvestigator,
     Program,
     ProgramElement,

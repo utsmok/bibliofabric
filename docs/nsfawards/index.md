@@ -6,7 +6,7 @@ title: "NSF Award Search"
 
 `bibliofabric.nsfawards` is a Python client for the NSF Award Search APIs: the v1 award routes on `api.nsf.gov` and the v2 lookup routes that back the [award search web site](https://www.nsf.gov/awardsearch). It covers award search with filters, award records by id, project outcomes, search facets, the fixed vocabularies, and the fiscal-year award export files. Every call returns typed Pydantic models, and the client ships as an async class plus a generated sync twin.
 
-The APIs need no credentials.
+The APIs need no credentials, and the award data is United States public domain.
 
 ## Quick start
 
@@ -69,10 +69,11 @@ from bibliofabric.nsfawards import NsfAwardsSyncClient, iter_export_awards
 
 with NsfAwardsSyncClient() as client:
     files = client.exports.list_files()
-    small = min(files.files, key=lambda f: f.size or 0)
+    zips = [item for item in files.files if (item.file_name or "").endswith(".zip")]
+    small = min(zips, key=lambda f: f.size or 0)
     print(small.file_name, small.size)
 
-    path = client.exports.download(small.file_name, "1960.zip")
+    path = client.exports.download(small.file_name, small.file_name)
     awards = list(iter_export_awards(path))
     print(awards[0].awd_id, awards[0].inst.inst_name)
 ```

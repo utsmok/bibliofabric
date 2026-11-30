@@ -10,7 +10,9 @@ def main() -> None:
     with NsfAwardsSyncClient() as client:
         files = client.exports.list_files()
         print("export files:", files.total_files)
-        oldest = files.files[-1]
+        # The listing ends with timestamp.txt, which is not an export.
+        zips = [item for item in files.files if (item.file_name or "").endswith(".zip")]
+        oldest = zips[-1]
         print("oldest:", oldest.file_name, oldest.size, "bytes")
 
         # A historical year zip is a few kilobytes; recent years are over
