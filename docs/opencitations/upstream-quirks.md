@@ -4,7 +4,7 @@ title: "OpenCitations upstream quirks"
 
 # Upstream quirks
 
-Findings from about 80 requests against the live OpenCitations APIs on 2026-11-27 (about 45 by an earlier probe, 23 in this study, and the live test runs), and from further requests on 2026-11-28 that checked the count routes for unknown ids, the encoding of ids in the path, and the two SPARQL endpoints. The reference is the [Index API v2 documentation](https://opencitations.net/index/api/v2) (version 2.2.0, 2025-04-15) and the [Meta API v1 documentation](https://opencitations.net/meta/api/v1) (version 1.1.1, 2022-12-22). Where a quirk affects bibliofabric.opencitations, the behavior of the client is noted.
+Findings from about 80 requests against the live OpenCitations APIs on 2026-11-27 (about 45 by an earlier probe, 23 in this study, and the rest from a live sweep), and from further requests on 2026-11-28 that checked the count routes for unknown ids, the encoding of ids in the path, and the two SPARQL endpoints. The reference is the [Index API v2 documentation](https://opencitations.net/index/api/v2) (version 2.2.0, 2025-04-15) and the [Meta API v1 documentation](https://opencitations.net/meta/api/v1) (version 1.1.1, 2022-12-22). Where a quirk affects bibliofabric.opencitations, the behavior of the client is noted.
 
 ## Limits and access
 

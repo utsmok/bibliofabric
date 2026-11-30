@@ -87,7 +87,7 @@ the per-statement route, and value `content` is absent for `somevalue` and
 - `GET` and `POST` both answer `format=json` with the SPARQL 1.1 JSON result (`head.vars`, `results.bindings`, typed terms with `uri`/`literal`, `xml:lang`, and `datatype`).
 - Without an `Accept` header, the default answer is a SPARQL-result XML document. A non-JSON `format` query parameter is ignored; other representations (`csv`, `tsv`, `turtle`) are selected through `Accept` (verified 2026-11-27).
 - A malformed query answers with HTTP 400 and a plain-text Java stack trace starting with `SPARQL-QUERY: queryStr=...`, not a JSON error envelope.
-- Under load the service answers HTTP 429 with a Wikimedia error page instead of its usual error shapes; the framework maps that to `RateLimitError` and honors `Retry-After`. The live smoke set observed 429s on 2026-11-27 after several consecutive runs.
+- Under load the service answers HTTP 429 with a Wikimedia error page instead of its usual error shapes; the framework maps that to `RateLimitError` and honors `Retry-After`. A live sweep on 2026-11-27 observed 429s after several consecutive runs.
 - The service requires a descriptive `User-Agent` with contact information and asks readers to run one query at a time; the `sparql` rate class defaults to one query every 2 seconds.
 
 ## Rate defaults and sources

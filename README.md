@@ -87,7 +87,7 @@ repository root:
 
 ```bash
 uv sync --all-packages --all-groups               # install the package plus dev/docs groups
-uv run pytest                                     # every test suite (live tests deselected)
+uv run pytest                                     # every test suite
 uv run ruff check                                 # lint
 uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py conftest.py  # type gate
 uv run python scripts/unasync.py --check          # verify the committed _sync/ source twins are fresh

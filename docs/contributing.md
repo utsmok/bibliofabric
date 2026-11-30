@@ -72,7 +72,6 @@ Useful local helpers:
 | `uv run ruff check --fix` / `uv run ruff format` | Apply lint fixes and formatting. |
 | `uv run pytest packages/bibliofabric/tests/<client>` | Run one client's offline unit suite (`pytest-httpx`). |
 | `uv run pytest tests` | Run the repository-level tests (public exports, `scripts/unasync.py`, docs drift). |
-| `uv run pytest -m live_api` | Run live API smoke tests (deselected by default; reads credentials from `.env` files that are git-ignored). |
 | `uv run mkdocs serve` | Preview the documentation site locally. |
 
 The `dev` group pins `ty` and `ruff` versions so local checks match CI.

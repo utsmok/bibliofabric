@@ -137,8 +137,8 @@ Some `metadata` fields moved into typed blocks. `resource_type` is
   `organization` aggregations. A spot check across known communities
   (`zenodo`, `ecfunded`, `clarin`, `openaire`) found none with children;
   several documented slugs (`ecfunding`, `dlcclist`, `dli-vifa`, `elpub`,
-  `europeancommission`) answer 404. The live test uses `zenodo` and
-  asserts an empty result.
+  `europeancommission`) answer 404. A live run against `zenodo` saw an
+  empty result.
 
 ## OAI-PMH (studied on 2026-11-27)
 

@@ -76,7 +76,3 @@ python_files = "test_*.py"
 python_functions = "test_*"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-markers = [
-    "live_api: marks tests that hit the live API (requires credentials, skipped by default)",
-]
-addopts = "-m 'not live_api'"

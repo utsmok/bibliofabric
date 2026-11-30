@@ -22,9 +22,9 @@ requests in the same window answered 200. The 429s are not proportional to
 pacing; the pool throttles unevenly.
 
 bibliofabric.semanticscholar therefore defaults to 1 request per second with
-concurrency 1, which works with and without a key. The live test suite sends
-at most one request per second and skips with `pytest.skip("rate limited")`
-on a 429 instead of failing, because the pool is shared and often exhausted.
+concurrency 1, which works with and without a key. The live sweep of
+2026-11-27 sent at most one request per second and still collected 429s,
+because the pool is shared and often exhausted.
 
 ## The API key on hand is inactive
 
@@ -32,7 +32,7 @@ The optional API key stored in the repository `.env` answered HTTP 403 on
 2026-11-27 in two separate checks, with the key sent as `x-api-key`. The key
 is probably no longer active. bibliofabric.semanticscholar accepts any key and sends
 it as the `x-api-key` header, so the setting needs no change once a new key
-is issued. All live tests run without a key.
+is issued. The live sweeps ran without a key.
 
 ## Key-gated fields answer 400, not 401
 

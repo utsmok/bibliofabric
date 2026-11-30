@@ -382,9 +382,6 @@ live-network tests; the example scripts are the live checks. The root
 `conftest.py` generates the sync copies of these tests into `tests/_sync/`
 before every pytest run, and git ignores that directory.
 
-Mark any live-network smoke tests with `@pytest.mark.live_api` (deselected by
-default in `pytest`).
-
 Offline fixtures come from trimmed live payloads. One payload per model is
 not enough to trust its field types. Before you call the models done, pull a
 few hundred real records through the client with

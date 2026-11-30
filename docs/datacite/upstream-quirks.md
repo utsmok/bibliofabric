@@ -6,8 +6,8 @@ title: "DataCite upstream quirks"
 
 The facts below were verified against the live API at
 `https://api.datacite.org` in November 2026, one to two requests per
-second, across roughly sixty requests during the study, a small live test
-run, and the doc examples of 2026-11-29. They shape choices in this
+second, across roughly sixty requests during the study, a small live sweep,
+and the doc examples of 2026-11-29. They shape choices in this
 client, and the upstream documentation does not always state them.
 
 ## Paging
