@@ -83,6 +83,29 @@ async def test_get_turns_an_empty_answer_into_not_found(client, httpx_mock):
         await client.journals.get("999999")
 
 
+async def test_first_returns_the_first_record_without_page_size(client, httpx_mock):
+    httpx_mock.add_response(json=[journal_record()])
+    journal = await client.journals.first()
+    assert journal is not None
+    assert journal.tidsskrift_id == "478900"
+
+    httpx_mock.add_response(json=[])
+    assert await client.journals.first() is None
+
+
+async def test_a_204_zero_match_answer_reads_as_empty(client, httpx_mock):
+    httpx_mock.add_response(status_code=204)
+    page = await client.journals.search()
+    assert page.results == []
+
+    httpx_mock.add_response(status_code=204)
+    assert await client.journals.exists("999999999") is False
+
+    httpx_mock.add_response(status_code=204)
+    with pytest.raises(NotFoundError, match="999999"):
+        await client.journals.get("999999")
+
+
 async def test_exists_uses_the_query_route(client, httpx_mock):
     httpx_mock.add_response(json=[journal_record()])
     assert await client.journals.exists("478900") is True

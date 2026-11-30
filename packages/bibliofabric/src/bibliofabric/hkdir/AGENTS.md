@@ -22,8 +22,8 @@ HkdirClient / HkdirSyncClient      # _async/client.py -> _sync/client.py
 
 | File(s) | Role |
 |---|---|
-| `_async/client.py` | `HkdirClient(BaseApiClient)`. No credentials; base URL `https://kanalregister.hkdir.no/api/krtabeller`. Default `NullUnwrapper`: the JSON query route answers a bare list of records. Exposes the four resources as cached properties. |
-| `_async/base.py` | `HkdirResource[E]`: `search_method="POST"`, `_search_path` returns `hentJSONTabellData`, `_build_filter_params` serializes `DbhFilter`/`DbhFilterSet` (or a match-all clause when `None`; raw mappings raise), `_build_search_body` composes the DBH body (`tabell_id`, `api_versjon` 1, `variabler` `["*"]`, `sortBy` `[]`, `filter`). `count = unsupported_operation` (no totals), `batch_size = 0` (no multi-id route), `get()` runs an `item` clause on `id_variabel`, `exists()` goes through `get()`, `download_csv()` streams `bulk-csv?rptNr=<id>` through the core atomic download, `search_csv()` POSTs `hentCSVTabellData` and yields typed records from the semicolon CSV. The UP028 noqa on the yield loop is load-bearing: the generated sync twin needs it. |
+| `_async/client.py` | `HkdirClient(BaseApiClient)`. No credentials; base URL `https://kanalregister.hkdir.no/api/krtabeller`. Default `NullUnwrapper`: the JSON query route answers a bare list of records. `_parse_body` reads a 204 no-body answer (zero matches) as an empty list. Exposes the four resources as cached properties. |
+| `_async/base.py` | `HkdirResource[E]`: `search_method="POST"`, `_search_path` returns `hentJSONTabellData`, `_build_filter_params` serializes `DbhFilter`/`DbhFilterSet` (or a match-all clause when `None`; raw mappings raise), `_build_search_body` composes the DBH body (`tabell_id`, `api_versjon` 1, `variabler` `["*"]`, `sortBy` `[]`, `filter`). `count = unsupported_operation` (no totals), `batch_size = 0` (no multi-id route), `get()` runs an `item` clause on `id_variabel`, `exists()` goes through `get()`, `first()` drops the core's default `page_size=1` because the dialect has no page-size parameter, `download_csv()` streams `bulk-csv?rptNr=<id>` through the core atomic download, `search_csv()` POSTs `hentCSVTabellData` and yields typed records from the semicolon CSV. The UP028 noqa on the yield loop is load-bearing: the generated sync twin needs it. …
 | `_async/resources.py` | The four resource classes; each names its `tabell_id`, `id_variabel`, and `model`. The two level resources stub `get()` (rows are keyed by channel id and year together) and use `Internasjonal tittel` as the match-all variable. |
 | `dialect.py` | Base URL, the three route paths, and `HKDIR_DIALECT = QueryDialect()` with every paging parameter `None`: the API has no page, offset, cursor, sort, select, or free-text query parameter and reports no totals. |
 | `config.py` | `HkdirSettings(BaseApiSettings)`, env prefix `HKDIR_`, `.env` support. Defaults: 1 request per second, concurrency 2 (HK-dir names no limit; the catalog caps it at 2 per second). |
@@ -42,6 +42,9 @@ HkdirClient / HkdirSyncClient      # _async/client.py -> _sync/client.py
 - The JSON query route answers a bare list; `statuslinje: "J"` would
   prepend a status record with a `status` key, so the client omits the
   key entirely.
+- A query that matches no rows answers HTTP 204 with no body. The client
+  overrides `_parse_body` to read a 204 as an empty list, so `get()`
+  raises `NotFoundError` and `exists()` returns `False`.
 - `Sist endret` carries two spellings: `Nov  2 2026  7:49AM` on the query
   routes, `09-Oct-2026 13:50:46` on `bulk-csv`. Models keep the string.
 - A filter on an unknown variable answers HTTP 400 with `text/plain`

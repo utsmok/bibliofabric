@@ -3,6 +3,8 @@
 
 import logging
 from functools import cached_property
+from http import HTTPStatus
+from typing import Any, override
 
 import httpx
 
@@ -59,6 +61,17 @@ class HkdirSyncClient(BaseApiSyncClient):
     def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
+
+    @override
+    def _parse_body(self, response: httpx.Response) -> Any:
+        """Read a 204 answer as an empty list.
+
+        The DBH query routes answer HTTP 204 with no body when a query
+        matches no rows; the core JSON decode would raise ``APIError``.
+        """
+        if response.status_code == HTTPStatus.NO_CONTENT:
+            return []
+        return super()._parse_body(response)
 
     @cached_property
     def publishers(self) -> PublishersSyncResource:

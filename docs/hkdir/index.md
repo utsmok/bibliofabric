@@ -12,6 +12,11 @@ publishers (forlag), 851 the journals (tidsskrift), 852 the publisher
 level per year, and 853 the journal level per year. An async client and a
 generated sync twin expose the same calls.
 
+The tables are open data under the
+[Norsk lisens for offentlige data](https://data.norge.no/nlod/no/1.0/)
+(CC BY 4.0); name HK-dir/DBH as the source when you publish results built
+on them.
+
 ## Credentials
 
 The API needs no credentials. HK-dir names no rate limit for it; the
@@ -100,7 +105,9 @@ each `search()` answer carries every matching record, `page.total` is
 `None`, and `count()` raises `ConfigurationError`. `batch_get()` raises
 `ConfigurationError` on every resource because the API has no multi-id
 route; call `get()` per id. The level tables key rows by channel id and
-year together, so their `get()` is unsupported.
+year together, so their `get()` is unsupported. `iterate()`, `collect()`,
+and `first()` run over the single full answer; `first()` returns the
+first matching record or `None`.
 
 `search(filters=None)` sends a match-all clause and returns the whole
 table. Pass clauses of the DBH query language as a `DbhFilter` or a

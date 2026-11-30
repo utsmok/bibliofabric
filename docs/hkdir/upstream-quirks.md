@@ -29,6 +29,10 @@ of naming the problem.
   no envelope. With `statuslinje: "J"` in the body the list gains a
   leading status record with a `status` key; the client omits the key and
   never sees it.
+- A query that matches no rows answers HTTP 204 with no body, not an
+  empty JSON list. The client reads a 204 as an empty list, so `search()`
+  returns an empty page, `get()` raises `NotFoundError`, and `exists()`
+  returns `False`.
 - Every column name carries spaces and Norwegian letters (`"Tidsskrift
   id"`, `"Nivå 2026"`, `"ISBN-prefix"`). The models map them with
   pydantic aliases. Absent cells are JSON `null` on the JSON route and
