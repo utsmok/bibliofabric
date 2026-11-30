@@ -16,9 +16,12 @@ async method has a generated sync twin with the same API.
 
 The API is public and read-only. It enforces no rate limit and asks for
 fair use, so the client paces itself at 2 requests per second with
-concurrency 2 and pages sequentially. Tunables such as `RAID_TIMEOUT` are
-described in [Settings](../guide/settings.md). Install bibliofabric as
-described in [Setup](../guide/setup.md).
+concurrency 2 and pages sequentially. The served records come verbatim
+from the minting agencies, and each record names its own license in
+`identifier.license` (CC-0 on every record in the live dataset); the API
+document names Apache 2.0 for the API itself. Tunables such as
+`RAID_TIMEOUT` are described in [Settings](../guide/settings.md). Install
+bibliofabric as described in [Setup](../guide/setup.md).
 
 ## Quick start
 
