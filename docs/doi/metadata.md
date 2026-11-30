@@ -102,8 +102,8 @@ them by hand. `CSL_JSON` in the block above is one of them:
 | `RDF_XML` | `application/rdf+xml` | yes | no | yes |
 | `TURTLE` | `text/turtle` | yes | no | yes |
 
-`AGENCY_SUPPORT` carries the same matrix as data. The matrix was checked
-against one DOI of each agency on 2026-11-28. It differs from the table of
+`AGENCY_SUPPORT` carries the same matrix as data. The matrix comes from one
+DOI of each agency. It differs from the table of
 the DOI Foundation page for RIS and for the two RDF formats. See
 [upstream quirks](upstream-quirks.md#content-negotiation).
 

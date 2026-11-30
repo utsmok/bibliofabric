@@ -29,7 +29,7 @@ for source in page.results:
   fairsharing_::8d2355364e9a2ba1f82f975414937b43 | InfraNode | datarepository::unknown Data Repository
 ```
 
-Filter fields live in `DataSourcesFilters` (`type`, `subject`, `jurisdiction`, `compatibility_name`, `eosc_datasource_type`, `country`, and more). On 2026-11-29, `type` and `jurisdiction` filters returned zero rows even for values copied from live records, while `country` and plain queries worked (see [upstream quirks](../upstream-quirks.md)); prefer a query until that changes.
+Filter fields live in `DataSourcesFilters` (`type`, `subject`, `jurisdiction`, `compatibility_name`, `eosc_datasource_type`, `country`, and more). The `type` and `jurisdiction` filters return zero rows even for values copied from live records, while `country` and plain queries work (see [upstream quirks](../upstream-quirks.md)); prefer a query until that changes.
 
 ## Get one data source
 

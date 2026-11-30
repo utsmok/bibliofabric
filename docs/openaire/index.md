@@ -66,7 +66,7 @@ Nanometre-scale thermometry in a living cell 2013-07-31
 100007630___::1e5e62235d094afd01cd56e65112fc63 unidentified
 ```
 
-Output captured on 2026-11-29. The project ids in the last three lines are
+The project ids in the last three lines are
 unlinked records that the Graph serves first for an unfiltered `iterate()`;
 the [projects guide](usage/projects.md) shows how to narrow them.
 

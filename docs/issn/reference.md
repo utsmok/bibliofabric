@@ -16,9 +16,9 @@ The async client. `IssnSyncClient` exposes the same API synchronously.
 | `records` | property | `RecordsResource` for `/resource/ISSN/{issn}` |
 | `issn_l` | property | `IssnLResource` for `/resource/ISSN-L/{issn}` |
 | `ltwa` | property | `LtwaResource` for the LTWA table |
-| `_default_headers` | property | `{"Accept": "application/ld+json"}` |
 
-Constructor arguments: `settings` (defaults to `get_settings()`), a
+Constructor arguments: `settings` (an `IssnSettings`; built from the
+environment and a local `.env` file when omitted), a
 keyword-only `mailto` contact address for the `User-Agent` (wins over the
 `mailto` value of `settings`), a `base_url` override for tests, and an
 optional caller-owned `http_client`.
@@ -67,7 +67,7 @@ the [search page](search.md) for parameters.
 | `iterate(query, ...)` | async iterator of `SearchHit` | Walks pages; stops at `limit`, an empty page, or the total |
 | `collect(query, ...)` | list of `SearchHit` | `iterate()` with a bound |
 | `first(query, ...)` | `SearchHit` or `None` | One request for a page of 20 hits |
-| `count(query, ...)` | `int` | The `data-hits` total, 0 when absent |
+| `count(query, ...)` | `int` | The `data-hits` total; raises `ConfigurationError` when the page carries none |
 | `batch_get` | raises | `ConfigurationError`; use `get()` per ISSN |
 
 ## LtwaResource
@@ -111,7 +111,7 @@ the [search page](search.md) for parameters.
 | `record_issn(record)` | Normalized ISSN of a record, or raise `ValidationError` |
 | `parse_search_page(html, response=)` | Parse one search result page into `(hits, total)`; a missing container raises `APIError` |
 | `parse_ltwa_page(html)` | Parse one LTWA table page |
-| `IssnSettings`, `get_settings()` | Settings with the `ISSN_` prefix |
+| `IssnSettings` | Settings with the `ISSN_` prefix |
 | `ISSN_L_TABLE_URL` | Default URL of the public ISSN-L table zip |
 | `iter_issn_to_issn_l(zip_path)` | Stream `IssnLink(issn, issn_l, medium)` rows from the ISSN-L table |
 | `iter_issn_l_clusters(zip_path)` | Stream `(issn_l, issns)` pairs from the ISSN-L table |

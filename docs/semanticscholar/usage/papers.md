@@ -191,4 +191,4 @@ Nanometer scale thermometry in a living cell 181.30511
 
 - [Authors](authors.md) for the author routes.
 - [Errors and rate limits](../../guide/errors.md) for the 429s of the anonymous pool.
-- [Upstream quirks](../upstream-quirks.md) for the id forms the server really accepts.
+- [Upstream quirks](../upstream-quirks.md) for the id forms the server accepts.

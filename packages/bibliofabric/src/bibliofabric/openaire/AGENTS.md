@@ -78,22 +78,23 @@ to 10 results, pages there are not pinned, and V3 by-id paths 404 when the
 
 ## Conventions (normative)
 
-Follow the redesign conventions N1 to N10 (`local://redesign.md`) and the
-review conventions C1 to C8 (`local://review-g1.md`):
+`docs/bibliofabric/writing-a-client.md` states the conventions every client
+follows in its section "Conventions every client follows". The rules that
+matter most for openaire, plus the openaire-specific ones:
 
-- C1/N2 sync twins are suffix style (`ScholixSyncResource`, `OpenAireSyncClient`);
+- Sync twins are suffix style (`ScholixSyncResource`, `OpenAireSyncClient`);
   `scripts/unasync.py` derives them, so never edit `_sync/` by hand.
-- C2/N7 exports: client, sync twin, settings, resource classes and their twins,
+- Exports: client, sync twin, settings, resource classes and their twins,
   filter models, record models, and domain helpers (`relations.py`). No
-  exceptions, `Page`, `get_settings`, unwrappers, dialect objects, or the
+  exceptions, `Page`, unwrappers, dialect objects, or the
   `GraphResource` base.
-- C3/N9 models are snake_case with the wire name as `alias`; convenience
+- Models are snake_case with the wire name as `alias`; convenience
   accessors are plain `@property` (never `@computed_field`).
-- C5 `unsupported_operation()` for unsupported entry points.
-- C6 aggregations: `facets(*fields)` returns `{field: {value: count}}`; there
+- Use `unsupported_operation()` for unsupported entry points.
+- Aggregations: `facets(*fields)` returns `{field: {value: count}}`; there
   is no `group_by` (deleted; it duplicated `facets`).
-- C7 `filters` is the first positional parameter, keyword-only everywhere else.
-- C8 filter models keep `extra="allow"` so unknown upstream filters keep working.
-- X-12 helper visibility: pure helpers ship publicly only when a user needs them
+- `filters` is the first positional parameter, keyword-only everywhere else.
+- Filter models keep `extra="allow"` so unknown upstream filters keep working.
+- Helper visibility: pure helpers ship publicly only when a user needs them
   for model data the client does not precompute (openalex `reconstruct_abstract`);
   otherwise keep them private (`_helpers.py`).

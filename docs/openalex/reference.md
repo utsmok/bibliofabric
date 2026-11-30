@@ -26,10 +26,8 @@ Generated from the source with mkdocstrings.
         - links
         - autocomplete
         - rate_limit
+        - last_rate_limit_headers
         - request
-        - _on_response
-        - _last_rate_limit_headers
-        - _is_retryable
 
 ## Sync client
 
@@ -51,23 +49,16 @@ Generated from the source with mkdocstrings.
         - links
         - autocomplete
         - rate_limit
+        - last_rate_limit_headers
         - request
-        - _on_response
-        - _last_rate_limit_headers
-        - _is_retryable
 
 The sync twins of the resource clients are exported from the package root
-(`WorksSyncClient`, `AuthorsSyncClient`, and so on). They mirror the
+(`WorksSyncResource`, `AuthorsSyncResource`, and so on). They mirror the
 async resource clients method for method.
 
 ## Settings
 
 ::: bibliofabric.openalex.OpenAlexSettings
-    options:
-      heading_level: 3
-      show_source: false
-
-::: bibliofabric.openalex.config.get_settings
     options:
       heading_level: 3
       show_source: false
@@ -105,8 +96,6 @@ shown here.
     options:
       heading_level: 3
       show_source: false
-      members:
-        - _normalize_id
 
 ::: bibliofabric.openalex.LinksResource
     options:

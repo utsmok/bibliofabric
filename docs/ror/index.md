@@ -89,7 +89,7 @@ Both variants take the same parameters and raise the same errors.
 | Attribute | Returns | Methods | `get()` accepts |
 |---|---|---|---|
 | `client.organizations` | `Organization` records | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, plus `match_affiliation`, `by_external_id`, `by_funder_doi` | bare id, `https://ror.org/<id>`, or `ror.org/<id>` |
-| `client.dumps` | `RorDump` release records | `list`, `latest`, `download` | none (no id lookup) |
+| `client.dumps` | `RorDump` release records | `releases`, `latest`, `download` | none (no id lookup) |
 
 Pages hold 20 records and the API serves pages 1 to 500, so one query
 reaches at most 10,000 records; a query that needs page 501 raises

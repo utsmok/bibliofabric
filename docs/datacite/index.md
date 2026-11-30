@@ -52,7 +52,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-The `search()` call returned 1011 datasets when we ran it; totals change as
+The `search()` call totals change as
 Zenodo registers new records. `iterate()` walks a cursor and can go past
 the first 10,000 records of a query, where numbered paging stops.
 

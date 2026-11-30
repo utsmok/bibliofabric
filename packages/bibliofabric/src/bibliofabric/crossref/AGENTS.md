@@ -1,6 +1,6 @@
-# Crossref — Project Guide
+# Crossref — Project guide
 
-## What It Is
+## What it is
 
 The Crossref client (`bibliofabric.crossref`) is a Python client library for the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), shipping an async client (`CrossrefClient`) and a generated sync twin (`CrossrefSyncClient`). It covers the works, journals, funders, members, types, prefixes, and licenses endpoints, the beta Data Citations API, and the retraction helpers on `Work`, with typed Pydantic models. It sits on the shared bibliofabric core, which owns HTTP, retries, per-class pacing, paging, and the generic `Resource` / `SyncResource`.
 
@@ -45,14 +45,14 @@ CrossrefClient (_async/client.py, extends bibliofabric.BaseApiClient)
 
 Scoped works views get their per-parent route through the core's `Resource(client, path=...)` constructor argument.
 
-## Tech Stack
+## Tech stack
 
 - Python 3.12+, managed with `uv`
 - **bibliofabric**, which owns HTTP, retries, pacing, and paging
 - **pydantic v2** + **pydantic-settings** for models and config
 - **httpx** for async and sync HTTP (via bibliofabric); stdlib `logging`
 
-## Project Structure
+## Project structure
 
 ```
 src/bibliofabric/crossref/
@@ -69,7 +69,7 @@ examples/                # runnable snippets against the public API
 docs (`docs/crossref/`)  # docs site pages (mkdocs build --strict must pass)
 ```
 
-## Development Commands
+## Development commands
 
 Commands live in the root `AGENTS.md`. Package-specific:
 
@@ -79,7 +79,7 @@ uv run pytest packages/bibliofabric/tests/crossref
 # verify against the real API with the scripts in packages/bibliofabric/examples/crossref/
 ```
 
-## Key Patterns & Conventions
+## Key patterns and conventions
 
 - **Edit `_async/` only; never hand-edit `_sync/`.** Regenerate sync twins with `uv run python scripts/unasync.py`.
 - **Guards mirror API 400s and 404s.** Parameters or endpoints a route rejects raise `ConfigurationError` client-side; never send known-bad requests.
@@ -87,7 +87,7 @@ uv run pytest packages/bibliofabric/tests/crossref
 - **Filters serialize to one `filter` param**; list values are the repeated-key OR form.
 - **Tests are behavior-focused** with pytest-httpx and trimmed real payloads from `tests/fixtures/`; no tests of private helpers or wiring tautologies.
 
-## Known Issues & Gaps
+## Known issues and gaps
 
-- Metadata Plus auth is verified by construction only; no live Plus key was available.
-- Live-verified quirks (rate limits, route gaps, paging caps) live in `docs/crossref/quirks.md`.
+- Metadata Plus auth is covered by the offline suite only; no integration test exercises a Plus pool.
+- Upstream quirks (rate limits, route gaps, paging caps) live in `docs/crossref/upstream-quirks.md`.

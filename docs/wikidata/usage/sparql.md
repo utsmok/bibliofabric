@@ -83,6 +83,8 @@ http://www.wikidata.org/entity/Q378619
 
 `WikidataClient` owns one rate limiter built from `WikidataSettings`. `client.sparql` builds a `_WikidataQueryClient` for `query.wikidata.org` that shares the settings object and the limiter with the main client. Requests are paced by rate class inside that shared limiter: Action API and REST requests use the `default` class (2 requests per second by default), SPARQL requests use the `sparql` class (one query every 2 seconds by default), and one concurrency bound covers both hosts. The two clients together therefore never exceed the pace the settings describe.
 
+Setting `max_requests_per_second` without also setting `rate_limits` clears the per-class map, so the uniform pace applies to the SPARQL host too. Pass `rate_limits={"sparql": 0.5}` to keep the separate SPARQL pace.
+
 ## Errors
 
 Malformed or overlong queries answer with HTTP 400 and a plain-text Java stack trace; the framework raises `APIError` with that text attached as the body. Under load the service answers HTTP 429, which maps to `RateLimitError` with the `Retry-After` honored. The service cancels queries that run longer than its timeout, and it asks readers to run one query at a time, which the `sparql` rate class does by default.

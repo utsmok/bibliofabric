@@ -108,10 +108,11 @@ that the shell exports, so the suite must pass in both situations.
 
 The site keeps one page order: the overview (`docs/index.md`), the quick
 start, [Using the clients](guide/index.md) (`docs/guide/`), one section per
-client, Under the hood (`docs/bibliofabric/`), the roadmap
+clients, Under the hood (`docs/bibliofabric/`), the roadmap
 (`docs/roadmap/`), Migrating (`docs/migration.md`), and Contributing. Add
-every new page to `mkdocs.yml`, because a page outside the nav is not part of
-the site.
+every new page to `mkdocs.yml`. mkdocs builds every file under `docs/`, so a
+page outside the nav still ends up on the site; keep process notes in
+`archive/`, not in `docs/`.
 
 Each page keeps one mode. A client's `index.md` is a tutorial: it shows one
 complete runnable async script, then the same calls with the sync client,

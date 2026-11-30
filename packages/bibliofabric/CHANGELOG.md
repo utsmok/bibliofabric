@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+
+- `OpenAlexClient` and `CrossrefClient` expose the rate-limit headers of
+  the last response as the public read-only property
+  `last_rate_limit_headers`. The private `_last_rate_limit_headers` name
+  is gone.
+- The module-level `get_settings()` function is removed from every client
+  `config.py`. Build settings with the `<Source>Settings` class.
+- `walk_pages` in `bibliofabric._async.resources` is private
+  (`_walk_pages`).
+
+### Added
+
+- Europe PMC `client.grants` has `count()`, `first()`, and `collect()`.
+- ORCID `SolrResult` declares `orcid_id`, `given_names`, and
+  `family_names`.
+
+### Fixed
+
+- Wikidata `entities.iterate_ids()` raises `NotFoundError` for an id that
+  a successful response leaves out, as its docstring says. With
+  `on_error="skip"` the id is recorded in `failures`. Before, the id was
+  dropped without a trace.
+- `WikidataSettings` sets `uniform_pace_clears_rate_limits`, so an overall
+  `max_requests_per_second` also replaces the separate SPARQL pace, as in
+  the ROR, Zenodo, Crossref, and OpenAlex settings.
+- ISSN `records.count()` raises `ConfigurationError` when the search page
+  carries no total, like every other `count()`. It returned 0.
+- Europe PMC `articles.get()` and `preprints.get()` raise `NotFoundError`
+  when the API answers an unknown id with HTTP 200 and an error list, and
+  `exists()` returns `False` for it. Before, `get()` raised
+  `ValidationError`.
+- Europe PMC `preprints.references()`, `preprints.citations()`, and
+  `preprints.full_text_xml()` raise `ConfigurationError` before any
+  request, because the API answers 404 or 500 for preprint ids.
+- Several docs pages called methods or passed parameters that do not
+  exist: Wikidata `suggestions(properties=)` is `property_ids=`, the rxiv
+  method table now matches `by_doi()`, `search()`, `first()`, and
+  `count()`, and the ROR dumps listing is `releases()`.
+  `tests/test_docs_drift.py` now checks every `client.<resource>.<method>()`
+  call in the client docs against the real signatures.
+
+### Removed
+
+- The docs site no longer publishes the two internal review documents;
+  they moved to `archive/reviews/`. The client pages state upstream
+  behavior without the dates of individual test runs.
+
 ### Changed
 
 - The sync copies of the tests are no longer committed. The repository

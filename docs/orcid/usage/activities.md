@@ -199,8 +199,8 @@ if reviews:
 0 peer review summaries
 ```
 
-This record's review clusters held no readable summaries when we ran it
-on 2026-11-29, so the count printed zero. A record with reviews answers
+This record has no review summaries with readable text, so the count
+prints zero. A record with reviews answers
 the nested list instead.
 
 ## Get another representation

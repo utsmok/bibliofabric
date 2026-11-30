@@ -66,7 +66,7 @@ asyncio.run(main())
 
 `get()` accepted the URL form, and the bare iD worked for the calls after
 it; both spellings normalize to `0000-0002-1694-233X`. Totals in the
-output are live numbers and shift as ORCID registers new records.
+output shift as ORCID registers new records.
 
 ```text
 Thomas B. Hickey

@@ -69,9 +69,9 @@ references: 22
 |---|---|---|---|
 | `client.articles` | `/search`, `/article/{source}/{id}`, and the per-article routes | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists`; `batch_get` raises `ConfigurationError` | `search_post`, `iterate_post`, `index_terms`, `full_text_xml`, `book_xml`, `supplementary_files`, `references`, `citations`, `database_links`, `data_links`, `labs_links`, `status_updates`, `evaluations` |
 | `client.annotations` | Annotations API | none of the common methods | `by_article_ids`, `by_entity`, `by_provider`, `by_relationship`, `by_section` |
-| `client.grants` | Grants (Grist) API | `iterate` | `search`, with `Page[GrantRecord]` results |
+| `client.grants` | Grants (Grist) API | `iterate`, `count`, `first`, `collect` | `search`, with `Page[GrantRecord]` results |
 | `client.profiles` | `/profile` and `/fields` | none of the common methods | `profile`, `fields` |
-| `client.preprints` | `/search` scoped to `SRC:PPR` | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists`; `batch_get` raises `ConfigurationError` | `search_post`, `iterate_post` |
+| `client.preprints` | `/search` scoped to `SRC:PPR` | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists`; `batch_get` raises `ConfigurationError` | `search_post`, `iterate_post`, `supplementary_files`; the inherited `references`, `citations`, and `full_text_xml` raise `ConfigurationError` on preprint ids |
 
 Search results are `Article` records; `result_type` picks the record shape (`idlist`, `lite`, `core`). Methods a resource does not support raise `ConfigurationError` before any request. The shared behavior of `search`, `iterate`, `collect`, `first`, and `count` is described in [Paging](../guide/paging.md), and `search(query=...)` query strings in [Search](../guide/search.md).
 

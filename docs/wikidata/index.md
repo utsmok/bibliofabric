@@ -83,7 +83,7 @@ Douglas Adams is a human: True
 | `client.utilities` | Action API utility modules | none of the common methods | `available_badges`, `format_entities`, `format_value`, `parse_value`, `suggestions`, `check_constraints` |
 | `client.sparql` | SPARQL query service | none of the common methods | `query`, `query_post`, `query_text` |
 
-Methods a resource does not support raise `ConfigurationError` before any request. The shared behavior of the common methods is described in [Paging](../guide/paging.md) and [Search](../guide/search.md).
+The table lists what each resource defines. Calling a method the resource does not define raises `AttributeError`; a method that exists but does not apply, such as `entities.count()`, raises `ConfigurationError` before any request. The shared behavior of the common methods is described in [Paging](../guide/paging.md) and [Search](../guide/search.md).
 
 ## Examples
 

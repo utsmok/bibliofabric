@@ -29,7 +29,7 @@ v2.15 2026-10-20 10.5281/zenodo.23500708
 v2.14 2026-10-06 10.5281/zenodo.23187250
 ```
 
-`list()` reads the Zenodo search API with `all_versions=true`, so every ROR release is one `RorDump` record; without that parameter Zenodo collapses a release series into its newest version. The search orders by last update, not by publication date, so `list()` is not the way to find the newest release. `latest()` reads the Zenodo concept record (6347574), which redirects to the newest release:
+`releases()` reads the Zenodo search API with `all_versions=true`, so every ROR release is one `RorDump` record; without that parameter Zenodo collapses a release series into its newest version. The search orders by last update, not by publication date, so `releases()` is not the way to find the newest release. `latest()` reads the Zenodo concept record (6347574), which redirects to the newest release:
 
 ```python
 latest = await client.dumps.latest()
@@ -44,7 +44,7 @@ v2.16-2026-11-19-ror-data.zip 40861154 bytes
 
 `download()` streams the zip to disk, creates missing parent directories, and returns the path. The zip lands in a temporary file next to the destination and replaces it only when complete, so an interrupted download leaves no partial file. A dump record also exposes `record_id`, `concept_id`, `doi`, `metadata`, `files`, and `links`.
 
-The anonymous Zenodo search accepts 30 requests per minute, so the client paces its Zenodo requests to one every 2 seconds and pages the search by 25, the largest page for callers without a Zenodo account. `list()` with a large `limit` takes a while.
+The anonymous Zenodo search accepts 30 requests per minute, so the client paces its Zenodo requests to one every 2 seconds and pages the search by 25, the largest page for callers without a Zenodo account. `releases()` with a large `limit` takes a while.
 
 ## Read the records
 

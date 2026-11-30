@@ -43,7 +43,7 @@ oai_datacite4 http://schema.datacite.org/oai/oai-1.1/
 
 ## Page through the sets
 
-`list_sets()` returns one page of sets. A page answers a resumption token with `completeListSize` and `cursor`; pass the token back for the next page. Zenodo reported 48,380 sets on 2026-11-29 with 50 sets per page:
+`list_sets()` returns one page of sets. A page answers a resumption token with `completeListSize` and `cursor`; pass the token back for the next page. Zenodo serves about 48,000 sets, 50 per page:
 
 ```python
 page = await client.oai.list_sets()

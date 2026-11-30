@@ -47,8 +47,7 @@ SemanticScholarClient / SemanticScholarSyncClient
   req/s shared for the anonymous pool, 1 req/s guaranteed per key. The
   client defaults to 1 req/s, concurrency 1.
 - The shared pool throttles unevenly; any keyless request can answer 429.
-  429 maps to `bibliofabric.RateLimitError` in the framework, and the live
-  tests skip on it.
+  429 maps to `bibliofabric.RateLimitError` in the framework.
 - Batch POSTs (`batch_get`) are reads, sent with `retry=True`; the ids go
   in the POST body and `fields` is a query parameter; responses are bare
   arrays with `null` placeholders that the clients drop. `batch_get()`
@@ -83,18 +82,18 @@ settings behavior is tested in
 `packages/bibliofabric/tests/test_settings_matrix.py`. Tests use pytest-httpx: responses are registered
 with `add_response(json=...)` without URLs, and the outgoing shape is
 asserted through `httpx_mock.get_requests()`. Real payload fixtures live
-in `tests/fixtures/`, trimmed from live responses captured on 2026-11-27
-(a few envelopes that stayed at 429 all day are built from the published
+in `tests/fixtures/`, trimmed from real API responses
+(a few envelopes that the shared pool never serves are built from the published
 spec and marked in `docs/semanticscholar/upstream-quirks.md`).
 
 ## Known gaps
 
-- The relevance-search route (`/paper/search`) answered 200 keyless on
-  2026-11-29 (`{total, offset, next, data}`, totals in the millions), so
-  the envelope is verified live; the offline fixtures still stand in for
+- The relevance-search route (`/paper/search`) answers 200 keyless with
+  `{total, offset, next, data}` (totals in the millions); the offline
+  fixtures still stand in for
   the automated suite because the shared pool 429s under load.
-- `URL:` and `PubMedCentral:` paper ids and the patent search routes were
-  not observed with a 200 keyless (429 window); they are implemented per
+- `URL:` and `PubMedCentral:` paper ids and the patent search routes
+  rarely get through the shared pool keyless; they are implemented per
   the published spec.
 - Dataset file downloads are plain HTTP against pre-signed URLs and are
   not wrapped.

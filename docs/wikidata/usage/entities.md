@@ -40,7 +40,8 @@ The output above trims the description, which ends with the years Douglas Adams 
 
 The id accepts `Q`, `P`, and `L` ids in any letter case, the wiki URL form, and the entity URL form. The prefix letter is required. A bare number such as `"42"` raises
 `ConfigurationError` because the entity type would be guessed, and `M`
-(MediaInfo) ids are rejected. An id the API rejects raises `NotFoundError`.
+(MediaInfo) ids are rejected. An id the API rejects, and an id it answers
+with a `missing` stub, raise `NotFoundError`.
 
 Pass entity parts with `select=` (mapped to the API's `props` parameter) and the remaining parameters through `params`:
 
@@ -65,7 +66,7 @@ small domesticated carnivorous mammal
 
 ## Get many entities in a batch
 
-`batch_get()` chunks ids at the API's limit of 50 per request and returns a dict keyed by the normalized id. An id the API answers with a `missing` stub, such as a deleted item, is absent from the dict. An id that makes the API reject the whole request (`no-such-entity`, for example an item number above the highest one) raises `NotFoundError`; use `iterate_ids(on_error="skip")` to drop such ids and keep the rest.
+`batch_get()` chunks ids at the API's limit of 50 per request and returns a dict keyed by the normalized id. An id that makes the API reject the whole request (`no-such-entity`, for example an item number above the highest one), and an id the successful answer omits or answers with a `missing` stub (a deleted item, an unknown lexeme), raise `NotFoundError` under the default `on_error="raise"`. With `on_error="skip"` the client leaves such ids out of the dict and records them in `failures`.
 
 ```python
 batch = await client.entities.batch_get(["Q42", "P31", "L1"], select=["labels"])
@@ -89,7 +90,7 @@ redirected entity stays in the result under the id you asked for, and its
 
 ## Iterate a long id list
 
-`iterate_ids()` walks an unbounded id list in order, 50 ids per request. Ids are normalized and deduplicated first. An unknown id raises `NotFoundError`; with `on_error="skip"` the client drops the id, repeats the request without it, and records it in `failures` with its error.
+`iterate_ids()` walks an unbounded id list in order, 50 ids per request. Ids are normalized and deduplicated first. An unknown id raises `NotFoundError`: that covers an id the API rejects with `no-such-entity` and an id the successful answer omits or answers with a `missing` stub, such as a deleted item. With `on_error="skip"` the client drops the id, repeats the request without a rejected one, and records it in `failures` with its error.
 
 ```python
 ids = ["Q42", "Q36600", "Q999999999", "P31", "L1"]

@@ -14,7 +14,7 @@ client = RxivClient()
 
 ## Look up where a preprint was published
 
-`get()` accepts both the preprint DOI and the published DOI, plus a `doi.org` or bioRxiv/medRxiv content page URL, and returns the link records. A DOI without a link raises `NotFoundError`.
+`by_doi()` accepts both the preprint DOI and the published DOI, plus a `doi.org` or bioRxiv/medRxiv content page URL, and returns the link records. A DOI without a link raises `NotFoundError`.
 
 ```python
 page = await client.published.search("2026-11-01", "2026-11-01")
@@ -29,9 +29,9 @@ print(
 10.64898/2026.03.19.712977 -> 10.1111/pce.71008 | Plant, Cell & Environment
 ```
 
-Note that `get()` sends the DOI you pass unchanged, so use a DOI the API
-resolves. BioRxiv posts from 2026 on carry new `10.64898/...` preprint DOIs,
-and some of those resolve only through the published DOI.
+`by_doi()` queries one DOI and does not fall back to the other form, so use
+a DOI the API resolves. bioRxiv posts from 2026 on carry new `10.64898/...`
+preprint DOIs, and some of those resolve only through the published DOI.
 
 ## List publications in a date window
 

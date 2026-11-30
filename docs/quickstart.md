@@ -156,8 +156,8 @@ The script prints:
 not found: 404 https://api.crossref.org/v1/works/10.1000%2Fdoes-not-exist?mailto=s.mok%40utwente.nl
 ```
 
-`mailto` carries the contact address from `CROSSREF_MAILTO` (here the one in
-this repository's own `.env`, so your URL shows your address). Crossref puts
+`mailto` carries the contact address from `CROSSREF_MAILTO`, so your URL shows
+your own address. Crossref puts
 requests with a contact address in a faster pool, so set it once in your
 environment and every Crossref call benefits. [Settings and
 credentials](guide/settings.md) lists the variable for each client.

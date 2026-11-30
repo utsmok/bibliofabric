@@ -5,7 +5,7 @@ title: "OpenAIRE upstream quirks"
 # Upstream quirks
 
 Behavior of the OpenAIRE and Scholexplorer services that the client works
-around or documents. All of these were observed against the live services.
+around or documents.
 
 ## V4 page_size, offset, and OR-list caps
 
@@ -62,26 +62,26 @@ colons in place.
 ## Only some fields are facetable
 
 The `facets` parameter of a V4 search rejects unknown or non-aggregatable
-fields with HTTP 400 ("Field 'x' is not facetable"). On 2026-11-29, `type`
-and `language` answered, while `result_hosts`, `best_oa_rights`,
-`publication_date`, and `country` answered 400. Facet field names are
+fields with HTTP 400 ("Field 'x' is not facetable"). `type`
+and `language` answer, while `result_hosts`, `best_oa_rights`,
+`publication_date`, and `country` answer 400. Facet field names are
 distinct from filter field names, and a rejected field fails the whole
 request.
 
 ## The `funder` project filter needs the full id form
 
-On 2026-11-29, `filter=funder:EC` answered zero rows for quantum projects,
-while `filter=funder_short_name:EC` answered 1,720. The `funder` field
+`filter=funder:EC` answers zero rows for quantum projects,
+while `filter=funder_short_name:EC` answers 1,720. The `funder` field
 matches the full grant identifier form; use `funder_short_name` for the
 short name of a funder such as the European Commission.
 
 ## The V4 datasources `type` and `jurisdiction` filters return zero rows
 
-On 2026-11-29, `filter=type:aggregator::pubsrepository::unknown`,
+`filter=type:aggregator::pubsrepository::unknown`,
 `filter=type:pubsrepository::journal`, and
-`filter=jurisdiction:Governmental` all answered zero rows for queries whose
-unfiltered hits carried exactly those values, while `filter=country:NL` and
-plain queries worked. Combine a query with `country` (or another filter you
+`filter=jurisdiction:Governmental` all answer zero rows for queries whose
+unfiltered hits carry exactly those values, while `filter=country:NL` and
+plain queries work. Combine a query with `country` (or another filter you
 have verified) instead of `type` or `jurisdiction`.
 
 ## Scholexplorer sends no rate-limit headers

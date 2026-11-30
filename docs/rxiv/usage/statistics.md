@@ -17,7 +17,7 @@ client = RxivClient()
 
 ## Content statistics
 
-The monthly list reaches back to 2013 (156 months when we ran this on 2026-11-29). Counts arrive as strings on some routes and blank or `NA` markers where a month has no data; the model coerces the counts to `int` and maps the markers to `None`.
+The monthly list reaches back to 2013. Counts arrive as strings on some routes and blank or `NA` markers where a month has no data; the model coerces the counts to `int` and maps the markers to `None`.
 
 ```python
 stats = await client.statistics.content("m")

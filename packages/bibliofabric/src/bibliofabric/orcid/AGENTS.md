@@ -42,7 +42,7 @@ operations on record-bound views are disabled with
 `records.expanded_search()`. `batch_get` is disabled through
 `batch_size = 0`.
 
-## Upstream facts (verified 2026-11-27, about 48 paced requests)
+## Upstream facts
 
 - The models keep the API's own field names and wrappers. `Title.text` is
   the one convenience property: it reads `title.title.text` (a work's main
@@ -53,8 +53,8 @@ operations on record-bound views are disabled with
   answers 406 on the public API.
 - `/{orcid}/biography` and `/{orcid}/emails` answer 404 (error code 9041)
   when the record has none. Empty lists such as keywords and peer-reviews
-  answer 200 with an empty list. An unused section such as distinctions
-  answered 404 in one run and 200 with an empty group in another; the
+  answer 200 with an empty list. An unused section such as distinctions can
+  answer 404 or 200 with an empty group; the
   section readers therefore turn any 404 into `None`.
 - Single-item routes use the singular segment (`/{orcid}/work/1234`); the
   plural segment (`/{orcid}/works/1234`) answers the same body.
@@ -63,8 +63,8 @@ operations on record-bound views are disabled with
   holds a duplicate cluster list, and each cluster holds the summaries
   ORCID considers the same review. Research resources use
   `group[].research-resource-summary[]`. Both shapes follow
-  `activities-3.0.xsd` in the `ORCID/orcid-model` repository (checked
-  2026-11-28), which is the schema reference when a fixture has no live
+  `activities-3.0.xsd` in the `ORCID/orcid-model` repository, which is the
+  schema reference when a fixture has no
   data for a section.
 - `/expanded-search/` answers `{"expanded-result": [...], "num-found": N}`;
   `start` past the total answers `{"expanded-result": null, "num-found": N}`.
@@ -75,8 +75,8 @@ operations on record-bound views are disabled with
   callers and 24 for the member API, with a burst of 40 and a 503 above the
   burst. Daily quotas are 25,000 reads per IP anonymously and 100,000 per
   client id for the public API. The client defaults to 4 requests per second.
-- The credentials in the repo `.env` are public API credentials: the member
-  API answers 403 on `https://api.orcid.org/v3.0/{orcid}/record`, so it is
+- Public API credentials do not read the member API: it
+  answers 403 on `https://api.orcid.org/v3.0/{orcid}/record`, so it is
   not wrapped. `ORCID_CLIENT_ID` and `ORCID_CLIENT_SECRET` mint a
   `/read-public` token through `ClientCredentialsAuth` (form-post client
   authentication); `ORCID_ACCESS_TOKEN` takes precedence. Test settings

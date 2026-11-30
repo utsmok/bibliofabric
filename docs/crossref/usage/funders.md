@@ -32,7 +32,7 @@ funder: National Science Foundation works: 464837
 
 ## Search funders
 
-The route accepts `query` plus the `location` filter; `sort` and `select` raise `ConfigurationError` client-side. The `location` filter takes a case-sensitive country name, but on 2026-11-29 it returned zero results for every value we probed, including `Netherlands`, while plain queries matched. Prefer queries until that changes:
+The route accepts `query` plus the `location` filter; `sort` and `select` raise `ConfigurationError` client-side. The `location` filter takes a case-sensitive country name, but it returns zero results for every value, including `Netherlands`, while plain queries match. Prefer queries until that changes:
 
 ```python
 page = await client.funders.search(query="netherlands university", page_size=3)

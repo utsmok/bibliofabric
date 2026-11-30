@@ -4,9 +4,8 @@ title: "ORCID upstream quirks"
 
 # Upstream quirks
 
-Findings from about 48 paced requests against the live ORCID Public API
-v3.0 on 2026-11-27, a second small run on 2026-11-28 and 2026-11-29 while
-the doc examples were recorded, and the references: the
+This page lists where the ORCID Public API v3.0 behaves differently from
+its documentation. The references are the
 [Public API guide](https://info.orcid.org/documentation/integration-guide/public-api/),
 the [swagger document](https://pub.orcid.org/v3.0/), and the
 [usage limits page](https://info.orcid.org/ufaqs/what-are-the-api-limits/).
@@ -29,13 +28,14 @@ noted.
 - `/{orcid}/biography` answers 404 with error code 9041 ("Biography for
   the given record is null") when the record has no biography.
   `/{orcid}/emails` answers 404 the same way when the record has no
-  public email. Both readers return `None`; both behaviors were seen
-  again on 2026-11-29 with record `0000-0002-1694-233X`.
+  public email. Both readers return `None`; record
+  `0000-0002-1694-233X` has neither a public biography nor a public
+  email.
 - Empty lists differ: keywords, peer-reviews, and addresses answer 200
   with an empty list for the same record.
-- An unused activities section was inconsistent across runs.
-  `/{orcid}/distinctions` answered 404 in the study run and 200 with an
-  empty `affiliation-group` in a later run on the same day. Every section
+- An unused activities section is inconsistent.
+  `/{orcid}/distinctions` can answer 404 or 200 with an
+  empty `affiliation-group` for the same record. Every section
   reader therefore treats 404 as an empty section (`None`), and callers
   should handle both shapes.
 
@@ -55,7 +55,7 @@ noted.
   `group[].peer-review-group[].peer-review-summary[]`. Each
   `peer-review-group` entry is a duplicate cluster whose
   `peer-review-summary` list holds the summaries ORCID considers the same
-  review (`activities-3.0.xsd`, checked 2026-11-28). Research resources
+  review, per `activities-3.0.xsd`. Research resources
   use `group[].research-resource-summary[]`. The section models keep the
   nesting, and `put_codes()` walks it.
 - `display-index` is a number in person elements and a string in activity
@@ -64,8 +64,8 @@ noted.
   block with `source-orcid` and/or `source-client-id`, so provenance
   survives grouping.
 - All iD-carrying methods accept the URL form, the compact 16-digit form,
-  and the bare hyphenated iD; the API answered all three with the same
-  record on 2026-11-29.
+  and the bare hyphenated iD; the API answers all three with the same
+  record.
 
 ## Search
 
@@ -89,15 +89,13 @@ noted.
   the burst. Daily quotas are 25,000 reads per IP address anonymously
   and 100,000 per client id for the public API. `bibliofabric.orcid`
   defaults to 4 requests per second.
-- The credentials in the repository `.env` are public API credentials.
-  The member API answered 403 (`"error": "forbidden"`) for both on a
-  read of `https://api.orcid.org/v3.0/{orcid}/record` on 2026-11-27 and
-  2026-11-28, so the member API is not wrapped.
+- Public API credentials do not read the member API: a read of
+  `https://api.orcid.org/v3.0/{orcid}/record` on the member host answers
+  403 (`"error": "forbidden"`), so the member API is not wrapped.
 - The client-credentials grant at `https://orcid.org/oauth/token` with
   scope `/read-public` and the client id and secret in the form body
   mints a token (HTTP 200), which `bibliofabric.orcid` does when
-  `ORCID_CLIENT_ID` and `ORCID_CLIENT_SECRET` are set (verified live on
-  2026-11-28).
+  `ORCID_CLIENT_ID` and `ORCID_CLIENT_SECRET` are set.
 
 ## Bulk data
 

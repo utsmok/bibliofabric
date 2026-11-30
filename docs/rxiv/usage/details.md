@@ -43,7 +43,9 @@ print(page.total, "|", page.results[0].title[:60])
 `iterate()` yields every version in the window, one page of 30 per request, and `collect()` gathers them into a list bounded by `limit`:
 
 ```python
-preprints = await client.details.collect("medrxiv", "2026-11-01", "2026-11-01", limit=3)
+preprints = await client.details.collect(
+    "2026-11-01", "2026-11-01", server="medrxiv", limit=3
+)
 print([(p.doi, p.category, p.published_doi) for p in preprints])
 ```
 

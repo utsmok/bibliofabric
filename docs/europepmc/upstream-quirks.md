@@ -4,11 +4,11 @@ title: "Europe PMC upstream quirks"
 
 # Upstream quirks
 
-Findings from about 70 requests against the live Europe PMC services on
-2026-11-27, with the [RESTful web service documentation](https://europepmc.org/RestfulWebService),
+This page lists where the Europe PMC services behave differently from
+their documentation. The references are the [RESTful web service documentation](https://europepmc.org/RestfulWebService),
 the OpenAPI document at `https://www.ebi.ac.uk/europepmc/webservices/rest/v3/api-docs`,
 the [annotations API page](https://europepmc.org/AnnotationsApi), and the
-[grants API page](https://europepmc.org/GristAPI) as references. Where a
+[grants API page](https://europepmc.org/GristAPI). Where a
 quirk affects bibliofabric.europepmc, the behavior of the client is noted.
 
 ## Search
@@ -23,8 +23,8 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   `PDATE`, `AUTHOR_ID`, and `RELEVANCE`. The `query=... sort_cited:y` spelling
   from the documentation also works.
 - `synonym=true|false` is echoed in the request envelope.
-- A search can take several seconds; one `SRC:PMC AND OPEN_ACCESS:Y` search
-  took about ten seconds. The client timeout default of 30 seconds covers it.
+- A search can take several seconds; a `SRC:PMC AND OPEN_ACCESS:Y` search
+  can take about ten seconds. The client timeout default of 30 seconds covers it.
 - The search service answers transient HTTP 503 (`Search service is
   temporarily unavailable`) for some requests. The framework retry policy
   retries it.
@@ -59,26 +59,26 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   and `pageSize`.
 - `evaluations/{source}/{id}` returns `evaluationList.evaluation`, empty for
   most articles.
-- These routes do not exist in the current service (all answer 404 on
-  2026-11-27, and none appears in the OpenAPI document): `comments`,
+- These routes do not exist in the current service (all answer 404, and
+  none appears in the OpenAPI document): `comments`,
   `correctionsAndErratum`, and `textMinedTerms` (with or without a type
   suffix). Comments and corrections are part of the core record
   (`commentCorrectionList`); text-mined terms moved to the annotations API.
 - The `/preprint/{source}/{id}` routes that older documentation lists
   (`fullTextXML`, `annotations`, `supplementaryFiles`, `references`,
-  `citations`, `databaseLinks`, `datalinks`, `labsLinks`) all answer 404
-  (verified 2026-11-27). A preprint record is available through
+  `citations`, `databaseLinks`, `datalinks`, `labsLinks`) all answer 404.
+  A preprint record is available through
   `/article/PPR/{id}`, and `/{id}/supplementaryFiles` works for a preprint
   id. `/article/PPR/{id}/references` answers 404, and `/{id}/fullTextXML`
   answers 500 for a preprint id.
 
-## The POST search and the status monitor (verified 2026-11-27)
+## The POST search and the status monitor
 
 - `POST /searchPOST` is the GET search with the parameters
   (`query`, `resultType`, `synonym`, `cursorMark`, `pageSize`, `sort`,
   `format`) in an `application/x-www-form-urlencoded` body. Without
   `format=json` in the body the route answers XML. `cursorMark` paging works
-  identically (verified with a two-page walk). bibliofabric.europepmc wraps it as
+  the same way on the route. bibliofabric.europepmc wraps it as
   `search_post()` and `iterate_post()`.
 - `POST /status-update-search` takes `Content-Type: application/json` with a
   body `{"ids": [{"src": "PPR", "extId": "PPR324115"}, ...]}` and answers
@@ -89,9 +89,9 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   `links` (`SELF`, `PUBLISHED_ARTICLE`; the `href` values can start with
   `"null"`, as in `nullMED/35166174`).
 - The route returns data only for articles the status monitor tracks.
-  8 requests over 2026-11-27: 25 recent `PPR` records and 40 random `PMC`
-  records answered 0 updates; 30 `PPR` records from 2020 answered 14 with
-  updates (preprints that received a published version). Recent preprints
+  Recent `PPR` records and random `PMC` records answer 0 updates; `PPR`
+  records from 2020 answer updates for the preprints that received a
+  published version. Recent preprints
   and journal articles do not carry updates, so an empty
   `articlesWithStatusUpdate` is a normal answer, not an error.
   bibliofabric.europepmc wraps it as `client.articles.status_updates()`.
@@ -109,7 +109,7 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
 - `annotationsByProvider` rejects unknown provider names with 400 and lists
   the valid names in the error message.
 - `annotationsBySectionAndOrType` without any filter returns the whole
-  annotation store (a test request with only `section=Methods` answered
+  annotation store (a request with only `section=Methods` answers
   about 24 MB). The client requires `annotation_type`, `annotation_sub_type`,
   or `section`.
 
@@ -125,26 +125,25 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
 - The answer keys are PascalCase (`HitCount`, `Request`, `RecordList`) and
   `HitCount` is a JSON string.
 
-## Findings from 2026-11-29
-
-All findings in this section were observed live on 2026-11-29.
+## Supplementary files, grants queries, and misses
 
 - `supplementaryFiles` answers HTTP 406 to `Accept:
   application/octet-stream`, and serves the ZIP bundle to `Accept:
   application/zip`, to `*/*`, and to a request without an `Accept` header.
   `supplementary_files()` therefore sends `Accept: application/zip`.
-- `ga:Wellcome Trust`, the field query the grants API documentation
-  suggests, answered `HitCount: "0"`, while free-text queries such as
-  `malaria` answered 1739. The `ga:` field query does not match grants
-  with the live service.
-- Grist pages repeat grant records inside a page: the first `malaria`
-  page carried the grant `346897` three times. The client passes records
+- The `ga:Wellcome Trust` field query, which the grants API documentation
+  suggests, answers `HitCount: "0"`, while free-text queries such as
+  `malaria` match. The `ga:` field query does not match grants.
+- Grist pages repeat grant records inside a page: a `malaria` page can
+  carry the grant `346897` three times. The client passes records
   through unchanged.
 - A miss on `GET /article/{source}/{id}` does not answer 404: an unknown
-  source code (`XXX:123`) and an unknown PubMed id (`MED:999999999`)
-  answer HTTP 200, with an `errCode`/`errMsg` payload and an empty record
-  respectively. `ArticlesResource.get()` raises `ValidationError` for both;
-  only the XML routes answer 404 and raise `NotFoundError`.
+  id (`MED:999999999`) answers HTTP 200 with an empty record, and an
+  unknown source code (`XXX:123`) answers HTTP 200 with an
+  `errCode`/`errMsg` payload. `articles.get()` and `preprints.get()`
+  raise `NotFoundError` for an unknown id, and `exists()` returns `False`
+  for it; an unknown source code raises `ValidationError`. Only the XML
+  routes answer 404 and raise `NotFoundError` on the route level.
 
 ## Rate limits
 

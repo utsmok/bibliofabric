@@ -4,7 +4,7 @@ title: "ISSN Portal: Title Word Abbreviations"
 
 # Title Word Abbreviations
 
-The list of Title Word Abbreviations lives at `https://portal.issn.org/ltwa`. The page renders one HTML table per request, so `client.ltwa` reads that table with the standard library. The resource is a scrape of a public page, not a machine-readable API. The Portal's own `/ltwa-export` CSV route answered 502 Bad Gateway when probed on 2026-11-27 and is not wrapped.
+The list of Title Word Abbreviations lives at `https://portal.issn.org/ltwa`. The page renders one HTML table per request, so `client.ltwa` reads that table with the standard library. The resource is a scrape of a public page, not a machine-readable API. The Portal's own `/ltwa-export` CSV route answers 502 Bad Gateway and is not wrapped.
 
 ```python
 import asyncio

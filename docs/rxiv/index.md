@@ -72,13 +72,13 @@ When to prefer which client is covered in [async and sync](../guide/async-sync.m
 
 ## What the client offers
 
-These routes page by an offset in the path, so they do not use the generic `search(query=...)` interface; each resource documents its own arguments. `details`, `published`, and `funders` also have `collect()`, which gathers `iterate()` output into a list bounded by `limit`. The generic `first`, `count`, and `batch_get` operations do not exist on these resources, because the API has no count route and no batch id lookup.
+These routes page by an offset in the path, so they do not use the generic `search(query=...)` interface; each resource documents its own arguments. `details`, `published`, and `funders` also have `collect()`, which gathers `iterate()` output into a list bounded by `limit`. None of these resources has `batch_get`, because the API has no batch id lookup; `details`, `published`, and `funders` have `first()` and `count()`, and `statistics` returns plain lists.
 
 | Attribute | Returns | Methods |
 |---|---|---|
-| `client.details` | `Preprint` | `get(doi, server=)`, `search(server, start, end, cursor=, category=)`, `iterate(...)`, `collect(...)`, `recent(server, posts= or days=)` |
-| `client.published` | `PublishedArticle` | `by_doi(doi, server=)`, `search(start, end, cursor=)`, `iterate(...)`, `collect(...)`, `first(...)`, `count(...)`, `search_by_publisher(prefix, start, end)`, `iterate_by_publisher(...)`, `search_biorxiv(start, end)`, `iterate_biorxiv(...)`, `recent(posts= or days=)` |
-| `client.funders` | `Preprint` | `search(server, ror_id, start, end, category=)`, `iterate(...)`, `collect(...)` |
+| `client.details` | `Preprint` | `by_doi(doi, server=)`, `search(start, end, server=, cursor=, category=)`, `iterate(...)`, `collect(...)`, `first(...)`, `count(...)`, `recent(server, posts= or days=, category=)` |
+| `client.published` | `PublishedArticle` | `by_doi(doi, server=)`, `search(start, end, server=, cursor=)`, `iterate(...)`, `collect(...)`, `first(...)`, `count(...)`, `search_by_publisher(prefix, start, end, cursor=)`, `iterate_by_publisher(...)`, `search_biorxiv(start, end, cursor=)`, `iterate_biorxiv(...)`, `recent(posts= or days=)` |
+| `client.funders` | `Preprint` | `search(ror_id, start, end, server=, cursor=, category=)`, `iterate(...)`, `collect(...)`, `first(...)`, `count(...)` |
 | `client.statistics` | `ContentStatistic` / `UsageStatistic` | `content(interval)`, `usage(server, interval)` |
 
 `server` is `biorxiv` or `medrxiv` everywhere. Dates are `YYYY-MM-DD` strings or `date` and `datetime` objects. `by_doi()` accepts the preprint DOI and, on `published`, the journal DOI too; the DOI may be pasted as a `doi.org` URL or as the content page URL of bioRxiv or medRxiv (for example `https://www.biorxiv.org/content/10.1101/339747v1.full`), version suffix included. A content URL names its server, so the `server` argument of `by_doi()` may stay unset; without it the DOI is looked up on bioRxiv. The helpers `date_range()` and `server_segment()` build path segments if you need them.

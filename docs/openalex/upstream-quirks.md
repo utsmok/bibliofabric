@@ -4,7 +4,7 @@ title: "OpenAlex upstream quirks"
 
 # Upstream quirks
 
-Findings from verifying the live OpenAlex API against its OpenAPI spec and documentation in June 2026. Where a mismatch affects OpenAlex, the workaround is noted. All reproduction URLs worked without an API key at the time.
+Behavior of the live OpenAlex API that differs from its [OpenAPI spec](https://developers.openalex.org/api-reference/openapi.json) and documentation. Where a mismatch affects OpenAlex, the workaround is noted.
 
 ## The OpenAPI spec is stale; the live API is ground truth
 
@@ -32,7 +32,7 @@ OpenAlex's models use `extra="allow"` everywhere, so fields that are missing fro
 
 ## The /links endpoint only answers queries that name a work
 
-On 2026-11-29, `/links` without `filter=origin:` or `filter=target:` returned
+`/links` without `filter=origin:` or `filter=target:` returns
 HTTP 400 ("Name a work ..."). `group_by` and `sample` are rejected even when
 combined with the filter, and `/links/{id}` returns 404 ("OpenAlex ID format
 not recognized") because link records carry no `id` field at all. The client
@@ -129,11 +129,11 @@ status = await client.rate_limit()
 print(status.rate_limit.daily_remaining_usd)
 ```
 
-`rate_limit()` reads the key from settings and never stores the echoed key value. Every HTTP response also updates `client._last_rate_limit_headers` with any `x-ratelimit-*` headers returned by OpenAlex.
+`rate_limit()` reads the key from settings and never stores the echoed key value. Every HTTP response also updates `client.last_rate_limit_headers` with any `x-ratelimit-*` headers returned by OpenAlex.
 
 #### Credit and cost headers
 
-Every response tells you what the request cost and what is left of the daily budget. `client._last_rate_limit_headers` holds these headers from the most recent response, with lower-case names and string values. OpenAlex sent the following headers on 2026-11-28:
+Every response tells you what the request cost and what is left of the daily budget. `client.last_rate_limit_headers` holds these headers from the most recent response, with lower-case names and string values. OpenAlex sends the following headers:
 
 | Header | Meaning | Example |
 |---|---|---|
@@ -147,13 +147,13 @@ Every response tells you what the request cost and what is left of the daily bud
 | `x-ratelimit-onetime-remaining` | Remaining one-time credits. | `0` |
 | `x-ratelimit-reset` | Seconds until the budget resets at UTC midnight. | `77578` |
 
-OpenAlex also lists `X-RateLimit-Credits-Required` and `X-RateLimit-Cost-Required-USD` in `Access-Control-Expose-Headers`. They were absent from successful responses; the names suggest that they report the price of a request that the budget cannot cover.
+OpenAlex also lists `X-RateLimit-Credits-Required` and `X-RateLimit-Cost-Required-USD` in `Access-Control-Expose-Headers`. They are absent from successful responses; the names suggest that they report the price of a request that the budget cannot cover.
 
 Read the cost of each request after it returns:
 
 ```python
 page = await client.works.search({"publication_year": 2024})
-headers = client._last_rate_limit_headers
+headers = client.last_rate_limit_headers
 print(headers.get("x-ratelimit-cost-usd"), headers.get("x-ratelimit-remaining-usd"))
 ```
 
@@ -165,7 +165,7 @@ The client spaces requests at a default of 10 per second with at most 5 concurre
 
 ### Keyless 401s
 
-The most common 401 is cursor paging without a key. OpenAlex replaces the opaque upstream body with an `AuthError` that names the fix. Get a free key and set `OPENALEX_API_KEY`, or pass `api_key=` to `OpenAlexClient`. A keyed client keeps the upstream message. We saw this message on 2026-11-29 from a keyless client that iterated past its first page:
+The most common 401 is cursor paging without a key. OpenAlex replaces the opaque upstream body with an `AuthError` that names the fix. Get a free key and set `OPENALEX_API_KEY`, or pass `api_key=` to `OpenAlexClient`. A keyed client keeps the upstream message. A keyless client that iterates past its first page gets this message:
 
 ```text
 OpenAlex rejected this request with 401. Keyless access cannot use cursor paging past the

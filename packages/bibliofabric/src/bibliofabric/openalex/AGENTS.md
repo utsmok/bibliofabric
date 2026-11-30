@@ -20,7 +20,7 @@ OpenAlexClient / OpenAlexSyncClient   # _async/client.py -> _sync/client.py
 | `_sync/*.py` | Generated sync twins from `_async/*.py` via `scripts/unasync.py`; never edit by hand. |
 | `filters.py` | Pydantic filter models (including `LocationsFilters` and `LinksFilters`); dot-notation aliases, `extra="allow"`, widened sequence/range types. Deprecated/paid filters deliberately absent. |
 | `unwrapper.py` | `OpenAlexUnwrapper`: `meta.count`/`meta.next_cursor`, flattens `meta` into `Page.meta`, keeps envelope extras (e.g. `group_by` buckets). |
-| `config.py` | `OpenAlexSettings(BaseApiSettings)`, env prefix `OPENALEX_`, `.env` support, `get_settings()` cached. Declares OpenAlex limiter defaults (`max_requests_per_second=10.0`, `max_concurrency=5`, `rate_limits={"semantic": 1.0}`) directly; `api_key` uses `repr=False`. |
+| `config.py` | `OpenAlexSettings(BaseApiSettings)`, env prefix `OPENALEX_`, `.env` support. Declares OpenAlex limiter defaults (`max_requests_per_second=10.0`, `max_concurrency=5`, `rate_limits={"semantic": 1.0}`) directly; `api_key` uses `repr=False`. |
 | `_helpers.py` | `reconstruct_abstract` (inverted index → text), re-exported from `bibliofabric.openalex`. |
 | `models/` | Pydantic v2 entity models, `extra="allow"`, SafeList/SafeStr from bibliofabric. |
 

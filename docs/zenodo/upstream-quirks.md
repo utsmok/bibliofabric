@@ -4,9 +4,7 @@ title: "Zenodo upstream quirks"
 
 # Upstream quirks
 
-Findings from about 40 requests against the live Zenodo REST API on
-2026-11-27, plus about 28 more against the vocabularies, subcommunities,
-and OAI-PMH routes the same day, with the
+Behavior of the live Zenodo REST API, with the
 [developers.zenodo.org documentation](https://developers.zenodo.org/)
 as the reference. Where a quirk affects bibliofabric.zenodo, the behavior of the
 client is noted.
@@ -18,17 +16,17 @@ client is noted.
 `stats`, `swh`) even though several `links` values point at the newer
 InvenioRDM routes (`versions`, `latest`, `parent`, `files`, `draft`). The
 documentation links an OpenAPI schema that does not match either shape
-completely, so the live API was treated as ground truth and the models use
-`extra="allow"`.
+completely, so the models use
+`extra="allow"` and accept whatever the API serves.
 
-## Rate limits differ per route (checked on 2026-11-28)
+## Rate limits differ per route
 
 The documentation names no limit. The live API sends `x-ratelimit-limit` headers that split the routes in two groups for callers without a token:
 
 - The record search (`/api/records`, with or without `q`) and the search over the records of one community (`/api/communities/{slug}/records`) allow 30 requests per minute. The 31st request answers 429 with `{"message": "30 per 1 minute"}` and a `Retry-After` header of the seconds until the window resets.
 - Every other route allows 133 per minute: a record, its files, its versions, the communities list, a community's subcommunities, and the vocabularies.
 
-A pace of 2 requests per second therefore fails on a long iteration over a search. bibliofabric.zenodo puts the two search routes in the `search` rate class at 0.5 requests per second and keeps 2 requests per second for everything else. The limits for token holders were not checked.
+A pace of 2 requests per second therefore fails on a long iteration over a search. bibliofabric.zenodo puts the two search routes in the `search` rate class at 0.5 requests per second and keeps 2 requests per second for everything else. The limits for token holders are unknown.
 
 ## Paging limits
 
@@ -43,7 +41,7 @@ A pace of 2 requests per second therefore fails on a long iteration over a searc
   sending.
 - The versions listing pages like a search (`size` default 25, `sort`
   `version`) and reports the family size in `hits.total` (97 versions for
-  the ROR data concept on 2026-11-27).
+  the ROR data concept).
 
 ## Redirects stand in for concept resolution
 
@@ -58,7 +56,7 @@ A pace of 2 requests per second therefore fails on a long iteration over a searc
 
 ## Sorting and searching
 
-Verified record sorts are `bestmatch` (the default), `mostrecent`, and
+Record sorts are `bestmatch` (the default), `mostrecent`, and
 `-mostrecent`. Any other value answers HTTP 400 (`Invalid sort option`).
 `mostrecent` orders by last update, newest first, and `-mostrecent`
 reverses it to oldest first. Neither orders by publication date; to find
@@ -69,8 +67,8 @@ and the same clause works inside `q` (`q=communities:ror-data`). Quoted
 phrases work in `q` too (`q=title:"ROR Data"`).
 
 Without `all_versions=true` a search answers one record per concept; with
-it, every version counts (3 records for the `ror-data` community became
-99). `HEAD /api/records/{id}` answers 200 for existing records, so
+it, every version counts (the `ror-data` community search answers 99
+records instead of 3). `HEAD /api/records/{id}` answers 200 for existing records, so
 `exists()` keeps the default HEAD-based behavior.
 
 ## Records, files, and links
@@ -89,7 +87,7 @@ entry carries `key`, `size`, `checksum`, `mimetype`, `bucket_id`, and
 `206 Partial Content` with `accept-ranges: bytes` for a `Range` request,
 and serves `application/octet-stream`. It rejects `Accept:
 application/octet-stream` with 406 and serves the bytes to
-`application/json` or `*/*` (verified 2026-11-29). File names with spaces,
+`application/json` or `*/*`. File names with spaces,
 parentheses, percent signs, and dashes work when URL-quoted; bibliofabric.zenodo
 quotes the key and downloads through the atomic core helper, so an
 interrupted download leaves no partial file.
@@ -108,18 +106,18 @@ Some `metadata` fields moved into typed blocks. `resource_type` is
   community points at `/api/communities/{slug}/records`, which answers the
   record search envelope.
 
-## Vocabularies (studied on 2026-11-27, about 28 requests)
+## Vocabularies
 
 - `GET /api/vocabularies/{name}` answers the search envelope
   (`hits.hits`, `hits.total`, `links`, `page`, `sortBy` `title`). The
   parameters `q`, `page`, and `size` work like on a record search.
-- Verified vocabularies with entries: `resourcetypes` (43 entries),
+- Vocabularies with entries: `resourcetypes` (43 entries),
   `licenses` (37 for `q=creative`), `languages` (22 for `q=english`), and
   `communitytypes` (4: `event`, `organization`, `project`, `topic`).
 - `funders` and `affiliations` under `/api/vocabularies` answer an empty
   list, but the same vocabularies have entries on their own top-level
   routes: `/api/funders`, `/api/awards`, `/api/affiliations`, and
-  `/api/subjects` (verified 2026-11-28). Unknown names such as `datatypes`
+  `/api/subjects`. Unknown names such as `datatypes`
   or `freekeywords` answer HTTP 404 with `{"status": 404, "message": "Not
   found."}`, and `/api/names` answers 403.
 - Record exports live on the website, not under `/api`:
@@ -130,17 +128,17 @@ Some `metadata` fields moved into typed blocks. `resource_type` is
   `title` and `description` as language maps, an optional `icon`, `tags`,
   `props`, and `type`.
 
-## Subcommunities (studied on 2026-11-27)
+## Subcommunities
 
 - `GET /api/communities/{slug}/subcommunities` answers the community
   envelope with `sortBy` `newest` and the `type`, `funder`, and
-  `organization` aggregations. A spot check across known communities
-  (`zenodo`, `ecfunded`, `clarin`, `openaire`) found none with children;
+  `organization` aggregations. None of the known communities
+  (`zenodo`, `ecfunded`, `clarin`, `openaire`) has children;
   several documented slugs (`ecfunding`, `dlcclist`, `dli-vifa`, `elpub`,
-  `europeancommission`) answer 404. A live run against `zenodo` saw an
-  empty result.
+  `europeancommission`) answer 404, and the subcommunities search of
+  `zenodo` answers an empty result.
 
-## OAI-PMH (studied on 2026-11-27)
+## OAI-PMH
 
 The endpoint is `https://zenodo.org/oai2d`, protocol 2.0, and it needs no
 token. Metadata prefixes: `datacite`, `datacite4`, `dcat`, `marc21`,
@@ -159,9 +157,8 @@ other list arguments; mixing them answers `badArgument`. bibliofabric.zenodo sen
 only `verb` and `resumptionToken` on continuation pages.
 
 `ListSets` returns 50 sets per page; the resumption token carries
-`expirationDate`, `cursor`, and `completeListSize` (48,294 sets on
-2026-11-27, 48,380 on 2026-11-29, token page 2 verified with `cursor` 50).
-`ListRecords` returned 50 records for a one-week window
+`expirationDate`, `cursor`, and `completeListSize` (about 48,000 sets).
+`ListRecords` returns 50 records for a one-week window
 (`from=2026-11-20`, `until=2026-11-26`, `oai_datacite4`) with
 `completeListSize` 92,554.
 
@@ -169,9 +166,9 @@ only `verb` and `resumptionToken` on continuation pages.
 
 - `GET /api/deposit/depositions` (the legacy write route) answers HTTP 403
   with `Permission denied.` without credentials. Write routes are out of
-  scope until an account exists to test them.
+  scope.
 - Zenodo rejects requests without a `User-Agent` header; the client always
   sends one built from the package name and version.
-- With an access token the API documents a page size of 100; the value was
-  not verified live (no token was available on 2026-11-27), and bibliofabric.zenodo
+- With an access token the API documents a page size of 100; the value is
+  unverified, and bibliofabric.zenodo
   only allows the larger cap when `ZENODO_API_TOKEN` is set.

@@ -32,7 +32,7 @@ grant: 346897 Wellcome Trust
 person: Masiga
 ```
 
-The route pages with `page` and has no page-size parameter; each page carries a fixed number of records, and the upstream repeats some records inside a page. `iterate()` walks pages until the record list empties and yields `GrantRecord` objects one by one; `limit` bounds the number of records, `limit=0` sends no request, and a negative `limit` raises `ConfigurationError`.
+The route pages with `page` and has no page-size parameter; each page carries a fixed number of records, and the upstream repeats some records inside a page. `iterate()` walks pages until the record list empties and yields `GrantRecord` objects one by one; `limit` bounds the number of records, `limit=0` sends no request, and a negative `limit` raises `ConfigurationError`. `count()` returns the `hitCount` without fetching records, `first()` returns the first `GrantRecord` or `None`, and `collect()` gathers every record into a list.
 
 ```python
 count = 0
@@ -49,7 +49,7 @@ grant: 346897 Wellcome Trust
 iterated: 3
 ```
 
-The repeated id comes from the upstream page. The Grist service lists the same grant record more than once inside a page, and the client passes records through unchanged. On 2026-11-29 the field query `ga:Wellcome Trust`, which older documentation suggests, answered `HitCount: "0"`, while free-text queries such as `malaria` worked; see [upstream quirks](upstream-quirks.md).
+The repeated id comes from the upstream page. The Grist service lists the same grant record more than once inside a page, and the client passes records through unchanged. The field query `ga:Wellcome Trust`, which older documentation suggests, answers `HitCount: "0"`, while free-text queries such as `malaria` work; see [upstream quirks](upstream-quirks.md).
 
 ## Profile a query
 
@@ -74,11 +74,11 @@ profile: PMC 0
 profile: PPR 0
 ```
 
-The query is a Europe PMC query string, usually an author query such as `'AUTH:"Kucsko G"'` or a grant query. `profile_type` accepts `all` (the default), `lite`, or `core`, and `synonym=True` expands query terms with MeSH synonyms. `client.profiles.fields()` and `client.articles.index_terms()` both read the searchable index terms, 143 of them on 2026-11-29; `fields()` returns the typed `FieldsResponse` and `index_terms()` the bare term list.
+The query is a Europe PMC query string, usually an author query such as `'AUTH:"Kucsko G"'` or a grant query. `profile_type` accepts `all` (the default), `lite`, or `core`, and `synonym=True` expands query terms with MeSH synonyms. `client.profiles.fields()` and `client.articles.index_terms()` both read the searchable index terms; `fields()` returns the typed `FieldsResponse` and `index_terms()` the bare term list.
 
 ## Search preprints only
 
-Europe PMC indexes preprints under the `PPR` source. `client.preprints` is the article resource scoped to that source. It wraps every query in `SRC:PPR AND (...)`, with the caller query parenthesized so that its `OR` branches stay inside the scope. Every entry point applies the scope, including `count()`, `search_post()`, and `iterate_post()`. `get()` and `exists()` fetch a single preprint through the article route with the `PPR` source; the id accepts `PPR1380554`, `PPR:PPR1380554`, `PPR/PPR1380554`, or a copied Europe PMC preprint URL, and a combined id with another source raises `ConfigurationError` that names `client.articles.get()`. `batch_get()` raises `ConfigurationError` naming `get()`, because no route returns many preprints at once.
+Europe PMC indexes preprints under the `PPR` source. `client.preprints` is the article resource scoped to that source. It wraps every query in `SRC:PPR AND (...)`, with the caller query parenthesized so that its `OR` branches stay inside the scope. Every entry point applies the scope, including `count()`, `search_post()`, and `iterate_post()`. `get()` and `exists()` fetch a single preprint through the article route with the `PPR` source; the id accepts `PPR1380554`, `PPR:PPR1380554`, `PPR/PPR1380554`, or a copied Europe PMC preprint URL, and a combined id with another source raises `ConfigurationError` that names `client.articles.get()`. `batch_get()` raises `ConfigurationError` naming `get()`, because no route returns many preprints at once. `get()` raises `NotFoundError` for an unknown id, and `exists()` returns `False` for it. The inherited article routes that fail on `PPR` ids raise `ConfigurationError` before any request: `references()`, `citations()`, and `full_text_xml()`. `supplementary_files()` works on a preprint id.
 
 ```python
 page = await client.preprints.search(query="nanodiamond", page_size=3)
@@ -105,4 +105,4 @@ ppr: PPR1380542 p53β, an alternatively spliced isoform of p53, ind
 iterated: 3
 ```
 
-The live run that produced this output cut titles at 60 characters. A single preprint record comes from `client.articles.get("PPR:PPR324115")`, because `/search` serves no single-record route.
+Titles in this output are cut at 60 characters for brevity. A single preprint record comes from `client.articles.get("PPR:PPR324115")`, because `/search` serves no single-record route.

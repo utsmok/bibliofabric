@@ -14,7 +14,6 @@ Generated from the source with mkdocstrings.
       show_source: false
       members:
         - query
-        - _default_headers
 
 The sync client `ArxivSyncClient` and its `QuerySyncResource` mirror the async classes method for method.
 
@@ -83,4 +82,3 @@ The sync client `ArxivSyncClient` and its `QuerySyncResource` mirror the async c
 | `ARXIV_MAX_TOTAL_RESULTS` | 30000 | Reach of one query through `offset` and `max_results` |
 | `ARXIV_BATCH_SIZE` | 100 | Ids per `id_list` request in `batch_get()` and `iterate()` |
 | `ARXIV_ITERATE_PAGE_SIZE` | 100 | Page size `iterate()` uses when the caller passes none |
-| `ERROR_ID_PREFIXES` | `http://arxiv.org/api/errors`, `https://arxiv.org/api/errors` | Entry `id` prefixes that mark an error feed |

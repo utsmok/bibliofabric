@@ -23,7 +23,7 @@ DoajClient / DoajSyncClient   # _async/client.py -> _sync/client.py
 | `filters.py` | `issn_query()` and `doi_query()` build the fielded clauses; both normalize through `bibliofabric.ids`, accept ISSN/DOI URLs, reject values without the identifier shape, and `doi_query()` quotes Lucene special characters. `issn_query()` also accepts the printed `ISSN 1234-5678` word form and the public `doaj.org/toc/{issn}` journal URL. |
 | `journal_csv.py` | `iter_journal_csv()` reads the downloaded CSV row by row into dicts keyed by the header; short rows are padded and cells past the header are dropped. |
 | `unwrapper.py` | `DoajUnwrapper`: `results`, `total`, and the envelope rest into `Page.meta`. Pages carry `next`/`prev` as URLs, so there is no cursor. |
-| `config.py` | `DoajSettings(BaseApiSettings)`, env prefix `DOAJ_`, `.env` support, `get_settings()` cached. Defaults: 1 request per second, concurrency 2 (DOAJ documents a limit of 2 per second with bursts of 5). |
+| `config.py` | `DoajSettings(BaseApiSettings)`, env prefix `DOAJ_`, `.env` support. Defaults: 1 request per second, concurrency 2 (DOAJ documents a limit of 2 per second with bursts of 5). |
 | `models/` | Pydantic v2 models (`Journal`, `Article`, and their `bibjson` parts), `extra="allow"`, SafeList/SafeStr from bibliofabric. |
 
 ## Conventions

@@ -30,7 +30,7 @@ ZenodoClient / ZenodoSyncClient        # _async/client.py -> _sync/client.py
 | `unwrapper.py` | `ZenodoUnwrapper`: `hits.hits` results, `hits.total`, envelope minus `hits` as `Page.meta`, no cursors; `item()` raises `APIError` for a body that is not a JSON object. |
 | `filters.py` | Elasticsearch `q` clause builders (`term`, `phrase`, `community`, `resource_type`, `any_of`, `all_of`). |
 | `ids.py` | `normalize_record_id` (bare id, `10.5281/zenodo.*` DOI, `doi.org` URLs of that DOI, `/records/` URLs, `zenodo.org/doi/` DOI URLs) and `normalize_community_slug`. |
-| `config.py` | `ZenodoSettings(BaseApiSettings)`, env prefix `ZENODO_`, defaults 2 req/s, concurrency 5, and the rate class `search` at 0.5 req/s, uncached `get_settings()`. |
+| `config.py` | `ZenodoSettings(BaseApiSettings)`, env prefix `ZENODO_`, defaults 2 req/s, concurrency 5, and the rate class `search` at 0.5 req/s. |
 | `models/` | Pydantic v2 models, `extra="allow"` everywhere; every `links` field accepts arbitrary JSON values. |
 | `_sync/*.py` | Generated; never hand-edit. |
 
@@ -49,7 +49,7 @@ ZenodoClient / ZenodoSyncClient        # _async/client.py -> _sync/client.py
 - Verified record sorts: `bestmatch` (default), `mostrecent` (newest
   update first), `-mostrecent` (oldest first)
   (`RECORD_SORT_OPTIONS`). Both order by last update, not publication date.
-- Rate limits (verified 2026-11-28, without a token): the two search
+- Rate limits for callers without a token: the two search
   routes (`/records` and `/communities/{slug}/records`) allow 30 requests
   per minute; every other route allows 133. The client paces the search
   routes in the `search` rate class at 0.5 req/s and everything else at
@@ -70,18 +70,18 @@ against the real API, run the example scripts in
 `tests/_async/` is the source of truth (the root `conftest.py` generates the
 sync copies in `tests/_sync/` before every pytest run, and they are not
 committed; plus hand-written `tests/test_sync_in_event_loop.py`).
-Fixtures in `tests/fixtures/` are trimmed real payloads (2026-11-27).
+Fixtures in `tests/fixtures/` are trimmed real payloads.
 Offline tests use pytest-httpx and assert the outgoing request shape.
 
 ## Known gaps
 
-- Write routes (deposits, drafts, uploads, publishing) are unwrapped.
+- Write routes (deposits, drafts, uploads, publishing) are out of scope.
 - `/api/vocabularies/funders` and `/api/vocabularies/affiliations` answer no
   entries; the client sends `funders`, `awards`, `affiliations`, and
   `subjects` to their top-level routes, which do. Unknown vocabulary names
   answer 404; `/api/names` answers 403.
 - `/api/records/{id}/files-archive` (all files as one zip) answers 403
   without a token and is not wrapped; `download_file()` covers each file.
-- Authenticated page size 100 is implemented but unverified (no token was
-  available on 2026-11-27). The limits for token holders are unverified
-  too; the `search` class applies to them as well.
+- Authenticated page size 100 is implemented but unverified. The limits
+  for token holders are unverified too; the `search` class applies to
+  them as well.

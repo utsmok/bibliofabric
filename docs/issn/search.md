@@ -42,7 +42,7 @@ row fields: 0028-0836 UNITED KINGDOM Confirmed record
 
 ## Parameters
 
-The parameters mirror the public search form. The `query` argument is required in practice. On 2026-11-29 a call with only filters (for example `iso_country=["CHE"]` alone) answered a page with no result list, which the parser reports as `APIError`. Pass a query, even a broad one, and narrow it with the filters.
+The parameters mirror the public search form. The `query` argument is required in practice. A call with only filters (for example `iso_country=["CHE"]` alone) answers a page with no result list, which the parser reports as `APIError`. Pass a query, even a broad one, and narrow it with the filters.
 
 | Parameter | Values | Notes |
 |---|---|---|

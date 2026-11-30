@@ -158,7 +158,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Export a citation
 
-`export()` takes the format as `output_format`. `RECORD_EXPORT_FORMATS` lists the twelve formats that answered on 2026-11-28 (`bibtex`, `csl`, `datacite-json`, `dcat-ap`, and others), and a name outside the list raises `ConfigurationError` before the request:
+`export()` takes the format as `output_format`. `RECORD_EXPORT_FORMATS` lists the twelve formats Zenodo serves (`bibtex`, `csl`, `datacite-json`, `dcat-ap`, and others), and a name outside the list raises `ConfigurationError` before the request:
 
 ```python
 bibtex = await client.records.export(24650262, output_format="bibtex")

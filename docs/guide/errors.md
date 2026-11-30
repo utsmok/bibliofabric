@@ -14,7 +14,8 @@ its own, and what you tune when an API has its own budget.
 
 A 404 raises `NotFoundError`, a 429 raises `RateLimitError` with the parsed
 `Retry-After` in `.retry_after`, 401 and 403 raise `AuthError`, and any
-other status of 400 or more raises `APIError`. The full hierarchy and its
+other status of 400 or more raises `APIError`. Catching `BibliofabricError`
+catches every error the library raises. The full hierarchy and its
 attributes are in [Errors](../bibliofabric/errors.md).
 
 A network failure raises `NetworkError`, and a request that exceeded the
@@ -151,7 +152,9 @@ its API tolerates:
 `max_requests_per_second` sets the overall pace, `max_concurrency` bounds
 requests in flight, and `rate_limits` assigns a pace to a class of requests
 that a client routes separately, such as OpenAlex semantic search or OpenAIRE
-Scholix. Set a class to `None` to remove its cap.
+Scholix. Set a class to `None` to remove its cap. After a response, the
+OpenAlex and Crossref clients expose the rate-limit headers the API sent as
+the read-only `client.last_rate_limit_headers`.
 
 Three clients have limits that the API controls, and their pages document the
 details: [Crossref](../crossref/upstream-quirks.md#exceptions) (polite pool and

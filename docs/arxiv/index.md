@@ -73,7 +73,7 @@ Attention Is All You Need (v7, cs.CL)
 13437 q-bio.PE papers
 ```
 
-The count reflects the live index on 2026-11-29 and moves over time. When to prefer which client is covered in [async and sync](../guide/async-sync.md).
+The count reflects the live index and moves over time. When to prefer which client is covered in [async and sync](../guide/async-sync.md).
 
 ## What the client offers
 

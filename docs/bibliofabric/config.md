@@ -39,6 +39,10 @@ credential keywords on top, and returns a frozen instance.
 | `user_agent` | None | Overrides the default User-Agent |
 | `mailto` | None | Contact address, added to the User-Agent |
 
+A settings class can set `uniform_pace_clears_rate_limits = True`. On those
+clients, setting `max_requests_per_second` without also setting `rate_limits`
+clears the per-class map, so the overall pace applies to every request class.
+
 When creating an owned `httpx.AsyncClient` / `httpx.Client`, `BaseApiClient`
 auto-sizes `httpx.Limits` from `max_concurrency`:
 `max_connections=max(20, max_concurrency * 2)` and

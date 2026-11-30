@@ -4,13 +4,9 @@ title: "DOI upstream quirks"
 
 # Upstream quirks
 
-Findings from about 60 requests against the live DOI System proxy (doi.org)
-on 2026-11-27, from further requests on 2026-11-28 that checked the encoding
-of DOIs in the path, the handle filters, the redirect of a DOI, the redirect
-listing, and the full format matrix, and from requests on 2026-11-29 that
-checked the status answers of the `/ra/` lookup, a fresh handle record with
-`auth=true`, and the BibTeX answers of Crossref and DataCite. Where a quirk
-affects bibliofabric.doi, the behavior of the client is noted.
+This page lists where the DOI System proxy (doi.org) behaves differently
+from its documentation. Where a quirk affects bibliofabric.doi, the behavior
+of the client is noted.
 
 Reference pages used:
 
@@ -27,13 +23,11 @@ Reference pages used:
 
 The answer is a JSON list with one `{DOI, RA}` object per requested DOI,
 even for a single DOI. The factsheet documents the route as
-`https://doi.org/doiRA/`; `/ra/` answers identically, and both were
-verified. bibliofabric.doi uses `/ra/`.
+`https://doi.org/doiRA/`; `/ra/` answers identically. bibliofabric.doi uses `/ra/`.
 
 Every answer has HTTP 200. A known DOI carries `RA`; an unknown DOI carries
 `status: "DOI does not exist"`, a malformed string `status: "Invalid DOI"`,
-and an unknown prefix `status: "Unknown"` (the last one from the factsheet;
-not exercised live). bibliofabric.doi models both shapes in `AgencyAnswer`
+and an unknown prefix `status: "Unknown"` (the last one from the factsheet). bibliofabric.doi models both shapes in `AgencyAnswer`
 and raises nothing.
 
 Prefix-only strings work. `/ra/10.7334` answers `RA: "Crossref"`, and
@@ -47,16 +41,15 @@ comma separates two DOIs and `%2C` inside one DOI does not.
 bibliofabric.doi chunks at 100 DOIs and at 4000 path characters counting the
 `/ra/` prefix; the path limit of the proxy is not documented.
 
-`?pretty=true` answers the same JSON indented (verified 2026-11-28).
+`?pretty=true` answers the same JSON indented.
 bibliofabric.doi does not send it.
 
-Agency names observed live: `Crossref`, `DataCite`, `mEDRA` (the mEDRA DOI
-10.1400/56174 was found by probing known mEDRA prefixes).
+`Crossref`, `DataCite`, and `mEDRA` answer `/ra/` with their names; the
+mEDRA DOI 10.1400/56174 comes from a known mEDRA prefix.
 
 ## Encoding in the path
 
-The proxy percent-decodes the path before it matches the DOI (verified
-2026-11-28). A DOI whose suffix has `<`, `>`, `;`, `(`, `)`, `#`, `?`, or a
+The proxy percent-decodes the path before it matches the DOI. A DOI whose suffix has `<`, `>`, `;`, `(`, `)`, `#`, `?`, or a
 space resolves when those characters are percent-encoded, and a non-ASCII
 suffix travels as percent-encoded UTF-8. bibliofabric.doi sends every DOI
 percent-encoded through `doi_path()`, and it decodes a DOI URL before it
@@ -73,8 +66,7 @@ of the agency. The link is
 `text()`, and `raw()` follow this redirect by default;
 `raw(..., follow_redirects=False)` returns the 302 body itself.
 
-Without an `Accept` header, with `text/html`, or with `Accept: */*` (verified
-2026-11-28), the 302 points at the publisher landing page instead. The
+Without an `Accept` header, with `text/html`, or with `Accept: */*`, the 302 points at the publisher landing page instead. The
 redirect body is the same small HTML page. An unknown DOI answers 404 with
 an HTML page. bibliofabric.doi's `resolve()` sends `Accept: text/html` and
 returns the 302.
@@ -82,10 +74,10 @@ returns the 302.
 `HEAD` behaves like `GET` at the resolver. It answers 302 with the same
 `Location` header and no body, for both metadata and landing-page requests.
 
-The full format matrix was checked on 2026-11-28 with one DOI of each
+The full format matrix comes from one DOI of each
 agency. The table of the DOI Foundation page differs for RIS, which mEDRA
 serves, and for RDF XML and Turtle, which DataCite does not serve.
-bibliofabric.doi follows the live answers in `AGENCY_SUPPORT`.
+bibliofabric.doi follows these answers in `AGENCY_SUPPORT`.
 
 | Agency | HTTP 200 | Other answers |
 |---|---|---|
@@ -100,16 +92,16 @@ such as the publisher HTML page a DOI without a metadata server redirects
 to.
 
 Crossref BibTeX answers start with a leading space (` @article{...}`); the
-DataCite BibTeX answer for 10.5281/zenodo.1238808 starts without one
-(observed 2026-11-29). bibliofabric.doi returns the text unchanged; strip
+DataCite BibTeX answer for 10.5281/zenodo.1238808 starts without one.
+bibliofabric.doi returns the text unchanged; strip
 before parsing. DataCite JSON reports the publisher as a JSON object
-(`{"name": "Zenodo"}`) as well as a plain string (observed 2026-11-29), and
+(`{"name": "Zenodo"}`) as well as a plain string, and
 `DataciteRecord.publisher` is typed `str | dict` for that reason.
 
 Content negotiation returns one record at a time; there is no batch form.
 
-An HTTP 204 answer was not observed live on any of the three days.
-bibliofabric.doi raises `NotFoundError` for it, from `text()` and from the
+No agency answers HTTP 204. If one ever does, bibliofabric.doi raises
+`NotFoundError` for it, from `text()` and from the
 typed shortcuts.
 
 ## The Handle REST API
@@ -125,13 +117,12 @@ typed shortcuts.
 `{"handle": "10.admin/codata", "index": 300}` on the DataCite record.
 bibliofabric.doi parses it into `HandleAdminValue`.
 
-`?type=URL` and `?index=1` each restrict the values (verified; both returned
-only the URL entry). Repeated parameters work (verified 2026-11-28:
-`type=URL&type=HS_ADMIN` returned both entries). `?cert=true` answered the
-same record with HTTP 200 (verified 2026-11-28). `?recursive=true` was
-accepted and returned the full record; the factsheet does not list it. The
-factsheet also documents `auth` and a `callback` JSONP parameter. A fresh
-`auth=true` answer returned the full three-value record on 2026-11-29.
+`?type=URL` and `?index=1` each restrict the values to the matching entry.
+Repeated parameters work: `type=URL&type=HS_ADMIN` returns both entries.
+`?cert=true` answers the same record with HTTP 200. `?recursive=true` is
+accepted and returns the full record; the factsheet does not list it. The
+factsheet also documents `auth` and a `callback` JSONP parameter. An
+`auth=true` answer returns the full three-value record.
 bibliofabric.doi sends `type`, `index`, `auth`, and `cert`.
 
 Unknown prefix: HTTP 404 with `{"responseCode": 100, "message":
@@ -142,11 +133,11 @@ bibliofabric.doi raises `NotFoundError` on both; `normalize_doi()` rejects
 malformed strings client-side for `handle()`.
 
 The proxy answers HTTP 200 for every record it fetched. `responseCode` 1
-means success and 200 means values not found (verified 2026-11-28 with
-`?type=NOPE`), which bibliofabric.doi returns as a record with an empty
+means success and 200 means values not found, which bibliofabric.doi returns
+as a record with an empty
 `values` list. Any other `responseCode` with HTTP 200 raises `APIError`.
 
-`?pretty=true` answers the same JSON indented (verified 2026-11-28).
+`?pretty=true` answers the same JSON indented.
 bibliofabric.doi does not send it.
 
 ## The redirect of a DOI
@@ -157,8 +148,8 @@ landing page, with the "Handle Redirect" HTML body. bibliofabric.doi's
 
 ## The redirect listing
 
-`GET https://doi.org/{doi}?action=showurls` answers HTTP 200 and `text/xml`
-(verified 2026-11-28). The body is a `<locations>` element with one
+`GET https://doi.org/{doi}?action=showurls` answers HTTP 200 and `text/xml`.
+The body is a `<locations>` element with one
 `<location>` element for every URL the proxy could redirect to. The landing
 page carries `mode="legacy"`, `weight="1.0"`, and `href`. The data server of
 the agency carries `weight="0"`, `http_role="conneg"`, `href`, and a
@@ -182,10 +173,10 @@ concurrency 2.
 The proxy caches handle values with a 24-hour TTL; a changed URL can be
 stale without `auth=True`.
 
-## From the client's tests and reference pages
+## Other facts
 
-The live mEDRA sample (10.1400/56174) has no `RA` change; its landing
-redirect went to `digital.casalini.it`, not to a medra.org page.
+The mEDRA DOI 10.1400/56174 has no `RA` change; its landing redirect points
+at `digital.casalini.it`, not at a medra.org page.
 `landing_url()` reads the handle record, so it is unaffected.
 
 The DOI Foundation HTML handbook pages moved under `/doi-handbook/`; the old

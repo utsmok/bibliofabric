@@ -82,4 +82,4 @@ print({key: value.display_name for key, value in authors.items()})
 {'A5089275346': 'Antonio Luna G'}
 ```
 
-`A5023888` had no record when we ran this, so it is missing from the result. The generic form is `client.authors.batch_get(ids, field="openalex")`.
+`A5023888` has no OpenAlex record, so it is missing from the result. The generic form is `client.authors.batch_get(ids, field="openalex")`.

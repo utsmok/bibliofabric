@@ -20,7 +20,7 @@ OpenCitationsClient / OpenCitationsSyncClient   # _async/client.py -> _sync/clie
 | `ids.py` | `ParsedIdentifier(scheme, value)`, `parse_identifiers()` for the space-separated `citing`/`cited`/`id` strings, and the `normalize_*` validators that prefix a bare DOI or resolver URL, a bare ORCID iD, and a hyphenated bare ISSN when the operation accepts the scheme, and raise `ConfigurationError` for whitespace and unsupported schemes, returning the identifier percent-encoded for the URL path. `normalize_meta_ids()` splits a packed string only between identifiers it recognizes, so one identifier whose value carries `__` stays whole. |
 | `csvparse.py` | `parse_csv_rows()` reads the `output_format="csv"` tables; the CSV header repeats the JSON field names, so rows validate into the same models. Internal; not exported. |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
-| `config.py` | `OpenCitationsSettings(BaseApiSettings)`, env prefix `OPENCITATIONS_`, `.env` support, `get_settings()` cached. Defaults: 3 requests per second (documented 180/min), concurrency 3. |
+| `config.py` | `OpenCitationsSettings(BaseApiSettings)`, env prefix `OPENCITATIONS_`, `.env` support. Defaults: 3 requests per second (documented 180/min), concurrency 3. |
 | `models/` | `Citation` (with `citing_identifiers`/`cited_identifiers` properties), `Count` (coerces the returned string to `int`), `MetadataRecord` (with `identifiers`, `authors`, `editors` properties), all `extra="allow"`, SafeStr fields where the API answers strings. The SPARQL 1.1 JSON models (`SparqlResult`, `SparqlHead`, `SparqlResults`, `SparqlBinding`, `SparqlBindingValue`) live in the core (`bibliofabric.sparql`) and are re-exported from the package. |
 
 ## Conventions
@@ -37,8 +37,8 @@ OpenCitationsClient / OpenCitationsSyncClient   # _async/client.py -> _sync/clie
   repeated keys.
 - An unknown identifier answers HTTP 200. Row operations answer `[]` and
   return `[]`; `citation()` returns `None`; the count operations return
-  `int` and count an empty answer list as `0` (a zero row was verified on
-  2026-11-28, an empty list on 2026-11-27).
+  `int` and count an empty answer list as `0`; the API answers either `[]`
+  or a zero row (`[{"count": "0"}]`).
 - Exports: the package re-exports the client pair, the resource pair, the
   settings class, the row models, the `ids` helpers, and the core SPARQL
   models. It does not re-export exceptions, `parse_csv_rows`, unwrappers,

@@ -16,8 +16,9 @@ uv remove aireloom aletheca stavrophora
 uv add bibliofabric
 ```
 
-The last versions of the old packages (`aireloom` 0.9.1, `aletheca` 0.5.1,
-`stavrophora` 0.5.0) stay on PyPI but receive no further updates.
+The last versions of the old packages (`aireloom` 0.9.2, `aletheca` 0.5.2,
+`stavrophora` 0.5.1) stay on PyPI but receive no further updates. Each is a
+pointer release that tells you to use `bibliofabric`.
 
 ## Imports
 

@@ -29,7 +29,7 @@ IssnClient / IssnSyncClient   # _async/client.py -> _sync/client.py
 | `ltwa_parser.py` | `parse_ltwa_page`: reads `ltwa-results__table-row` rows; an empty abbreviation cell that reads `None` maps to `None`. |
 | `issn_l_table.py` | Readers for the downloaded table zip: `iter_issn_to_issn_l()` yields `IssnLink(issn, issn_l, medium)` rows and `iter_issn_l_clusters()` groups by ISSN-L. The files carry a UTF-8 byte order mark, so they decode as `utf-8-sig`; blank, whitespace-only, and one-column lines are skipped. |
 | `unwrapper.py` | `IssnUnwrapper`: the JSON-LD node is the item; no envelope, totals, or cursor. `item()` raises `ValidationError` for a node that is not an object. |
-| `config.py` | `IssnSettings(BaseApiSettings)`, env prefix `ISSN_`, `.env` support, `get_settings()` cached. Defaults: 1 request per second, concurrency 2. No credential field. |
+| `config.py` | `IssnSettings(BaseApiSettings)`, env prefix `ISSN_`, `.env` support. Defaults: 1 request per second, concurrency 2. No credential field. |
 | `models/` | Pydantic v2 models, `extra="allow"`, `populate_by_name`. Hyphenated JSON keys (`hasCancelledISSN-L`) travel under snake_case aliases. `IssnRecord.identified_by` models both shapes: the clustered `#ISSN`/`#ISSN-L`/`#KeyTitle` dict and the flat cancelled node with `cancelledInFavorOf`. `IssnRecord.title` flattens `main_title` (plain string, language-tagged node, or a list of either) to one string and falls back to the key title; the raw variants travel as `title_variants` (JSON key `title`). |
 
 ## Conventions
@@ -58,8 +58,7 @@ without I/O live directly under `tests/` (`test_parsing.py`) and run once;
 the shared settings behavior is tested in
 `packages/bibliofabric/tests/test_settings_matrix.py`. Fixtures are trimmed
 real payloads: seven
-JSON-LD nodes, the search result markup, and LTWA table markup from
-2026-11-27. pytest-httpx responses are registered without URL matchers and
+JSON-LD nodes, the search result markup, and LTWA table markup. pytest-httpx responses are registered without URL matchers and
 the outgoing shape is asserted through `httpx_mock.get_requests()`.
 
 ## Known gaps
@@ -67,7 +66,7 @@ the outgoing shape is asserted through `httpx_mock.get_requests()`.
 - The search rows are a scrape of server-rendered HTML; a Portal redesign
   breaks `_PortalSearchView`, and `parse_search_page` raises `APIError` instead
   of returning guesses.
-- The Portal's `/ltwa-export` CSV route answered 502 on 2026-11-27 and is
+- The Portal's `/ltwa-export` CSV route answers 502 and is
   not wrapped.
 - The SRU Search API and OAI-PMH need a paid subscription; no public
   endpoint exists without credentials.

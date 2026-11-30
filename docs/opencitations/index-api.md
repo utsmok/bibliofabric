@@ -139,4 +139,4 @@ Both methods send the query in the URL of a GET request by default. Pass `method
 ## Where to go next
 
 - [Meta API](meta-api.md) for the bibliographic metadata of the cited entities.
-- [Upstream quirks](upstream-quirks.md) for the identifier schemes the server really accepts.
+- [Upstream quirks](upstream-quirks.md) for the identifier schemes the server accepts.

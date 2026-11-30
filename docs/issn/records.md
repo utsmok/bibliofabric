@@ -123,7 +123,7 @@ cluster issn-l: 0028-0836
 
 ## The ISSN-L table
 
-The ISSN Centre publishes the whole ISSN to ISSN-L mapping as a zip at `/public/issnltables.zip` (about 27 MB zipped and 2.6 million ISSNs on 2026-11-28). `client.issn_l.download_table()` streams it to a file and writes a temporary file next to the destination first, so that an interrupted download leaves no partial file in place. Two readers stream the members without unpacking the zip:
+The ISSN Centre publishes the whole ISSN to ISSN-L mapping as a zip at `/public/issnltables.zip` (about 27 MB zipped and 2.6 million ISSNs). `client.issn_l.download_table()` streams it to a file and writes a temporary file next to the destination first, so that an interrupted download leaves no partial file in place. Two readers stream the members without unpacking the zip:
 
 ```python
 from bibliofabric.issn import iter_issn_l_clusters, iter_issn_to_issn_l

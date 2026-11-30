@@ -73,10 +73,10 @@ Q42 wikibase-entityid {'entity-type': 'item', 'numeric-id': 42, 'id': 'Q42'}
 
 ## Get property suggestions
 
-`suggestions()` wraps `wbsgetsuggestions`. The module answers an error unless `entity` or `properties` is given, so the client rejects a call without either before sending.
+`suggestions()` wraps `wbsgetsuggestions`. The module answers an error unless `entity` or `property_ids` is given, so the client rejects a call without either before sending.
 
 ```python
-suggestions = await client.utilities.suggestions(properties=["P31"], limit=5)
+suggestions = await client.utilities.suggestions(property_ids=["P31"], limit=5)
 for suggestion in suggestions[:3]:
     print(suggestion.id, suggestion.label, int(suggestion.rating))
 ```
@@ -87,7 +87,7 @@ P18 image 31084
 P373 Commons category 28346
 ```
 
-Each `PropertySuggestion` carries `id`, `url`, `rating` (a float weight), `label`, and `description`. The module caps the `properties` list at 50 per request, so the client splits longer lists into chunks and merges the suggestions in order.
+Each `PropertySuggestion` carries `id`, `url`, `rating` (a float weight), `label`, and `description`. The module caps the `property_ids` list at 50 per request, so the client splits longer lists into chunks and merges the suggestions in order.
 
 ## Check constraint compliance
 

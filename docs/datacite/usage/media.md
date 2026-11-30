@@ -7,7 +7,7 @@ title: "DataCite: Routes bibliofabric does not wrap"
 Several DataCite routes answer 404 or 401 for anonymous callers, and the
 `bibliofabric.datacite` client wraps only the routes that public reads can
 serve. This page records what stays out and where to read the data
-instead, verified against the live API in November 2026.
+instead.
 
 ## Media
 

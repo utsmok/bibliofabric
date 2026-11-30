@@ -12,6 +12,109 @@ For the rules governing generated synchronous twins (`_sync/`), see
 [Writing a client with sync support](authoring-sync.md); this page focuses on
 the full client architecture and the `bibliofabric` API surface.
 
+## Conventions every client follows
+
+These conventions apply to every client, existing and new. When you add a
+route, name it so that it fits the vocabulary below instead of inventing a
+second vocabulary.
+
+### Naming
+
+The object a user constructs is `<Source>Client`, for example
+`OpenAlexClient`. Every object a user reaches through a client attribute is
+a `<Concept>Resource` with no source prefix, for example `WorksResource` on
+`client.works`. The core base class is `Resource`. A client with shared
+behavior keeps a client-scoped base named `<Source>Resource`, for example
+`CrossrefResource`, next to the client's `_async/` modules, and does not
+export that base. Helper clients that are not resources stay private with a
+leading underscore, like Wikidata's `_WikidataQueryClient`.
+
+Sync twins rename by suffix only: `OpenAlexClient` becomes
+`OpenAlexSyncClient`, `WorksResource` becomes `WorksSyncResource`, and
+`BaseApiClient` becomes `BaseApiSyncClient`. `scripts/unasync.py` derives
+these names, and `tests/test_public_exports.py` accepts only this spelling.
+Classes that fit neither pattern stay private.
+
+### Method and parameter vocabulary
+
+No client has a resource attribute named `search`. Search verbs live on the
+noun resource whose records they find: `client.works.search(...)`,
+`client.entities.search(...)`, `client.records.search(...)`.
+
+The method names on a resource mean fixed things:
+
+| Method | Returns | Meaning |
+|---|---|---|
+| `get(id)` | the record | exactly one record; an unknown id raises `NotFoundError` |
+| `exists(id)` | `bool` | the cheapest probe for one id |
+| `search(...)` | `Page[E]` | one page of matches |
+| `iterate(...)` | async or sync iterator | all pages; `limit` caps the total |
+| `collect(...)` | `list[E]` | `iterate()` materialized |
+| `first(...)` | record or `None` | the first match, or `None` when nothing matches |
+| `count(...)` | `int` | the total; raises `ConfigurationError` when the API reports no total |
+| `batch_get(ids)` | `dict[str, E]` | keyed by normalized id; missing ids are absent |
+
+A lookup by an alternate key that can return several records is
+`by_<key>(...)` and returns a list, like `by_doi` on the bioRxiv and medRxiv
+`details` resource. No method is named after a Python builtin, and no
+method that is not "get one record" carries a `get_` prefix. A route an API
+does not support on a resource stays as an `unsupported_operation(name,
+use=...)` stub typed `NoReturn`.
+
+Parameters use shared names: `filters` first, `query` for free text, `sort`
+taking `"field"` or `"field:asc|desc"`, `select` for field projection,
+`page` and `page_size` and `offset` for position paging, `cursor` for
+cursor paging, `limit` only as a total cap on `iterate` and `collect`,
+`on_error` and `failures` for error handling, and `params` for raw query
+parameters. The primary id is `id`; an anchor id from another entity is
+`<entity>_id`, like `work_id`. Names that collide with builtins change:
+`type` becomes `entity_type`, `format` becomes `output_format`, `filter`
+becomes `filters`, and `sample` takes `sample_size`. Inputs take
+`Sequence[str]`, not `list[str]`.
+
+### Results, exports, and privacy
+
+One page of results is a `Page[E]`. A custom envelope survives only when
+the protocol needs request state back, such as Zenodo's OAI resumption
+tokens.
+
+Each client subpackage's `__all__` lists the client and its sync twin, the
+settings class, the resource classes and their sync twins, filter models,
+the record models users receive, and domain helpers a user calls. It does
+not re-export core exceptions, `Page`, unwrappers, dialect objects, or
+client-scoped resource bases. The root `bibliofabric` package exports the
+core: client bases, `Resource` and `SyncResource`, `Page`, `QueryDialect`,
+the exceptions, auth strategies, `SafeStr`, `SafeList`, `SafeInt`, the
+`normalize_*` helpers and `is_doi`, and `unsupported_operation`.
+
+Hooks and plumbing stay private. On `Resource` the hooks include
+`_build_filter_params`, `_format_sort`, `_build_batch_params`,
+`_default_params`, `_search_path`, `_normalize_id`, `_record_keys`,
+`_item_path`, and the `_unwrapper` property. On the client they include
+`_rate_class`, `_on_response`, `_is_retryable`, `_default_headers`, and
+`_unwrapper`, with the constructor keyword `unwrapper=` staying public.
+Client-specific helpers follow the same split: private like
+`CrossrefClient._last_pool`, or a small public read-only property like
+`last_rate_limit_headers` on the OpenAlex and Crossref clients. Public on
+clients are `request`, `stream`, `download`, `get_json`, the context
+managers, `settings`, `base_url`, the resource attributes, and real user
+methods such as `rate_limit()` and `autocomplete()`. Resources keep
+`dialect` as their class attribute name.
+
+### Models and construction
+
+Models use snake_case fields with the wire name as a pydantic alias and
+`populate_by_name=True`. Convenience accessors are plain properties. ISO
+dates become `datetime` or `date` objects, and Y/N flags become `bool`.
+A raw `dict[str, Any]` field gains a small typed model once its shape is
+stable.
+
+A client constructs as `XClient(settings=None, *, base_url=None,
+http_client=None, mailto=None, <credentials...>, auth_strategy=None)`,
+where the credentials and `auth_strategy` appear only when the API has
+auth. The constructor resolves the settings with the core helper
+`resolve_settings`, and the resulting settings object is frozen.
+
 ## 1. Client layout
 
 A client is a subpackage of `bibliofabric` named after its source, for example
@@ -24,7 +127,7 @@ from `_async/`.
 packages/bibliofabric/
   src/bibliofabric/example/
     __init__.py          # re-exports async + generated sync names
-    config.py            # BaseApiSettings subclass + get_settings()
+    config.py            # BaseApiSettings subclass
     dialect.py           # QueryDialect instance(s)
     unwrapper.py         # ResponseUnwrapper implementation
     models/              # Pydantic models (pure)
@@ -47,8 +150,7 @@ naming conventions (`FooClient` → `FooSyncClient`, `WorksResource` →
 
 Subclass `BaseApiSettings` with a unique `env_prefix` so that environment
 variables never collide across clients. The client constructor resolves the
-settings with the core helper `resolve_settings`; you do not write a
-`get_settings()` function:
+settings with the core helper `resolve_settings`:
 
 ```python
 from pydantic import Field

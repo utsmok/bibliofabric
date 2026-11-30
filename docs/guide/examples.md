@@ -21,8 +21,9 @@ uv sync --all-packages --all-groups
 uv run python packages/bibliofabric/examples/openalex/quickstart.py
 ```
 
-Run from the repository root, so the clients pick up credentials from the
-root `.env` file the same way your own scripts would. Every script also
+Run from the repository root, so the clients pick up credentials from a
+`.env` file in the working directory, the same way your own scripts would.
+Every script also
 runs with no credentials at all unless its table row says otherwise.
 
 One exception: a `SEMANTICSCHOLAR_API_KEY` that the API rejects (HTTP 403)

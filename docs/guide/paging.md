@@ -97,7 +97,8 @@ collected: 3
 ```
 
 `first()` returns `None` when nothing matches, and `count()` requests a
-minimal page because only the total is needed.
+minimal page because only the total is needed. When the API reports no
+total, `count()` raises `ConfigurationError`.
 
 ## Resume a cursor harvest
 

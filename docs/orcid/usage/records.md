@@ -85,5 +85,4 @@ print(xml[:120].replace("\n", " "))
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?> <record:record path="/0000-0002-1694-233X" xmlns:internal="http:
 ```
 
-`application/ld+json` answers 406 on the public API (verified
-2026-11-27), so no JSON-LD method exists.
+`application/ld+json` answers 406 on the public API, so no JSON-LD method exists.

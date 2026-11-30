@@ -35,7 +35,7 @@ first author ORCID: 0000-0002-4189-3154
 exists: True
 ```
 
-`get()` requests `resultType=core`; pass `result_type="lite"` or `"idlist"` for lighter records. A miss behaves in two ways: an unknown source code or an id missing from the database answers HTTP 200 with an error payload or an empty record, and the client raises `ValidationError` for both. `exists()` sends a `GET` with `resultType=lite` and returns `False` when the answer is a `NotFoundError`; `HEAD` is not usable because the gateway answers it with 200 whether the article exists or not (checked 2026-11-29).
+`get()` requests `resultType=core`; pass `result_type="lite"` or `"idlist"` for lighter records. The API does not answer 404 for a miss: an id missing from the database answers HTTP 200 with an empty record, and `get()` raises `NotFoundError` for it. An unknown source code answers HTTP 200 with an error payload, and `get()` raises `ValidationError` for that. `exists()` sends a `GET` with `resultType=lite` and returns `False` for an unknown id; `HEAD` is not usable because the gateway answers it with 200 whether the article exists or not.
 
 ## Search
 
@@ -96,7 +96,7 @@ for record in page.results:
 1037 Chemistry of MRI Contrast Agents: Current Challenges and New
 ```
 
-The live run that produced this output cut titles at 60 characters.
+Titles in this output are cut at 60 characters for brevity.
 
 ### Page through every match
 
@@ -119,7 +119,7 @@ print("iterated:", count)
 iterated: 10
 ```
 
-The live run that produced this output cut titles at 60 characters.
+Titles in this output are cut at 60 characters for brevity.
 
 Pass a saved cursor back with `iterate(query="cancer", cursor=saved_cursor)` to resume. A search can take about ten seconds, and the client timeout default of 30 seconds covers that. `page_size` is capped at 1000, the maximum the API accepts; a larger value answers HTTP 404.
 
