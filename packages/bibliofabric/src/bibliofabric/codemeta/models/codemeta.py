@@ -7,6 +7,7 @@ and work objects keep ``extra="allow"`` because their properties come from
 the much larger schema.org surface the vocabulary points at.
 """
 
+from collections.abc import Mapping
 from datetime import date
 from typing import Annotated, Any, TypeVar
 
@@ -35,6 +36,26 @@ def _wrap_single(value: Any) -> Any:
 
 SingleOrList = Annotated[list[T], BeforeValidator(_wrap_single)]
 """List field that also accepts the single value schema.org allows."""
+
+
+def _dependency_items(value: Any) -> Any:
+    """Flatten the keyed-object dependency lists codemetar writes.
+
+    codemetar serializes R named dependency lists as ``{"1": {...}, "2":
+    {...}}``; the numeric keys carry the order.
+    """
+    if isinstance(value, Mapping):
+        keys = sorted(
+            value, key=lambda k: (0, int(k)) if str(k).isdigit() else (1, str(k))
+        )
+        return [value[k] for k in keys if value[k] is not None]
+    if isinstance(value, list):
+        return [item for item in value if item is not None]
+    return _wrap_single(value)
+
+
+DependencyList = Annotated[list[T], BeforeValidator(_dependency_items)]
+"""Dependency field that accepts a keyed object, a single value, or a list."""
 
 _JSONLD_ID = AliasChoices("@id", "id")
 _JSONLD_TYPE = AliasChoices("@type", "type")
@@ -148,7 +169,7 @@ class CodemetaRecord(BaseModel):
         default=None, validation_alias="applicationSubCategory"
     )
     keywords: SafeList[str] | None = None
-    programming_language: SafeList[str] | None = Field(
+    programming_language: SingleOrList[str | CodemetaCreativeWork] | None = Field(
         default=None, validation_alias="programmingLanguage"
     )
     operating_system: SafeList[str] | None = Field(
@@ -166,10 +187,10 @@ class CodemetaRecord(BaseModel):
     storage_requirements: SafeList[str] | None = Field(
         default=None, validation_alias="storageRequirements"
     )
-    software_requirements: SafeList[str] | None = Field(
+    software_requirements: DependencyList[str | CodemetaCreativeWork] | None = Field(
         default=None, validation_alias="softwareRequirements"
     )
-    software_suggestions: SafeList[str] | None = Field(
+    software_suggestions: DependencyList[str | CodemetaCreativeWork] | None = Field(
         default=None, validation_alias="softwareSuggestions"
     )
     feature_list: SafeList[str] | None = Field(
@@ -287,13 +308,19 @@ class CodemetaRecord(BaseModel):
     @field_validator("context", mode="before")
     @classmethod
     def _check_context(cls, value: object) -> str:
-        if not isinstance(value, str) or "codemeta" not in value.lower():
-            raise ValueError(
-                "@context must be a CodeMeta context URL such as "
-                "https://w3id.org/codemeta/3.0; structured JSON-LD contexts "
-                "are not supported"
-            )
-        return value
+        strings: list[str] = []
+        if isinstance(value, list):
+            strings = [item for item in value if isinstance(item, str)]
+        elif isinstance(value, str):
+            strings = [value]
+        code_meta_urls = [s for s in strings if "codemeta" in s.lower()]
+        if code_meta_urls:
+            return code_meta_urls[0]
+        raise ValueError(
+            "@context must name CodeMeta, such as https://w3id.org/codemeta/3.0 "
+            "or an array containing such a URL; structured JSON-LD context "
+            "objects are not supported"
+        )
 
     @field_validator("entity_type")
     @classmethod

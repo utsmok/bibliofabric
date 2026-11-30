@@ -13,6 +13,7 @@ import pytest
 
 from bibliofabric.codemeta import (
     CodemetaAgent,
+    CodemetaCreativeWork,
     CodemetaRecord,
     parse_codemeta,
     parse_codemeta_file,
@@ -88,6 +89,81 @@ def test_legacy_2_0_term_spelling_parses():
         }
     )
     assert record.continuous_integration == ["https://ci.example.org/legacy"]
+
+
+def test_array_context_parses():
+    """codemetar writes ``["http://purl.org/codemeta/2.0", "http://schema.org"]``."""
+    record = parse_codemeta(
+        {
+            "@context": ["http://purl.org/codemeta/2.0", "http://schema.org"],
+            "@type": "SoftwareSourceCode",
+            "name": "ArrayContext",
+        }
+    )
+    assert record.context == "http://purl.org/codemeta/2.0"
+
+
+def test_structured_context_object_is_rejected():
+    with pytest.raises(ValidationError, match="@context"):
+        parse_codemeta(
+            {
+                "@context": {"@vocab": "https://schema.org"},
+                "@type": "SoftwareSourceCode",
+            }
+        )
+
+
+def test_dependency_objects_parse():
+    """codemetar writes ComputerLanguage and SoftwareApplication objects."""
+    record = parse_codemeta(
+        {
+            "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+            "@type": "SoftwareSourceCode",
+            "name": "Rich",
+            "programmingLanguage": {
+                "@type": "ComputerLanguage",
+                "name": "R",
+                "url": "https://r-project.org",
+            },
+            "softwareSuggestions": [
+                {
+                    "@type": "SoftwareApplication",
+                    "identifier": "withr",
+                    "name": "withr",
+                },
+                {"@type": "SoftwareApplication", "identifier": "covr", "name": "covr"},
+            ],
+        }
+    )
+    language = record.programming_language[0] if record.programming_language else None
+    assert isinstance(language, CodemetaCreativeWork)
+    assert language.entity_type == "ComputerLanguage"
+    assert language.name == "R"
+    suggestion = record.software_suggestions[0] if record.software_suggestions else None
+    assert isinstance(suggestion, CodemetaCreativeWork)
+    assert suggestion.name == "withr"
+
+
+def test_keyed_requirements_object_flattens_in_key_order():
+    """codemetar writes named R dependency lists as ``{"1": {...}, ...}``."""
+    record = parse_codemeta(
+        {
+            "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+            "@type": "SoftwareSourceCode",
+            "name": "Keyed",
+            "softwareRequirements": {
+                "2": {"@type": "SoftwareApplication", "name": "second"},
+                "1": {"@type": "SoftwareApplication", "name": "first"},
+                "3": None,
+            },
+        }
+    )
+    requirements = record.software_requirements or []
+    names = [
+        item.name if isinstance(item, CodemetaCreativeWork) else item
+        for item in requirements
+    ]
+    assert names == ["first", "second"]
 
 
 def test_unknown_term_is_rejected():

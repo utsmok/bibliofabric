@@ -22,7 +22,9 @@ def parse_codemeta(source: Mapping[str, Any] | str | bytes) -> CodemetaRecord:
 
     A document that is not a single JSON-LD node raises
     :class:`bibliofabric.ValidationError`; the flat ``@graph`` form is not
-    supported. Unknown terms raise too, so a document that carries a key
+    supported, and a structured ``@context`` object raises too, while an
+    ``@context`` array is accepted when one string entry names CodeMeta.
+    Unknown terms raise too, so a document that carries a key
     outside the CodeMeta vocabulary fails instead of parsing.
     """
     data = _decode_json(source)

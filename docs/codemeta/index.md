@@ -50,7 +50,7 @@ if preferred is not None:
 SoftwareSourceCode - PyMap3d
 license: https://spdx.org/licenses/BSD-2-Clause
 author: Organization SciVision
-Kani 1.0.0
+kani None
 author: Andrew Zhu
 author: Liam Dugan
 author: Alyssa Hwang
@@ -85,9 +85,11 @@ See [Upstream quirks](upstream-quirks.md) for the drift real files show.
 
 The parser reads the flat single-node form, with or without the `@` on the
 JSON-LD keywords: `"@type"` and `"type"`, `"@id"` and `"id"` all map to the
-same fields, because real files use both spellings. The `@graph` array form
-is rejected; parse the node you want instead. Structured `@context` objects
-are rejected in favor of the plain context URL real files carry.
+same fields, because real files use both spellings. An `@context` array is
+accepted when one of its string entries names CodeMeta (codemetar writes
+`["http://purl.org/codemeta/2.0", "http://schema.org"]`); the parser keeps
+that entry. The `@graph` array form is rejected; parse the node you want
+instead. Structured `@context` objects are rejected.
 
 ## Errors
 
