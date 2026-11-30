@@ -3,7 +3,9 @@
 ## Layout
 
 `src/bibliofabric.orcid/_async/` is the single source of truth. `scripts/unasync.py`
-generates `src/bibliofabric.orcid/_sync/` and `tests/_sync/`; never hand-edit those.
+generates `src/bibliofabric.orcid/_sync/`; never hand-edit it. The root
+`conftest.py` generates the `tests/_sync/` copies of the tests before every
+pytest run, and they are not committed.
 Pure modules (config, dialect, models, unwrapper) live at the package root.
 
 Resource clients live in `_async/resources.py`. All routes are bound to an
@@ -87,14 +89,14 @@ operations on record-bound views are disabled with
 ## Testing
 
 Offline tests run without `PYTHONPATH` extras beyond the standard command in
-the root AGENTS.md; live tests live in `tests/_async/test_live_api.py` under
-`pytestmark = pytest.mark.live_api` and fetch the same record the fixtures
-were trimmed from (`0000-0002-1694-233X`). Live runs must stay paced; the
-client itself throttles to the settings rate. Live tests read the
-environment only inside a test body, never at import time.
+the root AGENTS.md. To verify behavior against the real API, run the example
+scripts in `packages/bibliofabric/examples/orcid/`; the client itself
+throttles to the settings rate, so live runs stay paced.
 
-Non-live tests build `OrcidSettings(_env_file=None, ...)` with every
+Offline tests build `OrcidSettings(_env_file=None, ...)` with every
 credential explicit. `access_token` and `client_secret` are `SecretStr`
 fields: pass plain strings to the constructor, and read them with
-`get_secret_value()`. `tests/test_settings.py` clears every `ORCID_`
-environment variable so the suite is independent of the shell and `.env`.
+`get_secret_value()`. Shared settings behavior is tested in
+`packages/bibliofabric/tests/test_settings_matrix.py`, which clears every
+`ORCID_` environment variable so the suite is independent of the shell and
+`.env`.

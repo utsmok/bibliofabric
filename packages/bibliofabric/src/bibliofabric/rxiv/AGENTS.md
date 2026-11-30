@@ -28,4 +28,3 @@ The routes page by an offset in the path, not by a query parameter, so the clien
 ## Testing
 
 - Offline tests use trimmed real answers in `tests/fixtures` and pytest-httpx.
-- Live tests run with `pytest -m live_api`.

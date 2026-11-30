@@ -70,16 +70,31 @@ async def test_person_sections_hit_their_routes(client, httpx_mock):
         assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/{suffix}"
 
 
-async def test_missing_biography_returns_none(client, httpx_mock):
+@pytest.mark.parametrize(
+    ("fetch", "suffix"),
+    [
+        pytest.param(
+            lambda client: client.person.biography,
+            "biography",
+            id="biography",
+        ),
+        pytest.param(
+            lambda client: client.person.emails,
+            "emails",
+            id="emails",
+        ),
+        pytest.param(
+            lambda client: client.activities.distinctions,
+            "distinctions",
+            id="distinctions",
+        ),
+    ],
+)
+async def test_missing_sections_return_none(client, httpx_mock, fetch, suffix):
     httpx_mock.add_response(status_code=404)
-    assert await client.person.biography(ORCID_ID) is None
-    assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/biography"
-
-
-async def test_missing_emails_returns_none(client, httpx_mock):
-    httpx_mock.add_response(status_code=404)
-    assert await client.person.emails(ORCID_ID) is None
-    assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/emails"
+    section = await fetch(client)(ORCID_ID)
+    assert section is None
+    assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/{suffix}"
 
 
 async def test_person_not_found_propagates_when_not_empty_404(client, httpx_mock):
@@ -108,12 +123,6 @@ async def test_activities_sections(client, httpx_mock):
         section = await method(ORCID_ID)
         assert section is not None
         assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/{suffix}"
-
-
-async def test_empty_activities_section_returns_none(client, httpx_mock):
-    httpx_mock.add_response(status_code=404)
-    assert await client.activities.distinctions(ORCID_ID) is None
-    assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/distinctions"
 
 
 async def test_single_items_use_singular_routes(client, httpx_mock):

@@ -1,5 +1,7 @@
 """Wire shapes the models must accept: Handle values, JSON-LD forms, DataCite objects."""
 
+import pytest
+
 from bibliofabric.doi import (
     AgencyAnswer,
     DataciteRecord,
@@ -9,32 +11,40 @@ from bibliofabric.doi import (
 )
 
 
-def test_handle_value_accepts_the_site_shape():
-    data = HandleValueData.model_validate(
-        {
-            "format": "site",
-            "value": {
+@pytest.mark.parametrize(
+    ("format", "value", "kind", "path", "expected"),
+    [
+        pytest.param(
+            "site",
+            {
                 "permission": "111111111111",
                 "replication": [{"address": "https://a.example"}],
             },
-        }
-    )
-    assert isinstance(data.value, dict)
-    assert data.value["permission"] == "111111111111"
-
-
-def test_handle_value_accepts_the_vlist_shape():
-    data = HandleValueData.model_validate(
-        {
-            "format": "vlist",
-            "value": [
+            dict,
+            ("permission",),
+            "111111111111",
+            id="site",
+        ),
+        pytest.param(
+            "vlist",
+            [
                 {"index": 1, "type": "URL", "data": "https://a.example/x"},
                 {"index": 100, "type": "URL", "data": "https://b.example/x"},
             ],
-        }
-    )
-    assert isinstance(data.value, list)
-    assert data.value[1]["type"] == "URL"
+            list,
+            (1, "type"),
+            "URL",
+            id="vlist",
+        ),
+    ],
+)
+def test_handle_value_accepts_both_value_shapes(format, value, kind, path, expected):
+    data = HandleValueData.model_validate({"format": format, "value": value})
+    assert isinstance(data.value, kind)
+    item = data.value
+    for key in path:
+        item = item[key]
+    assert item == expected
 
 
 def test_schemaorg_accepts_context_and_type_collections():

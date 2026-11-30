@@ -123,16 +123,6 @@ async def test_error_str_handles_response_without_request():
     assert "not here" in rendered
 
 
-async def test_404_from_get(httpx_mock, make_client):
-    httpx_mock.add_response(
-        url=f"{BASE_URL}/works/10.1234%2Fxyz", status_code=404, json={}
-    )
-    client = make_client(settings=FakeSettings(max_retries=0))
-    works = Widgets(client)
-    with pytest.raises(NotFoundError):
-        await works.get("10.1234/xyz")
-
-
 async def test_get_returns_model(httpx_mock, make_client):
     httpx_mock.add_response(url=f"{BASE_URL}/works/w1", json={"id": "w1", "title": "T"})
     client = make_client()

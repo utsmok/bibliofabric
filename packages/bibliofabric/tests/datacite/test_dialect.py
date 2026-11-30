@@ -31,20 +31,38 @@ def test_dialect_names_the_bracketed_parameters():
     assert DATACITE_DIALECT.iterate_page_size == 1000
 
 
-def test_filter_model_dumps_with_aliases_and_joins_sequences():
-    filters = DoiFilters(
-        client_id="cern.zenodo",
-        prefix=["10.5438", "10.5281"],
-        has_affiliation=True,
-        resource_type_id="dataset",
-    )
-    params = serialize_filter_params(filters)
-    assert params == {
-        "client-id": "cern.zenodo",
-        "prefix": "10.5438,10.5281",
-        "has-affiliation": "true",
-        "resource-type-id": "dataset",
-    }
+@pytest.mark.parametrize(
+    ("filters", "expected"),
+    [
+        pytest.param(
+            DoiFilters(
+                client_id="cern.zenodo",
+                prefix=["10.5438", "10.5281"],
+                has_affiliation=True,
+                resource_type_id="dataset",
+            ),
+            {
+                "client-id": "cern.zenodo",
+                "prefix": "10.5438,10.5281",
+                "has-affiliation": "true",
+                "resource-type-id": "dataset",
+            },
+            id="doi_aliases_join_sequences",
+        ),
+        pytest.param(
+            DoiFilters(resource_type="Text", sample_group="client"),
+            {"resource-type": "Text", "sample-group": "client"},
+            id="doi_hyphenated_aliases",
+        ),
+        pytest.param(
+            ProviderFilters(focus_area="naturalSciences"),
+            {"focus-area": "naturalSciences"},
+            id="provider_hyphenated_aliases",
+        ),
+    ],
+)
+def test_filter_models_dump_with_aliases(filters, expected):
+    assert serialize_filter_params(filters) == expected
 
 
 def test_filter_params_drop_none_and_empty_values():
@@ -133,16 +151,6 @@ def test_links_accept_nested_link_objects():
     doi = DataCiteDoi.model_validate(record)
     assert doi.links is not None
     assert doi.links["self"]["href"].endswith("/dois/10.5438/0012")
-
-
-def test_hyphenated_filter_aliases_serialize():
-    params = serialize_filter_params(
-        DoiFilters(resource_type="Text", sample_group="client")
-    )
-    assert params == {"resource-type": "Text", "sample-group": "client"}
-    assert serialize_filter_params(ProviderFilters(focus_area="naturalSciences")) == {
-        "focus-area": "naturalSciences"
-    }
 
 
 def test_publisher_accepts_string_and_object():

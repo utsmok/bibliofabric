@@ -69,27 +69,23 @@ SemanticScholarClient / SemanticScholarSyncClient
 
 Commands live at the repository root (see the root `AGENTS.md`).
 Package-specific bits: regenerate sync twins with
-`uv run python scripts/unasync.py`, run the
-suite with `uv run pytest packages/bibliofabric/tests/semanticscholar`, and run the
-live tests with `uv run pytest -m live_api
-packages/bibliofabric/tests/semanticscholar` (no credentials needed; the repo
-`.env` key answered 403 on 2026-11-27 and again on 2026-11-29 and is
-inactive; keyless reads answer 200).
+`uv run python scripts/unasync.py` and run the
+suite with `uv run pytest packages/bibliofabric/tests/semanticscholar`.
+To check behavior against the real API, run the example scripts in
+`packages/bibliofabric/examples/semanticscholar/`.
 
 ## Testing
 
-`tests/_async/` is the source of truth (sync twin generated in
-`tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`).
-Tests without I/O live directly under `tests/` and run once
-(`test_settings.py`). Tests use pytest-httpx: responses are registered
+`tests/_async/` is the source of truth. The root `conftest.py` generates
+the `tests/_sync/` twins before every pytest run, and they are not
+committed; `tests/test_sync_in_event_loop.py` is hand-written. Shared
+settings behavior is tested in
+`packages/bibliofabric/tests/test_settings_matrix.py`. Tests use pytest-httpx: responses are registered
 with `add_response(json=...)` without URLs, and the outgoing shape is
 asserted through `httpx_mock.get_requests()`. Real payload fixtures live
 in `tests/fixtures/`, trimmed from live responses captured on 2026-11-27
 (a few envelopes that stayed at 429 all day are built from the published
 spec and marked in `docs/semanticscholar/upstream-quirks.md`).
-`tests/_async/test_live_api.py` (and its `_sync` twin) carries the
-`live_api` marker, makes at most one request per second, and skips with
-`rate limited` on a 429.
 
 ## Known gaps
 

@@ -31,11 +31,23 @@ def settings(**overrides) -> DoiSettings:
     return DoiSettings(_env_file=None, **fields)
 
 
-async def test_mailto_shortcut_reaches_the_user_agent(httpx_mock):
+@pytest.mark.parametrize(
+    ("overrides", "kwargs", "expected"),
+    [
+        pytest.param({}, {"mailto": "x@example.org"}, "x@example.org", id="kwarg"),
+        pytest.param(
+            {"mailto": "settings@example.org"},
+            {},
+            "settings@example.org",
+            id="settings",
+        ),
+    ],
+)
+async def test_mailto_reaches_the_user_agent(httpx_mock, overrides, kwargs, expected):
     httpx_mock.add_response(json=load_fixture("ra_crossref.json"))
-    async with DoiClient(settings=settings(), mailto="x@example.org") as client:
+    async with DoiClient(settings=settings(**overrides), **kwargs) as client:
         await client.agency("10.1038/nature12373")
-    assert "x@example.org" in httpx_mock.get_requests()[0].headers["User-Agent"]
+    assert expected in httpx_mock.get_requests()[0].headers["User-Agent"]
 
 
 async def test_mailto_shortcut_overrides_the_settings_value(httpx_mock):
@@ -47,13 +59,6 @@ async def test_mailto_shortcut_overrides_the_settings_value(httpx_mock):
     agent = httpx_mock.get_requests()[0].headers["User-Agent"]
     assert "x@example.org" in agent
     assert "settings@example.org" not in agent
-
-
-async def test_settings_mailto_is_used_without_the_shortcut(httpx_mock):
-    httpx_mock.add_response(json=load_fixture("ra_crossref.json"))
-    async with DoiClient(settings=settings(mailto="settings@example.org")) as client:
-        await client.agency("10.1038/nature12373")
-    assert "settings@example.org" in httpx_mock.get_requests()[0].headers["User-Agent"]
 
 
 @pytest.mark.parametrize("kwargs", [{}, {"mailto": None}])

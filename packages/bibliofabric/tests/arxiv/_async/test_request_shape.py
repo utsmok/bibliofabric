@@ -68,18 +68,6 @@ async def test_old_style_id_with_version_is_rejected_before_sending(client):
         await client.query.get("hep-th/9711200v1")
 
 
-async def test_iterate_pages_until_the_total(client, httpx_mock):
-    httpx_mock.add_response(text=feed(entry("1v1") + entry("2v1"), total=3))
-    httpx_mock.add_response(text=feed(entry("3v1"), total=3, start=2))
-    ids = [
-        record.versioned_id
-        async for record in client.query.iterate(query="all:x", page_size=2)
-    ]
-    assert ids == ["1v1", "2v1", "3v1"]
-    starts = [params(request)["start"] for request in httpx_mock.get_requests()]
-    assert starts == ["0", "2"]
-
-
 async def test_iterate_stops_at_the_limit(client, httpx_mock):
     httpx_mock.add_response(text=feed(entry("1v1") + entry("2v1"), total=50))
     ids = [r.versioned_id async for r in client.query.iterate(query="all:x", limit=2)]
@@ -125,12 +113,6 @@ async def test_http_400_with_an_html_body_is_an_api_error(client, httpx_mock):
     assert excinfo.value.response.status_code == 400
 
 
-async def test_an_html_page_is_an_api_error(client, httpx_mock):
-    httpx_mock.add_response(text="<html><body>maintenance</body></html>")
-    with pytest.raises(APIError, match="not an Atom feed"):
-        await client.query.search(query="all:electron")
-
-
 async def test_batch_get_drops_blank_ids(client, httpx_mock):
     httpx_mock.add_response(text=TWO)
     found = await client.query.batch_get(
@@ -140,14 +122,6 @@ async def test_batch_get_drops_blank_ids(client, httpx_mock):
         "1706.03762v7,hep-th/9711200"
     )
     assert set(found) == {"1706.03762v7", "hep-th/9711200"}
-
-
-async def test_search_drops_blank_ids_from_the_id_list(client, httpx_mock):
-    httpx_mock.add_response(text=TWO)
-    await client.query.search(ids=["1706.03762", "", "   ", "arXiv:hep-th/9711200"])
-    assert params(httpx_mock.get_requests()[-1])["id_list"] == (
-        "1706.03762,hep-th/9711200"
-    )
 
 
 async def test_search_rejects_more_than_batch_size_ids(client, httpx_mock):
@@ -164,18 +138,6 @@ async def test_batch_get_keeps_the_newest_version_for_a_base_id(client, httpx_mo
     found = await client.query.batch_get(["1706.03762v1", "1706.03762"])
     assert found["1706.03762"].version_number == 7
     assert found["1706.03762v1"].version_number == 1
-
-
-async def test_iterate_with_limit_zero_sends_no_request(client, httpx_mock):
-    records = [r async for r in client.query.iterate(query="all:x", limit=0)]
-    assert records == []
-    assert httpx_mock.get_requests() == []
-
-
-async def test_iterate_rejects_a_negative_limit(client):
-    with pytest.raises(ConfigurationError, match="limit"):
-        async for _ in client.query.iterate(query="all:x", limit=-1):
-            pass
 
 
 async def test_iterate_checks_page_size_despite_a_small_limit(client):

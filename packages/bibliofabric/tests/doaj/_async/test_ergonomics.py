@@ -49,25 +49,32 @@ async def test_batch_get_raises_and_sends_no_request(client, httpx_mock):
     assert httpx_mock.get_requests() == []
 
 
-async def test_get_record_accepts_a_doaj_url(client, httpx_mock):
-    httpx_mock.add_response(json=ARTICLE_RECORD)
-    record = await client.articles.get(f"https://doaj.org/article/{RECORD_ID}")
-    assert record.id == RECORD_ID
-    request = httpx_mock.get_requests()[-1]
-    assert request.url.path == f"/api/v4/articles/{RECORD_ID}"
-
-
-async def test_get_dispatches_a_journal_record_url_to_the_record_route(
-    client, httpx_mock
+@pytest.mark.parametrize(
+    ("payload", "resource", "url", "expected_path"),
+    [
+        pytest.param(
+            ARTICLE_RECORD,
+            "articles",
+            f"https://doaj.org/article/{RECORD_ID}",
+            f"/api/v4/articles/{RECORD_ID}",
+            id="articles",
+        ),
+        pytest.param(
+            JOURNAL_RECORD,
+            "journals",
+            f"https://doaj.org/journal/{JOURNAL_RECORD['id']}",
+            f"/api/v4/journals/{JOURNAL_RECORD['id']}",
+            id="journals",
+        ),
+    ],
+)
+async def test_get_doaj_url_dispatches_to_the_record_route(
+    client, httpx_mock, payload, resource, url, expected_path
 ):
-    httpx_mock.add_response(json=JOURNAL_RECORD)
-    journal = await client.journals.get(
-        f"https://doaj.org/journal/{JOURNAL_RECORD['id']}"
-    )
-    assert journal.id == JOURNAL_RECORD["id"]
-    assert httpx_mock.get_requests()[-1].url.path == (
-        f"/api/v4/journals/{JOURNAL_RECORD['id']}"
-    )
+    httpx_mock.add_response(json=payload)
+    record = await getattr(client, resource).get(url)
+    assert record.id == payload["id"]
+    assert httpx_mock.get_requests()[-1].url.path == expected_path
 
 
 @pytest.mark.parametrize(

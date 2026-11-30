@@ -61,8 +61,8 @@ src/bibliofabric/crossref/
   _sync/                 # generated sync twins (run scripts/unasync.py)
   models/                # base (shared safe types), work, entities, agency, datacitation
 tests (`tests/crossref/`)
-  _async/                # pytest-httpx behavior suite + test_live_api.py
-  _sync/                 # generated sync twins of tests/_async/
+  _async/                # pytest-httpx behavior suite
+  _sync/                 # sync twins; the root conftest.py regenerates them before every pytest run; not committed
   fixtures/              # trimmed live payloads
   test_sync_event_loop.py
 examples/                # runnable snippets against the public API
@@ -76,7 +76,7 @@ Commands live in the root `AGENTS.md`. Package-specific:
 ```bash
 uv run python scripts/unasync.py
 uv run pytest packages/bibliofabric/tests/crossref
-CROSSREF_MAILTO=... uv run pytest packages/bibliofabric/tests/crossref -m live_api
+# verify against the real API with the scripts in packages/bibliofabric/examples/crossref/
 ```
 
 ## Key Patterns & Conventions

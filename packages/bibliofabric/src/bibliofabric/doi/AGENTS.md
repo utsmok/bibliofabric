@@ -31,11 +31,11 @@ DoiClient / DoiSyncClient     # _async/client.py -> _sync/client.py
 
 ## Development
 
-Commands live at the workspace root (see the root `AGENTS.md`). Package-specific bits: regenerate sync twins with `uv run python scripts/unasync.py`, run the suite with `uv run pytest packages/bibliofabric/tests/doi`, and run the live tests with `uv run pytest -m live_api packages/bibliofabric/tests/doi` (no credentials needed).
+Commands live at the workspace root (see the root `AGENTS.md`). Package-specific bits: regenerate sync twins with `uv run python scripts/unasync.py`, run the suite with `uv run pytest packages/bibliofabric/tests/doi`. To check behavior against the real API, run the example scripts in `packages/bibliofabric/examples/doi/`.
 
 ## Testing
 
-`tests/_async/` is the source of truth (sync twin generated in `tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`). Tests without I/O live directly under `tests/` (`test_settings.py`, `test_media_types.py`, `test_models.py`, `test_dialect.py`). Tests use pytest-httpx: responses are registered with `add_response(json=...)` or `text=...` without URL matchers, and the outgoing shape is asserted through `httpx_mock.get_requests()`. Register the media type the real service answers (`headers={"content-type": CSL_JSON}` for JSON, the constant of the requested type for text), because the metadata methods compare it. Real payload fixtures (trimmed, 2026-11-27 and 2026-11-28) live in `tests/fixtures/`. `tests/_async/test_live_api.py` (and `_sync`) carries the `live_api` marker.
+`tests/_async/` is the source of truth; the root `conftest.py` generates the sync twins under `tests/_sync/` before every pytest run, and they are not committed. `tests/test_sync_in_event_loop.py` is hand-written. Tests without I/O live directly under `tests/` (`test_media_types.py`, `test_models.py`, `test_dialect.py`); the shared settings behavior is tested in `packages/bibliofabric/tests/test_settings_matrix.py`. Tests use pytest-httpx: responses are registered with `add_response(json=...)` or `text=...` without URL matchers, and the outgoing shape is asserted through `httpx_mock.get_requests()`. Register the media type the real service answers (`headers={"content-type": CSL_JSON}` for JSON, the constant of the requested type for text), because the metadata methods compare it. Real payload fixtures (trimmed, 2026-11-27 and 2026-11-28) live in `tests/fixtures/`.
 
 ## Known gaps
 

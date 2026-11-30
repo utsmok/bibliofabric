@@ -36,11 +36,11 @@ DoajClient / DoajSyncClient   # _async/client.py -> _sync/client.py
 
 ## Development
 
-Commands live at the repository root (see the root `AGENTS.md`). Package-specific bits: regenerate sync twins with `uv run python scripts/unasync.py`, run the suite with `uv run pytest packages/bibliofabric/tests/doaj`, and run the live tests with `uv run pytest -m live_api packages/bibliofabric/tests/doaj` (no credentials needed).
+Commands live at the repository root (see the root `AGENTS.md`). Package-specific bits: regenerate sync twins with `uv run python scripts/unasync.py`, run the suite with `uv run pytest packages/bibliofabric/tests/doaj`, and verify against the real API with the scripts in `packages/bibliofabric/examples/doaj/`.
 
 ## Testing
 
-`tests/_async/` is the source of truth (sync twin generated in `tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`). Tests without I/O live directly under `tests/` and run once (`test_models.py`, `test_queries.py`, `test_settings.py`). Tests use pytest-httpx: responses are registered with `add_response(json=...)` without URLs, and the outgoing path (query in the path, asserted percent-encoded through `last_path()`) and params are asserted through `httpx_mock.get_requests()`. Real payload fixtures live in `tests/fixtures/`. `tests/_async/test_live_api.py` (and `_sync`) carries the `live_api` marker and hits the real search routes.
+`tests/_async/` is the source of truth; the root `conftest.py` generates the sync twins in `tests/_sync/` before every pytest run, and they are not committed. `tests/test_sync_in_event_loop.py` is hand-written. Tests without I/O live directly under `tests/` and run once (`test_models.py`, `test_queries.py`; the shared settings behavior is tested in `packages/bibliofabric/tests/test_settings_matrix.py`). Tests use pytest-httpx: responses are registered with `add_response(json=...)` without URLs, and the outgoing path (query in the path, asserted percent-encoded through `last_path()`) and params are asserted through `httpx_mock.get_requests()`. Real payload fixtures live in `tests/fixtures/`.
 
 ## Known gaps
 

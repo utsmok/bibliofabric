@@ -151,13 +151,15 @@ async def test_citation_count_reads_the_string_number(client, httpx_mock):
     )
 
 
-async def test_citation_count_reads_a_zero_row(client, httpx_mock):
-    httpx_mock.add_response(json=count_rows(0))
-    assert await client.index.citation_count("doi:10.9999/nonexistent.000") == 0
-
-
-async def test_citation_count_of_an_empty_list_is_zero(client, httpx_mock):
-    httpx_mock.add_response(json=load_fixture_json("empty.json"))
+@pytest.mark.parametrize(
+    "body",
+    [
+        pytest.param(count_rows(0), id="zero_row"),
+        pytest.param(load_fixture_json("empty.json"), id="empty_body"),
+    ],
+)
+async def test_citation_count_answers_zero_for_an_unknown_id(client, httpx_mock, body):
+    httpx_mock.add_response(json=body)
     assert await client.index.citation_count("doi:10.9999/nonexistent.000") == 0
 
 

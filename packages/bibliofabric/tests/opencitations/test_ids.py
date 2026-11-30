@@ -77,28 +77,38 @@ def test_normalize_meta_ids_joins_with_double_underscore():
     )
 
 
-def test_normalize_meta_ids_accepts_packed_string():
-    assert normalize_meta_ids("doi:a__omid:br/1") == "doi:a__omid:br/1"
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        pytest.param("doi:10.1234/foo__bar", "doi:10.1234/foo__bar", id="suffixed_doi"),
+        pytest.param(
+            "10.1234/foo__bar", "doi:10.1234/foo__bar", id="suffixed_bare_doi"
+        ),
+        pytest.param(
+            "doi:10.1234/foo__omid:br/1",
+            "doi:10.1234/foo__omid:br/1",
+            id="scheme_pair",
+        ),
+        pytest.param("10.1038/nature12373", "doi:10.1038/nature12373", id="bare_doi"),
+        pytest.param(
+            "https://doi.org/10.1038/nature12373",
+            "doi:10.1038/nature12373",
+            id="resolver_url",
+        ),
+        pytest.param("doi:a__omid:br/1", "doi:a__omid:br/1", id="packed_string"),
+    ],
+)
+def test_normalize_meta_ids_keeps_one_identifier_with_a_double_underscore(
+    value, expected
+):
+    """A DOI suffix may carry ``__``; only unambiguous identifiers are split."""
+    assert normalize_meta_ids(value) == expected
 
 
 def test_normalize_meta_ids_splits_packed_bare_dois():
     assert (
         normalize_meta_ids("10.1234/foo__10.5678/bar")
         == "doi:10.1234/foo__doi:10.5678/bar"
-    )
-
-
-def test_normalize_meta_ids_keeps_one_identifier_with_a_double_underscore():
-    """A DOI suffix may carry ``__``; only unambiguous identifiers are split."""
-    assert normalize_meta_ids("doi:10.1234/foo__bar") == "doi:10.1234/foo__bar"
-    assert normalize_meta_ids("10.1234/foo__bar") == "doi:10.1234/foo__bar"
-    assert (
-        normalize_meta_ids("doi:10.1234/foo__omid:br/1") == "doi:10.1234/foo__omid:br/1"
-    )
-    assert normalize_meta_ids("10.1038/nature12373") == "doi:10.1038/nature12373"
-    assert (
-        normalize_meta_ids("https://doi.org/10.1038/nature12373")
-        == "doi:10.1038/nature12373"
     )
 
 
@@ -113,9 +123,16 @@ def test_normalize_meta_ids_accepts_meta_only_schemes():
     assert normalize_meta_ids("openalex:W2159974629") == "openalex:W2159974629"
 
 
-def test_normalize_meta_ids_rejects_unknown_scheme():
+@pytest.mark.parametrize(
+    ("normalize", "value"),
+    [
+        pytest.param(normalize_meta_ids, "handle:1234", id="meta_ids"),
+        pytest.param(normalize_person_id, "doi:10.1038/nature12373", id="person_id"),
+    ],
+)
+def test_normalize_helpers_reject_unsupported_schemes(normalize, value):
     with pytest.raises(Exception, match="unsupported scheme"):
-        normalize_meta_ids("handle:1234")
+        normalize(value)
 
 
 def test_normalize_meta_ids_rejects_empty():
@@ -141,11 +158,6 @@ def test_normalize_person_id_accepts_a_bare_orcid():
 def test_normalize_person_id_rejects_a_bare_omid():
     with pytest.raises(Exception, match="scheme:value"):
         normalize_person_id("ra/0601")
-
-
-def test_normalize_person_id_rejects_document_schemes():
-    with pytest.raises(Exception, match="unsupported scheme"):
-        normalize_person_id("doi:10.1038/nature12373")
 
 
 def test_normalize_issn_requires_the_issn_scheme():

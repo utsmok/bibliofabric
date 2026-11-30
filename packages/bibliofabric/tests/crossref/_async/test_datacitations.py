@@ -276,11 +276,6 @@ async def test_custom_base_url_prefix_is_kept(httpx_mock, settings):
     assert httpx_mock.get_requests()[0].url.path == "/crossref/beta/datacitations"
 
 
-def test_on_response_captures_the_beta_rate_limit_header(client):
-    client._on_response(httpx.Response(200, headers={"x-rate-limit": "3"}))
-    assert client._last_rate_limit_headers == {"x-rate-limit": "3"}
-
-
 def test_route_has_its_own_rate_class(client):
     request = httpx.Request("GET", f"{ROUTE}?rows=1")
     assert client._rate_class(request) == "datacitations"

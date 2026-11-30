@@ -74,15 +74,16 @@ async def test_records_search_rejects_unknown_partner_repository(client, httpx_m
     assert not httpx_mock.get_requests()
 
 
-async def test_records_search_requires_a_criterion(client, httpx_mock):
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        pytest.param({}, id="no-arguments"),
+        pytest.param({"sort": "title:desc", "fuzzy": True}, id="sort-flags-alone"),
+    ],
+)
+async def test_records_search_requires_a_criterion(client, httpx_mock, kwargs):
     with pytest.raises(ConfigurationError, match="query or at least one filter"):
-        await client.records.search()
-    assert not httpx_mock.get_requests()
-
-
-async def test_records_search_sort_flags_alone_are_no_criterion(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="query or at least one filter"):
-        await client.records.search(sort="title:desc", fuzzy=True)
+        await client.records.search(**kwargs)
     assert not httpx_mock.get_requests()
 
 
@@ -122,9 +123,18 @@ async def test_records_first_costs_one_page(client, httpx_mock):
     assert len(httpx_mock.get_requests()) == 1
 
 
-async def test_records_iterate_limit_zero_sends_no_request(client, httpx_mock):
-    hits = [hit async for hit in client.records.iterate("nature", limit=0)]
-    assert hits == []
+@pytest.mark.parametrize(
+    "collect",
+    [
+        pytest.param(
+            lambda client: client.records.iterate("nature", limit=0), id="records"
+        ),
+        pytest.param(lambda client: client.ltwa.iterate(limit=0), id="ltwa"),
+    ],
+)
+async def test_iterate_limit_zero_sends_no_request(client, httpx_mock, collect):
+    entries = [entry async for entry in collect(client)]
+    assert entries == []
     assert not httpx_mock.get_requests()
 
 
@@ -158,12 +168,31 @@ async def test_records_iterate_stops_on_empty_page(client, httpx_mock):
     assert len(httpx_mock.get_requests()) == 2
 
 
-async def test_records_iterate_limit(client, httpx_mock):
-    httpx_mock.add_response(text=SEARCH_HTML)
-    hits = [
-        hit async for hit in client.records.iterate("nature", page_size=20, limit=1)
-    ]
-    assert [hit.issn for hit in hits] == ["0028-0836"]
+@pytest.mark.parametrize(
+    ("stub", "collect", "key", "expected"),
+    [
+        pytest.param(
+            SEARCH_HTML,
+            lambda client: client.records.iterate("nature", page_size=20, limit=1),
+            lambda entry: entry.issn,
+            ["0028-0836"],
+            id="records",
+        ),
+        pytest.param(
+            LTWA_HTML,
+            lambda client: client.ltwa.iterate(page_size=20, limit=2),
+            lambda entry: entry.word,
+            ["Aabenraa", "Aachen"],
+            id="ltwa",
+        ),
+    ],
+)
+async def test_iterate_limit_stops_collecting(
+    client, httpx_mock, stub, collect, key, expected
+):
+    httpx_mock.add_response(text=stub)
+    entries = [entry async for entry in collect(client)]
+    assert [key(entry) for entry in entries] == expected
 
 
 async def test_ltwa_search_parses_rows(client, httpx_mock):
@@ -248,12 +277,6 @@ async def test_ltwa_first_costs_one_page(client, httpx_mock):
     assert len(httpx_mock.get_requests()) == 1
 
 
-async def test_ltwa_iterate_limit_zero_sends_no_request(client, httpx_mock):
-    entries = [entry async for entry in client.ltwa.iterate(limit=0)]
-    assert entries == []
-    assert not httpx_mock.get_requests()
-
-
 async def test_ltwa_iterate_rejects_negative_limit(client):
     with pytest.raises(ConfigurationError, match="non-negative"):
         client.ltwa.iterate(limit=-1)
@@ -271,9 +294,3 @@ async def test_ltwa_iterate_stops_on_empty_page(client, httpx_mock):
         "aakkos-",
     ]
     assert len(httpx_mock.get_requests()) == 2
-
-
-async def test_ltwa_iterate_limit(client, httpx_mock):
-    httpx_mock.add_response(text=LTWA_HTML)
-    entries = [entry async for entry in client.ltwa.iterate(page_size=20, limit=2)]
-    assert [entry.word for entry in entries] == ["Aabenraa", "Aachen"]

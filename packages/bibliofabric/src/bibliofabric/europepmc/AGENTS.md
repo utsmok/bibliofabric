@@ -49,14 +49,14 @@ EuropePmcClient / EuropePmcSyncClient
 
 - Offline tests mock HTTP with pytest-httpx; every request needs a registered
   response. They run once in `tests/` (no I/O) and in both variants under
-  `tests/_async/` and the generated `tests/_sync/`.
-- Live smoke tests: `tests/_async/test_live_api.py` with the `live_api`
-  marker. They stay small (about 15 requests) to respect the shared host.
+  `tests/_async/` and `tests/_sync/` (the root `conftest.py` generates
+  `tests/_sync/` before every pytest run; the copies are not committed).
+- Verify against the real API with the example scripts in
+  `packages/bibliofabric/examples/europepmc/`.
 - Gate commands run from the repo root with `uv run` and no `PYTHONPATH`:
   `uv run pytest packages/bibliofabric/tests/europepmc -q` (also with the `EUROPEPMC_`
   variables of `.env` exported), `uv run ruff check` and
   `uv run ruff format` on the package sources, tests, and the
   `docs/europepmc` pages, `uv run ty check packages/bibliofabric/src/bibliofabric/europepmc
   packages/bibliofabric/tests/europepmc`, `uv run python scripts/unasync.py --check`,
-  `uv run mkdocs build --strict`, and
-  `uv run pytest packages/bibliofabric/tests/europepmc -m live_api` for the live tests.
+  `uv run mkdocs build --strict`.

@@ -44,18 +44,20 @@ IssnClient / IssnSyncClient   # _async/client.py -> _sync/client.py
 ## Development
 
 Commands live at the repository root (see the root `AGENTS.md`). Package
-specifics: regenerate sync twins with `uv run python scripts/unasync.py`,
-run the suite with `uv run pytest packages/bibliofabric/tests/issn`, and the
-live tests with
-`uv run pytest -m live_api packages/bibliofabric/tests/issn` (no credentials needed;
-about a dozen paced requests).
+specifics: regenerate sync twins with `uv run python scripts/unasync.py`
+and run the suite with `uv run pytest packages/bibliofabric/tests/issn`.
+To check behavior against the real API, run the example scripts in
+`packages/bibliofabric/examples/issn/`.
 
 ## Testing
 
-`tests/_async/` is the source of truth (sync twin generated in
-`tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`). Tests
-without I/O live directly under `tests/` (`test_parsing.py`,
-`test_settings.py`) and run once. Fixtures are trimmed real payloads: seven
+`tests/_async/` is the source of truth (the root `conftest.py` generates the
+sync copies in `tests/_sync/` before every pytest run, and they are not
+committed; plus hand-written `tests/test_sync_in_event_loop.py`). Tests
+without I/O live directly under `tests/` (`test_parsing.py`) and run once;
+the shared settings behavior is tested in
+`packages/bibliofabric/tests/test_settings_matrix.py`. Fixtures are trimmed
+real payloads: seven
 JSON-LD nodes, the search result markup, and LTWA table markup from
 2026-11-27. pytest-httpx responses are registered without URL matchers and
 the outgoing shape is asserted through `httpx_mock.get_requests()`.

@@ -33,11 +33,11 @@ OpenAlexClient / OpenAlexSyncClient   # _async/client.py -> _sync/client.py
 
 ## Development
 
-Commands live at the workspace root (see the root `AGENTS.md`). Package-specific bits: regenerate sync twins with `uv run python scripts/unasync.py`, run the suite with `uv run pytest packages/bibliofabric/tests/openalex`, and export `OPENALEX_API_KEY` for `-m live_api`.
+Commands live at the workspace root (see the root `AGENTS.md`). Package-specific bits: regenerate sync twins with `uv run python scripts/unasync.py` and run the suite with `uv run pytest packages/bibliofabric/tests/openalex`. To verify behavior against the real API, run the example scripts in `packages/bibliofabric/examples/openalex/`.
 
 ## Testing
 
-`tests/_async/` is the source of truth (sync twin generated in `tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`). Tests use pytest-httpx: responses registered with `add_response(json=...)` without URLs (the `api_key` auth param breaks URL matchers); assert outgoing shape via `httpx_mock.get_requests()`. Real payload fixtures live in `tests/fixtures/`. `tests/_async/test_live_api.py` (and `_sync`) carries the `live_api` marker and smoke tests per resource.
+`tests/_async/` is the source of truth, plus hand-written `tests/test_sync_in_event_loop.py`. The root `conftest.py` generates the `tests/_sync/` copies before every pytest run; they are not committed. Tests use pytest-httpx: responses registered with `add_response(json=...)` without URLs (the `api_key` auth param breaks URL matchers); assert outgoing shape via `httpx_mock.get_requests()`. Real payload fixtures live in `tests/fixtures/`.
 
 ## Known gaps
 

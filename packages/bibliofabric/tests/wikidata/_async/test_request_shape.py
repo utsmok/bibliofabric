@@ -182,10 +182,19 @@ async def test_iterate_ids_skip_records_missing_stub(client, httpx_mock):
     assert isinstance(failures[0], ValidationError)
 
 
-async def test_error_body_raises_api_error(client, httpx_mock):
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda client: client.entities.get("Q42"),
+        lambda client: client.claims.get("Q42"),
+        lambda client: client.sitelinks.get("Q42"),
+    ],
+    ids=["entities", "claims", "sitelinks"],
+)
+async def test_error_body_raises_api_error(client, httpx_mock, call):
     httpx_mock.add_response(json=ERROR_IDS)
     with pytest.raises(APIError, match="toomanyvalues"):
-        await client.entities.get("Q42")
+        await call(client)
 
 
 async def test_error_body_attaches_response(client, httpx_mock):
@@ -231,7 +240,8 @@ async def test_iterate_ids_yields_in_order(client, httpx_mock):
     assert last_params(httpx_mock)["ids"] == "Q3|Q1|Q2"
 
 
-async def test_iterate_ids_skips_unknown_ids(client, httpx_mock):
+async def test_iterate_ids_drops_an_id_absent_from_the_body(client, httpx_mock):
+    """An id the successful body does not mention lands in neither records nor failures."""
     add_entities(client, httpx_mock, [entity("Q1")])
     result = [
         record.id async for record in client.entities.iterate_ids(["Q1", "Q999999999"])
@@ -310,9 +320,12 @@ async def test_search_iterate_accepts_search_options(client, httpx_mock):
     assert params["limit"] == "1"
 
 
-async def test_search_count_is_unsupported(client):
-    with pytest.raises(ConfigurationError, match="does not report a total"):
+async def test_search_count_is_unsupported(client, httpx_mock):
+    with pytest.raises(
+        ConfigurationError, match=r"does not report a total, so count\(\) is not"
+    ):
         await client.entities.count(query="douglas")
+    assert httpx_mock.get_requests() == []
 
 
 async def test_rest_search_items(client, httpx_mock):
@@ -344,18 +357,6 @@ async def test_claims_get_sends_filters(client, httpx_mock):
 async def test_claims_empty_answer(client, httpx_mock):
     httpx_mock.add_response(json={"claims": {}})
     assert await client.claims.get("Q42") == {}
-
-
-async def test_claims_error_body_raises_api_error(client, httpx_mock):
-    httpx_mock.add_response(json=ERROR_IDS)
-    with pytest.raises(APIError, match="toomanyvalues"):
-        await client.claims.get("Q42")
-
-
-async def test_sitelinks_error_body_raises_api_error(client, httpx_mock):
-    httpx_mock.add_response(json=ERROR_IDS)
-    with pytest.raises(APIError, match="toomanyvalues"):
-        await client.sitelinks.get("Q42")
 
 
 async def test_sitelinks_get_sends_sitefilter_and_urls(client, httpx_mock):
@@ -532,22 +533,6 @@ async def test_claim_helpers_expose_models(client, httpx_mock):
     add_entities(client, httpx_mock, [entity(claims={"P31": [claim_record()]})])
     result = await client.entities.get("Q42")
     assert result.claims["P31"][0].mainsnak.datavalue.value["numeric-id"] == 5
-
-
-@pytest.mark.parametrize(
-    ("call", "hint"),
-    [
-        (
-            lambda entities: entities.count(query="douglas"),
-            "count\\(\\) is not supported",
-        ),
-    ],
-    ids=["count"],
-)
-async def test_entities_rejects_count(client, httpx_mock, call, hint):
-    with pytest.raises(ConfigurationError, match=hint):
-        await call(client.entities)
-    assert httpx_mock.get_requests() == []
 
 
 async def test_entities_exists_true(client, httpx_mock):

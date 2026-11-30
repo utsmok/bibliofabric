@@ -56,21 +56,21 @@ OpenCitationsClient / OpenCitationsSyncClient   # _async/client.py -> _sync/clie
 ## Development
 
 Commands live at the workspace root (see the root `AGENTS.md`). Package
-specifics: regenerate sync twins with `scripts/unasync.py`, run the suite with `uv run pytest packages/bibliofabric/tests/opencitations`, and run
-the live tests with `uv run pytest -m live_api` (no credentials needed).
+specifics: regenerate sync twins with `scripts/unasync.py`, run the suite with `uv run pytest packages/bibliofabric/tests/opencitations`. To
+check behavior against the real API, run the example scripts in
+`packages/bibliofabric/examples/opencitations/`.
 
 ## Testing
 
-`tests/_async/` is the source of truth (sync twin generated in
-`tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`). Tests
+`tests/_async/` is the source of truth; the root `conftest.py` generates
+the sync twins under `tests/_sync/` before every pytest run, and they are
+not committed. `tests/test_sync_in_event_loop.py` is hand-written. Tests
 without I/O live directly under `tests/` and run once. Offline tests
 register responses with pytest-httpx (`add_response(json=...)`) without URL
 matchers and assert the outgoing shape through `httpx_mock.get_requests()`;
 CSV responses register `text=` with a `text/csv` content-type header. Real
 trimmed payloads live in `tests/fixtures/`, one file per registered
-response. `tests/_async/test_live_api.py` (and `_sync`) carries the
-`live_api` marker; its fifteen tests send eighteen requests, drawn from the
-official documentation examples.
+response.
 
 ## Known gaps
 

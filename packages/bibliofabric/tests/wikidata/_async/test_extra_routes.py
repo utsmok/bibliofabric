@@ -231,22 +231,21 @@ async def test_check_constraints(client, httpx_mock):
     assert "entityid" not in last_params(httpx_mock)
 
 
-async def test_badges_error_body_raises_api_error(client, httpx_mock):
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda client: client.utilities.available_badges(),
+        lambda client: client.utilities.format_value(
+            {"type": "string", "value": "x"}, "string"
+        ),
+        lambda client: client.utilities.format_entities(["Q42"]),
+    ],
+    ids=["available_badges", "format_value", "format_entities"],
+)
+async def test_utilities_error_body_raises_api_error(client, httpx_mock, call):
     httpx_mock.add_response(json=ERROR_BODY)
     with pytest.raises(APIError, match="noparameter"):
-        await client.utilities.available_badges()
-
-
-async def test_format_value_error_body_raises_api_error(client, httpx_mock):
-    httpx_mock.add_response(json=ERROR_BODY)
-    with pytest.raises(APIError, match="noparameter"):
-        await client.utilities.format_value({"type": "string", "value": "x"}, "string")
-
-
-async def test_format_entities_error_body_raises_api_error(client, httpx_mock):
-    httpx_mock.add_response(json=ERROR_BODY)
-    with pytest.raises(APIError, match="noparameter"):
-        await client.utilities.format_entities(["Q42"])
+        await call(client)
 
 
 async def test_ratelimited_error_body_raises_rate_limit_error(client, httpx_mock):

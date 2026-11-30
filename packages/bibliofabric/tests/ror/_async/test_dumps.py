@@ -41,31 +41,31 @@ async def test_releases_sends_search_for_every_version(client, httpx_mock):
     assert dumps[0].zip_url == FILE_URL
 
 
-async def test_releases_follows_pages_of_25(client, httpx_mock):
-    """Anonymous callers get 25 records per page; a larger ``size`` is a 400."""
-    httpx_mock.add_response(
-        json=hits_page([dump_record(number) for number in range(25)], total=30)
-    )
-    httpx_mock.add_response(
-        json=hits_page([dump_record(25 + number) for number in range(5)], total=30)
-    )
-    dumps = await client.dumps.releases(limit=100)
-    assert [dump.record_id for dump in dumps] == list(range(30))
-    requests = httpx_mock.get_requests()
-    assert [request.url.params["page"] for request in requests] == ["1", "2"]
-    assert [request.url.params["size"] for request in requests] == ["25", "25"]
+@pytest.mark.parametrize(
+    ("limit", "total", "expected_ids"),
+    [
+        pytest.param(100, 30, list(range(30)), id="pages_capped_at_25"),
+        pytest.param(27, 99, list(range(27)), id="limit_stops_before_total"),
+    ],
+)
+async def test_releases_follows_pages_of_25(
+    client, httpx_mock, limit, total, expected_ids
+):
+    """Anonymous callers get 25 records per page; a larger ``size`` is a 400.
 
-
-async def test_releases_keeps_the_page_size_across_pages(client, httpx_mock):
-    """A constant ``size`` keeps the offsets aligned, also on the final page."""
+    A constant ``size`` keeps the offsets aligned, also on the final page.
+    """
     httpx_mock.add_response(
-        json=hits_page([dump_record(number) for number in range(25)], total=99)
+        json=hits_page([dump_record(number) for number in range(25)], total=total)
     )
     httpx_mock.add_response(
-        json=hits_page([dump_record(25), dump_record(26)], total=99)
+        json=hits_page(
+            [dump_record(number) for number in range(25, len(expected_ids))],
+            total=total,
+        )
     )
-    dumps = await client.dumps.releases(limit=27)
-    assert [dump.record_id for dump in dumps] == list(range(27))
+    dumps = await client.dumps.releases(limit=limit)
+    assert [dump.record_id for dump in dumps] == expected_ids
     requests = httpx_mock.get_requests()
     assert [request.url.params["page"] for request in requests] == ["1", "2"]
     assert [request.url.params["size"] for request in requests] == ["25", "25"]

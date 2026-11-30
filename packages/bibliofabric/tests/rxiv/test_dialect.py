@@ -17,16 +17,17 @@ def test_date_range_accepts_strings_dates_and_datetimes():
     assert date_range("2026-11-01", date(2026, 11, 1)) == "2026-11-01/2026-11-01"
 
 
-def test_date_range_rejects_dates_that_do_not_exist():
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [
+        pytest.param("2026-02-31", "2026-11-02", id="impossible-date"),
+        pytest.param("2026-11-01\n", "2026-11-02", id="unparseable-start"),
+        pytest.param(date(2026, 11, 1), "11/02/2026", id="unparseable-end"),
+    ],
+)
+def test_date_range_rejects_dates_it_cannot_parse(start, end):
     with pytest.raises(ConfigurationError, match="YYYY-MM-DD"):
-        date_range("2026-02-31", "2026-11-02")
-
-
-def test_date_range_rejects_strings_it_cannot_parse():
-    with pytest.raises(ConfigurationError, match="YYYY-MM-DD"):
-        date_range("2026-11-01\n", "2026-11-02")
-    with pytest.raises(ConfigurationError, match="YYYY-MM-DD"):
-        date_range(date(2026, 11, 1), "11/02/2026")
+        date_range(start, end)
 
 
 def test_date_range_rejects_a_reversed_interval():

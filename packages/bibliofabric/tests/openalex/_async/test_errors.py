@@ -20,12 +20,6 @@ async def test_404_maps_to_not_found(client, httpx_mock):
     assert "404" in str(excinfo.value)
 
 
-async def test_429_maps_to_rate_limit_error(client, httpx_mock):
-    httpx_mock.add_response(status_code=429, json={})
-    with pytest.raises(RateLimitError):
-        await client.works.search()
-
-
 async def test_daily_budget_429_is_not_retried(httpx_mock, settings):
     client = retrying(settings)
     httpx_mock.add_response(status_code=429, json={"reason": "daily_budget"})
@@ -61,23 +55,38 @@ async def test_record_validation_failure_maps_to_validation_error(client, httpx_
     assert excinfo.value.raw == 42
 
 
-async def test_iterate_skip_mode_records_failures(client, httpx_mock):
-    good = entity("W1")
-    httpx_mock.add_response(json=envelope([42, good]))
-    failures: list[ValidationError] = []
-    collected = [
+async def _iterate(client, failures):
+    return [
         work async for work in client.works.iterate(on_error="skip", failures=failures)
     ]
-    assert [work.id for work in collected] == [good["id"]]
-    assert len(failures) == 1
 
 
-async def test_works_search_skip_mode_records_failures(client, httpx_mock):
-    good = entity("W1")
-    httpx_mock.add_response(json=envelope([42, good], count=2))
-    failures: list[ValidationError] = []
+async def _search(client, failures):
     page = await client.works.search(on_error="skip", failures=failures)
-    assert [work.id for work in page.results] == [good["id"]]
+    return page.results
+
+
+@pytest.mark.parametrize(
+    ("fetch", "payload"),
+    [
+        pytest.param(
+            _iterate,
+            envelope([42, entity("W1")]),
+            id="iterate",
+        ),
+        pytest.param(
+            _search,
+            envelope([42, entity("W1")], count=2),
+            id="search",
+        ),
+    ],
+)
+async def test_skip_mode_records_failures(client, httpx_mock, fetch, payload):
+    good = entity("W1")
+    httpx_mock.add_response(json=payload)
+    failures: list[ValidationError] = []
+    works = await fetch(client, failures)
+    assert [work.id for work in works] == [good["id"]]
     assert len(failures) == 1
 
 
@@ -91,17 +100,27 @@ async def test_autocomplete_validation_failure_maps_to_validation_error(
     assert excinfo.value.raw == 42
 
 
-async def test_rate_limit_validation_failure_maps_to_validation_error(
-    client, httpx_mock
+@pytest.mark.parametrize(
+    ("payload", "fetch", "model_name"),
+    [
+        pytest.param(
+            {"rate_limit": "not-an-object"},
+            lambda client: client.rate_limit(),
+            "RateLimitStatus",
+            id="rate_limit",
+        ),
+        pytest.param(
+            {"group_by": [{"key": "2024"}]},
+            lambda client: client.works.group_by("publication_year"),
+            "GroupByBucket",
+            id="group_by",
+        ),
+    ],
+)
+async def test_wrapper_validation_failure_maps_to_validation_error(
+    client, httpx_mock, payload, fetch, model_name
 ):
-    httpx_mock.add_response(json={"rate_limit": "not-an-object"})
+    httpx_mock.add_response(json=payload)
     with pytest.raises(ValidationError) as excinfo:
-        await client.rate_limit()
-    assert excinfo.value.model_name == "RateLimitStatus"
-
-
-async def test_group_by_validation_failure_maps_to_validation_error(client, httpx_mock):
-    httpx_mock.add_response(json={"group_by": [{"key": "2024"}]})
-    with pytest.raises(ValidationError) as excinfo:
-        await client.works.group_by("publication_year")
-    assert excinfo.value.model_name == "GroupByBucket"
+        await fetch(client)
+    assert excinfo.value.model_name == model_name

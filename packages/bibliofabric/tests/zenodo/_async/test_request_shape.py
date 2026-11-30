@@ -367,13 +367,19 @@ async def test_mailto_kwarg_rides_user_agent(httpx_mock):
     assert "mailto:kwarg@example.org" in request.headers["user-agent"]
 
 
-async def test_records_batch_get_is_rejected_without_a_request(client, httpx_mock):
+@pytest.mark.parametrize(
+    "call",
+    [
+        pytest.param(
+            lambda client: client.records.batch_get([str(RECORD_ID)]), id="records"
+        ),
+        pytest.param(
+            lambda client: client.communities.batch_get([COMMUNITY_SLUG]),
+            id="communities",
+        ),
+    ],
+)
+async def test_batch_get_is_rejected_without_a_request(client, httpx_mock, call):
     with pytest.raises(ConfigurationError, match=r"get\(\) per id"):
-        await client.records.batch_get([str(RECORD_ID)])
-    assert httpx_mock.get_requests() == []
-
-
-async def test_communities_batch_get_is_rejected_without_a_request(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match=r"get\(\) per id"):
-        await client.communities.batch_get([COMMUNITY_SLUG])
+        await call(client)
     assert httpx_mock.get_requests() == []

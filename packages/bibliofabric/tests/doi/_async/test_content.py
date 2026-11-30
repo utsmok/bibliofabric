@@ -153,9 +153,18 @@ async def test_no_metadata_raises_not_found(client, httpx_mock):
         await client.text("10.1038/nature12373", BIBTEX)
 
 
-async def test_text_rejects_empty_media_type(client, httpx_mock):
+@pytest.mark.parametrize(
+    ("method", "media_type"),
+    [
+        pytest.param("text", "  ", id="text"),
+        pytest.param("raw", "", id="raw"),
+    ],
+)
+async def test_an_empty_media_type_raises_without_request(
+    client, httpx_mock, method, media_type
+):
     with pytest.raises(ConfigurationError, match="non-empty"):
-        await client.text("10.1038/nature12373", "  ")
+        await getattr(client, method)("10.1038/nature12373", media_type)
     assert not httpx_mock.get_requests()
 
 
@@ -214,9 +223,3 @@ async def test_raw_follows_redirects_by_default(client, httpx_mock):
     payload = await client.raw("10.1038/nature12373", CSL_JSON)
     assert b"Nanometre" in payload
     assert len(httpx_mock.get_requests()) == 2
-
-
-async def test_raw_rejects_empty_media_type(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="non-empty"):
-        await client.raw("10.1038/nature12373", "")
-    assert not httpx_mock.get_requests()

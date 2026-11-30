@@ -56,10 +56,12 @@ the sync twins:
 ```bash
 uv run python scripts/unasync.py
 uv run pytest packages/bibliofabric/tests/openaire
-uv run pytest -m live_api packages/bibliofabric/tests/openaire   # needs .env credentials for higher quota
 uv run ruff check packages/bibliofabric/src/bibliofabric/openaire
 uv run ty check packages/bibliofabric/src/bibliofabric/openaire
 ```
+
+To verify behavior against the real API, run the example scripts in
+`packages/bibliofabric/examples/openaire/`.
 
 Conventional commits, `uv` only, no AI attribution.
 

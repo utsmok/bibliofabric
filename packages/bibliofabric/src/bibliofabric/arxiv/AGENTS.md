@@ -29,5 +29,4 @@ bibliofabric.arxiv is an async + generated-sync Python client for the arXiv API.
 ## Testing
 
 - Offline tests use real Atom fixtures in `tests/fixtures` and pytest-httpx.
-- Live tests (`pytest -m live_api`) take about half a minute because of the three-second pace.
 - Test settings pass `_env_file=None`; the client has no credential fields.

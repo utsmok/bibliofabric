@@ -125,28 +125,68 @@ async def test_batch_get_is_disabled(client):
 
 
 @pytest.mark.parametrize(
-    "operation", ["search", "count", "iterate", "match_affiliation", "get"]
+    ("operation", "call", "fixture", "fragment"),
+    [
+        pytest.param(
+            "search",
+            {"filters": {"country": "nl"}},
+            ERRORS_FILTER,
+            "filter key 'country' is illegal",
+            id="search",
+        ),
+        pytest.param(
+            "count",
+            {"filters": {"country": "nl"}},
+            ERRORS_FILTER,
+            "filter key 'country' is illegal",
+            id="count",
+        ),
+        pytest.param(
+            "iterate",
+            {"filters": {"country": "nl"}},
+            ERRORS_FILTER,
+            "filter key 'country' is illegal",
+            id="iterate",
+        ),
+        pytest.param(
+            "match_affiliation",
+            {"affiliation": "University of Twente"},
+            ERRORS_FILTER,
+            "filter key 'country' is illegal",
+            id="match_affiliation",
+        ),
+        pytest.param(
+            "get",
+            {"id": "006hf6230"},
+            ERRORS_FILTER,
+            "filter key 'country' is illegal",
+            id="get",
+        ),
+        pytest.param(
+            "search",
+            {"query": "university", "params": {"page": 9000}},
+            ERRORS_PAGE,
+            "outside of range 1-500",
+            id="page",
+        ),
+    ],
 )
-async def test_errors_body_raises_configuration_error(client, httpx_mock, operation):
+async def test_errors_body_raises_configuration_error(
+    client, httpx_mock, operation, call, fixture, fragment
+):
     """ROR reports rejected requests as HTTP 200 with an ``errors`` body."""
-    httpx_mock.add_response(json=ERRORS_FILTER)
-    with pytest.raises(ConfigurationError, match="filter key 'country' is illegal"):
+    httpx_mock.add_response(json=fixture)
+    with pytest.raises(ConfigurationError, match=fragment):
         if operation == "search":
-            await client.organizations.search({"country": "nl"})
+            await client.organizations.search(**call)
         elif operation == "count":
-            await client.organizations.count({"country": "nl"})
+            await client.organizations.count(**call)
         elif operation == "iterate":
-            [record async for record in client.organizations.iterate({"country": "nl"})]
+            [record async for record in client.organizations.iterate(**call)]
         elif operation == "match_affiliation":
-            await client.organizations.match_affiliation("University of Twente")
+            await client.organizations.match_affiliation(**call)
         else:
-            await client.organizations.get("006hf6230")
-
-
-async def test_page_errors_body_reads_ror_message(client, httpx_mock):
-    httpx_mock.add_response(json=ERRORS_PAGE)
-    with pytest.raises(ConfigurationError, match="outside of range 1-500"):
-        await client.organizations.search(query="university", params={"page": 9000})
+            await client.organizations.get(**call)
 
 
 @pytest.mark.parametrize(

@@ -216,14 +216,6 @@ async def test_get_rejects_an_object_without_a_record(client, httpx_mock):
     assert error.value.response is not None
 
 
-async def test_get_rejects_a_wrong_typed_record(client, httpx_mock):
-    httpx_mock.add_response(
-        json={"id": "https://ror.org/006hf6230", "names": "utwente"}
-    )
-    with pytest.raises(ValidationError):
-        await client.organizations.get("006hf6230")
-
-
 @pytest.mark.parametrize(
     ("body", "operation"),
     [

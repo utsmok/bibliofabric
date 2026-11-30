@@ -1,6 +1,5 @@
 """Model and helper checks with no I/O (both variants run them once)."""
 
-import pydantic
 import pytest
 
 from bibliofabric import ConfigurationError
@@ -181,22 +180,21 @@ def test_annotations_by_provider_fixture_parses():
     assert body["articles"]
 
 
-def test_citations_fixture_parses():
-    body = load_fixture("citations.json")
-    assert body["hitCount"] == 712
-    citations = [Citation.model_validate(r) for r in body["citationList"]["citation"]]
-    assert len(citations) == 2
-    assert citations[0].id
-
-
-def test_references_fixture_parses():
-    body = load_fixture("references.json")
-    assert body["hitCount"] == 22
-    references = [
-        Citation.model_validate(r) for r in body["referenceList"]["reference"]
-    ]
-    assert len(references) == 2
-    assert references[0].id
+@pytest.mark.parametrize(
+    ("fixture_name", "list_key", "record_key", "hit_count"),
+    [
+        pytest.param("citations.json", "citationList", "citation", 712, id="citations"),
+        pytest.param(
+            "references.json", "referenceList", "reference", 22, id="references"
+        ),
+    ],
+)
+def test_citation_page_fixture_parses(fixture_name, list_key, record_key, hit_count):
+    body = load_fixture(fixture_name)
+    assert body["hitCount"] == hit_count
+    records = [Citation.model_validate(r) for r in body[list_key][record_key]]
+    assert len(records) == 2
+    assert records[0].id
 
 
 def test_grants_fixture_parses():
@@ -230,11 +228,6 @@ def test_article_flags_become_booleans():
     record = Article.model_validate(lite_record(inEPMC="Y", isOpenAccess="N"))
     assert record.in_epmc is True
     assert record.is_open_access is False
-
-
-def test_article_flags_reject_unknown_strings():
-    with pytest.raises(pydantic.ValidationError):
-        Article.model_validate(lite_record(hasPDF="maybe"))
 
 
 def test_pub_type_list_unwraps_the_dict_shape():

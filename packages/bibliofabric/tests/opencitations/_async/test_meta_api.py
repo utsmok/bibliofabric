@@ -68,9 +68,16 @@ async def test_metadata_unknown_id_answers_empty_list(client, httpx_mock):
     assert await client.meta.metadata("doi:10.9999/nonexistent.000") == []
 
 
-async def test_metadata_rejects_unknown_scheme(client):
+@pytest.mark.parametrize(
+    ("call", "value"),
+    [
+        pytest.param("metadata", "handle:1234", id="metadata"),
+        pytest.param("by_author", "doi:10.1038/nature12373", id="by_author"),
+    ],
+)
+async def test_meta_rejects_unsupported_schemes(client, call, value):
     with pytest.raises(ConfigurationError, match="unsupported scheme"):
-        await client.meta.metadata("handle:1234")
+        await getattr(client.meta, call)(value)
 
 
 async def test_metadata_rejects_an_empty_id_list(client):
@@ -111,11 +118,6 @@ async def test_author_and_editor_person_ids(client, httpx_mock):
     assert [row.pub_date for row in authored] == ["2025-07-30", "2025"]
     assert all("orcid:0000-0002-8420-0696" in row.author for row in authored)
     assert edited[0].editors
-
-
-async def test_person_id_rejects_document_schemes(client):
-    with pytest.raises(ConfigurationError, match="unsupported scheme"):
-        await client.meta.by_author("doi:10.1038/nature12373")
 
 
 async def test_a_metadata_row_that_fails_validation_raises(client, httpx_mock):

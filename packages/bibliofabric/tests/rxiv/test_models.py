@@ -13,35 +13,107 @@ from bibliofabric.rxiv import (
 )
 
 
-def test_content_statistic_maps_missing_markers_to_none():
-    record = ContentStatistic.model_validate(
-        {"month": "Jan-2013", "year": 2013, "new_papers": "109", "revised_papers": ""}
-    )
-    assert record.year == 2013
-    assert record.new_papers == 109
-    assert record.revised_papers is None
+@pytest.mark.parametrize(
+    ("model", "payload", "expected"),
+    [
+        pytest.param(
+            ContentStatistic,
+            {
+                "month": "Jan-2013",
+                "year": 2013,
+                "new_papers": "109",
+                "revised_papers": "",
+            },
+            {"year": 2013, "new_papers": 109, "revised_papers": None},
+            id="content",
+        ),
+        pytest.param(
+            UsageStatistic,
+            {"year": "", "abstract_views": "3277367", "pdf_downloads": None},
+            {"year": None, "abstract_views": 3277367, "pdf_downloads": None},
+            id="usage",
+        ),
+    ],
+)
+def test_statistic_fields_map_markers_and_numeric_strings(model, payload, expected):
+    record = model.model_validate(payload)
+    for field, value in expected.items():
+        assert getattr(record, field) == value
 
 
-def test_content_statistic_coerces_a_year_sent_as_a_string():
-    record = ContentStatistic.model_validate({"year": "2019", "new_papers": 5})
-    assert record.year == 2019
-    assert record.new_papers == 5
+@pytest.mark.parametrize(
+    ("model", "payload", "expected"),
+    [
+        pytest.param(
+            ContentStatistic,
+            {"year": "2019", "new_papers": 5},
+            {"year": 2019, "new_papers": 5},
+            id="content",
+        ),
+        pytest.param(
+            UsageStatistic,
+            {"year": "2020", "abstract_views": "10"},
+            {"year": 2020, "abstract_views": 10},
+            id="usage",
+        ),
+    ],
+)
+def test_statistic_fields_coerce_numeric_strings(model, payload, expected):
+    record = model.model_validate(payload)
+    for field, value in expected.items():
+        assert getattr(record, field) == value
 
 
-def test_usage_statistic_coerces_a_year_sent_as_a_string():
-    record = UsageStatistic.model_validate({"year": "2020", "abstract_views": "10"})
-    assert record.year == 2020
-    assert record.abstract_views == 10
+@pytest.mark.parametrize(
+    ("model", "payload", "field", "expected"),
+    [
+        pytest.param(
+            Preprint,
+            {"date": "2018-06-05"},
+            "date",
+            datetime.date(2018, 6, 5),
+            id="preprint-date",
+        ),
+        pytest.param(
+            PublishedArticle,
+            {"preprint_date": "2021-04-29", "published_date": "2022-01-14"},
+            "preprint_date",
+            datetime.date(2021, 4, 29),
+            id="article-preprint-date",
+        ),
+        pytest.param(
+            PublishedArticle,
+            {"preprint_date": "2021-04-29", "published_date": "2022-01-14"},
+            "published_date",
+            datetime.date(2022, 1, 14),
+            id="article-published-date",
+        ),
+    ],
+)
+def test_date_fields_parse_iso_strings(model, payload, field, expected):
+    assert getattr(model.model_validate(payload), field) == expected
 
 
-def test_preprint_date_parses_into_a_date():
-    preprint = Preprint.model_validate({"date": "2018-06-05"})
-    assert preprint.date == datetime.date(2018, 6, 5)
-
-
-def test_preprint_date_maps_missing_markers_to_none():
-    for marker in ("NA", "N/A", "n/a", " n/a ", ""):
-        assert Preprint.model_validate({"date": marker}).date is None
+@pytest.mark.parametrize(
+    ("model", "payload", "fields"),
+    [
+        pytest.param(Preprint, {"date": "NA"}, ("date",), id="preprint-na"),
+        pytest.param(Preprint, {"date": "N/A"}, ("date",), id="preprint-n-a"),
+        pytest.param(Preprint, {"date": "n/a"}, ("date",), id="preprint-lowercase-n-a"),
+        pytest.param(Preprint, {"date": " n/a "}, ("date",), id="preprint-padded-n-a"),
+        pytest.param(Preprint, {"date": ""}, ("date",), id="preprint-empty"),
+        pytest.param(
+            PublishedArticle,
+            {"preprint_date": "NA", "published_date": ""},
+            ("preprint_date", "published_date"),
+            id="article",
+        ),
+    ],
+)
+def test_date_fields_map_missing_markers_to_none(model, payload, fields):
+    record = model.model_validate(payload)
+    for field in fields:
+        assert getattr(record, field) is None
 
 
 def test_preprint_date_rejects_a_non_iso_value():
@@ -49,35 +121,10 @@ def test_preprint_date_rejects_a_non_iso_value():
         Preprint.model_validate({"date": "06/05/2018"})
 
 
-def test_published_article_dates_parse_into_dates():
-    article = PublishedArticle.model_validate(
-        {"preprint_date": "2021-04-29", "published_date": "2022-01-14"}
-    )
-    assert article.preprint_date == datetime.date(2021, 4, 29)
-    assert article.published_date == datetime.date(2022, 1, 14)
-
-
-def test_published_article_dates_map_missing_markers_to_none():
-    article = PublishedArticle.model_validate(
-        {"preprint_date": "NA", "published_date": ""}
-    )
-    assert article.preprint_date is None
-    assert article.published_date is None
-
-
 def test_content_statistic_accepts_na_in_any_capitalization():
     record = ContentStatistic.model_validate({"year": " n/a ", "new_papers": "NA"})
     assert record.year is None
     assert record.new_papers is None
-
-
-def test_usage_statistic_maps_blank_year_to_none():
-    record = UsageStatistic.model_validate(
-        {"year": "", "abstract_views": "3277367", "pdf_downloads": None}
-    )
-    assert record.year is None
-    assert record.abstract_views == 3277367
-    assert record.pdf_downloads is None
 
 
 def test_preprint_published_doi_treats_missing_markers_as_absent():

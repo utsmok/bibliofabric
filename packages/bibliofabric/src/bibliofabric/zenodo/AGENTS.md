@@ -61,17 +61,17 @@ ZenodoClient / ZenodoSyncClient        # _async/client.py -> _sync/client.py
 
 Commands live at the workspace root. Package-specific bits: regenerate twins
 with `uv run python scripts/unasync.py`, offline suite
-with `uv run pytest packages/bibliofabric/tests/zenodo`, live smoke tests with
-`uv run pytest -m live_api packages/bibliofabric/tests/zenodo`. Live tests need no
-credentials and download only one small file.
+with `uv run pytest packages/bibliofabric/tests/zenodo`. To check behavior
+against the real API, run the example scripts in
+`packages/bibliofabric/examples/zenodo/`.
 
 ## Testing
 
-`tests/_async/` is the source of truth (sync twin generated in
-`tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`).
+`tests/_async/` is the source of truth (the root `conftest.py` generates the
+sync copies in `tests/_sync/` before every pytest run, and they are not
+committed; plus hand-written `tests/test_sync_in_event_loop.py`).
 Fixtures in `tests/fixtures/` are trimmed real payloads (2026-11-27).
-Offline tests use pytest-httpx and assert the outgoing request shape; live
-tests carry the `live_api` marker.
+Offline tests use pytest-httpx and assert the outgoing request shape.
 
 ## Known gaps
 

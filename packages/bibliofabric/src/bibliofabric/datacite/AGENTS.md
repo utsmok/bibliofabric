@@ -49,15 +49,18 @@ DataCiteClient / DataCiteSyncClient    # _async/client.py -> _sync/client.py
 ## Development
 
 Commands live at the workspace root (see the root `AGENTS.md`). Package-specific bits:
-regenerate twins with `uv run python scripts/unasync.py`, run the offline suite with `uv run pytest
-packages/bibliofabric/tests/datacite`, and run the live tests with `uv run pytest -m
-live_api packages/bibliofabric/tests/datacite`. Live tests need no credentials.
+regenerate twins with `uv run python scripts/unasync.py` and run the offline suite
+with `uv run pytest packages/bibliofabric/tests/datacite`. To verify behavior
+against the real API, run the example scripts in
+`packages/bibliofabric/examples/datacite/`.
 
 ## Testing
 
-`tests/_async/` is the source of truth (sync twin generated in
-`tests/_sync/`, plus hand-written `tests/test_sync_in_event_loop.py`).
+`tests/_async/` is the source of truth; the root `conftest.py` generates the
+`tests/_sync/` twins before every pytest run, and they are not committed (plus
+hand-written `tests/test_sync_in_event_loop.py`).
 pytest-httpx carries the responses; request-shape tests assert the bracketed
 parameter names (`page[size]`, `page[cursor]`, `fields[dois]`). Real
-payloads trimmed to one record live in `tests/fixtures/`. Offline settings
-and model tests sit directly under `tests/` so they run once.
+payloads trimmed to one record live in `tests/fixtures/`. Offline model
+tests sit directly under `tests/`; the shared settings behavior is tested in
+`packages/bibliofabric/tests/test_settings_matrix.py`.

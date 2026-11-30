@@ -137,32 +137,37 @@ async def test_id_does_not_exist_maps_to_not_found(client, httpx_mock):
         await client.oai.get_record("oai:zenodo.org:1", "oai_dc")
 
 
-async def test_bad_argument_maps_to_configuration_error(client, httpx_mock):
+@pytest.mark.parametrize(
+    ("kwargs", "code", "message"),
+    [
+        pytest.param(
+            {"from_": "not-a-date"},
+            "badArgument",
+            "The from value is invalid",
+            id="bad-argument",
+        ),
+        pytest.param(
+            {"resumption_token": "stale"},
+            "badResumptionToken",
+            "Invalid token",
+            id="bad-resumption-token",
+        ),
+    ],
+)
+async def test_an_oai_error_code_maps_to_configuration_error(
+    client, httpx_mock, kwargs, code, message
+):
     httpx_mock.add_response(
         status_code=422,
         text=(
             '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
             '<request verb="ListRecords">https://zenodo.org/oai2d</request>'
-            '<error code="badArgument">The from value is invalid</error>'
+            f'<error code="{code}">{message}</error>'
             "</OAI-PMH>"
         ),
     )
     with pytest.raises(ConfigurationError):
-        await client.oai.list_records("oai_dc", from_="not-a-date")
-
-
-async def test_bad_resumption_token_maps_to_configuration_error(client, httpx_mock):
-    httpx_mock.add_response(
-        status_code=422,
-        text=(
-            '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
-            '<request verb="ListRecords">https://zenodo.org/oai2d</request>'
-            '<error code="badResumptionToken">Invalid token</error>'
-            "</OAI-PMH>"
-        ),
-    )
-    with pytest.raises(ConfigurationError):
-        await client.oai.list_records("oai_dc", resumption_token="stale")
+        await client.oai.list_records("oai_dc", **kwargs)
 
 
 async def test_empty_arguments_raise_without_request(client, httpx_mock):

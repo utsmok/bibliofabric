@@ -95,28 +95,52 @@ async def test_links_target_sends_target_filter(client, httpx_mock):
 
 
 # --- /links guards: the route only answers work-scoped list reads ------
-async def test_links_get_exists_batch_get_raise_without_request(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="links\\.(origin|target)\\(\\)"):
-        await client.links.get("L1")
-    with pytest.raises(ConfigurationError, match="links\\.(origin|target)\\(\\)"):
-        await client.links.exists("L1")
-    with pytest.raises(ConfigurationError, match="links\\.(origin|target)\\(\\)"):
-        await client.links.batch_get(["L1"])
-    assert httpx_mock.get_requests() == []
+async def _drain(edges):
+    """Consume an async iterator so one ``await`` drives every case."""
+    async for _edge in edges:
+        pass
 
 
-async def test_links_aggregations_and_sample_raise(client, httpx_mock):
-    with pytest.raises(
-        ConfigurationError, match="does not support (iterate_)?group_by"
-    ):
-        await client.links.group_by("link_type")
-    with pytest.raises(
-        ConfigurationError, match="does not support (iterate_)?group_by"
-    ):
-        async for _bucket in client.links.iterate_group_by("link_type"):
-            pass
-    with pytest.raises(ConfigurationError, match="does not support sample"):
-        await client.links.sample(10)
+@pytest.mark.parametrize(
+    ("call", "match"),
+    [
+        pytest.param(
+            lambda links: links.get("L1"),
+            "links\\.(origin|target)\\(\\)",
+            id="get",
+        ),
+        pytest.param(
+            lambda links: links.exists("L1"),
+            "links\\.(origin|target)\\(\\)",
+            id="exists",
+        ),
+        pytest.param(
+            lambda links: links.batch_get(["L1"]),
+            "links\\.(origin|target)\\(\\)",
+            id="batch_get",
+        ),
+        pytest.param(
+            lambda links: links.group_by("link_type"),
+            "does not support (iterate_)?group_by",
+            id="group_by",
+        ),
+        pytest.param(
+            lambda links: _drain(links.iterate_group_by("link_type")),
+            "does not support (iterate_)?group_by",
+            id="iterate_group_by",
+        ),
+        pytest.param(
+            lambda links: links.sample(10),
+            "does not support sample",
+            id="sample",
+        ),
+    ],
+)
+async def test_links_unsupported_operations_raise_without_request(
+    client, httpx_mock, call, match
+):
+    with pytest.raises(ConfigurationError, match=match):
+        await call(client.links)
     assert httpx_mock.get_requests() == []
 
 

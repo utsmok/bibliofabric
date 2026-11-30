@@ -177,22 +177,35 @@ async def test_client_dois_filter_the_doi_route(client, httpx_mock):
     assert last_request(httpx_mock).url.path == "/dois"
 
 
-async def test_provider_dois_filter_the_doi_route(client, httpx_mock):
+@pytest.mark.parametrize(
+    ("dois_call", "param", "value"),
+    [
+        pytest.param(
+            lambda client: client.providers.dois("datacite"),
+            "provider-id",
+            "datacite",
+            id="provider",
+        ),
+        pytest.param(
+            lambda client: client.prefixes.dois("10.5438"),
+            "prefix",
+            "10.5438",
+            id="prefix",
+        ),
+        pytest.param(
+            lambda client: client.repositories.dois("datacite.datacite"),
+            "client-id",
+            "datacite.datacite",
+            id="repository",
+        ),
+    ],
+)
+async def test_scoped_dois_filter_the_doi_route(
+    client, httpx_mock, dois_call, param, value
+):
     httpx_mock.add_response(json=PAGE)
-    await client.providers.dois("datacite")
-    assert last_params(httpx_mock)["provider-id"] == "datacite"
-
-
-async def test_prefix_dois_filter_the_doi_route(client, httpx_mock):
-    httpx_mock.add_response(json=PAGE)
-    await client.prefixes.dois("10.5438")
-    assert last_params(httpx_mock)["prefix"] == "10.5438"
-
-
-async def test_repository_dois_filter_the_doi_route(client, httpx_mock):
-    httpx_mock.add_response(json=PAGE)
-    await client.repositories.dois("datacite.datacite")
-    assert last_params(httpx_mock)["client-id"] == "datacite.datacite"
+    await dois_call(client)
+    assert last_params(httpx_mock)[param] == value
 
 
 async def test_dois_helpers_accept_filters_next_to_the_id(client, httpx_mock):
@@ -362,53 +375,72 @@ async def test_account_activities_stay_on_the_account_route(client, httpx_mock):
     assert provider_page.next_cursor is None
 
 
-async def test_filter_models_serialize_to_upstream_names(client, httpx_mock):
-    httpx_mock.add_response(json=PAGE)
-    await client.dois.search(
-        DoiFilters(
-            sample_size=5,
-            has_citations=1,
-            random=True,
-            field_of_science="natural sciences",
-            enriched=True,
-        )
-    )
+@pytest.mark.parametrize(
+    ("payload", "search", "filters", "expected_params"),
+    [
+        pytest.param(
+            PAGE,
+            lambda client, filters: client.dois.search(filters),
+            DoiFilters(
+                sample_size=5,
+                has_citations=1,
+                random=True,
+                field_of_science="natural sciences",
+                enriched=True,
+            ),
+            {
+                "sample-size": "5",
+                "has-citations": "1",
+                "random": "true",
+                "field-of-science": "natural sciences",
+                "enriched": "true",
+            },
+            id="dois",
+        ),
+        pytest.param(
+            load_fixture("client_prefixes.json"),
+            lambda client, filters: client.client_prefixes.search(filters),
+            ClientPrefixFilters(client_id="cern.zenodo", prefix_id="10.5281"),
+            {"client-id": "cern.zenodo", "prefix-id": "10.5281"},
+            id="client-prefixes",
+        ),
+        pytest.param(
+            load_fixture("provider_prefixes.json"),
+            lambda client, filters: client.provider_prefixes.search(filters),
+            ProviderPrefixFilters(
+                consortium_id="cadre", provider_id="dryad", prefix_id="10.5061"
+            ),
+            {
+                "consortium-id": "cadre",
+                "provider-id": "dryad",
+                "prefix-id": "10.5061",
+            },
+            id="provider-prefixes",
+        ),
+        pytest.param(
+            load_fixture("prefix.json"),
+            lambda client, filters: client.prefixes.search(filters),
+            PrefixFilters(state="unassigned", client_id="cern.zenodo"),
+            {"state": "unassigned", "client-id": "cern.zenodo"},
+            id="prefixes",
+        ),
+        pytest.param(
+            load_fixture("repository.json"),
+            lambda client, filters: client.repositories.search(filters),
+            RepositoryFilters(consortium_id="cadre", client_type="periodical"),
+            {"consortium-id": "cadre", "client-type": "periodical"},
+            id="repositories",
+        ),
+    ],
+)
+async def test_filter_models_serialize_to_upstream_names(
+    client, httpx_mock, payload, search, filters, expected_params
+):
+    httpx_mock.add_response(json=payload)
+    await search(client, filters)
     params = last_params(httpx_mock)
-    assert params["sample-size"] == "5"
-    assert params["has-citations"] == "1"
-    assert params["random"] == "true"
-    assert params["field-of-science"] == "natural sciences"
-    assert params["enriched"] == "true"
-
-
-async def test_account_and_prefix_filter_models(client, httpx_mock):
-    httpx_mock.add_response(json=load_fixture("client_prefixes.json"))
-    await client.client_prefixes.search(
-        ClientPrefixFilters(client_id="cern.zenodo", prefix_id="10.5281")
-    )
-    assert last_params(httpx_mock)["client-id"] == "cern.zenodo"
-    assert last_params(httpx_mock)["prefix-id"] == "10.5281"
-    httpx_mock.add_response(json=load_fixture("provider_prefixes.json"))
-    await client.provider_prefixes.search(
-        ProviderPrefixFilters(
-            consortium_id="cadre", provider_id="dryad", prefix_id="10.5061"
-        )
-    )
-    assert last_params(httpx_mock)["consortium-id"] == "cadre"
-    assert last_params(httpx_mock)["provider-id"] == "dryad"
-    assert last_params(httpx_mock)["prefix-id"] == "10.5061"
-    httpx_mock.add_response(json=load_fixture("prefix.json"))
-    await client.prefixes.search(
-        PrefixFilters(state="unassigned", client_id="cern.zenodo")
-    )
-    assert last_params(httpx_mock)["state"] == "unassigned"
-    assert last_params(httpx_mock)["client-id"] == "cern.zenodo"
-    httpx_mock.add_response(json=load_fixture("repository.json"))
-    await client.repositories.search(
-        RepositoryFilters(consortium_id="cadre", client_type="periodical")
-    )
-    assert last_params(httpx_mock)["consortium-id"] == "cadre"
-    assert last_params(httpx_mock)["client-type"] == "periodical"
+    for key, value in expected_params.items():
+        assert params[key] == value
 
 
 async def test_heartbeat_reads_the_plain_text_answer(client, httpx_mock):

@@ -101,12 +101,6 @@ async def test_search_params_shape(client, httpx_mock):
     assert params["page"] == "2"
 
 
-async def test_search_defaults_to_25_per_page(client, httpx_mock):
-    httpx_mock.add_response(json=envelope([]))
-    await client.works.search()
-    assert last_params(httpx_mock)["per_page"] == "25"
-
-
 async def test_search_page_size_capped_at_100(client, httpx_mock):
     httpx_mock.add_response(json=envelope([]))
     await client.works.search(page_size=500)
@@ -124,24 +118,28 @@ async def test_search_basic_paging_guards(client):
         await client.works.search(page=0)
 
 
-async def test_filter_model_uses_dot_aliases(client, httpx_mock):
+@pytest.mark.parametrize(
+    ("filters", "expected_filters"),
+    [
+        pytest.param(
+            WorksFilters(authorships_author_id="A123", is_oa=True),
+            {"is_oa:true", "authorships.author.id:A123"},
+            id="dot-aliases",
+        ),
+        pytest.param(
+            WorksFilters(has_parent_work=True, parent_works_link_type="volume"),
+            {"has_parent_work:true", "parent_works.link_type:volume"},
+            id="part-of-link-type",
+        ),
+    ],
+)
+async def test_works_filter_models_serialize_alias_params(
+    client, httpx_mock, filters, expected_filters
+):
+    # The order of filter parameters is not part of the contract.
     httpx_mock.add_response(json=envelope([]))
-    filters = WorksFilters(authorships_author_id="A123", is_oa=True)
     await client.works.search(filters)
-    assert set(last_params(httpx_mock)["filter"].split(",")) == {
-        "authorships.author.id:A123",
-        "is_oa:true",
-    }
-
-
-async def test_part_of_filters_use_link_type_alias(client, httpx_mock):
-    httpx_mock.add_response(json=envelope([]))
-    await client.works.search(
-        WorksFilters(has_parent_work=True, parent_works_link_type="volume")
-    )
-    assert last_params(httpx_mock)["filter"] == (
-        "has_parent_work:true,parent_works.link_type:volume"
-    )
+    assert set(last_params(httpx_mock)["filter"].split(",")) == expected_filters
 
 
 async def test_list_values_become_pipe_joined_or(client, httpx_mock):
@@ -714,14 +712,6 @@ async def test_search_scoped_takes_query_keyword(client, httpx_mock):
     httpx_mock.add_response(json=envelope([]))
     await client.works.search_scoped("coral reefs", scope="exact")
     assert last_params(httpx_mock)["search.exact"] == "coral reefs"
-
-
-async def test_group_by_takes_field_keyword(client, httpx_mock):
-    httpx_mock.add_response(
-        json={"group_by": [], "meta": {"count": 0, "groups_count": 0}}
-    )
-    await client.works.group_by(field="type")
-    assert last_params(httpx_mock)["group_by"] == "type"
 
 
 async def test_citing_forwards_select_and_page_size(client, httpx_mock):

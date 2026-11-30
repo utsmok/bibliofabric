@@ -53,10 +53,19 @@ async def test_find_variants_dedupes_and_keeps_pending(httpx_mock, client):
     assert queries == ["university of twente", "utwente"]
 
 
-async def test_find_variants_country_filter(httpx_mock, client):
+@pytest.mark.parametrize(
+    ("kwargs", "param", "expected"),
+    [
+        pytest.param({"country": "NL"}, "filter", "country:NL", id="country_filter"),
+        pytest.param({"page_size": 50}, "page_size", "50", id="page_size"),
+    ],
+)
+async def test_find_variants_forwards_country_and_page_size(
+    httpx_mock, client, kwargs, param, expected
+):
     httpx_mock.add_response(**json_response(EMPTY_PAGE))
-    await client.organizations.find_variants(["twente"], country="NL")
-    assert params_of(httpx_mock.get_request())["filter"] == "country:NL"
+    await client.organizations.find_variants(["twente"], **kwargs)
+    assert params_of(httpx_mock.get_request())[param] == expected
 
 
 async def test_by_orcid_paginates_above_100_and_zero_limit(httpx_mock, client):
@@ -79,12 +88,6 @@ async def test_by_orcid_paginates_above_100_and_zero_limit(httpx_mock, client):
     assert params_of(reqs[0])["page_size"] == "100"
     assert params_of(reqs[0])["cursor"] == "*"
     assert params_of(reqs[1])["cursor"] == "c2"
-
-
-async def test_find_variants_forwards_page_size(httpx_mock, client):
-    httpx_mock.add_response(**json_response(EMPTY_PAGE))
-    await client.organizations.find_variants(["twente"], page_size=50)
-    assert params_of(httpx_mock.get_request())["page_size"] == "50"
 
 
 async def test_item_path_accepts_int_and_rejects_empty(client):

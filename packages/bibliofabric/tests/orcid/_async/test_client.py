@@ -23,16 +23,37 @@ async def test_client_exposes_resources(settings):
         assert client.records._record.suffix == "record"
 
 
-async def test_access_token_wins_over_client_credentials(httpx_mock, settings):
+@pytest.mark.parametrize(
+    "make_client",
+    [
+        pytest.param(
+            lambda settings: OrcidClient(
+                settings=settings.model_copy(
+                    update={
+                        "access_token": SecretStr("held-token"),
+                        "client_id": "APP-1",
+                        "client_secret": SecretStr("app-secret"),
+                    }
+                )
+            ),
+            id="settings",
+        ),
+        pytest.param(
+            lambda settings: OrcidClient(
+                settings=settings,
+                access_token="held-token",
+                client_id="APP-2",
+                client_secret="app-secret",
+            ),
+            id="kwargs",
+        ),
+    ],
+)
+async def test_access_token_wins_over_client_credentials(
+    httpx_mock, settings, make_client
+):
     httpx_mock.add_response(json=RECORD)
-    both = settings.model_copy(
-        update={
-            "access_token": SecretStr("held-token"),
-            "client_id": "APP-1",
-            "client_secret": SecretStr("app-secret"),
-        }
-    )
-    async with OrcidClient(settings=both) as client:
+    async with make_client(settings) as client:
         await client.records.get(ORCID_ID)
     assert [request.url.host for request in httpx_mock.get_requests()] == [
         "pub.orcid.org"
@@ -146,21 +167,6 @@ async def test_client_credential_shortcuts_mint_a_token(httpx_mock, settings):
     assert hosts == ["orcid.org", "pub.orcid.org"]
     api_request = httpx_mock.get_requests()[1]
     assert api_request.headers["authorization"] == "Bearer minted-token"
-
-
-async def test_access_token_shortcut_wins_over_credential_shortcuts(
-    httpx_mock, settings
-):
-    httpx_mock.add_response(json=RECORD)
-    async with OrcidClient(
-        settings=settings,
-        access_token="held-token",
-        client_id="APP-2",
-        client_secret="app-secret",
-    ) as client:
-        await client.records.get(ORCID_ID)
-    assert [r.url.host for r in httpx_mock.get_requests()] == ["pub.orcid.org"]
-    assert httpx_mock.get_requests()[0].headers["authorization"] == "Bearer held-token"
 
 
 async def test_mailto_sets_user_agent(httpx_mock, settings):

@@ -62,8 +62,15 @@ def test_concept_id_from_relations_and_conceptrecid():
     assert bare.metadata is None or bare.metadata.concept_id is None
 
 
-def test_search_hit_parses():
-    record = ZenodoRecord.model_validate(SEARCH["hits"]["hits"][0])
+@pytest.mark.parametrize(
+    "hit",
+    [
+        pytest.param(SEARCH["hits"]["hits"][0], id="search"),
+        pytest.param(COMMUNITY_RECORDS["hits"]["hits"][0], id="community-records"),
+    ],
+)
+def test_search_hit_parses(hit):
+    record = ZenodoRecord.model_validate(hit)
     assert record.id == 24378467
     assert record.metadata is not None
     assert record.metadata.title == "ROR Data"
@@ -109,13 +116,6 @@ def test_community_hit_parses():
     parsed = ZenodoCommunity.model_validate(COMMUNITIES["hits"]["hits"][0])
     assert parsed.created is not None
     assert parsed.links["records"].endswith("/records")
-
-
-def test_community_records_hit_parses():
-    record = ZenodoRecord.model_validate(COMMUNITY_RECORDS["hits"]["hits"][0])
-    assert record.id == 24378467
-    assert record.metadata is not None
-    assert record.metadata.title == "ROR Data"
 
 
 @pytest.mark.parametrize(

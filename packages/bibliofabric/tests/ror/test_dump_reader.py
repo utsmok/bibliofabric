@@ -144,33 +144,40 @@ def test_index_external_ids_matches_hyphenated_isni():
     assert index[compact_external_id("0000-0004-0399-8953")] == [record]
 
 
-def test_iter_dump_records_rejects_member_that_ends_after_a_record(tmp_path):
+@pytest.mark.parametrize(
+    "payload",
+    [
+        pytest.param(
+            b"[" + json.dumps(organization("006hf6230")).encode(),
+            id="record_without_closing_bracket",
+        ),
+        pytest.param(b"[", id="bracket_only_member"),
+    ],
+)
+def test_iter_dump_records_rejects_a_truncated_member(tmp_path, payload):
     """A complete last record without the closing ``]`` is a truncated dump."""
-    write_dump(
-        tmp_path / "ror.zip", b"[" + json.dumps(organization("006hf6230")).encode()
-    )
+    write_dump(tmp_path / "ror.zip", payload)
     with pytest.raises(ConfigurationError, match="ends before the closing ']'"):
         list(iter_dump_records(tmp_path / "ror.zip"))
 
 
-def test_iter_dump_records_rejects_bracket_only_member(tmp_path):
-    write_dump(tmp_path / "ror.zip", b"[")
-    with pytest.raises(ConfigurationError, match="ends before the closing ']'"):
-        list(iter_dump_records(tmp_path / "ror.zip"))
-
-
-def test_iter_dump_records_rejects_missing_comma_between_records(tmp_path):
-    first = json.dumps(organization("006hf6230"))
-    second = json.dumps(organization("021nxhr62"))
-    write_dump(tmp_path / "ror.zip", f"[{first} {second}]".encode())
-    with pytest.raises(ConfigurationError, match="Expected ',' or '\\]'"):
-        list(iter_dump_records(tmp_path / "ror.zip"))
-
-
-def test_iter_dump_records_rejects_stray_bracket_between_records(tmp_path):
-    first = json.dumps(organization("006hf6230"))
-    second = json.dumps(organization("021nxhr62"))
-    write_dump(tmp_path / "ror.zip", f"[{first}[{second}]]".encode())
+@pytest.mark.parametrize(
+    "payload",
+    [
+        pytest.param(
+            f"[{json.dumps(organization('006hf6230'))} "
+            f"{json.dumps(organization('021nxhr62'))}]".encode(),
+            id="missing_comma",
+        ),
+        pytest.param(
+            f"[{json.dumps(organization('006hf6230'))}["
+            f"{json.dumps(organization('021nxhr62'))}]]".encode(),
+            id="stray_bracket",
+        ),
+    ],
+)
+def test_iter_dump_records_rejects_missing_separator_between_records(tmp_path, payload):
+    write_dump(tmp_path / "ror.zip", payload)
     with pytest.raises(ConfigurationError, match="Expected ',' or '\\]'"):
         list(iter_dump_records(tmp_path / "ror.zip"))
 

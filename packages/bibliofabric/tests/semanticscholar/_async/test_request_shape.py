@@ -89,15 +89,32 @@ async def test_batch_get_normalizes_resolver_urls(client, httpx_mock):
     assert results["DOI:10.1038/nature12373"].paper_id == "DOI:10.1038/nature12373"
 
 
-async def test_get_paper_unwraps_a_site_url(client, httpx_mock):
-    httpx_mock.add_response(json=PAPER)
-    await client.papers.get(
-        "https://www.semanticscholar.org/paper/Attention-Is-All-You-Need"
-        "/204e3073870fae3d05bcbc2f6a4e753039f8f863"
-    )
-    assert last_request(httpx_mock).url.path == (
-        "/graph/v1/paper/204e3073870fae3d05bcbc2f6a4e753039f8f863"
-    )
+@pytest.mark.parametrize(
+    ("resource", "site_url", "expected_path", "response"),
+    [
+        pytest.param(
+            "papers",
+            "https://www.semanticscholar.org/paper/Attention-Is-All-You-Need"
+            "/204e3073870fae3d05bcbc2f6a4e753039f8f863",
+            "/graph/v1/paper/204e3073870fae3d05bcbc2f6a4e753039f8f863",
+            PAPER,
+            id="paper",
+        ),
+        pytest.param(
+            "authors",
+            "https://www.semanticscholar.org/author/Some-Author/144219281",
+            "/graph/v1/author/144219281",
+            AUTHOR,
+            id="author",
+        ),
+    ],
+)
+async def test_get_unwraps_a_site_url(
+    client, httpx_mock, resource, site_url, expected_path, response
+):
+    httpx_mock.add_response(json=response)
+    await getattr(client, resource).get(site_url)
+    assert last_request(httpx_mock).url.path == expected_path
 
 
 async def test_get_paper_keeps_a_url_prefixed_id_verbatim(client, httpx_mock):
@@ -131,14 +148,6 @@ async def test_batch_get_unwraps_site_urls(client, httpx_mock):
     }
 
 
-async def test_get_author_unwraps_a_site_url(client, httpx_mock):
-    httpx_mock.add_response(json=AUTHOR)
-    await client.authors.get(
-        "https://www.semanticscholar.org/author/Some-Author/144219281"
-    )
-    assert last_request(httpx_mock).url.path == "/graph/v1/author/144219281"
-
-
 async def test_author_batch_get_unwraps_site_urls(client, httpx_mock):
     httpx_mock.add_response(json=[author("144219281")])
     results = await client.authors.batch_get(
@@ -157,12 +166,33 @@ async def test_get_sends_fields_param(client, httpx_mock):
     assert last_params(httpx_mock) == {"fields": "title,year"}
 
 
-async def test_get_raises_not_found(client, httpx_mock):
-    httpx_mock.add_response(
-        json={"error": "Paper with id DOI:10.x not found"}, status_code=404
-    )
+@pytest.mark.parametrize(
+    ("resource", "route", "paper_id", "error"),
+    [
+        pytest.param(
+            "papers",
+            "get",
+            "DOI:10.1038/does-not-exist",
+            "Paper with id DOI:10.x not found",
+            id="get",
+        ),
+        pytest.param(
+            "patents",
+            "outbound_citations",
+            "DOI:10.1038/nature12373",
+            "Not found",
+            id="patent-outbound-citations",
+        ),
+    ],
+)
+async def test_a_404_answer_raises_not_found(
+    client, httpx_mock, resource, route, paper_id, error
+):
+    """A 404 maps to NotFoundError; on the patent outbound-citations route
+    a 404 means no patent cites the paper."""
+    httpx_mock.add_response(json={"error": error}, status_code=404)
     with pytest.raises(NotFoundError):
-        await client.papers.get("DOI:10.1038/does-not-exist")
+        await getattr(getattr(client, resource), route)(paper_id)
 
 
 async def test_api_key_header_present_when_set(httpx_mock):
@@ -224,27 +254,39 @@ async def test_search_maps_query_filters_offset_pagesize(client, httpx_mock):
     }
 
 
-async def test_search_rejects_offset_past_cap(client):
+@pytest.mark.parametrize(
+    ("resource", "page"),
+    [
+        pytest.param("papers", 2000, id="paper"),
+        pytest.param("authors", 10_000, id="author"),
+    ],
+)
+async def test_search_rejects_offset_past_cap(client, resource, page):
     with pytest.raises(ConfigurationError, match="max_offset"):
-        await client.papers.search(query="x", page=2000)
+        await getattr(client, resource).search(query="x", page=page)
 
 
-async def test_search_rejects_a_window_reaching_the_cap(client, httpx_mock):
+@pytest.mark.parametrize(
+    ("resource", "page", "page_size", "message"),
+    [
+        pytest.param("papers", 100, 100, r"caps paper/search at", id="paper-search"),
+        pytest.param("authors", 10, 1000, r"caps author/search at", id="author-search"),
+    ],
+)
+async def test_search_rejects_a_window_reaching_the_cap(
+    client, httpx_mock, resource, page, page_size, message
+):
     """The API rejects a request whose ``offset + page size`` reaches 10,000."""
-    with pytest.raises(ConfigurationError, match=r"caps paper/search at"):
-        await client.papers.search(query="x", page=100, page_size=100)
+    with pytest.raises(ConfigurationError, match=message):
+        await getattr(client, resource).search(
+            query="x", page=page, page_size=page_size
+        )
     assert not httpx_mock.get_requests()
 
 
 async def test_window_error_names_the_bulk_alternative(client):
     with pytest.raises(ConfigurationError, match="bulk token route"):
         await client.papers.search(query="x", page=100, page_size=100)
-
-
-async def test_author_search_rejects_a_window_reaching_the_cap(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match=r"caps author/search at"):
-        await client.authors.search(query="x", page=10, page_size=1000)
-    assert not httpx_mock.get_requests()
 
 
 async def test_bulk_search_first_and_continuation(client, httpx_mock):
@@ -685,11 +727,6 @@ async def test_patent_batch_get_is_disabled(client):
         await client.patents.batch_get(["US10296086B2"])
 
 
-async def test_patent_search_requires_a_query(client):
-    with pytest.raises(ConfigurationError, match="non-empty"):
-        await client.patents.search()
-
-
 async def test_patent_outbound_citations_meta_keeps_the_offset_state(
     client, httpx_mock
 ):
@@ -806,13 +843,6 @@ async def test_bulk_search_last_page_has_no_token(client, httpx_mock):
     assert page.next_cursor is None
 
 
-async def test_patent_without_citing_patents_raises_not_found(client, httpx_mock):
-    """The route answers 404 when no patent cites the paper."""
-    httpx_mock.add_response(json={"error": "Not found"}, status_code=404)
-    with pytest.raises(NotFoundError):
-        await client.patents.outbound_citations("DOI:10.1038/nature12373")
-
-
 async def test_citations_pass_extra_params(client, httpx_mock):
     httpx_mock.add_response(json=CITATIONS)
     await client.papers.citations(
@@ -866,11 +896,20 @@ async def test_snippet_search_passes_params(client, httpx_mock):
     }
 
 
-async def test_search_routes_reject_blank_queries(client, httpx_mock):
+@pytest.mark.parametrize(
+    ("resource", "kwargs"),
+    [
+        pytest.param("snippets", {"query": "  "}, id="snippets-blank"),
+        pytest.param("patents", {"query": " "}, id="patents-blank"),
+        pytest.param("patents", {}, id="patents-missing"),
+    ],
+)
+async def test_search_routes_reject_blank_or_missing_queries(
+    client, httpx_mock, resource, kwargs
+):
+    search = getattr(client, resource).search
     with pytest.raises(ConfigurationError, match="non-empty"):
-        await client.snippets.search("  ")
-    with pytest.raises(ConfigurationError, match="non-empty"):
-        await client.patents.search(query=" ")
+        await search(**kwargs)
     assert not httpx_mock.get_requests()
 
 
@@ -884,11 +923,6 @@ async def test_author_search_page_size_is_capped_at_1000(client, httpx_mock):
     httpx_mock.add_response(json=PAGE)
     await client.papers.search(query="x", page_size=1000)
     assert last_params(httpx_mock)["limit"] == "100"
-
-
-async def test_author_search_rejects_offset_past_cap(client):
-    with pytest.raises(ConfigurationError, match="max_offset"):
-        await client.authors.search(query="x", page=10_000)
 
 
 async def test_patent_search_sends_query_pagesize_and_offset(client, httpx_mock):
