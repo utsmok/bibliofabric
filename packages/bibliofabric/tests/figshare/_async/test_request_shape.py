@@ -115,6 +115,14 @@ async def test_deep_page_raises_before_sending(client, httpx_mock):
     assert httpx_mock.get_requests() == []
 
 
+async def test_start_offset_5000_still_sends(client, httpx_mock):
+    httpx_mock.add_response(json=SEARCH_PAGE)
+    await client.articles.search(page_size=1000, page=6)
+    body = last_body(httpx_mock)
+    assert body["page"] == 6
+    assert body["page_size"] == 1000
+
+
 async def test_latest_walks_the_get_list(client, httpx_mock):
     httpx_mock.add_response(json=ARTICLES_PAGE)
     page = await client.articles.latest(page_size=2, page=1)

@@ -29,7 +29,8 @@ you received.
 The prose documentation says the offset caps at 1000; the live API accepts
 1001 and rejects 5001 with HTTP 400 `BadRequest` ("offset: 5001 is greater
 than the maximum of 5000"). The same wall applies to the `page` number:
-`page * page_size` must stay at or under 5000. The client checks it before
+the start offset `(page - 1) * page_size` must stay at or under 5000, so
+`page_size=1000` with `page=6` still answers. The client checks it before
 any request through the dialect's `max_offset`.
 
 ## X-Cursor continues past the wall, as a header only

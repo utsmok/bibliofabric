@@ -19,7 +19,8 @@ FIGSHARE_MAX_PAGE_SIZE = 1000
 FIGSHARE_DEFAULT_PAGE_SIZE = 10
 
 #: Largest ``offset`` the API accepts (verified live); larger values answer
-#: HTTP 400. This also caps ``page * page_size``: the API has no route that
+#: HTTP 400. It also caps the start offset ``(page - 1) * page_size``: the
+#: API has no route that
 #: reports totals, and deep walks past this wall need the undocumented
 #: ``X-Cursor`` header, which this client does not drive.
 FIGSHARE_MAX_OFFSET = 5000
