@@ -16,10 +16,11 @@ dblp.org and its mirrors (dblp.uni-trier.de, dblp.dagstuhl.de) answer the
 first request of a client without cookies with an HTML
 [Anubis](https://anubis.techaro.lol) proof-of-work challenge page (HTTP
 202), including the API routes. A browser solves the challenge once and
-keeps the `within.website-x-cmd-anubis-cookie`, which then lets every
-request through. bibliofabric.dblp does not solve challenges; pass a
-pre-warmed `http_client=` with the cookie, or visit https://dblp.org in a
-browser first when scripting against the live site.
+keeps the `dblp_org-auth-8702d140` cookie, which then lets every
+request through. The name ends in a policy hash, so it can change when DBLP
+updates its Anubis configuration. bibliofabric.dblp does not solve
+challenges; pass a pre-warmed `http_client=` with the cookie, or visit
+https://dblp.org in a browser first when scripting against the live site.
 
 ## The live page size cap is 100, not 1000
 

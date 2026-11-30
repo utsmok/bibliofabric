@@ -10,6 +10,9 @@ uv run python packages/bibliofabric/examples/dblp/sync_quickstart.py
 ```
 
 DBLP fronts its servers with an Anubis proof-of-work challenge for first
-contact. When a browser has visited https://dblp.org recently, the issued
-cookie lets the scripts through; otherwise the first call returns the
-challenge page instead of JSON. See `docs/dblp/upstream-quirks.md`.
+contact, and the client does not solve challenges. Solve it once in a
+browser at https://dblp.org, export the issued
+`dblp_org-auth-8702d140` value as `DBLP_ANUBIS_COOKIE`, and the
+scripts pass it through a pre-warmed `http_client=`; without the cookie the
+first call returns the challenge page instead of JSON. See
+`docs/dblp/upstream-quirks.md`.

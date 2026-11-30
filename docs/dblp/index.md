@@ -94,7 +94,8 @@ carries the prefix completions with their hit counts.
 DBLP fronts every host with [Anubis](https://anubis.techaro.lol). A client
 without the challenge cookie receives an HTML proof-of-work page (HTTP 202)
 instead of JSON on first contact. A browser visit to https://dblp.org once
-issues the cookie, which then works for the API; see
+issues the cookie, which then works for the API; pass it through a
+pre-warmed `http_client=`, as the example scripts do. See
 [upstream quirks](upstream-quirks.md).
 
 ## Examples
