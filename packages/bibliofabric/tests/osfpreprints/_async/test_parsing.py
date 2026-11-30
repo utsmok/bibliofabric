@@ -104,6 +104,24 @@ def test_license_and_citation_style():
     license = OsfLicense.model_validate(load_fixture("license"))
     assert license.name and license.url
 
+    # psyarxiv serves required_fields as plain field-name strings.
+    strings = OsfLicense.model_validate(
+        {
+            "id": "x",
+            "type": "licenses",
+            "attributes": {"required_fields": ["year", "copyrightHolders"]},
+        }
+    )
+    assert strings.required_fields == ["year", "copyrightHolders"]
+    dicts = OsfLicense.model_validate(
+        {
+            "id": "y",
+            "type": "licenses",
+            "attributes": {"required_fields": [{"field": "year"}]},
+        }
+    )
+    assert dicts.required_fields == [{"field": "year"}]
+
     style = OsfCitationStyle.model_validate(load_fixture("citation_style"))
     assert style.short_title == "APA"
     assert style.date_parsed is not None and style.date_parsed.year >= 2018

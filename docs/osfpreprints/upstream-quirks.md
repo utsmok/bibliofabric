@@ -65,6 +65,9 @@ always state them.
   `facebook_app_id` as an integer; the model accepts both shapes.
 - `footer_links` is an empty string when a provider has no footer links
   and a list of link objects otherwise.
+- `required_fields` on a license record is a list of plain field-name
+  strings on some providers (`year`, `copyrightHolders`) and an empty list
+  on others.
 - The documented route `GET /providers/preprints/{id}/` serves a shorter
   attribute set than the legacy alias `GET /preprint_providers/{id}/`,
   which adds `banner_path`, `email_contact`, `header_text`, `logo_path`,

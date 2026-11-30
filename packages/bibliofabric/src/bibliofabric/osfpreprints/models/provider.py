@@ -83,7 +83,7 @@ class OsfLicense(OsfResource):
     name: SafeStr | None = None
     text: SafeStr | None = None
     url: SafeStr | None = None
-    required_fields: SafeList[dict[str, str]] = Field([], alias="required_fields")
+    required_fields: SafeList[str | dict[str, str]] = Field([], alias="required_fields")
 
 
 class OsfCitationStyle(OsfResource):

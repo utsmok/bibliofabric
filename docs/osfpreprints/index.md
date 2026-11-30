@@ -20,9 +20,11 @@ Public reads need no credentials. Pass an OSF personal token as `api_key`
 provider moderation data; the token travels as `Authorization: Bearer`.
 The token-backed routes wrapped here (`review_actions`, `moderators`,
 `subscriptions`, `withdraw_requests`) answered 401 during development, so
-their response shapes are modeled from the API description only. The client
-paces itself at one request per second; the OSF API publishes no rate-limit
-contract.
+their response shapes are modeled from the API description only. The API
+documentation names the OSF terms of use
+(`https://osf.io/terms_of_use/`) as the governing terms and states no data
+license. The client paces itself at one request per second; the OSF API
+publishes no rate-limit contract.
 
 ## Quick start
 
