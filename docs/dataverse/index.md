@@ -10,7 +10,7 @@ The Dataverse client (`bibliofabric.dataverse`) is a Python client for the [Data
 
 Public reads need no key. Private data and the write routes need an API token, which the client sends as an `X-Dataverse-key` header: set the `DATAVERSE_API_KEY` environment variable or pass `DataverseClient(api_key=...)`; an explicit argument wins over the environment value, and `api_key=""` forces anonymous access. `mailto=` sets the contact address in the `User-Agent`. See [settings](../guide/settings.md) for the `DATAVERSE_` variables.
 
-The write routes (create dataset, upload file, publish, dataverse management) are out of scope; this client reads only.
+The write routes (create dataset, upload file, publish, dataverse management) are out of scope; this client reads only. Each dataset version carries its own license: new datasets default to CC0 1.0 on most installations, and the `license` field of a version names it.
 
 ## Quick start
 
@@ -73,7 +73,7 @@ When to use which client is covered in [async or sync](../guide/async-sync.md).
 | `client.search` | `SearchResult` | `search`, `iterate`, `collect`, `first`, `count`; `get` is disabled | `sort` reads `"date"`, `"name"`, `"score"`, and `"field:asc\|desc"` spellings; `subtree`, `fq`, and `metadata_fields` accept one value or a list |
 | `client.dataverses` | `Dataverse` | `get`; `search` and friends are disabled | `contents()` lists the direct children, `facets()` and `facet_details()` read the facet configuration |
 | `client.datasets` | `Dataset` | `get`; `search` and friends are disabled | `version()` fetches one version, `versions()` lists them, `files()` lists the files of one version, `metadata()` returns the typed blocks, `export()` returns one exporter's answer as text |
-| `client.files` | `FileMetadata` | `get`; `search` and friends are disabled | `versions()` lists the versions a file appears in |
+| `client.files` | `FileMetadata` | `get`; `search` and friends are disabled | none |
 | `client.access` | none | None of the common methods | `datafile()` and `dataset()` stream downloads to a file path |
 | `client.info` | `ServerVersion`, `ServerInfo` | None of the common methods | `export_formats()`, `metadatablocks()`, `metadatablock(name)` |
 | `client.metrics` | `MetricResponse` | None of the common methods | `get(name, monthly=, month=, days=, parent_alias=, data_location=, country=)` |

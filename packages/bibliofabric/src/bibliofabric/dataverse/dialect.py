@@ -112,9 +112,9 @@ def validate_metric_name(value: str) -> str:
     :meth:`MetricsResource.get`.
 
     Raises:
-        ConfigurationError: the value is empty, starts or ends with a
-            slash, carries segments beyond plain words, or ends with one
-            of the generated suffixes.
+        ConfigurationError: the value is empty, carries segments beyond
+            plain words, or ends with one of the generated suffixes.
+            Leading and trailing slashes are stripped, not rejected.
     """
     text = value.strip().strip("/")
     if (

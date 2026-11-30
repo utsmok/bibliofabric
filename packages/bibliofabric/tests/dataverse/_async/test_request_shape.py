@@ -228,6 +228,11 @@ async def test_export_sends_exporter_persistent_id_and_version(client, httpx_moc
     assert params["version"] == "1.0"
 
 
+def test_files_resource_has_no_versions_route(client):
+    """The API has no per-file versions route; /files/{id}/versions 404s."""
+    assert not hasattr(client.files, "versions")
+
+
 async def test_files_get_numeric_and_persistent_spellings(client, httpx_mock):
     payload = envelope(file_entry())
     httpx_mock.add_response(json=payload)
@@ -262,6 +267,8 @@ async def test_access_dataset_builds_route_and_query(settings, httpx_mock):
         await client.access.dataset(DATASET_ID, "/tmp/dv-test-dataset.zip")
     request = httpx_mock.get_requests()[-1]
     assert request.url.path == f"/api/v1/access/dataset/{DATASET_ID}"
+    # the route answers 406 to the client-wide JSON Accept header
+    assert request.headers["Accept"] == "application/zip"
 
 
 async def test_info_routes(client, httpx_mock):

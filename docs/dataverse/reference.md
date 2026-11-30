@@ -65,7 +65,6 @@ members that Dataverse changes or adds are shown here.
     options:
       members:
         - get
-        - versions
 
 ::: bibliofabric.dataverse.AccessResource
     options:

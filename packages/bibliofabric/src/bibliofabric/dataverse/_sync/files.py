@@ -4,9 +4,8 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, override
 
-from bibliofabric import attached_request, validate_model
+from bibliofabric import attached_request
 from bibliofabric.exceptions import APIError, ConfigurationError
-from bibliofabric.paging import Page
 
 from ..ids import normalize_file_id
 from ..models import FileMetadata
@@ -69,50 +68,6 @@ class FilesSyncResource(DataverseSyncResource[FileMetadata]):
         data = self._client._unwrapper.item(body)
         return self._validate(
             data, request=attached_request(response), response=response
-        )
-
-    def versions(
-        self,
-        id: str | int,
-        *,
-        page: int | None = None,
-        page_size: int | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> Page[FileMetadata]:
-        """List the past versions of one file, paged.
-
-        The route pages with ``limit`` and ``offset``; ``page`` is the
-        zero-based offset index and ``page_size`` maps to ``limit``.
-        ``params`` takes the route's switches verbatim, for example
-        ``{"returnDatasetVersion": "true"}``.
-        """
-        segment, query = identifier_route(id)
-        size = (
-            self.dialect.default_page_size
-            if page_size is None
-            else min(page_size, self.dialect.max_page_size)
-        )
-        merged: dict[str, Any] = {
-            **query,
-            "limit": size,
-            "offset": page if page is not None else 0,
-            **(dict(params) if params else {}),
-        }
-        response = self._client.request(
-            "GET", f"files/{segment}/versions", params=merged
-        )
-        body = self._client._parse_body(response)
-        request = attached_request(response)
-        results = [
-            validate_model(FileMetadata, entry, request=request, response=response)
-            for entry in self._client._unwrapper.results(body)
-        ]
-        return Page(
-            results=results,
-            total=None,
-            next_cursor=None,
-            page=page if page is not None else 0,
-            meta=self._client._unwrapper.meta(body),
         )
 
 

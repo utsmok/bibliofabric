@@ -102,7 +102,9 @@ class AccessSyncResource:
         unless ``output_format="original"`` requests the saved originals.
         Files the caller cannot access (restricted, or over the
         installation's zip size limit) are missing from the bundle and
-        named in the manifest.
+        named in the manifest. The download sends ``Accept:
+        application/zip`` because the route rejects the client's JSON
+        ``Accept`` header with 406.
         """
         if not str(dest).strip():
             raise ConfigurationError("dest must be a non-empty path.")
@@ -112,7 +114,9 @@ class AccessSyncResource:
             **self._validate_format(output_format),
         }
         return self._client.download(
-            self._download_path("access/dataset", segment, merged), dest
+            self._download_path("access/dataset", segment, merged),
+            dest,
+            headers={"Accept": "application/zip"},
         )
 
 

@@ -73,14 +73,25 @@ and treats per-installation facts as data, not constants.
 
 - `/files/{id}` answers a file metadata entry with `dataFile` nested
   inside; the numeric id lives in `dataFile.id`, not at the top level.
+  There is no route that lists the versions of one file: the literal
+  `/files/{id}/versions` answers 404 ("API endpoint does not exist"),
+  and a file's version membership can only be read from the file
+  listings of each dataset version.
 - `GET /access/datafile/{id}` serves the bytes and answers `206
   Partial Content` for a `Range` request. It also answers for a
   persistent id route and takes `format=original` (the uploaded bytes
   instead of the converted ones) and `imageThumb` sizes.
 - `GET /access/dataset/{id}` streams every released file of a dataset
-  as one zip and rejects a `Range` request with 406.
-- Both download routes redirect to S3 presigned URLs; the client
-  follows the redirects and writes through the atomic core helper.
+  as one zip, rejects a `Range` request with 406, and rejects the
+  `Accept: application/json` header with 406 ("API endpoint does not
+  accept your request") unless the request carries `Accept:
+  application/zip` or `*/*`; the datafile route tolerates both. The
+  client sends `Accept: application/zip` on the dataset bundle route.
+- Both download routes redirect and the client follows the redirects,
+  writing through the atomic core helper. The datafile route redirects
+  to a presigned storage URL; the dataset bundle redirects to the
+  installation's zip service (an `rserve` CGI host on Harvard, not the
+  API host).
 
 ## Collections
 
@@ -130,6 +141,17 @@ and treats per-installation facts as data, not constants.
   "count": n}` objects; single-count metrics answer one object with
   `count`. The `MetricResponse` model keeps `count` for the object
   shape and the raw list in `data`.
+
+## Errors
+
+The framework maps the HTTP status of an answer to its error class: an
+unknown identifier answers 404 and the client raises `NotFoundError`; a
+malformed request that passes the client's local checks (a `per_page`
+above 1,000 forced through `params=`, for example) answers 400 and
+raises `APIError`; a 401 or 403 raises `AuthError`; a 429 raises
+`RateLimitError`. Bad sort fields, `type` values, metric names, month
+spellings, files filters, and version specifiers never reach the API;
+they raise `ConfigurationError` before the request.
 
 ## Rate limits
 
