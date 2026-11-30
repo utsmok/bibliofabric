@@ -4,7 +4,9 @@ import pytest
 
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.jufo import (
+    Channel,
     ChannelFilters,
+    ChannelHit,
     ConferenceFilters,
     JufoSettings,
 )
@@ -184,6 +186,20 @@ async def test_iterate_stops_after_one_page(client, httpx_mock):
     ]
     assert len(hits) == len(HITS_NAME)
     assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_first_works_without_a_page_size_parameter(client, httpx_mock):
+    """The dialect has no page-size parameter; the core default would raise."""
+    httpx_mock.add_response(json=HITS_ISSN)
+    httpx_mock.add_response(json=HITS_NAME)
+    hit = await client.journals.first(query="oxford")
+    assert isinstance(hit, ChannelHit)
+    assert hit.jufo_id == "64592"
+    record = await client.channels.first(query="oxford")
+    assert isinstance(record, Channel)
+    assert record.jufo_id == HITS_NAME[0]["Jufo_ID"]
+    assert len(httpx_mock.get_requests()) == 2
+    assert all("page_size" not in r.url.params for r in httpx_mock.get_requests())
 
 
 async def test_count_is_disabled(client):

@@ -52,8 +52,9 @@ class ChannelsSyncResource(JufoSyncResource[Channel]):
     def exists(self, id: str | int) -> bool:
         """Return ``True`` when the channel exists; a miss returns ``False``.
 
-        Uses ``GET`` because a miss answers HTTP 200 with an empty array, a
-        body ``HEAD`` cannot see.
+        Uses ``GET`` so the client reads the miss from the body. A missing
+        id answers 404 with an empty body; the empty-array answer of the
+        search route is a miss too, and both surface as ``NotFoundError``.
         """
         try:
             self.get(id)

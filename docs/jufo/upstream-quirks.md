@@ -45,10 +45,11 @@ identifiers:
   type `Lehti/sarja`: the AAAI proceedings series answers under its
   abbreviation while being classified as a series.
 
-A miss answers HTTP 200 with an empty array; an id that is not digits
+A search miss answers HTTP 200 with an empty array. A missing channel id
 answers 404 with an empty body. `channels.get()` raises `NotFoundError`
-for both, and `exists()` sends `GET` because a `HEAD` request cannot see
-the empty-array answer.
+for both shapes, and `exists()` sends `GET` so the client reads the miss
+from the body; the upstream behavior of `HEAD` on `kanava` is not
+documented.
 
 ## Every field is a JSON string
 

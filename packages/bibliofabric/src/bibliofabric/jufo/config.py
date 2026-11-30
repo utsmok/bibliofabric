@@ -9,8 +9,8 @@ from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
 
-#: The JUFO REST API documents no rate limit; this pace keeps well under the
-#: two requests per second this PHP application is asked for.
+#: The JUFO REST API documents no rate limit; the client paces itself to
+#: two requests per second to stay light on the shared service.
 DEFAULT_MAX_REQUESTS_PER_SECOND = 2.0
 DEFAULT_MAX_CONCURRENCY = 2
 

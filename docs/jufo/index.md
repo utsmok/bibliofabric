@@ -51,15 +51,13 @@ asyncio.run(main())
 ```
 
 ```text
-Oxford journal of archaeology level 2 since 1982
-level history: {2012: 3, 2013: 3, 2014: 3, 2015: 2, 2016: 2, 2017: 2, 2018: 2, 2019: 2, 2020: 2, 2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2, 2026: 2}
-100 hits (the API caps every answer at 100)
- hit: 51837 Artificial intelligence
- hit: 51463 Applied artificial intelligence
- hit: 51841 Artificial intelligence review
-publisher: Landsforeningen af læsepædagoger ['978-87-7473']
-publisher: C.A. Reitzel ['978-87-7421', '978-87-7876', '978-87-87504']
-conference: Annual conference of the Special Interest Group on Data Communication SIGCOMM
+Oxford journal of archaeology 2 Lehti/sarja
+51837 Artificial intelligence
+51463 Applied artificial intelligence
+51841 Artificial intelligence review
+C.A. Reitzel ['978-87-7421', '978-87-7876', '978-87-87504']
+Danmarks pædagogiske universitets forlag ['978-87-7416', '978-87-7684']
+Fadls forlag a/s ['978-87-7437', '978-87-7749']
 ```
 
 The identifier lookups use one search request. The name search above sends

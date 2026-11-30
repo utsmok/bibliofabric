@@ -13,7 +13,10 @@ from typing import Any, ClassVar, override
 
 from pydantic import BaseModel
 
-from bibliofabric import SyncResource, unsupported_operation
+from bibliofabric import (
+    SyncResource,
+    unsupported_operation,
+)
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import (
