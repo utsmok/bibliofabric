@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The sync copies of the tests are no longer committed. The repository
+  `conftest.py` generates them before every pytest run, and
+  `scripts/unasync.py --check` compares only the twins under `src/`.
+- The live API test suite is removed. The example scripts under
+  `packages/bibliofabric/examples/` are the live checks.
+- The thirteen per-client settings test files are replaced by one
+  parametrized module, `packages/bibliofabric/tests/test_settings_matrix.py`.
+  Handwritten tests that differed only in a literal value are now one
+  parametrized test with a row per literal, and tests that repeated every
+  assertion of another test are removed.
+
 ## [0.10.0] - 2026-11-29
 
 This release redesigns the public API in one step. Code written for 0.9
