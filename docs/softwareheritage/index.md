@@ -15,10 +15,14 @@ through an async client and a generated sync twin.
 
 The archive API needs no credentials. Anonymous clients get 120 requests per
 hour, so the client paces itself to one request every 30 seconds with one
-concurrent request by default, which never trips that limit. If you hold a
-token, set `SOFTWAREHERITAGE_AUTH_TOKEN` (or pass it to the settings) and
-raise the pace with `SOFTWAREHERITAGE_MAX_REQUESTS_PER_SECOND` and
-`SOFTWAREHERITAGE_MAX_CONCURRENCY`; see the
+concurrent request by default, which never trips that limit. Use of the API
+falls under the [Software Heritage API terms of use](https://www.softwareheritage.org/legal/api-terms-of-use);
+the archive serves source code under the license of each original project.
+You can raise the pace with `SOFTWAREHERITAGE_MAX_REQUESTS_PER_SECOND` and
+`SOFTWAREHERITAGE_MAX_CONCURRENCY` (for example when your network holds a
+token that lifts the anonymous limit; the client itself sends no
+authentication, and the token-only graph API on `graph.softwareheritage.org`
+is out of scope); see the
 [settings guide](../guide/settings.md). One lookup plus a follow-up can take
 a minute at the anonymous pace; plan scripts accordingly.
 
@@ -47,8 +51,8 @@ asyncio.run(main())
 
 ```text
 1935 full b4a8ee02952ba5c168b1f4b8cd68eea962716c82
-['HEAD', 'master', 'tag-0.1', 'tag-0.10', 'tag-0.11']
-10 matching origins
+['1.3.1', 'HEAD']
+377 matching origins
 ```
 
 ## Sync quick start
@@ -77,13 +81,13 @@ Both variants take the same parameters and raise the same errors.
 | Attribute | Returns | Methods | Notes |
 |---|---|---|---|
 | `client.origins` | `OriginSummary`, `OriginVisit` | `get`, `search`, `iterate`, `visits`, `iterate_visits`, `visit`, `visit_latest`, `search_metadata`, plus `collect`, `first`, `count` | `get()` accepts the raw URL or an `swh:1:ori:` SWHID |
-| `client.snapshots` | `Snapshot` | `get`, `iterate_branches`, plus `search`-family helpers | branch pages walk `Link` headers |
+| `client.snapshots` | `Snapshot` | `get`, `iterate_branches`; the `search`-family helpers raise | branch pages walk `Link` headers |
 | `client.revisions` | `Revision` | `get`, `log`, `directory`, `directory_entry`, `vulnerabilities` | |
 | `client.releases` | `Release` | `get` and the generic helpers | |
 | `client.directories` | `DirectoryEntry` | `entries`, `entry` | `entry()` resolves a path inside the directory |
 | `client.contents` | `Content` | `get`, `raw`, `filetype`, `language`, `license` | `raw()` streams bytes to a file |
 | `client.known` | `KnownCheck` | `check` | posts SWHIDs in chunks of 1000 |
-| `client.resolve` | `ResolvedSwhid` | `resolve` | maps an origin URL or SWHID to a SWHID |
+| `client.resolve` | `ResolvedSwhid` | `get` | maps a SWHID to its canonical form |
 | `client.raw` | byte streams | `download` | serves the object itself, not its metadata |
 | `client.extid` | `Extid` | `by_extid`, `targets` | maps external ids to SWHIDs and back |
 | `client.provenance` | plain values | `whereis`, `whereare` | the archive answers anonymous calls with 401 |
@@ -93,11 +97,14 @@ Both variants take the same parameters and raise the same errors.
 | `client.forges` | `AddForgeRequest` | `get`, `list_requests` | the archive answers 404 for a request id you did not submit |
 | `client.stats` | `ArchiveStats` | `get` | |
 
-`client.ping()` checks the archive answers. The `search`-family methods of
-snapshots wrap the upstream route, which is a query on branches, not a
-record search; `sort` and `select` raise `ConfigurationError` because the
-archive has no such parameters, and the archive paces itself, so explicit
-`page` jumps are refused in favor of cursor iteration.
+`client.ping()` checks the archive answers. The snapshot route is a query on
+the branches of one fixed snapshot, not a record search, so `snapshots.search`
+and its `search`-family siblings raise `ConfigurationError`; use `get()` and
+`iterate_branches()` with `branches_from`, `branches_count`, and
+`target_types`. `sort` and `select` raise `ConfigurationError` on every
+Software Heritage resource because the archive has no such parameters, and
+the archive paces itself, so explicit `page` jumps are refused in favor of
+cursor iteration.
 
 ## Examples
 

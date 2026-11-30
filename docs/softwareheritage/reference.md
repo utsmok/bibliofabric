@@ -103,7 +103,7 @@ that Software Heritage changes or adds are shown here.
 ::: bibliofabric.softwareheritage.ResolveResource
     options:
       members:
-        - resolve
+        - get
 
 ::: bibliofabric.softwareheritage.RawResource
     options:

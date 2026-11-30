@@ -21,20 +21,20 @@ SoftwareHeritageClient / SoftwareHeritageSyncClient   # _async/client.py -> _syn
 
 | File(s) | Role |
 |---|---|
-| `_async/client.py` | `SoftwareHeritageClient(BaseApiClient)`. No credentials by default; `SOFTWAREHERITAGE_AUTH_TOKEN` adds a Bearer header. Defaults pace requests to one every 30 seconds with concurrency 1 so an anonymous caller stays inside the 120-per-hour archive limit. `ping()` reads the JSON `pong` of `GET /`. Exposes the sixteen resources as cached properties. |
+| `_async/client.py` | `SoftwareHeritageClient(BaseApiClient)`. The client sends no authentication; authenticated routes (the graph API, save bulk writes) are out of scope. Defaults pace requests to one every 30 seconds with concurrency 1 so an anonymous caller stays inside the 120-per-hour archive limit. `ping()` reads the JSON `pong` of `GET /`. Exposes the sixteen resources as cached properties. |
 | `dialect.py` | Constants. `SWH_API_BASE_URL`, `SWH_PING_PATH`, the SWHID type prefixes (`swh:1:{cnt,dir,rev,rel,snp,ori}:`), the vault bundle names, and `SWH_DIALECT` (`page_token` cursors, Link-header paging, no sort or select). |
-| `_async/resources.py` | `SoftwareHeritageResource[E]`. `strip_swhid_prefix()` accepts `swh:1:<type>:<hash>` and the bare hash; `_next_cursor` parses the RFC 5988 `Link` header so walks follow the absolute `next` URL the archive sends. |
-| `_async/origins.py` | `OriginsResource`. `get()` serves `origin/{url}/get/`; `search()` serves `origin/search/{pattern}/` with `limit`, `with_visit`, `visit_type`, and `use_ql`, reads the total from `X-Total-Count`, and accepts a `cursor` resume URL; `iterate()` walks `/origins/` with `origin_count` pages when no pattern is given; `visits()`/`iterate_visits()` walk `origin/{url}/visits/` by `last_visit`; `visit()` and `visit_latest()` wrap the visit routes; `search_metadata()` walks the origin metadata route. `sort`/`select`/`page` raise `ConfigurationError`; the archive has none of them. |
+| `_async/resources.py` | `SoftwareHeritageResource[E]`. `_next_cursor` parses the RFC 5988 `Link` header so walks follow the absolute `next` URL the archive sends; `_get_one` and `_get_list` validate single-object and list routes, and `_check_limit` caps page-size parameters. |
+| `_async/origins.py` | `OriginsResource`. `get()` serves `origin/{url}/get/`; `search()` serves `origin/search/{pattern}/` with `limit`, `with_visit`, `visit_type`, and `use_ql`, reads the total from `X-Total-Count`, and accepts a `cursor` resume URL; `iterate()` walks `/origins/` with `origin_count` pages when no pattern is given; `visits()`/`iterate_visits()` walk `origin/{url}/visits/` by `last_visit`; `visit()` and `visit_latest()` wrap the visit routes; `search_metadata()` reads the origin metadata route, which sends no `Link` header, so one call returns every match. `sort`/`select`/`page` raise `ConfigurationError`; the archive has none of them. |
 | `_async/snapshots.py` | `SnapshotsResource`. `get()` returns one branch page plus `next_branch`; `iterate_branches()` walks the `Link` header so a snapshot with tens of thousands of branches can be read without loading them all. |
 | `_async/revisions.py` | `log()` walks `revision/{id}/log/`; `directory()` and `directory_entry()` read the revision's root directory and a path inside it; `vulnerabilities()` lists the vulnerability records that mention a revision. |
 | `_async/directories.py` | `entries()` lists a directory; `entry()` resolves `directory/{id}/{path}`. `get()` is disabled; the archive serves directory listings, not a single object for the whole tree. |
 | `_async/contents.py` | `get()` reads a content record; `raw()` streams bytes to a file; `filetype()`, `language()`, `license()` wrap the per-facet routes. Content ids accept any computed SWHID (`sha1_git:`, `sha1:`, and so on). |
 | `_async/known.py` | `check()` POSTs SWHIDs to `/known/` in chunks of 1000 (the upstream cap) and returns one `KnownCheck` per SWHID. |
-| `_async/resolve.py` | `ResolveResource.resolve()` maps an origin URL or SWHID to a canonical SWHID. `RawResource.download()` streams `raw/{swhid}/` bytes to a file. |
+| `_async/resolve.py` | `ResolveResource.get()` maps a SWHID to its canonical form (the route requires the full SWHID). `RawResource.download()` streams `raw/{swhid}/` bytes to a file. |
 | `_async/extid.py` | `by_extid()` resolves an external id (scheme, id) to SWHIDs; `targets()` walks the reverse route. |
 | `_async/provenance.py` | `whereis()` returns the URL string that anchors a SWHID; `whereare()` posts a batch. The archive answers anonymous calls with 401. |
 | `_async/metadata.py` | Intrinsic and extrinsic origin metadata, authority listings, `raw()` paging `/raw-extrinsic-metadata/{target}/` by `page_token` with an optional `authority` filter, and the citation routes. |
-| `_async/vault.py` | `status(bundle, swhid)` reads one of `flat`, `git-bare`, `gitfast`; a not-yet-cooked bundle answers 404. `download()` follows the task's `fetch_url`. Cooking (`POST`) is out of scope. |
+| `_async/vault.py` | `status(bundle, swhid)` reads one of `flat`, `git-bare`, `gitfast`; a not-yet-cooked bundle answers 404. `download()` streams the bundle from `vault/{bundle}/{swhid}/raw/`, the URL a ready task reports as `fetch_url`. Cooking (`POST`) is out of scope. |
 | `_async/saves.py` | `get()`, `for_origin()`, `iterate_bulk_requests()`, and `bulk_request()`. `bulk_request` needs authentication and answers 401 anonymously. |
 | `_async/forges.py` | `ForgeRequestsResource.get()` reads one request by id; `list_requests()` reads the recent requests across forges. |
 | `_async/stats.py` | `StatsResource.get()` reads `/stat/counters/`. |
@@ -44,7 +44,7 @@ SoftwareHeritageClient / SoftwareHeritageSyncClient   # _async/client.py -> _syn
 
 ## Conventions
 
-- Base URL `https://archive.softwareheritage.org/api/1/`. No authentication by default; `SOFTWAREHERITAGE_AUTH_TOKEN` adds a Bearer header.
+- Base URL `https://archive.softwareheritage.org/api/1/`. No authentication; the client sends no credentials.
 - Anonymous limit 120 requests per hour; the client defaults to 1/30 second pace and concurrency 1.
 - List routes page with RFC 5988 `Link` headers whose `next` value is an absolute URL carrying the cursor (`page_token`, `last_visit`, `next_branch`); `_next_cursor` returns it and the walk sends it as the next request.
 - Origin search reports the total in `X-Total-Count`; the client reads it into `Page.total`.

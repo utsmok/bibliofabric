@@ -14,8 +14,10 @@ behavior of the client is noted.
 The archive accepts 120 anonymous requests per hour from one IP and answers
 429 with a `Retry-After` header above that. The client defaults to one
 request every 30 seconds with one concurrent request, so an hour of steady
-calls stays inside the limit. Set a token and raise
-`SOFTWAREHERITAGE_MAX_REQUESTS_PER_SECOND` if you need more.
+calls stays inside the limit. If your network holds a token that lifts the
+limit, raise `SOFTWAREHERITAGE_MAX_REQUESTS_PER_SECOND` and
+`SOFTWAREHERITAGE_MAX_CONCURRENCY` to match; the client itself sends no
+authentication.
 
 ## One lookup can cost three requests
 
@@ -26,24 +28,31 @@ client exposes it as `origins.visit_latest()`.
 
 ## Paging walks `Link` headers, and the cursor is a URL
 
-Origin search, the `/origins/` listing, origin visits, and origin search
-metadata answer a list with an RFC 5988 `Link` header whose `next` relation
-is a full absolute URL that already carries the cursor (`page_token`,
-`last_visit`, or `next_branch`). The client parses that header in
+Origin search, the `/origins/` listing, and origin visits answer a list with
+an RFC 5988 `Link` header whose `next` relation is a full absolute URL that
+already carries the cursor (`page_token` or `last_visit`). The metadata
+search is the exception: it sends no `Link` header at all, so one call
+returns everything the route matches. The client parses the header in
 `_next_cursor` and sends the absolute URL as the next request; httpx resolves
 it against the base URL, so the token never has to be rebuilt by hand. When
 there is no next page the header is absent and the walk stops.
 
 Origin search reports the total number of matches in an `X-Total-Count`
-response header, not in the body; the client reads it into `page.total`.
+response header, not in the body; the client reads it into `page.total`. The
+plain `/origins/` listing sends no total, so `count()` on it is impossible
+and `Page.total` stays `None`.
 
 ## Errors are plain HTTP statuses with JSON bodies
 
 A missing object answers 404 with `{"error": "Resource not found",
-"reason": "..."}` and the client raises `NotFoundError`. Wrong parameter
-shapes answer 400. The provenance and save-bulk routes answer 401 for
-anonymous callers; the docs describe the payload but an anonymous client
-cannot observe it.
+"reason": "..."}` and the client raises `NotFoundError`. A malformed SWHID
+in `/resolve/` answers 400 and raises `APIError`; an unrecognized content
+hash answers 404 like any other missing object. The content facet routes
+(`filetype`, `language`, `license`) answer 404 when the facet was never
+computed for a file, for instance a five-byte blob with no detected
+language. The provenance and save-bulk routes
+answer 401 for anonymous callers and raise `AuthError`; the docs describe the
+payload but an anonymous client cannot observe it.
 
 ## Objects carry SWHIDs in routes, and routes want the bare id
 
@@ -51,7 +60,10 @@ Routes such as `/snapshot/{swhid}` accept the core SWHID
 (`swh:1:snp:<hash>`); the client strips the `swh:1:<type>:` prefix before
 building the path, so `snapshots.get("swh:1:snp:...")` and the bare hash hit
 the same URL. Content routes additionally accept computed SWHID qualifiers
-such as `swh:1:cnt:<hash>;origin=<url>`.
+such as `swh:1:cnt:<hash>;origin=<url>`. Two routes deviate: `/resolve/`
+requires the full SWHID (a bare hash answers 400), and the citation origin
+route takes the origin URL in an `origin_url` query parameter, although the
+upstream documentation names it `target_origin_url`.
 
 ## Snapshots are split across branch pages
 
@@ -68,7 +80,8 @@ the anonymous pace.
 for one that nobody requested. `POST` the same route to ask for a cook; the
 client leaves the cook call to you because it is a long-running write that
 anonymous callers often find already done for popular objects. `download()`
-follows the `fetch_url` of a ready task.
+streams the bundle from `vault/{bundle}/{swhid}/raw/`, the URL a ready task
+reports as its `fetch_url`.
 
 ## Deleted and renamed upstream routes
 

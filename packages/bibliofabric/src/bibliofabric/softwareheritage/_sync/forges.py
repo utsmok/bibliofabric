@@ -25,7 +25,7 @@ class ForgeRequestsSyncResource(SoftwareHeritageSyncResource[AddForgeRequest]):
     ) -> AddForgeRequest:
         """Return one add-forge request by its numeric id.
 
-        The route answers ``403`` for a request the user did not submit.
+        The route answers ``404`` for a request id nobody can read anonymously.
         """
         del select, params
         return self._get_one(f"add-forge/request/get/{id}/", AddForgeRequest)
