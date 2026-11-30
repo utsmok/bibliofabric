@@ -1,0 +1,141 @@
+{
+ "id": "muryv_v2-t8qre",
+ "type": "contributors",
+ "attributes": {
+  "index": 0,
+  "bibliographic": true,
+  "permission": "admin",
+  "unregistered_contributor": null
+ },
+ "relationships": {
+  "users": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/users/t8qre/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "t8qre",
+    "type": "users"
+   }
+  },
+  "preprint": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "muryv_v2",
+    "type": "preprints"
+   }
+  }
+ },
+ "embeds": {
+  "users": {
+   "data": {
+    "id": "t8qre",
+    "type": "users",
+    "attributes": {
+     "full_name": "Xuan Zhang",
+     "given_name": "Xuan",
+     "middle_names": "",
+     "family_name": "Zhang",
+     "suffix": "",
+     "date_registered": "2021-02-10T03:37:58.450651",
+     "active": true,
+     "timezone": "Etc/UTC",
+     "locale": "en_US",
+     "social": {},
+     "employment": [
+      {
+       "title": "Research Assistant",
+       "endYear": "",
+       "ongoing": true,
+       "endMonth": 0,
+       "startYear": "2022",
+       "department": "Rotman Research Institute",
+       "startMonth": 8,
+       "institution": "Baycrest"
+      }
+     ],
+     "education": [
+      {
+       "degree": "Honours Bachelor of Science",
+       "endYear": "2022",
+       "ongoing": false,
+       "endMonth": 6,
+       "startYear": "2018",
+       "department": "Psychology",
+       "startMonth": 6,
+       "institution": "University of Toronto"
+      }
+     ],
+     "external_identity": {
+      "ORCID": {
+       "id": "0009-0001-8721-5914",
+       "status": "VERIFIED"
+      }
+     }
+    },
+    "relationships": {
+     "nodes": {
+      "links": {
+       "related": {
+        "href": "https://api.osf.io/v2/users/t8qre/nodes/",
+        "meta": {}
+       }
+      }
+     },
+     "registrations": {
+      "links": {
+       "related": {
+        "href": "https://api.osf.io/v2/users/t8qre/registrations/",
+        "meta": {}
+       }
+      }
+     },
+     "institutions": {
+      "links": {
+       "related": {
+        "href": "https://api.osf.io/v2/users/t8qre/institutions/",
+        "meta": {}
+       },
+       "self": {
+        "href": "https://api.osf.io/v2/users/t8qre/relationships/institutions/",
+        "meta": {}
+       }
+      }
+     },
+     "preprints": {
+      "links": {
+       "related": {
+        "href": "https://api.osf.io/v2/users/t8qre/preprints/",
+        "meta": {}
+       }
+      }
+     },
+     "draft_preprints": {
+      "links": {
+       "related": {
+        "href": "https://api.osf.io/v2/users/t8qre/draft_preprints/",
+        "meta": {}
+       }
+      }
+     }
+    },
+    "links": {
+     "html": "https://osf.io/t8qre/",
+     "profile_image": "https://secure.gravatar.com/avatar/9c251c49004e2a2dadb89280dfa6c9b1?d=identicon",
+     "self": "https://api.osf.io/v2/users/t8qre/",
+     "iri": "https://osf.io/t8qre"
+    }
+   }
+  }
+ },
+ "links": {
+  "self": "https://api.osf.io/v2/preprints/muryv_v2/contributors/t8qre/"
+ }
+}

@@ -4,7 +4,7 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the twenty-seven clients built in
+`bibliofabric` is one distribution. The core and the thirty-two clients built in
 Wave 1 and Wave 2 ship together as subpackages named after their sources; the
 wave clients merged into the distribution in 0.9.0. This roadmap keeps the
 wave names as history.
@@ -134,9 +134,10 @@ existing-client extensions are built: `bibliofabric.crossref` has
 `client.data_citations` for the beta Crossref Data Citation route and
 `Work.retractions` / `Work.is_retracted` for the Retraction Watch data, and
 the OpenAlex docs describe the credit and cost headers
-(`X-RateLimit-Credits-Used`, `cost_usd`). The window limiter with daily
-quota hooks and the identifier normalizers for LEI, ARK, RAiD, SWHID, and
-SPDX stay open; [Deferred work](deferred.md) lists them.
+(`X-RateLimit-Credits-Used`, `cost_usd`). The `bibliofabric.ids` normalizers
+also ship `normalize_raid()` and `is_raid()` for RAiD handle paths. The window
+limiter with daily quota hooks and the identifier normalizers for LEI, ARK,
+SWHID, and SPDX stay open; [Deferred work](deferred.md) lists them.
 
 After these enablers, work moves to Phase 2 and the Wave 2 specialists, and
 then to Phase 3 and the `bibliocanon` fusion layer.
@@ -181,7 +182,7 @@ The wave adds two shared protocol adapters, the FAIR Signposting
 `HEAD`/`Link` resolver and the CodeMeta and `CITATION.cff` software metadata
 parsers. The generic OAI-PMH harvester is built (Phase 0).
 
-Thirteen Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
+Eighteen Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
 API (search, lookups by id, paging) and the OAI-PMH interface through the
 shared harvester. `bibliofabric.rxiv` covers every route of
 `api.biorxiv.org` for bioRxiv and medRxiv. `bibliofabric.clinicaltrials`
@@ -209,7 +210,24 @@ origins, visits, snapshots, the revision and directory graph, contents, the
 known and resolve lookups, vault and save request reads, provenance, and
 metadata services. `bibliofabric.chemrxiv` covers the ChemRxiv API: preprint
 search, records by id and DOI, the taxonomy lists, and OAI-PMH; the retired
-chemrxiv.org host needs a `base_url` override for live calls. See
+chemrxiv.org host needs a `base_url` override for live calls.
+`bibliofabric.openpolicyfinder` covers the Jisc Open Policy Finder API:
+funders, funder groups, publishers, publisher policies, journals, and the
+OpenDOAR repository directory as the `repository` item type; every route
+needs an API key, and no live check ran without one. `bibliofabric.osfpreprints`
+covers OSF API v2: preprint search, filters, records, files, citations,
+versions, contributors, and subjects, and the preprint provider network with
+its licenses, citation styles, taxonomies, and sub-routes.
+`bibliofabric.ukrigtr` covers the UKRI Gateway to Research GTR-2 API:
+project, person, organisation, and fund search and records, per-entity
+sub-routes, the merged outcomes stream with typed outcome resources, and the
+configs and examples metadata routes. `bibliofabric.core` covers the CORE
+API v3: works, outputs, journals, and data providers, with the shared GET and
+POST search routes, aggregates, per-record stats, full text downloads,
+discovery, and recommendations; no live check ran. `bibliofabric.raid` covers
+the RAiD Federation API: RAiD search with cursor paging and the
+`updatedSince`/`createdSince` sync windows, lookups by handle, prefix
+listings, and the service point directory. See
 [Deferred work](deferred.md).
 
 ### Phase 3: canonical entity fusion MVP
@@ -275,7 +293,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the twenty-seven clients with their
+- [Client roster](wave-1-libraries.md): the thirty-two clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.

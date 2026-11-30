@@ -1,0 +1,146 @@
+{
+ "artisticAndCreativeProduct": [],
+ "collaboration": [
+  {
+   "links": {
+    "link": [
+     {
+      "href": "http://gtr.ukri.org/gtr/api/projects/13D8539D-2FF6-4FAC-A36C-005678E6DAFF",
+      "rel": "PROJECT",
+      "start": null,
+      "end": null,
+      "otherAttributes": {}
+     }
+    ]
+   },
+   "ext": null,
+   "id": "06F00BBB-CD54-46B2-BAE6-9CB378A6F8E1",
+   "outcomeid": "b9735e24b9735e38-1",
+   "href": "http://gtr.ukri.org/gtr/api//outcomes/collaborations/06F00BBB-CD54-46B2-BAE6-9CB378A6F8E1",
+   "created": 1788431839000,
+   "updated": null,
+   "title": null,
+   "description": "Building Banter",
+   "parentOrganisation": "Moixa Energy",
+   "childOrganisation": null,
+   "principalInvestigatorContribution": "This EPSRC project is part of a larger TSB-funded project (still ongoing), involving several academic and industrial project partners. It is anticipated that collaboration with these partners will continue after the end of the main project, both for the exploitation of the project's outcomes, as well as for further future projects (details currently under discussion). Details of the financial contribution of each industrial partner can be obtained from TSB. Industrial partners had to fund part of the project, whereby TSB covered up to 50% of the overall cost of the project.",
+   "partnerContribution": null,
+   "start": 1262304000000,
+   "end": null,
+   "sector": "Private",
+   "country": "United Kingdom",
+   "impact": null,
+   "supportingUrl": null
+  }
+ ],
+ "dissemination": [],
+ "exploitation": [],
+ "furtherFunding": [],
+ "impactSummary": [
+  {
+   "links": {
+    "link": [
+     {
+      "href": "http://gtr.ukri.org/gtr/api/projects/13D8539D-2FF6-4FAC-A36C-005678E6DAFF",
+      "rel": "PROJECT",
+      "start": null,
+      "end": null,
+      "otherAttributes": {}
+     }
+    ]
+   },
+   "ext": null,
+   "id": "E8497E18-C53B-4C8D-A3EA-CE05DDC8ACE5",
+   "outcomeid": "56b9e5dc17e040.05459475",
+   "href": "http://gtr.ukri.org/gtr/api//outcomes/impactsummaries/E8497E18-C53B-4C8D-A3EA-CE05DDC8ACE5",
+   "created": 1788431853000,
+   "updated": null,
+   "title": null,
+   "description": "The project was part of an industry-led consortium comprising academia (funded by EPSRC) and industry (funded by TSB). The project overall resulted in a new approach where energy use data is collected by specially developed sensors and fed into a live 3D computer model of the factory that staff can consult on their PCs, enabling them to pinpoint energy wastage. The sensors also trigger text messages reminding staff to turn off lights and equipment left on unnecessarily. The approach resulted in an estimated 20% energy saving over 6 months, and was featured as a news item on the EPSRC website (7 June 2013), which also includes a link to the project's YouTube video. \nThe lead industry partner (Moixa) is now the main one taking the results of the overall project forward, through their commercial activities.",
+   "impactTypes": {
+    "item": [
+     "Societal",
+     "Economic"
+    ]
+   },
+   "summary": null,
+   "beneficiaries": null,
+   "contributionMethod": null,
+   "sector": "Digital/Communication/Information Technologies (including Software),Electronics,Energy",
+   "firstYearOfImpact": 2013
+  }
+ ],
+ "intellectualProperty": [],
+ "keyFinding": [
+  {
+   "links": {
+    "link": [
+     {
+      "href": "http://gtr.ukri.org/gtr/api/projects/13D8539D-2FF6-4FAC-A36C-005678E6DAFF",
+      "rel": "PROJECT",
+      "start": null,
+      "end": null,
+      "otherAttributes": {}
+     }
+    ]
+   },
+   "ext": null,
+   "id": "51F44E66-BBA6-42A3-A18C-F3A861312393",
+   "outcomeid": "r_190488620377598d2a",
+   "href": "http://gtr.ukri.org/gtr/api//outcomes/keyfindings/51F44E66-BBA6-42A3-A18C-F3A861312393",
+   "created": 1788431839000,
+   "updated": null,
+   "description": "Building users can play a significant role in buildings' energy consumption and hence a user-centered approach might contribute towards significant energy savings in buildings. Energy use in industrial settings can be significant, however there is limited field-based data on user-controlled energy consumption in factory sites, which can be very complex. Furthermore, most energy-use studies on behavioral mechanisms and behavior-change strategies focus on domestic environments: their results are not necessarily applicable to non-domestic settings. Overall, the Building Banter project aims to develop tools (in progress, reported elsewhere) to help drive energy use reductions in industrial and office environments through low cost re-deployable modules prompting behaviour change. A factory manufacturing products for the automotive and vehicles industry was used as a 'live laboratory' for the development and testing of the tools. Within this project, UCL's contribution aimed to provide much needed evidence on user-dependent energy saving opportunities as mediated by behavioral needs/barriers, within the context of factory sites and offices. \n\nWithin the case study, analysis of existing energy data, energy surveys, focus groups and interviews with key players were carried out. The work was also supported by a review of evidence on behavioural mechanisms and behaviour-change strategies. The key findings and outputs were: a) In the case study, a relatively large proportion of electricity was being used for dust extraction and compression systems, as well as lighting - which became focus for interventions. The methodology developed for estimating baseline use in the case-study could be potentially applied to other similar complex factory settings; b) User-centered opportunities for energy saving were identified, particularly with regards to baseloads and switching off of equipment during down-times and weekends. Some of these strategies are also applicable to other factory environments; c) A novel questionnaire-based benchmarking tool was developed, for the assessment of behaviour change potential for energy saving in the workplace. Within the case study, the application of the questionnaire proved very valuable, as it allowed the identification of areas for improvement, particularly the need for better communication of energy policy and targets, as well as addressing feedback mechanisms for energy use; d) The case-study also provided an opportunity to pilot-test the benchmarking tool, for the purposes of its application to other settings. Analysis showed that the questionnaire's self-reported behaviour results partly contrasted with the findings from focus-groups and with management's perceptions. Hence, it was concluded that this section of the tool should not be the primary benchmarking variable, but represents users' notions on energy saving. It is anticipated that the tool will be used further, for research and consultancy, in collaboration with other Building Banter project partners. \n\n\n\nOverall, this project found that user-dependent energy-saving opportunities in factories are not only affected by technological barriers, but also by the interactions between individual users and the prevailing corporate culture at the site. This aspect is often overlooked in behavioural interventions. Hence, the benchmarking tool developed in this project should represent a valuable approach for the identification of potential areas for behaviour change in energy use within industrial environments.",
+   "nonAcademicUses": null,
+   "exploitationPathways": "Whilst the novel questionnare tool developed in this study is mostly intended for expert users, it could be utilized in a consultancy mode, for example to advise manufacturing and/or office-based companies about their user-dependent energy-saving potential. In addition, the tool could be further developed and benchmarking data gathered, so that it could eventually be used by non-expert users (e.g. the companies themselves), for a baseline assessment of their user-dependent energy-saving potential and for the identification of areas for improvement. It is anticipated that the tool will be used not only as a research tool, but also as a consultancy opportunity for advising factories and office-based companies of their user-dependent energy-saving potential. One of the main outcomes of this project is the development and pilot-testing of a novel questionnaire-based tool for the assessment of behaviour-change potential for energy saving in factories and offices. The tool can be applied in intervention studies, for the identification of areas for improvement within an organisation (e.g. before and after an energy saving campaign). Potentially, the tool could also be used for benchmarking against the performance of similar organisations - provided that sufficient benchmarking data has been collected. Hence the questionnaire could be a useful tool for the assessment of intervention studies on energy saving in factories and offices, not only for research purposes (e.g. evaluation of innovative research strategies) but also for initiatives within commercial organisations.",
+   "sectors": {
+    "item": [
+     "Energy",
+     "Environment"
+    ]
+   },
+   "supportingUrl": "http://www.moixaenergy.com/energy.asp"
+  }
+ ],
+ "policyInfluence": [],
+ "product": [],
+ "researchDatabaseAndModel": [],
+ "researchMaterial": [],
+ "softwareAndTechnicalProduct": [
+  {
+   "links": {
+    "link": [
+     {
+      "href": "http://gtr.ukri.org/gtr/api/projects/13D8539D-2FF6-4FAC-A36C-005678E6DAFF",
+      "rel": "PROJECT",
+      "start": null,
+      "end": null,
+      "otherAttributes": {}
+     }
+    ]
+   },
+   "ext": null,
+   "id": "A99A4E0E-02E7-4D31-AAC1-06EF6DF25182",
+   "outcomeid": "r-982573983.243269871e6ff70",
+   "href": "http://gtr.ukri.org/gtr/api//outcomes/softwareandtechnicalproducts/A99A4E0E-02E7-4D31-AAC1-06EF6DF25182",
+   "created": 1788431891000,
+   "updated": null,
+   "title": "Benchmarking tool for assessment of behaviour-change potential for energy saving in factories and offices",
+   "description": "One of the main outcomes of this project is the development and pilot-testing of a questionnaire-based tool for the assessment of behaviour-change potential for energy saving in factories and offices. The tool, developed in collaboration with project partners, can be applied in intervention studies, for comparison within the same organisation (e.g. before and after an energy saving campaign), as well as for benchmarking against the performance of similar organisations - provided that sufficient benchmarking data has been collected. It is anticipated that the tool will be used not only as a research tool, but also as a consultancy opportunity for advising factories and office-based companies of their user-dependent energy-saving potential (IPR and commercialisation routes to be discussed at the end of overall project). \n\nAn academic paper on the benchmarking tool will be submitted shortly to a relevant scientific journal.",
+   "type": "New/Improved Technique/Technology",
+   "impact": "This is a questionnaire survey. It was originally intended to be used for benchmarking organisations. Potential commercialisation routes or applications were considered after development but none of the project partners involved could take the lead in taking this any further at the time. I occasionally received queries on the tool (details of which are provided on a peer-reviewed journal) but I am not aware whether the tool has been used by third parties.",
+   "softwareOpenSourced": null,
+   "openSourceLicense": null,
+   "yearFirstProvided": 2011,
+   "supportingUrl": null
+  }
+ ],
+ "spinOut": [],
+ "otherResearchItem": [],
+ "publication": [],
+ "ext": null,
+ "page": 1,
+ "size": 5,
+ "totalPages": 1,
+ "totalSize": 5
+}

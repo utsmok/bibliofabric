@@ -1,0 +1,192 @@
+{
+ "id": "muryv_v2",
+ "type": "preprints",
+ "attributes": {
+  "date_created": "2026-11-30T15:51:29.863685",
+  "date_modified": "2026-11-30T16:03:02.404497",
+  "date_published": "2026-11-30T16:03:02.377655",
+  "original_publication_date": null,
+  "custom_publication_citation": null,
+  "doi": null,
+  "title": "Free recall is sculpted by naturalistic event structure",
+  "description": "A large body of research has shown that event structure shapes how details are organized in memory. Event boundaries create segments that define event structure that is reflected in clustering of items in subsequent free recall. While event segmentation has been extensively studied using controlled laboratory stimuli, few studies have assessed its generalization to naturalistic real-world experiences. We examined free recall of a naturalistic, staged event that was not initially designed to investigate event segmentation. Event boundaries were independently identified by a separate sample of participants, revealing moderate inter-rater agreement. Nonetheless, free recall performance tracked with these independently-defined fuzzy event boundaries, revealing higher temporal contiguity and clustering within event segments vs across event boundaries. Event boundaries were also associated with a greater tendency to move forward in time. These findings indicate that even in unconstrained real-world experience, where event boundaries are ambiguous, temporal organization in free recall is influenced by event structure. Shared event context may promote flexibility of search within events, whereas crossing an event boundary reduces temporal associations among items and the likelihood of returning to the prior event, potentially resetting retrieval for new events.",
+  "is_published": true,
+  "is_preprint_orphan": false,
+  "license_record": {
+   "copyright_holders": [
+    "Xuan Zhang, Nicholas B. Diamond, Michael Armson, Asaf Gilboa, Brian Levine"
+   ],
+   "year": "2026"
+  },
+  "tags": [
+   "event segmentation",
+   "lag-crp",
+   "naturalistic event",
+   "temporal organization"
+  ],
+  "preprint_doi_created": null,
+  "date_withdrawn": null,
+  "current_user_permissions": [],
+  "public": true,
+  "reviews_state": "accepted",
+  "date_last_transitioned": "2026-11-30T16:03:02.377655",
+  "version": 2,
+  "is_latest_version": true,
+  "has_coi": false,
+  "conflict_of_interest_statement": null,
+  "has_data_links": "available",
+  "why_no_data": null,
+  "data_links": [
+   "https://doi.org/10.5281/zenodo.24237563"
+  ],
+  "has_prereg_links": "no",
+  "why_no_prereg": "This study was not preregistered.",
+  "prereg_links": [],
+  "prereg_link_info": null,
+  "default_license_id": "",
+  "subjects": [
+   [
+    {
+     "id": "5b4e7425c6983001430b6c1e",
+     "text": "Social and Behavioral Sciences"
+    },
+    {
+     "id": "5b4e7427c6983001430b6c8c",
+     "text": "Cognitive Psychology"
+    }
+   ]
+  ]
+ },
+ "relationships": {
+  "contributors": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/contributors/",
+     "meta": {}
+    }
+   }
+  },
+  "bibliographic_contributors": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/bibliographic_contributors/",
+     "meta": {}
+    }
+   }
+  },
+  "versions": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/versions/",
+     "meta": {}
+    }
+   }
+  },
+  "citation": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/citation/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "muryv_v2",
+    "type": "citation"
+   }
+  },
+  "identifiers": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/identifiers/",
+     "meta": {}
+    }
+   }
+  },
+  "node": {
+   "links": {
+    "self": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/relationships/node/",
+     "meta": {}
+    }
+   }
+  },
+  "license": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/licenses/563c1cf88c5e4a3877f9e965/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "563c1cf88c5e4a3877f9e965",
+    "type": "licenses"
+   }
+  },
+  "provider": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/psyarxiv/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "psyarxiv",
+    "type": "preprint-providers"
+   }
+  },
+  "files": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/files/",
+     "meta": {}
+    }
+   }
+  },
+  "primary_file": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/files/6b0d9b99be34d3760eeb8e0c/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "6b0d9b99be34d3760eeb8e0c",
+    "type": "files"
+   }
+  },
+  "review_actions": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/review_actions/",
+     "meta": {}
+    }
+   }
+  },
+  "requests": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/requests/",
+     "meta": {}
+    }
+   }
+  },
+  "affiliated_institutions": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/institutions/",
+     "meta": {}
+    },
+    "self": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/relationships/institutions/",
+     "meta": {}
+    }
+   }
+  }
+ },
+ "links": {
+  "self": "https://api.osf.io/v2/preprints/muryv_v2/",
+  "html": "https://osf.io/preprints/psyarxiv/muryv_v2/",
+  "preprint_doi": "https://doi.org/10.31234/osf.io/muryv_v2",
+  "iri": "https://osf.io/muryv"
+ }
+}

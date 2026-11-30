@@ -4,9 +4,9 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships twenty-seven clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other twenty-four were built in
-Wave 1 (eleven clients) and Wave 2 (thirteen clients) and ship for the first
+`bibliofabric` ships thirty-two clients, one subpackage per source. The first
+three were separate packages until 0.9.0; the other twenty-nine were built in
+Wave 1 (eleven clients) and Wave 2 (eighteen clients) and ship for the first
 time. Each client covers every public read endpoint of its upstream API and models
 every field the API returns. Write endpoints are out of scope for all of
 them, and the [deferred list](deferred.md) records what else each one leaves
@@ -43,6 +43,11 @@ out.
 | Dataverse | `bibliofabric.dataverse` | Search, collections, datasets with versions and files, downloads, metadata blocks, server info, and metrics, against every installation through `base_url` | [API docs](https://guides.dataverse.org/en/latest/api/) |
 | Software Heritage | `bibliofabric.softwareheritage` | Origins, visits, snapshots, the revision and directory graph, contents, vault and save request reads, provenance, and origin metadata | [Web API docs](https://archive.softwareheritage.org/api/1/) |
 | ChemRxiv | `bibliofabric.chemrxiv` | Preprint search, records by id and DOI, the category, subject, and license lists, and OAI-PMH; the chemrxiv.org API retired on 2026-01-21, so point `base_url` at a live Engage instance | [API docs](https://chemrxiv.org/engage/chemrxiv/public-api/documentation) |
+| Open Policy Finder | `bibliofabric.openpolicyfinder` | Funder, funder group, publisher, policy, journal, and OpenDOAR repository records, plus the CSV id directory; every route needs an API key, and no live check ran | [API docs](https://openpolicyfinder.jisc.ac.uk/help/developers) |
+| OSF Preprints | `bibliofabric.osfpreprints` | Preprint search, records, files, citations, versions, contributors, and subjects, and the provider network with its licenses, citation styles, subjects, and taxonomies | [API docs](https://developer.osf.io/) |
+| Gateway to Research | `bibliofabric.ukrigtr` | Project, person, organisation, and fund search and records, per-entity sub-routes, the merged outcomes stream with typed outcome resources, and the configs and examples routes | [API docs](https://gtr.ukri.org/resources/api.html) |
+| CORE | `bibliofabric.core` | Works, outputs, journals, and data providers with the GET and POST search routes, aggregates, per-record stats, discovery, recommendations, and full text downloads; no live check ran | [API docs](https://api.core.ac.uk/docs/v3) |
+| RAiD | `bibliofabric.raid` | RAiD search with cursor paging and the `updatedSince`/`createdSince` sync windows, lookups by handle, prefix listings, and the service point directory | [API docs](https://docs.api.raid.org/) |
 
 ## Naming
 
@@ -84,3 +89,8 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [Dataverse](../dataverse/index.md): [upstream quirks](../dataverse/upstream-quirks.md), [API reference](../dataverse/reference.md)
 - [Software Heritage](../softwareheritage/index.md): [upstream quirks](../softwareheritage/upstream-quirks.md), [API reference](../softwareheritage/reference.md)
 - [ChemRxiv](../chemrxiv/index.md): [upstream quirks](../chemrxiv/upstream-quirks.md), [API reference](../chemrxiv/reference.md)
+- [Open Policy Finder](../openpolicyfinder/index.md): [upstream quirks](../openpolicyfinder/upstream-quirks.md), [API reference](../openpolicyfinder/reference.md)
+- [OSF Preprints](../osfpreprints/index.md): [upstream quirks](../osfpreprints/upstream-quirks.md), [API reference](../osfpreprints/reference.md)
+- [Gateway to Research](../ukrigtr/index.md): [upstream quirks](../ukrigtr/upstream-quirks.md), [API reference](../ukrigtr/reference.md)
+- [CORE](../core/index.md): [upstream quirks](../core/upstream-quirks.md), [API reference](../core/reference.md)
+- [RAiD](../raid/index.md): [upstream quirks](../raid/upstream-quirks.md), [API reference](../raid/reference.md)

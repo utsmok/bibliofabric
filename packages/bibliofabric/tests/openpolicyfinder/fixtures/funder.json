@@ -1,0 +1,118 @@
+{
+  "id": 57,
+  "system_metadata": {
+    "id": 57,
+    "publicly_visible": "yes",
+    "date_created": "2019-01-31 11:20:41",
+    "date_modified": "2025-10-27 11:31:34",
+    "uri": "https://openpolicyfinder.jisc.ac.uk/id/funder/57"
+  },
+  "name": [
+    {
+      "name": "European Commission",
+      "acronym": "EC",
+      "preferred": "name",
+      "language": "en"
+    }
+  ],
+  "groups": [
+    {
+      "id": 12,
+      "name": "Horizon Europe",
+      "uri": "https://openpolicyfinder.jisc.ac.uk/id/fundergroup/12",
+      "type": "funder_group"
+    }
+  ],
+  "identifiers": [
+    {"identifier": "https://ror.org/00k4n6c32", "type": "ror"}
+  ],
+  "url": "https://ec.europa.eu",
+  "country": "be",
+  "description": "The executive branch of the European Union.",
+  "notes": "Policy record curated by the Jisc team.",
+  "open_access_publications_policy": {
+    "urls": [
+      {
+        "url": "https://ec.europa.eu/oa-policy",
+        "description": "Open access policy for Horizon Europe",
+        "type": "policy"
+      }
+    ],
+    "scope": ["applies_to_funded_projects"],
+    "special_conditions": ["Applies to projects funded from the Horizon Europe framework."],
+    "notes": "Checked 2025-09.",
+    "policy_effective_data": {
+      "for_new_projects": "2021-06-11",
+      "for_existing_projects": "2021-06-11",
+      "earlier_compliance_encouraged": "yes"
+    },
+    "archiving_policy": {
+      "requirement": "requires",
+      "conditions": ["respect_publisher_rights"],
+      "special_conditions": [],
+      "license": [
+        {"license": "cc_by", "version": "4.0", "applies": "to_all"}
+      ],
+      "what": {
+        "types": ["peer_reviewed_publications"],
+        "versions": [
+          {"version": "authors_final_version", "requirement": "required"}
+        ]
+      },
+      "when": {"when": "on_publication"},
+      "within": {"start": "on_acceptance", "amount": 6, "units": "months"},
+      "permitted_embargo": {"amount": 6, "units": "months"},
+      "metadata_deposit_at_date_of_publication_required": "no",
+      "where": {
+        "location": [
+          {"location": "institutional_repository", "constraint": "required"}
+        ],
+        "named_repositories": [
+          {
+            "name": "Zenodo",
+            "url": "https://zenodo.org",
+            "constraint": "alternative"
+          }
+        ]
+      }
+    },
+    "publishing_policy": {
+      "requirement": ["encourages"],
+      "where": {
+        "location": ["peer_reviewed_oa_journal"],
+        "constraint": ["preferred"],
+        "conditions": ["funder_may_reimburse"],
+        "special_conditions": []
+      }
+    }
+  },
+  "open_access_data_archiving_policy": {
+    "requirement": "requires",
+    "scope": ["applies_to_funded_projects"],
+    "where": {
+      "location": [
+        {"location": "named_repository", "constraint": "required"}
+      ],
+      "named_repositories": [
+        {"name": "Zenodo", "url": "https://zenodo.org", "constraint": "required"}
+      ]
+    },
+    "what": ["research_data", "source_code"],
+    "urls": [
+      {
+        "url": "https://ec.europa.eu/data-policy",
+        "description": "Data management policy",
+        "type": "policy"
+      }
+    ],
+    "when": {
+      "when": "on_completion",
+      "following_project_completion": {"amount": 12, "units": "months"}
+    },
+    "policy_effective_data": {
+      "for_new_projects": "2021-06-11",
+      "for_existing_projects": null,
+      "earlier_compliance_encouraged": "no"
+    }
+  }
+}

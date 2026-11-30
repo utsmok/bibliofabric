@@ -1,0 +1,51 @@
+{
+ "id": "muryv_v2:osfstorage",
+ "type": "files",
+ "attributes": {
+  "kind": "folder",
+  "name": "osfstorage",
+  "path": "/",
+  "node": null,
+  "provider": "osfstorage",
+  "preprint": "muryv_v2"
+ },
+ "relationships": {
+  "files": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/files/osfstorage/",
+     "meta": {}
+    }
+   }
+  },
+  "root_folder": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/files/6b0d9b815600481dc0bf0e43/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "6b0d9b815600481dc0bf0e43",
+    "type": "files"
+   }
+  },
+  "target": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/",
+     "meta": {
+      "type": "preprints"
+     }
+    }
+   },
+   "data": {
+    "type": "preprints",
+    "id": "muryv_v2"
+   }
+  }
+ },
+ "links": {
+  "upload": "https://files.osf.io/v1/resources/muryv_v2/providers/osfstorage/"
+ }
+}

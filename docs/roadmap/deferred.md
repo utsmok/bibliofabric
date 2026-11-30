@@ -56,7 +56,7 @@ rest stays open.
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
 | Window limiter and daily quota hooks | No shipped client needs a window or daily quota that the per-second limiter cannot respect. | LoC or NASA ADS, which ban or throttle by minute or by day. |
-| Identifier normalizers for ARK, RAiD, SWHID, and SPDX | No shipped payload carries these identifiers as first-class fields. | arXiv, DataCite (RAiD), or Software Heritage clients. |
+| Identifier normalizers for ARK, SWHID, and SPDX | No shipped payload carries these identifiers as first-class fields. | arXiv or Software Heritage clients. |
 
 ## ROR (`bibliofabric.ror`)
 
@@ -270,3 +270,49 @@ The chemrxiv.org API retired on 2026-01-21, so the default base URL answers
 | The version routes (`/items/{id}/versions`, `/versions/{id}`, `/versions/{id}/file`) and `/item-types` | They exist in no published specification of the API and answer 404 on a live Engage instance. | ChemRxiv publishing them in a specification. |
 | `/subjects` in the published specification | The route works on live instances and the client wraps it, but no published specification lists it. | ChemRxiv adding it to a specification. |
 | A bulk dump | The public API publishes none; OAI-PMH with the `oai_dc` prefix is the only bulk channel, and the client wraps it. | Nothing on our side. |
+
+## Open Policy Finder (`bibliofabric.openpolicyfinder`)
+
+Every route needs an API key, and none was available, so no live check ran.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Live verification of the wire behavior, error paths, and model shapes beyond the published contract | The gateway answers 403 on every path without a key, so the tests run against fixtures written from the published developer pages and metadata schema. | An API key, then a live pass over the wrapped routes. |
+| A published OpenAPI document | The gateway is not publicly fetchable without a key. | Jisc publishing the spec, or spec access through a key holder. |
+| The `format` parameter | The developer pages say JSON is always returned and the parameter is no longer supported. | Nothing on our side. |
+
+## OSF Preprints (`bibliofabric.osfpreprints`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The write routes: `POST /preprints/`, `PATCH /preprints/{id}/`, the `/relationships/node/` methods, the preprint and actions request routes, and the moderator and subscription `PATCH`/`DELETE` calls | They change upstream state and need an OSF personal token. Writes stay out of scope for every client. | A decision to add write scope. |
+| The preprint lists of other sources (`/nodes/{id}/preprints/`, `/users/{id}/preprints/`, `/users/{id}/draft_preprints/`, `/collections/{id}/linked_preprints/`) | They belong to the nodes, users, and collections sources, which have no client yet. | Those clients. |
+
+## Gateway to Research (`bibliofabric.ukrigtr`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `/outcomes/exploitations`, `/outcomes/otherresearchitems`, and `/outcomes/researchdatabasesandmodels` | The upstream API answers 404 for all three; the records still appear in the merged `/outcomes` stream, which the client wraps. | The upstream API serving the routes. |
+| The GTR-3 API at `https://gtr.ukri.org/api/v3` (persons, organisations, awards, outcomes, metadata) | It is a newer separate service outside the wrapped GTR-2 scope, and wrapping it is a new client. | A decision to build a client for the v3 service. |
+
+## CORE (`bibliofabric.core`)
+
+No live check ran: the production host was unreachable from the build
+sandbox, so the tests run on fixtures written from the published OpenAPI
+document and recorded production payloads.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Live verification of the wire behavior and field typing beyond the document and recorded payloads | No live check ran against the production host. | A reachable production host and an API key, then a live pass. |
+| Scroll search paging (`scroll=true`/`scrollId`) | The published document defines no scroll parameter; recorded responses carry `search_id` instead. | A scroll contract back in the OpenAPI schema, or a live check. |
+| The `/collections` route | It is absent from the OpenAPI document: no path, no schema, and not in the search enum. | The route's publication in the spec, or a live docs check. |
+| Batch retrieval | CORE v3 publishes no batch route, so `batch_get()` raises `ConfigurationError`. | An upstream batch route. |
+| `sort` and `select` on plain search | The document lists them only on the aggregate route body, so `search()` rejects them. | A documented sort and select contract on the GET and POST search. |
+| The full-corpus dataset snapshots | They are a bulk product with no file small enough for a test fixture. | The dump loader rule in [Dump loaders](#dump-loaders). |
+
+## RAiD (`bibliofabric.raid`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The `contributor`, `organisation`, and `relatedObject` query aliases | They are not modeled; the canonical `orcid`, `ror`, and `doi` filters cover them, and `params=` passes an alias through raw. | Nothing on our side. |
+| ETag conditional polling with `If-None-Match` | No client method by design; the 304 flow works through `client.request(..., headers={"If-None-Match": etag})`. | A caller that needs it, then a typed wrapper. |

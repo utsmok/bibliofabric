@@ -1,0 +1,145 @@
+{
+ "id": "osf",
+ "type": "preprint_providers",
+ "attributes": {
+  "name": "Open Science Framework",
+  "description": "",
+  "advisory_board": "",
+  "example": "khbvy",
+  "domain": "https://osf.io/",
+  "domain_redirect_enabled": false,
+  "footer_links": "",
+  "email_support": null,
+  "facebook_app_id": null,
+  "allow_submissions": false,
+  "allow_commenting": true,
+  "assets": {
+   "square_color_no_transparent": "https://storage.googleapis.com/cos-osf-prod-cdn-us/assets/square_color_no_transparent-24.png",
+   "wide_color": "https://storage.googleapis.com/cos-osf-prod-cdn-us/assets/preprints-bg-25a5db2c194e1990ee74c5dfef3475751591eb26.jpeg",
+   "wide_black": "https://storage.googleapis.com/cos-osf-prod-cdn-us/assets/osf-preprints.png",
+   "style": "https://storage.googleapis.com/cos-osf-prod-cdn-us/assets/osf_preprints_black_logo.png"
+  },
+  "share_source": "OSF",
+  "share_publish_type": "Preprint",
+  "permissions": [],
+  "preprint_word": "preprint",
+  "additional_providers": [],
+  "assertions_enabled": true,
+  "advertise_on_discover_page": false,
+  "reviews_workflow": null,
+  "reviews_comments_private": false,
+  "reviews_comments_anonymous": true,
+  "header_text": "",
+  "banner_path": "",
+  "logo_path": "",
+  "email_contact": null,
+  "social_twitter": null,
+  "social_facebook": null,
+  "social_instagram": null,
+  "subjects_acceptable": []
+ },
+ "relationships": {
+  "subjects": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/osf/subjects/",
+     "meta": {}
+    }
+   }
+  },
+  "highlighted_subjects": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/osf/subjects/highlighted/",
+     "meta": {
+      "has_highlighted_subjects": false
+     }
+    }
+   }
+  },
+  "taxonomies": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/osf/taxonomies/",
+     "meta": {}
+    }
+   }
+  },
+  "highlighted_taxonomies": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/osf/taxonomies/highlighted/",
+     "meta": {
+      "has_highlighted_subjects": false
+     }
+    }
+   }
+  },
+  "licenses_acceptable": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/osf/licenses/",
+     "meta": {}
+    }
+   }
+  },
+  "schemas": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/registrations/osf/schemas/",
+     "meta": {}
+    }
+   }
+  },
+  "preprints": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/osf/preprints/",
+     "meta": {}
+    }
+   }
+  },
+  "citation_styles": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/osf/citation_styles/",
+     "meta": {}
+    }
+   }
+  },
+  "moderators": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/osf/moderators/",
+     "meta": {}
+    }
+   }
+  },
+  "subscriptions": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/providers/preprints/osf/subscriptions/",
+     "meta": {}
+    }
+   }
+  },
+  "brand": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/brands/40/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "40",
+    "type": "brands"
+   }
+  }
+ },
+ "links": {
+  "self": "https://api.osf.io/v2/providers/preprints/osf/",
+  "preprints": "https://api.osf.io/v2/providers/preprints/osf/preprints/",
+  "external_url": "https://osf.io/preprints/",
+  "iri": "https://osf.io/preprints/osf"
+ }
+}

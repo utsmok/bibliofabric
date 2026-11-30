@@ -1,0 +1,45 @@
+{
+ "links": {
+  "link": [
+   {
+    "href": "http://gtr.ukri.org/gtr/api/projects/6E9AE5BF-CBA2-4D3D-99CA-73FD2141D5F4",
+    "rel": "PROJECT",
+    "start": null,
+    "end": null,
+    "otherAttributes": {}
+   }
+  ]
+ },
+ "ext": null,
+ "id": "1DC1ACF9-23B9-4187-900F-CD480F304A46",
+ "outcomeid": "61fe2c2566c04",
+ "href": "http://gtr.ukri.org/gtr/api//outcomes/publications/1DC1ACF9-23B9-4187-900F-CD480F304A46",
+ "created": 1788431883000,
+ "updated": null,
+ "title": "Germinal center derived B cell memory without T cells.",
+ "type": "Journal Article/Review",
+ "abstractText": null,
+ "otherInformation": null,
+ "journalTitle": "The Journal of experimental medicine",
+ "datePublished": 1640995200000,
+ "publicationUrl": "http://europepmc.org/abstract/MED/35171242",
+ "pubMedId": "35171242",
+ "isbn": null,
+ "issn": "0022-1007",
+ "seriesNumber": null,
+ "seriesTitle": null,
+ "subTitle": null,
+ "volumeTitle": "219",
+ "doi": "http://dx.doi.org/10.1084/jem.20220012",
+ "volumeNumber": null,
+ "issue": "3",
+ "totalPages": null,
+ "edition": null,
+ "chapterNumber": null,
+ "chapterTitle": null,
+ "pageReference": null,
+ "conferenceEvent": null,
+ "conferenceLocation": null,
+ "conferenceNumber": null,
+ "author": "Zhang Y"
+}

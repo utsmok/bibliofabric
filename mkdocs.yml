@@ -250,6 +250,26 @@ nav:
           - Quick start: chemrxiv/index.md
           - Upstream quirks: chemrxiv/upstream-quirks.md
           - API reference: chemrxiv/reference.md
+      - Open Policy Finder:
+          - Quick start: openpolicyfinder/index.md
+          - Upstream quirks: openpolicyfinder/upstream-quirks.md
+          - API reference: openpolicyfinder/reference.md
+      - OSF Preprints:
+          - Quick start: osfpreprints/index.md
+          - Upstream quirks: osfpreprints/upstream-quirks.md
+          - API reference: osfpreprints/reference.md
+      - Gateway to Research:
+          - Quick start: ukrigtr/index.md
+          - Upstream quirks: ukrigtr/upstream-quirks.md
+          - API reference: ukrigtr/reference.md
+      - CORE:
+          - Quick start: core/index.md
+          - Upstream quirks: core/upstream-quirks.md
+          - API reference: core/reference.md
+      - RAiD:
+          - Quick start: raid/index.md
+          - Upstream quirks: raid/upstream-quirks.md
+          - API reference: raid/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

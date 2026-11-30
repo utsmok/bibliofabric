@@ -19,6 +19,7 @@ from bibliofabric.arxiv import ArxivSettings
 from bibliofabric.chemrxiv import ChemRxivSettings
 from bibliofabric.clinicaltrials import ClinicalTrialsSettings
 from bibliofabric.config import BaseApiSettings
+from bibliofabric.core import CoreSettings
 from bibliofabric.crossref import CrossrefSettings
 from bibliofabric.datacite import DataCiteSettings
 from bibliofabric.dataverse import DataverseSettings
@@ -36,11 +37,15 @@ from bibliofabric.nihreporter import NihReporterSettings
 from bibliofabric.openaire import OpenAireSettings
 from bibliofabric.openalex import OpenAlexSettings
 from bibliofabric.opencitations import OpenCitationsSettings
+from bibliofabric.openpolicyfinder import OpenPolicyFinderSettings
 from bibliofabric.orcid import OrcidSettings
+from bibliofabric.osfpreprints import OsfPreprintsSettings
+from bibliofabric.raid import RaidSettings
 from bibliofabric.ror import RorSettings
 from bibliofabric.rxiv import RxivSettings
 from bibliofabric.semanticscholar import SemanticScholarSettings
 from bibliofabric.softwareheritage import SoftwareHeritageSettings
+from bibliofabric.ukrigtr import UkriGtrSettings
 from bibliofabric.wikidata import WikidataSettings
 from bibliofabric.zenodo import ZenodoSettings
 
@@ -51,7 +56,7 @@ class SettingsCase:
 
     settings: type[BaseApiSettings]
     module: str
-    requests_per_second: float
+    requests_per_second: float | None
     concurrency: int
     timeout: float = 30.0
     secrets: tuple[str, ...] = ()
@@ -89,6 +94,13 @@ CASES = [
     SettingsCase(DataverseSettings, "dataverse", 1.0, 5),
     SettingsCase(SoftwareHeritageSettings, "softwareheritage", 1 / 30, 1),
     SettingsCase(ChemRxivSettings, "chemrxiv", 1.0, 1),
+    SettingsCase(
+        OpenPolicyFinderSettings, "openpolicyfinder", None, 10, secrets=("api_key",)
+    ),
+    SettingsCase(OsfPreprintsSettings, "osfpreprints", 1.0, 2, secrets=("api_key",)),
+    SettingsCase(UkriGtrSettings, "ukrigtr", 2.0, 2),
+    SettingsCase(CoreSettings, "core", 0.15, 1, secrets=("api_key",)),
+    SettingsCase(RaidSettings, "raid", 2.0, 2),
 ]
 
 

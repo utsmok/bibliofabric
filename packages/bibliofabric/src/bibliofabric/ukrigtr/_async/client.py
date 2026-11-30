@@ -1,0 +1,95 @@
+"""Async Gateway to Research client; the single source of truth for the sync twin."""
+
+import logging
+from functools import cached_property
+
+import httpx
+
+from bibliofabric import BaseApiClient
+from bibliofabric.config import resolve_settings
+
+from ..config import UkriGtrSettings
+from ..unwrapper import GtrUnwrapper
+from .configs import ConfigsResource
+from .funds import FundsResource
+from .organisations import OrganisationsResource
+from .outcomes import OutcomesResource
+from .persons import PersonsResource
+from .projects import ProjectsResource
+from .resources import UKRIGTR_API_BASE_URL
+
+logger = logging.getLogger(__name__)
+
+
+class UkriGtrClient(BaseApiClient):
+    """Client for the UKRI Gateway to Research (GTR-2) API.
+
+    The API needs no credentials. The client sends
+    ``Accept: application/vnd.rcuk.gtr.json-v7`` on every request; without a
+    versioned Accept header the API answers XML.
+    """
+
+    def __init__(
+        self,
+        settings: UkriGtrSettings | None = None,
+        *,
+        base_url: str | None = None,
+        http_client: httpx.AsyncClient | None = None,
+        mailto: str | None = None,
+    ) -> None:
+        """Build the client.
+
+        Args:
+            settings: Settings instance; ``None`` loads from the environment.
+            base_url: API base URL override (testing).
+            http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
+                retains ownership and is responsible for closing it).
+            mailto: Contact address appended to the ``User-Agent``; an
+                explicit value overrides the settings ``mailto``.
+        """
+        resolved = resolve_settings(settings, UkriGtrSettings, mailto=mailto)
+        super().__init__(
+            base_url=base_url or UKRIGTR_API_BASE_URL,
+            settings=resolved,
+            unwrapper=GtrUnwrapper(),
+            http_client=http_client,
+        )
+        logger.debug("%s initialized.", type(self).__name__)
+
+    @property
+    def _default_headers(self) -> dict[str, str]:
+        """Headers sent with every request: JSON GTR-2 schema version 7."""
+        return {"Accept": "application/vnd.rcuk.gtr.json-v7"}
+
+    @cached_property
+    def projects(self) -> ProjectsResource:
+        """The project resource: ``/projects`` queries and sub-routes."""
+        return ProjectsResource(self)
+
+    @cached_property
+    def persons(self) -> PersonsResource:
+        """The person resource: ``/persons`` queries and sub-routes."""
+        return PersonsResource(self)
+
+    @cached_property
+    def organisations(self) -> OrganisationsResource:
+        """The organisation resource: ``/organisations`` queries and sub-routes."""
+        return OrganisationsResource(self)
+
+    @cached_property
+    def funds(self) -> FundsResource:
+        """The fund resource: ``/funds`` queries and ``/funds/{id}``."""
+        return FundsResource(self)
+
+    @cached_property
+    def outcomes(self) -> OutcomesResource:
+        """The outcome resource: the merged ``/outcomes`` route and the types."""
+        return OutcomesResource(self)
+
+    @cached_property
+    def configs(self) -> ConfigsResource:
+        """The metadata resource: ``/configs/{resource}`` and ``/examples``."""
+        return ConfigsResource(self)
+
+
+__all__ = ["UkriGtrClient"]

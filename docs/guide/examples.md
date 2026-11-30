@@ -249,3 +249,38 @@ this page.
 |---|---|---|
 | `quickstart.py` | A preprint search, the same item by id and by DOI, the category list, and a bounded iteration, against a live Engage instance | None |
 | `sync_quickstart.py` | A search page, the category count, and the API version through the sync client | None |
+
+## Open Policy Finder
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One journal by ISSN, a page of publisher-policy search results with filters and sort, a repository search, and a funder count | `OPENPOLICYFINDER_API_KEY` required |
+| `ids_walk.py` | A page of the CSV id directory, a bounded id walk, and one full repository record | `OPENPOLICYFINDER_API_KEY` required |
+
+## OSF Preprints
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One preprint with DOI and landing page, its osfstorage files, a filtered search page, a styled citation, the provider list, and bounded iteration | None |
+| `preprints_sync.py` | Versions, subjects, licenses, a provider count, and a provider preprint page through the sync client | None |
+
+## Gateway to Research
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A project search, one project's grant reference, fund value, and people | None |
+| `project_outcomes.py` | One publication with its index size, the project it links back to, that project's publication count, and a page of the merged outcomes stream | None |
+
+## CORE
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A works search page, one work with its stats, and the count of a second query | `CORE_API_KEY` optional |
+| `providers_and_discovery.py` | Data providers, a POST search page, a discovery answer, a recommendation, and one raw output record | `CORE_API_KEY` optional |
+
+## RAiD
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A keyword search page, an organisation-filtered count, one RAiD by handle, a prefix listing, and the service point directory | None |
+| `sync_quickstart.py` | A first sync with `sources.syncFrom`, then the `updatedSince` diff of the same window | None |

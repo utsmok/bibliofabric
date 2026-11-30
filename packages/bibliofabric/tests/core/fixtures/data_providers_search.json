@@ -1,0 +1,38 @@
+{
+  "total_hits": 3,
+  "limit": 10,
+  "offset": 0,
+  "results": [
+    {
+      "id": 121,
+      "name": "Example Repository",
+      "openDoarId": 1042,
+      "rorId": "https://ror.org/01example",
+      "institutionName": "Example University",
+      "aliases": ["ExampleRepo"],
+      "otherIdentifiers": [],
+      "email": "admin@example.edu",
+      "uri": "https://example.edu/repo",
+      "oaiPmhUrl": "https://example.edu/repo/oai",
+      "homepageUrl": "https://example.edu",
+      "source": "OpenDOAR",
+      "software": "DSpace",
+      "metadataFormat": "oai_dc",
+      "type": "institutional",
+      "createdDate": "2010-01-01T00:00:00+00:00",
+      "location": {"countryCode": "GB", "latitude": 51.5, "longitude": -0.1},
+      "logo": "",
+      "stats": {
+        "id": 121,
+        "countMetadata": "300000",
+        "countFulltext": "150000",
+        "history": [],
+        "sourceStats": [],
+        "lastSeen": "2026-03-01T00:00:00+00:00",
+        "set": "com_1234"
+      }
+    }
+  ],
+  "tooks": ["12ms"],
+  "search_id": "abc123"
+}

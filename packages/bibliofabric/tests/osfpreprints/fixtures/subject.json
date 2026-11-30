@@ -1,0 +1,60 @@
+{
+ "id": "5b4e7427c6983001430b6c8c",
+ "type": "subjects",
+ "attributes": {
+  "text": "Cognitive Psychology",
+  "taxonomy_name": "PsyArXiv"
+ },
+ "relationships": {
+  "parent": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/subjects/5b4e7425c6983001430b6c1e/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "5b4e7425c6983001430b6c1e",
+    "type": "subjects"
+   }
+  },
+  "children": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/subjects/5b4e7427c6983001430b6c8c/children/",
+     "meta": {}
+    }
+   }
+  }
+ },
+ "embeds": {
+  "parent": {
+   "data": {
+    "id": "5b4e7425c6983001430b6c1e",
+    "type": "subjects",
+    "attributes": {
+     "text": "Social and Behavioral Sciences",
+     "taxonomy_name": "PsyArXiv"
+    },
+    "relationships": {
+     "children": {
+      "links": {
+       "related": {
+        "href": "https://api.osf.io/v2/subjects/5b4e7425c6983001430b6c1e/children/",
+        "meta": {}
+       }
+      }
+     }
+    },
+    "links": {
+     "self": "https://api.osf.io/v2/subjects/5b4e7425c6983001430b6c1e/",
+     "iri": "https://api.osf.io/v2/subjects/584240da54be81056cecac48"
+    }
+   }
+  }
+ },
+ "links": {
+  "self": "https://api.osf.io/v2/subjects/5b4e7427c6983001430b6c8c/",
+  "iri": "https://api.osf.io/v2/subjects/584240da54be81056cecab7e"
+ }
+}

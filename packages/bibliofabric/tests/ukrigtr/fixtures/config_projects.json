@@ -1,0 +1,125 @@
+{
+ "parameters": {
+  "parameter": [
+   {
+    "value": "q",
+    "description": "Query term, q=search_term"
+   },
+   {
+    "value": "p",
+    "description": "Page of result set, starting at 1, p=1"
+   },
+   {
+    "value": "s",
+    "description": "Size of page between 10 and 100, defaulted to s=20"
+   },
+   {
+    "value": "f",
+    "description": "Search fields - see fields section for field codes, f=pro.t&f=pro.orcidId"
+   },
+   {
+    "value": "sf",
+    "description": "Sort field - see fields section for field codes, sf=score"
+   },
+   {
+    "value": "so",
+    "description": "Sort order A (ascending) or D (descending), so=A"
+   }
+  ]
+ },
+ "fields": {
+  "field": [
+   {
+    "code": "pro.gr",
+    "description": "Project Reference",
+    "searchable": true,
+    "sortable": false,
+    "searchedByDefault": true
+   },
+   {
+    "code": "pro.t",
+    "description": "Project Title",
+    "searchable": true,
+    "sortable": false,
+    "searchedByDefault": true
+   },
+   {
+    "code": "pro.a",
+    "description": "Project Abstract",
+    "searchable": true,
+    "sortable": false,
+    "searchedByDefault": true
+   },
+   {
+    "code": "pro.sd",
+    "description": "Start Date",
+    "searchable": false,
+    "sortable": true,
+    "searchedByDefault": false
+   },
+   {
+    "code": "pro.ed",
+    "description": "End Date",
+    "searchable": false,
+    "sortable": true,
+    "searchedByDefault": false
+   },
+   {
+    "code": "pro.am",
+    "description": "Funded Value",
+    "searchable": false,
+    "sortable": true,
+    "searchedByDefault": false
+   },
+   {
+    "code": "pro.orcidId",
+    "description": "ORCID iD",
+    "searchable": true,
+    "sortable": false,
+    "searchedByDefault": true
+   },
+   {
+    "code": "pro.rt",
+    "description": "Research Topics",
+    "searchable": true,
+    "sortable": false,
+    "searchedByDefault": false
+   },
+   {
+    "code": "pro.ha",
+    "description": "Health Activities",
+    "searchable": true,
+    "sortable": false,
+    "searchedByDefault": false
+   },
+   {
+    "code": "pro.rcukp",
+    "description": "RCUK Programmes",
+    "searchable": true,
+    "sortable": false,
+    "searchedByDefault": false
+   },
+   {
+    "code": "pro.lf",
+    "description": "Lead Funder Name",
+    "searchable": true,
+    "sortable": false,
+    "searchedByDefault": false
+   },
+   {
+    "code": "score",
+    "description": "Relevance",
+    "searchable": false,
+    "sortable": true,
+    "searchedByDefault": false
+   },
+   {
+    "code": "score",
+    "description": "Relevance",
+    "searchable": false,
+    "sortable": true,
+    "searchedByDefault": false
+   }
+  ]
+ }
+}

@@ -68,7 +68,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Twenty-seven clients ship in the package:
+Thirty-two clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -99,6 +99,11 @@ Twenty-seven clients ship in the package:
 |`dataverse`|`Dataverse`|`DATAVERSE_`|Dataverse installations (Harvard by default)|
 |`softwareheritage`|`SoftwareHeritage`|`SOFTWAREHERITAGE_`|Software Heritage archive|
 |`chemrxiv`|`ChemRxiv`|`CHEMRXIV_`|ChemRxiv (Cambridge Open Engage)|
+|`openpolicyfinder`|`OpenPolicyFinder`|`OPENPOLICYFINDER_`|Jisc Open Policy Finder (incl. OpenDOAR)|
+|`osfpreprints`|`OsfPreprints`|`OSFPREPRINTS_`|OSF API v2 preprints and providers|
+|`ukrigtr`|`UkriGtr`|`UKRIGTR_`|UKRI Gateway to Research|
+|`core`|`Core`|`CORE_`|CORE|
+|`raid`|`Raid`|`RAID_`|RAiD Federation API|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

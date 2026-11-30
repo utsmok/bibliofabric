@@ -1,0 +1,27 @@
+{
+ "id": "584240da54be81056cecac18",
+ "type": "taxonomies",
+ "attributes": {
+  "text": "Accessibility",
+  "parents": [
+   {
+    "id": "584240d954be81056ceca9da",
+    "text": "Disability and Equity in Education"
+   }
+  ],
+  "parent": {
+   "id": "584240d954be81056ceca9da",
+   "text": "Disability and Equity in Education"
+  },
+  "child_count": 0,
+  "share_title": "bepress",
+  "path": "bepress|Education|Disability and Equity in Education|Accessibility"
+ },
+ "links": {
+  "parents": [
+   "https://api.osf.io/v2/taxonomies/584240d954be81056ceca9da/"
+  ],
+  "self": "https://api.osf.io/v2/taxonomies/584240da54be81056cecac18/",
+  "iri": "https://api.osf.io/v2/subjects/584240da54be81056cecac18"
+ }
+}

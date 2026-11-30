@@ -72,7 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   optional token auth for private records.
 - NIH RePORTER client (`bibliofabric.nihreporter`): project and publication
   searches with criteria nesting, field selection, offset paging, and batch
-  reads by application id, PMID, or core project number.
+  reads by application id on projects and by PMID or core project number on
+  publications.
 - Dataverse client (`bibliofabric.dataverse`): the search API (repeating
   `type`/`subtree`/`fq`, `sort`/`order`), collections (contents, facets),
   datasets with versions, files, typed metadata blocks and raw exports,
@@ -91,6 +92,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   chemrxiv.org API retired on 2026-01-21; the client follows the final
   published spec 0.0.102 and the examples point at a live Cambridge Open
   Engage instance through the `base_url` override.
+- Open Policy Finder client (`bibliofabric.openpolicyfinder`): the Jisc
+  Open Policy Finder API, with funders, funder groups, publishers,
+  publisher policies, journals, and the OpenDOAR repository directory as
+  the `repository` item type. Typed filter models serialize into the JSON
+  `filter` parameter; `limit`/`offset` paging with `search_after` for
+  pages past the 10000-record offset window; the CSV `/object_ids`
+  directory parses into `ObjectIdEntry` records. Every route needs an API
+  key (`OPENPOLICYFINDER_API_KEY`, sent as `x-api-key`).
+- `bibliofabric.osfpreprints`: OSF API v2 client for preprints (search,
+  filters, files, citations, versions, contributors, subjects,
+  identifiers, institutions) and preprint providers (list, preprints,
+  licenses, citation styles, subjects, taxonomies, moderators,
+  subscriptions, withdraw requests).
+- Gateway to Research client (`bibliofabric.ukrigtr`) for the UKRI GTR-2
+  API: project, person, organisation, and fund search and records,
+  per-entity sub-routes, the merged outcomes stream plus 13 typed outcome
+  resources with project-scoped variants, and the configs and examples
+  metadata routes.
+- `bibliofabric.core`: client for the CORE API v3 (works, outputs,
+  journals, and data providers, with the shared GET and POST search routes,
+  aggregates, per-record stats, full text downloads, raw XML records, TEI
+  XML, discovery, and recommendations). Built and tested against the
+  published OpenAPI document; no live check ran.
+- RAiD client: `bibliofabric.raid` talks to the RAiD Federation API
+  (`RaidClient`/`RaidSyncClient`, prefix `RAID_`). It searches the
+  federated open-access RAiD dataset (`q`, one identifier filter,
+  `updatedSince`/`createdSince` sync windows, cursor paging), fetches
+  single RAiDs by handle, lists the RAiDs of one service point prefix, and
+  reads the service point directory. `normalize_raid()` and `is_raid()` in
+  `bibliofabric.ids` normalize and check RAiD handle paths.
 
 ## [0.11.0] - 2026-11-30
 

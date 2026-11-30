@@ -1,0 +1,87 @@
+{
+  "id": 3371,
+  "system_metadata": {
+    "id": 3371,
+    "publicly_visible": "yes",
+    "date_created": "2018-07-02 10:15:22",
+    "date_modified": "2026-01-15 14:03:59",
+    "uri": "https://openpolicyfinder.jisc.ac.uk/id/publisherpolicy/3371"
+  },
+  "internal_moniker": "Elsevier subscription journals",
+  "urls": [
+    {
+      "url": "https://www.elsevier.com/about/policies-and-standards/open-access",
+      "description": "Open access policies",
+      "type": "policy"
+    }
+  ],
+  "open_access_prohibited": "no",
+  "notes": "Covers the Elsevier subscription journal portfolio.",
+  "contributors": ["Jisc Publications Team"],
+  "publisher": {
+    "id": 456,
+    "name": "Elsevier",
+    "url": "https://www.elsevier.com",
+    "country": "nl",
+    "notes": "",
+    "imprint_of_id": null,
+    "imprints_id": 456,
+    "publication_count": 4211,
+    "uri": "https://openpolicyfinder.jisc.ac.uk/id/publisher/456"
+  },
+  "publication_count": 2810,
+  "publications": [
+    {
+      "id": 6835,
+      "title": [{"title": "Cancer", "preferred": "title", "language": "en"}],
+      "issns": [{"type": "print", "issn": "0008-543X"}],
+      "type": "journal",
+      "uri": "https://openpolicyfinder.jisc.ac.uk/id/publication/6835"
+    }
+  ],
+  "permitted_oa": [
+    {
+      "id": 90210,
+      "prerequisites": {
+        "prerequisites": ["when_required_by_funder"],
+        "prerequisite_funders": [
+          {
+            "funder_metadata": {
+              "id": 57,
+              "name": "European Commission",
+              "url": "https://ec.europa.eu",
+              "country": "be",
+              "description": "",
+              "notes": ""
+            },
+            "system_metadata": {
+              "id": 57,
+              "uri": "https://openpolicyfinder.jisc.ac.uk/id/funder/57"
+            }
+          }
+        ],
+        "prerequisite_subjects": []
+      },
+      "article_version": ["accepted"],
+      "location": {
+        "location": ["institutional_repository", "named_repository"],
+        "named_repository": ["Pure"],
+        "named_academic_social_network": []
+      },
+      "embargo": {"amount": 12, "units": "months"},
+      "copyright_owner": "authors",
+      "license": [
+        {
+          "license": "cc_by_nc_nd",
+          "license_phrases": [
+            {"value": "cc_by_nc_nd", "language": "en", "phrase": "CC BY-NC-ND"}
+          ],
+          "version": "4.0",
+          "applies": "when_not_paid_oa"
+        }
+      ],
+      "additional_oa_fee": "no",
+      "conditions": ["Respect the publisher version of record."]
+    }
+  ]
+}

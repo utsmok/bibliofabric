@@ -1,0 +1,44 @@
+{
+  "id": 8848131,
+  "title": "Attention Is All You Need",
+  "authors": [
+    {"name": "Ashish Vaswani"},
+    {"name": "Noam Shazeer"}
+  ],
+  "contributors": [],
+  "abstract": "The dominant sequence transduction models are based on recurrent networks.",
+  "doi": "10.48550/arXiv.1706.03762",
+  "arxivId": "1706.03762",
+  "magId": "",
+  "pubmedId": "",
+  "yearPublished": 2017,
+  "createdDate": "2020-08-11T12:00:00+00:00",
+  "updatedDate": "2026-03-03T00:52:32+00:00",
+  "acceptedDate": "",
+  "depositedDate": "2020-08-11T12:00:00+00:00",
+  "publishedDate": "",
+  "documentType": "research",
+  "fieldOfStudy": "Computer Science",
+  "downloadUrl": "https://core.ac.uk/download/8848131.pdf",
+  "fullText": "",
+  "language": {"code": "en", "name": "English"},
+  "publisher": "",
+  "oaiIds": ["oai:arXiv.org:1706.03762"],
+  "sourceFulltextUrls": ["https://arxiv.org/pdf/1706.03762"],
+  "outputs": ["api.core.ac.uk/v3/outputs/8848131"],
+  "dataProviders": ["121"],
+  "identifiers": [{"identifier": "1706.03762", "type": "arxiv"}],
+  "links": [{"type": "download", "url": "https://core.ac.uk/download/8848131.pdf"}],
+  "journals": [],
+  "references": [
+    {
+      "authors": ["Ilya Sutskever"],
+      "cites": "",
+      "date": "2014",
+      "doi": "10.1007/978-94-007-7066-6_14",
+      "id": 0,
+      "raw": "Sequence to sequence learning with neural networks",
+      "title": "Sequence to sequence learning with neural networks"
+    }
+  ]
+}

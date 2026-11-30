@@ -49,9 +49,14 @@ SECTION_DIRS = {
     "Dataverse": "dataverse",
     "Software Heritage": "softwareheritage",
     "ChemRxiv": "chemrxiv",
+    "Open Policy Finder": "openpolicyfinder",
+    "OSF Preprints": "osfpreprints",
+    "Gateway to Research": "ukrigtr",
+    "CORE": "core",
+    "RAiD": "raid",
 }
 
-CLIENT_COUNT = 27
+CLIENT_COUNT = 32
 _MODULE_ROW = re.compile(r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z]+)`")
 
 

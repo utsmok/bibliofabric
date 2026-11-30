@@ -1,0 +1,34 @@
+{
+ "id": "muryv_v2",
+ "type": "preprint-citation",
+ "attributes": {
+  "title": "Free recall is sculpted by naturalistic event structure",
+  "author": [
+   {
+    "family": "Zhang",
+    "given": "Xuan"
+   },
+   {
+    "family": "Diamond",
+    "given": "Nicholas B"
+   },
+   {
+    "family": "Armson",
+    "given": "Michael"
+   },
+   {
+    "family": "Gilboa",
+    "given": "Asaf"
+   },
+   {
+    "family": "Levine",
+    "given": "Brian"
+   }
+  ],
+  "publisher": "PsyArXiv",
+  "type": "webpage"
+ },
+ "links": {
+  "self": "osf.io/preprints/psyarxiv/muryv_v2"
+ }
+}

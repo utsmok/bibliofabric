@@ -4,7 +4,7 @@ title: bibliofabric
 
 # bibliofabric
 
-`bibliofabric` is one Python package with twenty-seven clients for scholarly
+`bibliofabric` is one Python package with thirty-two clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -27,8 +27,8 @@ paging, the async client, and error handling.
 
 ## Pick a client
 
-Each client is a subpackage of `bibliofabric`, named after its source. No
-client needs a key to start. Where a key exists, the table names the variable
+Each client is a subpackage of `bibliofabric`, named after its source. Most
+clients need no key to start. Where a key exists, the table names the variable
 that holds it, and the client's quick start says what the key changes.
 
 | Client | Import | What you get | Key |
@@ -60,6 +60,11 @@ that holds it, and the client's quick start says what the key changes.
 | [Dataverse](dataverse/index.md) | `bibliofabric.dataverse` | search, collections, datasets with versions and files, downloads, metadata blocks, server info, and metrics, against every Dataverse installation through `base_url` | optional `DATAVERSE_API_KEY` |
 | [Software Heritage](softwareheritage/index.md) | `bibliofabric.softwareheritage` | origins, visits, snapshots, the revision and directory graph, contents, the known and resolve lookups, vault and save request reads, provenance, and origin metadata | none |
 | [ChemRxiv](chemrxiv/index.md) | `bibliofabric.chemrxiv` | preprint search, records by id and DOI, the category, subject, and license lists, and OAI-PMH; the chemrxiv.org API is retired, so point `base_url` at a live Engage instance | none |
+| [Open Policy Finder](openpolicyfinder/index.md) | `bibliofabric.openpolicyfinder` | funder, funder group, publisher, policy, journal, and OpenDOAR repository records, plus the CSV id directory | key required, `OPENPOLICYFINDER_API_KEY` |
+| [OSF Preprints](osfpreprints/index.md) | `bibliofabric.osfpreprints` | preprints, files, citations, versions, contributors, subjects, and the provider network with licenses, styles, and taxonomies | none, `OSFPREPRINTS_API_KEY` for private reads |
+| [UKRI Gateway to Research](ukrigtr/index.md) | `bibliofabric.ukrigtr` | projects, people, organisations, funds, and outcomes of UKRI-funded research | none |
+| [CORE](core/index.md) | `bibliofabric.core` | works, outputs, journals, data providers, search (GET and POST), aggregates, discovery, recommendations, and full text downloads | none, `CORE_API_KEY` raises the quota |
+| [RAiD](raid/index.md) | `bibliofabric.raid` | open-access research project identifiers: search, lookup, prefix listings, and the service point directory | none |
 
 ## What every client does the same way
 

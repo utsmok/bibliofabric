@@ -1,0 +1,65 @@
+{
+  "id": 456,
+  "system_metadata": {
+    "id": 456,
+    "publicly_visible": "yes",
+    "date_created": "2018-06-12 15:41:03",
+    "date_modified": "2026-05-27 08:49:14",
+    "uri": "https://openpolicyfinder.jisc.ac.uk/id/publisher/456"
+  },
+  "name": [
+    {
+      "name": "Elsevier",
+      "acronym": null,
+      "preferred": "name",
+      "language": "en"
+    }
+  ],
+  "url": "https://www.elsevier.com",
+  "identifiers": [
+    {"identifier": "https://ror.org/027m9bs27", "type": "ror"}
+  ],
+  "country": "nl",
+  "notes": "Record covers the Elsevier group of imprints.",
+  "imprint_of": null,
+  "imprints": [
+    {
+      "id": 457,
+      "name": "Cell Press",
+      "url": "https://www.cell.com",
+      "country": "us",
+      "notes": "",
+      "imprint_of_id": 456,
+      "imprints_id": 457,
+      "publication_count": 42,
+      "uri": "https://openpolicyfinder.jisc.ac.uk/id/publisher/457"
+    }
+  ],
+  "policies": [
+    {
+      "id": 3371,
+      "internal_moniker": "Elsevier subscription journals",
+      "publication_count": 2810,
+      "permitted_oa": "yes",
+      "urls": [
+        {
+          "url": "https://www.elsevier.com/about/policies-and-standards/open-access",
+          "description": "Open access policies",
+          "type": "policy"
+        }
+      ],
+      "open_access_prohibited": "no",
+      "uri": "https://openpolicyfinder.jisc.ac.uk/id/publisherpolicy/3371"
+    }
+  ],
+  "publication_count": 4211,
+  "publications": [
+    {
+      "id": 6835,
+      "title": "Cancer",
+      "issns": ["0008-543X", "1097-0142"],
+      "type": "journal",
+      "uri": "https://openpolicyfinder.jisc.ac.uk/id/publication/6835"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+ "endpoints": {
+  "endpoint": [
+   {
+    "name": "examples",
+    "description": "Provides information on all the endpoints in the GTR2 API",
+    "link": {
+     "href": "http://gtr.ukri.org/gtr/api/examples",
+     "rel": "EXAMPLE",
+     "start": null,
+     "end": null,
+     "otherAttributes": {}
+    },
+    "example": [
+     {
+      "description": "Retrieve the examples page, this page",
+      "link": {
+       "href": "http://gtr.ukri.org/gtr/api/examples",
+       "rel": "EXAMPLE",
+       "start": null,
+       "end": null,
+       "otherAttributes": {}
+      }
+     }
+    ]
+   },
+   {
+    "name": "projects",
+    "description": "Provides Project information. Allows query bulk or single projects. Query for projects relating to a Person or Organisation",
+    "link": {
+     "href": "http://gtr.ukri.org/gtr/api/projects",
+     "rel": "EXAMPLE",
+     "start": null,
+     "end": null,
+     "otherAttributes": {}
+    },
+    "example": [
+     {
+      "description": "Retrieve the second page of all projects, with up to 40 projects in the resultant page",
+      "link": {
+       "href": "http://gtr.ukri.org/gtr/api/projects?p=2&s=40",
+       "rel": "EXAMPLE",
+       "start": null,
+       "end": null,
+       "otherAttributes": {}
+      }
+     },
+     {
+      "description": "Retrieve the first page of all projects which relate to any project title or abstract (f=) containing the word 'test' (q=), sort by the project start date (sf=) descending (so=)",
+      "link": {
+       "href": "http://gtr.ukri.org/gtr/api/projects?q=test&f=pro.t&f=pro.a&sf=pro.sd&so=D",
+       "rel": "EXAMPLE",
+       "start": null,
+       "end": null,
+       "otherAttributes": {}
+      }
+     },
+     {
+      "description": "Retrieve all projects for PersonId = 012CC3C1-34E8-44D9-A932-1060CF647F7B",
+      "link": {
+       "href": "http://gtr.ukri.org/gtr/api/persons/6E91436D-44FA-4F53-BF0E-AEADAA93906C/projects",
+       "rel": "EXAMPLE",
+       "start": null,
+       "end": null,
+       "otherAttributes": {}
+      }
+     },
+     {
+      "description": "Retrieve all projects for OrganisationId = 012CC3C1-34E8-44D9-A932-1060CF647F7B",
+      "link": {
+       "href": "http://gtr.ukri.org/gtr/api/organisations/012CC3C1-34E8-44D9-A932-1060CF647F7B/projects",
+       "rel": "EXAMPLE",
+       "start": null,
+       "end": null,
+       "otherAttributes": {}
+      }
+     },
+     {
+      "description": "Retrieve a project with id = 6E91436D-44FA-4F53-BF0E-AEADAA93906C",
+      "link": {
+       "href": "http://gtr.ukri.org/gtr/api/projects/966CDC25-3993-4B58-A78A-54EDA6C06555",
+       "rel": "EXAMPLE",
+       "start": null,
+       "end": null,
+       "otherAttributes": {}
+      }
+     },
+     {
+      "description": "Retrieve the URL parameters and search/sort field name configuration for the /projects resource",
+      "link": {
+       "href": "http://gtr.ukri.org/gtr/api/configs/projects",
+       "rel": "CONFIG",
+       "start": null,
+       "end": null,
+       "otherAttributes": {}
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,53 @@
+{
+  "id": 1288,
+  "system_metadata": {
+    "id": 1288,
+    "publicly_visible": "yes",
+    "date_created": "2006-01-16 12:00:00",
+    "date_modified": "2025-08-03 17:44:02",
+    "uri": "https://openpolicyfinder.jisc.ac.uk/id/repository/1288"
+  },
+  "name": [
+    {
+      "name": "Warwick Research Archive Portal",
+      "acronym": "WRAP",
+      "preferred": "name",
+      "language": "en"
+    }
+  ],
+  "type": "institutional",
+  "notes": "The institutional repository of the University of Warwick.",
+  "url": "https://wrap.warwick.ac.uk",
+  "oai_url": "https://wrap.warwick.ac.uk/oai2",
+  "software": {
+    "name": "DSpace",
+    "version": "7",
+    "notes": ""
+  },
+  "content_types": ["journal_articles", "theses_and_dissertations"],
+  "content_type_phrases": [
+    {"language": "en", "phrase": "Journal articles", "value": "journal_articles"}
+  ],
+  "content_subjects": ["Multidisciplinary", "History and Archaeology"],
+  "content_subject_phrases": [
+    {"language": "en", "phrase": "Multidisciplinary", "value": "Multidisciplinary"}
+  ],
+  "organisation": {
+    "name": [
+      {
+        "name": "University of Warwick",
+        "acronym": null,
+        "preferred": "name",
+        "language": "en"
+      }
+    ],
+    "url": "https://warwick.ac.uk",
+    "country": "gb"
+  },
+  "policies": [
+    {
+      "name": "Open access policy",
+      "url": "https://warwick.ac.uk/oa"
+    }
+  ]
+}

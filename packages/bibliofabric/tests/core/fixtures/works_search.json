@@ -1,0 +1,48 @@
+{
+  "totalHits": 2,
+  "limit": 2,
+  "offset": 0,
+  "results": [
+    {
+      "id": 8848131,
+      "title": "Attention Is All You Need",
+      "authors": [{"name": "Ashish Vaswani"}],
+      "citationCount": 145678,
+      "contributors": [],
+      "outputs": ["api.core.ac.uk/v3/outputs/8848131"],
+      "createdDate": "2020-08-11T12:00:00+00:00",
+      "dataProviders": ["121"],
+      "depositedDate": "",
+      "abstract": "The dominant sequence transduction models.",
+      "documentType": "research",
+      "doi": "10.48550/arXiv.1706.03762",
+      "downloadUrl": "https://core.ac.uk/download/8848131.pdf",
+      "fieldOfStudy": "",
+      "fullText": "",
+      "identifiers": [],
+      "language": {"code": "en", "name": "English"},
+      "magId": "",
+      "oaiIds": [],
+      "publishedDate": "",
+      "publisher": "",
+      "pubmedId": "",
+      "references": [],
+      "sourceFulltextUrls": [],
+      "journals": [],
+      "updatedDate": "",
+      "yearPublished": 2017,
+      "links": []
+    },
+    {
+      "id": 1731055,
+      "title": "A second matching work",
+      "authors": [],
+      "citationCount": 0,
+      "contributors": [],
+      "outputs": ["api.core.ac.uk/v3/outputs/1731055"],
+      "createdDate": "2026-03-03T00:52:32+00:00",
+      "dataProviders": ["250"],
+      "yearPublished": 2019
+    }
+  ]
+}

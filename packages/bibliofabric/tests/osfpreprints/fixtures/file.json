@@ -1,0 +1,82 @@
+{
+ "id": "6b0d9b99be34d3760eeb8e0c",
+ "type": "files",
+ "attributes": {
+  "guid": null,
+  "checkout": null,
+  "name": "preprint.pdf",
+  "kind": "file",
+  "path": "/6b0d9b99be34d3760eeb8e0c",
+  "size": 1905006,
+  "provider": "osfstorage",
+  "materialized_path": "/preprint.pdf",
+  "last_touched": null,
+  "date_modified": "2026-11-30T15:51:53.696651",
+  "date_created": "2026-11-30T15:51:53.696651Z",
+  "extra": {
+   "hashes": {
+    "md5": "5281521533a39eaaa9352968f013dcb3",
+    "sha256": "509691864811d3df8f7647b4772c01d26888c96b4d9b41e57a5a0e8bbcdac025"
+   },
+   "downloads": 0
+  },
+  "tags": [],
+  "current_user_can_comment": false,
+  "current_version": 1,
+  "show_as_unviewed": false
+ },
+ "relationships": {
+  "parent_folder": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/files/6b0d9b815600481dc0bf0e43/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "6b0d9b815600481dc0bf0e43",
+    "type": "files"
+   }
+  },
+  "versions": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/files/6b0d9b99be34d3760eeb8e0c/versions/",
+     "meta": {}
+    }
+   }
+  },
+  "target": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/preprints/muryv_v2/",
+     "meta": {
+      "type": "preprints"
+     }
+    }
+   },
+   "data": {
+    "type": "preprints",
+    "id": "muryv_v2"
+   }
+  },
+  "cedar_metadata_records": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/files/6b0d9b99be34d3760eeb8e0c/cedar_metadata_records/",
+     "meta": {}
+    }
+   }
+  }
+ },
+ "links": {
+  "info": "https://api.osf.io/v2/files/6b0d9b99be34d3760eeb8e0c/",
+  "move": "https://files.osf.io/v1/resources/muryv_v2/providers/osfstorage/6b0d9b99be34d3760eeb8e0c",
+  "upload": "https://files.osf.io/v1/resources/muryv_v2/providers/osfstorage/6b0d9b99be34d3760eeb8e0c",
+  "delete": "https://files.osf.io/v1/resources/muryv_v2/providers/osfstorage/6b0d9b99be34d3760eeb8e0c",
+  "download": "https://osf.io/download/6b0d9b99be34d3760eeb8e0c/",
+  "render": "https://mfr.osf.io/render?url=https%3A%2F%2Fosf.io%2Fdownload%2F6b0d9b99be34d3760eeb8e0c%2F%3Fdirect%26mode%3Drender",
+  "html": "https://osf.io/muryv_v2/files/osfstorage/6b0d9b99be34d3760eeb8e0c",
+  "self": "https://api.osf.io/v2/files/6b0d9b99be34d3760eeb8e0c/"
+ }
+}
