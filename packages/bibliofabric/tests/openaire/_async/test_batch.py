@@ -76,11 +76,10 @@ async def test_batch_get_caps_chunk_at_resource_batch_size(httpx_mock, client):
     httpx_mock.add_response(**json_response(_page_of([])))
     httpx_mock.add_response(**json_response(_page_of([])))
     await client.projects.batch_get(ids, batch_size=51)
-    requests = httpx_mock.get_requests()
-    assert len(requests) == 2
-    filters = [params_of(request)["filter"] for request in requests]
-    assert filters[0].count("|") == 49
-    assert filters[1] == "id:p::51"
+    # The two chunks run concurrently, so the mock records them in arrival order.
+    filters = [params_of(request)["filter"] for request in httpx_mock.get_requests()]
+    assert sorted(filter.count("|") for filter in filters) == [0, 49]
+    assert "id:p::51" in filters
 
 
 async def test_batch_get_by_orcid_matches_pid_field(httpx_mock, client):
