@@ -4,7 +4,7 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the twenty-four clients built in
+`bibliofabric` is one distribution. The core and the twenty-seven clients built in
 Wave 1 and Wave 2 ship together as subpackages named after their sources; the
 wave clients merged into the distribution in 0.9.0. This roadmap keeps the
 wave names as history.
@@ -181,7 +181,7 @@ The wave adds two shared protocol adapters, the FAIR Signposting
 `HEAD`/`Link` resolver and the CodeMeta and `CITATION.cff` software metadata
 parsers. The generic OAI-PMH harvester is built (Phase 0).
 
-Ten Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
+Thirteen Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
 API (search, lookups by id, paging) and the OAI-PMH interface through the
 shared harvester. `bibliofabric.rxiv` covers every route of
 `api.biorxiv.org` for bioRxiv and medRxiv. `bibliofabric.clinicaltrials`
@@ -200,7 +200,16 @@ API v2: dataset search, records, versions, files, reports, and downloads.
 `bibliofabric.figshare` covers Figshare API v2: article, collection, and
 project search, versions, files, downloads, and vocabularies.
 `bibliofabric.nihreporter` covers the NIH RePORTER API v2: project and
-publication searches with criteria, counts, and batch reads. See
+publication searches with criteria, counts, and batch reads.
+`bibliofabric.dataverse` covers the Dataverse native API: search, collections,
+datasets with versions and files, downloads, metadata blocks, server info, and
+metrics, against any installation through `base_url`.
+`bibliofabric.softwareheritage` covers the Software Heritage archive API:
+origins, visits, snapshots, the revision and directory graph, contents, the
+known and resolve lookups, vault and save request reads, provenance, and
+metadata services. `bibliofabric.chemrxiv` covers the ChemRxiv API: preprint
+search, records by id and DOI, the taxonomy lists, and OAI-PMH; the retired
+chemrxiv.org host needs a `base_url` override for live calls. See
 [Deferred work](deferred.md).
 
 ### Phase 3: canonical entity fusion MVP
@@ -266,7 +275,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the twenty-four clients with their
+- [Client roster](wave-1-libraries.md): the twenty-seven clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.

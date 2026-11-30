@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "url": "https://github.com/hylang/hy",
+    "visit_types": [
+      "git",
+      "git-checkout"
+    ],
+    "origin_visits_url": "https://archive.softwareheritage.org/api/1/origin/https://github.com/hylang/hy/visits/",
+    "metadata_authorities_url": "https://archive.softwareheritage.org/api/1/raw-extrinsic-metadata/swhid/swh:1:ori:7bed762bf5ddc7164a08dac613ead782784474bb/authorities/"
+  }
+}

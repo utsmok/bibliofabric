@@ -73,6 +73,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - NIH RePORTER client (`bibliofabric.nihreporter`): project and publication
   searches with criteria nesting, field selection, offset paging, and batch
   reads by application id, PMID, or core project number.
+- Dataverse client (`bibliofabric.dataverse`): the search API (repeating
+  `type`/`subtree`/`fq`, `sort`/`order`), collections (contents, facets),
+  datasets with versions, files, typed metadata blocks and raw exports,
+  streaming downloads with `format=original`, metadata block definitions,
+  server info, and the metrics routes; `DATAVERSE_` settings and the optional
+  `DATAVERSE_API_KEY` sent as `X-Dataverse-key`. Write routes are out of
+  scope.
+- Software Heritage client (`bibliofabric.softwareheritage`): origins,
+  snapshots, revisions, releases, directories, contents, known, resolve, raw,
+  extid, provenance, metadata, vault, saves, forges, and stats resources for
+  the archive.softwareheritage.org API, with a generated sync twin, docs,
+  tests, and examples.
+- ChemRxiv client (`bibliofabric.chemrxiv`): `ChemRxivClient` and
+  `ChemRxivSyncClient` with `items` (search, filters, sort tokens, get, DOI
+  lookup), `categories`, `subjects`, `licenses`, and OAI-PMH on `/oai`. The
+  chemrxiv.org API retired on 2026-01-21; the client follows the final
+  published spec 0.0.102 and the examples point at a live Cambridge Open
+  Engage instance through the `base_url` override.
 
 ## [0.11.0] - 2026-11-30
 

@@ -1,0 +1,8 @@
+{
+  "status": 404,
+  "body": {
+    "error": "Resource not found",
+    "reason": "The resource /api/1/revision/None/ could not be found on the server."
+  },
+  "link": null
+}

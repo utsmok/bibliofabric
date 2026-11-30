@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "body": {
+    "fetch_url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:36a265534ef98d70565eaa435071f3f7d02fba76/raw/",
+    "progress_message": null,
+    "id": 422750952,
+    "status": "new",
+    "swhid": "swh:1:dir:36a265534ef98d70565eaa435071f3f7d02fba76"
+  }
+}

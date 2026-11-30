@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "extid": "rodney.dawes@canonical.com-20090512192901-f22ja60nsgq9j5a4",
+      "extid_type": "bzr-nodeid",
+      "extid_version": 1,
+      "target": "swh:1:rev:a2903689803b2c07890a930284425838436425a6",
+      "target_url": "https://archive.softwareheritage.org/swh:1:rev:a2903689803b2c07890a930284425838436425a6"
+    }
+  ]
+}

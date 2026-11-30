@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "https://github.com/hylang/hy",
+      "name": "hylang/hy",
+      "type": "https://forgefed.org/ns#Repository",
+      "license": "https://spdx.org/licenses/NOASSERTION",
+      "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+      "keywords": [
+        "compiler",
+        "hy",
+        "lisps",
+        "macros",
+        "metaprogramming",
+        "python"
+      ],
+      "dateCreated": "2012-12-15T21:20:51Z",
+      "description": "A dialect of Lisp that's embedded in Python",
+      "dateModified": "2026-10-06T03:38:17Z",
+      "issueTracker": "https://github.com/hylang/hy/issues",
+      "codeRepository": "https://github.com/hylang/hy.git",
+      "programmingLanguage": "Python",
+      "https://forgefed.org/ns#forks": {
+        "type": "https://www.w3.org/ns/activitystreams#OrderedCollection",
+        "https://www.w3.org/ns/activitystreams#totalItems": {
+          "type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+          "@value": "384"
+        }
+      },
+      "https://www.w3.org/ns/activitystreams#likes": {
+        "type": "https://www.w3.org/ns/activitystreams#Collection",
+        "https://www.w3.org/ns/activitystreams#totalItems": {
+          "type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+          "@value": "5438"
+        }
+      },
+      "https://www.w3.org/ns/activitystreams#followers": {
+        "type": "https://www.w3.org/ns/activitystreams#Collection",
+        "https://www.w3.org/ns/activitystreams#totalItems": {
+          "type": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger",
+          "@value": "114"
+        }
+      }
+    }
+  ]
+}

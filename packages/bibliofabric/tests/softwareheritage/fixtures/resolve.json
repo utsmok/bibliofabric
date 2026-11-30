@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "body": {
+    "namespace": "swh",
+    "scheme_version": 1,
+    "object_type": "content",
+    "object_id": "6b8710a711f3b689885aa5c26c6c06bde348e82b",
+    "metadata": {},
+    "browse_url": "https://archive.softwareheritage.org/browse/content/sha1_git:6b8710a711f3b689885aa5c26c6c06bde348e82b/"
+  }
+}

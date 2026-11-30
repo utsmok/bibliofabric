@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "body": {
+    "id": "b4a8ee02952ba5c168b1f4b8cd68eea962716c82",
+    "branches": {
+      "1.3.1": {
+        "target": "36a265534ef98d70565eaa435071f3f7d02fba76",
+        "target_type": "directory",
+        "target_url": "https://archive.softwareheritage.org/api/1/directory/36a265534ef98d70565eaa435071f3f7d02fba76/"
+      },
+      "HEAD": {
+        "target": "1.3.1",
+        "target_type": "alias",
+        "target_url": "https://archive.softwareheritage.org/api/1/directory/36a265534ef98d70565eaa435071f3f7d02fba76/"
+      }
+    },
+    "next_branch": null
+  }
+}

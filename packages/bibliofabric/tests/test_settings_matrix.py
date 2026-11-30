@@ -16,10 +16,12 @@ from dataclasses import dataclass
 import pytest
 
 from bibliofabric.arxiv import ArxivSettings
+from bibliofabric.chemrxiv import ChemRxivSettings
 from bibliofabric.clinicaltrials import ClinicalTrialsSettings
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.crossref import CrossrefSettings
 from bibliofabric.datacite import DataCiteSettings
+from bibliofabric.dataverse import DataverseSettings
 from bibliofabric.dblp import DblpSettings
 from bibliofabric.doaj import DoajSettings
 from bibliofabric.doi import DoiSettings
@@ -38,6 +40,7 @@ from bibliofabric.orcid import OrcidSettings
 from bibliofabric.ror import RorSettings
 from bibliofabric.rxiv import RxivSettings
 from bibliofabric.semanticscholar import SemanticScholarSettings
+from bibliofabric.softwareheritage import SoftwareHeritageSettings
 from bibliofabric.wikidata import WikidataSettings
 from bibliofabric.zenodo import ZenodoSettings
 
@@ -83,6 +86,9 @@ CASES = [
     SettingsCase(DryadSettings, "dryad", 0.5, 2, secrets=("client_secret",)),
     SettingsCase(FigshareSettings, "figshare", 0.9, 4),
     SettingsCase(NihReporterSettings, "nihreporter", 1.0, 1),
+    SettingsCase(DataverseSettings, "dataverse", 1.0, 5),
+    SettingsCase(SoftwareHeritageSettings, "softwareheritage", 1 / 30, 1),
+    SettingsCase(ChemRxivSettings, "chemrxiv", 1.0, 1),
 ]
 
 

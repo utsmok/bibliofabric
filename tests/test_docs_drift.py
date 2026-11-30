@@ -46,9 +46,12 @@ SECTION_DIRS = {
     "Dryad": "dryad",
     "Figshare": "figshare",
     "NIH RePORTER": "nihreporter",
+    "Dataverse": "dataverse",
+    "Software Heritage": "softwareheritage",
+    "ChemRxiv": "chemrxiv",
 }
 
-CLIENT_COUNT = 24
+CLIENT_COUNT = 27
 _MODULE_ROW = re.compile(r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z]+)`")
 
 

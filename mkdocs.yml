@@ -238,6 +238,18 @@ nav:
           - Quick start: nihreporter/index.md
           - Upstream quirks: nihreporter/upstream-quirks.md
           - API reference: nihreporter/reference.md
+      - Dataverse:
+          - Quick start: dataverse/index.md
+          - Upstream quirks: dataverse/upstream-quirks.md
+          - API reference: dataverse/reference.md
+      - Software Heritage:
+          - Quick start: softwareheritage/index.md
+          - Upstream quirks: softwareheritage/upstream-quirks.md
+          - API reference: softwareheritage/reference.md
+      - ChemRxiv:
+          - Quick start: chemrxiv/index.md
+          - Upstream quirks: chemrxiv/upstream-quirks.md
+          - API reference: chemrxiv/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

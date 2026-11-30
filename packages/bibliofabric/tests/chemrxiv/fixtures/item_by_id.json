@@ -1,0 +1,117 @@
+{
+ "id": "6b0c7a542aa156238b5b9cd2",
+ "doi": "10.33774/apsa-2026-5xmrf",
+ "vor": null,
+ "title": "From Online Propaganda to Street Mobilisation: Far-Right Activism and Community Dynamics on Lesvos",
+ "abstract": "This article argues that the interplay between online and offline far-right activity is shaped by particular cultural and political conditions, which in turn influence local communities and the public",
+ "contentType": {
+  "id": "5ce663395846762193c9c430",
+  "name": "Working Paper"
+ },
+ "categories": [
+  {
+   "id": "5ce663395846762193c9c42e",
+   "name": "Race, Ethnicity and Politics",
+   "description": "Ethnic and racial politics and how race operates in political institutions, norms, and policies."
+  }
+ ],
+ "subject": {
+  "id": "5e68cb1bd1f19d49ce3ac752",
+  "name": "Politics and International Relations",
+  "description": "Discover early research outputs such as working papers, posters and presentations in Politics and International Relations."
+ },
+ "event": null,
+ "status": "PUBLISHED",
+ "statusDate": "2026-11-30T14:52:24.891Z",
+ "funders": [],
+ "authors": [
+  {
+   "orcid": "0000-0003-3425-284X",
+   "title": "Dr",
+   "firstName": "Alex",
+   "lastName": "Afouxenidis",
+   "institutions": [
+    {
+     "name": "National Centre for Social Research (EKKE)",
+     "country": "",
+     "rorId": ""
+    }
+   ]
+  },
+  {
+   "orcid": null,
+   "title": "Dr",
+   "firstName": "Michael",
+   "lastName": "Petrou",
+   "institutions": [
+    {
+     "name": "National Centre for Social Research (EKKE)",
+     "country": "",
+     "rorId": ""
+    }
+   ]
+  }
+ ],
+ "metrics": [
+  {
+   "description": "Abstract Views",
+   "value": 0
+  },
+  {
+   "description": "Citations",
+   "value": 0
+  },
+  {
+   "description": "Content Downloads",
+   "value": 0
+  }
+ ],
+ "version": "1",
+ "versionRefs": [
+  {
+   "version": "1",
+   "itemId": "6b0c7a542aa156238b5b9cd2",
+   "legacyId": null
+  }
+ ],
+ "submittedDate": "2026-11-29T19:27:02.522Z",
+ "publishedDate": "2026-11-30T14:52:24.891Z",
+ "approvedDate": "2026-11-30T14:52:06.320Z",
+ "keywords": [],
+ "hasCompetingInterests": false,
+ "competingInterestsDeclaration": null,
+ "gainedEthicsApproval": "YES",
+ "suppItems": [],
+ "asset": {
+  "id": "6b0c7be686dbb143fb6e1bed",
+  "mimeType": "application/pdf",
+  "fileName": "petrou_afouxenidis_article_FULLY REVISED.pdf",
+  "fileSizeBytes": 404299,
+  "smallThumbnail": {
+   "url": "https://www.cambridge.org/engage/api-gateway/coe/assets/orp/resource/item/6b0c7a542aa156238b5b9cd2/smallThumb/from-online-propaganda-to-street-mobilisation-far-right-activism-and-community-dynamics-on-lesvos.jpg"
+  },
+  "mediumThumbnail": {
+   "url": "https://www.cambridge.org/engage/api-gateway/coe/assets/orp/resource/item/6b0c7a542aa156238b5b9cd2/mediumThumb/from-online-propaganda-to-street-mobilisation-far-right-activism-and-community-dynamics-on-lesvos.jpg"
+  },
+  "largeThumbnail": {
+   "url": "https://www.cambridge.org/engage/api-gateway/coe/assets/orp/resource/item/6b0c7a542aa156238b5b9cd2/largeThumb/from-online-propaganda-to-street-mobilisation-far-right-activism-and-community-dynamics-on-lesvos.jpg"
+  },
+  "original": {
+   "url": "https://www.cambridge.org/engage/api-gateway/coe/assets/orp/resource/item/6b0c7a542aa156238b5b9cd2/original/from-online-propaganda-to-street-mobilisation-far-right-activism-and-community-dynamics-on-lesvos.pdf"
+  }
+ },
+ "license": {
+  "id": "5cc9d9bf7d4e0000ac04ef23",
+  "name": "CC BY 4.0",
+  "description": "This license will allow Site users to copy and redistribute the Content in any medium or format and remix, transform and build upon the Content for any purpose, even commercially. There is a requirement to attribute the Author upon reuse of the Content.",
+  "url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "webLinks": [],
+ "origin": "APSA",
+ "termsAcceptance": true,
+ "versionNote": "",
+ "latestComments": [],
+ "commentsCount": 0,
+ "isLatestVersion": true,
+ "legacyId": null
+}

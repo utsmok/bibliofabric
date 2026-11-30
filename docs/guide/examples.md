@@ -228,3 +228,24 @@ this page.
 |---|---|---|
 | `quickstart.py` | A filtered project page, a count with a second criterion, linked publications, and a batch by application id | None |
 | `projects_sync.py` | The same searches through the sync client, plus a bounded `iterate()` harvest | None |
+
+## Dataverse
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A dataset search with entity ids, one dataset fetched by persistent id, its typed metadata fields, the server name, and a metric count | None |
+| `files.py` | The file listing of one dataset, and the smallest file under 1 MB streamed into a temporary directory | None |
+
+## Software Heritage
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The latest visit of an origin, its snapshot branches, and a page of origin search results | None |
+| `sync_quickstart.py` | A bounded origin iteration and SWHID existence checks through the sync client | None |
+
+## ChemRxiv
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A preprint search, the same item by id and by DOI, the category list, and a bounded iteration, against a live Engage instance | None |
+| `sync_quickstart.py` | A search page, the category count, and the API version through the sync client | None |

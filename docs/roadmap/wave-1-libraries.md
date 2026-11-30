@@ -4,10 +4,10 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships twenty-four clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other twenty-one were built in
-Wave 1 (eleven clients) and Wave 2 (ten clients) and ship for the first time.
-Each client covers every public read endpoint of its upstream API and models
+`bibliofabric` ships twenty-seven clients, one subpackage per source. The first
+three were separate packages until 0.9.0; the other twenty-four were built in
+Wave 1 (eleven clients) and Wave 2 (thirteen clients) and ship for the first
+time. Each client covers every public read endpoint of its upstream API and models
 every field the API returns. Write endpoints are out of scope for all of
 them, and the [deferred list](deferred.md) records what else each one leaves
 out.
@@ -40,6 +40,9 @@ out.
 | Dryad | `bibliofabric.dryad` | Dataset search, records, versions, files, digest lookup, reports, and downloads | [REST API](https://datadryad.org/api/v2/docs/) |
 | Figshare | `bibliofabric.figshare` | Article, collection, and project search, records, versions, files, downloads, and the category, license, and item type vocabularies | [API docs](https://docs.figshare.com/) |
 | NIH RePORTER | `bibliofabric.nihreporter` | Project and publication searches with criteria, counts, batch reads, and award fields | [API docs](https://api.reporter.nih.gov/) |
+| Dataverse | `bibliofabric.dataverse` | Search, collections, datasets with versions and files, downloads, metadata blocks, server info, and metrics, against every installation through `base_url` | [API docs](https://guides.dataverse.org/en/latest/api/) |
+| Software Heritage | `bibliofabric.softwareheritage` | Origins, visits, snapshots, the revision and directory graph, contents, vault and save request reads, provenance, and origin metadata | [Web API docs](https://archive.softwareheritage.org/api/1/) |
+| ChemRxiv | `bibliofabric.chemrxiv` | Preprint search, records by id and DOI, the category, subject, and license lists, and OAI-PMH; the chemrxiv.org API retired on 2026-01-21, so point `base_url` at a live Engage instance | [API docs](https://chemrxiv.org/engage/chemrxiv/public-api/documentation) |
 
 ## Naming
 
@@ -78,3 +81,6 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [Dryad](../dryad/index.md): [upstream quirks](../dryad/upstream-quirks.md), [API reference](../dryad/reference.md)
 - [Figshare](../figshare/index.md): [upstream quirks](../figshare/upstream-quirks.md), [API reference](../figshare/reference.md)
 - [NIH RePORTER](../nihreporter/index.md): [upstream quirks](../nihreporter/upstream-quirks.md), [API reference](../nihreporter/reference.md)
+- [Dataverse](../dataverse/index.md): [upstream quirks](../dataverse/upstream-quirks.md), [API reference](../dataverse/reference.md)
+- [Software Heritage](../softwareheritage/index.md): [upstream quirks](../softwareheritage/upstream-quirks.md), [API reference](../softwareheritage/reference.md)
+- [ChemRxiv](../chemrxiv/index.md): [upstream quirks](../chemrxiv/upstream-quirks.md), [API reference](../chemrxiv/reference.md)

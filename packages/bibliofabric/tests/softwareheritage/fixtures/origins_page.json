@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "url": "https://github.com/leosanqing/wx-order",
+      "visit_types": [],
+      "origin_visits_url": "https://archive.softwareheritage.org/api/1/origin/https://github.com/leosanqing/wx-order/visits/",
+      "metadata_authorities_url": "https://archive.softwareheritage.org/api/1/raw-extrinsic-metadata/swhid/swh:1:ori:1e61f5e7dbd9c173000c4467a0b4d3b23d6c6c36/authorities/"
+    },
+    {
+      "url": "https://github.com/LudmilaRCS100/day10",
+      "visit_types": [],
+      "origin_visits_url": "https://archive.softwareheritage.org/api/1/origin/https://github.com/LudmilaRCS100/day10/visits/",
+      "metadata_authorities_url": "https://archive.softwareheritage.org/api/1/raw-extrinsic-metadata/swhid/swh:1:ori:94bf272fe56026fddc656ae3350de9adbe52182c/authorities/"
+    },
+    {
+      "url": "https://github.com/OdatNurd/ruinous-twitch-addons",
+      "visit_types": [],
+      "origin_visits_url": "https://archive.softwareheritage.org/api/1/origin/https://github.com/OdatNurd/ruinous-twitch-addons/visits/",
+      "metadata_authorities_url": "https://archive.softwareheritage.org/api/1/raw-extrinsic-metadata/swhid/swh:1:ori:eb1bab5b010ef7256aa3c0a0af8d84fa11fa9c49/authorities/"
+    }
+  ],
+  "link": "<https://archive.softwareheritage.org/api/1/origins/?origin_count=3&page_token=-9223371941441231203>; rel=\"next\""
+}

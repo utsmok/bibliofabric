@@ -1,0 +1,23 @@
+{
+ "totalCount": 16,
+ "subjects": [
+  {
+   "id": "5e68cb1bd1f19d49ce3ac73f",
+   "name": "Education",
+   "description": "Discover early research outputs such as working papers, posters and presentations in Education.",
+   "count": 90
+  },
+  {
+   "id": "5e68cb1bd1f19d49ce3ac741",
+   "name": "English Language Teaching \u2013 Resources for Teachers",
+   "description": "Discover early research outputs such as working papers, posters and presentations in English Language Teaching \u2013 Resources for Teachers.",
+   "count": 8
+  },
+  {
+   "id": "5e68cb1bd1f19d49ce3ac742",
+   "name": "Film, Media, Mass Communication",
+   "description": "Discover early research outputs such as working papers, posters and presentations in Film, Media, Mass Communication.",
+   "count": 33
+  }
+ ]
+}

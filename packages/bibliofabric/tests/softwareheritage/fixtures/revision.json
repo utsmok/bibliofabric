@@ -1,0 +1,39 @@
+{
+  "status": 200,
+  "body": {
+    "message": "\tWhy did bzr ignore this?\n",
+    "author": {
+      "fullname": "Rodney Dawes <rodney.dawes@canonical.com>",
+      "name": "Rodney Dawes",
+      "email": "rodney.dawes@canonical.com"
+    },
+    "committer": {
+      "fullname": "Rodney Dawes <rodney.dawes@canonical.com>",
+      "name": "Rodney Dawes",
+      "email": "rodney.dawes@canonical.com"
+    },
+    "date": "2009-05-12T15:29:01-04:00",
+    "committer_date": "2009-05-12T15:29:01-04:00",
+    "type": "bzr",
+    "directory": "4d1456005fc969989bc383c319c5903809d8a7a9",
+    "synthetic": false,
+    "metadata": {},
+    "parents": [
+      {
+        "id": "ab59f6c30bab20f7bb7e1a7755ced2a30bb08bd1",
+        "url": "https://archive.softwareheritage.org/api/1/revision/ab59f6c30bab20f7bb7e1a7755ced2a30bb08bd1/"
+      }
+    ],
+    "id": "a2903689803b2c07890a930284425838436425a6",
+    "extra_headers": [
+      [
+        "time_offset_seconds",
+        "-14400"
+      ]
+    ],
+    "merge": false,
+    "url": "https://archive.softwareheritage.org/api/1/revision/a2903689803b2c07890a930284425838436425a6/",
+    "history_url": "https://archive.softwareheritage.org/api/1/revision/a2903689803b2c07890a930284425838436425a6/log/",
+    "directory_url": "https://archive.softwareheritage.org/api/1/directory/4d1456005fc969989bc383c319c5903809d8a7a9/"
+  }
+}

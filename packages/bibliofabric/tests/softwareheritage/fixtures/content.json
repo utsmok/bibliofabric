@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "length": 5,
+    "status": "visible",
+    "checksums": {
+      "sha1": "b827789b187a7cacdd2e01b6a8b90c2db7924295",
+      "blake2s256": "7750b08c21b965edf70d97e30557f4cedd89503e25c6d426351f057f1a9479d3",
+      "sha1_git": "6b8710a711f3b689885aa5c26c6c06bde348e82b",
+      "sha256": "fd03f16fc5ad8be70d6e0491fa2e029bc4a31f5b0de6d4adf8e7dd709d23840f"
+    },
+    "data_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:6b8710a711f3b689885aa5c26c6c06bde348e82b/raw/",
+    "filetype_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:6b8710a711f3b689885aa5c26c6c06bde348e82b/filetype/",
+    "language_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:6b8710a711f3b689885aa5c26c6c06bde348e82b/language/",
+    "license_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:6b8710a711f3b689885aa5c26c6c06bde348e82b/license/",
+    "swhid": "swh:1:cnt:6b8710a711f3b689885aa5c26c6c06bde348e82b"
+  }
+}

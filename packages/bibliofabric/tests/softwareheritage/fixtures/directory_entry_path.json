@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "name": ".github",
+    "target": "1e3b5d0194f707452f53d1c584c0e9c2ed9c6674",
+    "perms": 16384,
+    "type": "dir",
+    "length": null,
+    "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+    "target_url": "https://archive.softwareheritage.org/api/1/directory/1e3b5d0194f707452f53d1c584c0e9c2ed9c6674/"
+  }
+}

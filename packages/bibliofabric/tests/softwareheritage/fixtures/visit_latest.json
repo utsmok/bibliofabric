@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "origin": "https://github.com/hylang/hy",
+    "visit": 1935,
+    "date": "2026-11-30T10:16:26.465000+00:00",
+    "status": "full",
+    "snapshot": "b4a8ee02952ba5c168b1f4b8cd68eea962716c82",
+    "type": "git-checkout",
+    "metadata": {},
+    "origin_url": "https://archive.softwareheritage.org/api/1/origin/https://github.com/hylang/hy/get/",
+    "snapshot_url": "https://archive.softwareheritage.org/api/1/snapshot/b4a8ee02952ba5c168b1f4b8cd68eea962716c82/"
+  }
+}

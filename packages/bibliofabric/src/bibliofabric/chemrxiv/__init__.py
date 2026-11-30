@@ -1,0 +1,97 @@
+"""bibliofabric.chemrxiv: Python interface for the ChemRxiv public API."""
+
+from ._async.client import ChemRxivClient
+from ._async.resources import (
+    CategoriesResource,
+    ItemsResource,
+    LicensesResource,
+    SubjectsResource,
+)
+from ._sync.client import ChemRxivSyncClient
+from ._sync.resources import (
+    CategoriesSyncResource,
+    ItemsSyncResource,
+    LicensesSyncResource,
+    SubjectsSyncResource,
+)
+from .config import (
+    CHEMRXIV_DEFAULT_CONCURRENCY,
+    CHEMRXIV_DEFAULT_REQUESTS_PER_SECOND,
+    ChemRxivSettings,
+)
+from .dialect import (
+    CHEMRXIV_API_BASE_URL,
+    CHEMRXIV_DEFAULT_PAGE_SIZE,
+    CHEMRXIV_ITERATE_PAGE_SIZE,
+    CHEMRXIV_MAX_PAGE_SIZE,
+    CHEMRXIV_OAI_ENDPOINT,
+    SORT_FIELDS,
+    search_date,
+    sort_token,
+)
+from .filters import ItemFilters
+from .models import (
+    Asset,
+    Author,
+    Category,
+    Comment,
+    ContentType,
+    Event,
+    EventGroup,
+    Funder,
+    Institution,
+    Item,
+    License,
+    LicenseRef,
+    Metric,
+    Sponsor,
+    Subject,
+    SuppItem,
+    VersionRef,
+    Vor,
+    WebLink,
+)
+
+__all__ = [
+    "Asset",
+    "Author",
+    "CategoriesResource",
+    "CategoriesSyncResource",
+    "CHEMRXIV_API_BASE_URL",
+    "CHEMRXIV_DEFAULT_CONCURRENCY",
+    "CHEMRXIV_DEFAULT_PAGE_SIZE",
+    "CHEMRXIV_DEFAULT_REQUESTS_PER_SECOND",
+    "CHEMRXIV_ITERATE_PAGE_SIZE",
+    "CHEMRXIV_MAX_PAGE_SIZE",
+    "CHEMRXIV_OAI_ENDPOINT",
+    "ChemRxivClient",
+    "ChemRxivSettings",
+    "ChemRxivSyncClient",
+    "Category",
+    "Comment",
+    "ContentType",
+    "Event",
+    "EventGroup",
+    "Funder",
+    "Institution",
+    "Item",
+    "ItemFilters",
+    "ItemsResource",
+    "ItemsSyncResource",
+    "License",
+    "LicenseRef",
+    "LicensesResource",
+    "LicensesSyncResource",
+    "Metric",
+    "SORT_FIELDS",
+    "Sponsor",
+    "search_date",
+    "sort_token",
+    "Subject",
+    "SubjectsResource",
+    "SubjectsSyncResource",
+    "SuppItem",
+    "VersionRef",
+    "Vor",
+    "WebLink",
+]

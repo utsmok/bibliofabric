@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "url": "https://pkg.go.dev/github.com/hylang/hy",
+      "visit_types": [
+        "golang"
+      ],
+      "has_visits": true,
+      "nb_visits": 11,
+      "snapshot_id": "56c239b848ec6a68b5334322d4389e332c0956c9",
+      "last_visit_date": "2026-10-01T16:33:39.132245+00:00",
+      "last_eventful_visit_date": "2026-10-01T16:33:39.132245+00:00",
+      "origin_visits_url": "https://archive.softwareheritage.org/api/1/origin/https://pkg.go.dev/github.com/hylang/hy/visits/",
+      "metadata_authorities_url": "https://archive.softwareheritage.org/api/1/raw-extrinsic-metadata/swhid/swh:1:ori:038b645857ba21049fbacb4bd69df5e5704cec44/authorities/"
+    }
+  ],
+  "link": "<https://archive.softwareheritage.org/api/1/origin/search/hylang/?limit=2&page_token=gsQFc2NvcmXLP/AAAAAAAADEBHNoYTHZKDAzOGI2NDU4NTdiYTIxMDQ5ZmJhY2I0YmQ2OWRmNWU1NzA0Y2VjNDQ%3D>; rel=\"next\"",
+  "x_total_count": "377"
+}

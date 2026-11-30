@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "type": "forge",
+      "url": "https://pypi.org/",
+      "metadata_list_url": "https://archive.softwareheritage.org/api/1/raw-extrinsic-metadata/swhid/swh:1:dir:a2faa28028657859c16ff506924212b33f0e1307/?authority=forge%20https://pypi.org/"
+    },
+    {
+      "type": "registry",
+      "url": "https://softwareheritage.org/",
+      "metadata_list_url": "https://archive.softwareheritage.org/api/1/raw-extrinsic-metadata/swhid/swh:1:dir:a2faa28028657859c16ff506924212b33f0e1307/?authority=registry%20https://softwareheritage.org/"
+    }
+  ]
+}

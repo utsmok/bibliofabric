@@ -237,3 +237,36 @@ browser pass through https://dblp.org.
 | `/v2/AppSettings/getSettingByName` | It is an internal route of the documentation site, not a public data route. | Nothing on our side. |
 | Replaying a stored `search_id` | The route accepts `params={"search_id": ...}`, and no typed keyword covers it. | A decision to type it. |
 | `criteria.publications_search` | The OpenAPI document lists the key, and the live API ignores it under both key spellings. | An upstream fix. |
+
+## Dataverse (`bibliofabric.dataverse`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The write routes | Create and publish datasets, upload and replace files, manage dataverses, roles, and permissions, and the SWORD API change upstream state and need an API key. Writes stay out of scope for every client. | A decision to add write scope; the client already takes an optional `DATAVERSE_API_KEY`. |
+| The metadata subset selection on version metadata (`?exclude=blocks/fields`) | The whole-block read returns typed fields per block, which covers the wrapped use. | A caller that needs a subset read. |
+| The per-dataset citation metadata routes (`/api/datasets/{id}/metadata/datacite` and similar) | The `export` route answers the same metadata in each exporter the installation defines. | A caller that needs one of the typed variants. |
+| The file extras: `dateCitations`, the DDI codebook variants, file provenance, and per-file `downloadCount` and `dataTables` | They are per-file and per-dataset extras of the files bundle; the wrapped downloads take `export` and `output_format=` where the API offers them. | A caller that needs one of them. |
+| `dirindex`, Make Data Count per-dataset metrics, the licenses list, dataset types, guestbooks, notifications, `mydata`, `/api/pids`, harvest server management, user routes, and featured items | They serve curation and account workflows that public harvesting does not need, and several of them need an API key. | A caller with a curation use, then a decision to wrap authenticated reads. |
+| Batch download by id list (`/api/access/datafiles`) | It needs a POST body, and the client wraps downloads as GET reads. | A caller that needs it, then a typed wrapper. |
+
+## Software Heritage (`bibliofabric.softwareheritage`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The graph API on `graph.softwareheritage.org` | It is a separate host whose routes need a token. | A token and a decision to wrap authenticated access. |
+| The vault cook, save, bulk save, and add-forge POST routes | They schedule vault bundles and archive saves upstream, so they are write routes. The status, listing, and download reads are wrapped. | The write scope decision. |
+| `saves.bulk_request` reads and the `provenance` routes | The client wraps them, and they answer 401 without authentication. | A token that raises the anonymous limits. |
+| The webhook receiver routes | They receive callbacks at a caller-owned host. | A caller that runs a receiver. |
+| The deprecated `/vault/directory/` and `/vault/revision/gitfast/` routes | They are deprecated aliases of the wrapped vault routes. | Nothing on our side. |
+
+## ChemRxiv (`bibliofabric.chemrxiv`)
+
+The chemrxiv.org API retired on 2026-01-21, so the default base URL answers
+403 and the examples point at a live Cambridge Open Engage instance through
+`base_url`.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The version routes (`/items/{id}/versions`, `/versions/{id}`, `/versions/{id}/file`) and `/item-types` | They exist in no published specification of the API and answer 404 on a live Engage instance. | ChemRxiv publishing them in a specification. |
+| `/subjects` in the published specification | The route works on live instances and the client wraps it, but no published specification lists it. | ChemRxiv adding it to a specification. |
+| A bulk dump | The public API publishes none; OAI-PMH with the `oai_dc` prefix is the only bulk channel, and the client wraps it. | Nothing on our side. |

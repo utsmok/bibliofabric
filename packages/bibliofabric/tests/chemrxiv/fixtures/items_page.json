@@ -1,0 +1,378 @@
+{
+ "totalCount": 23017,
+ "itemHits": [
+  {
+   "item": {
+    "id": "65fa8d27e9ebbb4db91610d4",
+    "doi": "10.26434/chemrxiv-2024-25hj6",
+    "vor": null,
+    "title": "Polymorph-Specific Solubility Prediction using Constant Chemical Potential Molecular Dynamics",
+    "abstract": "Molecular Dynamics (MD) simulations offer a robust approach to understanding material properties within a system. Solubility is defined as the analytical composition of a saturated",
+    "contentType": {
+     "id": "5ce663395846762193c9c430",
+     "name": "Working Paper"
+    },
+    "categories": [
+     {
+      "id": "605c72ef153207001f6470cf",
+      "name": "Physical Chemistry",
+      "description": "Research on Physical Chemistry"
+     },
+     {
+      "id": "60adf37803f321001cb10567",
+      "name": "Physical and Chemical Processes",
+      "description": "Research on Physical and Chemical Processes"
+     },
+     {
+      "id": "60adf37803f321001cb1056f",
+      "name": "Statistical Mechanics",
+      "description": "Research on Statistical Mechanics"
+     },
+     {
+      "id": "60adf37803f321001cb10572",
+      "name": "Thermodynamics (Physical Chem.)",
+      "description": "Research on Thermodynamics (Physical Chem.)"
+     }
+    ],
+    "subject": {
+     "id": "5e68cb1bd1f19d49ce3ac739",
+     "name": "Chemistry",
+     "description": "Discover early research outputs such as working papers, posters and presentations in Chemistry."
+    },
+    "event": null,
+    "status": "PUBLISHED",
+    "statusDate": "2024-03-21T15:29:30.317Z",
+    "funders": [
+     {
+      "funderId": "",
+      "name": "Science and Engineering Research Board (SERB), New Delhi, India for the Start-up Research Grant",
+      "grantNumber": "File No. SRG/2022/000969",
+      "url": null,
+      "title": null
+     }
+    ],
+    "authors": [
+     {
+      "orcid": null,
+      "title": "Ms",
+      "firstName": "Neha",
+      "lastName": "Mehta",
+      "institutions": [
+       {
+        "name": "Indian Institute of Technology, Delhi",
+        "country": "",
+        "rorId": ""
+       }
+      ]
+     },
+     {
+      "orcid": null,
+      "title": "Ms",
+      "firstName": "Manya",
+      "lastName": " Aggarwal",
+      "institutions": [
+       {
+        "name": "Indian Institute of Technology, Delhi",
+        "country": "",
+        "rorId": ""
+       }
+      ]
+     },
+     {
+      "orcid": null,
+      "title": "Mr",
+      "firstName": "Aashutosh",
+      "lastName": " Soni",
+      "institutions": [
+       {
+        "name": "Indian Institute of Technology, Delhi",
+        "country": "",
+        "rorId": ""
+       }
+      ]
+     },
+     {
+      "orcid": "0000-0002-8721-6247",
+      "title": "Dr",
+      "firstName": "Tarak",
+      "lastName": "Karmakar",
+      "institutions": [
+       {
+        "name": "Indian Institute of Technology, Delhi",
+        "country": "",
+        "rorId": ""
+       }
+      ]
+     }
+    ],
+    "metrics": [
+     {
+      "description": "Abstract Views",
+      "value": 52
+     },
+     {
+      "description": "Citations",
+      "value": 0
+     },
+     {
+      "description": "Content Downloads",
+      "value": 23
+     }
+    ],
+    "version": "1",
+    "versionRefs": [
+     {
+      "version": "1",
+      "itemId": "65fa8d27e9ebbb4db91610d4",
+      "legacyId": null
+     }
+    ],
+    "submittedDate": "2024-03-20T07:28:02.534Z",
+    "publishedDate": "2024-03-21T15:29:30.317Z",
+    "approvedDate": "2024-03-21T15:29:13.432Z",
+    "keywords": [
+     "Solubility",
+     " polymorph",
+     " Molecular Dynamics Simulations",
+     " crystal growth and dissolution",
+     " molecular crystal"
+    ],
+    "hasCompetingInterests": false,
+    "competingInterestsDeclaration": null,
+    "gainedEthicsApproval": "NOT_RELEVANT",
+    "suppItems": [],
+    "asset": {
+     "id": "65fa8f23a017d797e27e5dea",
+     "mimeType": "application/pdf",
+     "fileName": "main.pdf",
+     "fileSizeBytes": 1754704,
+     "smallThumbnail": {
+      "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fa8d27e9ebbb4db91610d4/smallThumb/polymorph-specific-solubility-prediction-using-constant-chemical-potential-molecular-dynamics.jpg"
+     },
+     "mediumThumbnail": {
+      "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fa8d27e9ebbb4db91610d4/mediumThumb/polymorph-specific-solubility-prediction-using-constant-chemical-potential-molecular-dynamics.jpg"
+     },
+     "largeThumbnail": {
+      "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fa8d27e9ebbb4db91610d4/largeThumb/polymorph-specific-solubility-prediction-using-constant-chemical-potential-molecular-dynamics.jpg"
+     },
+     "original": {
+      "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fa8d27e9ebbb4db91610d4/original/polymorph-specific-solubility-prediction-using-constant-chemical-potential-molecular-dynamics.pdf"
+     }
+    },
+    "license": {
+     "id": "5cc9d9bf7d4e0000ac04ef25",
+     "name": "CC BY NC ND 4.0",
+     "description": "This license will allow Site users to copy and redistribute the Content in any medium or format. However, the Content may not be used for commercial purposes and if the user remixes, transforms or builds upon the Content they may not redistribute the modified material. There is a requirement to attribute the Author upon reuse of the Content.",
+     "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+    },
+    "webLinks": [
+     {
+      "title": "GitHub repository containing simulation input files",
+      "description": "Input files for the three polymorphs and the crystallinity calculation code",
+      "url": "https://github.com/Manya120101"
+     }
+    ],
+    "origin": "CHEMRXIV",
+    "termsAcceptance": false,
+    "versionNote": "",
+    "latestComments": [],
+    "commentsCount": 0,
+    "isLatestVersion": true,
+    "legacyId": null
+   }
+  },
+  {
+   "item": {
+    "id": "65fae84366c138172964a7e2",
+    "doi": "10.26434/chemrxiv-2024-sc4fj",
+    "vor": null,
+    "title": "Low-cost, syringe based ion-selective electrodes for the evaluation of potassium in food products and pharmaceuticals  ",
+    "abstract": "Over the years, ion-selective electrodes (ISEs) have become routine means of analysis for industrial, environmental, and clinical applications, allowing for rapid, non-invasive, an",
+    "contentType": {
+     "id": "5ce663395846762193c9c430",
+     "name": "Working Paper"
+    },
+    "categories": [
+     {
+      "id": "605c72ef153207001f6470cf",
+      "name": "Physical Chemistry",
+      "description": "Research on Physical Chemistry"
+     },
+     {
+      "id": "60adf37803f321001cb10563",
+      "name": "Electrochemistry - Mechanisms, Theory & Study",
+      "description": "Research on Electrochemistry - Mechanisms, Theory & Study"
+     }
+    ],
+    "subject": {
+     "id": "5e68cb1bd1f19d49ce3ac739",
+     "name": "Chemistry",
+     "description": "Discover early research outputs such as working papers, posters and presentations in Chemistry."
+    },
+    "event": null,
+    "status": "PUBLISHED",
+    "statusDate": "2024-03-21T13:41:07.192Z",
+    "funders": [],
+    "authors": [
+     {
+      "orcid": "0000-0003-3172-3917",
+      "title": null,
+      "firstName": "Elzbieta",
+      "lastName": "Jarosinska",
+      "institutions": [
+       {
+        "name": "Institute of Physical Chemistry Polish Academy of Sciences",
+        "country": "",
+        "rorId": ""
+       }
+      ]
+     },
+     {
+      "orcid": null,
+      "title": null,
+      "firstName": "Julia ",
+      "lastName": "Wojnowska",
+      "institutions": [
+       {
+        "name": " Institute of Physical Chemistry Polish Academy of Sciences",
+        "country": "",
+        "rorId": ""
+       }
+      ]
+     },
+     {
+      "orcid": null,
+      "title": "Dr",
+      "firstName": "Martyna",
+      "lastName": "Durka",
+      "institutions": [
+       {
+        "name": "Institute of Physical Chemistry Polish Academy of Sciences",
+        "country": "",
+        "rorId": ""
+       }
+      ]
+     },
+     {
+      "orcid": null,
+      "title": "Dr",
+      "firstName": "Marta",
+      "lastName": "Podra\u017cka",
+      "institutions": [
+       {
+        "name": " Institute of Physical Chemistry Polish Academy of Sciences",
+        "country": "",
+        "rorId": ""
+       }
+      ]
+     },
+     {
+      "orcid": null,
+      "title": "Dr",
+      "firstName": "Emilia",
+      "lastName": "Witkowska Nery",
+      "institutions": [
+       {
+        "name": "Institute of Physical Chemistry Polish Academy of Sciences",
+        "country": "",
+        "rorId": ""
+       }
+      ]
+     }
+    ],
+    "metrics": [
+     {
+      "description": "Abstract Views",
+      "value": 16
+     },
+     {
+      "description": "Citations",
+      "value": 0
+     },
+     {
+      "description": "Content Downloads",
+      "value": 6
+     }
+    ],
+    "version": "1",
+    "versionRefs": [
+     {
+      "version": "1",
+      "itemId": "65fae84366c138172964a7e2",
+      "legacyId": null
+     }
+    ],
+    "submittedDate": "2024-03-21T10:21:27.647Z",
+    "publishedDate": "2024-03-21T13:41:07.192Z",
+    "approvedDate": "2024-03-21T13:40:50.124Z",
+    "keywords": [
+     "Potentiometry",
+     "Ion-selective electrodes",
+     "electronic tongue",
+     "machine learning",
+     "random forest algorithm"
+    ],
+    "hasCompetingInterests": false,
+    "competingInterestsDeclaration": null,
+    "gainedEthicsApproval": "NOT_RELEVANT",
+    "suppItems": [
+     {
+      "id": "65fc041966c1381729754aaf",
+      "title": "Supporting information - Low-cost, syringe based ion-selective electrodes for the evaluation of potassium in food products and pharmaceuticals  ",
+      "description": "The file contains the list of samples used for analysis (Table SI.1 Information about measured samples and their measured pH), PCA scores presenting the clustering of samples for different sensing array compositions (Fig. SI 1 PCA Scores plot for different compositions of the sensing array) and predictions for different types of algorithms and sensing array compositions (Fig. SI 3 Comparison of predictions for different combinations of sensors)",
+      "asset": {
+       "id": "65fc04c8a017d797e2e6fec6",
+       "mimeType": "application/pdf",
+       "fileName": "Supporting information_syringes.docx.pdf",
+       "fileSizeBytes": 169489,
+       "smallThumbnail": {
+        "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fc041966c1381729754aaf/smallThumb/supporting-information-low-cost-syringe-based-ion-selective-electrodes-for-the-evaluation-of-potassium-in-food-products-and-pharmaceuticals.jpg"
+       },
+       "mediumThumbnail": {
+        "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fc041966c1381729754aaf/mediumThumb/supporting-information-low-cost-syringe-based-ion-selective-electrodes-for-the-evaluation-of-potassium-in-food-products-and-pharmaceuticals.jpg"
+       },
+       "largeThumbnail": {
+        "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fc041966c1381729754aaf/largeThumb/supporting-information-low-cost-syringe-based-ion-selective-electrodes-for-the-evaluation-of-potassium-in-food-products-and-pharmaceuticals.jpg"
+       },
+       "original": {
+        "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fc041966c1381729754aaf/original/supporting-information-low-cost-syringe-based-ion-selective-electrodes-for-the-evaluation-of-potassium-in-food-products-and-pharmaceuticals.pdf"
+       }
+      }
+     }
+    ],
+    "asset": {
+     "id": "65fc02fca017d797e2e67167",
+     "mimeType": "application/pdf",
+     "fileName": "Work_Syringe based ion-selective electrodes.pdf",
+     "fileSizeBytes": 391925,
+     "smallThumbnail": {
+      "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fae84366c138172964a7e2/smallThumb/low-cost-syringe-based-ion-selective-electrodes-for-the-evaluation-of-potassium-in-food-products-and-pharmaceuticals.jpg"
+     },
+     "mediumThumbnail": {
+      "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fae84366c138172964a7e2/mediumThumb/low-cost-syringe-based-ion-selective-electrodes-for-the-evaluation-of-potassium-in-food-products-and-pharmaceuticals.jpg"
+     },
+     "largeThumbnail": {
+      "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fae84366c138172964a7e2/largeThumb/low-cost-syringe-based-ion-selective-electrodes-for-the-evaluation-of-potassium-in-food-products-and-pharmaceuticals.jpg"
+     },
+     "original": {
+      "url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/65fae84366c138172964a7e2/original/low-cost-syringe-based-ion-selective-electrodes-for-the-evaluation-of-potassium-in-food-products-and-pharmaceuticals.pdf"
+     }
+    },
+    "license": {
+     "id": "5cc9d9bf7d4e0000ac04ef23",
+     "name": "CC BY 4.0",
+     "description": "This license will allow Site users to copy and redistribute the Content in any medium or format and remix, transform and build upon the Content for any purpose, even commercially. There is a requirement to attribute the Author upon reuse of the Content.",
+     "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "webLinks": [],
+    "origin": "CHEMRXIV",
+    "termsAcceptance": true,
+    "versionNote": "",
+    "latestComments": [],
+    "commentsCount": 0,
+    "isLatestVersion": true,
+    "legacyId": null
+   }
+  }
+ ]
+}

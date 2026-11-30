@@ -68,7 +68,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Twenty-four clients ship in the package:
+Twenty-seven clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -96,6 +96,9 @@ Twenty-four clients ship in the package:
 |`dryad`|`Dryad`|`DRYAD_`|Dryad API v2|
 |`figshare`|`Figshare`|`FIGSHARE_`|Figshare|
 |`nihreporter`|`NihReporter`|`NIHREPORTER_`|NIH RePORTER|
+|`dataverse`|`Dataverse`|`DATAVERSE_`|Dataverse installations (Harvard by default)|
+|`softwareheritage`|`SoftwareHeritage`|`SOFTWAREHERITAGE_`|Software Heritage archive|
+|`chemrxiv`|`ChemRxiv`|`CHEMRXIV_`|ChemRxiv (Cambridge Open Engage)|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

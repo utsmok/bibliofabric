@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "body": {
+    "tool": {
+      "id": 7,
+      "name": "file",
+      "version": "5.22",
+      "configuration": {
+        "command_line": "file --mime <filepath>"
+      }
+    },
+    "id": "b827789b187a7cacdd2e01b6a8b90c2db7924295",
+    "mimetype": "text/plain",
+    "encoding": "us-ascii",
+    "content_url": "https://archive.softwareheritage.org/api/1/content/sha1:b827789b187a7cacdd2e01b6a8b90c2db7924295/"
+  }
+}

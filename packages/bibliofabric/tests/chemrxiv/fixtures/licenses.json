@@ -1,0 +1,23 @@
+{
+ "totalCount": 5,
+ "licenses": [
+  {
+   "id": "5cc9d9bf7d4e0000ac04ef26",
+   "name": "CC 0 1.0",
+   "description": "This license will allow Site users to copy and redistribute the Content in any medium or format and remix, transform and build upon the Content for any purpose, even commercially. There is no requirement to attribute the Author upon reuse since the CC 0 license effectively gives the Content public domain status.",
+   "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "id": "5cc9d9bf7d4e0000ac04ef23",
+   "name": "CC BY 4.0",
+   "description": "This license will allow Site users to copy and redistribute the Content in any medium or format and remix, transform and build upon the Content for any purpose, even commercially. There is a requirement to attribute the Author upon reuse of the Content.",
+   "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+   "id": "5cc9d9bf7d4e0000ac04ef25",
+   "name": "CC BY NC ND 4.0",
+   "description": "This license will allow Site users to copy and redistribute the Content in any medium or format. However, the Content may not be used for commercial purposes and if the user remixes, transforms or builds upon the Content they may not redistribute the modified material. There is a requirement to attribute the Author upon reuse of the Content.",
+   "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+  }
+ ]
+}

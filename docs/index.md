@@ -4,7 +4,7 @@ title: bibliofabric
 
 # bibliofabric
 
-`bibliofabric` is one Python package with twenty-four clients for scholarly
+`bibliofabric` is one Python package with twenty-seven clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -57,6 +57,9 @@ that holds it, and the client's quick start says what the key changes.
 | [Dryad](dryad/index.md) | `bibliofabric.dryad` | datasets, versions, files, digest lookup, reports, and downloads | none, `DRYAD_CLIENT_ID` and `DRYAD_CLIENT_SECRET` for downloads |
 | [Figshare](figshare/index.md) | `bibliofabric.figshare` | articles, collections, projects, categories, licenses, item types, and downloads | none, `FIGSHARE_API_TOKEN` for private records |
 | [NIH RePORTER](nihreporter/index.md) | `bibliofabric.nihreporter` | NIH-funded projects with principal investigators, organizations, and award amounts, and the publications linked to them | none |
+| [Dataverse](dataverse/index.md) | `bibliofabric.dataverse` | search, collections, datasets with versions and files, downloads, metadata blocks, server info, and metrics, against every Dataverse installation through `base_url` | optional `DATAVERSE_API_KEY` |
+| [Software Heritage](softwareheritage/index.md) | `bibliofabric.softwareheritage` | origins, visits, snapshots, the revision and directory graph, contents, the known and resolve lookups, vault and save request reads, provenance, and origin metadata | none |
+| [ChemRxiv](chemrxiv/index.md) | `bibliofabric.chemrxiv` | preprint search, records by id and DOI, the category, subject, and license lists, and OAI-PMH; the chemrxiv.org API is retired, so point `base_url` at a live Engage instance | none |
 
 ## What every client does the same way
 

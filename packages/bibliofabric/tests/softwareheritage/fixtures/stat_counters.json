@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "origin": 464217838,
+    "revision": 6469647160,
+    "content": 31664682849,
+    "directory": 24651939144,
+    "release": 203192561,
+    "person": 114506885,
+    "snapshot": 425868492,
+    "skipped_content": 835825,
+    "origin_visit": 2081101695
+  }
+}

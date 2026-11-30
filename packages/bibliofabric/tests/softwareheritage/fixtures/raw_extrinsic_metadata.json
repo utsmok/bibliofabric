@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "target": "swh:1:dir:a2faa28028657859c16ff506924212b33f0e1307",
+      "discovery_date": "2021-05-07T04:31:14+00:00",
+      "authority": {
+        "type": "forge",
+        "url": "https://pypi.org/"
+      },
+      "fetcher": {
+        "name": "swh.loader.package.pypi.loader.PyPILoader",
+        "version": "0.22.0"
+      },
+      "format": "pypi-project-json",
+      "origin": "https://pypi.org/project/swh.core/",
+      "revision": "swh:1:rev:48371365859f4724c609895caaab362168623507",
+      "metadata_url": "https://archive.softwareheritage.org/api/1/raw-extrinsic-metadata/get/107328dd41f23e8d4addf35a7091e435153a676e/?filename=swh:1:dir:a2faa28028657859c16ff506924212b33f0e1307_metadata"
+    }
+  ]
+}

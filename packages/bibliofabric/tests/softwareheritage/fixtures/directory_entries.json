@@ -1,0 +1,260 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "name": ".dockerignore",
+      "target": "6b8710a711f3b689885aa5c26c6c06bde348e82b",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 5,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "b827789b187a7cacdd2e01b6a8b90c2db7924295",
+        "sha256": "fd03f16fc5ad8be70d6e0491fa2e029bc4a31f5b0de6d4adf8e7dd709d23840f",
+        "sha1_git": "6b8710a711f3b689885aa5c26c6c06bde348e82b"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:6b8710a711f3b689885aa5c26c6c06bde348e82b/"
+    },
+    {
+      "name": ".git-blame-ignore-revs",
+      "target": "fac7f3588e26d3eb8b75724a53a53e1e4618d4cd",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 82,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "930073a4c298ec47dacadf71950096be488a7622",
+        "sha256": "1f51c516061281ea785da52f604982ab13071532f2915862f1aa07a1f0a157b6",
+        "sha1_git": "fac7f3588e26d3eb8b75724a53a53e1e4618d4cd"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:fac7f3588e26d3eb8b75724a53a53e1e4618d4cd/"
+    },
+    {
+      "name": ".github",
+      "target": "1e3b5d0194f707452f53d1c584c0e9c2ed9c6674",
+      "perms": 16384,
+      "type": "dir",
+      "length": null,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "target_url": "https://archive.softwareheritage.org/api/1/directory/1e3b5d0194f707452f53d1c584c0e9c2ed9c6674/"
+    },
+    {
+      "name": ".gitignore",
+      "target": "1194cbb6beca2aec234cd79f79d0352343475aae",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 106,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "8b4038262757022d241fdde3e41948ea0c1a2c90",
+        "sha256": "1fea1090c987a4df4eb173ab96b4cd91fe002005dc2ed4ae82617a48f0c9ce32",
+        "sha1_git": "1194cbb6beca2aec234cd79f79d0352343475aae"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:1194cbb6beca2aec234cd79f79d0352343475aae/"
+    },
+    {
+      "name": ".mailmap",
+      "target": "e5d76d6090847eeb469d3acc72fbb2d6c0c70495",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 817,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "2122c275bd66d19a4a0412dfe697c04aa778d275",
+        "sha256": "4bcdf4f97db5b8e33a8337519bee314d55239d8acc05c5c32e5d1cf7e7908fd8",
+        "sha1_git": "e5d76d6090847eeb469d3acc72fbb2d6c0c70495"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:e5d76d6090847eeb469d3acc72fbb2d6c0c70495/"
+    },
+    {
+      "name": "AUTHORS",
+      "target": "4a603aa6e12d825d4adb77b33da20731a12a16e9",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 4607,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "eddac66bc082954182ba7e3bafc150f00be4e92f",
+        "sha256": "8674845b3421f32fbcc28af8fa3855d486fe07e5bab1c5bfcdb654750935972b",
+        "sha1_git": "4a603aa6e12d825d4adb77b33da20731a12a16e9"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:4a603aa6e12d825d4adb77b33da20731a12a16e9/"
+    },
+    {
+      "name": "CONTRIBUTING.rst",
+      "target": "d4aeac21f7447ab77520064463fc88e1bee9b763",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 7566,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "d1dd8164149427ac0e3ea05122cf6662466a5133",
+        "sha256": "847e15384723b33c9c66bb8534f6c66723691bbc763e0c1bfa7e424a126ebba0",
+        "sha1_git": "d4aeac21f7447ab77520064463fc88e1bee9b763"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:d4aeac21f7447ab77520064463fc88e1bee9b763/"
+    },
+    {
+      "name": "Dockerfile",
+      "target": "188bf6bcee9257bdff2e62aac2ccec1db7140b89",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 174,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "6104e9d7b65d2139df132069d9e38ea4d33be111",
+        "sha256": "ecebf93dc2fc350f1b7c9e8d9dcff841cb5b0de133edf25c1ed228aa58c89d08",
+        "sha1_git": "188bf6bcee9257bdff2e62aac2ccec1db7140b89"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:188bf6bcee9257bdff2e62aac2ccec1db7140b89/"
+    },
+    {
+      "name": "LICENSE",
+      "target": "068827d1e64a4f57a82d325f3109af2b09964d06",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 1292,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "e0951dcb3fda1fb49fe3f079b9db87ec624f789d",
+        "sha256": "00ca2da992f10a85ccae1e4bbdd4208c5999dee5d937e7014a710e48899d6251",
+        "sha1_git": "068827d1e64a4f57a82d325f3109af2b09964d06"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:068827d1e64a4f57a82d325f3109af2b09964d06/"
+    },
+    {
+      "name": "MANIFEST.in",
+      "target": "74d03ae921be79f3bf3e2cf4c6852b14b66ab29d",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 67,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "8bf073a57a51a22108c8211c8dc18c7be846cb91",
+        "sha256": "252c8d33360e5903f7772774626d51514b27765fc8b547f0dc4edc180b0540f4",
+        "sha1_git": "74d03ae921be79f3bf3e2cf4c6852b14b66ab29d"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:74d03ae921be79f3bf3e2cf4c6852b14b66ab29d/"
+    },
+    {
+      "name": "NEWS.rst",
+      "target": "e076dcb2e47a7b62790822c6aed9a136a77b23ce",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 65455,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "8251b97abd52497fc60f8faaea7822cbcaffc721",
+        "sha256": "c8578790e8ee3315020f0e3535a1c2afc72151b304353806943c44f01a5f534f",
+        "sha1_git": "e076dcb2e47a7b62790822c6aed9a136a77b23ce"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:e076dcb2e47a7b62790822c6aed9a136a77b23ce/"
+    },
+    {
+      "name": "README.rst",
+      "target": "fc533cc85bca17c8eb938d899b5dc82a947323ee",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 1884,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "cbd390eea155b60bc18e9180c8f96b95d04c9d10",
+        "sha256": "1efd6ac5f498681d9e6e79265890b16b6a43326de8edae70a98d146be2411d16",
+        "sha1_git": "fc533cc85bca17c8eb938d899b5dc82a947323ee"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:fc533cc85bca17c8eb938d899b5dc82a947323ee/"
+    },
+    {
+      "name": "bin",
+      "target": "660d95be768ebde48671397a1e7ddac4f3463a22",
+      "perms": 16384,
+      "type": "dir",
+      "length": null,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "target_url": "https://archive.softwareheritage.org/api/1/directory/660d95be768ebde48671397a1e7ddac4f3463a22/"
+    },
+    {
+      "name": "conftest.py",
+      "target": "815d86d89c84f2d3d1d22fcad47d0c05ffb86c9d",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 433,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "a1803f062a1453d5876b24a96da38e9d8f36bcda",
+        "sha256": "ba699dd2fbd09df2998605615af8fb87fda6896386796d4b83e9eab273842808",
+        "sha1_git": "815d86d89c84f2d3d1d22fcad47d0c05ffb86c9d"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:815d86d89c84f2d3d1d22fcad47d0c05ffb86c9d/"
+    },
+    {
+      "name": "docs",
+      "target": "fb70fc7960efcc30b80fb35b7398b5604da653bc",
+      "perms": 16384,
+      "type": "dir",
+      "length": null,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "target_url": "https://archive.softwareheritage.org/api/1/directory/fb70fc7960efcc30b80fb35b7398b5604da653bc/"
+    },
+    {
+      "name": "hy",
+      "target": "6c508e8d915ad4e795cb4885faf2c9670a4820f8",
+      "perms": 16384,
+      "type": "dir",
+      "length": null,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "target_url": "https://archive.softwareheritage.org/api/1/directory/6c508e8d915ad4e795cb4885faf2c9670a4820f8/"
+    },
+    {
+      "name": "setup.cfg",
+      "target": "20f7df2794338721edbfb2f48091adf007032041",
+      "perms": 33188,
+      "type": "file",
+      "status": "visible",
+      "length": 262,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "4a578b3b8f2af3c3216ec6387b57823390ae1351",
+        "sha256": "19cbbe0a39e9d8569de30bc16fcbe8c68f3097c8ae625aa2f03c724cb89a4a8e",
+        "sha1_git": "20f7df2794338721edbfb2f48091adf007032041"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:20f7df2794338721edbfb2f48091adf007032041/"
+    },
+    {
+      "name": "setup.py",
+      "target": "357da4bc4d05be37e4efd10f0c903009f964a823",
+      "perms": 33261,
+      "type": "file",
+      "status": "visible",
+      "length": 2467,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "checksums": {
+        "sha1": "a1bf2eb6f64dc4dd8553e5618172980ac07f45a9",
+        "sha256": "54d5ac4bcd5e7ccb29cc85f8fe6502dcf359ad8a313f4e6be982bbcd77d82c47",
+        "sha1_git": "357da4bc4d05be37e4efd10f0c903009f964a823"
+      },
+      "target_url": "https://archive.softwareheritage.org/api/1/content/sha1_git:357da4bc4d05be37e4efd10f0c903009f964a823/"
+    },
+    {
+      "name": "tests",
+      "target": "fcb2c283b6c47e3980a07b389a71e97629e61e44",
+      "perms": 16384,
+      "type": "dir",
+      "length": null,
+      "dir_id": "36a265534ef98d70565eaa435071f3f7d02fba76",
+      "target_url": "https://archive.softwareheritage.org/api/1/directory/fcb2c283b6c47e3980a07b389a71e97629e61e44/"
+    }
+  ]
+}

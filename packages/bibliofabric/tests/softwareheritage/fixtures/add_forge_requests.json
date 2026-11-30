@@ -1,0 +1,75 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": 2396,
+      "forge_url": "https://gitlab.openedition.org/",
+      "forge_type": "gitlab",
+      "status": "PENDING",
+      "submission_date": "2026-11-23T08:58:30.363890Z"
+    },
+    {
+      "id": 2395,
+      "forge_url": "https://trylle.com/",
+      "forge_type": "forgejo",
+      "status": "PENDING",
+      "submission_date": "2026-11-17T18:16:05.048645Z"
+    },
+    {
+      "id": 2362,
+      "forge_url": "https://git.buffersnow.com/",
+      "forge_type": "forgejo",
+      "status": "PENDING",
+      "submission_date": "2026-11-16T12:11:50.999321Z"
+    },
+    {
+      "id": 2361,
+      "forge_url": "https://code.bengoldsworthy.net/",
+      "forge_type": "forgejo",
+      "status": "PENDING",
+      "submission_date": "2026-11-01T18:29:29.536914Z"
+    },
+    {
+      "id": 2360,
+      "forge_url": "https://gitlab.brn.li/",
+      "forge_type": "gitlab",
+      "status": "SUSPENDED",
+      "submission_date": "2026-10-31T06:58:49.211519Z"
+    },
+    {
+      "id": 2359,
+      "forge_url": "https://git.opengrind.org/",
+      "forge_type": "forgejo",
+      "status": "PENDING",
+      "submission_date": "2026-10-20T23:45:53.253819Z"
+    },
+    {
+      "id": 2358,
+      "forge_url": "https://git.hloth.dev/",
+      "forge_type": "forgejo",
+      "status": "PENDING",
+      "submission_date": "2026-10-20T23:44:57.010334Z"
+    },
+    {
+      "id": 2357,
+      "forge_url": "https://www.minka.gob.ec/",
+      "forge_type": "gitlab",
+      "status": "PENDING",
+      "submission_date": "2026-10-08T06:52:42.755964Z"
+    },
+    {
+      "id": 2356,
+      "forge_url": "https://src.koda.dsi.cnrs.fr/",
+      "forge_type": "gitlab",
+      "status": "PENDING",
+      "submission_date": "2026-10-08T06:52:13.408092Z"
+    },
+    {
+      "id": 2355,
+      "forge_url": "https://minka.gob.ec/",
+      "forge_type": "gitlab",
+      "status": "PENDING",
+      "submission_date": "2026-10-08T06:48:50.273194Z"
+    }
+  ]
+}

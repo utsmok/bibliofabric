@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "name": "v0.0.0-20260731174056-1209bf401a46",
+    "message": "Synthetic release for Golang source package github.com/hylang/hy version v0.0.0-20260731174056-1209bf401a46\n",
+    "target": "37661eca4839ed94031903335d1d10ae45ae5669",
+    "target_type": "directory",
+    "synthetic": true,
+    "author": {
+      "fullname": "",
+      "name": null,
+      "email": null
+    },
+    "date": "2026-07-31T17:40:56+00:00",
+    "id": "7bc10ddcba23a48b6df1b5efb312ae5e0f55d706",
+    "target_url": "https://archive.softwareheritage.org/api/1/directory/37661eca4839ed94031903335d1d10ae45ae5669/"
+  }
+}
