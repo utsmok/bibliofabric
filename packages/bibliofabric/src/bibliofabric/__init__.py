@@ -31,6 +31,7 @@ from .auth import (
     TokenAuthMethod,
 )
 from .config import BaseApiSettings
+from .decode import decode_xml
 from .exceptions import (
     APIError,
     AuthError,
@@ -100,6 +101,7 @@ __all__ = [
     "TokenAuthMethod",
     "ValidationError",
     "attached_request",
+    "decode_xml",
     "is_doi",
     "normalize_arxiv",
     "normalize_doi",

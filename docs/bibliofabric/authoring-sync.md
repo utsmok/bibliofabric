@@ -56,13 +56,15 @@ style: `XClient` becomes `XSyncClient` (`OpenAlexClient` ->
 `XResource` becomes `XSyncResource` (`WorksResource` -> `WorksSyncResource`).
 Any other public class defined in an `_async` module takes a plain `Sync`
 prefix; private classes (leading underscore) keep their name. The core
-framework classes are fixed exceptions: `BaseApiClient` ->
-`BaseApiSyncClient`, `Resource` -> `SyncResource`.
+framework classes follow the same rule and are listed in
+`CORE_CLASS_NAMES` in `scripts/unasync.py`, because a client unit names
+them without defining them: `BaseApiClient` -> `BaseApiSyncClient`,
+`Resource` -> `SyncResource`, and `OaiPmhResource` -> `OaiPmhSyncResource`.
 
 A name that a unit imports but does not define is left alone, so a class of
 one client never renames a token of another. The source and test twins of a
-unit see the same renames. You do not configure any of this; the generator
-derives it from the class definitions.
+unit see the same renames. Beyond the `CORE_CLASS_NAMES` list, you configure
+none of this; the generator derives it from the class definitions.
 
 ## 4. Update the subpackage `__init__.py` and imports
 

@@ -123,26 +123,20 @@ candidates.
 
 ### Phase 0: core enablers and existing-client extensions
 
-Phase 0 is partly done. Per-client headers, the JSON:API unwrapper, and the
-ISBN, ISNI, Wikidata, GND, and VIAF normalizers ship in `bibliofabric` 0.8,
-and the Crossref and OpenAlex extensions are built. The next step is the rest
-of the enablers:
-
-1. The remaining `bibliofabric` core additions (detailed in
-   [Wave 1 client specs and core enablers](wave-1-clients.md#bibliofabric-core-enablers)):
-   the POST-body search dialect and the pluggable non-JSON (XML/SRU/Atom)
-   decoder hook, whose triggers have fired; the RFC 5988 `Link` header parser
-   for paging and the sliding and fixed-window rate limiter with daily quota
-   hooks, which stay gated until a client needs them; and expanded
-   `bibliofabric.ids` normalizers for LEI, ARK, RAiD, SWHID, and SPDX.
-   Everything still open is listed in [Deferred work](deferred.md).
-2. The shared OAI-PMH XML harvester, which the arXiv OAI-PMH interface and
-   later repositories wait for.
-3. The existing-client extensions, which are done: `bibliofabric.crossref`
-   has `client.data_citations` for the beta Crossref Data Citation route and
-   `Work.retractions` / `Work.is_retracted` for the Retraction Watch data,
-   and the OpenAlex docs describe the credit and cost headers
-   (`X-RateLimit-Credits-Used`, `cost_usd`).
+Phase 0 is done, except for the two additions that wait for a client that
+needs them. Per-client headers, the JSON:API unwrapper, and the ISBN, ISNI,
+Wikidata, GND, and VIAF normalizers ship in `bibliofabric` 0.8. The current
+`main` branch adds the POST search dialect, the RFC 5988 `Link` header
+parser with the `_next_cursor` hook, the shared SPARQL sender, the XML
+decoder `decode_xml`, and the shared OAI-PMH harvester, which
+`bibliofabric.arxiv` and `bibliofabric.zenodo` mount as `client.oai`. The
+existing-client extensions are built: `bibliofabric.crossref` has
+`client.data_citations` for the beta Crossref Data Citation route and
+`Work.retractions` / `Work.is_retracted` for the Retraction Watch data, and
+the OpenAlex docs describe the credit and cost headers
+(`X-RateLimit-Credits-Used`, `cost_usd`). The window limiter with daily
+quota hooks and the identifier normalizers for LEI, ARK, RAiD, SWHID, and
+SPDX stay open; [Deferred work](deferred.md) lists them.
 
 After these enablers, work moves to Phase 2 and the Wave 2 specialists, and
 then to Phase 3 and the `bibliocanon` fusion layer.
@@ -183,14 +177,14 @@ Preprints, ChemRxiv, GLEIF LEI, Open Policy Finder, Open Library, Lobid-GND,
 VIAF, Mir@bel, HK-dir, JUFO, NIH
 RePORTER v2, NSF Award Search, UKRI GtR, RAiD, Identifiers.org, and MeSH RDF.
 
-The wave adds shared protocol adapters: the generic OAI-PMH XML harvester
-mixin, the FAIR Signposting `HEAD`/`Link` resolver, and CodeMeta and
-`CITATION.cff` software metadata parsers.
+The wave adds two shared protocol adapters, the FAIR Signposting
+`HEAD`/`Link` resolver and the CodeMeta and `CITATION.cff` software metadata
+parsers. The generic OAI-PMH harvester is built (Phase 0).
 
 Two Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
-API (search, lookups by id, paging) with an Atom parser of its own; its
-OAI-PMH interface waits for the shared harvester above. `bibliofabric.rxiv`
-covers every route of `api.biorxiv.org` for bioRxiv and medRxiv. See
+API (search, lookups by id, paging) and the OAI-PMH interface through the
+shared harvester. `bibliofabric.rxiv` covers every route of
+`api.biorxiv.org` for bioRxiv and medRxiv. See
 [Deferred work](deferred.md).
 
 ### Phase 3: canonical entity fusion MVP

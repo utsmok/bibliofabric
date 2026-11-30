@@ -45,15 +45,17 @@ real file of its dump.
 The shipped part of the six planned core additions covers per-client default
 headers (`BaseApiClient._default_headers` sends per-client headers such as
 an `Accept` type), the JSON:API unwrapper (`JsonApiUnwrapper` reads JSON:API
-envelopes), and the `bibliofabric.ids` normalizers for ISBN, ISNI, Wikidata,
-GND, and VIAF. The rest stays open.
+envelopes), the RFC 5988 `Link` parser (`parse_link_header` and the
+`Resource._next_cursor` hook), the POST search dialect
+(`Resource.search_method`), the XML decoder (`decode_xml`), and the
+`bibliofabric.ids` normalizers for ISBN, ISNI, Wikidata, GND, and VIAF. The
+shared SPARQL sender (`bibliofabric._async.sparql`) and the shared OAI-PMH
+harvester (`OaiPmhResource` in `bibliofabric._async.oai`) are built too. The
+rest stays open.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| RFC 5988 `Link` header parser for paging | No Wave 1 read route pages through headers only. DOAJ and Zenodo carry their page links in the response body. | A Wave 2 client that pages through headers, such as Software Heritage, OSF, or GLEIF. |
-| POST-body search dialect | The trigger has fired: `bibliofabric.wikidata` and `bibliofabric.opencitations` send SPARQL queries by `POST` today, with the request handling local to each client. `bibliofabric` still has no shared `POST` search dialect, so every POST-only API would repeat that handling. | Nothing external. The trigger has fired, and this is the next core work item. A shared dialect (request body document, content type, paging of `POST` responses) would serve `bibliofabric.wikidata`, `bibliofabric.opencitations`, and APIs such as NIH RePORTER, Figshare, or CORE. |
 | Window limiter and daily quota hooks | No Wave 1 API enforces a window or daily quota that the per-second limiter cannot respect. | LoC, GLEIF, or NASA ADS, which ban or throttle by minute or by day. |
-| Pluggable non-JSON decoder | The trigger has fired: `bibliofabric.arxiv` ships its own Atom parser (`packages/bibliofabric/src/bibliofabric/arxiv/atom.py`) and other clients parse XML or text locally. `bibliofabric` still has no decoder extension point on the shared client. | Nothing external. `bibliofabric.arxiv` already needs the hook, and later PubMed `efetch`, SRU, or a generic OAI-PMH harvester would plug into it. |
 | Identifier normalizers for LEI, ARK, RAiD, SWHID, and SPDX | No Wave 1 payload carries these identifiers as first-class fields. | GLEIF LEI, arXiv, DataCite (RAiD), or Software Heritage clients. |
 
 ## ROR (`bibliofabric.ror`)
@@ -152,7 +154,6 @@ GND, and VIAF. The rest stays open.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| OAI-PMH interface (`https://oaipmh.arxiv.org/oai`, formats `arXiv`, `arXivRaw`, and `oai_dc`) | It is the bulk harvest route and answers XML with resumption tokens. The roadmap plans one shared OAI-PMH harvester in `bibliofabric` for arXiv, EarthArXiv, and repositories; `bibliofabric.zenodo` has its own OAI-PMH client today. | The shared harvester, then an `oai` resource on `bibliofabric.arxiv`. |
 | RSS and Atom announcement feeds (`https://rss.arxiv.org/rss/{category}`) | They list the daily announcements, which the query API returns too with `sortBy=submittedDate`. | A caller that needs the announcement order of one day. |
 | Bulk data on Amazon S3 (PDF and source tarballs) | The buckets are requester-pays and need AWS credentials. | An AWS account; the loader decision sits in [Dump loaders](#dump-loaders). |
 

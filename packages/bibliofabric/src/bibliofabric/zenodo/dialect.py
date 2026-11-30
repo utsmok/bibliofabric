@@ -10,9 +10,19 @@ from bibliofabric.paging import QueryDialect
 #: Base URL of the Zenodo REST API.
 ZENODO_API_BASE_URL = "https://zenodo.org/api"
 
-#: OAI-PMH endpoint of the same repository. ``OaiResource`` derives the URL
-#: from the client's ``base_url`` host; the constant documents the default.
+#: OAI-PMH endpoint path below the repository host. ``ZenodoClient.oai``
+#: joins it onto the origin of the client's ``base_url``, so the default
+#: REST base ``https://zenodo.org/api`` yields ``https://zenodo.org/oai2d``
+#: (``ZENODO_OAI_BASE_URL``).
+ZENODO_OAI_PATH = "/oai2d"
+
+#: Base URL of the OAI-PMH endpoint of the same repository; documents the
+#: default that the client derives from the REST base URL above.
 ZENODO_OAI_BASE_URL = "https://zenodo.org/oai2d"
+
+#: HTTP status Zenodo answers with when the body carries an OAI-PMH
+#: ``error`` element.
+ZENODO_OAI_ERROR_STATUS = 422
 
 #: Largest ``size`` the API accepts without an access token; larger
 #: values answer HTTP 400. Authenticated callers may raise it to 100.
@@ -134,6 +144,8 @@ __all__ = [
     "ZENODO_MAX_PAGE_SIZE",
     "ZENODO_MAX_RESULT_WINDOW",
     "ZENODO_OAI_BASE_URL",
+    "ZENODO_OAI_ERROR_STATUS",
+    "ZENODO_OAI_PATH",
     "ZENODO_SEARCH_RATE_CLASS",
     "ZENODO_SEARCH_REQUESTS_PER_SECOND",
     "dialect_for",

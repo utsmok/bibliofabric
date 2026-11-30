@@ -11,3 +11,12 @@ title: "arXiv upstream quirks"
 - `max_results=0` answers one entry rather than a bare total, so `count()` asks for one result.
 - Titles keep the line breaks and indentation of the submission; the parser collapses them to single spaces.
 - Responses go through a Google Frontend and Varnish cache (`x-cache` headers) and carry no rate-limit headers. The terms of use ask for one request every three seconds over one connection.
+
+## OAI-PMH (`oaipmh.arxiv.org`)
+
+- The OAI-PMH endpoint lives on its own host, `https://oaipmh.arxiv.org/oai`, and answers `text/xml`. The `request` element of an answer echoes `http://oaipmh.arxiv.org/oai`, with an `http` scheme, even though the client sends `https`.
+- OAI errors arrive as HTTP 200 with an `error` element in the body, per the OAI-PMH default. `verb=NoSuchVerb` answers `badVerb` and a too-early `from` bound answers `badArgument` with the reason appended, for example `start date too early`. The client therefore keeps `error_status` at `None` and reads the body on every status 200 answer.
+- `Identify` reports `earliestDatestamp` 2005-09-16, granularity `YYYY-MM-DD`, and `deletedRecord` persistent. A `from` bound before that date answers `badArgument`, not an empty list.
+- An empty date window answers `noRecordsMatch`, which the harvester maps to an empty page.
+- `ListMetadataFormats` serves exactly `oai_dc` and `arXiv`.
+- `ListIdentifiers` for one week of October 2005 answers all 326 headers on one page with no `resumptionToken` element; the client treats a missing token as the end of the list.

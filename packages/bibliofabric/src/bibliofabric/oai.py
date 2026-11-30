@@ -1,14 +1,27 @@
-"""Typed models for the OAI-PMH answers of Zenodo.
+"""Typed models and XML helpers for OAI-PMH 2.0 repositories.
 
 The metadata payload of an OAI record depends on the metadata prefix
 (``oai_dc``, ``marcxml``, ...), so :attr:`OaiRecord.metadata` keeps the raw
 XML string of the metadata element plus the prefix and its namespace;
-modeling every metadata schema is out of scope.
+modeling every metadata schema is out of scope. The harvester client lives
+in :mod:`bibliofabric._async.oai` (with a generated sync twin).
 """
+
+from xml.etree import ElementTree
 
 from pydantic import BaseModel
 
 from bibliofabric import SafeList, SafeStr
+from bibliofabric.exceptions import APIError
+
+#: ElementTree namespace prefix of the OAI-PMH 2.0 schema.
+OAI_NAMESPACE = "{http://www.openarchives.org/OAI/2.0/}"
+
+#: Error codes that mean "no results"; the list methods answer empty pages.
+EMPTY_ERROR_CODES = frozenset({"noRecordsMatch", "noSetHierarchy"})
+
+#: Error codes that mean "this identifier does not exist".
+NOT_FOUND_ERROR_CODES = frozenset({"idDoesNotExist"})
 
 
 class OaiResumptionToken(BaseModel):
@@ -161,7 +174,115 @@ class OaiRecordResponse(BaseModel):
     model_config = {"extra": "allow"}
 
 
+class _OaiErrorInfo:
+    """Internal carrier for an OAI error code and message."""
+
+    __slots__ = ("code", "message")
+
+    def __init__(self, code: str, message: str) -> None:
+        self.code = code
+        self.message = message
+
+
+def _error(root: ElementTree.Element) -> _OaiErrorInfo | None:
+    """Return the ``error`` element of the answer, if any."""
+    element = root.find(f"{OAI_NAMESPACE}error")
+    if element is None:
+        return None
+    code = element.get("code") or ""
+    return _OaiErrorInfo(code=code, message=(element.text or "").strip())
+
+
+def _container(root: ElementTree.Element, verb: str) -> ElementTree.Element:
+    """Return the per-verb container element of a successful answer."""
+    element = root.find(f"{OAI_NAMESPACE}{verb}")
+    if element is None:
+        raise APIError(f"The OAI-PMH answer carries no {verb} element.")
+    return element
+
+
+def _wrap(wrapped, root: ElementTree.Element):
+    """Fill ``response_date`` and ``request`` on an answer model."""
+    wrapped.response_date = root.findtext(f"{OAI_NAMESPACE}responseDate")
+    request_el = root.find(f"{OAI_NAMESPACE}request")
+    if request_el is not None:
+        wrapped.request = OaiRequest(
+            url=request_el.text or "",
+            params=dict(request_el.attrib),
+        )
+    return wrapped
+
+
+def _text(element: ElementTree.Element, path: str) -> str | None:
+    found = element.findtext(f"{OAI_NAMESPACE}{path}")
+    return found if found is None else found.strip()
+
+
+def _raw(element: ElementTree.Element, path: str) -> str | None:
+    found = element.find(f"{OAI_NAMESPACE}{path}")
+    if found is None:
+        return None
+    return ElementTree.tostring(found, encoding="unicode")
+
+
+def _header(element: ElementTree.Element) -> OaiHeader:
+    return OaiHeader(
+        identifier=_text(element, "identifier"),
+        datestamp=_text(element, "datestamp"),
+        set_spec=[
+            (item.text or "") for item in element.findall(f"{OAI_NAMESPACE}setSpec")
+        ],
+        status=element.get("status"),
+    )
+
+
+def _record(element: ElementTree.Element, metadata_prefix: str) -> OaiRecord:
+    header_el = element.find(f"{OAI_NAMESPACE}header")
+    metadata_el = element.find(f"{OAI_NAMESPACE}metadata")
+    namespace = None
+    if metadata_el is not None and len(metadata_el):
+        tag = metadata_el[0].tag
+        if tag.startswith("{"):
+            namespace = tag.split("}", 1)[0].lstrip("{") or None
+    about = [
+        ElementTree.tostring(item, encoding="unicode")
+        for item in element.findall(f"{OAI_NAMESPACE}about")
+    ]
+    return OaiRecord(
+        header=_header(header_el) if header_el is not None else None,
+        metadata=(
+            ElementTree.tostring(metadata_el, encoding="unicode")
+            if metadata_el is not None
+            else None
+        ),
+        about=about,
+        metadata_prefix=metadata_prefix,
+        metadata_namespace=namespace,
+    )
+
+
+def _resumption_token(element: ElementTree.Element) -> OaiResumptionToken | None:
+    found = element.find(f"{OAI_NAMESPACE}resumptionToken")
+    if found is None:
+        return None
+    return OaiResumptionToken(
+        token=(found.text or "").strip(),
+        expiration_date=found.get("expirationDate"),
+        complete_list_size=_int(found.get("completeListSize")),
+        cursor=_int(found.get("cursor")),
+    )
+
+
+def _int(value: str | None) -> int | None:
+    if value is None or not value.isdigit():
+        return None
+    return int(value)
+
+
 __all__ = [
+    "EMPTY_ERROR_CODES",
+    "NOT_FOUND_ERROR_CODES",
+    "OAI_NAMESPACE",
     "OaiFormats",
     "OaiHeader",
     "OaiIdentify",

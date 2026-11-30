@@ -63,17 +63,9 @@ that Zenodo changes or adds are shown here.
         - count
         - get
 
-::: bibliofabric.zenodo.OaiResource
-    options:
-      members:
-        - identify
-        - list_metadata_formats
-        - list_sets
-        - list_identifiers
-        - list_records
-        - get_record
-        - iterate_records
-        - iterate_identifiers
+The OAI-PMH resource of `client.oai` is the shared harvester
+`OaiPmhResource`; its reference and the `Oai*` answer models live on the
+[core OAI-PMH page](../bibliofabric/oai.md).
 
 ## Models
 
@@ -97,30 +89,6 @@ stay importable from `bibliofabric.zenodo.models`.
       members: []
 
 ::: bibliofabric.zenodo.models.ZenodoVocabulary
-    options:
-      members: []
-
-::: bibliofabric.zenodo.models.OaiIdentifyResponse
-    options:
-      members: []
-
-::: bibliofabric.zenodo.models.OaiFormats
-    options:
-      members: []
-
-::: bibliofabric.zenodo.models.OaiSets
-    options:
-      members: []
-
-::: bibliofabric.zenodo.models.OaiIdentifiers
-    options:
-      members: []
-
-::: bibliofabric.zenodo.models.OaiRecords
-    options:
-      members: []
-
-::: bibliofabric.zenodo.models.OaiRecordResponse
     options:
       members: []
 
@@ -155,10 +123,10 @@ The query-string helpers build clauses for the Elasticsearch `q` parameter.
 ## Helpers
 
 The module constants `ZENODO_API_BASE_URL`, `ZENODO_OAI_BASE_URL`,
-`ZENODO_MAX_PAGE_SIZE`, `ZENODO_DEFAULT_PAGE_SIZE`,
-`ZENODO_MAX_RESULT_WINDOW`, `RECORD_SORT_OPTIONS`,
-`RECORD_EXPORT_FORMATS`, and `TOP_LEVEL_VOCABULARIES` all export from
-`bibliofabric.zenodo`.
+`ZENODO_OAI_PATH`, `ZENODO_OAI_ERROR_STATUS`, `ZENODO_MAX_PAGE_SIZE`,
+`ZENODO_DEFAULT_PAGE_SIZE`, `ZENODO_MAX_RESULT_WINDOW`,
+`RECORD_SORT_OPTIONS`, `RECORD_EXPORT_FORMATS`, and
+`TOP_LEVEL_VOCABULARIES` all export from `bibliofabric.zenodo`.
 
 ::: bibliofabric.zenodo.normalize_record_id
     options:

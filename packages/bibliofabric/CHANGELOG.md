@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+
+- Zenodo: `ZenodoClient.oai` returns the shared `OaiPmhResource`; the
+  methods are unchanged. `bibliofabric.zenodo` no longer exports
+  `OaiResource`, `OaiSyncResource`, or the `Oai*` models. Use `client.oai`
+  and import the models from `bibliofabric.oai`.
+- arXiv: `parse_feed` takes the root `Element` that `decode_xml(response)`
+  returns instead of the response text.
+
 ### Added
 
 - `Resource.search_method`: set it to `"POST"` to send `search()`,
@@ -25,6 +34,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and its generated `_sync` twin: the shared sender for SPARQL endpoints.
   The Wikidata SPARQL resource and the OpenCitations `sparql()` methods are
   built on them with unchanged wire behavior.
+- `decode_xml(response)`, exported from `bibliofabric`: parses an XML body
+  into an `Element` and raises `APIError`, with the body quoted and the
+  response attached, when the body is not well-formed XML.
+- A shared OAI-PMH 2.0 harvester: `bibliofabric.oai` holds the `Oai*`
+  answer models, and `OaiPmhResource` in `bibliofabric._async.oai` (sync
+  twin `OaiPmhSyncResource`) serves the six verbs and the two iterators on
+  any repository endpoint. `ArxivClient.oai` mounts it on
+  `https://oaipmh.arxiv.org/oai` through a second client for that host,
+  which shares the settings and the rate budget of the query client.
 
 ## [0.11.0] - 2026-11-30
 

@@ -77,13 +77,27 @@ The count reflects the live index and moves over time. When to prefer which clie
 
 ## What the client offers
 
-`ArxivClient` exposes one resource, `client.query`, which talks to `GET https://export.arxiv.org/api/query`, the one read route of the API. Every result is one paper version as an `ArxivEntry`.
+`ArxivClient` exposes two resources. `client.query` talks to `GET https://export.arxiv.org/api/query`, the one read route of the query API. Every result is one paper version as an `ArxivEntry`.
 
 | Attribute | Returns | Methods |
 |---|---|---|
 | `client.query` | `ArxivEntry` | `search`, `iterate`, `collect`, `first`, `get`, `exists`, `batch_get`, `count` |
+| `client.oai` | OAI-PMH answer models | `identify`, `list_metadata_formats`, `list_sets`, `list_identifiers`, `list_records`, `get_record`, `iterate_records`, `iterate_identifiers` |
 
 There are no server-side filters or `select`, because the API has one query string and an `id_list`. The helpers `clause()`, `date_range()`, and `combine()` build query strings; `parse_feed()` exposes the raw feed for custom parsing. `client.query.get()` accepts new-style ids (`1706.03762`), old-style ids (`hep-th/9711200`), versions (`1706.03762v1`), and the `arXiv:` and `https://arxiv.org/abs/` forms.
+
+## OAI-PMH
+
+arXiv also serves an [OAI-PMH 2.0](https://info.arxiv.org/help/oa/index.html) endpoint on a separate host, `https://oaipmh.arxiv.org/oai`. `client.oai` is the shared [core harvester](../bibliofabric/oai.md) mounted on that endpoint: it answers `Identify`, `ListMetadataFormats`, `ListSets`, `ListIdentifiers`, `ListRecords`, and `GetRecord`, and the iterators follow resumption tokens. Requests carry `metadataPrefix="arXiv"` (the full arXiv metadata; `oai_dc` is also served) and share the rate budget with `client.query`, so the two hosts together still pace at one request every three seconds. The OAI host receives no Atom `Accept` header:
+
+```python
+answer = await client.oai.get_record("oai:arXiv.org:1706.03762", "arXiv")
+print(answer.record.metadata_prefix)
+```
+
+```text
+arXiv
+```
 
 ## Examples
 

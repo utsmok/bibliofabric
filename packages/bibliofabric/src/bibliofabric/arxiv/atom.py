@@ -8,7 +8,7 @@ validates, so the models never see XML.
 """
 
 from typing import Any
-from xml.etree.ElementTree import Element, ParseError, fromstring
+from xml.etree.ElementTree import Element
 
 from bibliofabric.exceptions import APIError, ConfigurationError
 
@@ -23,20 +23,17 @@ ERROR_ID_PREFIXES = (
 )
 
 
-def parse_feed(text: str) -> dict[str, Any]:
+def parse_feed(root: Element) -> dict[str, Any]:
     """Return the feed as ``{"id", "updated", "total", "start", "per_page",
     "entries"}``.
 
-    Raises :class:`APIError` when the body is not XML or its root element is
-    not an Atom ``feed`` (an HTML maintenance page, for example). Raises
-    :class:`ConfigurationError` when the feed is an error feed (an entry
-    whose ``id`` starts with an arXiv API error URL), because the API
-    answers that for malformed ids and queries.
+    ``root`` is the parsed body; :func:`bibliofabric.decode.decode_xml`
+    owns the "not XML" error. Raises :class:`APIError` when the root
+    element is not an Atom ``feed`` (an HTML maintenance page, for
+    example). Raises :class:`ConfigurationError` when the feed is an error
+    feed (an entry whose ``id`` starts with an arXiv API error URL),
+    because the API answers that for malformed ids and queries.
     """
-    try:
-        root = fromstring(text)
-    except ParseError as error:
-        raise APIError(f"arXiv answered a body that is not XML: {error}") from error
     if root.tag != f"{ATOM}feed":
         raise APIError(
             f"arXiv answered a body that is not an Atom feed "

@@ -15,6 +15,7 @@ from bibliofabric import (
     attached_request,
 )
 from bibliofabric._async.resources import _walk_pages
+from bibliofabric.decode import decode_xml
 from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_arxiv
 
@@ -81,7 +82,7 @@ def _reject_unsupported(
 def _parse_feed(response: httpx.Response) -> dict[str, Any]:
     """Parse ``response`` as an Atom feed and attach the response to errors."""
     try:
-        return parse_feed(response.text)
+        return parse_feed(decode_xml(response))
     except ConfigurationError as error:
         raise ConfigurationError(
             error.message, request=attached_request(response), response=response

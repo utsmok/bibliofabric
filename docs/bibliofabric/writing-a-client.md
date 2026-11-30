@@ -391,7 +391,17 @@ auth, rate limiting, `_on_response()`, single-retry 401 refresh, and typed
 error mapping.
 
 `_parse_body(response)` and `get_json(path, ...)` decode JSON while mapping
-malformed payloads to `APIError`.
+malformed payloads to `APIError`. For XML answers, call
+`decode_xml(response)` from `bibliofabric` where the resource reads the
+body; it returns the root `Element` and raises `APIError` with the body
+quoted when the body is not well-formed XML.
+
+When the upstream also serves OAI-PMH 2.0, mount the shared harvester as a
+cached `client.oai` property that returns
+`OaiPmhResource(client, endpoint=<absolute endpoint URL>,
+error_status=<status of OAI error bodies, or None>)` from
+`bibliofabric._async.oai`; the generated twin binds `OaiPmhSyncResource`.
+Pass the answer models from `bibliofabric.oai`.
 
 ## 7. Resource clients (`_async/resources.py`)
 

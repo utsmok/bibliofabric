@@ -4,7 +4,7 @@ title: "Zenodo: OAI-PMH"
 
 # OAI-PMH
 
-`client.oai` wraps Zenodo's OAI-PMH 2.0 endpoint at `https://zenodo.org/oai2d`. The REST API cannot list the whole repository by date or set; the OAI endpoint can. The client parses the XML answers into typed models, and `OaiRecord.metadata` keeps the raw XML string plus the prefix and its namespace URI. Later blocks on this page reuse the `client` created here.
+`client.oai` wraps Zenodo's OAI-PMH 2.0 endpoint at `https://zenodo.org/oai2d`. The REST API cannot list the whole repository by date or set; the OAI endpoint can. The harvester (`OaiPmhResource` in `bibliofabric._async.oai`) and its answer models (`bibliofabric.oai`) are shared across clients; how the constructor, the models, and the resumption token walk work is covered on the [core OAI-PMH page](../../bibliofabric/oai.md). This page keeps the Zenodo facts. Later blocks reuse the `client` created here.
 
 ```python
 import asyncio
@@ -83,8 +83,6 @@ oai:zenodo.org:15132361 2025-04-28T17:27:08Z
 oai:zenodo.org:17703052 2025-12-16T15:13:04Z
 ```
 
-A page request that carries a `resumption_token` sends only `verb` and `resumptionToken`, as OAI-PMH 2.0 requires; `from_`, `until`, and `set` select the first page.
-
 ## Get one record
 
 `get_record()` fetches one record by its OAI identifier. An unknown identifier raises `NotFoundError`; a bad date or prefix raises `ConfigurationError`:
@@ -100,7 +98,7 @@ print(len(answer.record.metadata), "characters of metadata")
 
 ## Error behavior
 
-OAI errors arrive as HTTP 422 with an `error` element, and only that status is read as an OAI answer. `noRecordsMatch` and `noSetHierarchy` map to empty pages, `idDoesNotExist` to `NotFoundError`, and the remaining codes to `ConfigurationError`. A rate limit or server fault raises its own bibliofabric exception instead of being parsed as XML. Error handling is covered in [errors](../../guide/errors.md).
+Zenodo answers OAI errors with HTTP 422 and an `error` element in the body, so the client builds the harvester with `error_status=422`; only that status is read as an OAI answer. `noRecordsMatch` and `noSetHierarchy` map to empty pages, `idDoesNotExist` to `NotFoundError`, and the remaining codes to `ConfigurationError`. A rate limit or server fault raises its own bibliofabric exception instead of being parsed as XML. Error handling is covered in [errors](../../guide/errors.md).
 
 ## Sync usage
 
@@ -124,5 +122,5 @@ oai:zenodo.org:23669037
 
 ## Where to go next
 
-- [Vocabularies](vocabularies.md) for the reference lists.
+- [The core OAI-PMH harvester](../../bibliofabric/oai.md) for the constructor, the models, and the token walk.
 - [Upstream quirks](../upstream-quirks.md) for the OAI error codes and page sizes.

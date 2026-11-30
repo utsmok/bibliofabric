@@ -8,6 +8,13 @@ from bibliofabric.paging import QueryDialect
 #: Base URL of the arXiv API. ``/query`` below it is the only read route.
 ARXIV_API_BASE_URL = "https://export.arxiv.org/api"
 
+#: Host of the OAI-PMH service. It is a different machine from the query
+#: API host above and answers OAI-PMH XML, not Atom.
+ARXIV_OAI_BASE_URL = "https://oaipmh.arxiv.org"
+
+#: OAI-PMH endpoint on that host.
+ARXIV_OAI_ENDPOINT = "https://oaipmh.arxiv.org/oai"
+
 #: Results per request that the API documentation allows; the documented
 #: slice size is 2000.
 ARXIV_MAX_RESULTS_PER_PAGE = 2000
@@ -101,5 +108,7 @@ __all__ = [
     "ARXIV_ITERATE_PAGE_SIZE",
     "ARXIV_MAX_RESULTS_PER_PAGE",
     "ARXIV_MAX_TOTAL_RESULTS",
+    "ARXIV_OAI_BASE_URL",
+    "ARXIV_OAI_ENDPOINT",
     "ARXIV_QUERY_DIALECT",
 ]

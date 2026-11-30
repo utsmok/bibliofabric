@@ -1,4 +1,7 @@
-"""Pydantic models for Zenodo records, files, communities, vocabularies, and OAI-PMH."""
+"""Pydantic models for Zenodo records, files, communities, and vocabularies.
+
+The OAI-PMH models live in :mod:`bibliofabric.oai`.
+"""
 
 from .community import (
     ZenodoCommunity,
@@ -6,21 +9,6 @@ from .community import (
     ZenodoCommunityOrganization,
     ZenodoCommunityType,
     ZenodoDeletionStatus,
-)
-from .oai import (
-    OaiFormats,
-    OaiHeader,
-    OaiIdentifiers,
-    OaiIdentify,
-    OaiIdentifyResponse,
-    OaiMetadataFormat,
-    OaiRecord,
-    OaiRecordResponse,
-    OaiRecords,
-    OaiRequest,
-    OaiResumptionToken,
-    OaiSet,
-    OaiSets,
 )
 from .record import (
     ZenodoCommunityRef,
@@ -44,19 +32,6 @@ from .record import (
 from .vocabulary import ZenodoVocabulary
 
 __all__ = [
-    "OaiFormats",
-    "OaiHeader",
-    "OaiIdentify",
-    "OaiIdentifyResponse",
-    "OaiIdentifiers",
-    "OaiMetadataFormat",
-    "OaiRecord",
-    "OaiRecordResponse",
-    "OaiRecords",
-    "OaiRequest",
-    "OaiResumptionToken",
-    "OaiSet",
-    "OaiSets",
     "ZenodoCommunity",
     "ZenodoCommunityMetadata",
     "ZenodoCommunityOrganization",

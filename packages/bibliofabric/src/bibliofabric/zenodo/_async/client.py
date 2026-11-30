@@ -7,19 +7,21 @@ from typing import override
 import httpx
 
 from bibliofabric import BaseApiClient
+from bibliofabric._async.oai import OaiPmhResource
 from bibliofabric.auth import NoAuth, StaticTokenAuth
 from bibliofabric.config import resolve_settings
 
 from ..config import ZenodoSettings
 from ..dialect import (
     ZENODO_API_BASE_URL,
+    ZENODO_OAI_ERROR_STATUS,
+    ZENODO_OAI_PATH,
     ZENODO_SEARCH_RATE_CLASS,
     dialect_for,
     is_search_route,
 )
 from ..unwrapper import ZenodoUnwrapper
 from .communities import CommunitiesResource
-from .oai import OaiResource
 from .records import RecordsResource
 from .vocabularies import VocabulariesResource
 
@@ -108,9 +110,12 @@ class ZenodoClient(BaseApiClient):
         return VocabulariesResource(self, dialect=self._dialect)
 
     @cached_property
-    def oai(self) -> OaiResource:
-        """The OAI-PMH client for ``https://zenodo.org/oai2d``."""
-        return OaiResource(self)
+    def oai(self):
+        """The OAI-PMH harvester for ``https://zenodo.org/oai2d``."""
+        endpoint = str(httpx.URL(self.base_url).copy_with(path=ZENODO_OAI_PATH))
+        return OaiPmhResource(
+            self, endpoint=endpoint, error_status=ZENODO_OAI_ERROR_STATUS
+        )
 
 
 __all__ = ["ZenodoClient"]

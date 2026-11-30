@@ -6,9 +6,9 @@ bibliofabric.arxiv is an async + generated-sync Python client for the arXiv API.
 
 | Path | Contents |
 |---|---|
-| `_async/client.py` | `ArxivClient(BaseApiClient)`: base URL, `Accept: application/atom+xml`, the `query` resource, and a keyword-only `mailto=` shortcut that feeds the `User-Agent` and wins over the `mailto` of `settings` |
+| `_async/client.py` | `ArxivClient(BaseApiClient)`: base URL, `Accept: application/atom+xml`, the `query` resource, and a keyword-only `mailto=` shortcut that feeds the `User-Agent` and wins over the `mailto` of `settings`. The `oai` cached property builds a private second-host client `_ArxivOaiClient` for `https://oaipmh.arxiv.org` (shared settings and limiter, no Atom `Accept` header) and mounts the shared core `OaiPmhResource` on `https://oaipmh.arxiv.org/oai` (`error_status=None`: arXiv answers OAI errors with HTTP 200); `aclose()` closes both hosts. The generated twin gives `ArxivSyncClient` an `oai` property returning an `OaiPmhSyncResource`. |
 | `_async/query.py` | `QueryResource(Resource[ArxivEntry])` on `/api/query`: `search` (own body; `offset` is the wire `start`, `sort` one `"submitted_date:desc"` value, `ids` kw), `iterate` (id chunks of 100 through `walk_pages`), inherited `collect`/`first`, `get`/`exists` via `search(ids=[id])`, `count`; `batch_get` inherited with `_fetch_batch_chunk` and `_record_keys` (versioned + bare id) overrides; eager argument checks; HTTP 400 bodies are parsed as Atom error feeds |
-| `atom.py` | `parse_feed()`: Atom XML to plain dicts with the stdlib `xml.etree` parser; non-XML and non-feed bodies raise `APIError`, error feeds raise `ConfigurationError` |
+| `atom.py` | `parse_feed(root)`: an already-parsed Element (from `bibliofabric.decode.decode_xml`) to plain dicts with the stdlib `xml.etree` parser; a non-feed root raises `APIError`, error feeds raise `ConfigurationError` |
 | `queries.py` | `clause()`, `date_range()` (a missing bound is filled with 1991-01-01 or 2099-12-31; arXiv answers HTTP 500 for an open `*` bound), `combine()`: pure `search_query` builders |
 | `unwrapper.py` | `ArxivUnwrapper` over the parsed feed dict |
 | `models.py` | `ArxivEntry`, `ArxivAuthor`, `ArxivLink` (`extra="allow"`) |

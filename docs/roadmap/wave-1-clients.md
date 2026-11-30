@@ -28,12 +28,14 @@ the upstream-quirks page of the client records the difference.
 validation.
 
 Six lightweight, backwards-compatible core additions unlock Wave 2 without
-per-client workarounds. Three of them are built, in whole or in part, in
-`bibliofabric` 0.8: the per-client default headers of addition 1, the
-`JsonApiUnwrapper` JSON:API unwrapper from addition 2, and five identifier
-normalizers from addition 6 (ISBN, ISNI, Wikidata, GND, and VIAF). The
-[deferred list](deferred.md#core-framework) has the rest with the reason for
-each, and each addition below states its status:
+per-client workarounds. Five of them are built, in whole or in part: the
+per-client default headers of addition 1, the JSON:API unwrapper and the
+`Link` header parser of addition 2, the POST search dialect of addition 3,
+the XML decoder of addition 5, and five identifier normalizers from
+addition 6 (ISBN, ISNI, Wikidata, GND, and VIAF). Addition 4 and the other
+normalizers of addition 6 wait for a client that needs them. The
+[deferred list](deferred.md#core-framework) has what is open with the reason
+for each, and each addition below states its status:
 
 1. Addition 1 adds per-client default headers: an optional
    `_default_headers: Mapping[str, str] | None` parameter (or an `Accept`
@@ -50,17 +52,20 @@ each, and each addition below states its status:
    `parse_link_header()` helper ships alongside a reusable JSON:API
    unwrapper mixin (`data[].attributes` + `links.next`). It unlocks
    Software Heritage (`Link: <...>; rel="next"`), DataCite REST, OSF v2,
-   Zenodo `links.next`, GLEIF LEI, and ARC NCGP. The JSON:API unwrapper is
-   built; the `Link` header parser is not.
+   Zenodo `links.next`, GLEIF LEI, and ARC NCGP. Both parts are built:
+   `parse_link_header()` is exported from `bibliofabric`, and
+   `Resource._next_cursor(response, body)` is the hook a resource overrides
+   to read the header.
 3. Addition 3 adds a POST-body search and pagination dialect:
    `Resource` subclasses declare `search_method = "POST"` with a
-   `build_search_body()` hook that places filters, page size, and
+   `_build_search_body()` hook that places filters, page size, and
    offset/cursor in the JSON request body instead of query parameters
    (with `retry=True` for read-only search POSTs). It unlocks NIH
    RePORTER v2, Figshare `/articles/search`, ETER v4, CORE v3 POST
-   search, Lens.org, and SPARQL endpoints. This addition is not built, and
-   its trigger has fired: `bibliofabric.wikidata` and
-   `bibliofabric.opencitations` send POST queries today.
+   search, Lens.org, and SPARQL endpoints. This addition is built as
+   `Resource.search_method` with the `_build_search_body()` hook. The shared
+   SPARQL sender in `bibliofabric._async.sparql` serves the POST queries of
+   `bibliofabric.wikidata` and `bibliofabric.opencitations`.
 4. Addition 4 adds daily quota hooks to the rate limiter. `Limiter`
    enforces explicit `(max_requests, window_seconds)` caps (fixed and
    sliding window) alongside the `req/s` spacing, plus optional daily
@@ -68,13 +73,14 @@ each, and each addition below states its status:
    72h IP bans), GLEIF (`60 req/min`), ROR (`2,000 / 5 min`), DataCite
    (`500 to 3,000 / 5 min`), ORCID (`25k to 100k / day`), and NASA ADS
    (`5,000 / day`). This addition is not built, and no client needs it yet.
-5. Addition 5 generalizes `BaseApiClient._parse_body()` with a pluggable
-   non-JSON decoder hook (`parse_response(response)` defaulting to JSON)
-   for XML, Atom 1.0, OAI-PMH, SRU, ANVL, and BibTeX/plain text. It
-   unlocks arXiv Atom XML, PubMed `efetch`, re3data, VIAF/LoC SRU, DOI
-   BibTeX ConNeg, ARK/N2T, and generic OAI-PMH harvesting. This addition is
-   not built, and its trigger has fired: `bibliofabric.arxiv` ships its own
-   Atom parser.
+5. Addition 5 adds an XML decoder next to `BaseApiClient._parse_body()`:
+   `decode_xml(response)` parses an XML body into an `Element` and raises
+   `APIError` the way `_parse_body()` does for malformed JSON. It unlocks
+   arXiv Atom XML, PubMed `efetch`, re3data, VIAF/LoC SRU, DOI BibTeX
+   ConNeg, ARK/N2T, and generic OAI-PMH harvesting. This addition is
+   built. The Atom parser of `bibliofabric.arxiv` and the shared OAI-PMH
+   harvester (`OaiPmhResource` in `bibliofabric._async.oai`) read XML
+   through it.
 6. Addition 6 expands the `bibliofabric.ids` normalizers: canonical
    normalizers and check-digit validators join the existing
    `normalize_doi`, `normalize_orcid`, `normalize_ror`, and
