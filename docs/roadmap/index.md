@@ -144,8 +144,8 @@ of the enablers:
    and the OpenAlex docs describe the credit and cost headers
    (`X-RateLimit-Credits-Used`, `cost_usd`).
 
-After these enablers, work moves to Phase 2 and the `bibliocanon` fusion
-layer.
+After these enablers, work moves to Phase 2 and the Wave 2 specialists, and
+then to Phase 3 and the `bibliocanon` fusion layer.
 
 ### Phase 1: Wave 1 authorities and open scholarly graphs
 
@@ -167,29 +167,15 @@ All eleven libraries are built under their final names and cover the public
 read endpoints of their APIs. See [Wave 1 libraries](wave-1-libraries.md) for
 the roster and [Deferred work](deferred.md) for what was left out.
 
-### Phase 2: canonical entity fusion MVP
-
-Build the fusion library (`bibliocanon`) above `bibliofabric` and the Wave 1
-clients:
-
-- Ten first-class canonical Pydantic models (`Work`, `Person`, `Organization`,
-  `Venue`, `Publisher`, `Funder`, `Grant`, `Dataset`, `Software`, `Concept`).
-- `Claim`-based per-field provenance, Union-Find PID equivalence clustering,
-  declarative `FusionPolicy` with license gating (`commercial_safe=True`).
-- Hybrid Waterfall + Scatter-Gather DAG planner with single-flight coalescing
-  and per-source circuit breakers.
-- SQLite OLTP + DuckDB OLAP local store, bulk snapshot loaders (ROR, DOAJ,
-  Retraction Watch CSV, SPDX, CRediT), and lossy exporters (CSL-JSON, BibTeX,
-  Schema.org JSON-LD, MLCommons Croissant, RIS, Parquet).
-
-Phase 2 has not started. It waits for the remaining Phase 0 enablers listed
-above.
-
-### Phase 3: Wave 2 specialists and shared protocol adapters
+### Phase 2: Wave 2 specialists and shared protocol adapters
 
 The wave adds preprints, data, software, and OA clients: arXiv,
 bioRxiv/medRxiv, CORE API v3, Dryad v2, Harvard Dataverse (reusable across
-100+ Dataverse instances), Figshare v2, Software Heritage, and re3data.
+100+ Dataverse instances), Figshare v2, Software Heritage, re3data, and the
+open-access catalogs BASE and OpenDOAR. BASE needs registration with an IP
+whitelist or an API key. OpenDOAR is served by the Open Policy Finder API,
+which paused new submissions and updates until January 2027; the pause does
+not block the client.
 
 The wave adds domain indexes and registries: DBLP, INSPIRE-HEP, NASA ADS /
 SciXplorer, HAL, ClinicalTrials.gov v2, PubMed / NCBI E-utilities, OSF
@@ -206,6 +192,31 @@ API (search, lookups by id, paging) with an Atom parser of its own; its
 OAI-PMH interface waits for the shared harvester above. `bibliofabric.rxiv`
 covers every route of `api.biorxiv.org` for bioRxiv and medRxiv. See
 [Deferred work](deferred.md).
+
+### Phase 3: canonical entity fusion MVP
+
+Build the fusion library (`bibliocanon`) above `bibliofabric` and the Wave 1
+clients:
+
+- Ten first-class canonical Pydantic models (`Work`, `Person`, `Organization`,
+  `Venue`, `Publisher`, `Funder`, `Grant`, `Dataset`, `Software`, `Concept`).
+- `Claim`-based per-field provenance, Union-Find PID equivalence clustering,
+  declarative `FusionPolicy` with license gating (`commercial_safe=True`).
+- Hybrid Waterfall + Scatter-Gather DAG planner with single-flight coalescing
+  and per-source circuit breakers.
+- SQLite OLTP + DuckDB OLAP local store, bulk snapshot loaders (ROR, DOAJ,
+  Retraction Watch CSV, SPDX, CRediT), and lossy exporters (CSL-JSON, BibTeX,
+  Schema.org JSON-LD, MLCommons Croissant, RIS, Parquet).
+
+Phase 3 has not started. It waits for the remaining Phase 0 enablers listed
+above.
+
+### Later optional waves
+
+Four dump loaders wait for a later optional wave: the OpenCitations database
+dumps, the ORCID public data file, the Europe PMC full-text corpus and
+supplementary files, and the arXiv request-pays S3 buckets. The rule and the
+reasons sit in [Deferred work](deferred.md#dump-loaders).
 
 ### Restricted, commercial and do-not-build list
 
@@ -229,8 +240,7 @@ Proprietary and restricted-ToS services stay optional user-credentialed
 plugins: Lens.org, Dimensions, Scite, Altmetric, PlumX, PubPeer,
 OpenSyllabus, Elsevier Scopus/ScienceDirect, Springer Nature, IEEE Xplore,
 Wiley TDM, ACM DL, WorldCat v2, ISBNdb, OpenCorporates (ODbL and a 50 per
-day free cap), BASE (registration required), OpenDOAR (paused until January
-2027), and Google Books.
+day free cap), and Google Books.
 
 Latindex, Scimago (SJR), CWTS Journal Indicators, and MIAR have no live REST
 API; keep them as periodic local tables.

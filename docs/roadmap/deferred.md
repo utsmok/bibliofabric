@@ -17,12 +17,28 @@ These items wait for a maintainer decision, not for an upstream event.
 
 | Item | What the decision covers |
 |---|---|
-| Bulk and dump loaders | Whether to ship loaders for the OpenCitations database dumps, the ORCID public data file, the Europe PMC full-text corpus and supplementary files, and the arXiv request-pays S3 buckets. The ROR dump loader is the existing pattern. |
 | Typed Zenodo facet aggregations | Which facets need typed models. Search answers `aggregations` with a different bucket shape per facet, and the client returns them as plain dicts in `Page.meta`, so no data is lost. |
 | Typed models for OAI-PMH metadata schemas | Which metadata prefixes need typed models. The metadata element depends on the prefix, and each Zenodo OAI-PMH record carries the metadata as raw XML. |
 | Handle `callback` and `recursive` parameters | Whether `bibliofabric.doi` exposes them. `callback` asks for a JSONP body, which no Python client needs, and `recursive` is not in the factsheet and changed no answer in the proxy. |
 | rxiv JATS download | Whether `bibliofabric.rxiv` wraps the per-version `jatsxml` download. It is a download per preprint, not an API route, and `Preprint.jatsxml` holds the URL. |
 | Typed JATS models for Europe PMC | Which JATS elements need models. The XML routes return the document as text in `XmlDocument`. |
+
+## Dump loaders
+
+The project ships a loader for every dump in the end, with one split. A
+loader is in scope for the current waves when a real file of the dump is
+small enough to keep as a test fixture, so a test reads the real file. A
+loader that only works on a full-corpus file waits for a later optional
+wave. Four loaders wait there: the OpenCitations database dumps, the ORCID
+public data file, the Europe PMC full-text corpus and supplementary files,
+and the arXiv request-pays S3 buckets.
+
+No shipped loader passes that bar today, so none is an example. The ROR dump
+loader (`bibliofabric.ror.iter_dump_records()`) streams real dump zips in
+production, but its tests build small synthetic zips. `journals.download_csv()`
+of `bibliofabric.doaj` downloads the real public journal CSV export, but its
+tests mock the download and read synthetic CSV text. Neither test reads a
+real file of its dump.
 
 ## Core framework
 
@@ -138,7 +154,7 @@ GND, and VIAF. The rest stays open.
 |---|---|---|
 | OAI-PMH interface (`https://oaipmh.arxiv.org/oai`, formats `arXiv`, `arXivRaw`, and `oai_dc`) | It is the bulk harvest route and answers XML with resumption tokens. The roadmap plans one shared OAI-PMH harvester in `bibliofabric` for arXiv, EarthArXiv, and repositories; `bibliofabric.zenodo` has its own OAI-PMH client today. | The shared harvester, then an `oai` resource on `bibliofabric.arxiv`. |
 | RSS and Atom announcement feeds (`https://rss.arxiv.org/rss/{category}`) | They list the daily announcements, which the query API returns too with `sortBy=submittedDate`. | A caller that needs the announcement order of one day. |
-| Bulk data on Amazon S3 (PDF and source tarballs) | The buckets are requester-pays and need AWS credentials. | An AWS account; the loader decision sits in [Decisions not yet made](#decisions-not-yet-made). |
+| Bulk data on Amazon S3 (PDF and source tarballs) | The buckets are requester-pays and need AWS credentials. | An AWS account; the loader decision sits in [Dump loaders](#dump-loaders). |
 
 ## bioRxiv and medRxiv (`bibliofabric.rxiv`)
 
