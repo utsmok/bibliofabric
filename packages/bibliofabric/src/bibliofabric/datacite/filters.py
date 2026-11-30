@@ -1,8 +1,8 @@
 """Pydantic filter models for the DataCite REST API.
 
 Each field maps to one query parameter of its route. Only parameters that
-change the answer anonymously are typed (checked against the live API and the
-DataCite reference on 2026-11-28). A value that is a sequence joins its items
+change the answer anonymously are typed (checked against the live API and
+the DataCite reference). A value that is a sequence joins its items
 with a comma, which DataCite reads as ``OR``; different keys ``AND``. Every
 model allows extra fields, so filters added upstream stay usable before they
 land here.
@@ -39,8 +39,8 @@ class DoiFilters(BaseModel):
     ``has-person``, ``has-affiliation``, ``has-organization``, and
     ``has-funder``. ``random=true`` draws random records, and
     ``sample_group="client"`` draws one random record per client account (a
-    slow query, about two minutes on 2026-11-28). ``sample_size`` did not
-    change the number of records on 2026-11-28; the page size decides how
+    slow query, about two minutes). ``sample_size`` does not
+    change the number of records; the page size decides how
     many of the drawn records come back.
     """
 

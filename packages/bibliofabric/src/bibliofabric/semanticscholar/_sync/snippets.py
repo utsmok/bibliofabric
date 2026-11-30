@@ -14,8 +14,7 @@ class SnippetsSyncResource:
     """Client for the ``/snippet/search`` route.
 
     Snippet search needs an API key with snippet access; keyless
-    requests answered HTTP 429 on the anonymous pool on 2026-11-27 and
-    2026-11-28.
+    requests answer HTTP 429 on the anonymous pool.
     """
 
     def __init__(self, client: BaseApiSyncClient) -> None:

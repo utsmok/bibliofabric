@@ -9,8 +9,8 @@ from bibliofabric.exceptions import ConfigurationError
 
 #: The DOI System proxy server.
 DOI_BASE_URL = "https://doi.org"
-#: Comma-separated DOIs per ``/ra/`` request. A list of 200 short DOIs was
-#: accepted on 2026-11-27; a 500-DOI URL answered HTTP 414 (URI Too Long).
+#: Comma-separated DOIs per ``/ra/`` request. A 500-DOI URL answered
+#: HTTP 414 (URI Too Long).
 RA_BATCH_SIZE = 100
 
 #: Longest ``/ra/`` path (in characters, DOIs percent-encoded) the client
@@ -39,7 +39,7 @@ _DOI_NAME_PREFIXES = ("info:doi:", "doi:")
 #: ``[``, ``]``, backtick, ``|``, ``\``, and ``+`` should be; non-ASCII
 #: characters travel as percent-encoded UTF-8. The comma is encoded because
 #: it separates the DOIs of the ``/ra/`` route (the proxy decodes each DOI
-#: after splitting, verified 2026-11-28).
+#: after splitting).
 _DOI_PATH_SAFE = "/:;@&=!$'()*-._~"
 
 

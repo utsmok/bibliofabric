@@ -10,7 +10,7 @@ from collections.abc import Iterator, Sequence
 import httpx
 
 from bibliofabric import BaseApiSyncClient, Page, unsupported_operation
-from bibliofabric._sync.resources import walk_pages
+from bibliofabric._sync.resources import _walk_pages
 from bibliofabric.exceptions import ConfigurationError
 
 from .._util import _sequence, parse_sort
@@ -49,7 +49,7 @@ class LtwaSyncResource:
     Reads the HTML table of ``https://portal.issn.org/ltwa``: :meth:`search`
     returns the rows of one page and :meth:`iterate` walks the table. This
     is an HTML scrape of a public page, not a machine-readable API; the
-    Portal's own ``/ltwa-export`` CSV route answered 502 on 2026-11-27 and
+    Portal's own ``/ltwa-export`` CSV route answers 502 and
     is not wrapped. The table carries no total, so ``count`` is not
     supported.
     """
@@ -209,4 +209,4 @@ class LtwaSyncResource:
             )
             return result.results, str(page + 1)
 
-        return walk_pages(fetch_page, _identity, start="1", limit=limit)
+        return _walk_pages(fetch_page, _identity, start="1", limit=limit)

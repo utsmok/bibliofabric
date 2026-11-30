@@ -27,11 +27,11 @@ ROR_ZENODO_COMMUNITY = "ror-data"
 ROR_ZENODO_CONCEPT_RECORD_ID = 6347574
 
 #: Records per page of the anonymous Zenodo search. A larger ``size`` is a
-#: 400 answer (verified 2026-11-28).
+#: 400 answer.
 ZENODO_SEARCH_PAGE_SIZE = 25
 
 #: Requests per second that the anonymous Zenodo search accepts. The 31st
-#: request in a minute answers 429 ``30 per 1 minute`` (verified 2026-11-28).
+#: request in a minute answers 429 ``30 per 1 minute``.
 ZENODO_SEARCH_REQUESTS_PER_SECOND = 0.5
 
 #: ROR returns exactly this many records per page; there is no page-size
@@ -43,7 +43,7 @@ ROR_PAGE_SIZE = 20
 ROR_MAX_PAGE = 500
 
 #: Organization types accepted by the ``types`` filter and returned in
-#: ``Organization.types`` (facets of an unfiltered listing, 2026-11-27).
+#: ``Organization.types`` (facets of an unfiltered listing).
 ORGANIZATION_TYPES = frozenset(
     {
         "archive",
@@ -61,7 +61,7 @@ ORGANIZATION_TYPES = frozenset(
 #: Record statuses accepted by the ``status`` filter.
 RECORD_STATUSES = frozenset({"active", "inactive", "withdrawn"})
 
-#: Filter keys accepted by the ``filter`` parameter (verified 2026-11-27).
+#: Filter keys accepted by the ``filter`` parameter.
 ROR_FILTER_KEYS = frozenset(
     {
         "status",

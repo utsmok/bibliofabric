@@ -179,6 +179,39 @@ async def test_grants_iterate_negative_limit_raises(client):
         [record async for record in client.grants.iterate("malaria", limit=-1)]
 
 
+async def test_grants_first_returns_the_first_record(httpx_mock, client):
+    httpx_mock.add_response(json=grist_envelope())
+    grant = await client.grants.first("malaria")
+    assert grant is not None
+    assert grant.grant is not None
+    assert grant.grant.id == "329783"
+
+
+async def test_grants_first_returns_none_on_an_empty_page(httpx_mock, client):
+    httpx_mock.add_response(json=grist_envelope(records=[]))
+    assert await client.grants.first("malaria") is None
+
+
+async def test_grants_count_reads_hit_count(httpx_mock, client):
+    httpx_mock.add_response(json=grist_envelope())
+    assert await client.grants.count("malaria") == 1739
+
+
+async def test_grants_count_raises_without_hit_count(httpx_mock, client):
+    httpx_mock.add_response(json=grist_envelope(hit_count=""))
+    with pytest.raises(ConfigurationError, match="cannot report a total"):
+        await client.grants.count("malaria")
+
+
+async def test_grants_collect_bounds_records(httpx_mock, client):
+    httpx_mock.add_response(
+        json=grist_envelope(records=[grist_record("1"), grist_record("2")])
+    )
+    records = await client.grants.collect("malaria", limit=1)
+    assert [record.grant.id for record in records] == ["1"]
+    assert len(httpx_mock.get_requests()) == 1
+
+
 async def test_grants_search_glues_params_into_the_path(httpx_mock, client):
     httpx_mock.add_response(json=grist_envelope())
 

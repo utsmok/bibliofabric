@@ -3,7 +3,7 @@
 The LTWA page renders its rows as a server-rendered HTML table; this module
 reads them with :mod:`html.parser` into typed entries. A page_size above
 100 makes the Portal answer a page with an error alert and no table, which
-parses as an empty list (verified 2026-11-27).
+parses as an empty list.
 """
 
 from html.parser import HTMLParser

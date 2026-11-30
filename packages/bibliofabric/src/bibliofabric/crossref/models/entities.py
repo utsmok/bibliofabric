@@ -26,7 +26,8 @@ class MemberPrefix(EntityModel):
 class Journal(EntityModel):
     """A Crossref journal (list item and ``/journals/{issn}`` record)."""
 
-    #: bare string on ``/journals/{issn}``, list on ``/journals`` — SafeList handles both
+    #: ``title``: bare string on ``/journals/{issn}``, list on ``/journals``;
+    #: SafeList handles both
     title: SafeList[str] = Field(default_factory=list)
     publisher: SafeStr | None = None
     issn: SafeList[str] = Field(default_factory=list, alias="ISSN")

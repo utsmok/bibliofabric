@@ -42,7 +42,7 @@ from ..models import Citation, Count, MetadataRecord
 RowFormat = Literal["json", "csv"]
 
 #: Result representations of the SPARQL endpoints, selected through the
-#: ``Accept`` header (verified 2026-11-28).
+#: ``Accept`` header.
 SPARQL_MEDIA_TYPES: dict[str, str] = {
     "json": "application/sparql-results+json",
     "xml": "application/sparql-results+xml",
@@ -332,7 +332,7 @@ class IndexSyncResource:
         """Return the number of incoming citations of one entity.
 
         An unknown identifier answers ``0``: the API returns a zero row
-        with status 200 (verified 2026-11-28); an empty answer list counts
+        with status 200; an empty answer list counts
         as ``0``.
         """
         path = f"{INDEX_API_PATH}/citation-count/{normalize_index_id(id)}"
@@ -393,7 +393,7 @@ class IndexSyncResource:
         header: ``json``, ``xml``, ``csv``, ``tsv``, ``turtle``, or
         ``n-triples``. CONSTRUCT and DESCRIBE answers are RDF, so use this
         method for them: the endpoint answers Turtle for a CONSTRUCT query
-        that asks for the JSON representation (verified 2026-11-28).
+        that asks for the JSON representation.
         """
         return _run_sparql_text(
             self._client,

@@ -1,8 +1,8 @@
 """Pydantic filter models for the Crossref API.
 
-Crossref filter syntax: ``filter=field:value,field:value`` — repeated keys
+Crossref filter syntax: ``filter=field:value,field:value``. Repeated keys
 act as OR (``filter=doi:a,doi:b``), different keys as AND. The field lists
-mirror the live API's advertised filters (verified 2026-11); unknown filters
+mirror the live API's advertised filters; unknown filters
 are accepted through ``extra="allow"`` and serialized with their literal
 name.
 """
@@ -65,7 +65,7 @@ class WorksFilters(_CrossrefFilters):
     from_event_end_date: str | None = Field(None, alias="from-event-end-date")
     until_event_end_date: str | None = Field(None, alias="until-event-end-date")
 
-    # System dates — incremental sync (prefer created/deposit windows: cursor
+    # System dates for incremental sync (prefer created/deposit windows: cursor
     # result sets under index-date windows are not stable since 2026-08-24)
     from_index_date: str | None = Field(None, alias="from-index-date")
     until_index_date: str | None = Field(None, alias="until-index-date")

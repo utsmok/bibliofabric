@@ -58,7 +58,7 @@ class OpenAireUnwrapper:
 
 class ScholixUnwrapper:
     """Reads the Scholexplorer envelope ``{"currentPage", "totalLinks",
-    "totalPages", "result": [...]}`` — note ``result``, not ``results``."""
+    "totalPages", "result": [...]}``; note ``result``, not ``results``."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
         """Return the list of raw link records in a search response."""

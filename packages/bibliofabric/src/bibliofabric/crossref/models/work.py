@@ -56,7 +56,7 @@ class Work(EntityModel):
 
     Field names are snake_case with kebab-case aliases matching the live
     API keys (``DOI``, ``container-title``, ``is-referenced-by-count``,
-    ...). The Crossref spec is incomplete — ``extra="allow"`` keeps any
+    ...). The Crossref spec is incomplete; ``extra="allow"`` keeps any
     field the API returns but the model does not declare.
     """
 
@@ -160,9 +160,8 @@ class Work(EntityModel):
     institution: SafeList[Institution] = Field(default_factory=list)
     degree: SafeList[str] = Field(default_factory=list)
     project: SafeList[dict[str, Any]] = Field(default_factory=list)
-    """Raw ``project`` dicts: no live record carried the field on the
-    2026-11-29 probes (400 recent works plus the peer-review samples, and
-    ``select=project`` is not a valid select), so the shape is not modeled."""
+    """Raw ``project`` dicts: no live record carries the field, and
+    ``select=project`` is not a valid select, so the shape is not modeled."""
     standards_body: StandardsBody | None = Field(None, alias="standards-body")
     #: Peer-review metadata on review-type works (``type``, ``stage``, ...).
     review: Review | None = None

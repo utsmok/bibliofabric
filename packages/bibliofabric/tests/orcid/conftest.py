@@ -73,9 +73,12 @@ def expanded_result(orcid_id: str, **fields) -> dict:
 def solr_result(orcid_id: str) -> dict:
     """Minimal Solr search result."""
     return {
+        "orcid-id": orcid_id,
+        "given-names": "Georg",
+        "family-names": "Kucsko",
         "orcid-identifier": {
             "uri": f"https://orcid.org/{orcid_id}",
             "path": orcid_id,
             "host": "orcid.org",
-        }
+        },
     }

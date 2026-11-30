@@ -4,7 +4,7 @@
 These modules wrap ``wbavailablebadges``, ``wbformatentities``,
 ``wbformatvalue``, ``wbparsevalue``, ``wbsgetsuggestions`` (the property
 suggester), and ``wbcheckconstraints``. Each method maps one module; the
-parameter facts come from the live study of 2026-11-27/28 and are recorded
+parameter facts are recorded
 in ``docs/wikidata/upstream-quirks.md``. An HTTP 200 ``{"error": ...}``
 body raises through the unwrapper instead of reading as an empty answer,
 and the multi-id parameters chunk at the Action API's 50-value limit.
@@ -64,7 +64,7 @@ class UtilitiesSyncResource:
 
         Ids are normalized and sent in chunks of 50, the Action API's
         multi-value limit. The module ignores ``props`` and ``languages``
-        with a warning (verified 2026-11-27), so they are not offered here.
+        with a warning, so they are not offered here.
         """
         if not ids:
             raise ConfigurationError("format_entities requires at least one id.")
@@ -125,7 +125,7 @@ class UtilitiesSyncResource:
         """Return property suggestions (``wbsgetsuggestions``).
 
         The module answers an error unless ``entity`` or ``property_ids``
-        is given (verified 2026-11-27), so neither being set raises
+        is given, so neither being set raises
         ``ConfigurationError`` before a request is sent. At most 50
         ``property_ids`` fit one request, so longer lists are sent in
         chunks and the suggestions concatenate in order.
@@ -183,7 +183,7 @@ class UtilitiesSyncResource:
     ) -> dict[str, ConstraintChecksByProperty]:
         """Check constraint compliance of entities (``wbcheckconstraints``).
 
-        The module's entity parameter is ``id`` (verified 2026-11-28);
+        The module's entity parameter is ``id``;
         ``entity`` or ``entityid`` answer the ``no-data`` error. Each
         result carries the claim id, the constraint, and the check status
         per claim. At most 50 ids fit one request, so longer lists are sent

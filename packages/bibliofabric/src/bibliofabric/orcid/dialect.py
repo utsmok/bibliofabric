@@ -27,8 +27,7 @@ PERSON_ITEM_KINDS = frozenset(
 )
 
 #: Expanded search answers at most this many results per page; a larger
-#: ``rows`` value makes Solr fail with HTTP 500 (verified 2026-11-27 with
-#: ``rows=1000``).
+#: ``rows`` value makes Solr fail with HTTP 500.
 EXPANDED_SEARCH_MAX_ROWS = 100
 
 #: Default page size for search routes. The API defaults to 1000 for

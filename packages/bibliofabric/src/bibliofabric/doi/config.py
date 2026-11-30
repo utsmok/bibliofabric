@@ -48,8 +48,3 @@ class DoiSettings(BaseApiSettings):
         default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0
     )
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
-
-
-def get_settings() -> DoiSettings:
-    """Return the process-wide settings, loaded once from the environment."""
-    return DoiSettings()

@@ -47,7 +47,7 @@ OAI_PATH = "/oai2d"
 EMPTY_ERROR_CODES = frozenset({"noRecordsMatch", "noSetHierarchy"})
 
 #: HTTP status Zenodo answers with when the body carries an OAI-PMH
-#: ``error`` element (verified 2026-11-27).
+#: ``error`` element.
 OAI_ERROR_STATUS = 422
 
 #: Error codes that mean "this identifier does not exist".

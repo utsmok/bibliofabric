@@ -2,8 +2,8 @@
 
 The Portal search answers HTML only, so this module reads the result rows
 with :mod:`html.parser` and maps them onto typed models. The markup this
-parses is real server output (fixture ``search_results.html``, trimmed,
-2026-11-27); if the Portal changes it, :func:`parse_search_page` raises
+parses is real server output (fixture ``search_results.html``, trimmed);
+if the Portal changes it, :func:`parse_search_page` raises
 :class:`bibliofabric.exceptions.APIError` instead of returning guesses.
 """
 

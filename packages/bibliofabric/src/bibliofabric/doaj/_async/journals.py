@@ -34,7 +34,7 @@ class JournalsResource(DoajResource[Journal]):
     async def download_csv(self, dest: Path | str) -> Path:
         """Stream the public CSV export of every DOAJ journal to ``dest``.
 
-        The export holds one row per journal with 52 columns (2026-11-28)
+        The export holds one row per journal with 52 columns
         and is about 26 MB. Read it with :func:`bibliofabric.doaj.iter_journal_csv`.
         The download goes to a temporary file next to ``dest`` that replaces
         ``dest`` only after the last chunk arrived, so an interrupted

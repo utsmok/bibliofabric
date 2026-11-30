@@ -148,6 +148,13 @@ async def test_records_count_reads_total(client, httpx_mock):
     assert await client.records.count("0028-0836") == 6
 
 
+async def test_records_count_raises_without_total(client, httpx_mock):
+    """A search page without a ``data-hits`` total makes count() fail."""
+    httpx_mock.add_response(text=SEARCH_HTML.replace('data-hits="6"', ""))
+    with pytest.raises(ConfigurationError, match="cannot report a total"):
+        await client.records.count("0028-0836")
+
+
 async def test_records_iterate_stops_at_total(client, httpx_mock):
     httpx_mock.add_response(text=SEARCH_HTML)
     hits = [hit async for hit in client.records.iterate("nature", page_size=20)]

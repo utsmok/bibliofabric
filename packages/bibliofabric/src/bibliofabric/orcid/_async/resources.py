@@ -2,8 +2,8 @@
 
 Paths are ``/{orcid}/{section}``, so every resource client overrides
 :meth:`_item_path` to put the ORCID iD first. Section routes answer 404 when
-the record has none of that kind (verified for ``biography`` and ``emails``
-on 2026-11-27), so the section readers turn a 404 into ``None`` by default.
+the record has none of that kind, so the section readers turn a 404 into
+``None`` by default.
 """
 
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
@@ -205,7 +205,7 @@ class _RecordView(OrcidResource[OrcidRecord]):
         """Return the record in another representation as text.
 
         ``application/xml`` is served today; ``application/ld+json`` answers
-        406 on the public API (verified 2026-11-27).
+        406 on the public API.
         """
         response = await self._client.request(
             "GET", self._item_path(orcid), headers={"Accept": accept}
@@ -341,8 +341,7 @@ class ActivitiesResource(OrcidResource[ActivitiesSummary]):
     """Client for the activities summary, its sections, and single items.
 
     Section readers return ``None`` when the record has none of that kind;
-    the API answers 404 for such sections (verified 2026-11-27 for a record
-    without distinctions, qualifications, and similar empty sections).
+    the API answers 404 for such sections.
 
     The routes serve one record, so the inherited search operations have no
     upstream counterpart and raise ``ConfigurationError``.
@@ -852,7 +851,7 @@ class RecordsResource:
         """Return the record in another representation as text.
 
         ``application/xml`` is served today; ``application/ld+json`` answers
-        406 on the public API (verified 2026-11-27).
+        406 on the public API.
         """
         return await self._record.representation(orcid, accept)
 

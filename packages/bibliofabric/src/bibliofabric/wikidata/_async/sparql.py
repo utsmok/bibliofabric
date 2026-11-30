@@ -89,8 +89,8 @@ class SparqlResource:
 
         ``output_format`` selects the representation through the ``Accept``
         header: the service ignores a non-JSON ``format`` query parameter
-        and answers SPARQL-result XML unless asked otherwise (verified
-        2026-11-27). Supported values: ``json``, ``xml``, ``csv``, ``tsv``,
+        and answers SPARQL-result XML unless asked otherwise.
+        Supported values: ``json``, ``xml``, ``csv``, ``tsv``,
         ``turtle``. The body passes through as text; only :meth:`query` and
         :meth:`query_post` parse the typed SPARQL 1.1 JSON shape.
         """

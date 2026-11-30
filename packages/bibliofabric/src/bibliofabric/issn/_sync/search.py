@@ -2,7 +2,7 @@
 """The Portal HTML search route (``/search``) as the records search view.
 
 The Portal search answers a server-rendered HTML page for every Accept
-header and format parameter (verified 2026-11-27), so this view fetches the
+header and format parameter, so this view fetches the
 page and parses it with :func:`bibliofabric.issn.search_parser.parse_search_page`.
 The public surface is :class:`bibliofabric.issn.RecordsResource`, which
 composes this view for its search verbs.
@@ -14,7 +14,7 @@ from typing import Any
 import httpx
 
 from bibliofabric import BaseApiSyncClient, Page
-from bibliofabric._sync.resources import walk_pages
+from bibliofabric._sync.resources import _walk_pages
 from bibliofabric.exceptions import ConfigurationError
 
 from .._util import _sequence, parse_sort
@@ -57,7 +57,7 @@ class _PortalSearchView:
     The rows of one page come from :meth:`search`, the total from the
     ``data-hits`` value, and :meth:`iterate` walks the pages. This is an
     HTML scrape of the public search form, not a machine-readable API; the
-    Portal offers no JSON variant of ``/search`` (verified 2026-11-27).
+    Portal offers no JSON variant of ``/search``.
     """
 
     def __init__(self, client: BaseApiSyncClient) -> None:
@@ -239,7 +239,7 @@ class _PortalSearchView:
         media: Sequence[str] | None = None,
         category: Sequence[str] | None = None,
     ) -> int:
-        """Return the ``data-hits`` total of the search (0 when absent)."""
+        """Return the ``data-hits`` total of the search."""
         page = self.search(
             query,
             fuzzy=fuzzy,
@@ -249,7 +249,13 @@ class _PortalSearchView:
             media=media,
             category=category,
         )
-        return page.total or 0
+        if page.total is None:
+            raise ConfigurationError(
+                f"{type(self).__name__}.count() cannot report a total: the "
+                "unwrapper returned none for this API. Assign "
+                'count = unsupported_operation("count") to opt out.'
+            )
+        return page.total
 
     def _walk(
         self,
@@ -286,7 +292,7 @@ class _PortalSearchView:
                 following = str(page + 1)
             return result.results, following
 
-        return walk_pages(fetch_page, _identity, start="1", limit=limit)
+        return _walk_pages(fetch_page, _identity, start="1", limit=limit)
 
 
 def _build_params(

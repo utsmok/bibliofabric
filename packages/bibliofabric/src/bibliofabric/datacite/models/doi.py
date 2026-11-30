@@ -1,7 +1,7 @@
 """Pydantic models for DataCite DOI records.
 
-Field names follow the JSON attributes of the live API (checked against
-about 11,000 records on 2026-11-28). Without the ``detail=true`` or
+Field names follow the JSON attributes of the live API. Without the
+``detail=true`` or
 ``affiliation=true``/``publisher=true`` request flags some attributes are
 trimmed or omitted upstream; those fields are optional here and extras are
 always kept. Several attributes change type between repositories (numbers

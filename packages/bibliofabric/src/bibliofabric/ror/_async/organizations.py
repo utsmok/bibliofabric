@@ -29,7 +29,7 @@ def _check_page_size(page_size: int | None) -> None:
 
 
 def _check_query_args(query: str | None, advanced: str | None) -> None:
-    """Reject the combination ROR rejects upstream (verified 2026-11-28)."""
+    """Reject the combination ROR rejects upstream."""
     if query is not None and advanced is not None:
         raise ConfigurationError(
             "query and advanced are mutually exclusive: ROR rejects a request "

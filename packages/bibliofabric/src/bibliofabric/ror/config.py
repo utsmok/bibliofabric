@@ -51,8 +51,3 @@ class RorSettings(BaseApiSettings):
     rate_limits: dict[str, float | None] = Field(default_factory=_default_rate_limits)
 
     uniform_pace_clears_rate_limits = True
-
-
-def get_settings() -> RorSettings:
-    """Return the process-wide settings, loaded once from the environment."""
-    return RorSettings()

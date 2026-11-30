@@ -114,7 +114,7 @@ class CrossrefSyncClient(BaseApiSyncClient):
         return self._pool
 
     @property
-    def _last_rate_limit_headers(self) -> dict[str, str]:
+    def last_rate_limit_headers(self) -> dict[str, str]:
         """Crossref rate-limit headers captured from the most recent response."""
         return dict(self._rate_headers)
 
@@ -168,11 +168,11 @@ class CrossrefSyncClient(BaseApiSyncClient):
         """The beta ``/beta/datacitations`` route (search, iterate, count)."""
         return DataCitationsSyncResource(self)
 
-    #: Only the top-level ``/works`` route is array-class. Everything else —
-    #: single records, scoped ``/.../works`` routes, and all other routes —
-    #: reports the ``polite-single`` pool in Crossref's ``x-api-pool`` header
-    #: (2026-07-21 rate split; see the README and the phase 2 research). The
-    #: beta data citations route reports its own ``datacitations`` pool.
+    #: Only the top-level ``/works`` route is array-class. Everything else,
+    #: single records, scoped ``/.../works`` routes, and all other routes,
+    #: reports the ``polite-single`` pool in Crossref's ``x-api-pool``
+    #: header. The beta data citations route reports its own
+    #: ``datacitations`` pool.
     _TOP_LEVEL_WORKS = re.compile(r"^(/v1)?/works/?$")
 
     def _rate_class(self, request: httpx.Request) -> str:

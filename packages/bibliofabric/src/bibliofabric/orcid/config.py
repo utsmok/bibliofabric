@@ -48,8 +48,3 @@ class OrcidSettings(BaseApiSettings):
     access_token: SecretStr | None = None
     client_id: str | None = None
     client_secret: SecretStr | None = None
-
-
-def get_settings() -> OrcidSettings:
-    """Return the process-wide settings, loaded once from the environment."""
-    return OrcidSettings()

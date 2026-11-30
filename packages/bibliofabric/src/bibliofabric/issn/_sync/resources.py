@@ -358,8 +358,8 @@ class IssnLSyncResource(_RecordsNodeView[IssnLRecord]):
     def download_table(self, dest: Path | str) -> Path:
         """Stream the public ISSN-L table zip to ``dest`` and return the path.
 
-        The table maps every assigned ISSN to its ISSN-L (about 27 MB zipped
-        on 2026-11-28). Read it with :func:`bibliofabric.issn.iter_issn_to_issn_l` or
+        The table maps every assigned ISSN to its ISSN-L (about 27 MB zipped).
+        Read it with :func:`bibliofabric.issn.iter_issn_to_issn_l` or
         :func:`bibliofabric.issn.iter_issn_l_clusters`. The URL follows the client
         ``base_url``, the download sends ``Accept: application/zip``, and the
         body lands in a temporary file that replaces ``dest`` only once it is

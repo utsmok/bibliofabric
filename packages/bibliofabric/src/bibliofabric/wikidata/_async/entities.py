@@ -41,24 +41,27 @@ def redirect_targets(body: Any) -> dict[str, str]:
 
 def split_entities(
     body: Any, ids: Sequence[str]
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Split the ``entities`` of a response into records and ``missing`` stubs.
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
+    """Split the ``entities`` of a response into records, ``missing`` stubs, and omitted ids.
 
-    Both lists follow the order of ``ids``. Ids are resolved through the
-    ``redirects`` member first, because the API keys ``entities`` by the
-    redirect target. Ids absent from the body land in neither list.
+    All three lists follow the order of ``ids``. Ids are resolved through
+    the ``redirects`` member first, because the API keys ``entities`` by the
+    redirect target. Ids absent from the body land in the third list.
     """
     entities = body.get("entities") if isinstance(body, dict) else None
     targets = redirect_targets(body)
     records: list[dict[str, Any]] = []
     missing: list[dict[str, Any]] = []
+    omitted: list[str] = []
     for id in ids:
         record = (
             entities.get(targets.get(id, id)) if isinstance(entities, dict) else None
         )
         if isinstance(record, dict):
             (missing if is_missing(record) else records).append(record)
-    return records, missing
+        else:
+            omitted.append(id)
+    return records, missing, omitted
 
 
 class _EntitySearchView(WikidataResource[EntitySearchResult]):
@@ -370,7 +373,7 @@ class _EntityGetView(WikidataResource[Entity]):
         unwrapper.results(
             body, request=attached_request(response), response=response
         )  # raises on soft errors
-        records, _missing = split_entities(body, chunk)
+        records, _missing, _omitted = split_entities(body, chunk)
         redirected_by_target: dict[str, str] = {
             target: source for source, target in redirect_targets(body).items()
         }
@@ -471,8 +474,9 @@ class _EntityGetView(WikidataResource[Entity]):
                 unwrapper.results(
                     body, request=attached_request(response), response=response
                 )  # raises on soft errors
-                records, stubs = split_entities(body, remaining)
+                records, stubs, omitted = split_entities(body, remaining)
                 unknown.extend(stubs)
+                unknown.extend({"id": id} for id in omitted)
             else:
                 records = []
             if unknown and on_error != "skip":
@@ -509,7 +513,7 @@ class EntitiesResource:
     ``get()``, ``exists()``, ``batch_get()``, and ``iterate_ids()`` read
     entities; ``search()``, ``iterate()``, ``collect()``, and ``first()``
     search them by label and alias. The API answers at most 50 ids per
-    request (``toomanyvalues`` above 50, verified on 2026-11-27), so
+    request (``toomanyvalues`` above 50), so
     :meth:`batch_get` chunks, and :meth:`iterate_ids` walks an unbounded id
     list one chunk at a time, in order. ``count()`` raises
     ``ConfigurationError`` because search answers carry no total, and
@@ -750,8 +754,10 @@ class EntitiesResource:
         """Iterate over many ids, fetching up to 50 per request, in order.
 
         Ids are normalized and deduplicated first. An id the API does not
-        know raises ``NotFoundError``; with ``on_error="skip"`` it is dropped
-        and recorded in ``failures`` instead. ``select``, ``languages``, and
+        know raises ``NotFoundError``; this covers ids the API answers with
+        a ``missing`` stub and ids a successful response omits. With
+        ``on_error="skip"`` such an id is dropped and recorded in
+        ``failures`` instead. ``select``, ``languages``, and
         ``sitefilter`` pass through to ``wbgetentities``. A redirect id
         yields the entity of its target.
         """

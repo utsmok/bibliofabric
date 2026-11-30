@@ -3,7 +3,7 @@
 
 ``Special:EntityData/{id}.{format}`` serves the full entity per format
 without authentication and without the 50-id limit of ``wbgetentities``.
-Verified formats on 2026-11-27: ``json``, ``jsonld``, ``rdf``, ``nt``,
+Served formats: ``json``, ``jsonld``, ``rdf``, ``nt``,
 ``ttl``, ``n3``; ``nquads``, ``trig``, and ``svg`` answer 415. The ``json``
 payload is the same shape as ``wbgetentities``. The ``revision`` parameter
 serves an old revision; an unknown revision answers 404 with an HTML page,

@@ -5,6 +5,7 @@ from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from typing import Any, override
 from urllib.parse import quote
 
+import httpx
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request, validate_model
@@ -213,13 +214,39 @@ class ArticlesResource(EuropePmcResource[Article]):
 
         Sends ``GET`` with ``resultType=lite``, the cheapest record shape.
         ``HEAD`` is not usable because the gateway answers it with 200
-        whether the article exists (checked 2026-11-29).
+        whether the article exists.
         """
         try:
             await self.get(id, result_type="lite")
         except NotFoundError:
             return False
         return True
+
+    @override
+    def _validate(
+        self,
+        data: Any,
+        *,
+        request: httpx.Request | None = None,
+        response: httpx.Response | None = None,
+    ) -> Article:
+        """Validate one record; a miss payload raises ``NotFoundError``.
+
+        Europe PMC answers 200 with an ``errorList`` envelope for an
+        unknown id instead of 404. Such a payload carries none of the keys
+        ``Article`` declares, so it would otherwise surface as a
+        ``ValidationError``.
+        """
+        declared = self._model_keys()
+        if isinstance(data, dict) and declared and not data.keys() & declared:
+            present = ", ".join(sorted(str(key) for key in data)) or "none"
+            raise NotFoundError(
+                "Europe PMC answered no article for this id "
+                f"(payload keys: {present}).",
+                request=request,
+                response=response,
+            )
+        return super()._validate(data, request=request, response=response)
 
     @override
     async def search(

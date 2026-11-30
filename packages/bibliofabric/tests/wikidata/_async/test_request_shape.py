@@ -240,13 +240,28 @@ async def test_iterate_ids_yields_in_order(client, httpx_mock):
     assert last_params(httpx_mock)["ids"] == "Q3|Q1|Q2"
 
 
-async def test_iterate_ids_drops_an_id_absent_from_the_body(client, httpx_mock):
-    """An id the successful body does not mention lands in neither records nor failures."""
+async def test_iterate_ids_raises_for_an_id_absent_from_the_body(client, httpx_mock):
+    """An id the successful body omits raises NotFoundError, like a missing stub."""
     add_entities(client, httpx_mock, [entity("Q1")])
+    with pytest.raises(NotFoundError) as excinfo:
+        async for _ in client.entities.iterate_ids(["Q1", "Q999999999"]):
+            pass
+    assert "Q999999999" in str(excinfo.value)
+
+
+async def test_iterate_ids_skips_an_id_absent_from_the_body(client, httpx_mock):
+    """With on_error="skip", an omitted id is dropped and recorded in failures."""
+    add_entities(client, httpx_mock, [entity("Q1")])
+    failures: list = []
     result = [
-        record.id async for record in client.entities.iterate_ids(["Q1", "Q999999999"])
+        record.id
+        async for record in client.entities.iterate_ids(
+            ["Q1", "Q999999999"], on_error="skip", failures=failures
+        )
     ]
     assert result == ["Q1"]
+    assert [failure.raw for failure in failures] == [{"id": "Q999999999"}]
+    assert isinstance(failures[0], ValidationError)
 
 
 async def test_search_sends_wbsearchentities_defaults(client, httpx_mock):

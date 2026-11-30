@@ -13,12 +13,12 @@ from bibliofabric.paging import QueryDialect
 DOAJ_API_BASE_URL = "https://doaj.org/api/v4"
 
 #: Public CSV export of every DOAJ journal. The route redirects to a file on
-#: Amazon S3 that DOAJ regenerates (about 26 MB and 52 columns on
-#: 2026-11-28). The full journal and article data dumps need an access
+#: Amazon S3 that DOAJ regenerates (about 26 MB and 52 columns). The full
+#: journal and article data dumps need an access
 #: grant from DOAJ and answer 401 otherwise.
 DOAJ_JOURNAL_CSV_URL = "https://doaj.org/csv"
 
-#: The API silently clamps ``pageSize`` to this value (verified 2026-11-27).
+#: The API silently clamps ``pageSize`` to this value.
 DOAJ_MAX_PAGE_SIZE = 50
 
 #: ``pageSize`` default of the API when the parameter is missing.
@@ -32,8 +32,7 @@ DOAJ_ITERATE_PAGE_SIZE = 50
 #: ``(page - 1) * pageSize + pageSize <= 1000`` and rejects anything beyond
 #: with HTTP 400 ("You cannot access results beyond 1000 records"), so
 #: :data:`DOAJ_MAX_OFFSET` (999) caps the start offset of the last full page
-#: and the resource clients keep the whole window inside this record count
-#: (verified 2026-11-27).
+#: and the resource clients keep the whole window inside this record count.
 DOAJ_MAX_RECORDS = 1000
 
 #: Largest start offset of a query, one window short of

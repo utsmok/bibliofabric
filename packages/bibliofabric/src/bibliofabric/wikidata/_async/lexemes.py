@@ -1,7 +1,7 @@
 """Client for the WikibaseLexeme REST API.
 
 The lexeme routes live under ``/w/rest.php/wikibaselexeme/v0`` (the same
-routes under ``wikibase/v1`` answer 404, verified 2026-11-27). Only the
+routes under ``wikibase/v1`` answer 404). Only the
 lexeme entity route exists; per-form and per-sense routes answer
 ``rest-no-match``, so forms and senses come inside the lexeme payload.
 """

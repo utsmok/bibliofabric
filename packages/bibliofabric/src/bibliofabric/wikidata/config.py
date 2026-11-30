@@ -55,7 +55,4 @@ class WikidataSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
     rate_limits: dict[str, float | None] = Field(default_factory=_default_rate_limits)
 
-
-def get_settings() -> WikidataSettings:
-    """Return the process-wide settings, loaded once from the environment."""
-    return WikidataSettings()
+    uniform_pace_clears_rate_limits = True

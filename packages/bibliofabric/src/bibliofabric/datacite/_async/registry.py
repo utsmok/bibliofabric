@@ -316,7 +316,7 @@ class PrefixesResource(DataCiteResource[DataCitePrefix]):
 
         ``client_id`` is required and must be non-empty: without
         ``client-id`` the route ``/prefixes/totals`` answers
-        ``204 No Content`` (verified 2026-11-28), so the method rejects a
+        ``204 No Content``, so the method rejects a
         blank value before sending. A client without prefixes answers an
         empty list.
         """

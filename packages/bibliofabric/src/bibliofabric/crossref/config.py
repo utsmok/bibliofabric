@@ -12,8 +12,7 @@ Pool = Literal["plus", "polite", "public"]
 
 #: Requests per second per rate class for each pool. The beta data
 #: citations route has its own ``datacitations`` class at 3 requests per
-#: second for every caller (``x-rate-limit: 3`` with and without ``mailto``
-#: on 2026-11-28).
+#: second for every caller (``x-rate-limit: 3`` with and without ``mailto``).
 POOL_RATE_LIMITS: dict[Pool, dict[str, float | None]] = {
     "plus": {"single": 50.0, "list": 50.0, "datacitations": 3.0},
     "polite": {"single": 10.0, "list": 3.0, "datacitations": 3.0},
@@ -139,8 +138,3 @@ class CrossrefSettings(BaseApiSettings):
     def _fill_pool_defaults(cls, data: Any) -> Any:
         """Derive ``pool`` from the credentials and apply its pacing defaults."""
         return cls._apply_pool_defaults(data)
-
-
-def get_settings() -> CrossrefSettings:
-    """Return settings loaded from the environment."""
-    return CrossrefSettings()

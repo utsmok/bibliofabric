@@ -56,8 +56,3 @@ class ZenodoSettings(BaseApiSettings):
     """
 
     uniform_pace_clears_rate_limits = True
-
-
-def get_settings() -> ZenodoSettings:
-    """Return the process-wide settings, loaded once from the environment."""
-    return ZenodoSettings()

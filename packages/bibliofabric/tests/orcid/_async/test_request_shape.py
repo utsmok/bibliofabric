@@ -203,6 +203,9 @@ async def test_solr_search_sends_q_and_reads_results(client, httpx_mock):
     httpx_mock.add_response(json=solr_envelope([solr_result("0000-0002-4189-3154")]))
     page = await client.records.search(query="family-name:Kucsko", page_size=2)
     assert page.total == 1
+    assert page.results[0].orcid_id == "0000-0002-4189-3154"
+    assert page.results[0].given_names == "Georg"
+    assert page.results[0].family_names == "Kucsko"
     assert page.results[0].orcid_identifier.path == "0000-0002-4189-3154"
     assert last_params(httpx_mock) == {
         "q": "family-name:Kucsko",

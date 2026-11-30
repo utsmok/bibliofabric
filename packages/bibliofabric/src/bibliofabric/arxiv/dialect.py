@@ -8,8 +8,8 @@ from bibliofabric.paging import QueryDialect
 #: Base URL of the arXiv API. ``/query`` below it is the only read route.
 ARXIV_API_BASE_URL = "https://export.arxiv.org/api"
 
-#: Results per request that the API documentation allows. The live API
-#: answered 3000 on 2026-11-28, but the documented slice size is 2000.
+#: Results per request that the API documentation allows; the documented
+#: slice size is 2000.
 ARXIV_MAX_RESULTS_PER_PAGE = 2000
 
 #: Results one query reaches through ``start`` and ``max_results`` together,

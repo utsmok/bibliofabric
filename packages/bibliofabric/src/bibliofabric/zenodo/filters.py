@@ -47,7 +47,7 @@ def phrase(field: str, value: str) -> str:
 
 
 def community(slug: str) -> str:
-    """Return the ``communities:<slug>`` clause (verified 2026-11-27)."""
+    """Return the ``communities:<slug>`` clause."""
     return term("communities", slug)
 
 

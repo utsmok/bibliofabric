@@ -66,8 +66,3 @@ class OpenAlexSettings(BaseApiSettings):
     )
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
     rate_limits: dict[str, float | None] = Field(default_factory=_default_rate_limits)
-
-
-def get_settings() -> OpenAlexSettings:
-    """Return settings loaded from the environment."""
-    return OpenAlexSettings()

@@ -94,7 +94,7 @@ def unsupported_operation(
 
     Assign it in a :class:`Resource` subclass for an inherited entry
     point the upstream route cannot serve, for example
-    ``search = unsupported_operation("search", use="client.search.search()")``.
+    ``get = unsupported_operation("get", use="search() or iterate()")``.
     The message names the class and the method, and ``use`` when given.
     """
     hint = f" Use {use} instead." if use else ""
@@ -108,7 +108,7 @@ def unsupported_operation(
     return _unsupported
 
 
-async def walk_pages[E](
+async def _walk_pages[E](
     fetch_page: Callable[[str | None], Any],
     validate: Callable[[Any], E | None],
     *,

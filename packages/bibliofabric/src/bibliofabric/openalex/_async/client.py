@@ -110,7 +110,7 @@ class OpenAlexClient(BaseApiClient):
         self._rate_headers: dict[str, str] = {}
 
     @property
-    def _last_rate_limit_headers(self) -> dict[str, str]:
+    def last_rate_limit_headers(self) -> dict[str, str]:
         """``x-ratelimit-*`` headers captured from the most recent response."""
         return dict(self._rate_headers)
 

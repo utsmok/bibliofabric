@@ -19,7 +19,7 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiSyncClient, Page, attached_request, validate_model
-from bibliofabric._sync.resources import walk_pages
+from bibliofabric._sync.resources import _walk_pages
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_doi, normalize_ror
 
@@ -116,7 +116,7 @@ class _RoutesResource:
             ]
             return records, unwrapper.next_cursor(body)
 
-        return walk_pages(fetch_page, _identity, limit=limit)
+        return _walk_pages(fetch_page, _identity, limit=limit)
 
     def _iterate[M: BaseModel](
         self,
@@ -228,7 +228,7 @@ def _preprint_doi(value: str) -> tuple[str, str | None]:
     The content pages (``https://www.biorxiv.org/content/10.1101/...v1``,
     ``...v1.full``, ``...full.pdf``) carry the DOI with page decorations and
     a version suffix. The API answers a version-suffixed DOI with ``DOI not
-    recognizable`` (verified 2026-11-29), so decorations and the suffix are
+    recognizable``, so decorations and the suffix are
     stripped here. ``doi.org`` URLs pass through
     :func:`bibliofabric.ids.normalize_doi` in the callers.
     """

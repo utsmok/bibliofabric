@@ -39,9 +39,4 @@ class ArxivSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
 
 
-def get_settings() -> ArxivSettings:
-    """Return the process-wide settings, loaded once from the environment."""
-    return ArxivSettings()
-
-
 __all__ = ["ArxivSettings", "resolve_settings"]

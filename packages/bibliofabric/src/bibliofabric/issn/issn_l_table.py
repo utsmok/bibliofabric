@@ -10,7 +10,7 @@ The zip holds a readme and two tab-separated files with a header row:
   that links to it, the ISSN-L itself included.
 
 The readers open the zip and stream one file line by line, so memory use
-stays flat for the 2.6 million lines of the 2026-11-28 table.
+stays flat for the 2.6 million lines of the table.
 """
 
 import io

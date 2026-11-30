@@ -123,7 +123,7 @@ class ItemsSyncResource:
         A property or lexeme id raises ``ConfigurationError``: the item
         routes never serve other entity kinds. The ``_fields`` parameter the
         OpenAPI document lists is rejected by the live API with
-        ``invalid-query-parameter`` (verified on 2026-11-27), so full
+        ``invalid-query-parameter``, so full
         payloads are the only option.
         """
         normalized = _item_segment(id)
@@ -140,7 +140,7 @@ class ItemsSyncResource:
     def _term(self, id: str, part: str, language: str) -> RestTermResponse:
         normalized = _item_segment(id)
         # The fallback routes answer 307 when another language serves the
-        # term (verified 2026-11-27), so this request follows redirects.
+        # term, so this request follows redirects.
         response = self._client.request(
             "GET",
             f"{REST_PREFIX}/entities/items/{normalized}/{part}/{language}",

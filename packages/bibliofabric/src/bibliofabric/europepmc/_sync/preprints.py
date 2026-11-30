@@ -7,6 +7,7 @@ from typing import Any, override
 from pydantic import BaseModel
 
 from bibliofabric import OnError
+from bibliofabric._sync.resources import unsupported_operation
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.paging import Page
 
@@ -51,7 +52,17 @@ class PreprintsSyncResource(ArticlesSyncResource):
     (``search``, ``iterate``, ``count``, ``search_post``, ``iterate_post``).
     ``get()`` and ``exists()`` fetch a single preprint through the article
     route with the ``PPR`` source.
+
+    The article sub-routes for references, citations, and full text XML
+    fail on ``PPR`` ids (404 or 500), so ``full_text_xml()``,
+    ``references()``, and ``citations()`` raise
+    :class:`ConfigurationError` before any request. ``supplementary_files``
+    works for a preprint id.
     """
+
+    full_text_xml = unsupported_operation("full_text_xml")
+    references = unsupported_operation("references")
+    citations = unsupported_operation("citations")
 
     @override
     def get(

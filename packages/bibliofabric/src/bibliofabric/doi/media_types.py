@@ -23,8 +23,8 @@ TURTLE = "text/turtle"
 #: returned as text (BibTeX, RIS, XML, formatted citations).
 JSON_MEDIA_TYPES = (CSL_JSON, DATACITE_JSON, SCHEMAORG_JSONLD)
 
-#: Agency availability, checked request by request against one DOI of each
-#: agency on 2026-11-28 (Crossref 10.1038/nature12373, DataCite
+#: Agency availability per DOI of each agency (Crossref
+#: 10.1038/nature12373, DataCite
 #: 10.5281/zenodo.1238808, mEDRA 10.1400/56174). The DOI Foundation page
 #: (https://citation.doi.org/docs.html) lists RIS as missing for mEDRA and
 #: RDF XML and Turtle as served by DataCite; the live answers differ there.

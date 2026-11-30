@@ -1,8 +1,8 @@
 """Pydantic filter models for the ROR API.
 
 Each field maps to one key of the ``filter=key:value`` parameter of the
-organizations route. The keys are the eight ROR documents (verified
-2026-11-27); any other key comes back as a rejected request. Every model
+organizations route. The keys are the eight ROR documents; any other key
+comes back as a rejected request. Every model
 allows extra fields, so filters added upstream stay usable before they land
 here.
 """

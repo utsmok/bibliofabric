@@ -31,6 +31,9 @@ class ExpandedResult(BaseModel):
 class SolrResult(BaseModel):
     """One result of the Solr-compatible ``/search`` route."""
 
+    orcid_id: SafeStr | None = Field(default=None, alias="orcid-id")
+    given_names: SafeStr | None = Field(default=None, alias="given-names")
+    family_names: SafeStr | None = Field(default=None, alias="family-names")
     orcid_identifier: OrcidId | None = Field(default=None, alias="orcid-identifier")
 
     model_config = ConfigDict(extra="allow", populate_by_name=True)

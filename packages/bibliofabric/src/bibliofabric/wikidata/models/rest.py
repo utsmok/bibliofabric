@@ -1,6 +1,6 @@
 """Models for the Wikibase REST API (``/w/rest.php/wikibase/v1``).
 
-Verified against the live API on 2026-11-27. Note that REST entity payloads
+REST entity payloads
 differ from the Action API: labels and descriptions are language-to-string
 maps, aliases are language-to-list-of-strings maps, and statement values wrap
 their content in ``{"type": ..., "content": ...}`` objects.

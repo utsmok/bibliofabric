@@ -1,7 +1,7 @@
 """ISSN validation and normalization helpers.
 
 The Portal routes require the hyphenated uppercase spelling; the compact
-spelling answers 404 (verified 2026-11-27). The client therefore normalizes
+spelling answers 404. The client therefore normalizes
 every identifier with :func:`bibliofabric.ids.normalize_issn` and rejects
 values that fail the check digit before a request is sent.
 """

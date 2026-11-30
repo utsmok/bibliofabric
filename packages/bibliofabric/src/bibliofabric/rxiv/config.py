@@ -37,9 +37,4 @@ class RxivSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
 
 
-def get_settings() -> RxivSettings:
-    """Return the process-wide settings, loaded once from the environment."""
-    return RxivSettings()
-
-
 __all__ = ["RxivSettings", "resolve_settings"]

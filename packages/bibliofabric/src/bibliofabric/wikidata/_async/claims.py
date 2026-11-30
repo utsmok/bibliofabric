@@ -36,8 +36,8 @@ class ClaimsResource:
             id: Entity id (``Q42``) or a URL form.
             property_id: Restrict to one property (``P18``).
             rank: ``"deprecated"``, ``"normal"``, or ``"preferred"``. Any
-                other value makes the API answer ``badvalue`` (verified on
-                2026-11-27), so the type rejects it before a request.
+                other value makes the API answer ``badvalue``, so the type
+                rejects it before a request.
 
         Returns:
             A dict of property id to the :class:`~bibliofabric.wikidata.Claim`

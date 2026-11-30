@@ -5,7 +5,7 @@ from typing import Any
 from urllib.parse import quote
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
-from bibliofabric._async.resources import walk_pages
+from bibliofabric._async.resources import _walk_pages
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 
@@ -78,7 +78,34 @@ class GrantsResource:
             ) or []
             return records, str(page + 1) if records else None
 
-        return walk_pages(fetch_page, lambda record: record, limit=limit)
+        return _walk_pages(fetch_page, lambda record: record, limit=limit)
+
+    async def collect(
+        self, query: str, *, limit: int | None = None
+    ) -> list[GrantRecord]:
+        """Collect ``iterate()`` output into a list, optionally bounded."""
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be non-negative, got {limit}.")
+        return [record async for record in self.iterate(query, limit=limit)]
+
+    async def first(self, query: str) -> GrantRecord | None:
+        """Return the first grant of the search, or ``None`` when there is none."""
+        page = await self.search(query)
+        return page.results[0] if page.results else None
+
+    async def count(self, query: str) -> int:
+        """Return the ``hitCount`` total of the search.
+
+        Raises:
+            ConfigurationError: when the API answers no ``hitCount``.
+        """
+        page = await self.search(query)
+        if page.total is None:
+            raise ConfigurationError(
+                f"{type(self).__name__}.count() cannot report a total: the "
+                "API answered no hitCount for this query."
+            )
+        return page.total
 
     async def _get(
         self, query: str, page: int, params: Mapping[str, Any] | None

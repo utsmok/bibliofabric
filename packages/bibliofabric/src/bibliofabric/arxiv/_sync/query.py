@@ -15,7 +15,7 @@ from bibliofabric import (
     ValidationError,
     attached_request,
 )
-from bibliofabric._sync.resources import walk_pages
+from bibliofabric._sync.resources import _walk_pages
 from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_arxiv
 
@@ -315,7 +315,7 @@ class QuerySyncResource(SyncResource[ArxivEntry]):
                 return fetch_page
 
             yielded = 0
-            for entry in walk_pages(
+            for entry in _walk_pages(
                 make_fetch(chunk),
                 _identity,
                 start="0",

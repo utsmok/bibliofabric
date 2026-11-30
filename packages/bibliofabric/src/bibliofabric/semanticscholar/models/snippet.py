@@ -54,7 +54,7 @@ class SnippetOffset(BaseModel):
     """The character range a snippet covers in its source text.
 
     The published spec answers an object (``{"start": int, "end": int}``);
-    payloads captured during the study carry a two-entry
+    the API also answers a two-entry
     ``[start, end]`` array. Both validate into this model.
     """
 
@@ -87,7 +87,7 @@ class Snippet(BaseModel):
 class SnippetPaper(BaseModel):
     """The minimal paper record attached to a snippet match.
 
-    ``authors`` holds the names as strings on the captured payloads, and
+    ``authors`` holds the names as strings in payloads, and
     also accepts the minimal author objects the published spec types.
     """
 

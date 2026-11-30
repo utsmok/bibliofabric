@@ -14,33 +14,31 @@ ZENODO_API_BASE_URL = "https://zenodo.org/api"
 #: from the client's ``base_url`` host; the constant documents the default.
 ZENODO_OAI_BASE_URL = "https://zenodo.org/oai2d"
 
-#: Largest ``size`` the API accepts without an access token (verified
-#: 2026-11-27; larger values answer HTTP 400). Authenticated callers may
-#: raise it to 100.
+#: Largest ``size`` the API accepts without an access token; larger
+#: values answer HTTP 400. Authenticated callers may raise it to 100.
 ZENODO_MAX_PAGE_SIZE = 25
 
-#: Largest ``size`` for token holders, as documented upstream (not
-#: verified live; no token was available on 2026-11-27).
+#: Largest ``size`` for token holders, as documented upstream.
 ZENODO_MAX_AUTH_PAGE_SIZE = 100
 
 #: Default ``size`` Zenodo answers without a ``size`` parameter.
 ZENODO_DEFAULT_PAGE_SIZE = 25
 
 #: Elasticsearch ``index.max_result_window``; a request whose
-#: ``page * size`` exceeds it answers HTTP 400 (verified 2026-11-27).
+#: ``page * size`` exceeds it answers HTTP 400.
 ZENODO_MAX_RESULT_WINDOW = 10_000
 
-#: Sort options the records search accepts (verified 2026-11-27).
+#: Sort options the records search accepts.
 RECORD_SORT_OPTIONS = frozenset({"bestmatch", "mostrecent", "-mostrecent"})
 
 #: Vocabularies with their own top-level route (``/api/funders`` and so on)
 #: instead of ``/api/vocabularies/{name}``, where the same names answer no
-#: entries (verified 2026-11-28: 758 funders match ``european``, and the
+#: entries (758 funders match ``european``, and the
 #: awards hold 3.5 million entries).
 TOP_LEVEL_VOCABULARIES = frozenset({"affiliations", "awards", "funders", "subjects"})
 
 #: Export formats of ``/records/{id}/export/{format}``, each answered 200
-#: with its own media type on 2026-11-28. ``ris`` and ``xml`` answer 404.
+#: with its own media type. ``ris`` and ``xml`` answer 404.
 RECORD_EXPORT_FORMATS = frozenset(
     {
         "bibtex",
@@ -63,7 +61,7 @@ ZENODO_SEARCH_RATE_CLASS = "search"
 
 #: Requests per second that callers without a token get on the search
 #: routes: the 31st request in a minute answers 429 ``30 per 1 minute``.
-#: Every other route allows 133 per minute (verified 2026-11-28).
+#: Every other route allows 133 per minute.
 ZENODO_SEARCH_REQUESTS_PER_SECOND = 0.5
 
 ZENODO_DIALECT = QueryDialect(
@@ -100,7 +98,7 @@ ZENODO_DIALECT_AUTHED = QueryDialect(
 def dialect_for(api_token: str | None) -> QueryDialect:
     """Return the query dialect for a caller with or without a token.
 
-    Without a token the page size caps at 25 (verified 2026-11-27); with a
+    Without a token the page size caps at 25; with a
     token the client allows the documented 100.
     """
     return ZENODO_DIALECT_AUTHED if api_token else ZENODO_DIALECT

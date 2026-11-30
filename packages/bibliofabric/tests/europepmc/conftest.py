@@ -116,6 +116,21 @@ def core_record(record_id: str = "23903748", **fields) -> dict:
     return record
 
 
+def miss_envelope(record_id: str = "99999999", source: str = "MED") -> dict:
+    """The 200 envelope Europe PMC answers for an unknown article id.
+
+    The real payload carries an ``errorList`` and no ``result`` record.
+    """
+    return {
+        "version": "6.9",
+        "hitCount": 0,
+        "errorList": {
+            "errorCode": "ARTICLE_NOT_FOUND_ERROR",
+            "errorMessage": f"No articles found for id {source}/{record_id}",
+        },
+    }
+
+
 def list_envelope(
     records: list,
     *,

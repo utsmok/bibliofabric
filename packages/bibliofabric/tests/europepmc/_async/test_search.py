@@ -4,10 +4,16 @@ from typing import Any
 
 import pytest
 
-from bibliofabric import APIError, ConfigurationError, ValidationError
+from bibliofabric import APIError, ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.europepmc import Article
 
-from ..conftest import core_record, lite_record, load_fixture, search_envelope
+from ..conftest import (
+    core_record,
+    lite_record,
+    load_fixture,
+    miss_envelope,
+    search_envelope,
+)
 
 
 async def test_search_sends_europepmc_params(httpx_mock, client):
@@ -276,6 +282,34 @@ async def test_preprints_get_accepts_prefixed_and_url_ids(httpx_mock, client, id
 async def test_preprints_get_rejects_another_source(client):
     with pytest.raises(ConfigurationError, match="client.articles.get"):
         await client.preprints.get("MED:23903748")
+
+
+async def test_get_unknown_id_raises_not_found_on_200(httpx_mock, client):
+    """A 200 miss envelope (``errorList``, no record) raises NotFoundError."""
+    httpx_mock.add_response(json=miss_envelope())
+    with pytest.raises(NotFoundError, match="no article"):
+        await client.articles.get("MED:99999999")
+
+
+async def test_exists_is_false_on_200_miss_envelope(httpx_mock, client):
+    httpx_mock.add_response(json=miss_envelope())
+    assert await client.articles.exists("MED:99999999") is False
+
+
+async def test_preprints_get_unknown_id_raises_not_found_on_200(httpx_mock, client):
+    httpx_mock.add_response(json=miss_envelope())
+    with pytest.raises(NotFoundError, match="no article"):
+        await client.preprints.get("PPR9999999")
+
+
+async def test_preprints_inherited_routes_are_guarded(httpx_mock, client):
+    with pytest.raises(ConfigurationError, match="full_text_xml"):
+        await client.preprints.full_text_xml("PPR1380554")
+    with pytest.raises(ConfigurationError, match="references"):
+        await client.preprints.references("PPR1380554")
+    with pytest.raises(ConfigurationError, match="citations"):
+        await client.preprints.citations("PPR1380554")
+    assert httpx_mock.get_requests() == []
 
 
 async def test_preprints_exists_is_false_on_404(httpx_mock, client):

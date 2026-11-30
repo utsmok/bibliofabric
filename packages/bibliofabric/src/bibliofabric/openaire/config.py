@@ -47,8 +47,3 @@ class OpenAireSettings(BaseApiSettings):
 
     # The Scholexplorer host sends no rate-limit headers, so self-throttle.
     scholix_max_requests_per_second: float | None = 1.0
-
-
-def get_settings() -> OpenAireSettings:
-    """Return the process-wide settings instance, loaded from the environment."""
-    return OpenAireSettings()

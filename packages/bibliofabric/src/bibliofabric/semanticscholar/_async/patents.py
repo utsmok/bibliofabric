@@ -17,7 +17,7 @@ from .resources import SemanticScholarResource, fetch_list_page
 class PatentsResource(SemanticScholarResource[Patent]):
     """Client for the ``/patent`` routes.
 
-    The routes answered without an API key on 2026-11-28. ``get``,
+    The routes work without an API key. ``get``,
     ``search``, ``iterate``, ``collect``, ``first``, ``count``, and
     ``exists`` come from the resource base; ``select`` names the returned
     fields and travels as the API's ``fields`` parameter, and ``page_size``

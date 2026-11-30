@@ -29,7 +29,7 @@ SPARQL_PATH = "sparql"
 """Path of the SPARQL endpoint on ``query.wikidata.org``."""
 
 #: Maximum number of ids per ``wbgetentities`` request. The API answers
-#: ``toomanyvalues`` above 50 (verified on 2026-11-27).
+#: ``toomanyvalues`` above 50.
 MAX_IDS_PER_REQUEST = 50
 
 #: Maximum number of results per ``wbsearchentities`` request.

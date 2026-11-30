@@ -13,7 +13,7 @@ ISSN_PORTAL_BASE_URL = "https://portal.issn.org"
 
 #: The public ISSN-L table: a zip with a readme and two tab-separated files,
 #: ``<date>.ISSN-to-ISSN-L.txt`` and ``<date>.ISSN-L-to-ISSN.txt`` (about
-#: 27 MB zipped and 2.6 million ISSNs on 2026-11-28). The file names carry
+#: 27 MB zipped and 2.6 million ISSNs). The file names carry
 #: the date of the export.
 ISSN_L_TABLE_PATH = "public/issnltables.zip"
 ISSN_L_TABLE_URL = f"{ISSN_PORTAL_BASE_URL}/{ISSN_L_TABLE_PATH}"
@@ -22,25 +22,24 @@ ISSN_L_TABLE_URL = f"{ISSN_PORTAL_BASE_URL}/{ISSN_L_TABLE_PATH}"
 RECORD_PATH_PREFIX = "resource"
 
 #: The portal serves JSON-LD only under these route prefixes; other
-#: ``/resource`` prefixes (for example ``ISSN-H``) answer HTML only (verified
-#: 2026-11-27).
+#: ``/resource`` prefixes (for example ``ISSN-H``) answer HTML only.
 JSON_LD_ROUTES = frozenset({"ISSN", "ISSN-L"})
 
-#: Page sizes the search form offers (2026-11-27).
+#: Page sizes the search form offers.
 SEARCH_PAGE_SIZES = (20, 30, 50, 100)
 
-#: ``sort_field`` values the search form offers (2026-11-27). The value for
+#: ``sort_field`` values the search form offers. The value for
 #: relevance contains a space and travels URL-encoded.
 SEARCH_SORT_FIELDS = ("search score", "title", "country", "issn")
 
 #: ``sort_order`` values accepted next to ``sort_field``.
 SEARCH_SORT_ORDERS = ("asc", "desc")
 
-#: Values of the ``partner_repositories`` checkboxes (2026-11-27).
+#: Values of the ``partner_repositories`` checkboxes.
 PARTNER_REPOSITORIES = frozenset({"kee", "roa", "tra"})
 
 #: Values of the ``category`` filter checkbox seen in search results
-#: (``reg`` labels a confirmed record; 2026-11-27).
+#: (``reg`` labels a confirmed record).
 SEARCH_CATEGORIES = frozenset({"reg"})
 
 #: Default page size of the search result list.
@@ -57,7 +56,7 @@ DEFAULT_LTWA_PAGE_SIZE = 20
 
 #: Page sizes the Title Word Abbreviation table serves; the values are the
 #: ones its form offers. Any other value makes the Portal answer a page
-#: with an error alert and no rows (verified 2026-11-29).
+#: with an error alert and no rows.
 LTWA_PAGE_SIZES = (20, 30, 50, 100)
 
 #: Dialect for the single-node JSON-LD record routes, which have no listing.

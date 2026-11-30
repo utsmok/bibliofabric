@@ -4,7 +4,7 @@
 parameters. The resource-client base that consumes these constants lives in
 :mod:`bibliofabric.datacite._async.resources` (its sync twin is generated from it).
 
-Verified against the live API and the DataCite reference on 2026-11-28:
+Behavior notes:
 
 - The default page size is 25; ``page[size]`` accepts 0 to 1000.
 - Numbered paging (``page[number]``) can reach the first 10,000 records of a
