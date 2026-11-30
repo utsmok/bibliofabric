@@ -48,13 +48,10 @@ secrets.env
 # Local agent tooling and workspaces
 .roborev/
 /packages/*/.agents/
+/.trash/
 
-# One-off analysis data and output (openaire pulls, marimo sessions)
+# One-off analysis data and output
 reference/
 data/
 output/
-aireloom_analysis.db
-openaire_analysis.db
-.marimo/
-__marimo__/
 *.session

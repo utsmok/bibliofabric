@@ -35,7 +35,7 @@ jobs:
         run: uv sync --locked --all-packages --all-groups
 
       - name: Generate sync test twins
-        run: uv run python scripts/unasync.py
+        run: uv run python scripts/unasync.py --tests-only
 
       - name: Lint with ruff
         run: uv run ruff check
