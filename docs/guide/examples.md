@@ -284,3 +284,58 @@ this page.
 |---|---|---|
 | `quickstart.py` | A keyword search page, an organisation-filtered count, one RAiD by handle, a prefix listing, and the service point directory | None |
 | `sync_quickstart.py` | A first sync with `sources.syncFrom`, then the `updatedSince` diff of the same window | None |
+
+## NSF Award Search
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One award by number, a filtered search page with the display-capped total, and facet buckets for the same query | None |
+| `export_years.py` | The export file list, the smallest year zip downloaded, and its first award records | None |
+
+## Mir@bel
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A title by ISSN, the journal history behind it, a publisher by id, online accesses for an ISSN, and the taxonomy size | None |
+| `sync_quickstart.py` | The same title and journal lookups plus one search window, without asyncio | None |
+
+## MeSH
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | Descriptor label lookups, allowed qualifiers, one record, and a SPARQL query | None |
+| `sync_quickstart.py` | The same lookups without asyncio, plus a details overview and a SPARQL query in CSV | None |
+
+## Lobid-GND
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One GND record, a search with an entity type filter, a bounded iteration, suggestions, and a small JSONL bulk download | None |
+| `reconcile_names.py` | A list of names matched against the GND reconciliation service | None |
+
+## Identifiers.org
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A resolved curie with its best provider, a reverse resolution, a namespace by prefix, the resources of one namespace, usage counts, and the snapshot namespace count | None |
+| `sync_quickstart.py` | The same calls without asyncio | None |
+
+## CodeMeta and CFF
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A summary of a codemeta.json and a CITATION.cff, from the bundled fixtures or from a directory you pass | None, the parsers run offline |
+
+## HK-dir kanalregister
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A journal by table id with its level, the publisher list, a title search, and the per-year levels of one journal | None |
+| `snapshot.py` | One line per table: row and byte counts of all four downloaded bulk-csv tables | None |
+
+## Signposting
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The signposting of a Dataverse dataset DOI and a Zenodo record landing page, with the link set document | None |
+| `sync_quickstart.py` | The same for a Zenodo record with the sync client | None |

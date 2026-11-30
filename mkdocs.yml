@@ -270,6 +270,38 @@ nav:
           - Quick start: raid/index.md
           - Upstream quirks: raid/upstream-quirks.md
           - API reference: raid/reference.md
+      - NSF Award Search:
+          - Quick start: nsfawards/index.md
+          - Upstream quirks: nsfawards/upstream-quirks.md
+          - API reference: nsfawards/reference.md
+      - Mir@bel:
+          - Quick start: mirabel/index.md
+          - Upstream quirks: mirabel/upstream-quirks.md
+          - API reference: mirabel/reference.md
+      - MeSH:
+          - Quick start: mesh/index.md
+          - Upstream quirks: mesh/upstream-quirks.md
+          - API reference: mesh/reference.md
+      - Lobid-GND:
+          - Quick start: lobidgnd/index.md
+          - Upstream quirks: lobidgnd/upstream-quirks.md
+          - API reference: lobidgnd/reference.md
+      - Identifiers.org:
+          - Quick start: identifiersdotorg/index.md
+          - Upstream quirks: identifiersdotorg/upstream-quirks.md
+          - API reference: identifiersdotorg/reference.md
+      - CodeMeta and CFF:
+          - Quick start: codemeta/index.md
+          - Upstream quirks: codemeta/upstream-quirks.md
+          - API reference: codemeta/reference.md
+      - HK-dir kanalregister:
+          - Quick start: hkdir/index.md
+          - Upstream quirks: hkdir/upstream-quirks.md
+          - API reference: hkdir/reference.md
+      - Signposting:
+          - Quick start: signposting/index.md
+          - Upstream quirks: signposting/upstream-quirks.md
+          - API reference: signposting/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

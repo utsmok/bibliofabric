@@ -1,0 +1,283 @@
+{
+  "@context" : "https://lobid.org/gnd/context.jsonld",
+  "id" : "https://lobid.org/gnd/search?q=preferredName%3ATwain&filter=type%3APerson&size=1&format=json",
+  "totalItems" : 4,
+  "member" : [ {
+    "professionOrOccupation" : [ {
+      "id" : "https://d-nb.info/gnd/4051246-0",
+      "label" : "Sängerin"
+    }, {
+      "id" : "https://d-nb.info/gnd/4032010-8",
+      "label" : "Komponistin"
+    }, {
+      "id" : "https://d-nb.info/gnd/4170818-0",
+      "label" : "Musikerin"
+    } ],
+    "placeOfBirth" : [ {
+      "id" : "https://d-nb.info/gnd/4119122-5",
+      "label" : "Windsor (Ontario)"
+    } ],
+    "earlierNameOfThePerson" : [ {
+      "forename" : [ "Eilleen Regina" ],
+      "surname" : [ "Edwards" ],
+      "type" : "EarlierNameOfThePerson"
+    } ],
+    "gender" : [ {
+      "id" : "https://d-nb.info/standards/vocab/gnd/gender#female",
+      "label" : "Weiblich"
+    } ],
+    "dateOfBirth" : [ "1965" ],
+    "variantNameEntityForThePerson" : [ {
+      "forename" : [ "Eilleen" ],
+      "surname" : [ "Edwards" ]
+    }, {
+      "forename" : [ "Eilleen Shania" ],
+      "surname" : [ "Twain" ]
+    }, {
+      "forename" : [ "Eilleen Regina" ],
+      "surname" : [ "Edwards" ]
+    }, {
+      "forename" : [ "Eileen" ],
+      "surname" : [ "Twain" ]
+    }, {
+      "personalName" : [ "Shania" ]
+    }, {
+      "forename" : [ "Eilleen" ],
+      "surname" : [ "Twain" ]
+    } ],
+    "familialRelationship" : [ {
+      "id" : "https://d-nb.info/gnd/13529634X",
+      "label" : "Lange, Robert John"
+    } ],
+    "type" : [ "DifferentiatedPerson", "Person", "AuthorityResource" ],
+    "@context" : "https://lobid.org/gnd/context.jsonld",
+    "gndSubjectCategory" : [ {
+      "id" : "https://d-nb.info/standards/vocab/gnd/gnd-sc#14.4p",
+      "label" : "Personen zu Musik"
+    } ],
+    "oldAuthorityNumber" : [ "(DE-588a)121570924", "(DE-588c)4568948-9", "(DE-588a)135021820", "(DE-101c)310711827" ],
+    "geographicAreaCode" : [ {
+      "id" : "https://d-nb.info/standards/vocab/gnd/geographic-area-code#XA-CH",
+      "label" : "Schweiz"
+    }, {
+      "id" : "https://d-nb.info/standards/vocab/gnd/geographic-area-code#XD-CA",
+      "label" : "Kanada"
+    } ],
+    "biographicalOrHistoricalInformation" : [ "Kanadische Country- und Pop-Musikerin" ],
+    "describedBy" : {
+      "descriptionLevel" : {
+        "id" : "https://d-nb.info/standards/vocab/gnd/description-level#1",
+        "label" : "Katalogisierungslevel 1"
+      },
+      "dctCreator" : {
+        "id" : "https://ld.zdb-services.de/resource/organisations/DE-12",
+        "label" : "https://ld.zdb-services.de/resource/organisations/DE-12"
+      },
+      "license" : {
+        "id" : "http://creativecommons.org/publicdomain/zero/1.0/",
+        "label" : "http://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "dateModified" : "2026-03-10T10:32:36.000",
+      "id" : "https://d-nb.info/gnd/121570924/about",
+      "maintainer" : {
+        "id" : "https://ld.zdb-services.de/resource/organisations/DE-12",
+        "label" : "https://ld.zdb-services.de/resource/organisations/DE-12"
+      }
+    },
+    "gndIdentifier" : "121570924",
+    "id" : "https://d-nb.info/gnd/121570924",
+    "preferredName" : "Twain, Shania",
+    "wikipedia" : [ {
+      "id" : "https://de.wikipedia.org/wiki/Shania_Twain",
+      "label" : "https://de.wikipedia.org/wiki/Shania_Twain"
+    } ],
+    "variantName" : [ "Twain, Eileen", "Shania", "Edwards, Eilleen", "Twain, Eilleen", "Edwards, Eilleen Regina", "Twain, Eilleen Shania" ],
+    "playedInstrument" : [ {
+      "id" : "https://d-nb.info/gnd/4156941-6",
+      "label" : "Singstimme"
+    } ],
+    "preferredNameEntityForThePerson" : {
+      "forename" : [ "Shania" ],
+      "surname" : [ "Twain" ]
+    },
+    "homepage" : [ {
+      "id" : "http://www.shaniatwain.com",
+      "label" : "http://www.shaniatwain.com"
+    } ],
+    "sameAs" : [ {
+      "id" : "http://id.loc.gov/rwo/agents/no95055361",
+      "collection" : {
+        "icon" : "http://www.loc.gov/favicon.ico",
+        "name" : "NACO Authority File",
+        "publisher" : "Library of Congress",
+        "id" : "http://www.wikidata.org/entity/Q13219454",
+        "abbr" : "LC"
+      }
+    }, {
+      "id" : "http://viaf.org/viaf/84967199",
+      "collection" : {
+        "icon" : "http://viaf.org/viaf/images/viaf.ico",
+        "name" : "Virtual International Authority File (VIAF)",
+        "publisher" : "OCLC",
+        "id" : "http://www.wikidata.org/entity/Q54919",
+        "abbr" : "VIAF"
+      }
+    }, {
+      "id" : "http://www.wikidata.org/entity/Q131433",
+      "collection" : {
+        "icon" : "https://www.wikidata.org/static/favicon/wikidata.ico",
+        "name" : "Wikidata",
+        "publisher" : "Wikimedia Foundation Inc.",
+        "id" : "http://www.wikidata.org/entity/Q2013",
+        "abbr" : "WIKIDATA"
+      }
+    }, {
+      "collection" : {
+        "name" : "Gemeinsame Normdatei (GND) im Katalog der Deutschen Nationalbibliothek",
+        "icon" : "https://www.dnb.de/SiteGlobals/Frontend/DNBWeb/Images/favicon.png?__blob=normal&v=4",
+        "publisher" : "Deutsche Nationalbibliothek",
+        "id" : "http://www.wikidata.org/entity/Q36578",
+        "abbr" : "DNB"
+      },
+      "id" : "https://d-nb.info/gnd/121570924/about"
+    }, {
+      "id" : "https://dbpedia.org/resource/Shania_Twain",
+      "collection" : {
+        "id" : "https://dbpedia.org"
+      }
+    }, {
+      "collection" : {
+        "name" : "Wikipedia (Deutsch)",
+        "icon" : "https://de.wikipedia.org/static/favicon/wikipedia.ico",
+        "publisher" : "Wikimedia Foundation Inc.",
+        "id" : "http://www.wikidata.org/entity/Q48183",
+        "abbr" : "dewiki"
+      },
+      "id" : "https://de.wikipedia.org/wiki/Shania_Twain"
+    }, {
+      "collection" : {
+        "name" : "Wikipedia (English)",
+        "icon" : "https://en.wikipedia.org/static/favicon/wikipedia.ico",
+        "publisher" : "Wikimedia Foundation Inc.",
+        "id" : "http://www.wikidata.org/entity/Q328",
+        "abbr" : "enwiki"
+      },
+      "id" : "https://en.wikipedia.org/wiki/Shania_Twain"
+    }, {
+      "id" : "https://isni.org/isni/0000000115765717",
+      "collection" : {
+        "id" : "https://isni.org"
+      }
+    } ],
+    "depiction" : [ {
+      "copyrighted" : true,
+      "license" : [ {
+        "attributionRequired" : true,
+        "name" : "Creative Commons Attribution-Share Alike 2.0",
+        "id" : "https://creativecommons.org/licenses/by-sa/2.0",
+        "abbr" : "CC BY-SA 2.0"
+      } ],
+      "thumbnail" : "https://commons.wikimedia.org/wiki/Special:FilePath/ShaniaTwainJune2011.jpg?width=270",
+      "creatorName" : [ "Katherine Brock" ],
+      "publisher" : "Wikimedia Commons",
+      "id" : "https://commons.wikimedia.org/wiki/Special:FilePath/ShaniaTwainJune2011.jpg",
+      "creditText" : [ "https://flickr.com/photos/kathrinebrock/5837980749/" ],
+      "url" : "https://commons.wikimedia.org/wiki/File:ShaniaTwainJune2011.jpg?uselang=de"
+    } ]
+  } ],
+  "aggregation" : {
+    "gndSubjectCategory.id" : [ {
+      "key" : "https://d-nb.info/standards/vocab/gnd/gnd-sc#12.2p",
+      "label" : "Personen zu Literaturgeschichte (Schriftsteller)",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/standards/vocab/gnd/gnd-sc#14.4p",
+      "label" : "Personen zu Musik",
+      "doc_count" : 1
+    } ],
+    "professionOrOccupation.id" : [ {
+      "key" : "https://d-nb.info/gnd/4013091-5",
+      "label" : "Drucker",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/gnd/4028781-6",
+      "label" : "Journalist",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/gnd/4032010-8",
+      "label" : "Komponistin",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/gnd/4036380-6",
+      "label" : "Lotse",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/gnd/4051246-0",
+      "label" : "Sängerin",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/gnd/4053309-8",
+      "label" : "Schriftsteller",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/gnd/4053311-6",
+      "label" : "Schriftstellerin",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/gnd/4055409-0",
+      "label" : "Soldat",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/gnd/4170818-0",
+      "label" : "Musikerin",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/gnd/4372438-3",
+      "label" : "Übersetzerin",
+      "doc_count" : 1
+    } ],
+    "geographicAreaCode.id" : [ {
+      "key" : "https://d-nb.info/standards/vocab/gnd/geographic-area-code#XD-US",
+      "label" : "USA",
+      "doc_count" : 2
+    }, {
+      "key" : "https://d-nb.info/standards/vocab/gnd/geographic-area-code#XA-CH",
+      "label" : "Schweiz",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/standards/vocab/gnd/geographic-area-code#XA-RO",
+      "label" : "Rumänien",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/standards/vocab/gnd/geographic-area-code#XD-CA",
+      "label" : "Kanada",
+      "doc_count" : 1
+    }, {
+      "key" : "https://d-nb.info/standards/vocab/gnd/geographic-area-code#ZZ",
+      "label" : "Land unbekannt",
+      "doc_count" : 1
+    } ],
+    "dateOfBirth" : [ {
+      "key" : "1835-11-30",
+      "label" : "1835-11-30",
+      "doc_count" : 1
+    }, {
+      "key" : "1965",
+      "label" : "1965",
+      "doc_count" : 1
+    }, {
+      "key" : "1981",
+      "label" : "1981",
+      "doc_count" : 1
+    } ],
+    "type" : [ {
+      "key" : "DifferentiatedPerson",
+      "label" : "Individualisierte Person",
+      "doc_count" : 4
+    }, {
+      "key" : "Person",
+      "label" : "Person",
+      "doc_count" : 4
+    } ]
+  }
+}

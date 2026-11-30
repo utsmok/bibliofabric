@@ -54,9 +54,17 @@ SECTION_DIRS = {
     "Gateway to Research": "ukrigtr",
     "CORE": "core",
     "RAiD": "raid",
+    "NSF Award Search": "nsfawards",
+    "Mir@bel": "mirabel",
+    "MeSH": "mesh",
+    "Lobid-GND": "lobidgnd",
+    "Identifiers.org": "identifiersdotorg",
+    "CodeMeta and CFF": "codemeta",
+    "HK-dir kanalregister": "hkdir",
+    "Signposting": "signposting",
 }
 
-CLIENT_COUNT = 32
+CLIENT_COUNT = 40
 _MODULE_ROW = re.compile(r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z]+)`")
 
 

@@ -1,0 +1,42 @@
+[
+ {
+  "revueid": 15,
+  "themes": [
+   {
+    "id": 2,
+    "parentid": 81,
+    "nom": "Cultures et sociétés"
+   },
+   {
+    "id": 4,
+    "parentid": 2,
+    "nom": "Démographie, populations"
+   }
+  ]
+ },
+ {
+  "revueid": 71,
+  "themes": [
+   {
+    "id": 54,
+    "parentid": 81,
+    "nom": "Science politique, droit et vie publique"
+   },
+   {
+    "id": 7,
+    "parentid": 2,
+    "nom": "Information-communication"
+   },
+   {
+    "id": 51,
+    "parentid": 47,
+    "nom": "Langues, linguistique"
+   },
+   {
+    "id": 62,
+    "parentid": 54,
+    "nom": "Sciences politiques"
+   }
+  ]
+ }
+]

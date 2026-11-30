@@ -78,8 +78,8 @@ standards as reusable protocol adapters:
 | Standard | Specification | Wire Format | Role in Stack | Target Layer | Priority |
 |---|---|---|---|---|---|
 | OAI-PMH | [openarchives.org/pmh](https://www.openarchives.org/pmh/) | XML (`resumptionToken` cursors) | Universal fallback metadata harvester for institutional repos, EarthArXiv, PhilArchive, arXiv bulk. | Shared `bibliofabric` XML harvester mixin | Tier 2 |
-| FAIR Signposting | [signposting.org](https://signposting.org) | HTTP `HEAD` / `Link` headers (`cite-as`, `author`, `describedby`, `license`) | Discover canonical PIDs, authors, licenses, and machine-readable metadata URLs on any scholarly landing page. | Shared `bibliofabric` `Link`-header helper | Tier 2 |
-| CodeMeta & `CITATION.cff` | [codemeta.github.io](https://codemeta.github.io)<br>[citation-file-format.github.io](https://citation-file-format.github.io) | JSON-LD (`codemeta.json`) & YAML (`CITATION.cff`) | Parse intrinsic software citation metadata directly from GitHub/GitLab, Zenodo, or Software Heritage archives. | Canonical fusion `Software` entity parsers | Tier 2 |
+| FAIR Signposting | [signposting.org](https://signposting.org) | HTTP `HEAD` / `Link` headers (`cite-as`, `author`, `describedby`, `license`) | Discover canonical PIDs, authors, licenses, and machine-readable metadata URLs on any scholarly landing page. | Built in `bibliofabric.signposting` | P0 (Existing) |
+| CodeMeta & `CITATION.cff` | [codemeta.github.io](https://codemeta.github.io)<br>[citation-file-format.github.io](https://citation-file-format.github.io) | JSON-LD (`codemeta.json`) & YAML (`CITATION.cff`) | Parse intrinsic software citation metadata directly from GitHub/GitLab, Zenodo, or Software Heritage archives. | Built in `bibliofabric.codemeta` | P0 (Existing) |
 | COAR Notify | [coar-notify.net](https://coar-notify.net) | Linked Data Notifications / ActivityStreams 2.0 | Link preprints, peer reviews, overlay journals, and Software Heritage deposits via standardized event payloads. | Canonical fusion event/relation adapter | Tier 2 |
 
 ## Integrity, impact and provenance

@@ -1,0 +1,85 @@
+{
+  "@id": "http://id.nlm.nih.gov/mesh/D000001",
+  "@type": "http://id.nlm.nih.gov/mesh/vocab#TopicalDescriptor",
+  "identifier": "D000001",
+  "label": {
+    "@language": "en",
+    "@value": "Calcimycin"
+  },
+  "dateIntroduced": "1984-01-01",
+  "http://id.nlm.nih.gov/mesh/vocab#active": true,
+  "allowableQualifier": [
+    "http://id.nlm.nih.gov/mesh/Q000097",
+    "http://id.nlm.nih.gov/mesh/Q000493"
+  ],
+  "treeNumber": [
+    "http://id.nlm.nih.gov/mesh/D02.355.291.933.125",
+    "http://id.nlm.nih.gov/mesh/D02.540.576.625.125"
+  ],
+  "previousIndexing": [
+    {
+      "@language": "en",
+      "@value": "Carboxylic Acids (1973-1974)"
+    }
+  ],
+  "@context": {
+    "allowableQualifier": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#allowableQualifier",
+      "@type": "@id"
+    },
+    "lastUpdated": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#lastUpdated",
+      "@type": "http://www.w3.org/2001/XMLSchema#date"
+    },
+    "treeNumber": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#treeNumber",
+      "@type": "@id"
+    },
+    "active": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#active",
+      "@type": "http://www.w3.org/2001/XMLSchema#boolean"
+    },
+    "pharmacologicalAction": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#pharmacologicalAction",
+      "@type": "@id"
+    },
+    "broaderDescriptor": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#broaderDescriptor",
+      "@type": "@id"
+    },
+    "publicMeSHNote": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#publicMeSHNote"
+    },
+    "identifier": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#identifier"
+    },
+    "previousIndexing": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#previousIndexing"
+    },
+    "concept": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#concept",
+      "@type": "@id"
+    },
+    "onlineNote": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#onlineNote"
+    },
+    "label": {
+      "@id": "http://www.w3.org/2000/01/rdf-schema#label"
+    },
+    "preferredTerm": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#preferredTerm",
+      "@type": "@id"
+    },
+    "dateIntroduced": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#dateIntroduced",
+      "@type": "http://www.w3.org/2001/XMLSchema#date"
+    },
+    "preferredConcept": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#preferredConcept",
+      "@type": "@id"
+    },
+    "historyNote": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#historyNote"
+    }
+  }
+}

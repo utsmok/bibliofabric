@@ -1,0 +1,56 @@
+{
+ "_embedded": {
+  "locations": [
+   {
+    "countryName": "Afghanistan",
+    "created": "2019-06-11T14:15:03.901+00:00",
+    "_links": {
+     "self": {
+      "href": "https://registry.api.identifiers.org/restApi/locations/AF"
+     },
+     "location": {
+      "href": "https://registry.api.identifiers.org/restApi/locations/AF"
+     }
+    }
+   },
+   {
+    "countryName": "Albania",
+    "created": "2019-06-11T14:15:04.225+00:00",
+    "_links": {
+     "self": {
+      "href": "https://registry.api.identifiers.org/restApi/locations/AL"
+     },
+     "location": {
+      "href": "https://registry.api.identifiers.org/restApi/locations/AL"
+     }
+    }
+   }
+  ]
+ },
+ "_links": {
+  "first": {
+   "href": "https://registry.api.identifiers.org/restApi/locations?page=0&size=2"
+  },
+  "self": {
+   "href": "https://registry.api.identifiers.org/restApi/locations?page=0&size=2"
+  },
+  "next": {
+   "href": "https://registry.api.identifiers.org/restApi/locations?page=1&size=2"
+  },
+  "last": {
+   "href": "https://registry.api.identifiers.org/restApi/locations?page=121&size=2"
+  },
+  "profile": {
+   "href": "https://registry.api.identifiers.org/restApi/profile/locations"
+  },
+  "search": {
+   "href": "https://registry.api.identifiers.org/restApi/locations/search"
+  }
+ },
+ "page": {
+  "size": 2,
+  "totalElements": 243,
+  "totalPages": 122,
+  "number": 0
+ }
+}

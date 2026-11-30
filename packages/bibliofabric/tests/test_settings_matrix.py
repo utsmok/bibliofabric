@@ -31,9 +31,15 @@ from bibliofabric.europepmc import EuropePmcSettings
 from bibliofabric.figshare import FigshareSettings
 from bibliofabric.gleif import GleifSettings
 from bibliofabric.hal import HalSettings
+from bibliofabric.hkdir import HkdirSettings
+from bibliofabric.identifiersdotorg import IdentifiersDotOrgSettings
 from bibliofabric.inspirehep import InspireHepSettings
 from bibliofabric.issn import IssnSettings
+from bibliofabric.lobidgnd import LobidGndSettings
+from bibliofabric.mesh import MeshSettings
+from bibliofabric.mirabel import MirabelSettings
 from bibliofabric.nihreporter import NihReporterSettings
+from bibliofabric.nsfawards import NsfAwardsSettings
 from bibliofabric.openaire import OpenAireSettings
 from bibliofabric.openalex import OpenAlexSettings
 from bibliofabric.opencitations import OpenCitationsSettings
@@ -44,6 +50,7 @@ from bibliofabric.raid import RaidSettings
 from bibliofabric.ror import RorSettings
 from bibliofabric.rxiv import RxivSettings
 from bibliofabric.semanticscholar import SemanticScholarSettings
+from bibliofabric.signposting import SignpostingSettings
 from bibliofabric.softwareheritage import SoftwareHeritageSettings
 from bibliofabric.ukrigtr import UkriGtrSettings
 from bibliofabric.wikidata import WikidataSettings
@@ -101,6 +108,13 @@ CASES = [
     SettingsCase(UkriGtrSettings, "ukrigtr", 2.0, 2),
     SettingsCase(CoreSettings, "core", 0.15, 1, secrets=("api_key",)),
     SettingsCase(RaidSettings, "raid", 2.0, 2),
+    SettingsCase(NsfAwardsSettings, "nsfawards", 2.0, 2),
+    SettingsCase(MirabelSettings, "mirabel", 1.0, 2),
+    SettingsCase(MeshSettings, "mesh", 2.0, 2),
+    SettingsCase(LobidGndSettings, "lobidgnd", 2.0, 2),
+    SettingsCase(IdentifiersDotOrgSettings, "identifiersdotorg", 1.0, 2),
+    SettingsCase(HkdirSettings, "hkdir", 1.0, 2),
+    SettingsCase(SignpostingSettings, "signposting", 2.0, 2, timeout=60.0),
 ]
 
 

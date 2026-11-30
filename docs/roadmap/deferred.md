@@ -33,12 +33,17 @@ wave. Four loaders wait there: the OpenCitations database dumps, the ORCID
 public data file, the Europe PMC full-text corpus and supplementary files,
 and the arXiv request-pays S3 buckets.
 
-No shipped loader passes that bar today, so none is an example. The ROR dump
+No shipped loader passed that bar before Wave 2 closed, so none was an
+example. Two loaders pass it now. `download_csv()` of `bibliofabric.hkdir`
+streams each whole DBH table, and its test reads a verbatim table 850
+download kept as the fixture. `client.exports` of `bibliofabric.nsfawards`
+reads the fiscal-year export zips, and its test reads a real 1960 zip of
+5 KB. The ROR dump
 loader (`bibliofabric.ror.iter_dump_records()`) streams real dump zips in
 production, but its tests build small synthetic zips. `journals.download_csv()`
 of `bibliofabric.doaj` downloads the real public journal CSV export, but its
-tests mock the download and read synthetic CSV text. Neither test reads a
-real file of its dump.
+tests mock the download and read synthetic CSV text. Those two tests read no
+real file of their dump.
 
 ## Core framework
 
@@ -316,3 +321,82 @@ document and recorded production payloads.
 |---|---|---|
 | The `contributor`, `organisation`, and `relatedObject` query aliases | They are not modeled; the canonical `orcid`, `ror`, and `doi` filters cover them, and `params=` passes an alias through raw. | Nothing on our side. |
 | ETag conditional polling with `If-None-Match` | No client method by design; the 304 flow works through `client.request(..., headers={"If-None-Match": etag})`. | A caller that needs it, then a typed wrapper. |
+
+## NSF Award Search (`bibliofabric.nsfawards`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `GET /folders.json`, `GET /organizations.json`, and `GET /download` | No such routes exist upstream. The organizations data lives at `/v2/orgNames`, which the client wraps as `client.lookups.org_names()`, and the export files live in the S3 listing that `client.exports` wraps. | Nothing on our side. The catalog rows that named the three routes were wrong. |
+| `GET /v2/s3/download-url?filename=...` | Answers 404 live; the listing already carries a presigned URL per file, which `download()` uses. | Nothing unless NSF restores the route. |
+| `GET /v2/orgAggregation` | The endpoint exists in the web app bundle but was not probed, so the response shape is unverified. | One live probe to fix the response shape. |
+| The `pgmRefsLookup` record shape | The route answers 200 with `[]` for every tested input, including documented codes, so only the `code` key is typed. | A non-empty live response. |
+| JSONP (`callback=`) | Not a JSON API concern. | Nothing on our side. |
+
+## Mir@bel (`bibliofabric.mirabel`)
+
+The three `/mes/` routes (`acces`, `acces/changes`, `titres`) are wrapped from
+the OpenAPI description and covered by mocked tests. Every one of them needs a
+partner key, and none was available, so no live check ran.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Live check of the `/mes/` routes | They need a partner key (`MIRABEL_PARTNER_KEY`), and none was available. | A partner key, then one smoke call per route. |
+| The merged-id 3xx redirect body | Handled in code; probing ids 1 to 3 found no live merged id. | Any known merged `/titres/` or `/revues/` id. |
+| A platform (ressource) listing | Upstream has no public listing route. | Upstream adding the route. |
+| A journal CSV or data dump | Mir@bel publishes no dump; full harvests run as windowed `/titres` searches. | Nothing on our side. |
+
+## MeSH (`bibliofabric.mesh`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `/lookup/qualifier` and `/lookup/synonym` | The routes do not exist upstream (404 HTML page). The live routes are `/lookup/qualifiers?descriptor=` and `/lookup/term`, which the client wraps. | Nothing on our side; recorded in the upstream quirks page. |
+| The `.rdf`, `.n3`, `.ttl`, and `.html` serializations of a record | They carry the same record as the `.json` route the client reads, untyped. | A consumer that needs a typed RDF model. |
+| SPARQL CONSTRUCT | Served as raw text through `query_text()`, not typed. | A JSON-LD model for it. |
+| The annual N-Triples dump (`mesh.nt.gz`) | The full vocabulary is far beyond a test fixture, so no loader was built. | The dump loader rule in [Dump loaders](#dump-loaders). |
+
+## Lobid-GND (`bibliofabric.lobidgnd`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `GET /gnd/context.jsonld` | JSON-LD context metadata, not a data route. | A consumer that needs schema introspection. |
+| The RDF serializations (`/{id}.rdf`, `.ttl`, `.nt`, and the Accept-header forms) | RDF graph representations, and the distribution carries no RDF library. | An rdflib-based helper or core RDF support. |
+| HTML content negotiation | A browser representation, not data. | Nothing on our side. |
+| `format=json:<field templates>` | A templating dialect beyond a field list. | A consumer that needs templated suggest labels. |
+| `exists()` | Upstream answers HTTP 500, not 404, for a missing id on GET and HEAD. | Upstream fixing the missing-id status code. |
+| Offsets past 9,999 | The Elasticsearch window: upstream answers 500 at `from` near 10,000 and silently resets at the boundary. | Nothing on our side; `download_jsonl()` reads the full result set. |
+
+## Identifiers.org (`bibliofabric.identifiersdotorg`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `GET /restApi/profile/{entity}` | Answers 401; the ALPS metadata is not public. | Upstream making the profile public. |
+| `POST /prefixRegistrationApi/registerPrefix` and the 17 `validate*` routes | A registration write workflow, not registry reads. | Nothing; permanently out of scope unless the scope changes. |
+| The metadata service (`metadata.api.identifiers.org`) and the SPARQL endpoint | Different services, outside the resolver-plus-registry scope. | A new assignment. |
+| `getResolverDataset?rewriteForEmbeddedPrefixes=true` | An experimental flag, tested upstream only. | Upstream declaring it stable. |
+| The undocumented HAL sub-resource routes (`namespaces/{id}/resources`, `resources/{id}/institution`, and siblings) | Undocumented and overlapping with the search routes. | Upstream documenting them. |
+| `locations/search/findByCountryCode` | Answers the same record as `locations.get()`. | Nothing on our side. |
+
+## CodeMeta and CFF (`bibliofabric.codemeta`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Downloading codemeta.json or CITATION.cff from a URL or repository host | The parsers are pure and do no HTTP. | A fetcher layer in a later client. |
+| Structured JSON-LD `@context` objects | Rare for CodeMeta, and the plain URL form is what real files carry. | A use case that needs them. |
+| `@graph` multi-node documents | No real fixture uses the form. | Evidence that a corpus needs them. |
+
+## HK-dir kanalregister (`bibliofabric.hkdir`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `POST streamCsvData` and `POST streamJsonData` | The same query data in streaming serialization; no new records. | A user need for chunked reads of very large query answers. |
+| The health text at `GET /api/krtabeller/` | A plain-text status line, not data. | Nothing on our side. |
+| The DBH statistics tables behind `dbh.hkdir.no/api/` | A different API surface, credential-gated through JWT or Feide, with small counts. | An explicit HK-dir DBH statistics scope in a later wave. |
+| The `select=` projection (DBH `variabler`) | The client always sends `variabler: ["*"]`; the projection vocabulary is not modeled. | A typed projection model. |
+
+## Signposting (`bibliofabric.signposting`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| HTML `<link>` signposting | Springer and others put signposting in the HTML head instead of the HTTP header. | A mandate to parse HTML landing pages. |
+| Bypassing the Harvard Dataverse WAF challenge (HTTP 202, no links) | A CAPTCHA-style challenge, not a protocol behavior; an empty result is the honest answer. | Nothing on our side. |
+| `author` links on a live server | Implemented and tested from the signposting.org example header; no swept server served them. | A live provider that serves `author` (Frontiers stopped). |

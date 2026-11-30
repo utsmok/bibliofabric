@@ -1,6 +1,6 @@
 # bibliofabric
 
-`bibliofabric` is one Python package with thirty-two clients for scholarly
+`bibliofabric` is one Python package with forty clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -64,6 +64,14 @@ that holds it, and the client's quick start says what the key changes.
 | [UKRI Gateway to Research](https://utsmok.github.io/bibliofabric/ukrigtr/) | `bibliofabric.ukrigtr` | projects, people, organisations, funds, and outcomes of UKRI-funded research | none |
 | [CORE](https://utsmok.github.io/bibliofabric/core/) | `bibliofabric.core` | works, outputs, journals, data providers, search (GET and POST), aggregates, discovery, recommendations, and full text downloads | none, `CORE_API_KEY` raises the quota |
 | [RAiD](https://utsmok.github.io/bibliofabric/raid/) | `bibliofabric.raid` | open-access research project identifiers: search, lookup, prefix listings, and the service point directory | none |
+| [NSF Award Search](https://utsmok.github.io/bibliofabric/nsfawards/) | `bibliofabric.nsfawards` | award search with filters, award records by id, project outcomes, facet buckets, the v2 lookup vocabularies, and the fiscal-year export files | none |
+| [Mir@bel](https://utsmok.github.io/bibliofabric/mirabel/) | `bibliofabric.mirabel` | journal titles and histories, publishers, online-access declarations, the subject taxonomy, and the partner routes under `mes/` | partner key, `MIRABEL_PARTNER_KEY`, for the `mes/` routes |
+| [MeSH](https://utsmok.github.io/bibliofabric/mesh/) | `bibliofabric.mesh` | descriptor, qualifier, term, and pair lookups, JSON-LD records by id, and SPARQL | none |
+| [Lobid-GND](https://utsmok.github.io/bibliofabric/lobidgnd/) | `bibliofabric.lobidgnd` | GND authority records: search, record lookup, suggest, JSONL bulk download, and reconciliation | none |
+| [Identifiers.org](https://utsmok.github.io/bibliofabric/identifiersdotorg/) | `bibliofabric.identifiersdotorg` | compact identifier resolution, reverse resolution, and the namespace registry | none |
+| [CodeMeta and CFF](https://utsmok.github.io/bibliofabric/codemeta/) | `bibliofabric.codemeta` | parsers for the repository metadata files codemeta.json and CITATION.cff into typed records | none, no network |
+| [HK-dir kanalregister](https://utsmok.github.io/bibliofabric/hkdir/) | `bibliofabric.hkdir` | publication-channel publishers, journals, and their levels per year (DBH tables 850 to 853) | none |
+| [Signposting](https://utsmok.github.io/bibliofabric/signposting/) | `bibliofabric.signposting` | the FAIR signposting of a landing page or DOI: cite-as, author, describedby, license, item, and type links, plus RFC 9264 link set documents | none |
 
 ## What every client does the same way
 

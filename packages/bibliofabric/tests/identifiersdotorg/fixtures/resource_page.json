@@ -1,0 +1,120 @@
+{
+ "_embedded": {
+  "resources": [
+   {
+    "mirId": "MIR:00100009",
+    "urlPattern": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:{$id}",
+    "name": "ChEBI (Chemical Entities of Biological Interest)",
+    "description": "ChEBI (Chemical Entities of Biological Interest)",
+    "official": true,
+    "providerCode": "ebi",
+    "sampleId": "36927",
+    "resourceHomeUrl": "https://www.ebi.ac.uk/chebi/",
+    "created": "2019-06-11T14:15:27.365+00:00",
+    "modified": "2019-06-11T14:15:27.365+00:00",
+    "deprecated": false,
+    "deprecationDate": null,
+    "deprecationOfflineDate": null,
+    "renderDeprecatedLanding": false,
+    "deprecationStatement": null,
+    "protectedUrls": false,
+    "renderProtectedLanding": false,
+    "authHelpUrl": null,
+    "authHelpDescription": null,
+    "_links": {
+     "self": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/3"
+     },
+     "resource": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/3"
+     },
+     "contactPerson": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/3/contactPerson"
+     },
+     "location": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/3/location"
+     },
+     "namespace": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/3/namespace"
+     },
+     "institution": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/3/institution"
+     },
+     "curationWarnings": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/3/curationWarnings"
+     }
+    }
+   },
+   {
+    "mirId": "MIR:00100565",
+    "urlPattern": "http://purl.bioontology.org/ontology/CHEBI/CHEBI:{$id}",
+    "name": "ChEBI through BioPortal",
+    "description": "ChEBI through BioPortal",
+    "official": false,
+    "providerCode": "bptl",
+    "sampleId": "36927",
+    "resourceHomeUrl": "http://bioportal.bioontology.org/ontologies/CHEBI",
+    "created": "2019-06-11T14:15:27.790+00:00",
+    "modified": "2019-06-11T14:15:27.790+00:00",
+    "deprecated": false,
+    "deprecationDate": null,
+    "deprecationOfflineDate": null,
+    "renderDeprecatedLanding": false,
+    "deprecationStatement": null,
+    "protectedUrls": false,
+    "renderProtectedLanding": false,
+    "authHelpUrl": null,
+    "authHelpDescription": null,
+    "_links": {
+     "self": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/6"
+     },
+     "resource": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/6"
+     },
+     "contactPerson": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/6/contactPerson"
+     },
+     "location": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/6/location"
+     },
+     "namespace": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/6/namespace"
+     },
+     "institution": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/6/institution"
+     },
+     "curationWarnings": {
+      "href": "https://registry.api.identifiers.org/restApi/resources/6/curationWarnings"
+     }
+    }
+   }
+  ]
+ },
+ "_links": {
+  "first": {
+   "href": "https://registry.api.identifiers.org/restApi/resources?page=0&size=2"
+  },
+  "self": {
+   "href": "https://registry.api.identifiers.org/restApi/resources?page=0&size=2"
+  },
+  "next": {
+   "href": "https://registry.api.identifiers.org/restApi/resources?page=1&size=2"
+  },
+  "last": {
+   "href": "https://registry.api.identifiers.org/restApi/resources?page=520&size=2"
+  },
+  "profile": {
+   "href": "https://registry.api.identifiers.org/restApi/profile/resources"
+  },
+  "search": {
+   "href": "https://registry.api.identifiers.org/restApi/resources/search"
+  }
+ },
+ "page": {
+  "size": 2,
+  "totalElements": 1041,
+  "totalPages": 521,
+  "number": 0
+ }
+}

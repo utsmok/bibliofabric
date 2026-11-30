@@ -1,0 +1,84 @@
+{
+ "_embedded": {
+  "institutions": [
+   {
+    "id": 157,
+    "name": "Division of Biological Sciences, UCSD",
+    "homeUrl": "https://biology.ucsd.edu/",
+    "description": "Our mission is to advance knowledge of basic biological sciences and apply our research discoveries in ways that improve human health, protect our environment and enrich our economy.",
+    "created": "2019-06-11T14:15:43.464+00:00",
+    "modified": "2023-04-11T13:27:25.666+00:00",
+    "rorId": null,
+    "_links": {
+     "self": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/157"
+     },
+     "institution": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/157"
+     },
+     "curationWarnings": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/157/curationWarnings"
+     },
+     "location": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/157/location"
+     },
+     "resource": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/157/resource"
+     }
+    }
+   },
+   {
+    "id": 98,
+    "name": "Stanford University",
+    "homeUrl": "http://www.stanford.edu/",
+    "description": "Stanford was founded almost 150 years ago on a bedrock of societal purpose. Our mission is to contribute to the world by educating students for lives of leadership and purposeful contribution; advancing fundamental knowledge and cultivating creativity; and accelerating solutions and amplifying their impact.",
+    "created": "2019-06-11T14:15:37.189+00:00",
+    "modified": "2023-04-28T15:42:05.411+00:00",
+    "rorId": "https://ror.org/00f54p054",
+    "_links": {
+     "self": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/98"
+     },
+     "institution": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/98"
+     },
+     "curationWarnings": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/98/curationWarnings"
+     },
+     "location": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/98/location"
+     },
+     "resource": {
+      "href": "https://registry.api.identifiers.org/restApi/institutions/98/resource"
+     }
+    }
+   }
+  ]
+ },
+ "_links": {
+  "first": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions?page=0&size=2"
+  },
+  "self": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions?page=0&size=2"
+  },
+  "next": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions?page=1&size=2"
+  },
+  "last": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions?page=253&size=2"
+  },
+  "profile": {
+   "href": "https://registry.api.identifiers.org/restApi/profile/institutions"
+  },
+  "search": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions/search"
+  }
+ },
+ "page": {
+  "size": 2,
+  "totalElements": 508,
+  "totalPages": 254,
+  "number": 0
+ }
+}

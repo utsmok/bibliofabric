@@ -1,0 +1,49 @@
+{
+ "editeur": {
+  "id": 64,
+  "identifiants": [
+   [
+    "idref",
+    "029524989"
+   ]
+  ],
+  "liens": [
+   "https://fr.wikipedia.org/wiki/Observatoire_fran%C3%A7ais_des_conjonctures_%C3%A9conomiques",
+   "https://www.facebook.com/ofcesciencespo/",
+   "https://x.com/ofceparis"
+  ],
+  "nom": "Observatoire français des conjonctures économiques",
+  "role": "university_research",
+  "url": "http://www.ofce.sciences-po.fr/",
+  "url_mirabel": "https://reseau-mirabel.info/editeur/64/Observatoire-francais-des-conjonctures-economiques-OFCE",
+  "pays": "FRA",
+  "paysalpha2": "FR"
+ },
+ "relations_titres": [
+  {
+   "precedent": false,
+   "titre": "Lettre de l'OFCE",
+   "titre_id": 68
+  },
+  {
+   "precedent": false,
+   "titre": "Observations et diagnostics économiques",
+   "titre_id": 823
+  },
+  {
+   "precedent": false,
+   "titre": "Policy brief",
+   "titre_id": 14350
+  },
+  {
+   "precedent": false,
+   "titre": "Revue de l'OFCE. Observations et diagnostics économiques",
+   "titre_id": 74
+  },
+  {
+   "precedent": false,
+   "titre": "Sciences Po OFCE Working Paper",
+   "titre_id": 14665
+  }
+ ]
+}

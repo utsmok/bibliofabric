@@ -1,0 +1,43 @@
+{
+  "@id": "http://id.nlm.nih.gov/mesh/T009957",
+  "@type": "http://id.nlm.nih.gov/mesh/vocab#Term",
+  "identifier": "T009957",
+  "prefLabel": {
+    "@language": "en",
+    "@value": "Crohn Disease"
+  },
+  "dateCreated": "1999-01-01",
+  "lexicalTag": {
+    "@language": "en",
+    "@value": "EPO"
+  },
+  "entryVersion": {
+    "@language": "en",
+    "@value": "CROHN DIS"
+  },
+  "@context": {
+    "active": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#active",
+      "@type": "http://www.w3.org/2001/XMLSchema#boolean"
+    },
+    "identifier": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#identifier"
+    },
+    "thesaurusID": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#thesaurusID"
+    },
+    "entryVersion": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#entryVersion"
+    },
+    "dateCreated": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#dateCreated",
+      "@type": "http://www.w3.org/2001/XMLSchema#date"
+    },
+    "prefLabel": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#prefLabel"
+    },
+    "lexicalTag": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#lexicalTag"
+    }
+  }
+}

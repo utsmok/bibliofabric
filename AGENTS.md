@@ -68,7 +68,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Thirty-two clients ship in the package:
+Forty clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -104,6 +104,14 @@ Thirty-two clients ship in the package:
 |`ukrigtr`|`UkriGtr`|`UKRIGTR_`|UKRI Gateway to Research|
 |`core`|`Core`|`CORE_`|CORE|
 |`raid`|`Raid`|`RAID_`|RAiD Federation API|
+|`nsfawards`|`NsfAwards`|`NSF_`|NSF Award Search (v1 awards, v2 lookups, S3 export files)|
+|`mirabel`|`Mirabel`|`MIRABEL_`|Mir@bel|
+|`mesh`|`Mesh`|`MESH_`|MeSH RDF|
+|`lobidgnd`|`LobidGnd`|`LOBIDGND_`|Lobid-GND|
+|`identifiersdotorg`|`IdentifiersDotOrg`|`IDENTIFIERSDOTORG_`|Identifiers.org|
+|`codemeta`| | |CodeMeta and CITATION.cff parsers (no client class)|
+|`hkdir`|`Hkdir`|`HKDIR_`|HK-dir kanalregister, DBH tables 850 to 853|
+|`signposting`|`Signposting`|`SIGNPOSTING_`|FAIR signposting typed links and RFC 9264 link sets|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

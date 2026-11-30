@@ -4,7 +4,7 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the thirty-two clients built in
+`bibliofabric` is one distribution. The core and the forty clients built in
 Wave 1 and Wave 2 ship together as subpackages named after their sources; the
 wave clients merged into the distribution in 0.9.0. This roadmap keeps the
 wave names as history.
@@ -182,7 +182,7 @@ The wave adds two shared protocol adapters, the FAIR Signposting
 `HEAD`/`Link` resolver and the CodeMeta and `CITATION.cff` software metadata
 parsers. The generic OAI-PMH harvester is built (Phase 0).
 
-Eighteen Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
+Twenty-six Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
 API (search, lookups by id, paging) and the OAI-PMH interface through the
 shared harvester. `bibliofabric.rxiv` covers every route of
 `api.biorxiv.org` for bioRxiv and medRxiv. `bibliofabric.clinicaltrials`
@@ -227,7 +227,29 @@ POST search routes, aggregates, per-record stats, full text downloads,
 discovery, and recommendations; no live check ran. `bibliofabric.raid` covers
 the RAiD Federation API: RAiD search with cursor paging and the
 `updatedSince`/`createdSince` sync windows, lookups by handle, prefix
-listings, and the service point directory. See
+listings, and the service point directory. `bibliofabric.nsfawards` covers
+the NSF Award Search APIs: award search with filters, award records by id
+and their project outcomes, facet buckets, the v2 lookup vocabularies, and
+the fiscal-year export files. `bibliofabric.mirabel` covers the Mir@bel
+API: journal titles in fixed offset windows, title and journal-history
+detail, publishers, online-access declarations, the subject taxonomy, and
+the partner-scoped `mes/` routes, which a partner key gates and which no
+live check ran. `bibliofabric.mesh` covers the MeSH RDF API: descriptor,
+qualifier, term, and pair lookups, descriptor details, JSON-LD records by
+id, and the SPARQL endpoint. `bibliofabric.lobidgnd` covers the Lobid-GND
+API: authority search with offset paging, record lookups, suggestions,
+JSONL bulk download, and the reconciliation service.
+`bibliofabric.identifiersdotorg` covers the Identifiers.org resolution and
+registry APIs: compact identifier resolution, reverse resolution, the
+namespace, resource, institution, and location registries, and the resolver
+dataset snapshot. `bibliofabric.codemeta` parses `codemeta.json` and
+`CITATION.cff` files into typed records; the source has no API, so it ships
+as pure parser functions with no client. `bibliofabric.hkdir` covers the
+DBH kanalregister API: the publication-channel tables 850 to 853, one query
+per request, and `download_csv()` streams each whole table.
+`bibliofabric.signposting` resolves the FAIR signposting of a landing page
+or a DOI: typed links with their attributes and RFC 9264 link set
+documents. See
 [Deferred work](deferred.md).
 
 ### Phase 3: canonical entity fusion MVP
@@ -293,7 +315,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the thirty-two clients with their
+- [Client roster](wave-1-libraries.md): the forty clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.

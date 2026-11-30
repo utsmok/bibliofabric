@@ -1,0 +1,26 @@
+{
+  "descriptor": "http://id.nlm.nih.gov/mesh/D000001",
+  "terms": [
+    {
+      "resource": "http://id.nlm.nih.gov/mesh/T000002",
+      "label": "Calcimycin",
+      "preferred": true
+    },
+    {
+      "resource": "http://id.nlm.nih.gov/mesh/T001124965",
+      "label": "4-Benzoxazolecarboxylic acid, 5-(methylamino)-2-((3,9,11-trimethyl-8-(1-methyl-2-oxo-2-(1H-pyrrol-2-yl)ethyl)-1,7-dioxaspiro(5.5)undec-2-yl)methyl)-, (6S-(6alpha(2S*,3S*),8beta(R*),9beta,11alpha))-",
+      "preferred": false
+    }
+  ],
+  "qualifiers": [
+    {
+      "resource": "http://id.nlm.nih.gov/mesh/Q000008",
+      "label": "administration & dosage"
+    },
+    {
+      "resource": "http://id.nlm.nih.gov/mesh/Q000009",
+      "label": "adverse effects"
+    }
+  ],
+  "seealso": []
+}

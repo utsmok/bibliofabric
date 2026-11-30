@@ -1,0 +1,43 @@
+[ {
+  "label" : "Twain (Musikgruppe) | New York, NY",
+  "id" : "https://d-nb.info/gnd/1229526226",
+  "category" : "Musikalische Körperschaft"
+}, {
+  "label" : "These Twain | Bennett, Arnold",
+  "id" : "https://d-nb.info/gnd/1215051689",
+  "category" : "Werk"
+}, {
+  "image" : "https://commons.wikimedia.org/wiki/Special:FilePath/ShaniaTwainJune2011.jpg?width=100",
+  "label" : "Twain, Shania | 1965– | Sängerin; Komponistin; Musikerin",
+  "id" : "https://d-nb.info/gnd/121570924",
+  "category" : "Individualisierte Person"
+}, {
+  "image" : "https://commons.wikimedia.org/wiki/Special:FilePath/MarkTwain.LOC.jpg?width=100",
+  "label" : "Twain, Mark | 1835–1910 | Schriftsteller; Journalist; Drucker; Lotse; Soldat",
+  "id" : "https://d-nb.info/gnd/118624822",
+  "category" : "Individualisierte Person"
+}, {
+  "label" : "Bezirkszentralbibliothek Mark Twain. Schreibwerkstatt | Berlin-Marzahn-Hellersdorf",
+  "id" : "https://d-nb.info/gnd/1045623490",
+  "category" : "Körperschaft"
+}, {
+  "label" : "Mark-Twain-Schule | Hamm (Westf)",
+  "id" : "https://d-nb.info/gnd/1150522305",
+  "category" : "Körperschaft"
+}, {
+  "label" : "Twain, K. V. | 1981– | Schriftstellerin; Übersetzerin",
+  "id" : "https://d-nb.info/gnd/1179733045",
+  "category" : "Individualisierte Person"
+}, {
+  "label" : "Bezirkszentralbibliothek Mark Twain | Berlin-Marzahn-Hellersdorf",
+  "id" : "https://d-nb.info/gnd/1045623113",
+  "category" : "Körperschaft"
+}, {
+  "label" : "Autobiography of Mark Twain | Twain, Mark",
+  "id" : "https://d-nb.info/gnd/1081942517",
+  "category" : "Werk"
+}, {
+  "label" : "Rise Twain (Musikgruppe) | Philadelphia, Pa.",
+  "id" : "https://d-nb.info/gnd/119283903X",
+  "category" : "Musikalische Körperschaft"
+} ]

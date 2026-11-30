@@ -122,6 +122,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   single RAiDs by handle, lists the RAiDs of one service point prefix, and
   reads the service point directory. `normalize_raid()` and `is_raid()` in
   `bibliofabric.ids` normalize and check RAiD handle paths.
+- `bibliofabric.nsfawards`: client for the NSF Award Search APIs, with award
+  search and filters, award records by id, project outcomes, search facets,
+  the v2 lookup vocabularies, and the fiscal-year export files with the
+  `iter_export_awards` reader.
+- Mir@bel client (`bibliofabric.mirabel`): title search over `/titres` with
+  fixed 1000-record offset windows, title and journal-history detail with
+  transparent merged-id redirects, publishers by id and IdRef, online-access
+  lists by journal or title, the subject taxonomy and its per-journal and
+  per-grappe routes, and the partner-scoped `/mes/` routes (unverified,
+  needs a partner key). No credentials are needed for the public routes;
+  the client defaults to 1 request per second.
+- MeSH client (`bibliofabric.mesh`): descriptor, entry term, and
+  descriptor-qualifier pair lookups with exact, contains, and startswith
+  matching, allowed qualifiers and descriptor details, the queryable years
+  and per-resource label lookups, JSON-LD records by id, and the SPARQL
+  endpoint with typed SELECT and ASK answers, raw multi-format queries,
+  and offset-paged row iteration.
+- `bibliofabric.lobidgnd` with `LobidGndClient`, `LobidGndSyncClient`,
+  `LobidGndSettings`, the `authorities` resource (search, offset iteration,
+  record lookup, `gndIdentifier` batching, autocomplete suggestions, JSONL
+  bulk download) and the `reconcile` resource (service manifest and
+  Reconciliation Specification 0.2 queries).
+- `bibliofabric.identifiersdotorg`: client for the Identifiers.org
+  resolution and registry APIs. `resolve()`, `reverse()`, `similar()`,
+  `namespace_usage()`, and `download_resolver_dataset()` on the client;
+  the `namespaces`, `resources`, `institutions`, and `locations` registry
+  resources with their search routes; `iter_resolver_dataset()` reads the
+  full registry snapshot (about 2 MB).
+- `bibliofabric.codemeta`: pure parsers for `codemeta.json` (CodeMeta
+  JSON-LD) and `CITATION.cff` (Citation File Format 1.2.0). `parse_codemeta`
+  and `parse_cff` take a mapping, text, or bytes; `parse_codemeta_file` and
+  `parse_cff_file` take a path. Every failure raises
+  `bibliofabric.ValidationError`. There is no client class: the source has
+  no API, so the package ships no client, settings, or sync twin. Adds the
+  `pyyaml` dependency.
+- `bibliofabric.hkdir`: a client for the DBH kanalregister API
+  (`kanalregister.hkdir.no`), which serves the publication-channel tables
+  850 to 853 (publishers, journals, and their level per year). Reads run
+  one DBH query per request through `search()`, `search_csv()`, and
+  `get()`; `download_csv()` streams each whole table and
+  `iter_table_csv()` parses it into typed records.
+- `bibliofabric.signposting`: a resolver for FAIR signposting. `resolve()`
+  reads the typed links of a landing page URL and `resolve_doi()` resolves
+  a DOI through doi.org first. Both send `HEAD` (a server that answers 405
+  is retried with `GET`), follow redirect hops themselves, parse the
+  `Link` header into every typed link with its attributes, and follow a
+  `linkset` link into an RFC 9264 JSON or `application/linkset` document.
 
 ## [0.11.0] - 2026-11-30
 

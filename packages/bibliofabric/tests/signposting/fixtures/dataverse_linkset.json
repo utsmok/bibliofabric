@@ -1,0 +1,103 @@
+{
+ "linkset": [
+  {
+   "anchor": "https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/SRSB8I",
+   "cite-as": [
+    {
+     "href": "https://doi.org/10.34894/SRSB8I"
+    }
+   ],
+   "type": [
+    {
+     "href": "https://schema.org/AboutPage"
+    },
+    {
+     "href": "https://schema.org/Dataset"
+    }
+   ],
+   "license": {
+    "href": "http://creativecommons.org/publicdomain/zero/1.0"
+   },
+   "describedby": [
+    {
+     "href": "https://doi.org/10.34894/SRSB8I",
+     "type": "application/vnd.citationstyles.csl+json"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=OAI_ORE&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/json"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=Datacite&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/xml"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=oai_dc&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/xml"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=oai_datacite&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/xml"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=schema.org&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/ld+json"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=ddi&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/xml"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=croissant&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/json"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=dcterms&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/xml"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=html&persistentId=doi:10.34894/SRSB8I",
+     "type": "text/html"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=croissantSlim&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/json"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=dataverse_json&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/json"
+    },
+    {
+     "href": "https://dataverse.nl/api/datasets/export?exporter=oai_ddi&persistentId=doi:10.34894/SRSB8I",
+     "type": "application/xml"
+    }
+   ],
+   "item": [
+    {
+     "href": "https://dataverse.nl/api/access/datafile/192733",
+     "type": "application/x-spss-sav"
+    },
+    {
+     "href": "https://dataverse.nl/api/access/datafile/192732",
+     "type": "application/pdf"
+    }
+   ]
+  },
+  {
+   "anchor": "https://dataverse.nl/api/access/datafile/192733",
+   "collection": [
+    {
+     "href": "https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/SRSB8I"
+    }
+   ]
+  },
+  {
+   "anchor": "https://dataverse.nl/api/access/datafile/192732",
+   "collection": [
+    {
+     "href": "https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/SRSB8I"
+    }
+   ]
+  }
+ ]
+}

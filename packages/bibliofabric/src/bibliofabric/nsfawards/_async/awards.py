@@ -1,0 +1,108 @@
+"""Client for the NSF v1 award routes."""
+
+from typing import Any, override
+
+from bibliofabric import NotFoundError, attached_request, validate_model
+
+from ..dialect import NSFAWARDS_DIALECT
+from ..models import Award, RefineBucket, RefineResponse
+from .resources import NsfAwardsResource
+
+_REFINE_PATH = "v2/refine"
+
+
+class AwardsResource(NsfAwardsResource[Award]):
+    """Client for award records: search, by-id, project outcomes, facets.
+
+    The search route requires ``offset + rpp`` to stay at or under the
+    10,000-record window, and broad queries report a display-capped total
+    of 10,000. ``get()`` fetches ``v1/awards/{id}.json``; unknown ids
+    answer an empty record list with HTTP 200, which raises
+    :class:`NotFoundError`. ``exists()`` uses the same read because the
+    gateway answers HEAD 200 for every id, present or not.
+    """
+
+    path = "v1/awards.json"
+    model = Award
+    dialect = NSFAWARDS_DIALECT
+    # The ``id`` filter takes one award number only; a comma list answers
+    # with just the first id, so there is no batch form of the search.
+    batch_size = 0
+
+    @override
+    def _item_path(self, id: str | int) -> str:
+        """Return the by-id route for ``id``."""
+        return f"v1/awards/{id}.json"
+
+    @override
+    async def exists(self, id: str | int) -> bool:
+        """Return ``True`` when the id answers an award record.
+
+        The gateway answers every ``HEAD`` with 200, so the probe reads the
+        by-id route instead.
+        """
+        try:
+            await self.get(id)
+        except NotFoundError:
+            return False
+        return True
+
+    async def project_outcomes(
+        self,
+        id: str | int,
+        *,
+        params: dict[str, Any] | None = None,
+    ) -> Award:
+        """Fetch the project outcomes report record of one award.
+
+        The route answers the same body as ``get()`` today, with the
+        outcomes report carried in ``project_outcomes_report``.
+        """
+        response = await self._client.request(
+            "GET", f"v1/awards/{id}/projectoutcomes.json", params=params
+        )
+        body = self._client._parse_body(response)
+        records = self._unwrapper.results(body)
+        if not records:
+            raise NotFoundError(
+                "No award found for the requested id.",
+                body=body,
+                request=attached_request(response),
+                response=response,
+            )
+        return validate_model(
+            self.model,
+            records[0],
+            request=attached_request(response),
+            response=response,
+        )
+
+    async def refine(
+        self,
+        filters: dict[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        params: dict[str, Any] | None = None,
+    ) -> dict[str, list[RefineBucket]]:
+        """Fetch the facet buckets of a search on ``v2/refine``.
+
+        The answer maps filter field names, for example
+        ``inst.ctry_code`` or ``org_code_dir``, to buckets of ``key`` and
+        ``docCount``. The filters travel as raw query parameters under the
+        v2 field names, since the route shares its grammar with the award
+        search web UI rather than the v1 filter list.
+        """
+        query_params = {
+            **({} if filters is None else filters),
+            **({} if query is None else {"keyword": query}),
+            **({} if params is None else params),
+        }
+        response = await self._client.request("GET", _REFINE_PATH, params=query_params)
+        body = self._client._parse_body(response)
+        parsed = validate_model(
+            RefineResponse, body, request=attached_request(response), response=response
+        )
+        return parsed.root
+
+
+__all__ = ["AwardsResource"]

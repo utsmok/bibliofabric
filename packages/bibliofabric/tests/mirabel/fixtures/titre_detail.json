@@ -1,0 +1,63 @@
+{
+ "id": 14,
+ "revueid": 14,
+ "obsoletepar": null,
+ "titre": "Maghreb-Machrek",
+ "prefixe": null,
+ "sigle": null,
+ "datedebut": "2003",
+ "datefin": null,
+ "url": null,
+ "periodicite": null,
+ "identifiantpartenaire": null,
+ "bouquetpartenaire": null,
+ "identifiantpartenaireurl": null,
+ "editeurs": [
+  "Example Publisher"
+ ],
+ "langues": [
+  "fre"
+ ],
+ "liens": [],
+ "liensext": [
+  [
+   "https://example.org",
+   "Example"
+  ]
+ ],
+ "url_revue_mirabel": "https://reseau-mirabel.info/revue/14",
+ "issns": [
+  {
+   "bnfark": null,
+   "issn": "1660-7880",
+   "issnl": "1660-7880",
+   "paysalpha2issn": "FR",
+   "statut": "valide",
+   "sudocnoholding": false,
+   "sudocppn": "123456789",
+   "support": "electronique",
+   "worldcatocn": 1
+  }
+ ],
+ "comite_editorial": {
+  "url": ""
+ },
+ "evaluation_par_pairs": {
+  "evaluation": [],
+  "statut": null,
+  "url": ""
+ },
+ "relations_editeurs": [
+  {
+   "editeur": "Editions ESKA",
+   "editeur_id": 465,
+   "precedent": false
+  },
+  {
+   "editeur": "Institut Choiseul",
+   "editeur_id": 20,
+   "precedent": false
+  }
+ ],
+ "labellisation": []
+}

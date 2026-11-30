@@ -1,0 +1,51 @@
+{
+  "@id": "http://id.nlm.nih.gov/mesh/Q000627",
+  "@type": "http://id.nlm.nih.gov/mesh/vocab#Qualifier",
+  "identifier": "Q000627",
+  "label": {
+    "@language": "en",
+    "@value": "therapeutic use"
+  },
+  "http://id.nlm.nih.gov/mesh/vocab#active": true,
+  "@context": {
+    "treeNumber": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#treeNumber",
+      "@type": "@id"
+    },
+    "annotation": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#annotation"
+    },
+    "preferredConcept": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#preferredConcept",
+      "@type": "@id"
+    },
+    "label": {
+      "@id": "http://www.w3.org/2000/01/rdf-schema#label"
+    },
+    "historyNote": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#historyNote"
+    },
+    "onlineNote": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#onlineNote"
+    },
+    "active": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#active",
+      "@type": "http://www.w3.org/2001/XMLSchema#boolean"
+    },
+    "lastUpdated": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#lastUpdated",
+      "@type": "http://www.w3.org/2001/XMLSchema#date"
+    },
+    "identifier": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#identifier"
+    },
+    "preferredTerm": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#preferredTerm",
+      "@type": "@id"
+    },
+    "dateIntroduced": {
+      "@id": "http://id.nlm.nih.gov/mesh/vocab#dateIntroduced",
+      "@type": "http://www.w3.org/2001/XMLSchema#date"
+    }
+  }
+}

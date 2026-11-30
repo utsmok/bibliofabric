@@ -1,0 +1,26 @@
+{
+ "id": 2,
+ "name": "European Bioinformatics Institute",
+ "homeUrl": "https://www.ebi.ac.uk",
+ "description": "At EMBL-EBI, we make the world’s public biological data freely available to the scientific community via a range of services and tools, perform basic research and provide professional training in bioinformatics. \nWe are part of the European Molecular Biology Laboratory (EMBL), an international, innovative and interdisciplinary research organisation funded by 26 member states and two associate member states.",
+ "created": "2019-06-11T14:15:27.231+00:00",
+ "modified": "2019-10-15T09:47:08.895+00:00",
+ "rorId": "https://ror.org/02catss52",
+ "_links": {
+  "self": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions/2"
+  },
+  "institution": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions/2"
+  },
+  "curationWarnings": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions/2/curationWarnings"
+  },
+  "location": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions/2/location"
+  },
+  "resource": {
+   "href": "https://registry.api.identifiers.org/restApi/institutions/2/resource"
+  }
+ }
+}

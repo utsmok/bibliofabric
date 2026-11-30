@@ -1,0 +1,37 @@
+{
+ "prefix": "taxonomy",
+ "mirId": "MIR:00000006",
+ "name": "Taxonomy",
+ "pattern": "^\\d+$",
+ "description": "The taxonomy contains the relationships between all living forms for which nucleic acid or protein sequence have been determined.",
+ "created": "2019-06-11T14:15:29.882+00:00",
+ "modified": "2019-06-11T14:15:29.882+00:00",
+ "deprecated": false,
+ "deprecationDate": null,
+ "deprecationOfflineDate": null,
+ "renderDeprecatedLanding": false,
+ "deprecationStatement": null,
+ "infoOnPostmortemAccess": null,
+ "sampleId": "9606",
+ "namespaceEmbeddedInLui": false,
+ "_links": {
+  "self": {
+   "href": "https://registry.api.identifiers.org/restApi/namespaces/28"
+  },
+  "namespace": {
+   "href": "https://registry.api.identifiers.org/restApi/namespaces/28"
+  },
+  "successor": {
+   "href": "https://registry.api.identifiers.org/restApi/namespaces/28/successor"
+  },
+  "resources": {
+   "href": "https://registry.api.identifiers.org/restApi/namespaces/28/resources"
+  },
+  "contactPerson": {
+   "href": "https://registry.api.identifiers.org/restApi/namespaces/28/contactPerson"
+  },
+  "curationWarnings": {
+   "href": "https://registry.api.identifiers.org/restApi/namespaces/28/curationWarnings"
+  }
+ }
+}

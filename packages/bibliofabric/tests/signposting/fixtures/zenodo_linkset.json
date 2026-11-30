@@ -1,0 +1,107 @@
+{
+ "linkset": [
+  {
+   "cite-as": [
+    {
+     "href": "https://doi.org/10.5281/zenodo.1238808"
+    }
+   ],
+   "describedby": [
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/dcat+xml"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/json"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/ld+json"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/ld+json",
+     "profile": "https://datapackage.org/profiles/2.0/datapackage.json"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/marcxml+xml"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/vnd.citationstyles.csl+json"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/vnd.datacite.datacite+json"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/vnd.datacite.datacite+xml"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/vnd.geo+json"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/vnd.inveniordm.v1+json"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/vnd.inveniordm.v1.full+csv"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/vnd.inveniordm.v1.simple+csv"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/x-bibtex"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "application/x-dc+xml"
+    },
+    {
+     "href": "https://zenodo.org/api/records/1238808",
+     "type": "text/x-bibliography"
+    }
+   ],
+   "item": [
+    {
+     "href": "https://zenodo.org/records/1238808/files/SJCross/ModularImageAnalysis-v0.5.1.zip",
+     "type": "application/zip"
+    }
+   ],
+   "type": [
+    {
+     "href": "https://schema.org/SoftwareSourceCode"
+    },
+    {
+     "href": "https://schema.org/AboutPage"
+    }
+   ],
+   "anchor": "https://zenodo.org/records/1238808"
+  },
+  {
+   "anchor": "https://zenodo.org/records/1238808/files/SJCross/ModularImageAnalysis-v0.5.1.zip",
+   "collection": [
+    {
+     "href": "https://zenodo.org/records/1238808",
+     "type": "text/html"
+    }
+   ]
+  },
+  {
+   "anchor": "https://zenodo.org/api/records/1238808",
+   "describes": [
+    {
+     "href": "https://zenodo.org/records/1238808",
+     "type": "text/html"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "mirId": "MIR:00100009",
+ "urlPattern": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:{$id}",
+ "name": "ChEBI (Chemical Entities of Biological Interest)",
+ "description": "ChEBI (Chemical Entities of Biological Interest)",
+ "official": true,
+ "providerCode": "ebi",
+ "sampleId": "36927",
+ "resourceHomeUrl": "https://www.ebi.ac.uk/chebi/",
+ "created": "2019-06-11T14:15:27.365+00:00",
+ "modified": "2019-06-11T14:15:27.365+00:00",
+ "deprecated": false,
+ "deprecationDate": null,
+ "deprecationOfflineDate": null,
+ "renderDeprecatedLanding": false,
+ "deprecationStatement": null,
+ "protectedUrls": false,
+ "renderProtectedLanding": false,
+ "authHelpUrl": null,
+ "authHelpDescription": null,
+ "_links": {
+  "self": {
+   "href": "https://registry.api.identifiers.org/restApi/resources/3"
+  },
+  "resource": {
+   "href": "https://registry.api.identifiers.org/restApi/resources/3"
+  },
+  "contactPerson": {
+   "href": "https://registry.api.identifiers.org/restApi/resources/3/contactPerson"
+  },
+  "location": {
+   "href": "https://registry.api.identifiers.org/restApi/resources/3/location"
+  },
+  "namespace": {
+   "href": "https://registry.api.identifiers.org/restApi/resources/3/namespace"
+  },
+  "institution": {
+   "href": "https://registry.api.identifiers.org/restApi/resources/3/institution"
+  },
+  "curationWarnings": {
+   "href": "https://registry.api.identifiers.org/restApi/resources/3/curationWarnings"
+  }
+ }
+}

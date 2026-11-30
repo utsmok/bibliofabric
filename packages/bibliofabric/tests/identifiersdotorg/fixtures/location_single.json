@@ -1,0 +1,12 @@
+{
+ "countryName": "United Kingdom",
+ "created": "2019-06-11T14:15:25.521+00:00",
+ "_links": {
+  "self": {
+   "href": "https://registry.api.identifiers.org/restApi/locations/GB"
+  },
+  "location": {
+   "href": "https://registry.api.identifiers.org/restApi/locations/GB"
+  }
+ }
+}

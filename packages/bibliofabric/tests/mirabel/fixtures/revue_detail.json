@@ -1,0 +1,313 @@
+{
+ "id": 3221,
+ "dermodif": 1780517215,
+ "derverif": 1701355737,
+ "titres": [
+  {
+   "id": 3822,
+   "revueid": 14,
+   "obsoletepar": null,
+   "titre": "Monde des Religions",
+   "prefixe": null,
+   "sigle": null,
+   "datedebut": "2003",
+   "datefin": null,
+   "url": null,
+   "periodicite": null,
+   "identifiantpartenaire": null,
+   "bouquetpartenaire": null,
+   "identifiantpartenaireurl": null,
+   "editeurs": [
+    "Example Publisher"
+   ],
+   "langues": [
+    "fre"
+   ],
+   "liens": [],
+   "liensext": [
+    [
+     "https://example.org",
+     "Example"
+    ]
+   ],
+   "url_revue_mirabel": "https://reseau-mirabel.info/revue/14",
+   "issns": [
+    {
+     "bnfark": null,
+     "issn": "1660-7880",
+     "issnl": "1660-7880",
+     "paysalpha2issn": "FR",
+     "statut": "valide",
+     "sudocnoholding": false,
+     "sudocppn": "123456789",
+     "support": "electronique",
+     "worldcatocn": 1
+    }
+   ],
+   "comite_editorial": {
+    "url": ""
+   },
+   "evaluation_par_pairs": {
+    "evaluation": [],
+    "statut": null,
+    "url": ""
+   },
+   "labellisation": []
+  },
+  {
+   "id": 6490,
+   "revueid": 14,
+   "obsoletepar": null,
+   "titre": "Actualité des religions",
+   "prefixe": null,
+   "sigle": null,
+   "datedebut": "2003",
+   "datefin": null,
+   "url": null,
+   "periodicite": null,
+   "identifiantpartenaire": null,
+   "bouquetpartenaire": null,
+   "identifiantpartenaireurl": null,
+   "editeurs": [
+    "Example Publisher"
+   ],
+   "langues": [
+    "fre"
+   ],
+   "liens": [],
+   "liensext": [
+    [
+     "https://example.org",
+     "Example"
+    ]
+   ],
+   "url_revue_mirabel": "https://reseau-mirabel.info/revue/14",
+   "issns": [
+    {
+     "bnfark": null,
+     "issn": "1660-7880",
+     "issnl": "1660-7880",
+     "paysalpha2issn": "FR",
+     "statut": "valide",
+     "sudocnoholding": false,
+     "sudocppn": "123456789",
+     "support": "electronique",
+     "worldcatocn": 1
+    }
+   ],
+   "comite_editorial": {
+    "url": ""
+   },
+   "evaluation_par_pairs": {
+    "evaluation": [],
+    "statut": null,
+    "url": ""
+   },
+   "labellisation": []
+  },
+  {
+   "id": 6491,
+   "revueid": 14,
+   "obsoletepar": null,
+   "titre": "Actualité religieuse",
+   "prefixe": null,
+   "sigle": null,
+   "datedebut": "2003",
+   "datefin": null,
+   "url": null,
+   "periodicite": null,
+   "identifiantpartenaire": null,
+   "bouquetpartenaire": null,
+   "identifiantpartenaireurl": null,
+   "editeurs": [
+    "Example Publisher"
+   ],
+   "langues": [
+    "fre"
+   ],
+   "liens": [],
+   "liensext": [
+    [
+     "https://example.org",
+     "Example"
+    ]
+   ],
+   "url_revue_mirabel": "https://reseau-mirabel.info/revue/14",
+   "issns": [
+    {
+     "bnfark": null,
+     "issn": "1660-7880",
+     "issnl": "1660-7880",
+     "paysalpha2issn": "FR",
+     "statut": "valide",
+     "sudocnoholding": false,
+     "sudocppn": "123456789",
+     "support": "electronique",
+     "worldcatocn": 1
+    }
+   ],
+   "comite_editorial": {
+    "url": ""
+   },
+   "evaluation_par_pairs": {
+    "evaluation": [],
+    "statut": null,
+    "url": ""
+   },
+   "labellisation": []
+  },
+  {
+   "id": 6492,
+   "revueid": 14,
+   "obsoletepar": null,
+   "titre": "Actualité religieuse dans le monde",
+   "prefixe": null,
+   "sigle": null,
+   "datedebut": "2003",
+   "datefin": null,
+   "url": null,
+   "periodicite": null,
+   "identifiantpartenaire": null,
+   "bouquetpartenaire": null,
+   "identifiantpartenaireurl": null,
+   "editeurs": [
+    "Example Publisher"
+   ],
+   "langues": [
+    "fre"
+   ],
+   "liens": [],
+   "liensext": [
+    [
+     "https://example.org",
+     "Example"
+    ]
+   ],
+   "url_revue_mirabel": "https://reseau-mirabel.info/revue/14",
+   "issns": [
+    {
+     "bnfark": null,
+     "issn": "1660-7880",
+     "issnl": "1660-7880",
+     "paysalpha2issn": "FR",
+     "statut": "valide",
+     "sudocnoholding": false,
+     "sudocppn": "123456789",
+     "support": "electronique",
+     "worldcatocn": 1
+    }
+   ],
+   "comite_editorial": {
+    "url": ""
+   },
+   "evaluation_par_pairs": {
+    "evaluation": [],
+    "statut": null,
+    "url": ""
+   },
+   "labellisation": []
+  },
+  {
+   "id": 6493,
+   "revueid": 14,
+   "obsoletepar": null,
+   "titre": "Informations catholiques internationales",
+   "prefixe": null,
+   "sigle": null,
+   "datedebut": "2003",
+   "datefin": null,
+   "url": null,
+   "periodicite": null,
+   "identifiantpartenaire": null,
+   "bouquetpartenaire": null,
+   "identifiantpartenaireurl": null,
+   "editeurs": [
+    "Example Publisher"
+   ],
+   "langues": [
+    "fre"
+   ],
+   "liens": [],
+   "liensext": [
+    [
+     "https://example.org",
+     "Example"
+    ]
+   ],
+   "url_revue_mirabel": "https://reseau-mirabel.info/revue/14",
+   "issns": [
+    {
+     "bnfark": null,
+     "issn": "1660-7880",
+     "issnl": "1660-7880",
+     "paysalpha2issn": "FR",
+     "statut": "valide",
+     "sudocnoholding": false,
+     "sudocppn": "123456789",
+     "support": "electronique",
+     "worldcatocn": 1
+    }
+   ],
+   "comite_editorial": {
+    "url": ""
+   },
+   "evaluation_par_pairs": {
+    "evaluation": [],
+    "statut": null,
+    "url": ""
+   },
+   "labellisation": []
+  },
+  {
+   "id": 6494,
+   "revueid": 14,
+   "obsoletepar": null,
+   "titre": "Actualité religieuse dans le monde",
+   "prefixe": null,
+   "sigle": null,
+   "datedebut": "2003",
+   "datefin": null,
+   "url": null,
+   "periodicite": null,
+   "identifiantpartenaire": null,
+   "bouquetpartenaire": null,
+   "identifiantpartenaireurl": null,
+   "editeurs": [
+    "Example Publisher"
+   ],
+   "langues": [
+    "fre"
+   ],
+   "liens": [],
+   "liensext": [
+    [
+     "https://example.org",
+     "Example"
+    ]
+   ],
+   "url_revue_mirabel": "https://reseau-mirabel.info/revue/14",
+   "issns": [
+    {
+     "bnfark": null,
+     "issn": "1660-7880",
+     "issnl": "1660-7880",
+     "paysalpha2issn": "FR",
+     "statut": "valide",
+     "sudocnoholding": false,
+     "sudocppn": "123456789",
+     "support": "electronique",
+     "worldcatocn": 1
+    }
+   ],
+   "comite_editorial": {
+    "url": ""
+   },
+   "evaluation_par_pairs": {
+    "evaluation": [],
+    "statut": null,
+    "url": ""
+   },
+   "labellisation": []
+  }
+ ]
+}
