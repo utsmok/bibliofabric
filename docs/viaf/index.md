@@ -15,7 +15,10 @@ client and a generated sync twin share the same API.
 ## Credentials
 
 The API needs no credentials. The client reads only pacing settings from the
-`VIAF_` environment prefix; see [settings](../guide/settings.md).
+`VIAF_` environment prefix; see [settings](../guide/settings.md). VIAF
+publishes the dataset under the [ODC Attribution
+License](https://opendatacommons.org/licenses/by/1.0/); the [VIAF data
+page](https://viaf.org/en/viaf/data) names the preferred attribution form.
 
 ## Quick start
 
@@ -112,8 +115,9 @@ page = await client.clusters.search(query=query, page=2, page_size=10)
 ```
 
 The full cluster schema answers at most 10 clusters per page; the BriefVIAF
-schema answers at most 100. `client.clusters` defaults to and clamps 10;
-`client.brief_clusters` defaults to and clamps 100. `sort` accepts only
+schema answers at most 250. `client.clusters` defaults to a `page_size` of
+10 and rejects larger values; `client.brief_clusters` defaults to 100 and
+rejects values above 250. `sort` accepts only
 `"holdingscount"`, the one sort the server supports. `explain()` returns the
 server facts: index names, the default `maximumRecords`, and the record
 count of the index.

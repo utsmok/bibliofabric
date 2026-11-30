@@ -23,7 +23,12 @@ the client accounts for. All findings were verified live in November 2026.
 
 - The `explain` answer advertises `maximumRecords` default 250, but the
   server clamps `maximumRecords` to 10 for the full cluster schema and to
-  100 for BriefVIAF. The client clamps `page_size` before sending.
+  250 for BriefVIAF. The client rejects a `page_size` above the schema's
+  cap before sending.
+- An empty `query` parameter (for example `query=`) does not answer zero
+  records: the route returns HTTP 200 with the SRU `explainResponse`
+  instead of a search answer. The client rejects an empty query with
+  `ConfigurationError` before sending.
 - `sortKey` accepts only `holdingscount`. Any other value either errors or
   falls back silently, so the client rejects unknown sort keys before
   sending.

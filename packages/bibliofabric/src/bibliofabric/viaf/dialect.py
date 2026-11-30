@@ -17,8 +17,10 @@ VIAF_API_BASE_URL = "https://viaf.org/viaf"
 #: advertises 250, which it does not honor).
 VIAF_MAX_PAGE_SIZE = 10
 
-#: Largest ``maximumRecords`` of a BriefVIAF search page.
-VIAF_BRIEF_MAX_PAGE_SIZE = 100
+#: Largest ``maximumRecords`` of a BriefVIAF search page. The server
+#: silently clamps larger values to this (verified live: 300 asked, 250
+#: served).
+VIAF_BRIEF_MAX_PAGE_SIZE = 250
 
 #: ``page_size`` of ``search()`` when the caller passes none.
 VIAF_DEFAULT_PAGE_SIZE = 10

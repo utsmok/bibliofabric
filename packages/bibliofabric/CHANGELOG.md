@@ -205,8 +205,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   per second by default; no credentials.
 - VIAF client: `bibliofabric.viaf` looks up authority clusters by id, LCCN,
   or source-local id (`client.clusters.get`, `by_lccn`, `by_source_id`),
-  searches them with CQL in the full 10-per-page and BriefVIAF 100-per-page
-  schemas (`search`, `iterate`, `collect`, `first`, `count`), reads the SRU
+  searches them with CQL in the full 10-per-page and BriefVIAF
+  250-per-page schemas (`search`, `iterate`, `collect`, `first`, `count`),
+  reads the SRU
   `explain` answer (`client.clusters.explain`), and queries AutoSuggest
   (`client.suggest.clusters`). The parsers `parse_cluster`,
   `parse_search_response`, and `parse_explain` and the `cql()` helper are

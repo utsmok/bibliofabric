@@ -82,10 +82,17 @@ async def test_brief_search_declares_the_record_schema(client, httpx_mock):
 async def test_search_rejects_oversized_pages_and_bad_sort(client):
     with pytest.raises(ConfigurationError, match="10"):
         await client.clusters.search(query=QUERY, page_size=11)
-    with pytest.raises(ConfigurationError, match="100"):
-        await client.brief_clusters.search(query=QUERY, page_size=101)
+    with pytest.raises(ConfigurationError, match="250"):
+        await client.brief_clusters.search(query=QUERY, page_size=251)
     with pytest.raises(ConfigurationError, match="holdingscount"):
         await client.clusters.search(query=QUERY, sort="name")
+
+
+async def test_brief_search_sends_the_server_page_cap(client, httpx_mock):
+    httpx_mock.add_response(text=SRU_BRIEF)
+    page = await client.brief_clusters.search(query=QUERY, page_size=250)
+    assert params(httpx_mock.get_requests()[-1])["maximumRecords"] == "250"
+    assert page.results
 
 
 async def test_empty_answer_gives_an_empty_page(client, httpx_mock):

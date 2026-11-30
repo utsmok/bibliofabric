@@ -83,11 +83,11 @@ def _start_from(*, cursor: str | None, page: int | None, page_size: int) -> int:
     return start
 
 
-class _SearchResource[E: BaseModel](Resource[E]):
+class ViafResource[E: BaseModel](Resource[E]):
     """Shared SRU search implementation of the two cluster record schemas.
 
     The full schema answers at most 10 clusters per page; the BriefVIAF
-    schema answers at most 100. Subclasses set ``model``,
+    schema answers at most 250. Subclasses set ``model``,
     ``record_schema`` (``None`` for full clusters, ``"BriefVIAF"`` for
     brief), ``max_page_size``, and ``default_page_size``.
     """
@@ -228,7 +228,7 @@ class _SearchResource[E: BaseModel](Resource[E]):
         ``page_size`` map to the 1-based SRU ``startRecord`` and
         ``maximumRecords``; ``cursor`` carries a ``startRecord`` directly,
         as :attr:`Page.next_cursor` does. The server caps a full-cluster
-        page at 10 records and a BriefVIAF page at 100; larger values raise
+        page at 10 records and a BriefVIAF page at 250; larger values raise
         :class:`ConfigurationError` here instead of being clamped upstream.
         ``sort`` accepts only ``"holdingscount"``. ``page.meta`` carries the
         echoed request and the SRU record positions.
@@ -429,7 +429,7 @@ class _SearchResource[E: BaseModel](Resource[E]):
         return page.total or 0
 
 
-class ClustersResource(_SearchResource[ViafCluster]):
+class ClustersResource(ViafResource[ViafCluster]):
     """Client for the cluster routes: lookups by id and full-cluster search.
 
     Every read of this resource answers the full VIAFCluster XML, which the
@@ -539,11 +539,11 @@ class ClustersResource(_SearchResource[ViafCluster]):
         )
 
 
-class BriefClustersResource(_SearchResource[ViafBriefCluster]):
+class BriefClustersResource(ViafResource[ViafBriefCluster]):
     """Client for the BriefVIAF search schema.
 
     The brief schema carries only the cluster id, the name type, the
-    headings, and the titles, at up to 100 records per page. Lookups by id
+    headings, and the titles, at up to 250 records per page. Lookups by id
     live on :attr:`ViafClient.clusters`.
     """
 

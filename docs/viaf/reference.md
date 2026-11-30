@@ -126,6 +126,6 @@ async classes method for method.
 | `VIAF_API_BASE_URL` | `https://viaf.org/viaf` | Base URL of the lookup and search routes |
 | `VIAF_DEFAULT_PAGE_SIZE` | 10 | Default and largest `page_size` of a full cluster search |
 | `VIAF_MAX_PAGE_SIZE` | 10 | Server clamp on `maximumRecords` for the full schema |
-| `VIAF_BRIEF_DEFAULT_PAGE_SIZE` | 100 | Default and largest `page_size` of a BriefVIAF search |
-| `VIAF_BRIEF_MAX_PAGE_SIZE` | 100 | Server clamp on `maximumRecords` for BriefVIAF |
+| `VIAF_BRIEF_DEFAULT_PAGE_SIZE` | 100 | Default `page_size` of a BriefVIAF search |
+| `VIAF_BRIEF_MAX_PAGE_SIZE` | 250 | Server clamp on `maximumRecords` for BriefVIAF |
 | `VIAF_SORT_KEY` | `holdingscount` | The only `sort` value the server accepts |
