@@ -85,7 +85,7 @@ not re-export core exceptions, `Page`, unwrappers, dialect objects, or
 client-scoped resource bases. The root `bibliofabric` package exports the
 core: client bases, `Resource` and `SyncResource`, `Page`, `QueryDialect`,
 the exceptions, auth strategies, `SafeStr`, `SafeList`, `SafeInt`, the
-`normalize_*` helpers, `is_doi`, `is_lei`, and `unsupported_operation`.
+`normalize_*` helpers, `is_doi`, `is_lei`, `is_raid`, and `unsupported_operation`.
 
 Hooks and plumbing stay private. On `Resource` the hooks include
 `_build_filter_params`, `_format_sort`, `_build_batch_params`,

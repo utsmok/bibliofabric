@@ -8,6 +8,7 @@ from bibliofabric.config import BaseApiSettings
 from bibliofabric.ids import (
     is_doi,
     is_lei,
+    is_raid,
     normalize_arxiv,
     normalize_doi,
     normalize_gnd,
@@ -18,6 +19,7 @@ from bibliofabric.ids import (
     normalize_orcid,
     normalize_pmcid,
     normalize_pmid,
+    normalize_raid,
     normalize_ror,
     normalize_viaf,
     normalize_wikidata_qid,
@@ -90,6 +92,38 @@ def test_is_lei():
     assert not is_lei("529900IYQRX2JSSIZA3")
     assert not is_lei("529900IYQRX2JSSIZA3X")
     assert not is_lei("52990ØIYQRX2JSSIZA36")
+
+
+def test_normalize_raid():
+    # Real RAiD handles from live Federation API records.
+    assert normalize_raid("10.26259/488751") == "10.26259/488751"
+    assert normalize_raid("https://raid.org/10.26259/488751") == "10.26259/488751"
+    assert normalize_raid("http://www.raid.org/10.26259/488751/") == "10.26259/488751"
+    assert normalize_raid("raid.org/10.71826/49d31b1d") == "10.71826/49d31b1d"
+    assert (
+        normalize_raid("https://raid.org.au/102.100.100/demo-0001")
+        == "102.100.100/demo-0001"
+    )
+    assert normalize_raid(" 10.26259/488751 ") == "10.26259/488751"
+    assert normalize_raid("10.26259/488751#frag") == "10.26259/488751"
+    # Handle suffixes are case-sensitive, so case is kept.
+    assert normalize_raid("10.71826/49D31B1D") != "10.71826/49d31b1d"
+
+
+def test_is_raid():
+    assert is_raid("10.26259/488751")
+    assert is_raid("https://raid.org/10.26259/488751")
+    assert is_raid("https://raid.org/10.71826/49d31b1d")
+    assert is_raid("102.100.100/demo-0001")
+    assert is_raid("10.71790/AB12CD34")
+    # Wrong shapes: no dotted prefix, no suffix, extra path, a bare number,
+    # and non-identifier text all fail.
+    assert not is_raid("488751/10.26259")
+    assert not is_raid("10.26259")
+    assert not is_raid("10.26259/")
+    assert not is_raid("https://raid.org/10.26259/488751/more")
+    assert not is_raid("12345678")
+    assert not is_raid("not-a-raid")
 
 
 def test_normalize_orcid():

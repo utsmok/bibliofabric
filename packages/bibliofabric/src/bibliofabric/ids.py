@@ -91,6 +91,19 @@ _WIKIDATA_PREFIXES = (
 _GND_PREFIXES = ("https://d-nb.info/gnd/", "http://d-nb.info/gnd/", "gnd:")
 _VIAF_PREFIXES = ("https://viaf.org/viaf/", "http://viaf.org/viaf/", "viaf:")
 
+_RAID_PREFIXES = (
+    "https://raid.org.au/",
+    "http://raid.org.au/",
+    "https://www.raid.org.au/",
+    "http://www.raid.org.au/",
+    "https://raid.org/",
+    "http://raid.org/",
+    "https://www.raid.org/",
+    "http://www.raid.org/",
+    "raid.org.au/",
+    "raid.org/",
+)
+
 _ORCID_LENGTH = 16
 _ISSN_LENGTH = 8
 _ISBN_10_LENGTH = 10
@@ -103,6 +116,10 @@ _LEI_LENGTH = 20
 _DIGITS_X = "0123456789X"
 
 _DOI_PATTERN = re.compile(r"^10\.\d{4,9}/\S+$")
+
+#: A bare RAiD handle path (ISO 23527): a dotted digit prefix, a slash, and a
+#: suffix of letters, digits, dots, underscores, and hyphens.
+_RAID_PATTERN = re.compile(r"\d+(?:\.\d+)+/[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def _compact(value: str) -> str:
@@ -256,7 +273,7 @@ def normalize_isni(value: str) -> str:
 
 
 def normalize_lei(value: str) -> str:
-    """Return the bare 20-character LEI in upper case (``529900T8ZE49XQ3CZQ45``).
+    """Return the bare 20-character LEI in upper case (``529900IYQRX2JSSIZA36``).
 
     Accepts ``search.gleif.org/#/records/`` links in either scheme; hyphens
     and spaces disappear like in :func:`normalize_isni`.
@@ -278,6 +295,20 @@ def is_lei(value: str) -> bool:
         and _is_ascii_digits(lei[18:])
         and _is_valid_lei_check(lei)
     )
+
+
+def normalize_raid(value: str) -> str:
+    """Return the bare RAiD handle path (``10.26259/488751``), ISO 23527.
+
+    Accepts ``raid.org`` and ``raid.org.au`` resolver URLs in either scheme;
+    the suffix case is kept, because handle suffixes are case-sensitive.
+    """
+    return _tidy(strip_url_prefix(value, _RAID_PREFIXES))
+
+
+def is_raid(value: str) -> bool:
+    """Whether the value looks like a RAiD handle path (``prefix/suffix``)."""
+    return bool(_RAID_PATTERN.fullmatch(normalize_raid(value)))
 
 
 def normalize_arxiv(value: str) -> str:
@@ -328,6 +359,7 @@ def normalize_viaf(value: str) -> str:
 __all__ = [
     "is_doi",
     "is_lei",
+    "is_raid",
     "normalize_arxiv",
     "normalize_doi",
     "normalize_gnd",
