@@ -1,0 +1,20 @@
+[
+  {
+    "docid": "1-0",
+    "form_i": 1,
+    "firstName_s": "Matthias",
+    "lastName_s": "B\u00fcchner",
+    "fullName_s": "Matthias B\u00fcchner",
+    "fullName_sci": "Matthias B\u00fcchner",
+    "valid_s": "INCOMING"
+  },
+  {
+    "docid": "1-1277523",
+    "form_i": 1,
+    "firstName_s": "Matthias",
+    "lastName_s": "B\u00fcchner",
+    "fullName_s": "Matthias B\u00fcchner",
+    "fullName_sci": "Matthias B\u00fcchner",
+    "valid_s": "PREFERRED"
+  }
+]

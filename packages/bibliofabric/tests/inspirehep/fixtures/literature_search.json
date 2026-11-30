@@ -1,0 +1,561 @@
+{
+ "hits": {
+  "hits": [
+   {
+    "created": "2006-02-19T00:00:00+00:00",
+    "id": "710805",
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/710805?format=bibtex",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A710805",
+     "cv": "https://inspirehep.net/api/literature/710805?format=cv",
+     "json": "https://inspirehep.net/api/literature/710805?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/710805?format=json-expanded",
+     "latex-eu": "https://inspirehep.net/api/literature/710805?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/710805?format=latex-us"
+    },
+    "metadata": {
+     "$schema": "https://inspirehep.net/schemas/records/hep.json",
+     "_oai": {
+      "id": "oai:inspirehep.net:710805",
+      "sets": [
+       "Literature"
+      ],
+      "updated": "2023-03-07T01:55:15.002338"
+     },
+     "abstracts": [
+      {
+       "value": "We review our recent work on solitons in the Higgs phase. We use U(N_C) gauge theory with N_F Higgs scalar fields in the fundamental representation, which can be extended to possess eight supercharges. We propose the moduli matrix as a fundamental tool to exhaust all BPS solutions, and to characterize all possible moduli parameters. Moduli spaces of domain walls (kinks) and vortices, which are the only elementary solitons in the Higgs phase, are found in terms of the moduli matrix. Stable monopoles and instantons can exist in the Higgs phase if they are attached by vortices to form composite solitons. The moduli spaces of these composite solitons are also worked out in terms of the moduli matrix. Webs of walls can also be formed with characteristic difference between Abelian and non-Abelian gauge theories. We characterize the total moduli space of these elementary as well as composite solitons. Effective Lagrangians are constructed on walls and vortices in a compact form. We also present several new results on interactions of various solitons, such as monopoles, vortices, and walls. Review parts contain our works on domain walls (hep-th/0404198, hep-th/0405194, hep-th/0412024, hep-th/0503033, hep-th/0505136), vortices (hep-th/0511088, hep-th/0601181), domain wall webs (hep-th/0506135, hep-th/0508241, hep-th/0509127), monopole-vortex-wall systems (hep-th/0405129, hep-th/0501207), instanton-vortex systems (hep-th/0412048), effective Lagrangian on walls and vortices (hep-th/0602289), classification of BPS equations (hep-th/0506257), and Skyrmions (hep-th/0508130)."
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ],
+       "value": "hep-th/0602170"
+      }
+     ],
+     "author_count": 5,
+     "authors": [
+      {
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903271"
+         },
+         "value": "Tokyo Inst. Tech."
+        }
+       ],
+       "curated_relation": true,
+       "first_name": "Minoru",
+       "full_name": "Eto, Minoru",
+       "full_name_unicode_normalized": "eto, minoru",
+       "ids": [
+        {
+         "schema": "INSPIRE BAI",
+         "value": "M.Eto.1"
+        }
+       ],
+       "last_name": "Eto",
+       "recid": 1010554,
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1010554"
+       },
+       "signature_block": "ETm",
+       "uuid": "1b620369-d85f-4343-8fec-43989d59ab76"
+      },
+      {
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903271"
+         },
+         "value": "Tokyo Inst. Tech."
+        }
+       ],
+       "curated_relation": true,
+       "first_name": "Youichi",
+       "full_name": "Isozumi, Youichi",
+       "full_name_unicode_normalized": "isozumi, youichi",
+       "ids": [
+        {
+         "schema": "INSPIRE BAI",
+         "value": "Youichi.Isozumi.1"
+        }
+       ],
+       "last_name": "Isozumi",
+       "recid": 1024778,
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1024778"
+       },
+       "signature_block": "ISASANy",
+       "uuid": "14ec2c20-3849-4352-98ba-86e72baf4465"
+      }
+     ],
+     "citation_count": 392,
+     "citation_count_without_self_citations": 194,
+     "citeable": true,
+     "control_number": 710805,
+     "core": true,
+     "curated": true,
+     "document_type": [
+      "article"
+     ],
+     "dois": [
+      {
+       "value": "10.1088/0305-4470/39/26/R01"
+      }
+     ],
+     "earliest_date": "2006-02",
+     "external_system_identifiers": [
+      {
+       "schema": "MSNET",
+       "value": "2238500"
+      },
+      {
+       "schema": "ADS",
+       "value": "2006JPhA...39R.315E"
+      },
+      {
+       "schema": "SPIRES",
+       "value": "SPIRES-6529275"
+      }
+     ],
+     "facet_author_name": [
+      "990650_Norisuke Sakai",
+      "995114_Keisuke Ohashi",
+      "995529_Muneto Nitta",
+      "1010554_Minoru Eto",
+      "1024778_Youichi Isozumi"
+     ],
+     "first_author": {
+      "affiliations_identifiers": [
+       {
+        "schema": "ROR",
+        "value": "https://ror.org/05dqf9946"
+       }
+      ],
+      "first_name": "Minoru",
+      "full_name": "Eto, Minoru",
+      "last_name": "Eto",
+      "recid": 1010554
+     },
+     "inspire_categories": [
+      {
+       "term": "Theory-HEP"
+      }
+     ],
+     "journal_title_variants": [
+      "J.Phys.A",
+      "J. Phys. A"
+     ],
+     "keywords": [
+      {
+       "schema": "PACS",
+       "value": "11.15.-q"
+      },
+      {
+       "schema": "PACS",
+       "value": "05.45.Yv"
+      },
+      {
+       "schema": "PACS",
+       "value": "11.10.Lm"
+      },
+      {
+       "schema": "PACS",
+       "value": "11.25.-w"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "review"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "gauge field theory: U(N)"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "Higgs model"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "Higgs particle: flavor"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "soliton: BPS"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "charge: topological"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "charge: fractional"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "domain wall"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "sigma model: nonlinear"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "moduli space"
+      },
+      {
+       "schema": "INSPIRE",
+       "value": "bibliography"
+      }
+     ],
+     "legacy_creation_date": "2006-02-19",
+     "legacy_version": "20180612192940.0",
+     "number_of_pages": 89,
+     "preprint_date": "2006-02",
+     "primary_arxiv_category": [
+      "hep-th"
+     ],
+     "public_notes": [
+      {
+       "source": "arXiv",
+       "value": "89 pages, 33 figures, invited review article to Journal of Physics A: Mathematical and General, v3: typos corrected, references added, the published version Report-no: TIT/HEP-550 Subj-class: High Energy Physics - Theory: Differential Geometry: Pattern Formation and Solitons Journal-ref: J.Phys. A39 (2006) R315-R392 DOI: 10.1088/0305-4470/39/26/R01"
+      }
+     ],
+     "publication_info": [
+      {
+       "journal_title": "J.Phys.A",
+       "journal_volume": "39",
+       "page_end": "R392",
+       "page_start": "R315",
+       "year": 2006
+      }
+     ],
+     "publication_type": [
+      "review"
+     ],
+     "refereed": true,
+     "referenced_authors_bais": [
+      "N.D.Antunes.1",
+      "A.Achucarro.1",
+      "K.Furuta.2",
+      "Kimyeong.Lee.1",
+      "Nobuyoshi.Ohta.1",
+      "A.S.Gorsky.1",
+      "M.P.Mattis.1",
+      "P.M.Saffin.1",
+      "E.Abraham.1",
+      "D.D.Mermin.1",
+      "J.Preskill.1",
+      "S.Hellerman.1",
+      "M.Nitta.1",
+      "H.Ooguri.1",
+      "Katherine.M.Benson.1",
+      "A.D.Popov.1",
+      "A.J.Hanson.1",
+      "G.R.Dvali.1",
+      "N.Seiberg.1",
+      "Stefano.Bolognesi.1",
+      "B.Zumino.1",
+      "R.Auzzi.1",
+      "Raman.Sundrum.1",
+      "W.J.Zakrzewski.1",
+      "Lawrence.M.Krauss.1",
+      "H.B.Nielsen.1",
+      "Sean.M.Carroll.1",
+      "Barak.Kol.1",
+      "John.March.Russell.1",
+      "N.S.Manton.1",
+      "P.C.Argyres.1",
+      "Lisa.Randall.1",
+      "Paul.K.Townsend.1",
+      "M.R.Plesser.1",
+      "Tomohiro.Matsuda.1",
+      "C.H.Taubes.1",
+      "F.A.Brito.1",
+      "W.Nahm.1",
+      "C.M.Sommerfield.1",
+      "Y.I.Manin.1",
+      "A.Marshakov.1",
+      "J.Evslin.1",
+      "Peter.Goddard.1",
+      "T.J.Hollowood.1",
+      "T.Vachaspati.1",
+      "L.Alvarez.Gaume.1",
+      "T.Curtright.1",
+      "Alexander.Vilenkin.1",
+      "M.Arai.1",
+      "J.Iliopoulos.1",
+      "G.W.Gibbons.1",
+      "R.S.Ward.1",
+      "M.Hindmarsh.1",
+      "M.Naganuma.1",
+      "A.A.Abrikosov.1",
+      "John.H.Schwarz.1",
+      "S.B.Bradlow.1",
+      "T.Fujimori.1",
+      "H.U.Yee.1",
+      "P.Fayet.1",
+      "B.Pioline.1",
+      "K.Kakimoto.1",
+      "Koji.Hashimoto.1",
+      "Nobuhito.Maru.2",
+      "Sidney.R.Coleman.1",
+      "K.S.M.Lee.2",
+      "T.M.Samols.1",
+      "C.G.Callan.1",
+      "V.V.Khoze.1",
+      "M.K.Prasad.1",
+      "J.P.Gauntlett.1",
+      "M.Bando.1",
+      "J.M.Speight.1",
+      "Kenji.Ito.1",
+      "S.Minakami.1",
+      "Richard.J.Szabo.1",
+      "A.Karlhede.1",
+      "Keisuke.Ohashi.1",
+      "M.F.Atiyah.1",
+      "Yi.Song.Yang.1",
+      "Mark.G.Alford.1",
+      "Kazutoshi.Ohta.1",
+      "Edward.Witten.1",
+      "N.Dorey.1",
+      "Y.Tachikawa.1",
+      "Petr.Horava.1",
+      "K.Higashijima.1",
+      "Juan.M.Maldacena.1",
+      "S.Uehara.1",
+      "A.A.Belavin.1",
+      "David.Tong.1",
+      "A.Yung.1",
+      "S.Fujita.2",
+      "M.J.Bowick.1",
+      "L.Ferretti.2",
+      "R.Portugues.1",
+      "T.Maskawa.1",
+      "M.A.C.Kneipp.1",
+      "Chen.Ning.Yang.1",
+      "P.Brockill.17",
+      "M.Trodden.1",
+      "Frank.A.Wilczek.1",
+      "T.Inami.1",
+      "J.M.Baptista.1",
+      "O.Garcia.Prada.1",
+      "J.Niederle.1",
+      "K.Hori.1",
+      "I.Stokoe.1",
+      "Hiroaki.Nakajima.1",
+      "V.Markov.2",
+      "M.Eto.1",
+      "E.R.C.Abraham.1",
+      "U.Lindstrom.1",
+      "S.B.Gudnason.1",
+      "O.Aharony.1",
+      "M.A.Shifman.1",
+      "V.G.Drinfeld.1",
+      "Neil.D.Lambert.1",
+      "Tonnis.ter.Veldhuis.1",
+      "A.M.Polyakov.1",
+      "Kenichi.Konishi.1",
+      "A.Hanany.1",
+      "Martin.Rocek.1",
+      "R.A.Leese.1",
+      "D.I.Olive.1",
+      "A.De.Felice.1",
+      "Nima.Arkani.Hamed.1",
+      "K.M.Lee.2",
+      "E.A.Ivanov.1",
+      "I.Mundet.Riera.i.1",
+      "N.J.Hitchin.1",
+      "Levon.Pogosian.1",
+      "I.Antoniadis.1",
+      "E.Corrigan.1",
+      "E.B.Bogomolny.1",
+      "T.W.B.Kibble.1",
+      "J.Rahmfeld.1",
+      "J.Scherk.1",
+      "T.Eguchi.1",
+      "Heng.Yu.Chen.1",
+      "P.M.Sutcliffe.1",
+      "T.Kuramoto.2",
+      "Soonkeon.Nam.1",
+      "Y.Oz.1",
+      "D.Z.Freedman.1",
+      "Olaf.Lechtenfeld.1",
+      "P.Olesen.1",
+      "Youichi.Isozumi.1",
+      "Norisuke.Sakai.1",
+      "H.Oda.3",
+      "Dionisio.Bazeia.1",
+      "S.Dimopoulos.1"
+     ],
+     "report_numbers": [
+      {
+       "value": "TIT-HEP-550"
+      }
+     ],
+     "texkeys": [
+      "Eto:2006pg"
+     ],
+     "titles": [
+      {
+       "title": "Solitons in the Higgs phase: The Moduli matrix approach"
+      },
+      {
+       "source": "arXiv",
+       "title": "Solitons in the Higgs phase: The moduli matrix approach."
+      }
+     ]
+    },
+    "updated": "2023-03-07T01:55:15.002338+00:00"
+   },
+   {
+    "created": "2003-03-17T00:00:00+00:00",
+    "id": "615188",
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/615188?format=bibtex",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A615188",
+     "cv": "https://inspirehep.net/api/literature/615188?format=cv",
+     "json": "https://inspirehep.net/api/literature/615188?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/615188?format=json-expanded",
+     "latex-eu": "https://inspirehep.net/api/literature/615188?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/615188?format=latex-us"
+    },
+    "metadata": {
+     "$schema": "https://inspirehep.net/schemas/records/hep.json",
+     "_oai": {
+      "id": "oai:inspirehep.net:615188",
+      "sets": [
+       "Literature"
+      ],
+      "updated": "2023-03-06T13:52:22.233266"
+     },
+     "abstracts": [
+      {
+       "value": "The paper is withdrawn by the author. Parts of the contents are expanded into separate papers: hep-th/0308015 LOCALIZED TACHYON MASS AND A G-THEOREM ANALOGUE, hep-th/0308028 COMMENTS ON THE FATE OF UNSTABLE ORBIFOLDS, hep-th/0308029 CHIRAL RINGS AND GSO PROJECTION IN ORBIFOLDS."
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ],
+       "value": "hep-th/0303138"
+      }
+     ],
+     "author_count": 1,
+     "authors": [
+      {
+       "curated_relation": true,
+       "first_name": "Sang-Jin",
+       "full_name": "Sin, Sang-Jin",
+       "full_name_unicode_normalized": "sin, sang-jin",
+       "ids": [
+        {
+         "schema": "ORCID",
+         "value": "0000-0003-0556-5871"
+        },
+        {
+         "schema": "INSPIRE BAI",
+         "value": "Sang.Jin.Sin.1"
+        }
+       ],
+       "last_name": "Sin",
+       "recid": 988583,
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/988583"
+       },
+       "signature_block": "SANs",
+       "uuid": "b9d2abea-cab4-4b09-8535-ad8041735b41"
+      }
+     ],
+     "citation_count": 0,
+     "citation_count_without_self_citations": 0,
+     "control_number": 615188,
+     "core": true,
+     "curated": true,
+     "deleted_records": [
+      {
+       "$ref": "https://inspirehep.net/api/literature/42985"
+      }
+     ],
+     "document_type": [
+      "article"
+     ],
+     "documents": [
+      {
+       "filename": "slac-pub-9665.pdf",
+       "key": "c2a3e3ed1bda5d0b3290e5278a214324",
+       "url": "https://inspirehep.net/files/c2a3e3ed1bda5d0b3290e5278a214324"
+      }
+     ],
+     "earliest_date": "2003-03",
+     "external_system_identifiers": [
+      {
+       "schema": "SPIRES",
+       "value": "SPIRES-5646430"
+      },
+      {
+       "schema": "SPIRES",
+       "value": "SPIRES-5500710"
+      }
+     ],
+     "facet_author_name": [
+      "988583_Sang-Jin Sin"
+     ],
+     "first_author": {
+      "first_name": "Sang-Jin",
+      "full_name": "Sin, Sang-Jin",
+      "last_name": "Sin",
+      "recid": 988583
+     },
+     "legacy_creation_date": "2003-03-17",
+     "legacy_version": "20180126162027.0",
+     "preprint_date": "2003-03",
+     "primary_arxiv_category": [
+      "hep-th"
+     ],
+     "public_notes": [
+      {
+       "value": "Report cancelled by author - See hep-th/0308015, hep-th/0308028, and hep-th/0308029"
+      }
+     ],
+     "report_numbers": [
+      {
+       "value": "SLAC-PUB-9665"
+      }
+     ],
+     "texkeys": [
+      "Sin:2003zq"
+     ],
+     "titles": [
+      {
+       "title": "Withdrawn: Chiral rings, mirror symmetry and the fate of localized tachyons"
+      }
+     ],
+     "urls": [
+      {
+       "description": "SLAC Document Server",
+       "value": "http://www-public.slac.stanford.edu/sciDoc/docMeta.aspx?slacPubNumber=SLAC-PUB-9665"
+      }
+     ],
+     "withdrawn": true
+    },
+    "updated": "2023-03-06T13:52:22.233266+00:00"
+   }
+  ],
+  "total": 198598
+ },
+ "links": {
+  "bibtex": "https://inspirehep.net/api/literature/?q=hep-th&size=2&page=1&format=bibtex",
+  "cv": "https://inspirehep.net/api/literature/?q=hep-th&size=2&page=1&format=cv",
+  "json": "https://inspirehep.net/api/literature/?q=hep-th&size=2&page=1&format=json",
+  "json-expanded": "https://inspirehep.net/api/literature/?q=hep-th&size=2&page=1&format=json-expanded",
+  "latex-eu": "https://inspirehep.net/api/literature/?q=hep-th&size=2&page=1&format=latex-eu",
+  "latex-us": "https://inspirehep.net/api/literature/?q=hep-th&size=2&page=1&format=latex-us",
+  "next": "https://inspirehep.net/api/literature/?q=hep-th&size=2&page=2",
+  "self": "https://inspirehep.net/api/literature/?q=hep-th&size=2&page=1"
+ }
+}

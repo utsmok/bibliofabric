@@ -4,8 +4,8 @@ title: "Install and set up"
 
 # Install and set up
 
-bibliofabric is one Python package with clients for sixteen scholarly metadata
-APIs, among them OpenAlex, Crossref, DataCite, ORCID, and Zenodo. You install
+bibliofabric is one Python package with one client per scholarly metadata API,
+among them OpenAlex, Crossref, DataCite, ORCID, and Zenodo. You install
 the package once and import the client for each API you need.
 
 ## Install the package

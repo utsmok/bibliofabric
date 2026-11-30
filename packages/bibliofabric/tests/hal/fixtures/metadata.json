@@ -1,0 +1,26 @@
+[
+  {
+    "docid": "1",
+    "metaName_s": "audience",
+    "metaValue_s": "2",
+    "label_s": "audience : Internationale",
+    "metaLabel_s": [
+      "Internationale",
+      "International"
+    ],
+    "en_metaLabel_s": "International",
+    "fr_metaLabel_s": "Internationale"
+  },
+  {
+    "docid": "10",
+    "metaName_s": "lectureType",
+    "metaValue_s": "13",
+    "label_s": "lectureType : Doctorat",
+    "metaLabel_s": [
+      "Doctorat",
+      "Doctoral"
+    ],
+    "en_metaLabel_s": "Doctoral",
+    "fr_metaLabel_s": "Doctorat"
+  }
+]

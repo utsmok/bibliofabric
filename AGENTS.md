@@ -68,7 +68,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Sixteen clients ship in the package:
+Twenty clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -88,6 +88,10 @@ Sixteen clients ship in the package:
 |`issn`|`Issn`|`ISSN_`|ISSN Portal|
 |`arxiv`|`Arxiv`|`ARXIV_`|arXiv|
 |`rxiv`|`Rxiv`|`RXIV_`|bioRxiv and medRxiv|
+|`clinicaltrials`|`ClinicalTrials`|`CLINICALTRIALS_`|ClinicalTrials.gov|
+|`inspirehep`|`InspireHep`|`INSPIREHEP_`|INSPIRE-HEP|
+|`hal`|`Hal`|`HAL_`|HAL (CCSD)|
+|`dblp`|`Dblp`|`DBLP_`|DBLP|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

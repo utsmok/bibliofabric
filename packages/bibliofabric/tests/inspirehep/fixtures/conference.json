@@ -1,0 +1,80 @@
+{
+ "created": "2015-01-20T00:00:00+00:00",
+ "id": "1340166",
+ "links": {
+  "json": "https://inspirehep.net/api/conferences/1340166?format=json"
+ },
+ "metadata": {
+  "$schema": "https://inspirehep.net/schemas/records/conferences.json",
+  "acronyms": [
+   "INTEGRAL 2014"
+  ],
+  "addresses": [
+   {
+    "cities": [
+     "Annapolis"
+    ],
+    "country": "United States",
+    "country_code": "US",
+    "latitude": 38.9784453,
+    "longitude": -76.4921829,
+    "state": "MD"
+   }
+  ],
+  "alternative_titles": [
+   {
+    "title": "INTEGRAL2014"
+   }
+  ],
+  "closing_date": "2014-09-19",
+  "cnum": "C14-09-15.14",
+  "contact_details": [
+   {
+    "email": "hdieter@clemson.edu"
+   }
+  ],
+  "control_number": 1340166,
+  "legacy_creation_date": "2015-01-20",
+  "legacy_version": "20161028121322.0",
+  "number_of_contributions": 12,
+  "opening_date": "2014-09-15",
+  "proceedings": [
+   {
+    "control_number": 1353344,
+    "publication_info": [
+     {
+      "journal_title": "PoS",
+      "journal_volume": "Integral2014",
+      "year": 2014
+     }
+    ]
+   }
+  ],
+  "self": {
+   "$ref": "https://labs.inspirehep.net/api/conferences/1340166"
+  },
+  "series": [
+   {
+    "name": "INTEGRAL",
+    "number": 10
+   }
+  ],
+  "short_description": {
+   "value": "The goal of this workshop is to present and discuss (via invited and contributed talks and posters) the latest results obtained in the field of high-energy astrophysics using the International Gamma-Ray Astrophysics Laboratory INTEGRAL, and place these results in the context of other operational space-based missions, such as Swift, Fermi, AGILE, NuSTAR, and Maxi as well as ground-based VHE observatories. Correlative studies in lower energy bands, as well as neutrino- and gravitational wave observations are included as relevant for various source classes. The central focus of thus workshop is the synergistic view of the high energy sky, addressing the following scientific topics: - X-ray binaries (involving black holes, neutron stars, and white dwarfs) - Isolated neutron stars (gamma-ray pulsars, magnetars) - Nucleosynthesis (SNe, Novae, SNRs, ISM) and \u03b3-ray lines, including 511 keV - Galactic diffuse continuum emission (including Galactic Ridge) - Massive black holes in AGNs (blazars, and the nucleus of the Milky Way) - Sky surveys, source populations and unidentified gamma-ray sources - Cosmic background radiation - Gamma-ray bursts - Progress in data processing and analysis - Future instruments and missions"
+  },
+  "titles": [
+   {
+    "subtitle": "A Synergistic View of the High Energy Sky",
+    "title": "10th INTEGRAL Workshop"
+   }
+  ],
+  "urls": [
+   {
+    "value": "http://www.clemson.edu/ces/physics-astro/conferences/INTEGRAL/index.html"
+   }
+  ]
+ },
+ "revision_id": 60,
+ "updated": "2020-03-20T14:41:09.673105+00:00",
+ "uuid": "defbd1b3-4466-4991-8003-60dc1831ffbd"
+}

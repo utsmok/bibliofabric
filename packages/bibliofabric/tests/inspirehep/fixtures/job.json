@@ -1,0 +1,66 @@
+{
+ "created": "2020-10-19T14:16:01.537187+00:00",
+ "id": "1823589",
+ "links": {
+  "json": "https://inspirehep.net/api/jobs/1823589?format=json"
+ },
+ "metadata": {
+  "$schema": "https://inspirehep.net/api/schemas/records/jobs.json",
+  "_collections": [
+   "Jobs"
+  ],
+  "acquisition_source": {
+   "datetime": "2020-10-19T14:16:01.458779",
+   "email": "rsavadge@princeton.edu",
+   "internal_uid": 64988,
+   "method": "submitter",
+   "orcid": "0000-0002-0916-8788",
+   "source": "submitter",
+   "submission_number": "None"
+  },
+  "arxiv_categories": [
+   "physics"
+  ],
+  "contact_details": [
+   {
+    "email": "rsavadge@princeton.edu",
+    "name": "Regina Savadge"
+   },
+   {
+    "email": "phychair@princeton.edu",
+    "name": "Inquiries"
+   }
+  ],
+  "control_number": 1823589,
+  "deadline_date": "2020-11-15",
+  "description": "<div>The Princeton University Physics Department invites applications for an Assistant Professor position in physics. The department has strong research groups in a number of subfields in theory and experimental. This search is open to all subfields, including high energy physics, condensed matter physics, atomic physics, particle astro-physics, biophysics, gravity, quantum information and mathematical physics. Applicants must have a Ph.D. in Physics and are expected to demonstrate an outstanding record of independent research accomplishment and creativity as well as a strong interest in teaching and mentoring students. Applications must be submitted electronically at <a href=\"https://www.princeton.edu/acad-positions/position/16981\">https://www.princeton.edu/acad-positions/position/16981</a></div><div><br></div><div>Applicants must submit a CV, list of publications, a research statement and a teaching statement, including your specific plans and goals for advancing equity and inclusion if hired as a Princeton faculty member. The contact information for three referees who will be asked to upload letters of recommendation to the site.</div><div><br></div><div>Applications will be reviewed as they arrive by a cross-disciplinary selection committee. Candidates are encouraged to apply by November 15, 2020. Inquiries should be sent to <a href=\"mailto:phychair@princeton.edu\">phychair@princeton.edu</a>.</div><div><br></div><div>The Physics Department is committed to increasing the diversity of its faculty and particularly welcomes applications from qualified women, underrepresented minorities, veterans, and persons with disabilities. This position is subject to the University's background check policy.</div>",
+  "external_job_identifier": "D-21-PHY-00001",
+  "institutions": [
+   {
+    "record": {
+     "$ref": "https://inspirehep.net/api/institutions/903139"
+    },
+    "value": "Princeton U."
+   }
+  ],
+  "position": "Assistant Professor",
+  "ranks": [
+   "JUNIOR"
+  ],
+  "regions": [
+   "North America"
+  ],
+  "self": {
+   "$ref": "https://inspirehep.net/api/jobs/1823589"
+  },
+  "status": "closed",
+  "urls": [
+   {
+    "value": "https://www.princeton.edu/acad-positions/position/16981"
+   }
+  ]
+ },
+ "revision_id": 2,
+ "updated": "2020-11-16T10:01:35.654395+00:00",
+ "uuid": "c18f18ba-800d-4f4f-8fc0-02facae6d7e3"
+}

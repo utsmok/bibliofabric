@@ -1,0 +1,275 @@
+{
+  "response": {
+    "numFound": 4774404,
+    "start": 0,
+    "docs": [
+      {
+        "docid": "10000",
+        "halId_s": "in2p3-00006392",
+        "uri_s": "https://in2p3.hal.science/in2p3-00006392v1",
+        "label_s": "C. Lau, J. Obert, E. Cottereau, F. Clapier, A.C. Mueller, et al.. Production d'atomes radioactifs riches en neutrons. Rencontre Franco-Marocaine de Physique Nucleaire, Mar 1999, El Jadida, Morocco. pp.199-203. &#x27E8;in2p3-00006392&#x27E9;",
+        "title_s": [
+          "Production d'atomes radioactifs riches en neutrons"
+        ],
+        "abstract_s": [],
+        "en_title_s": [],
+        "en_abstract_s": [],
+        "authFullName_s": [
+          "C. Lau",
+          "J. Obert",
+          "E. Cottereau",
+          "F. Clapier",
+          "A.C. Mueller",
+          "O. Bajeat",
+          "M. Ducourtieux",
+          "D. Guillemaud-Mueller",
+          "F. Ibrahim",
+          "S. Kandri-Rody",
+          "G. Lalu",
+          "F. Le Blanc",
+          "H. Lefort",
+          "J. Lettry",
+          "C.F. Liang",
+          "P. Paris",
+          "N. Pauwels",
+          "J.C. Potier",
+          "J. Proust",
+          "J.C. Putaux",
+          "H.L. Ravn",
+          "B. Roussiere",
+          "J. Sauvage",
+          "J.A. Scarpaci",
+          "C. Vogel"
+        ],
+        "authFirstName_s": [
+          "C.",
+          "J.",
+          "E.",
+          "F.",
+          "A.C.",
+          "O.",
+          "M.",
+          "D.",
+          "F.",
+          "S.",
+          "G.",
+          "F.",
+          "H.",
+          "J.",
+          "C.F.",
+          "P.",
+          "N.",
+          "J.C.",
+          "J.",
+          "J.C.",
+          "H.L.",
+          "B.",
+          "J.",
+          "J.A.",
+          "C."
+        ],
+        "authLastName_s": [
+          "Lau",
+          "Obert",
+          "Cottereau",
+          "Clapier",
+          "Mueller",
+          "Bajeat",
+          "Ducourtieux",
+          "Guillemaud-Mueller",
+          "Ibrahim",
+          "Kandri-Rody",
+          "Lalu",
+          "Le Blanc",
+          "Lefort",
+          "Lettry",
+          "Liang",
+          "Paris",
+          "Pauwels",
+          "Potier",
+          "Proust",
+          "Putaux",
+          "Ravn",
+          "Roussiere",
+          "Sauvage",
+          "Scarpaci",
+          "Vogel"
+        ],
+        "authIdHal_s": [
+          "brigitte-roussiere",
+          "jean-antoine-scarpaci"
+        ],
+        "authORCIDIdExt_s": [
+          "0000-0002-4731-6972"
+        ],
+        "docType_s": "COMM",
+        "submitType_s": "notice",
+        "language_s": [
+          "en"
+        ],
+        "keyword_s": [],
+        "domain_s": [
+          "0.phys",
+          "1.phys.nexp"
+        ],
+        "primaryDomain_s": "phys.nexp",
+        "doiId_s": "",
+        "openAccess_bool": false,
+        "inPress_bool": false,
+        "version_i": 1,
+        "status_i": 11,
+        "audience_s": "1",
+        "fileMain_s": "",
+        "files_s": [],
+        "fileLicenses_s": [],
+        "collCode_s": [
+          "IN2P3",
+          "CSNSM",
+          "IPNO",
+          "CNRS",
+          "UNIV-PSUD",
+          "UNIV-PARIS-SACLAY",
+          "UNIV-PSUD-SACLAY"
+        ],
+        "collName_s": [
+          "Institut National de Physique Nucl\u00e9aire et de Physique des Particules",
+          "Centre de Spectrom\u00e9trie Nucl\u00e9aire et de Spectrom\u00e9trie de Masse",
+          "Institut de Physique Nucl\u00e9aire d'Orsay",
+          "CNRS - Centre national de la recherche scientifique",
+          "Universit\u00e9 Paris Sud - Paris XI",
+          "Universit\u00e9 Paris-Saclay",
+          "Universit\u00e9 Paris Sud pour Paris Saclay"
+        ],
+        "labStructName_s": [
+          "Institut de Physique Nucl\u00e9aire d'Orsay",
+          "Centre de Spectrom\u00e9trie Nucl\u00e9aire et de Spectrom\u00e9trie de Masse"
+        ],
+        "labStructAcronym_s": [
+          "IPNO",
+          "CSNSM"
+        ],
+        "journalTitle_s": "",
+        "journalIssn_s": "",
+        "journalEissn_s": "",
+        "journalPublisher_s": "",
+        "journalId_i": 0,
+        "volume_s": "",
+        "page_s": "199-203",
+        "producedDate_s": "1999-03-10",
+        "producedDateY_i": 1999,
+        "publicationDate_s": "1999",
+        "publicationDateY_i": 1999,
+        "submittedDate_s": "2000-10-03 16:11:11",
+        "submittedDateY_i": 2000,
+        "modifiedDate_s": "2026-04-08 15:54:11"
+      },
+      {
+        "docid": "100000",
+        "halId_s": "inria-00100000",
+        "uri_s": "https://inria.hal.science/inria-00100000v1",
+        "label_s": "Ernest Valveny, Philippe Dosch. Performance Evaluation of Symbol Recognition. 6th IAPR International Workshop on Document Analysis Systems - DAS'04, Simone Marinai and Andreas Dengel, 2004, Florence, Italie, pp.354-365. &#x27E8;inria-00100000&#x27E9;",
+        "title_s": [
+          "Performance Evaluation of Symbol Recognition"
+        ],
+        "abstract_s": [
+          "Symbol recognition is one of the central problems in the field of graphics recognition. Many methods and approaches have been developed in the context of several application domains. In the last years, the need for generic methods, able to perform well on large sets of symbols in different domains, has become clear. Thus, standard evaluation datasets and protocols have to be built up in order to be able to evaluate the performance of all these methods. In this paper we discuss several points which should be taken into account in the design of such evaluation framework, raising a number of open questions for further discussion. These issues were the starting point of the organization of the contest on symbol recognition held during the las Workshop on Graphics Recognition (GREC'03). We also summarize the main features of the dataset and the protocol of evaluation used in the contest, as a first step to define a general evaluation framework, giving answer to these open questions."
+        ],
+        "en_title_s": [
+          "Performance Evaluation of Symbol Recognition"
+        ],
+        "en_abstract_s": [
+          "Symbol recognition is one of the central problems in the field of graphics recognition. Many methods and approaches have been developed in the context of several application domains. In the last years, the need for generic methods, able to perform well on large sets of symbols in different domains, has become clear. Thus, standard evaluation datasets and protocols have to be built up in order to be able to evaluate the performance of all these methods. In this paper we discuss several points which should be taken into account in the design of such evaluation framework, raising a number of open questions for further discussion. These issues were the starting point of the organization of the contest on symbol recognition held during the las Workshop on Graphics Recognition (GREC'03). We also summarize the main features of the dataset and the protocol of evaluation used in the contest, as a first step to define a general evaluation framework, giving answer to these open questions."
+        ],
+        "authFullName_s": [
+          "Ernest Valveny",
+          "Philippe Dosch"
+        ],
+        "authFirstName_s": [
+          "Ernest",
+          "Philippe"
+        ],
+        "authLastName_s": [
+          "Valveny",
+          "Dosch"
+        ],
+        "authIdHal_s": [],
+        "authORCIDIdExt_s": [],
+        "docType_s": "COMM",
+        "submitType_s": "notice",
+        "language_s": [
+          "en"
+        ],
+        "keyword_s": [
+          "Performance evaluation",
+          "Symbol recognition",
+          "Reconnaissance de symboles",
+          "Document graphique",
+          "Graphical document",
+          "\u00c9valuation de performances"
+        ],
+        "domain_s": [
+          "0.info",
+          "1.info.info-oh"
+        ],
+        "primaryDomain_s": "info.info-oh",
+        "doiId_s": "",
+        "openAccess_bool": false,
+        "inPress_bool": false,
+        "version_i": 1,
+        "status_i": 11,
+        "audience_s": "2",
+        "fileMain_s": "",
+        "files_s": [],
+        "fileLicenses_s": [],
+        "collCode_s": [
+          "CNRS",
+          "INRIA",
+          "INPL",
+          "INRIA-LORRAINE",
+          "LORIA2",
+          "INRIA-NANCY-GRAND-EST",
+          "TESTALAIN1",
+          "UNIV-LORRAINE",
+          "INRIA2",
+          "LORIA",
+          "AM2I-UL"
+        ],
+        "collName_s": [
+          "CNRS - Centre national de la recherche scientifique",
+          "INRIA - Institut National de Recherche en Informatique et en Automatique",
+          "Institut National Polytechnique de Lorraine",
+          "INRIA Nancy - Grand Est",
+          "Publications du LORIA",
+          "INRIA Nancy - Grand Est",
+          "TESTALAIN1",
+          "Universit\u00e9 de Lorraine",
+          "INRIA 2",
+          "Laboratoire Lorrain de Recherche en Informatique et ses Applications",
+          "P\u00f4le scientifique Automatique, Math\u00e9matiques, Informatique et leurs Int\u00e9ractions de l'Universit\u00e9 de Lorraine"
+        ],
+        "labStructName_s": [
+          "INRIA Lorraine",
+          "Laboratoire Lorrain de Recherche en Informatique et ses Applications"
+        ],
+        "labStructAcronym_s": [
+          "LORIA"
+        ],
+        "journalTitle_s": "",
+        "journalIssn_s": "",
+        "journalEissn_s": "",
+        "journalPublisher_s": "",
+        "journalId_i": 0,
+        "volume_s": "3163",
+        "page_s": "354-365",
+        "producedDate_s": "2004",
+        "producedDateY_i": 2004,
+        "publicationDate_s": "2004",
+        "publicationDateY_i": 2004,
+        "submittedDate_s": "2006-09-26 10:13:17",
+        "submittedDateY_i": 2006,
+        "modifiedDate_s": "2025-11-04 12:04:12"
+      }
+    ]
+  },
+  "nextCursorMark": "AoEmMTAwMDAw"
+}

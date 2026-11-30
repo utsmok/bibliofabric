@@ -4,7 +4,7 @@ title: "What every client gives you"
 
 # What every client gives you
 
-All sixteen clients stand on one core, so they work the same way. You learn
+Every client stands on one core, so they work the same way. You learn
 one set of methods, one settings mechanism, one error hierarchy, and one paging
 model. Each client page then only has to tell you what its source does
 differently. This page lists what you can rely on in every client, and each
@@ -72,7 +72,7 @@ you@example.org 5
 
 Every settings class shares the same fields for timeouts, retries, and rate
 limits. [Settings and credentials](settings.md) lists the fields and the
-credentials of all sixteen clients.
+credentials of every client.
 
 ## Identifiers in the form you have them
 

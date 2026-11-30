@@ -15,7 +15,7 @@ and the other thirteen.
 uv add bibliofabric
 ```
 
-The package needs Python 3.12 or newer. It ships all sixteen clients, so you
+The package needs Python 3.12 or newer. It ships every client, so you
 never install a client on its own. [Install and set up](guide/setup.md) shows
 the `pip` command and the dependencies.
 

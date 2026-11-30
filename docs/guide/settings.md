@@ -41,7 +41,7 @@ tunables; pass a settings object for those.
 
 ## Fields every client shares
 
-All sixteen settings classes inherit these fields from `BaseApiSettings`.
+Every settings class inherits these fields from `BaseApiSettings`.
 The examples name the OpenAlex variables; each client uses its own prefix.
 
 | Field | Controls | Default | For example |
@@ -63,7 +63,7 @@ base class for special cases (`connect_timeout`, `follow_redirects`, and
 Retries, rate limits, and the exceptions that these fields govern are covered in
 [Errors and retries](errors.md).
 
-## All sixteen clients
+## Every client
 
 The table comes from importing every subpackage and reading each settings
 class's `model_fields` and `model_config`. No API in the list requires

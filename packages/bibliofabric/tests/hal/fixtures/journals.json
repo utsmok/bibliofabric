@@ -1,0 +1,39 @@
+[
+  {
+    "docid": "1",
+    "title_s": "AAPPS Bulletin",
+    "label_s": "AAPPS Bulletin [ISSN:0218-2203] [EISSN:2309-4710]",
+    "issn_s": [
+      "0218-2203"
+    ],
+    "eissn_s": [
+      "2309-4710"
+    ],
+    "publisher_s": "Association of Asia Pacific Physical Societies",
+    "url_s": "http://www.aapps.org/",
+    "doiRoot_s": "",
+    "valid_s": "VALID",
+    "aliasDocid_i": [
+      720083,
+      171509
+    ],
+    "updateDate_s": "2020-10-26 18:33:45"
+  },
+  {
+    "docid": "10",
+    "title_s": "Acci\u00f3n Pedag\u00f3gica (San Crist\u00f3bal)",
+    "label_s": "Acci\u00f3n Pedag\u00f3gica (San Crist\u00f3bal) [ISSN:1315-401X]",
+    "issn_s": [
+      "1315-401X"
+    ],
+    "eissn_s": [],
+    "publisher_s": "Universidad de Los Andes (Venezuela)",
+    "url_s": "http://www.saber.ula.ve/accionpe/",
+    "doiRoot_s": "",
+    "valid_s": "VALID",
+    "aliasDocid_i": [
+      127743
+    ],
+    "updateDate_s": "2020-10-27 18:33:37"
+  }
+]

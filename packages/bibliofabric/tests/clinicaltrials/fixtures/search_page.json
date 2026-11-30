@@ -1,0 +1,4499 @@
+{
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT02546635",
+     "orgStudyIdInfo": {
+      "id": "AX-024.HCl-1.02"
+     },
+     "organization": {
+      "fullName": "Artax Biopharma Inc",
+      "class": "INDUSTRY"
+     },
+     "briefTitle": "Potential Food Effect And Repeated Dosing of AX-024.HCl In Healthy Subjects",
+     "officialTitle": "A Safety, Tolerability, and Pharmacokinetic Clinical Trial of AX-024.HCl to Evaluate A) Potential Food Effect and B) Multi-dosing in Healthy Male Subjects"
+    },
+    "statusModule": {
+     "statusVerifiedDate": "2016-02",
+     "overallStatus": "COMPLETED",
+     "expandedAccessInfo": {
+      "hasExpandedAccess": false
+     },
+     "startDateStruct": {
+      "date": "2015-08"
+     },
+     "primaryCompletionDateStruct": {
+      "date": "2015-12",
+      "type": "ACTUAL"
+     },
+     "completionDateStruct": {
+      "date": "2016-01",
+      "type": "ACTUAL"
+     },
+     "studyFirstSubmitDate": "2015-08-11",
+     "studyFirstSubmitQcDate": "2015-09-09",
+     "studyFirstPostDateStruct": {
+      "date": "2015-09-11",
+      "type": "ESTIMATED"
+     },
+     "lastUpdateSubmitDate": "2016-02-08",
+     "lastUpdatePostDateStruct": {
+      "date": "2016-02-09",
+      "type": "ESTIMATED"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "responsibleParty": {
+      "type": "SPONSOR"
+     },
+     "leadSponsor": {
+      "name": "Artax Biopharma Inc",
+      "class": "INDUSTRY"
+     },
+     "collaborators": [
+      {
+       "name": "Simbec Research",
+       "class": "INDUSTRY"
+      }
+     ]
+    },
+    "oversightModule": {
+     "oversightHasDmc": false
+    },
+    "descriptionModule": {
+     "briefSummary": "Part A: Food effect (a single oral dose of 500 mg AX-024.HCl under fasted and fed states) Eight (8) healthy male volunteers will receive a single dose of 500 mg AX-024.HCl in the fasted state (10 h overnight fast), and will return 2 weeks later to receive the same dose of AX-024.HCl following a meal.\n\nPart B: Multiple doses (a once daily dose of AX-024.HCl or Placebo for 10 days).\n\nPart B is a double-blind, dose escalating, placebo controlled, randomised, multiple dose study to assess the tolerability, safety and pharmacokinetics in 24 healthy male subjects. Subjects will be allocated to one of 2 dosing cohorts. Each cohort will have 12 subjects with 9 subjects randomised to receive AX-024.HCl and 3 subjects randomised to receive placebo.\n\nThere will be a data review following each dose level. Dose administration in the subsequent cohorts will only proceed after satisfactory data review on the blinded safety data and plasma PK data in the previous cohort."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Healthy"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE1"
+     ],
+     "designInfo": {
+      "allocation": "RANDOMIZED",
+      "interventionModel": "CROSSOVER",
+      "maskingInfo": {
+       "masking": "DOUBLE",
+       "whoMasked": [
+        "PARTICIPANT",
+        "INVESTIGATOR"
+       ]
+      }
+     },
+     "enrollmentInfo": {
+      "count": 32,
+      "type": "ACTUAL"
+     }
+    },
+    "armsInterventionsModule": {
+     "armGroups": [
+      {
+       "label": "Potential food effect",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: AX-024.HCl"
+       ]
+      },
+      {
+       "label": "Multi-dosing",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: AX-024.HCl"
+       ]
+      }
+     ],
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "AX-024.HCl",
+       "description": "AX-024.HCl will be administered as per the protocol defined frequency and dose level",
+       "armGroupLabels": [
+        "Potential food effect"
+       ]
+      },
+      {
+       "type": "DRUG",
+       "name": "AX-024.HCl",
+       "description": "AX-024.HCl will be administered as per the protocol defined frequency and dose level",
+       "armGroupLabels": [
+        "Multi-dosing"
+       ]
+      }
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Number of Participants with Serious and Non-Serious Adverse Events",
+       "description": "Physical status (Vital signs; 12-lead ECG; Urinalysis; Haematology and biochemistry)",
+       "timeFrame": "10 days"
+      }
+     ],
+     "secondaryOutcomes": [
+      {
+       "measure": "maximal concentration (Cmax)",
+       "timeFrame": "PK collected at multiple visits during the 10 days of treatment"
+      },
+      {
+       "measure": "Area under the plasma concentration versus time curve (AUC)",
+       "timeFrame": "PK collected at multiple visits during the 10 days of treatment"
+      },
+      {
+       "measure": "Time to reach steady state",
+       "timeFrame": "PK collected at multiple visits during the 10 days of treatment"
+      }
+     ]
+    },
+    "eligibilityModule": {
+     "eligibilityCriteria": "Inclusion Criteria:\n\n* Subjects with a body mass index (BMI) of 18 - 35 kg/m2, inclusive. BMI = Body weight (kg) / \\[Height (m)\\]2.\n* Subjects must not be vegetarians or consume abnormal diets.\n* Subject with no clinically significant abnormal serum biochemistry, haematology coagulation (Part B only) and urine examination values within 21 days of the first dose.\n* Subject with a negative urinary drugs of abuse screen, determined within 21 days of the first dose (N.B. a positive alcohol result may be repeated at the discretion of the Investigator).\n* Subject with negative human immunodeficiency virus (HIV) and hepatitis B surface antigen (Hep B) and hepatitis C virus antibody (Hep C) results.\n* Subject with no clinically significant abnormalities in 12-lead electrocardiogram (ECG) determined within 21 days of the first dose.\n* Subject with no history of autoimmune disease, cardiac disease, kidney disease or any food intolerance.\n* Male subject willing to use 2 effective methods of contraception i.e. established method of contraception + condom, if applicable (unless anatomically sterile or where abstaining from sexual intercourse is in line with the preferred and usual lifestyle of the subject) from Day 1 until 3 months afterwards.\n* Subjects must be available to complete the study (including follow-up visit).\n* Subjects must satisfy a medical examiner about their fitness to participate in the study\n* Subjects must provide written informed consent to participate in the study",
+     "healthyVolunteers": true,
+     "sex": "MALE",
+     "minimumAge": "18 Years",
+     "maximumAge": "55 Years",
+     "stdAges": [
+      "ADULT"
+     ]
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "facility": "Simbec Research Ltd",
+       "city": "Merthyr Tydfil",
+       "state": "Cardiff Road",
+       "zip": "CF48 4DR",
+       "country": "United Kingdom",
+       "geoPoint": {
+        "lat": 51.74794,
+        "lon": -3.37779
+       }
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "miscInfoModule": {
+     "versionHolder": "2026-11-30"
+    }
+   },
+   "hasResults": false
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT01491035",
+     "orgStudyIdInfo": {
+      "id": "12708A"
+     },
+     "secondaryIdInfos": [
+      {
+       "id": "2010-020170-42",
+       "type": "EUDRACT_NUMBER"
+      }
+     ],
+     "organization": {
+      "fullName": "H. Lundbeck A/S",
+      "class": "INDUSTRY"
+     },
+     "briefTitle": "Pharmacokinetics and Tolerability of Vortioxetine (Lu AA21004) in Child and Adolescent Patients With Depressive or Anxiety Disorder",
+     "officialTitle": "An Open-label Study Evaluating the Pharmacokinetics and Tolerability of [Vortioxetine] Lu AA21004 in Connection With Multiple Oral Dosing of [Vortioxetine] Lu AA21004 in Child and Adolescent Patients With a DSM-IV Diagnosis of Depressive or Anxiety Disorder"
+    },
+    "statusModule": {
+     "statusVerifiedDate": "2017-02",
+     "overallStatus": "COMPLETED",
+     "expandedAccessInfo": {
+      "hasExpandedAccess": false
+     },
+     "startDateStruct": {
+      "date": "2012-04"
+     },
+     "primaryCompletionDateStruct": {
+      "date": "2014-12",
+      "type": "ACTUAL"
+     },
+     "completionDateStruct": {
+      "date": "2015-06",
+      "type": "ACTUAL"
+     },
+     "studyFirstSubmitDate": "2011-11-23",
+     "studyFirstSubmitQcDate": "2011-12-09",
+     "studyFirstPostDateStruct": {
+      "date": "2011-12-13",
+      "type": "ESTIMATED"
+     },
+     "resultsFirstSubmitDate": "2015-12-10",
+     "resultsFirstSubmitQcDate": "2015-12-10",
+     "resultsFirstPostDateStruct": {
+      "date": "2016-01-15",
+      "type": "ESTIMATED"
+     },
+     "lastUpdateSubmitDate": "2017-02-08",
+     "lastUpdatePostDateStruct": {
+      "date": "2017-03-16",
+      "type": "ACTUAL"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "responsibleParty": {
+      "type": "SPONSOR"
+     },
+     "leadSponsor": {
+      "name": "H. Lundbeck A/S",
+      "class": "INDUSTRY"
+     }
+    },
+    "oversightModule": {
+     "oversightHasDmc": true
+    },
+    "descriptionModule": {
+     "briefSummary": "The objective of the study is to evaluate the pharmacokinetics of vortioxetine and its metabolites in connection with multiple oral dosing in child and adolescent patients with a DSM-IV-TR diagnosis of Depressive or Anxiety Disorder",
+     "detailedDescription": "The study will be conducted in the US and in Europe and will include paediatric patients diagnosed with depressive or anxiety disorders of two age populations; children aged 7-11 years and adolescents of the age 12-17 years. It is an open study to allow pharmacokinetic (PK) sampling of all patients and four dose levels will be tested. Following lower initial doses for 2 to 6 days, the patients will be treated once daily at the assigned dose levels for 14 days, and it is expected that patients may benefit from treatment during this period. As the treatment duration is not sufficient according to treatment guidelines, if judged or indicated by the investigator, the patients are offered to continue in an extension treatment of up to six months to allow possibility for therapeutic satisfaction.\n\nPreferably, the cohorts will be dosed in the following order: AC1, AC2, CC1, AC3, CC2, AC4, CC3, and CC4. An external data safety monitoring board (DSMB) will be established to evaluate safety, tolerability and preliminary PK data from the dosed cohort(s) prior to any dosing of subsequent cohort (s). The dose regimen may be adjusted based on the recommendation of the DSMB. Adolescents will be exposed to a certain dose of vortioxetine before children receive the same dose."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Depressive Disorder",
+      "Anxiety Disorder"
+     ],
+     "keywords": [
+      "Children",
+      "Adolescents",
+      "Pharmacokinetic",
+      "Pharmacodynamic"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE2"
+     ],
+     "designInfo": {
+      "allocation": "NON_RANDOMIZED",
+      "interventionModel": "SINGLE_GROUP",
+      "primaryPurpose": "TREATMENT",
+      "maskingInfo": {
+       "masking": "NONE"
+      }
+     },
+     "enrollmentInfo": {
+      "count": 48,
+      "type": "ACTUAL"
+     }
+    },
+    "armsInterventionsModule": {
+     "armGroups": [
+      {
+       "label": "Cohort CC1, 6 children",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Vortioxetine"
+       ]
+      },
+      {
+       "label": "Cohort CC2, 6 children",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Vortioxetine"
+       ]
+      },
+      {
+       "label": "Cohort CC3, 6 children",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Vortioxetine"
+       ]
+      },
+      {
+       "label": "Cohort CC4, 6 children",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Vortioxetine"
+       ]
+      },
+      {
+       "label": "Cohort AC1, 6 adolescents",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Vortioxetine"
+       ]
+      },
+      {
+       "label": "Cohort AC2, 6 adolescents",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Vortioxetine"
+       ]
+      },
+      {
+       "label": "Cohort AC3, 6 adolescents",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Vortioxetine"
+       ]
+      },
+      {
+       "label": "Cohort AC4, 6 adolescents",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Vortioxetine"
+       ]
+      }
+     ],
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "Vortioxetine",
+       "description": "5 mg tablets for 14 days; orally; once daily",
+       "armGroupLabels": [
+        "Cohort AC1, 6 adolescents",
+        "Cohort CC1, 6 children"
+       ],
+       "otherNames": [
+        "Brintellix"
+       ]
+      },
+      {
+       "type": "DRUG",
+       "name": "Vortioxetine",
+       "description": "10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily",
+       "armGroupLabels": [
+        "Cohort AC2, 6 adolescents",
+        "Cohort CC2, 6 children"
+       ],
+       "otherNames": [
+        "Brintellix"
+       ]
+      },
+      {
+       "type": "DRUG",
+       "name": "Vortioxetine",
+       "description": "15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily",
+       "armGroupLabels": [
+        "Cohort AC3, 6 adolescents",
+        "Cohort CC3, 6 children"
+       ],
+       "otherNames": [
+        "Brintellix"
+       ]
+      },
+      {
+       "type": "DRUG",
+       "name": "Vortioxetine",
+       "description": "20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily",
+       "armGroupLabels": [
+        "Cohort AC4, 6 adolescents",
+        "Cohort CC4, 6 children"
+       ],
+       "otherNames": [
+        "Brintellix"
+       ]
+      }
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Cmax of Vortioxetine",
+       "description": "Maximum plasma concentration of vortioxetine",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18, or 20, depending on assigned dose level"
+      },
+      {
+       "measure": "AUC(0-24h) of Vortioxetine",
+       "description": "Area under the vortioxetine plasma concentration-time curve from 0 to 24 hours",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level"
+      },
+      {
+       "measure": "t\u00bd of Vortioxetine",
+       "description": "Half-life of vortioxetine in plasma",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level"
+      },
+      {
+       "measure": "Cmax of Lu AA34443",
+       "description": "Maximum plasma concentration of the major, inactive metabolite Lu AA34443",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18, or 20, depending on assigned dose level"
+      },
+      {
+       "measure": "AUC(0-24h) of Lu AA34443",
+       "description": "Area under the plasma concentration-time curve from 0 to 24 hours for the major, inactive metabolite Lu AA34443",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level"
+      },
+      {
+       "measure": "t\u00bd of Lu AA34443",
+       "description": "Half-life of the major, inactive metabolite Lu AA34443 in plasma",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level"
+      },
+      {
+       "measure": "Oral Clearance (CL/F) of Vortioxetine",
+       "description": "Oral clearance expressed as a function of bioavailability",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level"
+      }
+     ]
+    },
+    "eligibilityModule": {
+     "eligibilityCriteria": "Inclusion Criteria:\n\n* Patients with a DSM-IV-TR diagnosis of Depressive or Anxiety Disorder.\n* The patient and parent(s)/legal representative(s) are able to comprehend and satisfactorily comply with the protocol requirements.\n* Treatment with antidepressant therapy is warranted, as judged by the investigator.\n\nExclusion Criteria:\n\n* The patient is pregnant or breast-feeding.\n* The patient presents or has a history of an Axis I (DSM-IV-TR) diagnosis of Bipolar Disorder, Post Traumatic Stress Disorder (PTSD), Autism, Pervasive Developmental Disorder (PDD), Obsessive Compulsive Disorder (OCD) or Schizophrenia or Schizoaffective Disorder.\n* The patient has not maintained a stable dose of a methylphenidate or amphetamine for their treatment of attention-deficit/hyperactivity disorder (ADHD) for a minimum of 4 weeks prior to the study treatment.\n* The patient has a known mental retardation, or clinical evidence or known social or school history indicative of mental retardation.\n* The patient is at significant risk of committing suicide based on history (for example previous suicide attempt) or according to the investigator's experience, or based on active suicidal ideation, intent or plan, item 4 or 5 of the Columbia-Suicide Severity Rating Scale (C-SSRS).\n* The subject has any concurrent illness that may affect the particular target or absorption, distribution, and elimination of the investigational medicinal product (IMP).\n* The patient meets DSM-IV-TR criteria for any psychoactive substance or alcohol use disorder.\n\nOther inclusion and exclusion criteria may apply.",
+     "healthyVolunteers": false,
+     "sex": "ALL",
+     "minimumAge": "7 Years",
+     "maximumAge": "17 Years",
+     "stdAges": [
+      "CHILD"
+     ]
+    },
+    "contactsLocationsModule": {
+     "overallOfficials": [
+      {
+       "name": "Email contact via H. Lundbeck A/S",
+       "affiliation": "LundbeckClinicalTrials@lundbeck.com",
+       "role": "STUDY_DIRECTOR"
+      }
+     ],
+     "locations": [
+      {
+       "facility": "US003",
+       "city": "Washington D.C.",
+       "state": "District of Columbia",
+       "zip": "20010",
+       "country": "United States",
+       "geoPoint": {
+        "lat": 38.89511,
+        "lon": -77.03637
+       }
+      },
+      {
+       "facility": "US004",
+       "city": "Wichita",
+       "state": "Kansas",
+       "zip": "67214",
+       "country": "United States",
+       "geoPoint": {
+        "lat": 37.69224,
+        "lon": -97.33754
+       }
+      },
+      {
+       "facility": "US002",
+       "city": "Cincinnatti",
+       "state": "Ohio",
+       "zip": "45219",
+       "country": "United States"
+      },
+      {
+       "facility": "US001",
+       "city": "Cleveland",
+       "state": "Ohio",
+       "zip": "44106",
+       "country": "United States",
+       "geoPoint": {
+        "lat": 41.4995,
+        "lon": -81.69541
+       }
+      },
+      {
+       "facility": "DE002",
+       "city": "Berlin",
+       "zip": "10249",
+       "country": "Germany",
+       "geoPoint": {
+        "lat": 52.52437,
+        "lon": 13.41053
+       }
+      },
+      {
+       "facility": "DE001",
+       "city": "Mainz",
+       "zip": "55122",
+       "country": "Germany",
+       "geoPoint": {
+        "lat": 49.98185,
+        "lon": 8.28008
+       }
+      },
+      {
+       "facility": "DE003",
+       "city": "Ulm",
+       "zip": "89075",
+       "country": "Germany",
+       "geoPoint": {
+        "lat": 48.39841,
+        "lon": 9.99155
+       }
+      }
+     ]
+    },
+    "referencesModule": {
+     "references": [
+      {
+       "pmid": "29035574",
+       "type": "DERIVED",
+       "citation": "Findling RL, Robb AS, DelBello MP, Huss M, McNamara NK, Sarkis EH, Scheffer RE, Poulsen LH, Chen G, Lemming OM, Auby P. A 6-Month Open-Label Extension Study of Vortioxetine in Pediatric Patients with Depressive or Anxiety Disorders. J Child Adolesc Psychopharmacol. 2018 Feb;28(1):47-54. doi: 10.1089/cap.2017.0047. Epub 2017 Oct 16."
+      }
+     ],
+     "seeAlsoLinks": [
+      {
+       "label": "EMA EudraCT Results: 2010-020170-42",
+       "url": "https://www.clinicaltrialsregister.eu/ctr-search/trial/2010-020170-42/results"
+      }
+     ]
+    }
+   },
+   "resultsSection": {
+    "participantFlowModule": {
+     "groups": [
+      {
+       "id": "FG000",
+       "title": "Adolescents, 5 mg",
+       "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+      },
+      {
+       "id": "FG001",
+       "title": "Adolescents, 10 mg",
+       "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+      },
+      {
+       "id": "FG002",
+       "title": "Adolescents, 15 mg",
+       "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+      },
+      {
+       "id": "FG003",
+       "title": "Adolescents, 20 mg",
+       "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+      },
+      {
+       "id": "FG004",
+       "title": "Children, 5 mg",
+       "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+      },
+      {
+       "id": "FG005",
+       "title": "Children, 10 mg",
+       "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+      },
+      {
+       "id": "FG006",
+       "title": "Children, 15 mg",
+       "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+      },
+      {
+       "id": "FG007",
+       "title": "Children, 20 mg",
+       "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+      }
+     ],
+     "periods": [
+      {
+       "title": "Overall Study",
+       "milestones": [
+        {
+         "type": "STARTED",
+         "achievements": [
+          {
+           "groupId": "FG000",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG001",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG002",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG003",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG004",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG005",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG006",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG007",
+           "numSubjects": "6"
+          }
+         ]
+        },
+        {
+         "type": "COMPLETED",
+         "achievements": [
+          {
+           "groupId": "FG000",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG001",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG002",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG003",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG004",
+           "numSubjects": "5"
+          },
+          {
+           "groupId": "FG005",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG006",
+           "numSubjects": "6"
+          },
+          {
+           "groupId": "FG007",
+           "numSubjects": "6"
+          }
+         ]
+        },
+        {
+         "type": "NOT COMPLETED",
+         "achievements": [
+          {
+           "groupId": "FG000",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG001",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG002",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG003",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG004",
+           "numSubjects": "1"
+          },
+          {
+           "groupId": "FG005",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG006",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG007",
+           "numSubjects": "0"
+          }
+         ]
+        }
+       ],
+       "dropWithdraws": [
+        {
+         "type": "Lost to Follow-up",
+         "reasons": [
+          {
+           "groupId": "FG000",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG001",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG002",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG003",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG004",
+           "numSubjects": "1"
+          },
+          {
+           "groupId": "FG005",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG006",
+           "numSubjects": "0"
+          },
+          {
+           "groupId": "FG007",
+           "numSubjects": "0"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "baselineCharacteristicsModule": {
+     "groups": [
+      {
+       "id": "BG000",
+       "title": "Adolescents, 5 mg",
+       "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+      },
+      {
+       "id": "BG001",
+       "title": "Adolescents, 10 mg",
+       "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+      },
+      {
+       "id": "BG002",
+       "title": "Adolescents, 15 mg",
+       "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+      },
+      {
+       "id": "BG003",
+       "title": "Adolescents, 20 mg",
+       "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+      },
+      {
+       "id": "BG004",
+       "title": "Children, 5 mg",
+       "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+      },
+      {
+       "id": "BG005",
+       "title": "Children, 10 mg",
+       "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+      },
+      {
+       "id": "BG006",
+       "title": "Children, 15 mg",
+       "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+      },
+      {
+       "id": "BG007",
+       "title": "Children, 20 mg",
+       "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+      },
+      {
+       "id": "BG008",
+       "title": "Total",
+       "description": "Total of all reporting groups"
+      }
+     ],
+     "denoms": [
+      {
+       "units": "Participants",
+       "counts": [
+        {
+         "groupId": "BG000",
+         "value": "6"
+        },
+        {
+         "groupId": "BG001",
+         "value": "6"
+        },
+        {
+         "groupId": "BG002",
+         "value": "6"
+        },
+        {
+         "groupId": "BG003",
+         "value": "6"
+        },
+        {
+         "groupId": "BG004",
+         "value": "6"
+        },
+        {
+         "groupId": "BG005",
+         "value": "6"
+        },
+        {
+         "groupId": "BG006",
+         "value": "6"
+        },
+        {
+         "groupId": "BG007",
+         "value": "6"
+        },
+        {
+         "groupId": "BG008",
+         "value": "48"
+        }
+       ]
+      }
+     ],
+     "measures": [
+      {
+       "title": "Age, Continuous",
+       "paramType": "MEAN",
+       "dispersionType": "STANDARD_DEVIATION",
+       "unitOfMeasure": "years",
+       "classes": [
+        {
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "15.7",
+             "spread": "1.9"
+            },
+            {
+             "groupId": "BG001",
+             "value": "15.3",
+             "spread": "1.9"
+            },
+            {
+             "groupId": "BG002",
+             "value": "15.2",
+             "spread": "1.2"
+            },
+            {
+             "groupId": "BG003",
+             "value": "14.8",
+             "spread": "1.9"
+            },
+            {
+             "groupId": "BG004",
+             "value": "10.3",
+             "spread": "1.2"
+            },
+            {
+             "groupId": "BG005",
+             "value": "9.7",
+             "spread": "1.2"
+            },
+            {
+             "groupId": "BG006",
+             "value": "10.5",
+             "spread": "0.8"
+            },
+            {
+             "groupId": "BG007",
+             "value": "9.8",
+             "spread": "1.8"
+            },
+            {
+             "groupId": "BG008",
+             "value": "12.7",
+             "spread": "3.0"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Sex: Female, Male",
+       "paramType": "COUNT_OF_PARTICIPANTS",
+       "unitOfMeasure": "Participants",
+       "classes": [
+        {
+         "categories": [
+          {
+           "title": "Female",
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "3"
+            },
+            {
+             "groupId": "BG001",
+             "value": "3"
+            },
+            {
+             "groupId": "BG002",
+             "value": "5"
+            },
+            {
+             "groupId": "BG003",
+             "value": "4"
+            },
+            {
+             "groupId": "BG004",
+             "value": "3"
+            },
+            {
+             "groupId": "BG005",
+             "value": "3"
+            },
+            {
+             "groupId": "BG006",
+             "value": "2"
+            },
+            {
+             "groupId": "BG007",
+             "value": "2"
+            },
+            {
+             "groupId": "BG008",
+             "value": "25"
+            }
+           ]
+          },
+          {
+           "title": "Male",
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "3"
+            },
+            {
+             "groupId": "BG001",
+             "value": "3"
+            },
+            {
+             "groupId": "BG002",
+             "value": "1"
+            },
+            {
+             "groupId": "BG003",
+             "value": "2"
+            },
+            {
+             "groupId": "BG004",
+             "value": "3"
+            },
+            {
+             "groupId": "BG005",
+             "value": "3"
+            },
+            {
+             "groupId": "BG006",
+             "value": "4"
+            },
+            {
+             "groupId": "BG007",
+             "value": "4"
+            },
+            {
+             "groupId": "BG008",
+             "value": "23"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Race (NIH/OMB)",
+       "paramType": "COUNT_OF_PARTICIPANTS",
+       "unitOfMeasure": "Participants",
+       "classes": [
+        {
+         "categories": [
+          {
+           "title": "American Indian or Alaska Native",
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "0"
+            },
+            {
+             "groupId": "BG001",
+             "value": "0"
+            },
+            {
+             "groupId": "BG002",
+             "value": "0"
+            },
+            {
+             "groupId": "BG003",
+             "value": "0"
+            },
+            {
+             "groupId": "BG004",
+             "value": "0"
+            },
+            {
+             "groupId": "BG005",
+             "value": "0"
+            },
+            {
+             "groupId": "BG006",
+             "value": "0"
+            },
+            {
+             "groupId": "BG007",
+             "value": "0"
+            },
+            {
+             "groupId": "BG008",
+             "value": "0"
+            }
+           ]
+          },
+          {
+           "title": "Asian",
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "0"
+            },
+            {
+             "groupId": "BG001",
+             "value": "0"
+            },
+            {
+             "groupId": "BG002",
+             "value": "0"
+            },
+            {
+             "groupId": "BG003",
+             "value": "0"
+            },
+            {
+             "groupId": "BG004",
+             "value": "0"
+            },
+            {
+             "groupId": "BG005",
+             "value": "0"
+            },
+            {
+             "groupId": "BG006",
+             "value": "0"
+            },
+            {
+             "groupId": "BG007",
+             "value": "0"
+            },
+            {
+             "groupId": "BG008",
+             "value": "0"
+            }
+           ]
+          },
+          {
+           "title": "Native Hawaiian or Other Pacific Islander",
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "0"
+            },
+            {
+             "groupId": "BG001",
+             "value": "0"
+            },
+            {
+             "groupId": "BG002",
+             "value": "0"
+            },
+            {
+             "groupId": "BG003",
+             "value": "0"
+            },
+            {
+             "groupId": "BG004",
+             "value": "0"
+            },
+            {
+             "groupId": "BG005",
+             "value": "0"
+            },
+            {
+             "groupId": "BG006",
+             "value": "0"
+            },
+            {
+             "groupId": "BG007",
+             "value": "0"
+            },
+            {
+             "groupId": "BG008",
+             "value": "0"
+            }
+           ]
+          },
+          {
+           "title": "Black or African American",
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "1"
+            },
+            {
+             "groupId": "BG001",
+             "value": "2"
+            },
+            {
+             "groupId": "BG002",
+             "value": "1"
+            },
+            {
+             "groupId": "BG003",
+             "value": "2"
+            },
+            {
+             "groupId": "BG004",
+             "value": "1"
+            },
+            {
+             "groupId": "BG005",
+             "value": "4"
+            },
+            {
+             "groupId": "BG006",
+             "value": "3"
+            },
+            {
+             "groupId": "BG007",
+             "value": "2"
+            },
+            {
+             "groupId": "BG008",
+             "value": "16"
+            }
+           ]
+          },
+          {
+           "title": "White",
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "4"
+            },
+            {
+             "groupId": "BG001",
+             "value": "4"
+            },
+            {
+             "groupId": "BG002",
+             "value": "4"
+            },
+            {
+             "groupId": "BG003",
+             "value": "4"
+            },
+            {
+             "groupId": "BG004",
+             "value": "4"
+            },
+            {
+             "groupId": "BG005",
+             "value": "2"
+            },
+            {
+             "groupId": "BG006",
+             "value": "3"
+            },
+            {
+             "groupId": "BG007",
+             "value": "4"
+            },
+            {
+             "groupId": "BG008",
+             "value": "29"
+            }
+           ]
+          },
+          {
+           "title": "More than one race",
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "0"
+            },
+            {
+             "groupId": "BG001",
+             "value": "0"
+            },
+            {
+             "groupId": "BG002",
+             "value": "0"
+            },
+            {
+             "groupId": "BG003",
+             "value": "0"
+            },
+            {
+             "groupId": "BG004",
+             "value": "0"
+            },
+            {
+             "groupId": "BG005",
+             "value": "0"
+            },
+            {
+             "groupId": "BG006",
+             "value": "0"
+            },
+            {
+             "groupId": "BG007",
+             "value": "0"
+            },
+            {
+             "groupId": "BG008",
+             "value": "0"
+            }
+           ]
+          },
+          {
+           "title": "Unknown or Not Reported",
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "1"
+            },
+            {
+             "groupId": "BG001",
+             "value": "0"
+            },
+            {
+             "groupId": "BG002",
+             "value": "1"
+            },
+            {
+             "groupId": "BG003",
+             "value": "0"
+            },
+            {
+             "groupId": "BG004",
+             "value": "1"
+            },
+            {
+             "groupId": "BG005",
+             "value": "0"
+            },
+            {
+             "groupId": "BG006",
+             "value": "0"
+            },
+            {
+             "groupId": "BG007",
+             "value": "0"
+            },
+            {
+             "groupId": "BG008",
+             "value": "3"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Region of Enrollment",
+       "paramType": "NUMBER",
+       "unitOfMeasure": "participants",
+       "classes": [
+        {
+         "title": "United States",
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "6"
+            },
+            {
+             "groupId": "BG001",
+             "value": "6"
+            },
+            {
+             "groupId": "BG002",
+             "value": "6"
+            },
+            {
+             "groupId": "BG003",
+             "value": "3"
+            },
+            {
+             "groupId": "BG004",
+             "value": "4"
+            },
+            {
+             "groupId": "BG005",
+             "value": "6"
+            },
+            {
+             "groupId": "BG006",
+             "value": "6"
+            },
+            {
+             "groupId": "BG007",
+             "value": "6"
+            },
+            {
+             "groupId": "BG008",
+             "value": "43"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "title": "Germany",
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "BG000",
+             "value": "0"
+            },
+            {
+             "groupId": "BG001",
+             "value": "0"
+            },
+            {
+             "groupId": "BG002",
+             "value": "0"
+            },
+            {
+             "groupId": "BG003",
+             "value": "3"
+            },
+            {
+             "groupId": "BG004",
+             "value": "2"
+            },
+            {
+             "groupId": "BG005",
+             "value": "0"
+            },
+            {
+             "groupId": "BG006",
+             "value": "0"
+            },
+            {
+             "groupId": "BG007",
+             "value": "0"
+            },
+            {
+             "groupId": "BG008",
+             "value": "5"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "outcomeMeasuresModule": {
+     "outcomeMeasures": [
+      {
+       "type": "PRIMARY",
+       "title": "Cmax of Vortioxetine",
+       "description": "Maximum plasma concentration of vortioxetine",
+       "populationDescription": "Pharmacokinetic analysis set = all patients who took at least one dose of IMP and who contributed with both Day 1 pre-dose pharmacokinetic sampling data and sufficient post-dose sampling data for estimation of the pharmacokinetic parameters.",
+       "reportingStatus": "POSTED",
+       "paramType": "MEDIAN",
+       "dispersionType": "Standard Deviation",
+       "unitOfMeasure": "ng/mL",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18, or 20, depending on assigned dose level",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Adolescents, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG001",
+         "title": "Adolescents, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG002",
+         "title": "Adolescents, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG003",
+         "title": "Adolescents, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        },
+        {
+         "id": "OG004",
+         "title": "Children, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG005",
+         "title": "Children, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG006",
+         "title": "Children, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG007",
+         "title": "Children, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        }
+       ],
+       "denoms": [
+        {
+         "units": "Participants",
+         "counts": [
+          {
+           "groupId": "OG000",
+           "value": "5"
+          },
+          {
+           "groupId": "OG001",
+           "value": "6"
+          },
+          {
+           "groupId": "OG002",
+           "value": "6"
+          },
+          {
+           "groupId": "OG003",
+           "value": "6"
+          },
+          {
+           "groupId": "OG004",
+           "value": "6"
+          },
+          {
+           "groupId": "OG005",
+           "value": "6"
+          },
+          {
+           "groupId": "OG006",
+           "value": "6"
+          },
+          {
+           "groupId": "OG007",
+           "value": "6"
+          }
+         ]
+        }
+       ],
+       "classes": [
+        {
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "OG000",
+             "value": "4.3",
+             "spread": "3.7"
+            },
+            {
+             "groupId": "OG001",
+             "value": "7.8",
+             "spread": "2.8"
+            },
+            {
+             "groupId": "OG002",
+             "value": "15",
+             "spread": "6.2"
+            },
+            {
+             "groupId": "OG003",
+             "value": "16",
+             "spread": "8.1"
+            },
+            {
+             "groupId": "OG004",
+             "value": "5.0",
+             "spread": "3.3"
+            },
+            {
+             "groupId": "OG005",
+             "value": "14",
+             "spread": "8.2"
+            },
+            {
+             "groupId": "OG006",
+             "value": "26",
+             "spread": "21"
+            },
+            {
+             "groupId": "OG007",
+             "value": "31",
+             "spread": "20"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "PRIMARY",
+       "title": "AUC(0-24h) of Vortioxetine",
+       "description": "Area under the vortioxetine plasma concentration-time curve from 0 to 24 hours",
+       "populationDescription": "Pharmacokinetic analysis set",
+       "reportingStatus": "POSTED",
+       "paramType": "MEDIAN",
+       "dispersionType": "Standard Deviation",
+       "unitOfMeasure": "ng*h/mL",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Adolescents, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG001",
+         "title": "Adolescents, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG002",
+         "title": "Adolescents, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG003",
+         "title": "Adolescents, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        },
+        {
+         "id": "OG004",
+         "title": "Children, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG005",
+         "title": "Children, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG006",
+         "title": "Children, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG007",
+         "title": "Children, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        }
+       ],
+       "denoms": [
+        {
+         "units": "Participants",
+         "counts": [
+          {
+           "groupId": "OG000",
+           "value": "5"
+          },
+          {
+           "groupId": "OG001",
+           "value": "6"
+          },
+          {
+           "groupId": "OG002",
+           "value": "6"
+          },
+          {
+           "groupId": "OG003",
+           "value": "6"
+          },
+          {
+           "groupId": "OG004",
+           "value": "6"
+          },
+          {
+           "groupId": "OG005",
+           "value": "6"
+          },
+          {
+           "groupId": "OG006",
+           "value": "6"
+          },
+          {
+           "groupId": "OG007",
+           "value": "6"
+          }
+         ]
+        }
+       ],
+       "classes": [
+        {
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "OG000",
+             "value": "82",
+             "spread": "71"
+            },
+            {
+             "groupId": "OG001",
+             "value": "144",
+             "spread": "60"
+            },
+            {
+             "groupId": "OG002",
+             "value": "283",
+             "spread": "115"
+            },
+            {
+             "groupId": "OG003",
+             "value": "304",
+             "spread": "143"
+            },
+            {
+             "groupId": "OG004",
+             "value": "89",
+             "spread": "66"
+            },
+            {
+             "groupId": "OG005",
+             "value": "261",
+             "spread": "137"
+            },
+            {
+             "groupId": "OG006",
+             "value": "492",
+             "spread": "373"
+            },
+            {
+             "groupId": "OG007",
+             "value": "562",
+             "spread": "374"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "PRIMARY",
+       "title": "t\u00bd of Vortioxetine",
+       "description": "Half-life of vortioxetine in plasma",
+       "populationDescription": "Pharmacokinetic analysis set",
+       "reportingStatus": "POSTED",
+       "paramType": "MEDIAN",
+       "dispersionType": "Standard Deviation",
+       "unitOfMeasure": "h",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Adolescents, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG001",
+         "title": "Adolescents, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG002",
+         "title": "Adolescents, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG003",
+         "title": "Adolescents, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        },
+        {
+         "id": "OG004",
+         "title": "Children, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG005",
+         "title": "Children, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG006",
+         "title": "Children, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG007",
+         "title": "Children, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        }
+       ],
+       "denoms": [
+        {
+         "units": "Participants",
+         "counts": [
+          {
+           "groupId": "OG000",
+           "value": "5"
+          },
+          {
+           "groupId": "OG001",
+           "value": "6"
+          },
+          {
+           "groupId": "OG002",
+           "value": "6"
+          },
+          {
+           "groupId": "OG003",
+           "value": "6"
+          },
+          {
+           "groupId": "OG004",
+           "value": "6"
+          },
+          {
+           "groupId": "OG005",
+           "value": "6"
+          },
+          {
+           "groupId": "OG006",
+           "value": "6"
+          },
+          {
+           "groupId": "OG007",
+           "value": "6"
+          }
+         ]
+        }
+       ],
+       "classes": [
+        {
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "OG000",
+             "value": "46",
+             "spread": "33"
+            },
+            {
+             "groupId": "OG001",
+             "value": "56",
+             "spread": "19"
+            },
+            {
+             "groupId": "OG002",
+             "value": "50",
+             "spread": "16"
+            },
+            {
+             "groupId": "OG003",
+             "value": "40",
+             "spread": "10"
+            },
+            {
+             "groupId": "OG004",
+             "value": "45",
+             "spread": "27"
+            },
+            {
+             "groupId": "OG005",
+             "value": "52",
+             "spread": "18"
+            },
+            {
+             "groupId": "OG006",
+             "value": "71",
+             "spread": "52"
+            },
+            {
+             "groupId": "OG007",
+             "value": "62",
+             "spread": "23"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "PRIMARY",
+       "title": "Cmax of Lu AA34443",
+       "description": "Maximum plasma concentration of the major, inactive metabolite Lu AA34443",
+       "populationDescription": "Pharmacokinetic analysis set",
+       "reportingStatus": "POSTED",
+       "paramType": "MEDIAN",
+       "dispersionType": "Standard Deviation",
+       "unitOfMeasure": "ng/mL",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18, or 20, depending on assigned dose level",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Adolescents, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG001",
+         "title": "Adolescents, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG002",
+         "title": "Adolescents, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG003",
+         "title": "Adolescents, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        },
+        {
+         "id": "OG004",
+         "title": "Children, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG005",
+         "title": "Children, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG006",
+         "title": "Children, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG007",
+         "title": "Children, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        }
+       ],
+       "denoms": [
+        {
+         "units": "Participants",
+         "counts": [
+          {
+           "groupId": "OG000",
+           "value": "5"
+          },
+          {
+           "groupId": "OG001",
+           "value": "6"
+          },
+          {
+           "groupId": "OG002",
+           "value": "6"
+          },
+          {
+           "groupId": "OG003",
+           "value": "6"
+          },
+          {
+           "groupId": "OG004",
+           "value": "6"
+          },
+          {
+           "groupId": "OG005",
+           "value": "6"
+          },
+          {
+           "groupId": "OG006",
+           "value": "6"
+          },
+          {
+           "groupId": "OG007",
+           "value": "6"
+          }
+         ]
+        }
+       ],
+       "classes": [
+        {
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "OG000",
+             "value": "3.5",
+             "spread": "2.2"
+            },
+            {
+             "groupId": "OG001",
+             "value": "14",
+             "spread": "7.1"
+            },
+            {
+             "groupId": "OG002",
+             "value": "16",
+             "spread": "5.3"
+            },
+            {
+             "groupId": "OG003",
+             "value": "38",
+             "spread": "12"
+            },
+            {
+             "groupId": "OG004",
+             "value": "7.8",
+             "spread": "3.4"
+            },
+            {
+             "groupId": "OG005",
+             "value": "15",
+             "spread": "5.4"
+            },
+            {
+             "groupId": "OG006",
+             "value": "20",
+             "spread": "13"
+            },
+            {
+             "groupId": "OG007",
+             "value": "47",
+             "spread": "17"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "PRIMARY",
+       "title": "AUC(0-24h) of Lu AA34443",
+       "description": "Area under the plasma concentration-time curve from 0 to 24 hours for the major, inactive metabolite Lu AA34443",
+       "populationDescription": "Pharmacokinetic analysis set",
+       "reportingStatus": "POSTED",
+       "paramType": "MEDIAN",
+       "dispersionType": "Standard Deviation",
+       "unitOfMeasure": "ng*h/mL",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Adolescents, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG001",
+         "title": "Adolescents, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG002",
+         "title": "Adolescents, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG003",
+         "title": "Adolescents, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        },
+        {
+         "id": "OG004",
+         "title": "Children, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG005",
+         "title": "Children, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG006",
+         "title": "Children, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG007",
+         "title": "Children, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        }
+       ],
+       "denoms": [
+        {
+         "units": "Participants",
+         "counts": [
+          {
+           "groupId": "OG000",
+           "value": "5"
+          },
+          {
+           "groupId": "OG001",
+           "value": "6"
+          },
+          {
+           "groupId": "OG002",
+           "value": "6"
+          },
+          {
+           "groupId": "OG003",
+           "value": "6"
+          },
+          {
+           "groupId": "OG004",
+           "value": "6"
+          },
+          {
+           "groupId": "OG005",
+           "value": "6"
+          },
+          {
+           "groupId": "OG006",
+           "value": "6"
+          },
+          {
+           "groupId": "OG007",
+           "value": "6"
+          }
+         ]
+        }
+       ],
+       "classes": [
+        {
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "OG000",
+             "value": "56",
+             "spread": "29"
+            },
+            {
+             "groupId": "OG001",
+             "value": "223",
+             "spread": "98"
+            },
+            {
+             "groupId": "OG002",
+             "value": "266",
+             "spread": "100"
+            },
+            {
+             "groupId": "OG003",
+             "value": "544",
+             "spread": "192"
+            },
+            {
+             "groupId": "OG004",
+             "value": "115",
+             "spread": "47"
+            },
+            {
+             "groupId": "OG005",
+             "value": "241",
+             "spread": "93"
+            },
+            {
+             "groupId": "OG006",
+             "value": "429",
+             "spread": "232"
+            },
+            {
+             "groupId": "OG007",
+             "value": "646",
+             "spread": "251"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "PRIMARY",
+       "title": "t\u00bd of Lu AA34443",
+       "description": "Half-life of the major, inactive metabolite Lu AA34443 in plasma",
+       "populationDescription": "Pharmacokinetic analysis set",
+       "reportingStatus": "POSTED",
+       "paramType": "MEDIAN",
+       "dispersionType": "Standard Deviation",
+       "unitOfMeasure": "h",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Adolescents, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG001",
+         "title": "Adolescents, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG002",
+         "title": "Adolescents, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG003",
+         "title": "Adolescents, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        },
+        {
+         "id": "OG004",
+         "title": "Children, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG005",
+         "title": "Children, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG006",
+         "title": "Children, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG007",
+         "title": "Children, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        }
+       ],
+       "denoms": [
+        {
+         "units": "Participants",
+         "counts": [
+          {
+           "groupId": "OG000",
+           "value": "5"
+          },
+          {
+           "groupId": "OG001",
+           "value": "6"
+          },
+          {
+           "groupId": "OG002",
+           "value": "6"
+          },
+          {
+           "groupId": "OG003",
+           "value": "6"
+          },
+          {
+           "groupId": "OG004",
+           "value": "6"
+          },
+          {
+           "groupId": "OG005",
+           "value": "6"
+          },
+          {
+           "groupId": "OG006",
+           "value": "6"
+          },
+          {
+           "groupId": "OG007",
+           "value": "6"
+          }
+         ]
+        }
+       ],
+       "classes": [
+        {
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "OG000",
+             "value": "26",
+             "spread": "9.3"
+            },
+            {
+             "groupId": "OG001",
+             "value": "33",
+             "spread": "13"
+            },
+            {
+             "groupId": "OG002",
+             "value": "24",
+             "spread": "11"
+            },
+            {
+             "groupId": "OG003",
+             "value": "24",
+             "spread": "5.1"
+            },
+            {
+             "groupId": "OG004",
+             "value": "20",
+             "spread": "24"
+            },
+            {
+             "groupId": "OG005",
+             "value": "19",
+             "spread": "9.6"
+            },
+            {
+             "groupId": "OG006",
+             "value": "29",
+             "spread": "6.1"
+            },
+            {
+             "groupId": "OG007",
+             "value": "27",
+             "spread": "8.8"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "PRIMARY",
+       "title": "Oral Clearance (CL/F) of Vortioxetine",
+       "description": "Oral clearance expressed as a function of bioavailability",
+       "populationDescription": "Pharmacokinetic analysis set",
+       "reportingStatus": "POSTED",
+       "paramType": "MEDIAN",
+       "dispersionType": "Standard Deviation",
+       "unitOfMeasure": "L/h",
+       "timeFrame": "Pre-dose and 1, 3, 5, 8, 12 and 24 hours post-dose on Day 14, 16, 18 or 20, depending on assigned dose level",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Adolescents, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG001",
+         "title": "Adolescents, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG002",
+         "title": "Adolescents, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG003",
+         "title": "Adolescents, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        },
+        {
+         "id": "OG004",
+         "title": "Children, 5 mg",
+         "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily"
+        },
+        {
+         "id": "OG005",
+         "title": "Children, 10 mg",
+         "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily"
+        },
+        {
+         "id": "OG006",
+         "title": "Children, 15 mg",
+         "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily"
+        },
+        {
+         "id": "OG007",
+         "title": "Children, 20 mg",
+         "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily"
+        }
+       ],
+       "denoms": [
+        {
+         "units": "Participants",
+         "counts": [
+          {
+           "groupId": "OG000",
+           "value": "5"
+          },
+          {
+           "groupId": "OG001",
+           "value": "6"
+          },
+          {
+           "groupId": "OG002",
+           "value": "6"
+          },
+          {
+           "groupId": "OG003",
+           "value": "6"
+          },
+          {
+           "groupId": "OG004",
+           "value": "6"
+          },
+          {
+           "groupId": "OG005",
+           "value": "6"
+          },
+          {
+           "groupId": "OG006",
+           "value": "6"
+          },
+          {
+           "groupId": "OG007",
+           "value": "6"
+          }
+         ]
+        }
+       ],
+       "classes": [
+        {
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "OG000",
+             "value": "60",
+             "spread": "55"
+            },
+            {
+             "groupId": "OG001",
+             "value": "50",
+             "spread": "16"
+            },
+            {
+             "groupId": "OG002",
+             "value": "50",
+             "spread": "23"
+            },
+            {
+             "groupId": "OG003",
+             "value": "61",
+             "spread": "20"
+            },
+            {
+             "groupId": "OG004",
+             "value": "50",
+             "spread": "16"
+            },
+            {
+             "groupId": "OG005",
+             "value": "42",
+             "spread": "25"
+            },
+            {
+             "groupId": "OG006",
+             "value": "29",
+             "spread": "33"
+            },
+            {
+             "groupId": "OG007",
+             "value": "34",
+             "spread": "17"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "adverseEventsModule": {
+     "frequencyThreshold": "5",
+     "timeFrame": "4 to 5 weeks, depending on the assigned dose",
+     "eventGroups": [
+      {
+       "id": "EG000",
+       "title": "Adolescents, 5 mg",
+       "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily",
+       "seriousNumAffected": 0,
+       "seriousNumAtRisk": 6,
+       "otherNumAffected": 4,
+       "otherNumAtRisk": 6
+      },
+      {
+       "id": "EG001",
+       "title": "Adolescents, 10 mg",
+       "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily",
+       "seriousNumAffected": 0,
+       "seriousNumAtRisk": 6,
+       "otherNumAffected": 4,
+       "otherNumAtRisk": 6
+      },
+      {
+       "id": "EG002",
+       "title": "Adolescents, 15 mg",
+       "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily",
+       "seriousNumAffected": 0,
+       "seriousNumAtRisk": 6,
+       "otherNumAffected": 5,
+       "otherNumAtRisk": 6
+      },
+      {
+       "id": "EG003",
+       "title": "Adolescents, 20 mg",
+       "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily",
+       "seriousNumAffected": 0,
+       "seriousNumAtRisk": 6,
+       "otherNumAffected": 5,
+       "otherNumAtRisk": 6
+      },
+      {
+       "id": "EG004",
+       "title": "Children, 5 mg",
+       "description": "Vortioxetine: 5 mg tablets for 14 days; orally; once daily",
+       "seriousNumAffected": 0,
+       "seriousNumAtRisk": 6,
+       "otherNumAffected": 5,
+       "otherNumAtRisk": 6
+      },
+      {
+       "id": "EG005",
+       "title": "Children, 10 mg",
+       "description": "Vortioxetine: 10 mg tablets for 14 days (initial up-titration with 5 mg/day for 2 days); orally; once daily",
+       "seriousNumAffected": 0,
+       "seriousNumAtRisk": 6,
+       "otherNumAffected": 5,
+       "otherNumAtRisk": 6
+      },
+      {
+       "id": "EG006",
+       "title": "Children, 15 mg",
+       "description": "Vortioxetine: 15 mg tablets for 14 days (initial up-titration with 5 and 10 mg/day for a total of 4 days); orally; once daily",
+       "seriousNumAffected": 0,
+       "seriousNumAtRisk": 6,
+       "otherNumAffected": 5,
+       "otherNumAtRisk": 6
+      },
+      {
+       "id": "EG007",
+       "title": "Children, 20 mg",
+       "description": "Vortioxetine: 20 mg tablets for 14 days (initial up-titration with 5, 10, and 15 mg/day for a total of 6 days); orally; once daily",
+       "seriousNumAffected": 0,
+       "seriousNumAtRisk": 6,
+       "otherNumAffected": 4,
+       "otherNumAtRisk": 6
+      }
+     ],
+     "otherEvents": [
+      {
+       "term": "Abdominal pain",
+       "organSystem": "Gastrointestinal disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Abdominal pain upper",
+       "organSystem": "Gastrointestinal disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 3,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 3,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Diarrhoea",
+       "organSystem": "Gastrointestinal disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Dry mouth",
+       "organSystem": "Gastrointestinal disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Nausea",
+       "organSystem": "Gastrointestinal disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 3,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Toothache",
+       "organSystem": "Gastrointestinal disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Vomiting",
+       "organSystem": "Gastrointestinal disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 3,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Chills",
+       "organSystem": "General disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Fatigue",
+       "organSystem": "General disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Infusion site pain",
+       "organSystem": "General disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Irritability",
+       "organSystem": "General disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 1,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Pyrexia",
+       "organSystem": "General disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Gastroenteritis",
+       "organSystem": "Infections and infestations",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Pharyngotonsillitis",
+       "organSystem": "Infections and infestations",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Streptococcal infection",
+       "organSystem": "Infections and infestations",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Ligament sprain",
+       "organSystem": "Injury, poisoning and procedural complications",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Sunburn",
+       "organSystem": "Injury, poisoning and procedural complications",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "White blood cells urine positive",
+       "organSystem": "Investigations",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Decreased appetite",
+       "organSystem": "Metabolism and nutrition disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 1,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Increased appetite",
+       "organSystem": "Metabolism and nutrition disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Pica",
+       "organSystem": "Metabolism and nutrition disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 1,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Pain in extremity",
+       "organSystem": "Musculoskeletal and connective tissue disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Akathisia",
+       "organSystem": "Nervous system disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Dizziness",
+       "organSystem": "Nervous system disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Headache",
+       "organSystem": "Nervous system disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 3,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 1,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Psychomotor hyperactivity",
+       "organSystem": "Nervous system disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Sedation",
+       "organSystem": "Nervous system disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 3,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 2,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 3,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Tremor",
+       "organSystem": "Nervous system disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 1,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Frustration",
+       "organSystem": "Psychiatric disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Hostility",
+       "organSystem": "Psychiatric disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 1,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Initial insomnia",
+       "organSystem": "Psychiatric disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Restlessness",
+       "organSystem": "Psychiatric disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Dysuria",
+       "organSystem": "Renal and urinary disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Pollakiuria",
+       "organSystem": "Renal and urinary disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Oropharyngeal pain",
+       "organSystem": "Respiratory, thoracic and mediastinal disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Photosensitivity reaction",
+       "organSystem": "Skin and subcutaneous tissue disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Pruritus",
+       "organSystem": "Skin and subcutaneous tissue disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Rash generalised",
+       "organSystem": "Skin and subcutaneous tissue disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Rash macular",
+       "organSystem": "Skin and subcutaneous tissue disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Urticaria",
+       "organSystem": "Skin and subcutaneous tissue disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 1,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 0,
+         "numAtRisk": 6
+        }
+       ]
+      },
+      {
+       "term": "Hot flush",
+       "organSystem": "Vascular disorders",
+       "sourceVocabulary": "MedDRA 16.1",
+       "assessmentType": "NON_SYSTEMATIC_ASSESSMENT",
+       "stats": [
+        {
+         "groupId": "EG000",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG001",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG002",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG003",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG004",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG005",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG006",
+         "numAffected": 0,
+         "numAtRisk": 6
+        },
+        {
+         "groupId": "EG007",
+         "numAffected": 1,
+         "numAtRisk": 6
+        }
+       ]
+      }
+     ]
+    },
+    "moreInfoModule": {
+     "certainAgreement": {
+      "piSponsorEmployee": false,
+      "restrictiveAgreement": false
+     },
+     "pointOfContact": {
+      "title": "H. Lundbeck",
+      "organization": "H. Lundbeck A/S",
+      "email": "LundbeckClinicalTrials@Lundbeck.com"
+     }
+    }
+   },
+   "derivedSection": {
+    "miscInfoModule": {
+     "versionHolder": "2026-11-30"
+    },
+    "conditionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D003866",
+       "term": "Depressive Disorder"
+      },
+      {
+       "id": "D001008",
+       "term": "Anxiety Disorders"
+      }
+     ],
+     "ancestors": [
+      {
+       "id": "D019964",
+       "term": "Mood Disorders"
+      },
+      {
+       "id": "D001523",
+       "term": "Mental Disorders"
+      }
+     ]
+    },
+    "interventionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D000078784",
+       "term": "Vortioxetine"
+      }
+     ],
+     "ancestors": [
+      {
+       "id": "D010879",
+       "term": "Piperazines"
+      },
+      {
+       "id": "D006573",
+       "term": "Heterocyclic Compounds, 1-Ring"
+      },
+      {
+       "id": "D006571",
+       "term": "Heterocyclic Compounds"
+      }
+     ]
+    }
+   },
+   "hasResults": true
+  }
+ ],
+ "nextPageToken": "ZVNj7o2Elu8o3lp9D4qg56mtmo6QfJRuYPmm2fg",
+ "totalCount": 613955
+}

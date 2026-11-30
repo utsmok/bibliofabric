@@ -4,9 +4,9 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships sixteen clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other thirteen were built in
-Wave 1 (eleven clients) and Wave 2 (two clients) and ship for the first time.
+`bibliofabric` ships twenty clients, one subpackage per source. The first
+three were separate packages until 0.9.0; the other seventeen were built in
+Wave 1 (eleven clients) and Wave 2 (six clients) and ship for the first time.
 Each client covers every public read endpoint of its upstream API and models
 every field the API returns. Write endpoints are out of scope for all of
 them, and the [deferred list](deferred.md) records what else each one leaves
@@ -32,6 +32,10 @@ out.
 | ISSN Portal | `bibliofabric.issn` | ISSN and ISSN-L records as JSON-LD, the free search, and the Title Word Abbreviation list | [ISSN Portal](https://portal.issn.org/) |
 | arXiv | `bibliofabric.arxiv` | Search queries and lookups by id through the query route, Atom feeds parsed into Pydantic models | [API](https://info.arxiv.org/help/api/) |
 | bioRxiv and medRxiv | `bibliofabric.rxiv` | Preprint metadata by DOI and by date range, links from preprints to the articles they became, preprints by funder, content and usage statistics | [API](https://api.biorxiv.org/) |
+| ClinicalTrials.gov | `bibliofabric.clinicaltrials` | Study search, get, batch, CSV download, metadata, search areas, enums, stats | [API v2](https://clinicaltrials.gov/data-api/api) |
+| INSPIRE-HEP | `bibliofabric.inspirehep` | Literature, authors, institutions, journals, jobs, seminars, conferences, experiments, and data records, with DOI, arXiv, and ORCID lookups, citing records, and formatted citations | [REST API docs](https://github.com/inspirehep/rest-api-doc) |
+| HAL | `bibliofabric.hal` | Document search, lookups by docid, HAL id, DOI, or URL, portal and collection searches, referentials | [API](https://api.archives-ouvertes.fr/docs) |
+| DBLP | `bibliofabric.dblp` | Publication, author, and venue search, completions, record pages; every DBLP host fronts the client with an Anubis challenge that the client does not solve | [Search API](https://dblp.org/faq/How+to+use+the+dblp+search+API.html) |
 
 ## Naming
 
@@ -62,3 +66,7 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [ISSN Portal](../issn/index.md): [records](../issn/records.md), [search](../issn/search.md), [Title Word Abbreviations](../issn/ltwa.md), [upstream quirks](../issn/upstream-quirks.md), [API reference](../issn/reference.md)
 - [arXiv](../arxiv/index.md): [query](../arxiv/query.md), [upstream quirks](../arxiv/upstream-quirks.md), [API reference](../arxiv/reference.md)
 - [bioRxiv and medRxiv](../rxiv/index.md): [preprint details](../rxiv/usage/details.md), [published versions](../rxiv/usage/published.md), [funders](../rxiv/usage/funders.md), [usage statistics](../rxiv/usage/statistics.md), [upstream quirks](../rxiv/upstream-quirks.md), [API reference](../rxiv/reference.md)
+- [ClinicalTrials.gov](../clinicaltrials/index.md): [upstream quirks](../clinicaltrials/upstream-quirks.md), [API reference](../clinicaltrials/reference.md)
+- [INSPIRE-HEP](../inspirehep/index.md): [upstream quirks](../inspirehep/upstream-quirks.md), [API reference](../inspirehep/reference.md)
+- [HAL](../hal/index.md): [upstream quirks](../hal/upstream-quirks.md), [API reference](../hal/reference.md)
+- [DBLP](../dblp/index.md): [publications](../dblp/publications.md), [authors](../dblp/authors.md), [venues](../dblp/venues.md), [upstream quirks](../dblp/upstream-quirks.md), [API reference](../dblp/reference.md)

@@ -1,0 +1,110 @@
+{
+ "created": "2025-02-17T12:14:42.733746+00:00",
+ "id": "2881445",
+ "links": {
+  "json": "https://inspirehep.net/api/data/2881445?format=json"
+ },
+ "metadata": {
+  "$schema": "https://inspirehep.net/schemas/records/data.json",
+  "_collections": [
+   "Data"
+  ],
+  "abstracts": [
+   {
+    "source": "HEPData",
+    "value": "CERN-SPS. WA7 DOUBLE ARM SPECTROMETER. NUMERICAL VALUES OF DATA IN FIGURES SUPPLIED BY D.C. IMRIE. K- DATA APPEAR IN THESIS OF M. PHILLIPS - RAL REPORT HEPT 100 (1982) AND K+ DATA IN THE THESIS OF Z ASAD."
+   }
+  ],
+  "citation_count": 0,
+  "citation_count_without_self_citations": 0,
+  "collaborations": [
+   {
+    "value": "Annecy(LAPP)-CERN-Bohr Inst-Genoa-Oslo-London"
+   }
+  ],
+  "control_number": 2881445,
+  "creation_date": "1983-01-25",
+  "dois": [
+   {
+    "material": "data",
+    "source": "HEPData",
+    "value": "10.17182/hepdata.30730"
+   },
+   {
+    "material": "part",
+    "source": "HEPData",
+    "value": "10.17182/hepdata.30730.v1/t1"
+   },
+   {
+    "material": "part",
+    "source": "HEPData",
+    "value": "10.17182/hepdata.30730.v1/t2"
+   },
+   {
+    "material": "version",
+    "source": "HEPData",
+    "value": "10.17182/hepdata.30730.v1"
+   }
+  ],
+  "keywords": [
+   {
+    "source": "HEPData",
+    "value": "cmenergies: 6.217-6.217"
+   },
+   {
+    "source": "HEPData",
+    "value": "observables: DSIG/DT"
+   },
+   {
+    "source": "HEPData",
+    "value": "Single Differential Cross Section"
+   },
+   {
+    "source": "HEPData",
+    "value": "Strange production"
+   },
+   {
+    "source": "HEPData",
+    "value": "Kaon-Proton Scattering"
+   },
+   {
+    "source": "HEPData",
+    "value": "Kaon-Proton Elastic Scattering"
+   },
+   {
+    "source": "HEPData",
+    "value": "Elastic"
+   },
+   {
+    "source": "HEPData",
+    "value": "K+ P --> K+ P"
+   },
+   {
+    "source": "HEPData",
+    "value": "K- P --> K- P"
+   }
+  ],
+  "literature": [
+   {
+    "doi": {
+     "value": "10.1016/0370-2693(83)90435-5"
+    },
+    "record": {
+     "$ref": "https://inspirehep.net/api/literature/182422"
+    }
+   }
+  ],
+  "self": {
+   "$ref": "https://inspirehep.net/api/data/2881445"
+  },
+  "titles": [
+   {
+    "source": "HEPData",
+    "title": "NEW RESULTS ON KAON - PROTON ELASTIC SCATTERING AT LARGE MOMENTUM TRANSFERS"
+   }
+  ]
+ },
+ "revision_id": 5,
+ "updated": "2025-03-26T09:50:49.504297+00:00",
+ "uuid": "641c13e3-102a-4128-98ae-d471b2810d8c"
+}

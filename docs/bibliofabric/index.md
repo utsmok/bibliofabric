@@ -4,7 +4,7 @@ title: How the core works
 
 # How the core works
 
-All sixteen clients stand on one core, and this section describes that core.
+Every client stands on one core, and this section describes that core.
 It is the framework for building asynchronous and synchronous API clients for
 scholarly metadata sources: `BaseApiClient` owns the HTTP lifecycle,
 `Resource` turns one endpoint into typed calls, and the query dialect,
@@ -17,9 +17,9 @@ you everything you need.
 Built on `httpx` and `pydantic`, the core handles the boilerplate every API
 client needs: retries, throttling, authentication, streaming, paging, batch
 retrieval, error mapping, and typed resource clients. A client adds only what
-is specific to its API. The sixteen clients built on it,
+is specific to its API. The clients built on it,
 [OpenAlex](../openalex/index.md), [OpenAIRE](../openaire/index.md),
-[Crossref](../crossref/index.md), and the thirteen listed in the
+[Crossref](../crossref/index.md), and every other source listed in the
 [overview](../index.md), each add their subpackage on top.
 
 ## Core concepts

@@ -1,0 +1,219 @@
+{
+ "metadata": {
+  "citation_count": 392,
+  "citations": [
+   {
+    "authors": [
+     {
+      "affiliations": [
+       {
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/907284"
+        },
+        "value": "Korea Inst. Advanced Study, Seoul"
+       }
+      ],
+      "affiliations_identifiers": [
+       {
+        "schema": "ROR",
+        "value": "https://ror.org/041hz9568"
+       }
+      ],
+      "curated_relation": true,
+      "first_name": "Chao-Hsiang",
+      "full_name": "Sheu, Chao-Hsiang",
+      "full_name_unicode_normalized": "sheu, chao-hsiang",
+      "ids": [
+       {
+        "schema": "ORCID",
+        "value": "0000-0002-1422-7906"
+       },
+       {
+        "schema": "INSPIRE BAI",
+        "value": "Chao.Hsiang.Sheu.1"
+       }
+      ],
+      "last_name": "Sheu",
+      "raw_affiliations": [
+       {
+        "value": "Quantum Universe Center, Korea Institute for Advanced Study, Seoul 02455, Korea"
+       }
+      ],
+      "recid": 1826754,
+      "record": {
+       "$ref": "https://inspirehep.net/api/authors/1826754"
+      },
+      "uuid": "a78bd929-319e-4318-8322-55caf1268832"
+     }
+    ],
+    "control_number": 3227013,
+    "earliest_date": "2026-11-10",
+    "titles": [
+     {
+      "source": "arXiv",
+      "title": "Bions and infrared renormalons in K\u00e4hler sigma models with $U(1)$ isotropy"
+     }
+    ]
+   },
+   {
+    "authors": [
+     {
+      "affiliations": [
+       {
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/903320"
+        },
+        "value": "Valladolid U."
+       }
+      ],
+      "first_name": "D.",
+      "full_name": "Migu\u00e9lez-Caballero, D.",
+      "full_name_unicode_normalized": "migu\u00e9lez-caballero, d.",
+      "ids": [
+       {
+        "schema": "INSPIRE BAI",
+        "value": "D.MiguelezCaballero.1"
+       }
+      ],
+      "last_name": "Migu\u00e9lez-Caballero",
+      "raw_affiliations": [
+       {
+        "value": "Departamento de F\u00edsica Teorica, At\u00f3mica y \u00d3ptica and Laboratory for Disruptive Interdisciplinary Science (LaDIS), Universidad de Valladolid, 47011 Valladolid, Spain"
+       }
+      ],
+      "recid": 2121168,
+      "record": {
+       "$ref": "https://inspirehep.net/api/authors/2121168"
+      },
+      "uuid": "3832c9ff-d306-4776-9dd3-7446e17f9c0d"
+     },
+     {
+      "affiliations": [
+       {
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/903320"
+        },
+        "value": "Valladolid U."
+       }
+      ],
+      "first_name": "S.",
+      "full_name": "Navarro-Obreg\u00f3n, S.",
+      "full_name_unicode_normalized": "navarro-obreg\u00f3n, s.",
+      "ids": [
+       {
+        "schema": "INSPIRE BAI",
+        "value": "S.NavarroObregon.1"
+       }
+      ],
+      "last_name": "Navarro-Obreg\u00f3n",
+      "raw_affiliations": [
+       {
+        "value": "Departamento de F\u00edsica Teorica, At\u00f3mica y \u00d3ptica and Laboratory for Disruptive Interdisciplinary Science (LaDIS), Universidad de Valladolid, 47011 Valladolid, Spain"
+       }
+      ],
+      "recid": 2655603,
+      "record": {
+       "$ref": "https://inspirehep.net/api/authors/2655603"
+      },
+      "uuid": "84fbcf60-dc1e-405d-bfd7-e6a3875f95e2"
+     },
+     {
+      "affiliations": [
+       {
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/904047"
+        },
+        "value": "Keio U."
+       },
+       {
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/1225441"
+        },
+        "value": "Hiroshima U. (main)"
+       },
+       {
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/902851"
+        },
+        "value": "Hiroshima U."
+       }
+      ],
+      "first_name": "Muneto",
+      "full_name": "Nitta, Muneto",
+      "full_name_unicode_normalized": "nitta, muneto",
+      "ids": [
+       {
+        "schema": "INSPIRE BAI",
+        "value": "M.Nitta.1"
+       }
+      ],
+      "last_name": "Nitta",
+      "raw_affiliations": [
+       {
+        "value": "Department of Physics & Research and Education Center for Natural Sciences, Keio University, 4-1-1 Hiyoshi, Yokohama, Kanagawa 223-8521, Japan"
+       },
+       {
+        "value": "International Institute for Sustainability with Knotted Chiral Meta Matter (WPI-SKCM"
+       },
+       {
+        "value": "), Hiroshima University, 1-3-1 Kagamiyama, Higashi-Hiroshima, Hiroshima 739-8531, Japan"
+       }
+      ],
+      "recid": 995529,
+      "record": {
+       "$ref": "https://inspirehep.net/api/authors/995529"
+      },
+      "uuid": "14de16bd-05cd-4289-bdb9-0486ecb9bee4"
+     },
+     {
+      "affiliations": [
+       {
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/904047"
+        },
+        "value": "Keio U."
+       },
+       {
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/902851"
+        },
+        "value": "Hiroshima U."
+       }
+      ],
+      "first_name": "Keisuke",
+      "full_name": "Ohashi, Keisuke",
+      "full_name_unicode_normalized": "ohashi, keisuke",
+      "ids": [
+       {
+        "schema": "INSPIRE BAI",
+        "value": "Keisuke.Ohashi.1"
+       }
+      ],
+      "last_name": "Ohashi",
+      "raw_affiliations": [
+       {
+        "value": "Department of Physics & Research and Education Center for Natural Sciences, Keio University, 4-1-1 Hiyoshi, Yokohama, Kanagawa 223-8521, Japan"
+       },
+       {
+        "value": "), Hiroshima University, 1-3-1 Kagamiyama, Higashi-Hiroshima, Hiroshima 739-8531, Japan"
+       }
+      ],
+      "recid": 995114,
+      "record": {
+       "$ref": "https://inspirehep.net/api/authors/995114"
+      },
+      "uuid": "9a977192-46b9-4077-9045-7d47c54832b4"
+     }
+    ],
+    "control_number": 3215444,
+    "earliest_date": "2026-10-15",
+    "titles": [
+     {
+      "source": "arXiv",
+      "title": "Vortex clusters and vortex-filled bubbles in a modified Abelian-Higgs model"
+     }
+    ]
+   }
+  ]
+ }
+}

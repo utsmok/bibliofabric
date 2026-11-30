@@ -1,0 +1,16 @@
+[
+  {
+    "id": "9",
+    "code": "tel",
+    "name": "TEL - Th\u00e8ses en ligne",
+    "url": "https://theses.hal.science",
+    "deprecated": false
+  },
+  {
+    "id": "1",
+    "code": "hal",
+    "name": "Archive ouverte HAL",
+    "url": "https://hal.science",
+    "deprecated": false
+  }
+]

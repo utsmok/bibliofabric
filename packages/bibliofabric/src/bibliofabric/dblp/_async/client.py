@@ -1,0 +1,85 @@
+"""Async DBLP client; the single source of truth for the sync twin."""
+
+import logging
+from functools import cached_property
+
+import httpx
+
+from bibliofabric import BaseApiClient
+from bibliofabric.config import resolve_settings
+
+from ..config import DblpSettings
+from ..dialect import DBLP_API_BASE_URL
+from ..unwrapper import DblpUnwrapper
+from .resources import (
+    AuthorsResource,
+    PublicationsResource,
+    RecordsResource,
+    VenuesResource,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class DblpClient(BaseApiClient):
+    """Client for the DBLP search API (``https://dblp.org``).
+
+    Every route is public, so there are no credentials. The client asks for
+    JSON on every request and paces requests at the one request per second
+    that DBLP asks API consumers to keep, on one connection.
+    """
+
+    def __init__(
+        self,
+        settings: DblpSettings | None = None,
+        *,
+        base_url: str | None = None,
+        http_client: httpx.AsyncClient | None = None,
+        mailto: str | None = None,
+    ) -> None:
+        """Build the client.
+
+        Args:
+            settings: Settings instance; ``None`` loads from the environment.
+            base_url: API base URL override (testing).
+            http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
+                retains ownership and is responsible for closing it).
+            mailto: Contact address for the ``User-Agent``; overrides the
+                ``mailto`` value of ``settings``.
+        """
+        resolved = resolve_settings(settings, DblpSettings, mailto=mailto)
+        super().__init__(
+            base_url=base_url or DBLP_API_BASE_URL,
+            settings=resolved,
+            unwrapper=DblpUnwrapper(),
+            http_client=http_client,
+        )
+        logger.debug("%s initialized.", type(self).__name__)
+
+    @property
+    def _default_headers(self) -> dict[str, str]:
+        """Headers sent with every request: the JSON representation."""
+        return {"Accept": "application/json"}
+
+    @cached_property
+    def publications(self) -> PublicationsResource:
+        """The publication search and record route."""
+        return PublicationsResource(self)
+
+    @cached_property
+    def authors(self) -> AuthorsResource:
+        """The person (author and editor) search route."""
+        return AuthorsResource(self)
+
+    @cached_property
+    def venues(self) -> VenuesResource:
+        """The venue (journal and conference) search route."""
+        return VenuesResource(self)
+
+    @cached_property
+    def records(self) -> RecordsResource:
+        """The per-record XML pages by DBLP key."""
+        return RecordsResource(self)
+
+
+__all__ = ["DblpClient"]

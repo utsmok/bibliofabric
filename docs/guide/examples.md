@@ -171,3 +171,32 @@ this page.
 | `quickstart.py` | Every version of one preprint, a page of medRxiv posts in a date window, and a bounded harvest | None |
 | `published_links.py` | The published-article DOI for preprints, and the preprints published over a window | None |
 | `rxiv_sync.py` | Version lists by DOI and published-article links without asyncio | None |
+
+## ClinicalTrials.gov
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One study by NCT id, a structured search page, and the API and data version | None |
+| `stats_and_harvest.py` | Corpus size stats, field value stats, a bounded sync harvest, and a CSV download | None |
+
+## INSPIRE-HEP
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One literature record by recid, a sorted search page, a BibTeX citation, a batch lookup, an author by ORCID iD, and a bounded experiments iteration | None |
+| `citations.py` | The citing records of one literature record, a bounded citation iteration, and three citation formats | None |
+
+## HAL
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One document record by HAL identifier, a page of journal-article search results with typed filters, and a bounded cursor iteration | None |
+| `referentials.py` | A structure by docid, journal search results, the document type table with subtypes, and a portal-scoped search | None |
+| `sync_quickstart.py` | A DOI lookup, a HAL identifier lookup, and a collected record without asyncio | None |
+
+## DBLP
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | Publication, person, and venue search plus one full record page | None |
+| `sync_quickstart.py` | The same calls without asyncio | None |

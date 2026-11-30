@@ -203,6 +203,25 @@ nav:
           - Statistics: rxiv/usage/statistics.md
           - Upstream quirks: rxiv/upstream-quirks.md
           - API reference: rxiv/reference.md
+      - ClinicalTrials.gov:
+          - Quick start: clinicaltrials/index.md
+          - Upstream quirks: clinicaltrials/upstream-quirks.md
+          - API reference: clinicaltrials/reference.md
+      - INSPIRE-HEP:
+          - Quick start: inspirehep/index.md
+          - Upstream quirks: inspirehep/upstream-quirks.md
+          - API reference: inspirehep/reference.md
+      - HAL:
+          - Quick start: hal/index.md
+          - Upstream quirks: hal/upstream-quirks.md
+          - API reference: hal/reference.md
+      - DBLP:
+          - Quick start: dblp/index.md
+          - Publications: dblp/publications.md
+          - Authors: dblp/authors.md
+          - Venues: dblp/venues.md
+          - Upstream quirks: dblp/upstream-quirks.md
+          - API reference: dblp/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

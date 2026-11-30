@@ -163,3 +163,45 @@ rest stays open.
 |---|---|---|
 | The XML (OAI-PMH style) and HTML formats of `details` and `funder`, and the CSV downloads of `pub`, `sum`, and `usage` | They carry the same records as the JSON format the client reads. | A caller that needs one of these formats. |
 | The reports pages (`https://api.biorxiv.org/reports`) | They are HTML pages for people. | A machine-readable form of the reports. |
+
+## ClinicalTrials.gov (`bibliofabric.clinicaltrials`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `format=csv`, `json.zip`, `fhir.json`, and `ris` on `GET /studies/{nctId}` | They render the record that `get()` already returns as JSON, and FHIR and RIS are untyped conversion outputs. | A caller that needs one of the other renderings, then a typed wrapper for it. |
+| A `markupFormat` keyword | The parameter only switches the legacy markup of historical records, and `params={"markupFormat": "legacy"}` sends it today. | A caller that needs it as a typed keyword. |
+| The data archive zip dumps | They are full-corpus archives of the same study records the API serves. | The dump loader rule in [Dump loaders](#dump-loaders). |
+
+## INSPIRE-HEP (`bibliofabric.inspirehep`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The `format=` values of the search routes (`bibtex`, `latex-eu`, `marcxml`, and the rest) | They return the same records in other formats. `params={"format": ...}` sends one today, and `Page.meta` carries the format links. | A caller that needs a typed multi-format search. |
+| Author email addresses and bulk harvesting | The API hides email fields without authentication and does not allow bulk harvesting of author emails. | Nothing on our side. The API forbids it permanently. |
+| The full-corpus dump | INSPIRE publishes no dump smaller than the full corpus, so no real file fits a test fixture. | The dump loader rule in [Dump loaders](#dump-loaders). |
+
+## HAL (`bibliofabric.hal`)
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The `wt=xml-tei`, `bibtex`, `csv`, `endnote`, `rss`, and `atom` renderings | They carry the same records as the JSON the client reads. | A caller that needs one of these formats. |
+| OAI-PMH harvesting | The client wraps the search API, whose records the OAI-PMH endpoint exposes too. | A caller that needs the OAI-PMH flow itself. |
+| The authentication and deposit routes | They need an HAL account, and depositing a document is a write route. | The authentication route once credentials enter a client's scope; deposit stays out of scope. |
+| `/ref/metadata` | It answers HTTP 500 upstream. The typed `metadata()` list sits in `/ref/metadatalist`, which the client wraps. | The service fixing the route. |
+| `/search/authorstructure` | Its parameters did not answer a usable Solr envelope in the live probe. | The route returning a Solr envelope like the other search routes. |
+
+## DBLP (`bibliofabric.dblp`)
+
+DBLP fronts every host with the [Anubis](https://anubis.techaro.lol)
+proof-of-work challenge, API routes included. The client does not solve
+challenges; a caller passes an `http_client=` that carries the cookie of one
+browser pass through https://dblp.org.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| A JSON form of the record pages (`/rec/{key}.json`) | The route does not exist and answers 404; the XML record page is wrapped. | The service adding a JSON record route. |
+| The `/pid/{pid}.xml` person home page | It is a per-person publication listing, heavy to fetch, and outside the search API of the FAQ. | A caller that needs it, then a typed wrapper. |
+| The venue listing pages | They are HTML pages for people, not an API. | A machine-readable form of the listings. |
+| `format=jsonp` | It wraps the JSON in a JavaScript callback for browsers, and the client always requests JSON. | A caller that needs JSONP. |
+| A completion-only endpoint | No separate endpoint exists; the completions arrive with every search page in `Page.meta["completions"]`. | The service adding one. |
+| The XML and RDF dumps | They are the full corpus, so no real file fits a test fixture. | The dump loader rule in [Dump loaders](#dump-loaders). |

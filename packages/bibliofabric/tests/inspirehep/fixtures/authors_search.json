@@ -1,0 +1,106 @@
+{
+ "hits": {
+  "hits": [
+   {
+    "created": "2001-07-27T00:00:00+00:00",
+    "id": "1011247",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1011247?format=json"
+    },
+    "metadata": {
+     "$schema": "https://inspirehep.net/schemas/records/authors.json",
+     "control_number": 1011247,
+     "deleted": false,
+     "deleted_records": [
+      {
+       "$ref": "https://inspirehep.net/api/authors/1011248"
+      }
+     ],
+     "ids": [
+      {
+       "schema": "INSPIRE BAI",
+       "value": "Denis.Dumas.1"
+      },
+      {
+       "schema": "SPIRES",
+       "value": "HEPNAMES-331112"
+      }
+     ],
+     "legacy_creation_date": "2001-07-27",
+     "legacy_version": "20180123135557.0",
+     "name": {
+      "preferred_name": "Denis J. Dumas",
+      "value": "Dumas, Denis J."
+     },
+     "positions": [
+      {
+       "curated_relation": true,
+       "end_date": "1993",
+       "institution": "Carleton U.",
+       "rank": "PHD",
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902717"
+       }
+      }
+     ],
+     "stub": false
+    },
+    "updated": "2023-09-14T05:33:20.835180+00:00"
+   },
+   {
+    "created": "1996-06-14T00:00:00+00:00",
+    "id": "1011249",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1011249?format=json"
+    },
+    "metadata": {
+     "$schema": "https://inspirehep.net/schemas/records/authors.json",
+     "arxiv_categories": [
+      "hep-ex"
+     ],
+     "control_number": 1011249,
+     "deleted": false,
+     "ids": [
+      {
+       "schema": "SPIRES",
+       "value": "HEPNAMES-331147"
+      },
+      {
+       "schema": "INSPIRE BAI",
+       "value": "B.Dumas.1"
+      }
+     ],
+     "legacy_creation_date": "1996-06-14",
+     "legacy_version": "20171223022717.0",
+     "name": {
+      "preferred_name": "Bernard Dumas",
+      "value": "Dumas, Bernard"
+     },
+     "positions": [
+      {
+       "curated_relation": true,
+       "current": true,
+       "institution": "CERN",
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902725"
+       }
+      }
+     ],
+     "stub": false,
+     "urls": [
+      {
+       "value": "https://phonebook.cern.ch/foundpub/Phonebook/index.html?search=Dumas"
+      }
+     ]
+    },
+    "updated": "2023-09-14T06:42:24.782309+00:00"
+   }
+  ],
+  "total": 811724
+ },
+ "links": {
+  "json": "https://inspirehep.net/api/authors/?q=&size=2&page=1&format=json",
+  "next": "https://inspirehep.net/api/authors/?q=&size=2&page=2",
+  "self": "https://inspirehep.net/api/authors/?q=&size=2&page=1"
+ }
+}

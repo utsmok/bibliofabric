@@ -38,9 +38,13 @@ SECTION_DIRS = {
     "ISSN Portal": "issn",
     "arXiv": "arxiv",
     "bioRxiv and medRxiv": "rxiv",
+    "ClinicalTrials.gov": "clinicaltrials",
+    "INSPIRE-HEP": "inspirehep",
+    "HAL": "hal",
+    "DBLP": "dblp",
 }
 
-CLIENT_COUNT = 16
+CLIENT_COUNT = 20
 _MODULE_ROW = re.compile(r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z]+)`")
 
 

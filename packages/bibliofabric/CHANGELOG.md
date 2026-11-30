@@ -43,6 +43,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   any repository endpoint. `ArxivClient.oai` mounts it on
   `https://oaipmh.arxiv.org/oai` through a second client for that host,
   which shares the settings and the rate budget of the query client.
+- ClinicalTrials.gov client (`bibliofabric.clinicaltrials`): study search,
+  get, batch, and CSV download; data model metadata, search areas, enums;
+  the `/stats` routes; and `version()`, with typed study models derived from
+  the upstream OpenAPI document.
+- `bibliofabric.inspirehep`: typed async and sync client for the INSPIRE-HEP
+  API, covering nine collections, identifier routes (DOI, arXiv, ORCID),
+  citation formats, and citing records.
+- HAL client (`bibliofabric.hal`): document search over `/search/` with
+  offset and `cursorMark` paging, document lookups by docid, HAL identifier,
+  DOI, or record URL, portal- and collection-scoped searches, and the
+  structures, journals, authors, domains, instances, ANR and European
+  projects, metadata, and document type referentials. The client needs no
+  credentials and defaults to 3 requests per second.
+- `bibliofabric.dblp`: a DBLP client with publication, person, and venue
+  search, prefix completions in the page metadata, and full record pages by
+  DBLP key.
 
 ## [0.11.0] - 2026-11-30
 

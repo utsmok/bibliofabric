@@ -1,0 +1,55 @@
+{
+ "created": "2024-11-28T07:20:50.841226+00:00",
+ "id": "2853618",
+ "links": {
+  "json": "https://inspirehep.net/api/institutions/2853618?format=json"
+ },
+ "metadata": {
+  "$schema": "https://inspirehep.net/api/schemas/records/institutions.json",
+  "ICN": [
+   "Henan U. Urban Const."
+  ],
+  "addresses": [
+   {
+    "cities": [
+     "Pingdingshan"
+    ],
+    "country": "China",
+    "country_code": "CN",
+    "postal_address": [
+     "Longxiang Street, New City District, Pingdingshan City, Henan Province, China"
+    ],
+    "postal_code": "467036",
+    "state": "Henan"
+   }
+  ],
+  "control_number": 2853618,
+  "external_system_identifiers": [
+   {
+    "schema": "ROR",
+    "value": "https://ror.org/01x1skr92"
+   }
+  ],
+  "institution_type": [
+   "University"
+  ],
+  "legacy_ICN": "Henan U. Urban Const.",
+  "name_variants": [
+   {
+    "value": "\u6cb3\u5357\u57ce\u5efa\u5b66\u9662"
+   }
+  ],
+  "number_of_papers": 6,
+  "self": {
+   "$ref": "https://inspirehep.net/api/institutions/2853618"
+  },
+  "urls": [
+   {
+    "value": "https://www.huuc.edu.cn"
+   }
+  ]
+ },
+ "revision_id": 1,
+ "updated": "2024-11-28T07:26:14.702533+00:00",
+ "uuid": "8a939236-9e58-47a1-8b24-fe539159079c"
+}

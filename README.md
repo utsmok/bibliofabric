@@ -1,6 +1,6 @@
 # bibliofabric
 
-`bibliofabric` is one Python package with sixteen clients for scholarly
+`bibliofabric` is one Python package with twenty clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -48,6 +48,10 @@ that holds it, and the client's quick start says what the key changes.
 | [ISSN Portal](https://utsmok.github.io/bibliofabric/issn/) | `bibliofabric.issn` | ISSN records and title word abbreviations | none |
 | [arXiv](https://utsmok.github.io/bibliofabric/arxiv/) | `bibliofabric.arxiv` | preprints by query, with paging | none |
 | [bioRxiv and medRxiv](https://utsmok.github.io/bibliofabric/rxiv/) | `bibliofabric.rxiv` | preprints, their versions, the articles they became, funders, and usage statistics | none |
+| [ClinicalTrials.gov](https://utsmok.github.io/bibliofabric/clinicaltrials/) | `bibliofabric.clinicaltrials` | clinical studies with protocol and results data, metadata, search areas, and stats | none |
+| [INSPIRE-HEP](https://utsmok.github.io/bibliofabric/inspirehep/) | `bibliofabric.inspirehep` | high-energy physics literature, authors, institutions, journals, jobs, seminars, conferences, experiments, and data, with DOI, arXiv, and ORCID lookups, citation formats, and citing records | none |
+| [HAL](https://utsmok.github.io/bibliofabric/hal/) | `bibliofabric.hal` | documents by query or identifier, portal-scoped searches, and the structures, journals, authors, domains, instances, projects, metadata, and document type tables | none |
+| [DBLP](https://utsmok.github.io/bibliofabric/dblp/) | `bibliofabric.dblp` | publication, author, and venue search plus per-record XML pages | none |
 
 ## What every client does the same way
 

@@ -1,0 +1,28 @@
+[
+  {
+    "code": "ART",
+    "label": "Article dans une revue",
+    "children": [
+      {
+        "code": "ARTREV",
+        "label": "article de synth\u00e8se",
+        "children": []
+      },
+      {
+        "code": "DATAPAPER",
+        "label": "data paper",
+        "children": []
+      },
+      {
+        "code": "BOOKREVIEW",
+        "label": "compte-rendu de lecture",
+        "children": []
+      }
+    ]
+  },
+  {
+    "code": "COMM",
+    "label": "Communication dans un congr\u00e8s",
+    "children": []
+  }
+]

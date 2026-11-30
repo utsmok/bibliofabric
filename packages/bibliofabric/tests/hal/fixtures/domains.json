@@ -1,0 +1,22 @@
+[
+  {
+    "docid": "1",
+    "code_s": "chim",
+    "label_s": "chim = Chimie",
+    "en_domain_s": "Chemical Sciences",
+    "fr_domain_s": "Chimie",
+    "level_i": 0,
+    "parent_i": 0,
+    "haveNext_bool": true
+  },
+  {
+    "docid": "10",
+    "code_s": "chim.orga",
+    "label_s": "chim.orga = Chimie/Chimie organique",
+    "en_domain_s": "Chemical Sciences/Organic chemistry",
+    "fr_domain_s": "Chimie/Chimie organique",
+    "level_i": 1,
+    "parent_i": 1,
+    "haveNext_bool": false
+  }
+]

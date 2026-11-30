@@ -1,0 +1,68 @@
+{
+ "created": "2020-05-14T14:50:59.637784+00:00",
+ "id": "1796301",
+ "links": {
+  "json": "https://inspirehep.net/api/seminars/1796301?format=json"
+ },
+ "metadata": {
+  "$schema": "https://inspirehep.net/api/schemas/records/seminars.json",
+  "abstract": {
+   "value": "<div>In general, five dimensional (5d) supersymmetric gauge theory can be understood as a deformation of the superconformal field theory (SCFT) realized at the ultraviolet fixed point. The deformation parameters are interpreted as the masses and the gauge coupling constants of the gauge theory. However, from the viewpoint of the SCFT, it is natural to extend the parameter region to the place where the original gauge theory description is not valid anymore. For example, we can consider the parameter region where the square of the gauge coupling constant becomes negative. If we choose such parameter region, the theory may flow to a different gauge theory or may flows to a non-Lagrangian theory at the infrared. We propose the \u201ccomplete\u201d prepotential for 5d N=1 SCFT, which is valid for the whole parameter region. The complete prepotential is constructed in such a way that it respects the global symmetry of the SCFT and that it reduces to the perturbative prepotential found by Intriligator, Morrison and Seiberg in the parameter region where the gauge theory description is valid. The (p,q) 5-brane web diagram plays an important role to understand the complete prepotential.</div>"
+  },
+  "acquisition_source": {
+   "datetime": "2020-05-14T14:50:59.518745",
+   "email": "stella.christodoulaki@cern.ch",
+   "internal_uid": 55842,
+   "method": "submitter",
+   "orcid": "0000-0001-9573-1014",
+   "source": "submitter"
+  },
+  "control_number": 1796301,
+  "end_datetime": "2020-05-20T08:00:00.000000",
+  "inspire_categories": [
+   {
+    "term": "Theory-HEP"
+   }
+  ],
+  "join_urls": [
+   {
+    "description": "Zoom",
+    "value": "https://us02web.zoom.us/j/9383671691"
+   }
+  ],
+  "series": [
+   {
+    "name": "Strings and QFTs for Eurasian time zone"
+   }
+  ],
+  "speakers": [
+   {
+    "affiliations": [
+     {
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/905675"
+      },
+      "value": "Southwest Jiaotong U."
+     }
+    ],
+    "name": "Yagi, Futoshi",
+    "record": {
+     "$ref": "https://inspirehep.net/api/authors/1047982"
+    }
+   }
+  ],
+  "start_datetime": "2020-05-20T07:00:00.000000",
+  "timezone": "Europe/Zurich",
+  "title": {
+   "title": "Complete prepotential for 5d N = 1 superconformal field theories"
+  },
+  "urls": [
+   {
+    "value": "https://fudanphystheory.com/seminars"
+   }
+  ]
+ },
+ "revision_id": 2,
+ "updated": "2020-05-18T08:29:39.983670+00:00",
+ "uuid": "0e5649c3-589e-41ea-84db-9a2d2f6e57c6"
+}

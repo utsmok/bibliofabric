@@ -1,0 +1,48 @@
+{
+ "created": "2012-04-13T00:00:00+00:00",
+ "id": "1109137",
+ "links": {
+  "json": "https://inspirehep.net/api/experiments/1109137?format=json"
+ },
+ "metadata": {
+  "$schema": "https://inspirehep.net/schemas/records/experiments.json",
+  "accelerator": {
+   "value": "Cooler"
+  },
+  "control_number": 1109137,
+  "date_approved": "1984-12",
+  "date_completed": "1990-03",
+  "date_proposed": "1984-10",
+  "date_started": "1989-10",
+  "description": "Measures the total cross section. Uses a jet H2 target.",
+  "external_system_identifiers": [
+   {
+    "schema": "SPIRES",
+    "value": "EXPERIMENT-15431"
+   }
+  ],
+  "institutions": [
+   {
+    "curated_relation": true,
+    "record": {
+     "$ref": "https://inspirehep.net/api/institutions/902874"
+    },
+    "value": "Indiana U."
+   }
+  ],
+  "legacy_creation_date": "2012-04-13",
+  "legacy_name": "IUCF-CE-01",
+  "legacy_version": "20170817114754.0",
+  "long_name": "MEASUREMENTS NEAR THRESHOLD OF NUCLEON AND FEW-NUCLEON PION PRODUCTION IN THE COOLER",
+  "number_of_papers": 1,
+  "project_type": [
+   "experiment"
+  ],
+  "self": {
+   "$ref": "https://inspirehep.net/api/experiments/1109137"
+  }
+ },
+ "revision_id": 81,
+ "updated": "2022-01-28T11:23:55.605148+00:00",
+ "uuid": "247b491d-e3e1-4241-a4a2-e2e7c723a29d"
+}

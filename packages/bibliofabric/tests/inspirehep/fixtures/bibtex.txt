@@ -1,0 +1,9 @@
+@article{Glashow:1961tr,
+    author = "Glashow, S. L.",
+    title = "{Partial Symmetries of Weak Interactions}",
+    doi = "10.1016/0029-5582(61)90469-2",
+    journal = "Nucl. Phys.",
+    volume = "22",
+    pages = "579--588",
+    year = "1961"
+}

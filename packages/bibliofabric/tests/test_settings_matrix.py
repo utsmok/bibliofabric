@@ -16,12 +16,16 @@ from dataclasses import dataclass
 import pytest
 
 from bibliofabric.arxiv import ArxivSettings
+from bibliofabric.clinicaltrials import ClinicalTrialsSettings
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.crossref import CrossrefSettings
 from bibliofabric.datacite import DataCiteSettings
+from bibliofabric.dblp import DblpSettings
 from bibliofabric.doaj import DoajSettings
 from bibliofabric.doi import DoiSettings
 from bibliofabric.europepmc import EuropePmcSettings
+from bibliofabric.hal import HalSettings
+from bibliofabric.inspirehep import InspireHepSettings
 from bibliofabric.issn import IssnSettings
 from bibliofabric.openaire import OpenAireSettings
 from bibliofabric.openalex import OpenAlexSettings
@@ -67,6 +71,10 @@ CASES = [
     SettingsCase(IssnSettings, "issn", 1.0, 2),
     SettingsCase(ArxivSettings, "arxiv", 1 / 3, 1),
     SettingsCase(RxivSettings, "rxiv", 1.0, 1),
+    SettingsCase(ClinicalTrialsSettings, "clinicaltrials", 0.5, 2),
+    SettingsCase(InspireHepSettings, "inspirehep", 2.0, 2),
+    SettingsCase(HalSettings, "hal", 3.0, 2),
+    SettingsCase(DblpSettings, "dblp", 1.0, 1),
 ]
 
 

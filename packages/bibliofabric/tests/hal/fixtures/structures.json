@@ -1,0 +1,118 @@
+[
+  {
+    "docid": "1",
+    "label_s": "Laboratoire Kastler Brossel [LKB (Lhomond)]",
+    "name_s": "Laboratoire Kastler Brossel",
+    "acronym_s": "LKB (Lhomond)",
+    "type_s": "laboratory",
+    "country_s": "fr",
+    "address_s": [
+      "24 rue Lhomond, F-75231 Paris CEDEX 05"
+    ],
+    "valid_s": "OLD",
+    "locked_bool": false,
+    "parentDocid_i": [
+      1900,
+      93591,
+      441569
+    ],
+    "parentName_s": [
+      "F\u00e9d\u00e9ration de recherche du D\u00e9partement de physique de l'Ecole Normale Sup\u00e9rieure - ENS Paris",
+      "Universit\u00e9 Pierre et Marie Curie - Paris 6",
+      "Centre National de la Recherche Scientifique"
+    ],
+    "parentAcronym_s": [
+      "FRDPENS",
+      "UPMC",
+      "CNRS"
+    ],
+    "parentType_s": [
+      "regrouplaboratory",
+      "institution",
+      "regroupinstitution"
+    ],
+    "parentRor_s": [
+      "https://ror.org/02en5vm52",
+      "https://ror.org/02feahw73"
+    ],
+    "parentIdref_s": [
+      "02636817X"
+    ],
+    "parentIsni_s": [
+      "0000000122597504"
+    ],
+    "parentUrl_s": [
+      "http://www.phys.ens.fr",
+      "http://www.upmc.fr/",
+      "https://www.cnrs.fr/"
+    ],
+    "parentCountry_s": [
+      "fr",
+      "fr",
+      "fr"
+    ],
+    "parentAddress_s": [
+      "24 Rue Lhomond 75251 PARIS CEDEX 05",
+      "4 place Jussieu - 75005 Paris"
+    ],
+    "updateDate_s": "2018-08-31 08:43:29"
+  },
+  {
+    "docid": "10",
+    "label_s": "Centre de Physique Th\u00e9orique [CPHT]",
+    "name_s": "Centre de Physique Th\u00e9orique",
+    "acronym_s": "CPHT",
+    "type_s": "laboratory",
+    "country_s": "fr",
+    "address_s": [
+      "Route de Saclay, 91128 Palaiseau Cedex"
+    ],
+    "valid_s": "VALID",
+    "locked_bool": false,
+    "parentDocid_i": [
+      300026,
+      300340,
+      441569
+    ],
+    "parentName_s": [
+      "Coll\u00e8ge de France",
+      "\u00c9cole polytechnique",
+      "Centre National de la Recherche Scientifique"
+    ],
+    "parentAcronym_s": [
+      "CdF (institution)",
+      "X",
+      "CNRS"
+    ],
+    "parentType_s": [
+      "institution",
+      "institution",
+      "regroupinstitution"
+    ],
+    "parentRor_s": [
+      "https://ror.org/05hy3tk52",
+      "https://ror.org/02feahw73"
+    ],
+    "parentIdref_s": [
+      "027309320",
+      "02636817X"
+    ],
+    "parentIsni_s": [
+      "0000000121581279",
+      "0000000122597504"
+    ],
+    "parentUrl_s": [
+      "https://www.polytechnique.edu/",
+      "https://www.cnrs.fr/"
+    ],
+    "parentCountry_s": [
+      "fr",
+      "fr",
+      "fr"
+    ],
+    "parentAddress_s": [
+      "Route de Saclay, 91128 Palaiseau Cedex"
+    ],
+    "updateDate_s": "2026-11-18 11:47:47"
+  }
+]

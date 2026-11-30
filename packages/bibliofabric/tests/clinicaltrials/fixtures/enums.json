@@ -1,0 +1,132 @@
+[
+ {
+  "type": "OrgStudyIdType",
+  "values": [
+   {
+    "value": "NIH",
+    "legacyValue": "U.S. NIH Grant/Contract"
+   },
+   {
+    "value": "FDA",
+    "legacyValue": "U.S. FDA Grant/Contract"
+   },
+   {
+    "value": "VA",
+    "legacyValue": "U.S. VA Grant/Contract"
+   },
+   {
+    "value": "CDC",
+    "legacyValue": "U.S. CDC Grant/Contract"
+   },
+   {
+    "value": "AHRQ",
+    "legacyValue": "U.S. AHRQ Grant/Contract"
+   },
+   {
+    "value": "SAMHSA",
+    "legacyValue": "U.S. SAMHSA Grant/Contract"
+   }
+  ],
+  "pieces": [
+   "OrgStudyIdType"
+  ]
+ },
+ {
+  "type": "SecondaryIdType",
+  "values": [
+   {
+    "value": "NIH",
+    "legacyValue": "U.S. NIH Grant/Contract"
+   },
+   {
+    "value": "FDA",
+    "legacyValue": "U.S. FDA Grant/Contract"
+   },
+   {
+    "value": "VA",
+    "legacyValue": "U.S. VA Grant/Contract"
+   },
+   {
+    "value": "CDC",
+    "legacyValue": "U.S. CDC Grant/Contract"
+   },
+   {
+    "value": "AHRQ",
+    "legacyValue": "U.S. AHRQ Grant/Contract"
+   },
+   {
+    "value": "SAMHSA",
+    "legacyValue": "U.S. SAMHSA Grant/Contract"
+   },
+   {
+    "value": "OTHER_GRANT",
+    "legacyValue": "Other Grant/Funding Number"
+   },
+   {
+    "value": "EUDRACT_NUMBER",
+    "legacyValue": "EudraCT Number"
+   },
+   {
+    "value": "CTIS",
+    "legacyValue": "EU Trial (CTIS) Number"
+   },
+   {
+    "value": "REGISTRY",
+    "legacyValue": "Registry Identifier"
+   },
+   {
+    "value": "OTHER",
+    "legacyValue": "Other Identifier"
+   }
+  ],
+  "pieces": [
+   "SecondaryIdType"
+  ]
+ },
+ {
+  "type": "AgencyClass",
+  "values": [
+   {
+    "value": "NIH",
+    "legacyValue": "NIH"
+   },
+   {
+    "value": "FED",
+    "legacyValue": "FED"
+   },
+   {
+    "value": "OTHER_GOV",
+    "legacyValue": "OTHER_GOV"
+   },
+   {
+    "value": "INDIV",
+    "legacyValue": "INDIV"
+   },
+   {
+    "value": "INDUSTRY",
+    "legacyValue": "INDUSTRY"
+   },
+   {
+    "value": "NETWORK",
+    "legacyValue": "NETWORK"
+   },
+   {
+    "value": "AMBIG",
+    "legacyValue": "AMBIG"
+   },
+   {
+    "value": "OTHER",
+    "legacyValue": "OTHER"
+   },
+   {
+    "value": "UNKNOWN",
+    "legacyValue": "UNKNOWN"
+   }
+  ],
+  "pieces": [
+   "OrgClass",
+   "LeadSponsorClass",
+   "CollaboratorClass"
+  ]
+ }
+]
