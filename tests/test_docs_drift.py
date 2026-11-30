@@ -1,13 +1,18 @@
 """Drift tests between the docs and the repository they describe.
 
-Two checks: the client tables in ``README.md`` and ``docs/index.md`` list
-the same client modules in the same order (SITE-11), and every example
-script under ``packages/bibliofabric/examples/`` has a row in the matching
-section of ``docs/guide/examples.md`` and vice versa (EX-2).
+Four checks: the client tables in ``README.md``, ``docs/index.md``, the
+``AGENTS.md`` client table, and ``docs/roadmap/wave-1-libraries.md`` list
+the same client modules (SITE-11); every example script under
+``packages/bibliofabric/examples/`` has a row in the matching section of
+``docs/guide/examples.md`` and vice versa (EX-2); and every keyword argument
+in a ``docs/<module>/`` code block is accepted by the documented method.
 """
 
 from __future__ import annotations
 
+import ast
+import importlib
+import inspect
 import re
 from pathlib import Path
 
@@ -85,3 +90,112 @@ def test_examples_index_matches_scripts() -> None:
         )
         listed |= scripts
     assert listed == set(on_disk)
+
+
+# The client modules, in the canonical order of docs/index.md.
+MODULES = list(SECTION_DIRS.values())
+
+_AGENTS_ROW = re.compile(r"^\|`([a-z]+)`\|", re.MULTILINE)
+_ROSTER_ROW = re.compile(r"^\|[^|]+\|\s*`bibliofabric\.([a-z]+)`\s*\|", re.MULTILINE)
+_CODE_BLOCK = re.compile(r"```python\n(.*?)```", re.DOTALL)
+
+
+def test_client_rosters_agree() -> None:
+    """AGENTS.md, docs/index.md, and the wave-1 roster list the same modules."""
+    agents = _AGENTS_ROW.findall((REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8"))
+    docs_index = _client_modules(DOCS_ROOT / "index.md")
+    roster = _ROSTER_ROW.findall(
+        (DOCS_ROOT / "roadmap" / "wave-1-libraries.md").read_text(encoding="utf-8")
+    )
+    assert agents, "client table in AGENTS.md not found"
+    assert roster, "roster table in docs/roadmap/wave-1-libraries.md not found"
+    assert sorted(agents) == sorted(docs_index) == sorted(roster)
+    assert len(agents) == CLIENT_COUNT
+
+
+def _client_instance(module: str):
+    """Build one offline client instance for a module, or None to skip."""
+    pkg = importlib.import_module(f"bibliofabric.{module}")
+    exported = getattr(pkg, "__all__", ())
+    client_names = [
+        n for n in exported if n.endswith("Client") and not n.endswith("SyncClient")
+    ]
+    if len(client_names) != 1:
+        return None
+    client_cls = getattr(pkg, client_names[0])
+    for args in [(), (getattr(pkg, f"{client_names[0][:-6]}Settings")(),)]:
+        try:
+            return client_cls(*args)
+        except Exception:
+            continue
+    return None
+
+
+def _receiver_chain(func: ast.AST) -> tuple[str, list[str]] | None:
+    """Return (base name, attribute path) for ``base.a.b`` call targets."""
+    attrs: list[str] = []
+    node = func
+    while isinstance(node, ast.Attribute):
+        attrs.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name) or not node.id.lower().endswith("client"):
+        return None
+    return node.id, list(reversed(attrs))
+
+
+def test_documented_call_keywords_exist() -> None:
+    """Keyword arguments in docs/<module>/ code blocks exist on the client."""
+
+    instances = {module: _client_instance(module) for module in MODULES}
+    problems: list[str] = []
+    for module in MODULES:
+        client = instances[module]
+        if client is None:
+            continue
+        pages = sorted((DOCS_ROOT / module).rglob("*.md"))
+        for page in pages:
+            text = page.read_text(encoding="utf-8")
+            for block in _CODE_BLOCK.findall(text):
+                try:
+                    tree = ast.parse(block)
+                except SyntaxError:
+                    continue
+                for node in ast.walk(tree):
+                    if not isinstance(node, ast.Call):
+                        continue
+                    chain = _receiver_chain(node.func)
+                    if chain is None:
+                        continue
+                    base, parts = chain
+                    try:
+                        obj = client
+                        for attr in parts[:-1]:
+                            obj = getattr(obj, attr)
+                    except Exception:
+                        continue
+                    where = f"{page.relative_to(REPO_ROOT)}:{node.lineno}"
+                    if base == "client" and not hasattr(obj, parts[-1]):
+                        problems.append(f"{where}: {'.'.join(parts)} does not exist")
+                        continue
+                    if any(kw.arg is None for kw in node.keywords):
+                        continue
+                    try:
+                        method = getattr(obj, parts[-1])
+                        if not callable(method):
+                            continue
+                        parameters = inspect.signature(method).parameters
+                    except Exception:
+                        continue
+                    if any(
+                        p.kind is inspect.Parameter.VAR_KEYWORD
+                        for p in parameters.values()
+                    ):
+                        continue
+                    unknown = [
+                        kw.arg for kw in node.keywords if kw.arg not in parameters
+                    ]
+                    if unknown:
+                        problems.append(f"{where}: {'.'.join(parts)} rejects {unknown}")
+    assert not problems, "documented calls do not match the client:\n" + "\n".join(
+        problems
+    )
