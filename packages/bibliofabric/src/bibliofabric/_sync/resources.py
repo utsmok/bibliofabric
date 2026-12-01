@@ -128,6 +128,8 @@ def _walk_pages[E](
     ``limit`` entities, on an empty page, or when ``next_cursor`` is
     ``None``; ``on_page(page_number, next_cursor)`` checkpoints progress.
     """
+    if limit is not None and limit < 0:
+        raise ConfigurationError(f"limit must be >= 0, got {limit}.")
     if limit == 0:
         return
     state = start
@@ -145,7 +147,7 @@ def _walk_pages[E](
             if limit is not None and fetched >= limit:
                 return
         _fire_on_page(on_page, page_number, next_cursor)
-        if not records or next_cursor is None:
+        if not records or next_cursor is None or next_cursor == state:
             return
         state = next_cursor
 
@@ -860,6 +862,10 @@ class SyncResource[E: BaseModel]:
             query_params[dialect.cursor_param] = cursor
         elif dialect.offset_param is not None or dialect.page_param is not None:
             effective_page = dialect.page_start if page is None else page
+            if effective_page < dialect.page_start:
+                raise ConfigurationError(
+                    f"page must be >= {dialect.page_start}, got {effective_page}."
+                )
             offset = (effective_page - dialect.page_start) * size
             if dialect.max_offset is not None and offset > dialect.max_offset:
                 raise ConfigurationError(
@@ -1040,6 +1046,8 @@ class SyncResource[E: BaseModel]:
                             raw=record,
                             error=error,
                             model_name=self.model.__name__,
+                            request=request,
+                            response=response,
                         )
                     )
                 logger.warning(

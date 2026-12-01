@@ -77,7 +77,13 @@ class SettingsCase:
 
 CASES = [
     SettingsCase(OpenAlexSettings, "openalex", 10.0, 5),
-    SettingsCase(OpenAireSettings, "openaire", 2.0, 4),
+    SettingsCase(
+        OpenAireSettings,
+        "openaire",
+        2.0,
+        4,
+        secrets=("client_secret", "refresh_token"),
+    ),
     SettingsCase(CrossrefSettings, "crossref", 3.0, 1),
     SettingsCase(RorSettings, "ror", 6.0, 5),
     SettingsCase(ZenodoSettings, "zenodo", 2.0, 5),
@@ -123,10 +129,10 @@ CASES = [
     SettingsCase(HkdirSettings, "hkdir", 1.0, 2),
     SettingsCase(SignpostingSettings, "signposting", 2.0, 2, timeout=60.0),
     SettingsCase(JufoSettings, "jufo", 2.0, 2),
-    SettingsCase(PubmedSettings, "pubmed", 3.0, 2),
+    SettingsCase(PubmedSettings, "pubmed", 3.0, 2, secrets=("api_key",)),
     SettingsCase(Re3dataSettings, "re3data", 2.0, 1),
     SettingsCase(NasAdsSettings, "nasads", 1.0, 1, secrets=("api_token",)),
-    SettingsCase(BaseSettings, "base", 1.0, 1),
+    SettingsCase(BaseSettings, "base", 1.0, 1, secrets=("api_key",)),
 ]
 
 

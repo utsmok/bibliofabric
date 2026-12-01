@@ -382,22 +382,25 @@ class BaseApiSyncClient:
                 ):
                     yield item
         except httpx.TooManyRedirects as error:
+            err_req = getattr(error, "request", None) or request
             raise NetworkError(
-                f"Exceeded the redirect limit for {self._sanitize_url(request.url)}.",
-                request=request,
+                f"Exceeded the redirect limit for {self._sanitize_url(err_req.url)}.",
+                request=err_req,
                 redacted_query_params=self._redacted_query_params,
             ) from error
         except httpx.TimeoutException as error:
+            err_req = getattr(error, "request", None) or request
             raise TimeoutError(
-                f"Request timed out: {self._sanitize_url(request.url)}",
-                request=request,
+                f"Request timed out: {self._sanitize_url(err_req.url)}",
+                request=err_req,
                 redacted_query_params=self._redacted_query_params,
             ) from error
         except httpx.RequestError as error:
+            err_req = getattr(error, "request", None) or request
             raise NetworkError(
-                f"Request failed for {self._sanitize_url(request.url)}: "
+                f"Request failed for {self._sanitize_url(err_req.url)}: "
                 f"{self._sanitize_url(error)}",
-                request=request,
+                request=err_req,
                 redacted_query_params=self._redacted_query_params,
             ) from error
         finally:
@@ -542,9 +545,10 @@ class BaseApiSyncClient:
             headers.pop("Cookie", None)
             headers.pop("Proxy-Authorization", None)
             headers["Host"] = url.netloc.decode("ascii")
-        if method != request.method and method == "GET":
+        if method in ("GET", "HEAD") and source.method != method:
             headers.pop("Content-Length", None)
             headers.pop("Transfer-Encoding", None)
+            headers.pop("Content-Type", None)
             content = None
         next_request = httpx.Request(
             method,
@@ -722,13 +726,12 @@ class BaseApiSyncClient:
         following = self._wants_following(follow)
         history: list[httpx.Response] = []
         while True:
-            with self._http_client.stream(
-                request.method,
-                request.url,
-                headers=request.headers,
-                timeout=timeout,
+            response = self._http_client.send(
+                request,
+                stream=True,
                 follow_redirects=False,
-            ) as response:
+            )
+            try:
                 redirect = (
                     self._redirect_request(request, template, response)
                     if following and response.has_redirect_location
@@ -739,6 +742,8 @@ class BaseApiSyncClient:
                     yield response
                     return
                 response.read()
+            finally:
+                response.close()
             history.append(response)
             if len(history) > self._http_client.max_redirects:
                 raise httpx.TooManyRedirects(
@@ -777,17 +782,21 @@ class BaseApiSyncClient:
                 try:
                     _write_body(response, temp)
                 except httpx.TimeoutException as error:
+                    req = attached_request(response)
+                    url_text = self._sanitize_url(req.url if req is not None else path)
                     raise TimeoutError(
-                        f"Download timed out: {self._sanitize_url(response.request.url)}",
-                        request=response.request,
+                        f"Download timed out: {url_text}",
+                        request=req,
                         redacted_query_params=self._redacted_query_params,
                     ) from error
                 except httpx.RequestError as error:
+                    req = attached_request(response)
+                    url_text = self._sanitize_url(req.url if req is not None else path)
                     raise NetworkError(
                         f"Download interrupted while streaming "
-                        f"{self._sanitize_url(response.request.url)}: "
+                        f"{url_text}: "
                         f"{self._sanitize_url(error)}",
-                        request=response.request,
+                        request=req,
                         redacted_query_params=self._redacted_query_params,
                     ) from error
                 temp.replace(target)

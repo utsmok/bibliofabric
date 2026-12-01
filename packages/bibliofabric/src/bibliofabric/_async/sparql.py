@@ -50,7 +50,7 @@ async def send_sparql(
         return await client.request(
             "POST",
             endpoint,
-            data={"query": query, **extras},
+            data={**extras, "query": query},
             headers=headers,
             timeout=timeout,
             retry=True,
@@ -58,7 +58,7 @@ async def send_sparql(
     return await client.request(
         "GET",
         endpoint,
-        params={"query": query, **extras},
+        params={**extras, "query": query},
         headers=headers,
         timeout=timeout,
     )
@@ -70,7 +70,7 @@ async def run_sparql(
     query: str,
     *,
     method: str = "GET",
-    accept: str | None = None,
+    accept: str | None = "application/sparql-results+json",
     timeout: float | None = None,
     extra_params: Mapping[str, Any] | None = None,
 ) -> SparqlResult:

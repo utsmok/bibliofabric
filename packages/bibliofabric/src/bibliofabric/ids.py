@@ -100,8 +100,15 @@ _RAID_PREFIXES = (
     "http://raid.org/",
     "https://www.raid.org/",
     "http://www.raid.org/",
+    "https://hdl.handle.net/",
+    "http://hdl.handle.net/",
+    "https://handle.net/",
+    "http://handle.net/",
+    "www.raid.org.au/",
+    "www.raid.org/",
     "raid.org.au/",
     "raid.org/",
+    "raid:",
 )
 
 _ORCID_LENGTH = 16
@@ -110,6 +117,11 @@ _ISBN_10_LENGTH = 10
 _LEI_PREFIXES = (
     "https://search.gleif.org/#/records/",
     "http://search.gleif.org/#/records/",
+    "https://search.gleif.org/#/record/",
+    "http://search.gleif.org/#/record/",
+    "https://api.gleif.org/api/v1/lei-records/",
+    "http://api.gleif.org/api/v1/lei-records/",
+    "lei:",
 )
 _ISNI_LENGTH = 16
 _LEI_LENGTH = 20
@@ -196,7 +208,10 @@ def normalize_doi(value: str) -> str:
 
     Resolver URLs lose their ``#fragment`` and ``?query`` parts.
     """
-    return _tidy(strip_url_prefix(value, _DOI_PREFIXES)).lower()
+    raw = value.strip()
+    stripped = strip_url_prefix(raw, _DOI_PREFIXES)
+    stripped = _tidy(stripped) if stripped != raw else stripped.rstrip("/")
+    return stripped.lower()
 
 
 def is_doi(value: str) -> bool:

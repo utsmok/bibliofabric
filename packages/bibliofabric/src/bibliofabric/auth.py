@@ -236,10 +236,11 @@ class _OAuth2TokenAuth:
         another request already refreshed the token must not discard the new
         one. Without an argument the cache is always cleared.
         """
-        if failed_token is not None and self._access_token != failed_token:
-            return
-        self._access_token = None
-        self._token_expires_at = None
+        with self._sync_lock:
+            if failed_token is not None and self._access_token != failed_token:
+                return
+            self._access_token = None
+            self._token_expires_at = None
 
     def _get_async_client(self) -> httpx.AsyncClient:
         if self._async_token_client is None:

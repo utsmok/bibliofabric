@@ -119,7 +119,7 @@ def parse_link_header(value: str | None) -> dict[str, str]:
         if not url or rel is None:
             continue
         for token in rel.split():
-            links.setdefault(token, url)
+            links.setdefault(token.lower(), url)
     return links
 
 
@@ -129,12 +129,22 @@ def _split_link_entries(value: str) -> list[str]:
     current: list[str] = []
     depth = 0
     in_quotes = False
+    escaped = False
     for char in value:
-        if char == "<":
-            depth += 1
-        elif char == ">":
-            depth = max(depth - 1, 0)
-        elif depth == 0 and char == '"':
+        if escaped:
+            escaped = False
+            current.append(char)
+            continue
+        if in_quotes and char == "\\":
+            escaped = True
+            current.append(char)
+            continue
+        if not in_quotes:
+            if char == "<":
+                depth += 1
+            elif char == ">":
+                depth = max(depth - 1, 0)
+        if depth == 0 and char == '"':
             in_quotes = not in_quotes
         if char == "," and depth == 0 and not in_quotes:
             entries.append("".join(current).strip())
@@ -149,9 +159,30 @@ def _split_link_entries(value: str) -> list[str]:
 
 def _link_rel(params: str) -> str | None:
     """Return the ``rel`` parameter of one ``Link`` entry, or ``None``."""
-    for param in params.split(";"):
-        name, _, token = param.partition("=")
-        if name.strip().lower() == "rel":
+    parts: list[str] = []
+    current: list[str] = []
+    in_quotes = False
+    escaped = False
+    for char in params:
+        if escaped:
+            escaped = False
+            current.append(char)
+            continue
+        if in_quotes and char == "\\":
+            escaped = True
+            current.append(char)
+            continue
+        if char == '"':
+            in_quotes = not in_quotes
+        if char == ";" and not in_quotes:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    for param in parts:
+        name, sep, token = param.partition("=")
+        if sep and name.strip().lower() == "rel":
             return token.strip().strip('"')
     return None
 

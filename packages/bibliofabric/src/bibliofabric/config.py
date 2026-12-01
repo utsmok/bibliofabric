@@ -35,7 +35,9 @@ def resolve_settings[S: BaseApiSettings](
         if value is not None
     }
     if updates:
-        return resolved.model_copy(update=updates)
+        data = {name: getattr(resolved, name) for name in type(resolved).model_fields}
+        data.update(updates)
+        return type(resolved).model_validate(data)
     return resolved
 
 

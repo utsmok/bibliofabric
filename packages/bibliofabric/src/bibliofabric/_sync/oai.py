@@ -231,9 +231,15 @@ class OaiPmhSyncResource:
         from_: str | None = None,
         until: str | None = None,
         oai_set: str | None = None,
+        limit: int | None = None,
     ) -> Iterator[OaiRecord]:
         """Yield every record that matches, following resumption tokens."""
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be >= 0, got {limit}.")
+        if limit == 0:
+            return
         token: str | None = None
+        seen = 0
         while True:
             page = self.list_records(
                 metadata_prefix,
@@ -246,9 +252,13 @@ class OaiPmhSyncResource:
             while index < len(page.records):
                 yield page.records[index]
                 index += 1
-            token = page.resumption_token.token if page.resumption_token else None
-            if not token:
+                seen += 1
+                if limit is not None and seen >= limit:
+                    return
+            next_token = page.resumption_token.token if page.resumption_token else None
+            if not next_token or next_token == token:
                 return
+            token = next_token
 
     def iterate_identifiers(
         self,
@@ -257,9 +267,15 @@ class OaiPmhSyncResource:
         from_: str | None = None,
         until: str | None = None,
         oai_set: str | None = None,
+        limit: int | None = None,
     ) -> Iterator[OaiHeader]:
         """Yield every record header that matches, following resumption tokens."""
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be >= 0, got {limit}.")
+        if limit == 0:
+            return
         token: str | None = None
+        seen = 0
         while True:
             page = self.list_identifiers(
                 metadata_prefix,
@@ -272,9 +288,13 @@ class OaiPmhSyncResource:
             while index < len(page.headers):
                 yield page.headers[index]
                 index += 1
-            token = page.resumption_token.token if page.resumption_token else None
-            if not token:
+                seen += 1
+                if limit is not None and seen >= limit:
+                    return
+            next_token = page.resumption_token.token if page.resumption_token else None
+            if not next_token or next_token == token:
                 return
+            token = next_token
 
     # --- internals ------------------------------------------------------
 
@@ -289,7 +309,12 @@ class OaiPmhSyncResource:
         """
         query: dict[str, str] = {"verb": verb, **params}
         try:
-            return self._client.request("GET", self._endpoint, params=query)
+            return self._client.request(
+                "GET",
+                self._endpoint,
+                params=query,
+                headers={"Accept": "application/xml, text/xml;q=0.9, */*;q=0.1"},
+            )
         except APIError as error:
             if (
                 self._error_status is not None

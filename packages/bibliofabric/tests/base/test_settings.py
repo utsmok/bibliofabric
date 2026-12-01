@@ -1,5 +1,7 @@
 """Settings defaults and environment handling (no I/O)."""
 
+from pydantic import SecretStr
+
 from bibliofabric.base import BaseSettings
 
 
@@ -15,5 +17,7 @@ def test_env_prefix_is_base():
 
 
 def test_api_key_is_explicit_and_typed():
-    settings = BaseSettings(_env_file=None, api_key="sekret")
-    assert settings.api_key == "sekret"
+    settings = BaseSettings(_env_file=None, api_key=SecretStr("sekret"))
+    assert settings.api_key is not None
+    assert settings.api_key.get_secret_value() == "sekret"
+    assert "sekret" not in repr(settings)
