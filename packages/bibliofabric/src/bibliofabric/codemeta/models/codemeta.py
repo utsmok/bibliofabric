@@ -45,6 +45,8 @@ def _dependency_items(value: Any) -> Any:
     {...}}``; the numeric keys carry the order.
     """
     if isinstance(value, Mapping):
+        if any(key in value for key in ("@type", "type", "name")):
+            return [value]
         keys = sorted(
             value, key=lambda k: (0, int(k)) if str(k).isdigit() else (1, str(k))
         )

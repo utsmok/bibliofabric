@@ -9,10 +9,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from bibliofabric import validate_model
-from bibliofabric.exceptions import ValidationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 
 from .models import CffRecord, CodemetaRecord
 
@@ -46,7 +44,15 @@ def parse_codemeta(source: Mapping[str, Any] | str | bytes) -> CodemetaRecord:
 
 def parse_codemeta_file(path: Path | str) -> CodemetaRecord:
     """Read and parse a codemeta.json file."""
-    return parse_codemeta(Path(path).read_text(encoding="utf-8"))
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise ValidationError(
+            f"The codemeta.json file is not valid UTF-8: {error}",
+            raw=str(path),
+            error=error,
+        ) from error
+    return parse_codemeta(text)
 
 
 def parse_cff(source: Mapping[str, Any] | str | bytes) -> CffRecord:
@@ -68,7 +74,15 @@ def parse_cff(source: Mapping[str, Any] | str | bytes) -> CffRecord:
 
 def parse_cff_file(path: Path | str) -> CffRecord:
     """Read and parse a CITATION.cff file."""
-    return parse_cff(Path(path).read_text(encoding="utf-8"))
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise ValidationError(
+            f"The CITATION.cff file is not valid UTF-8: {error}",
+            raw=str(path),
+            error=error,
+        ) from error
+    return parse_cff(text)
 
 
 def _decode_json(source: Mapping[str, Any] | str | bytes) -> Any:
@@ -89,7 +103,23 @@ def _decode_yaml(source: Mapping[str, Any] | str | bytes) -> Any:
     """Return the parsed YAML of ``source``, mapping dicts through."""
     if isinstance(source, Mapping):
         return source
-    text = source.decode("utf-8") if isinstance(source, bytes) else source
+    try:
+        import yaml  # noqa: PLC0415
+    except ImportError as error:
+        raise ConfigurationError(
+            "Install the codemeta extra: uv add 'bibliofabric[codemeta]'"
+        ) from error
+    if isinstance(source, bytes):
+        try:
+            text = source.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValidationError(
+                f"The CITATION.cff document is not valid UTF-8: {error}",
+                raw=source,
+                error=error,
+            ) from error
+    else:
+        text = source
     try:
         return yaml.safe_load(text)
     except yaml.YAMLError as error:

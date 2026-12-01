@@ -110,6 +110,18 @@ class CffEntity(BaseModel):
     date_end: date | None = None
     location: WireStr | None = None
 
+    @field_validator("orcid")
+    @classmethod
+    def _check_orcid(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not re.match(ORCID_PATTERN, value):
+            raise ValueError(
+                f"orcid must match {ORCID_PATTERN}, got {value!r}; older CFF "
+                "1.0 files use http:// URLs or bare ids, which the format rejects"
+            )
+        return value
+
 
 #: One author or contact entry; a mapping fits whichever side carries its keys.
 CffActor = CffPerson | CffEntity
@@ -256,11 +268,20 @@ class CffReference(BaseModel):
     year: int | str | None = None
     year_original: int | str | None = None
 
+    @field_validator("month", mode="before")
+    @classmethod
+    def _reject_bool_month(cls, value: Any) -> Any:
+        if isinstance(value, bool):
+            raise ValueError(f"month must be 1 to {MAX_MONTH}, not a boolean")
+        return value
+
     @field_validator("month")
     @classmethod
     def _check_month(cls, value: int | str | None) -> int | str | None:
         if value is None:
             return None
+        if isinstance(value, bool):
+            raise ValueError(f"month must be 1 to {MAX_MONTH}, not a boolean")
         if isinstance(value, int) and not 1 <= value <= MAX_MONTH:
             raise ValueError(f"month must be 1 to {MAX_MONTH}, got {value}")
         if isinstance(value, str) and value not in tuple(
