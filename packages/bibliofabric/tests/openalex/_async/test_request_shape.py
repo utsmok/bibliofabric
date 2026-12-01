@@ -127,8 +127,8 @@ async def test_search_basic_paging_guards(client):
             id="dot-aliases",
         ),
         pytest.param(
-            WorksFilters(has_parent_work=True, parent_works_link_type="volume"),
-            {"has_parent_work:true", "parent_works.link_type:volume"},
+            WorksFilters(has_parent_work=True, parent_works_link_type="subwork"),
+            {"has_parent_work:true", "parent_works.link_type:subwork"},
             id="part-of-link-type",
         ),
     ],

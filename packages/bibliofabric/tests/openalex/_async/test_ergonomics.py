@@ -82,9 +82,9 @@ async def test_links_origin_link_type_param_shortens_urls(client, httpx_mock):
     await client.links.origin("W2741809807", link_type="citation")
     assert last_params(httpx_mock)["filter"] == "origin:W2741809807,link_type:citation"
     await client.links.target(
-        "W2741809807", link_type="https://openalex.org/link-types/volume"
+        "W2741809807", link_type="https://openalex.org/link-types/subwork"
     )
-    assert last_params(httpx_mock)["filter"] == "target:W2741809807,link_type:volume"
+    assert last_params(httpx_mock)["filter"] == "target:W2741809807,link_type:subwork"
 
 
 async def test_links_target_sends_target_filter(client, httpx_mock):

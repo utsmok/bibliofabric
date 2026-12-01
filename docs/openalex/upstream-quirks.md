@@ -56,6 +56,7 @@ request; `origin()` and `target()` are the intended reads.
 - Filter names and entity field names often differ (`best_oa_location` field vs `best_open_version` filter; `open_access.is_oa` field vs top-level `is_oa` filter). The filter models encode the filter names, not the field names.
 - The polite pool is gone. Since February 2026 OpenAlex ignores `mailto` and meters unkeyed traffic at $0.10/day per IP. See [errors, retries, and rate limits](#errors-retries-and-rate-limits).
 - The API has no version in its base URL and no changelog; breaking changes (field renames, removals) happen silently. Trust the live API over any static schema.
+- The 7 December 2026 update re-sorted the part-of link types: `volume` and `part` became `subwork` and `component`. Works linked only as `component` or `data-series` left the default view and stopped counting toward the `works_count` and `cited_by_count` of authors, institutions, and sources. The same update re-sent every work that has a parent under a new `updated_date`, so one day's incremental update was many times its usual size.
 
 ## Errors, retries, and rate limits
 

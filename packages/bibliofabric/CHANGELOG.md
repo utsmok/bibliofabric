@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `page_size_param=None`: it drops `page_size` and reads the first record
   of the page at the API's natural size. The `first()` overrides that
   existed only for that case are gone (hkdir, mirabel, re3data).
+- OpenAlex: `parent_works[].relationship` and the `/links` `relationship`
+  field became `link_type` (upstream, 2026-12-07). The models read both
+  field names and map old `/relationships/` ids to `/link-types/`; the
+  `parent_works.link_type` and `pull_notice_works.link_type` filters
+  replace `parent_works.relationship`. Docs and docstrings use the new
+  part-of values `subwork` and `component`, which replaced `volume` and
+  `part` in the same release; values still pass through unchanged.
 
 ### Added
 
@@ -225,6 +232,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   repository directory with per-repository profiles. Access needs a
   whitelisted IP or an apikey (`BASE_API_KEY`); the default pace is the
   documented one request per second.
+
+### Fixed
+
+- Core: errors raised while following redirects or downloading carry the
+  request that failed instead of the original one; redirect responses
+  close their streams; `HEAD` redirects drop the body headers;
+  `decode_xml` names an empty body as the problem and parses bytes when
+  the response declares no charset.
+- Core: `parse_link_header` lower-cases `rel` tokens and splits quoted,
+  escaped link entries; RAiD and LEI normalization accepts the
+  handle.net, `raid:`, and single-record spellings; OAuth2 token
+  invalidation is locked against a racing refresh; `resolve_settings`
+  revalidates the merged settings, so field validators run on the
+  updated values.
+- OAI-PMH: `harvest()` takes a `limit`, validated like the other limits.
+- codemeta: pyyaml moved from the runtime dependencies to a new
+  `bibliofabric[codemeta]` extra; the CFF and codemeta parsers raise
+  `ConfigurationError` naming the extra when pyyaml is missing and
+  `ValidationError` for files that are not UTF-8.
+- Thirty-one clients got the same review pass. NASA ADS `get()` quotes
+  the bibcode query and caps the page at one record, and its batch
+  routes reject a bare bibcode string; GLEIF routes guard negative
+  limits and tolerate a null `meta`. The rest of the touched clients
+  correct request shapes, page caps, and parsing, each fix with a
+  regression test in its suite.
 
 ## [0.11.0] - 2026-11-30
 
