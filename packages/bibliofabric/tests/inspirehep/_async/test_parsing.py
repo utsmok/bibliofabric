@@ -8,7 +8,8 @@ from bibliofabric.inspirehep import (
 from ..conftest import envelope, literature_hit, load_fixture
 
 
-async def test_literature_record_parses(client):
+async def test_literature_record_parses(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("literature.json"))
     record = await client.literature.get(451647)
     assert record.control_number == 451647
     assert record.created is not None and record.created.year == 1997
