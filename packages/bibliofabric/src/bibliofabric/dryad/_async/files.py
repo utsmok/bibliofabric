@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, override
 from urllib.parse import quote
 
-from bibliofabric import OnError
+from bibliofabric import OnError, unsupported_operation
 from bibliofabric._async.resources import _check_on_error
 from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
@@ -24,6 +24,12 @@ class FilesResource(DryadResource[DryadFile]):
     path = "files"
     model = DryadFile
     batch_size = 0
+
+    search = unsupported_operation("search", use="client.versions.files(version_id)")
+    iterate = unsupported_operation("iterate", use="client.versions.files(version_id)")
+    collect = unsupported_operation("collect", use="client.versions.files(version_id)")
+    first = unsupported_operation("first", use="client.versions.files(version_id)")
+    count = unsupported_operation("count", use="client.versions.files(version_id)")
 
     @override
     def _normalize_id(self, value: str) -> str:

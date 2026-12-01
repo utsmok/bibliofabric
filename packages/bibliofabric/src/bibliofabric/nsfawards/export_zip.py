@@ -21,8 +21,15 @@ def iter_export_awards(path: Path | str) -> Iterator[ExportAward]:
     """
     archive = zipfile.ZipFile(Path(path))
     with archive:
-        for name in archive.namelist():
-            with archive.open(name) as handle:
+        for info in archive.infolist():
+            name = info.filename
+            if (
+                info.is_dir()
+                or name.endswith("/")
+                or not name.lower().endswith(".json")
+            ):
+                continue
+            with archive.open(info) as handle:
                 try:
                     record = json.load(handle)
                 except ValueError as error:

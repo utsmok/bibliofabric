@@ -39,11 +39,19 @@ def _query_pairs(query_params: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _has_filter(query_params: Mapping[str, Any]) -> bool:
-    """Return whether any parameter can constrain the list route."""
-    return any(
-        key == RE3DATA_DIALECT.query_param or key.removesuffix("[]") in _ARRAY_FILTERS
-        for key in query_params
-    )
+    """Return whether any parameter carries a non-empty filter value."""
+    for value in query_params.values():
+        if value is None:
+            continue
+        if isinstance(value, str):
+            if value.strip():
+                return True
+        elif isinstance(value, (list, tuple, set)):
+            if any(str(item).strip() for item in value if item is not None):
+                return True
+        else:
+            return True
+    return False
 
 
 class RepositoriesResource(Resource[RepositorySummary]):

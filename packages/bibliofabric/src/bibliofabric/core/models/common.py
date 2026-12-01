@@ -15,6 +15,8 @@ from typing import Annotated, Any
 
 from pydantic import AliasChoices, BaseModel, BeforeValidator, ConfigDict, Field
 
+from bibliofabric import SafeList
+
 
 def _blank_as_none(value: Any) -> Any:
     """Map the empty date strings CORE answers with to ``None``."""
@@ -75,7 +77,7 @@ class Author(_CoreModel):
 
 
 #: ``authors``: object elements, with legacy plain strings wrapped.
-AuthorList = Annotated[list[Author], BeforeValidator(_each(_as_object("name")))]
+AuthorList = Annotated[SafeList[Author], BeforeValidator(_each(_as_object("name")))]
 
 
 class Link(_CoreModel):
@@ -86,7 +88,7 @@ class Link(_CoreModel):
 
 
 #: ``links``: object elements, with legacy bare URLs wrapped.
-LinkList = Annotated[list[Link], BeforeValidator(_each(_as_object("url")))]
+LinkList = Annotated[SafeList[Link], BeforeValidator(_each(_as_object("url")))]
 
 
 class Identifier(_CoreModel):
@@ -98,7 +100,7 @@ class Identifier(_CoreModel):
 
 #: ``identifiers``: object elements, with legacy plain strings wrapped.
 IdentifierList = Annotated[
-    list[Identifier], BeforeValidator(_each(_as_object("identifier")))
+    SafeList[Identifier], BeforeValidator(_each(_as_object("identifier")))
 ]
 
 
@@ -122,7 +124,7 @@ class JournalSummary(_CoreModel):
 
 #: ``journals``: object elements, with legacy bare titles wrapped.
 JournalSummaryList = Annotated[
-    list[JournalSummary], BeforeValidator(_each(_as_object("title")))
+    SafeList[JournalSummary], BeforeValidator(_each(_as_object("title")))
 ]
 
 
@@ -145,7 +147,7 @@ def _reference(value: Any) -> Any:
     return value
 
 
-ReferenceList = Annotated[list[Reference], BeforeValidator(_each(_reference))]
+ReferenceList = Annotated[SafeList[Reference], BeforeValidator(_each(_reference))]
 
 
 __all__ = [

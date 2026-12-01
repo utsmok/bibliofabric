@@ -104,7 +104,7 @@ class ArxivSyncClient(BaseApiSyncClient):
         return _ArxivOaiClient(settings=self._own_settings, limiter=self._limiter)
 
     @cached_property
-    def oai(self):
+    def oai(self) -> OaiPmhSyncResource:
         """The OAI-PMH harvester for ``https://oaipmh.arxiv.org/oai``."""
         return OaiPmhSyncResource(self._oai_client, endpoint=ARXIV_OAI_ENDPOINT)
 

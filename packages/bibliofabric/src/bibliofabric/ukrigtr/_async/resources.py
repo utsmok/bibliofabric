@@ -57,6 +57,33 @@ class UkriGtrResource[E: BaseModel](Resource[E]):
 
     dialect = UKRIGTR_DIALECT
 
+    def _search_params(
+        self,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        if page_size is not None and page_size < UKRIGTR_MIN_PAGE_SIZE:
+            raise ConfigurationError(
+                f"page_size must be >= {UKRIGTR_MIN_PAGE_SIZE}, got {page_size}."
+            )
+        return super()._search_params(
+            filters=filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            params=params,
+        )
+
     def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Convert a sort request into the ``sf`` and ``so`` parameters."""
         text = sort if isinstance(sort, str) else " ".join(sort)
@@ -123,9 +150,14 @@ async def sub_page[E: BaseModel](
     on_error: OnError,
     failures: list[ValidationError] | None,
     params: Mapping[str, Any] | None,
+    unwrapper: Any = None,
 ) -> Page[E]:
     """Fetch one page of a sub-route (``projects/{id}/persons`` and friends)."""
-    resource: UkriGtrResource[E] = _BoundListResource(client, path, model)
+    if "//" in path:
+        raise ConfigurationError("Sub-route id must be a non-empty string.")
+    resource: UkriGtrResource[E] = _BoundListResource(
+        client, path, model, unwrapper=unwrapper
+    )
     return await resource.search(
         query=query,
         sort=sort,
@@ -142,7 +174,21 @@ class _BoundListResource[U: BaseModel](UkriGtrResource[U]):
 
     dialect = UKRIGTR_DIALECT
 
-    def __init__(self, client: BaseApiClient, path: str, model: type[U]) -> None:
+    def __init__(
+        self,
+        client: BaseApiClient,
+        path: str,
+        model: type[U],
+        *,
+        unwrapper: Any = None,
+    ) -> None:
         super().__init__(client)
         self.path = path
         self.model = model
+        self._custom_unwrapper = unwrapper
+
+    @property
+    def _unwrapper(self) -> Any:
+        if self._custom_unwrapper is not None:
+            return self._custom_unwrapper
+        return super()._unwrapper

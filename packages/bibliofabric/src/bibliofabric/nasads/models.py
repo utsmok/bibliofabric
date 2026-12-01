@@ -27,9 +27,9 @@ class Doc(BaseModel):
     bibcode: SafeStr = ""
     alternate_bibcode: SafeList[str] = []
     identifier: SafeList[str] = []
-    doi: SafeStr = ""
-    issn: SafeStr = ""
-    isbn: SafeStr = ""
+    doi: SafeList[str] = []
+    issn: SafeList[str] = []
+    isbn: SafeList[str] = []
     eid: SafeStr = ""
 
     # Bibliographic metadata
@@ -66,7 +66,7 @@ class Doc(BaseModel):
     year: SafeInt = 0
     volume: SafeStr = ""
     issue: SafeStr = ""
-    page: SafeStr = ""
+    page: SafeList[str] = []
     page_range: SafeStr = ""
     page_count: SafeInt = 0
     bibstem: SafeList[str] = []
@@ -87,7 +87,7 @@ class Doc(BaseModel):
     reference: SafeList[str] = []
     data: SafeList[str] = []
     esources: SafeList[str] = []
-    links_data: SafeStr = ""
+    links_data: SafeList[str] = []
     grant: SafeList[str] = []
     grant_agencies: SafeList[str] = []
     grant_id: SafeList[str] = []

@@ -3,6 +3,7 @@
 
 import logging
 from functools import cached_property
+from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import quote
 
@@ -122,7 +123,10 @@ class IdentifiersDotOrgSyncClient(BaseApiSyncClient):
         try:
             response = self.request("GET", f"{self.base_url}/{quote(curie, safe='/:')}")
         except APIError as error:
-            message = _envelope_message(error)
+            status = error.response.status_code if error.response is not None else None
+            message = (
+                _envelope_message(error) if status == HTTPStatus.BAD_REQUEST else None
+            )
             if message is not None:
                 raise NotFoundError(
                     f"The resolver rejected {curie!r}: {message}",
@@ -177,6 +181,13 @@ class IdentifiersDotOrgSyncClient(BaseApiSyncClient):
             return []
         body = self._parse_body(response)
         request = attached_request(response)
+        if not isinstance(body, dict):
+            raise APIError(
+                f"Expected a JSON object from {route}, got {type(body).__name__}.",
+                body=body,
+                request=request,
+                response=response,
+            )
         if single:
             match = validate_model(
                 ReverseMatch, body.get("payload"), request=request, response=response
@@ -201,10 +212,19 @@ class IdentifiersDotOrgSyncClient(BaseApiSyncClient):
             f"{REGISTRY_API_BASE_URL}/statistics/namespace/{quote(prefix, safe='')}",
         )
         body = self._parse_body(response)
+        request = attached_request(response)
+        if not isinstance(body, dict):
+            raise APIError(
+                f"Expected a JSON object from namespace statistics, got "
+                f"{type(body).__name__}.",
+                body=body,
+                request=request,
+                response=response,
+            )
         return validate_model(
             NamespaceUsage,
             body.get("payload"),
-            request=attached_request(response),
+            request=request,
             response=response,
         )
 

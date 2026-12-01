@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from bibliofabric import BaseApiClient, attached_request, decode_xml, validate_model
+from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import BASE_SEARCH_PATH
 from ..models.document import Repository, RepositoryProfile
@@ -55,9 +56,12 @@ class RepositoriesResource:
         params: Mapping[str, Any] | None = None,
     ) -> RepositoryProfile:
         """Return the profile of one repository, named by internal name."""
+        cleaned = target.strip()
+        if not cleaned:
+            raise ConfigurationError("profile() requires a non-empty target name.")
         query_params: dict[str, Any] = {
             "func": "ListProfile",
-            "target": target,
+            "target": cleaned,
             **(params or {}),
         }
         response = await self._client.request(

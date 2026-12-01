@@ -138,7 +138,7 @@ class SignpostingSyncClient(BaseApiSyncClient):
         :class:`bibliofabric.exceptions.ConfigurationError`.
         """
         name = normalize_doi(doi)
-        answer = self._chase(f"{DOI_BASE_URL}/{doi_path(name)}")
+        answer = self._chase(f"{self.base_url}/{doi_path(name)}")
         return self._result(answer)
 
     def _chase(self, url: str) -> _Answer:
@@ -219,21 +219,36 @@ class SignpostingSyncClient(BaseApiSyncClient):
         )
         linkset_target = result.linkset_url
         if linkset_target is not None:
-            result.linkset = self._fetch_linkset(linkset_target)
+            resolved_linkset = urljoin(result.url, linkset_target)
+            result.linkset = self._fetch_linkset(resolved_linkset)
         return result
 
     def _fetch_linkset(self, url: str) -> SignpostingLinkset:
         """Fetch one link set document and parse it by its answered media type."""
-        response = self.request("GET", url, headers={"Accept": _LINKSET_ACCEPT})
+        response = self.request(
+            "GET",
+            url,
+            headers={"Accept": _LINKSET_ACCEPT},
+            follow_redirects=True,
+        )
         media_type = (
             response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
         )
         if media_type == LINKSET_TEXT:
             return linkset_from_links(parse_links(response.text, url), document_url=url)
         if media_type in JSON_LINKSET_MEDIA_TYPES or not media_type:
+            body = self._parse_body(response)
+            if not isinstance(body, dict) or "linkset" not in body:
+                raise APIError(
+                    "The link set server did not return a JSON object with a "
+                    "'linkset' member.",
+                    body=body,
+                    request=attached_request(response),
+                    response=response,
+                )
             return validate_model(
                 SignpostingLinkset,
-                self._parse_body(response),
+                body,
                 request=attached_request(response),
                 response=response,
             )

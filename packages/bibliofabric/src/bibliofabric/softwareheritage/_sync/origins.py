@@ -16,7 +16,7 @@ from ..dialect import METADATA_SEARCH_MAX_LIMIT, ORIGINS_MAX_COUNT, SEARCH_MAX_L
 from ..models import OriginSummary, OriginVisit
 from .resources import SoftwareHeritageSyncResource
 
-_ORIGIN_SAFE = ":/@?&=%+#~,;!"
+_ORIGIN_SAFE = ":/@&=%+~,;!"
 """Characters kept raw when an origin URL travels inside a route path.
 
 The archive API canonicalizes the origin URL in the path, so ``://`` and path
@@ -153,13 +153,13 @@ class OriginsSyncResource(SoftwareHeritageSyncResource[OriginSummary]):
         self._check_search_options(sort, select, page)
         if filters is not None:
             raise ConfigurationError("The origin search takes no filters.")
-        if not query:
-            raise ConfigurationError(
-                "OriginsResource.search requires a URL pattern; pass it as query=."
-            )
         if cursor is not None:
             response = self._client.request("GET", cursor)
         else:
+            if not query:
+                raise ConfigurationError(
+                    "OriginsResource.search requires a URL pattern; pass it as query=."
+                )
             query_params = self._origin_search_params(
                 page_size,
                 with_visit=with_visit,

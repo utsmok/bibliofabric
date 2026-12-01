@@ -2,8 +2,9 @@
 
 from collections.abc import Mapping, Sequence
 from typing import Any, override
+from urllib.parse import quote
 
-from bibliofabric import attached_request, validate_model
+from bibliofabric import attached_request, unsupported_operation, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..ids import normalize_dataverse_alias
@@ -23,10 +24,21 @@ class DataversesResource(DataverseResource[Dataverse]):
     model = Dataverse
     batch_size = 0
 
+    search = unsupported_operation("search", use="client.search.search()")
+    iterate = unsupported_operation("iterate", use="client.search.iterate()")
+    collect = unsupported_operation("collect", use="client.search.collect()")
+    first = unsupported_operation("first", use="client.search.first()")
+    count = unsupported_operation("count", use="client.search.count()")
+
     @override
     def _normalize_id(self, value: str) -> str:
         """Return the bare alias or database id behind ``value``."""
         return normalize_dataverse_alias(value)
+
+    @override
+    def _item_path(self, id: str | int) -> str:
+        """Build the item path, preserving ``:`` for ``:root``."""
+        return f"{self.path}/{quote(self._normalize_id(str(id)), safe=':')}"
 
     @override
     async def get(

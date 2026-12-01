@@ -66,6 +66,11 @@ class MirabelClient(BaseApiClient):
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
+    @property
+    def _redacted_query_params(self) -> frozenset[str]:
+        """Redact the ``partenaire`` query parameter from logs and error URLs."""
+        return frozenset({"partenaire"})
+
     @cached_property
     def titres(self) -> TitresResource:
         """The titles resource: search and detail."""

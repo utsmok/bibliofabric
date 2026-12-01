@@ -56,7 +56,7 @@ def parse_doctypes(body: Any) -> list[Doctype]:
             Doctype(code=sub_code, label=sub_label)
             for sub_code, sub_label in (
                 _pair(sub.get("str"))
-                for sub in doc.get("arr", {}).get("doc", [])
+                for sub in ((doc.get("arr") or {}).get("doc") or [])
                 if isinstance(sub, dict)
             )
             if sub_code
@@ -67,7 +67,7 @@ def parse_doctypes(body: Any) -> list[Doctype]:
 
 def _pair(value: Any) -> tuple[str, str]:
     """Return the ``(code, label)`` pair of one ``str`` entry."""
-    if not isinstance(value, list):
+    if not isinstance(value, list) or not value:
         return "", ""
     code, *rest = value
     return str(code), str(rest[0]) if rest else ""

@@ -56,14 +56,20 @@ class DocumentFilters(BaseModel):
     in_press: bool | None = Field(None, alias="inPress_bool")
 
 
+def _format_scalar(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
 def _fq_values(alias: str, value: Any) -> list[str]:
     """Render one filter criterion as ``alias:value`` OR-clauses."""
     if isinstance(value, (list, tuple)):
         if not value:
             return []
-        quoted = " OR ".join(str(item) for item in value)
+        quoted = " OR ".join(_format_scalar(item) for item in value)
         return [f"{alias}:({quoted})"]
-    return [f"{alias}:{value}"]
+    return [f"{alias}:{_format_scalar(value)}"]
 
 
 def _presence(alias: str, *, value: bool) -> str:

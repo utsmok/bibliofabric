@@ -18,7 +18,7 @@ class JournalsSyncResource(CoreSyncResource[Journal]):
     def stats(self, id: str | int) -> JournalStats:
         """Return the record counts of one journal."""
         response = self._client.request(
-            "GET", f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}/stats"
+            "GET", f"{self.path.rstrip('/')}/{self._quoted_id(id)}/stats"
         )
         return validate_model(
             JournalStats,

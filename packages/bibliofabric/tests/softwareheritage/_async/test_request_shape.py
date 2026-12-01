@@ -5,7 +5,8 @@ import json
 import httpx
 import pytest
 
-from bibliofabric import ConfigurationError, NotFoundError
+from bibliofabric import APIError, ConfigurationError, NotFoundError, ValidationError
+from bibliofabric.softwareheritage.ids import swhid_path
 
 from ..conftest import load_fixture
 
@@ -221,3 +222,66 @@ async def test_stats_reads_the_counters(client, httpx_mock):
     assert stats.origin == fixture["body"]["origin"]
     assert stats.skipped_content == fixture["body"]["skipped_content"]
     assert last_request(httpx_mock).url.path == "/api/1/stat/counters/"
+
+
+async def test_known_rejects_bare_str_and_non_dict_and_bad_flag(client, httpx_mock):
+    with pytest.raises(ConfigurationError):
+        await client.known.check("swh:1:cnt:dcb2d732994e615aab0777bfe625bd1f07e486ac")
+    httpx_mock.add_response(json=["not", "a", "dict"])
+    with pytest.raises(APIError):
+        await client.known.check(["swh:1:cnt:dcb2d732994e615aab0777bfe625bd1f07e486ac"])
+    httpx_mock.add_response(json={"swh:1:cnt:abc": {"known": "not-a-bool"}})
+    with pytest.raises(ValidationError):
+        await client.known.check(["swh:1:cnt:abc"])
+
+
+async def test_origin_search_accepts_cursor_without_query_and_quotes_query_chars(
+    client, httpx_mock
+):
+    httpx_mock.add_response(json=[])
+    await client.origins.search(
+        cursor="https://archive.softwareheritage.org/api/1/origin/search/foo/?offset=10"
+    )
+    assert last_request(httpx_mock).url.params["offset"] == "10"
+
+    httpx_mock.add_response(json={"url": "https://example.org/a?b=1#c"})
+    await client.origins.get("https://example.org/a?b=1#c")
+    assert "%3F" in str(last_request(httpx_mock).url)
+    assert "%23" in str(last_request(httpx_mock).url)
+
+
+async def test_contents_accepts_swhid_and_downloads_send_wildcard_accept(
+    client, httpx_mock, tmp_path
+):
+    assert "%20" in swhid_path("swh:1:cnt:abc def")
+    httpx_mock.add_response(content=b"blob")
+    await client.contents.raw(
+        "swh:1:cnt:dcb2d732994e615aab0777bfe625bd1f07e486ac", tmp_path / "blob.bin"
+    )
+    req = last_request(httpx_mock)
+    assert req.url.path == (
+        "/api/1/content/sha1_git:dcb2d732994e615aab0777bfe625bd1f07e486ac/raw/"
+    )
+    assert req.headers["Accept"] == "*/*"
+
+    httpx_mock.add_response(content=b"raw")
+    await client.raw.download(
+        "swh:1:cnt:dcb2d732994e615aab0777bfe625bd1f07e486ac", tmp_path / "raw.bin"
+    )
+    assert last_request(httpx_mock).headers["Accept"] == "*/*"
+
+    httpx_mock.add_response(content=b"tar")
+    await client.vault.download(
+        "flat",
+        "swh:1:dir:dcb2d732994e615aab0777bfe625bd1f07e486ac",
+        tmp_path / "vault.tar.gz",
+    )
+    assert last_request(httpx_mock).headers["Accept"] == "*/*"
+
+
+async def test_snapshots_unsupported_operations(client):
+    for method in ("collect", "first", "count"):
+        with pytest.raises(ConfigurationError):
+            await getattr(client.snapshots, method)()
+    with pytest.raises(ConfigurationError):
+        client.snapshots.iterate()

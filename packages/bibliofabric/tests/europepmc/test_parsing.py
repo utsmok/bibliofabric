@@ -1,6 +1,7 @@
 """Model and helper checks with no I/O (both variants run them once)."""
 
 import pytest
+from pydantic import ValidationError
 
 from bibliofabric import ConfigurationError
 from bibliofabric.europepmc import (
@@ -228,6 +229,11 @@ def test_article_flags_become_booleans():
     record = Article.model_validate(lite_record(inEPMC="Y", isOpenAccess="N"))
     assert record.in_epmc is True
     assert record.is_open_access is False
+
+
+def test_article_flags_reject_unknown_strings():
+    with pytest.raises(ValidationError):
+        Article.model_validate(lite_record(inEPMC="maybe"))
 
 
 def test_pub_type_list_unwraps_the_dict_shape():

@@ -4,6 +4,7 @@
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, override
+from uuid import uuid4
 
 from pydantic import BaseModel
 
@@ -61,7 +62,7 @@ class StudiesSyncResource(SyncResource[Study]):
         lowered = text.lower()
         for prefix in _ID_PREFIXES:
             if lowered.startswith(prefix):
-                text = text[len(prefix) :]
+                text = text[len(prefix) :].rstrip("/")
                 break
         text = text.upper()
         if not NCT_ID_PATTERN.fullmatch(text):
@@ -182,19 +183,29 @@ class StudiesSyncResource(SyncResource[Study]):
         query_params.update(self._build_filter_params(filters))
         if params is not None:
             query_params.update(params)
-        temporary = target.with_name(target.name + ".part")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_name(f"{target.name}.{uuid4().hex}.part")
         token: str | None = None
-        with temporary.open("w", encoding="utf-8", newline="") as handle:
-            while True:
-                page_params = dict(query_params)
-                if token is not None:
-                    page_params["pageToken"] = token
-                response = self._client.request("GET", self.path, params=page_params)
-                handle.write(response.text)
-                token = response.headers.get("x-next-page-token")
-                if not token:
-                    break
-        temporary.replace(target)
+        try:
+            with temporary.open("w", encoding="utf-8", newline="") as handle:
+                while True:
+                    page_params = dict(query_params)
+                    if token is not None:
+                        page_params["pageToken"] = token
+                    response = self._client.request(
+                        "GET",
+                        self.path,
+                        params=page_params,
+                        headers={"Accept": "text/csv"},
+                    )
+                    handle.write(response.text)
+                    token = response.headers.get("x-next-page-token")
+                    if not token:
+                        break
+            temporary.replace(target)
+        except BaseException:
+            temporary.unlink(missing_ok=True)
+            raise
         return target
 
 

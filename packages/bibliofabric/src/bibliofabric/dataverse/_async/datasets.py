@@ -4,9 +4,19 @@ from collections.abc import Mapping, Sequence
 from typing import Any, override
 from urllib.parse import quote
 
-from bibliofabric import OnError, attached_request, validate_model
+from bibliofabric import (
+    OnError,
+    attached_request,
+    unsupported_operation,
+    validate_model,
+)
 from bibliofabric._async.resources import _check_on_error
-from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
+from bibliofabric.exceptions import (
+    APIError,
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+)
 from bibliofabric.paging import Page
 
 from ..dialect import (
@@ -65,10 +75,28 @@ class DatasetsResource(DataverseResource[Dataset]):
     model = Dataset
     batch_size = 0
 
+    search = unsupported_operation("search", use="client.search.search()")
+    iterate = unsupported_operation("iterate", use="client.search.iterate()")
+    collect = unsupported_operation("collect", use="client.search.collect()")
+    first = unsupported_operation("first", use="client.search.first()")
+    count = unsupported_operation("count", use="client.search.count()")
+
     @override
     def _normalize_id(self, value: str) -> str:
         """Return the bare numeric dataset id behind ``value``."""
         return normalize_dataset_id(value)
+
+    @override
+    async def exists(self, id: str | int) -> bool:
+        """Return ``True`` when the dataset exists, ``False`` on 404."""
+        segment, query = _dataset_segment(id)
+        try:
+            await self._client.request(
+                "GET", f"datasets/{segment}", params=query or None
+            )
+        except NotFoundError:
+            return False
+        return True
 
     def _version_path(self, value: str | int, version: str | None) -> str:
         """Return the ``datasets/{id}/versions/{v}`` route for ``value``."""
@@ -187,13 +215,14 @@ class DatasetsResource(DataverseResource[Dataset]):
             path=f"datasets/{segment}/versions",
             dialect=DATAVERSE_LIMIT_OFFSET_DIALECT,
         )
+        merged: dict[str, Any] = {**query, **(dict(params) if params else {})}
         return await scoped.search(
             None,
             page=page,
             page_size=page_size,
             on_error=on_error,
             failures=failures,
-            params=query or None,
+            params=merged or None,
         )
 
     _FILE_FILTER_KEYS = frozenset(

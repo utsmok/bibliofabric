@@ -42,6 +42,12 @@ class PublisherLevelsSyncResource(HkdirSyncResource[PublisherLevel]):
         "is keyed by channel id and year together and has no single-record "
         "route",
     )
+    exists = unsupported_operation(
+        "exists",
+        use="search() with a DbhFilter on 'Forlag id' or 'År'; a level row "
+        "is keyed by channel id and year together and has no single-record "
+        "route",
+    )
 
 
 class JournalLevelsSyncResource(HkdirSyncResource[JournalLevel]):
@@ -53,6 +59,12 @@ class JournalLevelsSyncResource(HkdirSyncResource[JournalLevel]):
     model = JournalLevel
     get = unsupported_operation(
         "get",
+        use="search() with a DbhFilter on 'Tidsskrift id' or 'År'; a level "
+        "row is keyed by channel id and year together and has no "
+        "single-record route",
+    )
+    exists = unsupported_operation(
+        "exists",
         use="search() with a DbhFilter on 'Tidsskrift id' or 'År'; a level "
         "row is keyed by channel id and year together and has no "
         "single-record route",

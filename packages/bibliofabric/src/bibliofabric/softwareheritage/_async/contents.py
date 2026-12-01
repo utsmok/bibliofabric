@@ -11,6 +11,8 @@ from ..dialect import HASH_TYPES
 from ..models import Content, Filetype, Language, License
 from .resources import SoftwareHeritageResource
 
+_SWHID_PARTS = 4
+
 
 def _content_query(id: str) -> str:
     """Return a content lookup key quoted for the route path.
@@ -21,6 +23,13 @@ def _content_query(id: str) -> str:
     stripped = id.strip()
     if not stripped:
         raise ConfigurationError("The content id must be a non-empty string.")
+    if stripped.startswith("swh:1:cnt:"):
+        parts = stripped.split(";")[0].split(":")
+        if len(parts) != _SWHID_PARTS or not parts[3]:
+            raise ConfigurationError(
+                f"Not a content SWHID: {stripped!r}. Expected swh:1:cnt:<hash>."
+            )
+        return f"sha1_git:{quote(parts[3], safe='')}"
     hash_type, _, hash_value = stripped.partition(":")
     if not hash_value:
         return quote(stripped, safe="")
@@ -51,7 +60,9 @@ class ContentsResource(SoftwareHeritageResource[Content]):
         no partial file.
         """
         return await self._client.download(
-            f"content/{_content_query(str(id))}/raw/", dest
+            f"content/{_content_query(str(id))}/raw/",
+            dest,
+            headers={"Accept": "*/*"},
         )
 
     async def filetype(self, id: str | int) -> Filetype:

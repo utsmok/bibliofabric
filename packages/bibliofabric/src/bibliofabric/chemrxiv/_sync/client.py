@@ -51,9 +51,11 @@ class ChemRxivSyncClient(BaseApiSyncClient):
             mailto: Contact address for the ``User-Agent``; overrides the
                 ``mailto`` value of ``settings``.
         """
-        resolved = resolve_settings(settings, ChemRxivSettings, mailto=mailto)
+        resolved = resolve_settings(
+            settings, ChemRxivSettings, base_url=base_url, mailto=mailto
+        )
         super().__init__(
-            base_url=base_url or CHEMRXIV_API_BASE_URL,
+            base_url=resolved.base_url or CHEMRXIV_API_BASE_URL,
             settings=resolved,
             unwrapper=ChemRxivUnwrapper(),
             http_client=http_client,

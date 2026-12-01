@@ -51,6 +51,7 @@ PAYLOAD_TOP_LEVEL_KEYS = frozenset(
         "exclude_fields",
         "sort_field",
         "sort_order",
+        "search_id",
     }
 )
 

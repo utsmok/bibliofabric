@@ -1,6 +1,7 @@
 """Outgoing request shape: paths, params, filters, paging, and guards."""
 
 import json
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -10,6 +11,7 @@ from bibliofabric.openpolicyfinder import (
     PublisherPolicyFilters,
     RepositoryFilters,
 )
+from bibliofabric.openpolicyfinder.filters import filter_param
 
 from ..conftest import JOURNAL_ID, JOURNAL_ISSN, funder, publication, retrieve_page
 
@@ -105,7 +107,7 @@ async def test_page_and_page_size_map_to_offset(client, httpx_mock):
 
 async def test_page_past_the_offset_window_raises_without_a_request(client, httpx_mock):
     with pytest.raises(ConfigurationError, match="Position paging"):
-        await client.funders.search(page=100)
+        await client.funders.search(page=101, page_size=100)
     assert httpx_mock.get_requests() == []
 
 
@@ -180,3 +182,34 @@ async def test_unsupported_query_select_and_batch(client, httpx_mock):
     with pytest.raises(ConfigurationError, match="batch"):
         await client.funders.batch_get([57])
     assert httpx_mock.get_requests() == []
+
+
+async def test_offset_window_allows_offsets_below_10000(client, httpx_mock):
+    httpx_mock.add_response(json={"items": []})
+    await client.funders.search(page=51, page_size=100)
+    assert last_request(httpx_mock).url.params["offset"] == "5000"
+    with pytest.raises(ConfigurationError, match="10000"):
+        await client.funders.search(page=101, page_size=100)
+
+
+async def test_exists_passes_identifier_and_checks_empty_items(client, httpx_mock):
+    httpx_mock.add_response(status_code=200)
+    assert await client.funders.exists(57) is True
+    assert last_request(httpx_mock).url.params["identifier"] == "57"
+
+    httpx_mock.add_response(status_code=405)
+    httpx_mock.add_response(json={"items": []})
+    assert await client.funders.exists(999) is False
+
+
+def test_filter_criterion_converts_aware_datetime_to_utc():
+    dt = datetime(2024, 6, 1, 14, 30, 0, tzinfo=timezone(timedelta(hours=2)))
+    assert "2024-06-01T12:30:00Z" in filter_param({"date_modified_gte": dt})["filter"]
+
+
+async def test_object_ids_iterate_stops_on_repeated_cursor(client, httpx_mock):
+    httpx_mock.add_response(text="10,2024-01-01\n")
+    httpx_mock.add_response(text="10,2024-01-01\n")
+    entries = [e async for e in client.object_ids.iterate("funder", limit=1)]
+    assert len(entries) == 2
+    assert len(httpx_mock.get_requests()) == 2

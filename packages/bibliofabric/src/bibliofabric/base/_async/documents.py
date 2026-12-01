@@ -35,6 +35,9 @@ class DocumentsResource(BaseResource[Document]):
         The lookup runs as ``query=dcdocid:<id>`` with ``hits=1``; an empty
         result raises :class:`NotFoundError`.
         """
+        doc_id = self._normalize_id(str(id))
+        if not doc_id:
+            raise ConfigurationError("get() requires a non-empty dcdocid.")
         query_params: dict[str, Any] = {
             **self._default_params(),
             **(params or {}),
@@ -46,7 +49,7 @@ class DocumentsResource(BaseResource[Document]):
                     "(dialect.select_param is None)."
                 )
             query_params[self.dialect.select_param] = ",".join(select)
-        query_params["query"] = f"dcdocid:{self._normalize_id(str(id))}"
+        query_params["query"] = f"dcdocid:{doc_id}"
         query_params["hits"] = "1"
         response = await self._client.request(
             "GET", BASE_SEARCH_PATH, params=query_params

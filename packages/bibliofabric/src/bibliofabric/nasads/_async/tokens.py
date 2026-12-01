@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from typing import Any
 
-from bibliofabric import unsupported_operation
+from bibliofabric import attached_request, unsupported_operation
 from bibliofabric.exceptions import ConfigurationError, validate_model
 
 from ..dialect import NASADS_DIALECT
@@ -49,7 +49,7 @@ class TokensResource(NasAdsResource[TokenAnalysis]):
         )
         body = self._client._parse_body(response)
         return validate_model(
-            TokenAnalysis, body, request=response.request, response=response
+            TokenAnalysis, body, request=attached_request(response), response=response
         )
 
 

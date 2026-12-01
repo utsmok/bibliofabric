@@ -7,7 +7,12 @@ from urllib.parse import quote
 
 from pydantic import BaseModel
 
-from bibliofabric import BaseApiSyncClient, OnError, ValidationError
+from bibliofabric import (
+    BaseApiSyncClient,
+    OnError,
+    ValidationError,
+    unsupported_operation,
+)
 from bibliofabric.exceptions import ConfigurationError
 
 from ..models.outcome import (
@@ -79,6 +84,14 @@ class OutcomesSyncResource(UkriGtrSyncResource[Outcome]):
     model = Outcome
     dialect = UKRIGTR_DIALECT
 
+    get = unsupported_operation(
+        "get", use="a typed outcome resource such as client.outcomes.publications.get()"
+    )
+    exists = unsupported_operation(
+        "exists",
+        use="a typed outcome resource such as client.outcomes.publications.exists()",
+    )
+
     @property
     def _unwrapper(self) -> GtrOutcomesUnwrapper:
         """The merged envelope carries one list per outcome type."""
@@ -97,7 +110,6 @@ class OutcomesSyncResource(UkriGtrSyncResource[Outcome]):
             "route repeats records across pages upstream. Iterate a typed "
             "route such as client.outcomes.publications.iterate() instead."
         )
-        yield  # unreachable; present so this override stays an async generator
 
     def first(
         self,

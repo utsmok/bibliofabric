@@ -10,6 +10,7 @@ expect. It covers articles, collections, and projects alike; the caller's
 route decides which id kind the value must carry.
 """
 
+import re
 from urllib.parse import urlsplit
 
 from bibliofabric.exceptions import ConfigurationError
@@ -22,6 +23,7 @@ _DOI_PREFIX = "10.6084/m9.figshare."
 def _digits_suffix(text: str, value: str | int, separator: str) -> str:
     """Return the digits behind ``separator``, or raise."""
     candidate = text[len(separator) :].split("/", 1)[0]
+    candidate = re.sub(r"\.v\d+$", "", candidate, flags=re.IGNORECASE)
     if not candidate.isdigit():
         raise ConfigurationError(
             f"{value!r} is not a Figshare DOI (expected "
@@ -63,7 +65,11 @@ def normalize_id(value: str | int) -> str:
                     f"Cannot read a Figshare id from the path {parts.path!r}; "
                     "the id must be the last path segment."
                 )
-            text = segments[-1]
+            text = (
+                segments[-2]
+                if len(segments) > 1 and segments[-2].isdigit()
+                else segments[-1]
+            )
         else:
             raise ConfigurationError(
                 f"Cannot read a Figshare id from {value!r}; pass the numeric "

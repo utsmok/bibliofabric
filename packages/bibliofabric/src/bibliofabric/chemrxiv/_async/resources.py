@@ -11,8 +11,8 @@ from urllib.parse import quote
 
 from pydantic import BaseModel
 
-from bibliofabric import Resource, attached_request
-from bibliofabric.exceptions import APIError, NotFoundError
+from bibliofabric import Resource, attached_request, unsupported_operation
+from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_doi
 
 from ..dialect import CHEMRXIV_DIALECT, CHEMRXIV_LIST_DIALECT, sort_token
@@ -95,9 +95,20 @@ class ItemsResource(Resource[Item]):
         """
         wanted = normalize_doi(doi)
         if not wanted:
-            raise ValueError(f"not a recognizable DOI: {doi!r}")
+            raise ConfigurationError(f"not a recognizable DOI: {doi!r}")
         path = f"items/doi/{quote(wanted, safe='/')}"
-        response = await self._client.request("GET", path)
+        try:
+            response = await self._client.request("GET", path)
+        except NotFoundError:
+            raise
+        except APIError as error:
+            if error.status_code == HTTPStatus.GONE:
+                raise NotFoundError(
+                    f"No ChemRxiv item with DOI {doi!r}; the preprint was withdrawn.",
+                    request=error.request,
+                    response=error.response,
+                ) from None
+            raise
         body = self._client._parse_body(response)
         return self._validate(
             body,
@@ -119,6 +130,9 @@ class CategoriesResource(Resource[Category]):
     model = Category
     dialect = CHEMRXIV_LIST_DIALECT
     batch_size = 0
+
+    get = unsupported_operation("get", use="search() or collect()")
+    exists = unsupported_operation("exists", use="search() or collect()")
 
     @property
     @override
@@ -142,6 +156,9 @@ class SubjectsResource(Resource[Subject]):
     dialect = CHEMRXIV_LIST_DIALECT
     batch_size = 0
 
+    get = unsupported_operation("get", use="search() or collect()")
+    exists = unsupported_operation("exists", use="search() or collect()")
+
     @property
     @override
     def _unwrapper(self) -> ListUnwrapper:
@@ -160,6 +177,9 @@ class LicensesResource(Resource[License]):
     model = License
     dialect = CHEMRXIV_LIST_DIALECT
     batch_size = 0
+
+    get = unsupported_operation("get", use="search() or collect()")
+    exists = unsupported_operation("exists", use="search() or collect()")
 
     @property
     @override

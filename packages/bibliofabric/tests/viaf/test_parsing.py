@@ -101,7 +101,7 @@ def test_cql_builder_quotes_and_rejects():
         'local.personalNames all "tolkien"'
     )
     assert cql("local.names", "=", "george", "martin") == (
-        'local.names = "george" "martin"'
+        'local.names = "george martin"'
     )
     with pytest.raises(ConfigurationError):
         cql("local.names", "like", "x")

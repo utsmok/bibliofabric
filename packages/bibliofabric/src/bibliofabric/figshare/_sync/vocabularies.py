@@ -136,7 +136,26 @@ class InstitutionsSyncResource(FigshareSyncResource[FigshareArticle]):
 
     path = "institutions"
     model = FigshareArticle
+    batch_size = 0
 
+    get = unsupported_operation(
+        "get", use="filter_by(); the API has no single-item route"
+    )
+    exists = unsupported_operation(
+        "exists", use="filter_by(); the API has no single-item route"
+    )
+    search = unsupported_operation(
+        "search", use="filter_by(); the route requires resource_id and filename"
+    )
+    iterate = unsupported_operation(
+        "iterate", use="filter_by(); the route answers one unpaged body"
+    )
+    collect = unsupported_operation(
+        "collect", use="filter_by(); the route answers one unpaged body"
+    )
+    first = unsupported_operation(
+        "first", use="filter_by(); the route answers one unpaged body"
+    )
     count = unsupported_operation(
         "count",
         use="filter_by() and count the entries; the route answers one body",

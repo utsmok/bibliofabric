@@ -169,6 +169,15 @@ async def test_unsupported_options_raise_without_request(
         ),
         (lambda c: c.channels.search({"bogus": 1}), "unknown search criteria"),
         (lambda c: c.channels.search(ChannelFilters(nope="x")), "Extra inputs"),
+        (lambda c: c.channels.search({"nimi": "   "}), "non-empty name fragment"),
+        (
+            lambda c: c.channels.search({"nimi": "oxford", "tyyppi": "9"}),
+            "not a valid JUFO channel type",
+        ),
+        (
+            lambda c: c.journals.search({"nimi": "oxford", "tyyppi": "2"}),
+            "cannot be overridden",
+        ),
     ],
 )
 async def test_guards_raise_before_a_request(client, httpx_mock, call, error_fragment):

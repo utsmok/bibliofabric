@@ -99,7 +99,7 @@ async def test_metadata_accepts_bare_dois(client, httpx_mock):
     await client.meta.metadata("10.1000/a__pmid:12?3")
     paths = [request.url.raw_path for request in httpx_mock.get_requests()]
     assert paths[0] == b"/meta/v1/metadata/doi:10.1038/nature12373?format=json"
-    assert paths[1] == b"/meta/v1/metadata/doi:10.1000/a?format=json"
+    assert paths[1] == b"/meta/v1/metadata/doi:10.1000/a%231?format=json"
     assert paths[2] == b"/meta/v1/metadata/doi:10.1000/a__pmid:12%3F3?format=json"
 
 

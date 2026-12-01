@@ -130,7 +130,8 @@ async def test_get_searches_by_bibcode(client, httpx_mock):
     record = await client.records.get("2012A&A...542A..16R")
     assert record.bibcode == "2012A&A...542A..16R"
     request = last_request(httpx_mock)
-    assert request.url.params["q"] == "bibcode:2012A&A...542A..16R"
+    assert request.url.params["q"] == 'bibcode:"2012A&A...542A..16R"'
+    assert request.url.params["rows"] == "1"
     assert "bibcode,title" in request.url.params["fl"]
 
 

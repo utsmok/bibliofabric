@@ -21,6 +21,9 @@ from bibliofabric.figshare import normalize_id
         ("https://figshare.com/collections/_title/8875204", "8875204"),
         ("https://figshare.com/articles/35160265/", "35160265"),
         ("https://figshare.com/articles/35160265?v=1", "35160265"),
+        ("https://figshare.com/articles/dataset/Title/35160265/2", "35160265"),
+        ("10.6084/m9.figshare.35160265.v2", "35160265"),
+        ("https://doi.org/10.6084/m9.figshare.35160265.v2", "35160265"),
     ],
 )
 def test_normalize_id_accepts_known_spellings(value, expected):

@@ -40,6 +40,12 @@ def _wrap_nested(data: Any, fields: frozenset[str], named: frozenset[str]) -> An
         value = data.get(name)
         if isinstance(value, str):
             data[name] = {"text": value} if value else None
+        elif isinstance(value, list):
+            data[name] = [
+                {"text": item} if isinstance(item, str) else item
+                for item in value
+                if not (isinstance(item, str) and not item)
+            ]
     for name in fields:
         value = data.get(name)
         if isinstance(value, dict):
@@ -53,7 +59,7 @@ def _blank_date(value: object) -> object:
     The API serves bare years and year-month values on some records (for
     example ``1987``); only full ``YYYY-MM-DD`` strings parse as dates.
     """
-    if isinstance(value, str) and not _FULL_DATE.match(value):
+    if isinstance(value, str) and not _FULL_DATE.fullmatch(value):
         return None
     if value in (None, ""):
         return None
@@ -461,4 +467,5 @@ __all__ = [
     "RepositoryIdentifiers",
     "RepositorySummary",
     "Subject",
+    "Syndication",
 ]

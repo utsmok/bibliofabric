@@ -4,7 +4,7 @@ Loaded from environment variables prefixed with ``FIGSHARE_`` and a
 ``.env`` file in the working directory.
 """
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
@@ -38,7 +38,7 @@ class FigshareSettings(BaseApiSettings):
         default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0
     )
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
-    api_token: str | None = Field(default=None, repr=False)
+    api_token: SecretStr | None = Field(default=None, repr=False)
     """Optional Figshare personal token.
 
     Sent as ``Authorization: token``; grants access to private item reads

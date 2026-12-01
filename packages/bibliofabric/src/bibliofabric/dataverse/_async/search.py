@@ -34,6 +34,9 @@ class SearchResource(DataverseResource[SearchResult]):
     get = unsupported_operation(
         "get", use="client.datasets.get() or client.files.get()"
     )
+    exists = unsupported_operation(
+        "exists", use="client.datasets.exists() or client.files.exists()"
+    )
 
     @staticmethod
     def _merge_search_params(

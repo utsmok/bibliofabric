@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric import NotFoundError
+from bibliofabric import ConfigurationError, NotFoundError
 from bibliofabric.mesh import MeshRecord
 
 from ..conftest import load_fixture
@@ -68,5 +68,5 @@ async def test_exists_probes_with_get(client, httpx_mock):
 
 
 async def test_an_empty_id_is_rejected(client):
-    with pytest.raises(ValueError):
+    with pytest.raises(ConfigurationError):
         await client.records.get("  ")

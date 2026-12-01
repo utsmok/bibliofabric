@@ -56,7 +56,12 @@ class BaseSyncClient(BaseApiSyncClient):
                 ``apikey`` query-parameter strategy from ``api_key``.
         """
         resolved = resolve_settings(settings, BaseSettings, mailto=mailto)
-        key = (resolved.api_key if api_key is None else api_key) or None
+        if api_key is not None:
+            key = api_key.strip() or None
+        elif resolved.api_key is not None:
+            key = resolved.api_key.get_secret_value().strip() or None
+        else:
+            key = None
         if auth_strategy is not None:
             auth = auth_strategy
         else:

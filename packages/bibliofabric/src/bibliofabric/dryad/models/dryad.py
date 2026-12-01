@@ -128,7 +128,9 @@ class DryadVersionFields(BaseModel):
     visibility: SafeStr | None = None
     sharing_link: str | None = _wire("sharingLink")
     locations: SafeList[DryadLocation] = []
-    related_works: SafeList[DryadRelatedWork] = []
+    related_works: SafeList[DryadRelatedWork] = Field(
+        default_factory=list, alias="relatedWorks"
+    )
     changed_fields: SafeList[Any] = Field(default_factory=list, alias="changedFields")
     """Fields changed since the previous version; the API mixes strings
     and objects in one list, so the entries stay untyped."""

@@ -248,11 +248,11 @@ async def test_files_get_numeric_and_persistent_spellings(client, httpx_mock):
     assert httpx_mock.get_requests()[-1].url.params["persistentId"] == FILE_PID
 
 
-async def test_access_datafile_builds_route_and_query(settings, httpx_mock):
+async def test_access_datafile_builds_route_and_query(settings, httpx_mock, tmp_path):
     httpx_mock.add_response(content=b"data")
     async with DataverseClient(settings=settings) as client:
         target = await client.access.datafile(
-            FILE_PID, "/tmp/dv-test-file.bin", output_format="original"
+            FILE_PID, tmp_path / "dv-test-file.bin", output_format="original"
         )
     assert target.name == "dv-test-file.bin"
     request = httpx_mock.get_requests()[-1]
@@ -261,10 +261,10 @@ async def test_access_datafile_builds_route_and_query(settings, httpx_mock):
     assert request.url.params["format"] == "original"
 
 
-async def test_access_dataset_builds_route_and_query(settings, httpx_mock):
+async def test_access_dataset_builds_route_and_query(settings, httpx_mock, tmp_path):
     httpx_mock.add_response(content=b"PK")
     async with DataverseClient(settings=settings) as client:
-        await client.access.dataset(DATASET_ID, "/tmp/dv-test-dataset.zip")
+        await client.access.dataset(DATASET_ID, tmp_path / "dv-test-dataset.zip")
     request = httpx_mock.get_requests()[-1]
     assert request.url.path == f"/api/v1/access/dataset/{DATASET_ID}"
     # the route answers 406 to the client-wide JSON Accept header
@@ -344,3 +344,61 @@ def test_helpers_reject_bad_values():
         validate_metric_name("datasets/bySubject/monthly".replace("/", "//"))
     with pytest.raises(ConfigurationError):
         normalize_dataverse_alias("a/b")
+
+
+async def test_dataverses_get_root_keeps_colon(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("dataverse_harvard.json"))
+    await client.dataverses.get(":root")
+    assert last_request(httpx_mock).url.path == "/api/v1/dataverses/:root"
+
+
+async def test_dataverse_unsupported_operations(client):
+    for resource in (client.dataverses, client.datasets, client.files):
+        for method in ("search", "collect", "first", "count"):
+            with pytest.raises(ConfigurationError):
+                await getattr(resource, method)()
+        with pytest.raises(ConfigurationError):
+            resource.iterate()
+    with pytest.raises(ConfigurationError):
+        await client.search.exists("46625")
+
+
+async def test_datasets_versions_forwards_params(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([VERSION_PAYLOAD]))
+    await client.datasets.versions(DATASET_ID, params={"extra": "1"})
+    assert last_params(httpx_mock)["extra"] == "1"
+
+
+async def test_datasets_and_files_exists_support_pids(client, httpx_mock):
+    httpx_mock.add_response(json=DATASET_PAYLOAD)
+    httpx_mock.add_response(json=NOT_FOUND, status_code=404)
+    httpx_mock.add_response(json=envelope(file_entry()))
+    httpx_mock.add_response(json=NOT_FOUND, status_code=404)
+    assert await client.datasets.exists(DATASET_PID) is True
+    assert await client.datasets.exists(DATASET_PID) is False
+    assert await client.files.exists(FILE_PID) is True
+    assert await client.files.exists(FILE_PID) is False
+    reqs = httpx_mock.get_requests()
+    assert reqs[0].url.path == "/api/v1/datasets/:persistentId"
+    assert reqs[0].url.params["persistentId"] == DATASET_PID
+    assert reqs[2].url.path == "/api/v1/files/:persistentId"
+    assert reqs[2].url.params["persistentId"] == FILE_PID
+
+
+async def test_metrics_monthly_false_with_month_allowed(client, httpx_mock):
+    httpx_mock.add_response(json=envelope({"count": 7}))
+    await client.metrics.get("dataverses", monthly=False, month="2024-06")
+    assert last_request(httpx_mock).url.path == (
+        "/api/v1/info/metrics/dataverses/toMonth/2024-06"
+    )
+
+
+async def test_client_accepts_mailto_and_secret_api_key(settings, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("info_version.json"))
+    async with DataverseClient(
+        settings=settings, mailto="user@example.org", api_key="secret-token"
+    ) as c:
+        await c.info.version()
+    req = last_request(httpx_mock)
+    assert "user@example.org" in req.headers["User-Agent"]
+    assert req.headers["X-Dataverse-key"] == "secret-token"

@@ -41,7 +41,7 @@ class LeiIssuersSyncResource(GleifSyncResource[LeiIssuer]):
     ) -> list[LeiIssuerJurisdiction]:
         """Return the jurisdictions an issuer is accredited for."""
         return self._collect_path(
-            f"{self.path}/{self._normalize_id(issuer_id)}/jurisdictions",
+            f"{self._item_path(issuer_id)}/jurisdictions",
             LeiIssuerJurisdiction,
             limit=limit,
         )

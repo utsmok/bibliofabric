@@ -6,7 +6,7 @@ Both routes answer unpaged suggestion lists. The search term travels in
 call without it fails before the request goes out.
 """
 
-from bibliofabric import SyncResource
+from bibliofabric import SyncResource, unsupported_operation
 
 from ..dialect import GLEIF_COMPLETIONS_DIALECT
 from ..models import Autocompletion, FuzzyCompletion
@@ -22,6 +22,11 @@ class AutocompletionsSyncResource(SyncResource[Autocompletion]):
     path = "autocompletions"
     model = Autocompletion
     dialect = GLEIF_COMPLETIONS_DIALECT
+    batch_size = 0
+
+    get = unsupported_operation("get", use="search()")
+    exists = unsupported_operation("exists", use="search()")
+    count = unsupported_operation("count", use="search()")
 
 
 class FuzzyCompletionsSyncResource(SyncResource[FuzzyCompletion]):
@@ -34,6 +39,11 @@ class FuzzyCompletionsSyncResource(SyncResource[FuzzyCompletion]):
     path = "fuzzycompletions"
     model = FuzzyCompletion
     dialect = GLEIF_COMPLETIONS_DIALECT
+    batch_size = 0
+
+    get = unsupported_operation("get", use="search()")
+    exists = unsupported_operation("exists", use="search()")
+    count = unsupported_operation("count", use="search()")
 
 
 __all__ = ["AutocompletionsSyncResource", "FuzzyCompletionsSyncResource"]

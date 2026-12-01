@@ -9,12 +9,13 @@ from pydantic import BaseModel, RootModel
 
 from bibliofabric import (
     APIError,
+    ConfigurationError,
     attached_request,
     unsupported_operation,
     validate_model,
 )
 
-from ..dialect import LOBIDGND_DIALECT
+from ..dialect import LOBIDGND_DIALECT, LOBIDGND_MAX_WINDOW
 from ..models import GndResource, GndSuggestion
 from .resources import LobidGndResource
 
@@ -51,9 +52,50 @@ class AuthoritiesResource(LobidGndResource[GndResource]):
     def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
         # The GND identifier query ORs the ids of one chunk into a single
         # Elasticsearch clause.
-        del field
+        if field not in {"id", "gndIdentifier", "gnd_identifier"}:
+            raise ConfigurationError(
+                f"{type(self).__name__} can batch by 'id', 'gndIdentifier', "
+                f"or 'gnd_identifier' only, got {field!r}."
+            )
         clauses = " OR ".join(self._normalize_id(value) for value in values)
         return {"q": f"gndIdentifier:({clauses})"}
+
+    @override
+    def _search_params(
+        self,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        params: Mapping[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Build the query and enforce the ``from + size <= 10000`` window."""
+        query_params = super()._search_params(
+            filters=filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            params=params,
+        )
+        offset = query_params.get("from")
+        size = query_params.get("size")
+        if offset is not None:
+            effective_size = (
+                size if size is not None else LOBIDGND_DIALECT.default_page_size
+            )
+            if int(offset) + int(effective_size) > LOBIDGND_MAX_WINDOW:
+                raise ConfigurationError(
+                    f"from ({offset}) + size ({effective_size}) exceeds the "
+                    f"{LOBIDGND_MAX_WINDOW}-record window of lobid-gnd search."
+                )
+        return query_params
 
     async def suggest(
         self,
@@ -111,7 +153,7 @@ class AuthoritiesResource(LobidGndResource[GndResource]):
             query_params["q"] = query
         if params is not None:
             query_params.update(params)
-        path = f"{self.path}?{urlencode(query_params)}"
+        path = f"{self.path}?{urlencode(query_params, doseq=True)}"
         return await self._client.download(
             path, dest, headers={"Accept": "application/x-jsonlines"}
         )

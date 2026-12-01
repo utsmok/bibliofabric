@@ -28,7 +28,7 @@ class InspireHepResource[E: BaseModel](Resource[E]):
         normalized = str(value).strip()
         normalized = normalized.removeprefix("https://inspirehep.net/api/")
         normalized = normalized.removeprefix("http://inspirehep.net/api/")
-        return normalized.split("/")[-1]
+        return normalized.rstrip("/").split("/")[-1]
 
     @override
     def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:

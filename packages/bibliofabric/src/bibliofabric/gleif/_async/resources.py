@@ -49,6 +49,11 @@ class GleifResource[E: BaseModel](Resource[E]):
         ``lei-issuers/{id}/jurisdictions`` share this walk. It stops at
         ``limit`` records or at ``meta.pagination.total``.
         """
+        if limit is not None:
+            if limit < 0:
+                raise ConfigurationError(f"limit must be non-negative, got {limit}.")
+            if limit == 0:
+                return []
         collected: list[E2] = []
         page = 1
         total: int | None = None
@@ -64,7 +69,7 @@ class GleifResource[E: BaseModel](Resource[E]):
                 records = self._unwrapper.results(body)
                 total = self._unwrapper.total(body)
                 pagination = (
-                    body.get("meta", {}).get("pagination", {})
+                    ((body.get("meta") or {}).get("pagination") or {})
                     if isinstance(body, dict)
                     else {}
                 )
@@ -103,7 +108,7 @@ class GleifResource[E: BaseModel](Resource[E]):
         record does not report; both are the same "no such relation" outcome
         for the caller.
         """
-        path = f"{self.path}/{self._normalize_id(str(lei))}/{rel}"
+        path = f"{self._item_path(lei)}/{rel}"
         try:
             response = await self._client.request("GET", path, params=params)
         except NotFoundError:

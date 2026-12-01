@@ -9,7 +9,7 @@ import httpx
 
 from bibliofabric import OnError, ValidationError, attached_request
 from bibliofabric._async.resources import _walk_pages
-from bibliofabric.exceptions import NotFoundError
+from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.paging import Page
 
 from ..config import common_params
@@ -42,6 +42,8 @@ class SummariesResource:
         :class:`bibliofabric.exceptions.NotFoundError`.
         """
         summaries = await self.by_ids([id], params=params)
+        if not summaries:
+            raise NotFoundError(f"esummary answered no summary for uid {id}.")
         summary = summaries[0]
         if summary.error:
             raise NotFoundError(
@@ -57,6 +59,10 @@ class SummariesResource:
         Upstream asks callers to switch to POST above 200 ids, so batches
         stay at or below that size.
         """
+        if isinstance(ids, str):
+            raise ConfigurationError(
+                "ids must be a sequence of uids, not a bare string; pass [id] instead."
+            )
         if not ids:
             return []
         summaries: list[Summary] = []
@@ -98,6 +104,8 @@ class SummariesResource:
         """
         _check_on_error(on_error)
         size = ESUMMARY_DEFAULT_PAGE_SIZE if page_size is None else page_size
+        if size <= 0:
+            raise ConfigurationError(f"page_size must be positive, got {size}.")
         offset = 0 if start is None else start
         id_page = await self._client.ids.search(
             query=query,
@@ -146,7 +154,11 @@ class SummariesResource:
         client settings. ``limit=0`` yields nothing without a request.
         """
         _check_on_error(on_error)
+        if limit is not None and limit < 0:
+            raise ConfigurationError(f"limit must be non-negative, got {limit}.")
         size = ESUMMARY_DEFAULT_PAGE_SIZE if page_size is None else page_size
+        if size <= 0:
+            raise ConfigurationError(f"page_size must be positive, got {size}.")
 
         async def fetch_page(
             offset_state: str | None,

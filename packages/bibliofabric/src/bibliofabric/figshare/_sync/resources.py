@@ -60,11 +60,16 @@ class FigshareSyncResource[E: BaseModel](SyncResource[E]):
         field with HTTP 422 deep in a harvest, so the field is checked
         against :attr:`order_fields` before any request.
         """
+        return self._format_sort_with(sort, self.order_fields)
+
+    def _format_sort_with(
+        self, sort: str | Sequence[str], allowed_fields: frozenset[str]
+    ) -> dict[str, str]:
         wanted = sort if isinstance(sort, str) else ",".join(sort)
         field, _, direction = wanted.partition(":")
-        if self.order_fields and field not in self.order_fields:
+        if allowed_fields and field not in allowed_fields:
             raise ConfigurationError(
-                f"sort must use one of {sorted(self.order_fields)}, got {field!r}."
+                f"sort must use one of {sorted(allowed_fields)}, got {field!r}."
             )
         if direction and direction not in ("asc", "desc"):
             raise ConfigurationError(
@@ -82,6 +87,7 @@ class FigshareSyncResource[E: BaseModel](SyncResource[E]):
         model: type[R],
         filters: BaseModel | Mapping[str, Any] | None = None,
         sort: str | None = None,
+        order_fields: frozenset[str] | None = None,
         page: int | None = None,
         page_size: int | None = None,
         on_error: OnError = "raise",
@@ -95,12 +101,19 @@ class FigshareSyncResource[E: BaseModel](SyncResource[E]):
         repeats or runs out.
         """
         _check_on_error(on_error)
+        merged_params: dict[str, Any] = dict(params) if params else {}
+        if sort is not None and order_fields is not None:
+            merged_params = {
+                **self._format_sort_with(sort, order_fields),
+                **merged_params,
+            }
+            sort = None
         query_params = self._search_params(
             filters=filters,
             sort=sort,
             page=page,
             page_size=page_size,
-            params=params,
+            params=merged_params or None,
         )
         response = self._client.request("GET", path, params=query_params)
         body = self._client._parse_body(response)

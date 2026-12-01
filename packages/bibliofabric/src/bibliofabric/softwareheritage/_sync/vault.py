@@ -46,7 +46,11 @@ class VaultSyncResource(SoftwareHeritageSyncResource[VaultTask]):
         The route answers ``404`` while the bundle has not been cooked or is
         still cooking.
         """
-        return self._client.download(self._bundle_path(bundle, swhid, raw=True), dest)
+        return self._client.download(
+            self._bundle_path(bundle, swhid, raw=True),
+            dest,
+            headers={"Accept": "*/*"},
+        )
 
     get = unsupported_operation("get", use="status() for the cooking status")
     search = unsupported_operation("search")

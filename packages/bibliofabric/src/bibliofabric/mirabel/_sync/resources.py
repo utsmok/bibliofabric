@@ -3,6 +3,7 @@
 
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, override
+from urllib.parse import quote
 
 from pydantic import BaseModel
 
@@ -72,8 +73,10 @@ class MirabelSyncResource[E: BaseModel](SyncResource[E]):
         params: Mapping[str, Any] | None = None,
     ) -> E:
         """Fetch one detail record, following up to three redirect hops."""
-        response = self._client.request("GET", self._item_path(id), params=params)
-        for _hop in range(_MAX_REDIRECT_HOPS):
+        response = self._client.request(
+            "GET", self._item_path(id), params=params, follow_redirects=False
+        )
+        for hop in range(_MAX_REDIRECT_HOPS + 1):
             if response.status_code not in _REDIRECT_STATUSES:
                 body = self._client._parse_body(response)
                 return self._validate(
@@ -81,6 +84,8 @@ class MirabelSyncResource[E: BaseModel](SyncResource[E]):
                     request=attached_request(response),
                     response=response,
                 )
+            if hop == _MAX_REDIRECT_HOPS:
+                break
             redirection = validate_model(
                 Redirection,
                 self._client._parse_body(response),
@@ -93,7 +98,10 @@ class MirabelSyncResource[E: BaseModel](SyncResource[E]):
                     f"id {id!r} without a nouvelid to follow: {redirection}."
                 )
             response = self._client.request(
-                "GET", self._item_path(redirection.nouvel_id), params=params
+                "GET",
+                self._item_path(redirection.nouvel_id),
+                params=params,
+                follow_redirects=False,
             )
         raise ConfigurationError(
             f"{type(self).__name__} redirected more than {_MAX_REDIRECT_HOPS} "
@@ -115,6 +123,8 @@ class TitresSyncResource(MirabelSyncResource[Titre]):
     model = Titre
     dialect = MIRABEL_DIALECT
     batch_size = MAX_FILTER_IDS
+
+    count = unsupported_operation("count", use="iterate() or collect()")
 
     @override
     def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
@@ -180,7 +190,8 @@ class EditeursSyncResource(MirabelSyncResource[EditeurDetail]):
 
         An unknown IdRef raises ``NotFoundError``.
         """
-        response = self._client.request("GET", f"editeurs/idref/{idref.strip()}")
+        encoded = quote(idref.strip(), safe="")
+        response = self._client.request("GET", f"editeurs/idref/{encoded}")
         body = self._client._parse_body(response)
         return self._validate(
             self._unwrapper.item(body),
@@ -269,9 +280,12 @@ class AccesSyncResource(SyncResource[Acces]):
     def _partner_params(self, partner_key: str | None) -> dict[str, str]:
         """Return the ``partenaire`` parameter when a key is available."""
         settings = self._client.settings
-        key = partner_key or (
-            settings.partner_key if isinstance(settings, MirabelSettings) else None
+        configured = (
+            settings.partner_key.get_secret_value()
+            if isinstance(settings, MirabelSettings) and settings.partner_key
+            else None
         )
+        key = partner_key or configured
         return {"partenaire": key} if key else {}
 
     def _fetch_acces(
@@ -315,11 +329,13 @@ class ThemesSyncResource(SyncResource[Theme]):
 
     def by_revue(self, revue_id: int | str) -> list[Theme]:
         """Return the themes attributed to one journal."""
-        return self._fetch_themes(f"themes/revue/{revue_id}")
+        encoded = quote(str(revue_id).strip(), safe="")
+        return self._fetch_themes(f"themes/revue/{encoded}")
 
     def by_titre(self, titre_id: int | str) -> list[Theme]:
         """Return the themes of the journal behind one title."""
-        return self._fetch_themes(f"themes/titre/{titre_id}")
+        encoded = quote(str(titre_id).strip(), safe="")
+        return self._fetch_themes(f"themes/titre/{encoded}")
 
     def by_grappe(
         self, grappe_id: int | str, *, partner_key: str | None = None
@@ -329,14 +345,17 @@ class ThemesSyncResource(SyncResource[Theme]):
         Private grappes need the partner key; pass ``partner_key=`` or set
         ``MIRABEL_PARTNER_KEY``.
         """
-        key = partner_key or (
-            self._client.settings.partner_key
-            if isinstance(self._client.settings, MirabelSettings)
+        settings = self._client.settings
+        configured = (
+            settings.partner_key.get_secret_value()
+            if isinstance(settings, MirabelSettings) and settings.partner_key
             else None
         )
+        key = partner_key or configured
         params = {"partenaire": key} if key else None
+        encoded = quote(str(grappe_id).strip(), safe="")
         response = self._client.request(
-            "GET", f"themes/grappe/{grappe_id}", params=params
+            "GET", f"themes/grappe/{encoded}", params=params
         )
         body = self._client._parse_body(response)
         request = attached_request(response)

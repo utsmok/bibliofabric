@@ -1,6 +1,9 @@
 """Client for the INSPIRE ``/authors`` collection."""
 
+from urllib.parse import quote
+
 from bibliofabric import attached_request, validate_model
+from bibliofabric.exceptions import ConfigurationError
 
 from ..models import AuthorRecord
 from .resources import InspireHepResource
@@ -17,8 +20,13 @@ class AuthorsResource(InspireHepResource[AuthorRecord]):
 
         An ORCID iD without an author record raises :class:`NotFoundError`.
         """
+        cleaned = orcid.strip()
+        if not cleaned:
+            raise ConfigurationError("orcid must not be blank.")
         response = await self._client.request(
-            "GET", f"orcid/{orcid.strip()}", headers={"Accept": "application/json"}
+            "GET",
+            f"orcid/{quote(cleaned, safe='')}",
+            headers={"Accept": "application/json"},
         )
         body = self._client._parse_body(response)
         unwrapped = self._unwrapper.item(body)

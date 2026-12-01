@@ -46,6 +46,9 @@ def parse_repository_list(root: Element) -> dict[str, Any]:
     """Return a ``ListRepositories`` answer as
     ``{"collection_name": str | None, "repositories": [dict, ...]}``.
     """
+    if root.tag == "error":
+        message = root.text.strip() if root.text else root.get("msg", "")
+        raise APIError(f"BASE answered with an error body: {message}")
     repositories: list[dict[str, Any]] = []
     collection_name: str | None = None
     list_node = root.find("list_repositories")
@@ -61,6 +64,9 @@ def parse_repository_list(root: Element) -> dict[str, Any]:
 
 def parse_repository_profile(root: Element) -> dict[str, Any]:
     """Return a ``ListProfile`` answer (a ``<repository>`` tree) as a dict."""
+    if root.tag == "error":
+        message = root.text.strip() if root.text else root.get("msg", "")
+        raise APIError(f"BASE answered with an error body: {message}")
     return _parse_element_tree(root)
 
 
@@ -123,13 +129,17 @@ def _parse_lst(node: Element) -> dict[str, Any]:
 
 
 def _parse_scalar(node: Element) -> Any:
-    """Return the scalar value of one ``<str>``, ``<int>``, ``<bool>``,
-    ``<date>``, or plain element."""
+    """Return the scalar value of one ``<str>``, ``<int>``, ``<long>``,
+    ``<float>``, ``<double>``, ``<bool>``, ``<date>``, or plain element."""
     text = node.text.strip() if node.text else ""
-    if node.tag == "int":
+    if not text:
+        return None
+    if node.tag in ("int", "long"):
         return _int_or_none(text)
+    if node.tag in ("float", "double"):
+        return _float_or_none(text)
     if node.tag == "bool":
-        return text == "true" if text else None
+        return text == "true"
     return text
 
 

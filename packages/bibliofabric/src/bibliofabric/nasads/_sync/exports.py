@@ -11,7 +11,11 @@ from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 from urllib.parse import quote
 
-from bibliofabric import ConfigurationError, unsupported_operation
+from bibliofabric import (
+    ConfigurationError,
+    attached_request,
+    unsupported_operation,
+)
 from bibliofabric.exceptions import validate_model
 
 from ..dialect import MAX_BIBCODES_PER_REQUEST, NASADS_DIALECT
@@ -91,6 +95,11 @@ def _export_body(
     extra: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build the JSON body of one export request."""
+    if isinstance(bibcodes, str):
+        raise ConfigurationError(
+            f"exports.{route}() expects a sequence of bibcodes, not a bare string; "
+            "pass [bibcode] instead."
+        )
     normalized = [bibcode.strip() for bibcode in bibcodes]
     if not normalized or not all(normalized):
         raise ConfigurationError(
@@ -148,7 +157,7 @@ class ExportsSyncResource(NasAdsSyncResource[ExportResult]):
         )
         parsed = self._client._parse_body(response)
         return validate_model(
-            ExportResult, parsed, request=response.request, response=response
+            ExportResult, parsed, request=attached_request(response), response=response
         )
 
     def csl(
@@ -180,7 +189,7 @@ class ExportsSyncResource(NasAdsSyncResource[ExportResult]):
         )
         parsed = self._client._parse_body(response)
         return validate_model(
-            ExportResult, parsed, request=response.request, response=response
+            ExportResult, parsed, request=attached_request(response), response=response
         )
 
     def custom(
@@ -208,7 +217,7 @@ class ExportsSyncResource(NasAdsSyncResource[ExportResult]):
         )
         parsed = self._client._parse_body(response)
         return validate_model(
-            ExportResult, parsed, request=response.request, response=response
+            ExportResult, parsed, request=attached_request(response), response=response
         )
 
     def single(

@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric import ConfigurationError
+from bibliofabric import APIError, ConfigurationError
 from bibliofabric.mesh import LookupHit
 
 from ..conftest import hit, load_fixture
@@ -109,7 +109,7 @@ async def test_labels_return_plain_strings(client, httpx_mock):
 
 async def test_a_non_array_lookup_answer_raises(client, httpx_mock):
     httpx_mock.add_response(json={"error": "boom"})
-    with pytest.raises(ConfigurationError, match="JSON array"):
+    with pytest.raises(APIError, match="JSON array"):
         await client.lookup.descriptors("Calcimycin")
 
 

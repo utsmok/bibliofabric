@@ -57,7 +57,11 @@ class MetricsSyncResource:
                 ``days`` is not positive, or ``data_location`` is not
                 one of the three values.
         """
-        switches = [value for value in (monthly, month, days) if value is not None]
+        switches = [
+            flag
+            for flag in (bool(monthly), month is not None, days is not None)
+            if flag
+        ]
         if len(switches) > 1:
             raise ConfigurationError(
                 "Pass monthly, month, or days, not more than one: they "

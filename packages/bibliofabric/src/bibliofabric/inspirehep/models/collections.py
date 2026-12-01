@@ -1,6 +1,8 @@
 """Pydantic models for INSPIRE institution, journal, job, seminar, conference,
 experiment, and data records."""
 
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from bibliofabric import SafeList, SafeStr
@@ -62,7 +64,7 @@ class InstitutionMetadata(BaseModel):
     model_config = _Shared
 
     control_number: int | None = None
-    icn: SafeList[str] = []
+    icn: SafeList[str] = Field(default_factory=list, alias="ICN")
     legacy_icn: SafeStr | None = Field(None, alias="legacy_ICN")
     name_variants: SafeList[NameVariant] = []
     addresses: SafeList[Address] = []
@@ -103,7 +105,7 @@ class JournalMetadata(BaseModel):
     short_title: SafeStr | None = None
     title_variants: SafeList[str] = []
     publisher: SafeList[str] = []
-    issn: SafeList[str] = []
+    issn: SafeList[dict[str, Any] | str] = []
     urls: SafeList[Url] = []
     number_of_papers: int | None = None
     self_ref: Ref | None = Field(None, alias="self")
@@ -297,7 +299,7 @@ class ExperimentMetadata(BaseModel):
     legacy_name: SafeStr | None = None
     long_name: SafeStr | None = None
     description: SafeStr | None = None
-    accelerator: dict[str, str] | None = None
+    accelerator: dict[str, Any] | None = None
     institutions: SafeList[ExperimentInstitution] = []
     project_type: SafeList[str] = []
     date_started: SafeStr | None = None

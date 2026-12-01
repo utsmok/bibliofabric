@@ -25,11 +25,11 @@ def document_query(id: str | int) -> str:
     text = str(id).strip()
     if not text:
         raise ConfigurationError("A document id must be non-empty.")
+    if is_doi(text):
+        return f'doiId_s:"{normalize_doi(text)}"'
     if "://" in text:
         segment = text.rstrip("/").rsplit("/", 1)[-1]
         text = re.sub(r"v\d+$", "", segment)
-    if is_doi(text):
-        return f'doiId_s:"{normalize_doi(text)}"'
     if _HAL_ID_RE.fullmatch(text):
         return f'halId_s:"{text}"'
     if text.isdigit():

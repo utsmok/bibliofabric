@@ -13,9 +13,10 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ValidationError as PydanticValidationError
+import httpx
+from pydantic import BaseModel
 
-from bibliofabric.exceptions import ValidationError
+from bibliofabric import validate_model
 
 __all__ = ["iter_table_csv"]
 
@@ -32,20 +33,41 @@ def iter_table_csv[M: BaseModel](path: Path | str, model: type[M]) -> Iterator[M
         yield from _iter_csv_rows(csv.reader(handle), model)
 
 
-def iter_query_csv[M: BaseModel](text: str, model: type[M]) -> Iterator[M]:
+def iter_query_csv[M: BaseModel](
+    text: str,
+    model: type[M],
+    *,
+    request: httpx.Request | None = None,
+    response: httpx.Response | None = None,
+) -> Iterator[M]:
     """Yield one record per data row of a ``hentCSVTabellData`` answer.
 
     ``#``-prefixed status lines and blank lines before the header are
     skipped. The delimiter is the semicolon the API writes.
     """
-    lines = [
-        line for line in text.splitlines() if line.strip() and not line.startswith("#")
-    ]
-    yield from _iter_csv_rows(csv.reader(lines, delimiter=";"), model)
+    raw_lines = text.splitlines()
+    start = 0
+    while start < len(raw_lines):
+        stripped = raw_lines[start].strip()
+        if not stripped or stripped.startswith("#"):
+            start += 1
+        else:
+            break
+    lines = [line for line in raw_lines[start:] if line.strip()]
+    yield from _iter_csv_rows(
+        csv.reader(lines, delimiter=";"),
+        model,
+        request=request,
+        response=response,
+    )
 
 
 def _iter_csv_rows[M: BaseModel](
-    reader: Iterator[list[str]], model: type[M]
+    reader: Iterator[list[str]],
+    model: type[M],
+    *,
+    request: httpx.Request | None = None,
+    response: httpx.Response | None = None,
 ) -> Iterator[M]:
     header = next(reader, None)
     if header is None:
@@ -54,12 +76,4 @@ def _iter_csv_rows[M: BaseModel](
     for cells in reader:
         padded = cells + [""] * (width - len(cells)) if len(cells) < width else cells
         record: dict[str, Any] = dict(zip(header, padded[:width], strict=True))
-        try:
-            yield model.model_validate(record)
-        except PydanticValidationError as error:
-            raise ValidationError(
-                f"A {model.__name__} row failed validation.",
-                raw=record,
-                error=error,
-                model_name=model.__name__,
-            ) from error
+        yield validate_model(model, record, request=request, response=response)

@@ -49,9 +49,10 @@ class DryadSyncResource[E: BaseModel](SyncResource[E]):
                     validate_model(model, entry, request=request, response=response)
                 )
             except ValidationError as error:
-                if on_error == "raise" or failures is None:
+                if on_error == "raise":
                     raise
-                failures.append(error)
+                if failures is not None:
+                    failures.append(error)
         effective_page = page if page is not None else self.dialect.page_start
         return Page(
             results=results,

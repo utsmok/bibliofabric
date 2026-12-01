@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict
 
-from bibliofabric import SafeStr
+from bibliofabric import SafeList, SafeStr
 
 
 class Thumbnail(BaseModel):
@@ -69,7 +69,7 @@ class Author(BaseModel):
     title: SafeStr | None = None
     firstName: SafeStr | None = None
     lastName: SafeStr | None = None
-    institutions: list[Institution] = []
+    institutions: SafeList[Institution] = []
     displayOrder: int | None = None
 
     model_config = ConfigDict(extra="allow")
@@ -183,7 +183,7 @@ class Event(BaseModel):
     createdAt: SafeStr | None = None
     updatedAt: SafeStr | None = None
     bannerAsset: BannerAsset | None = None
-    sponsors: list[Sponsor] = []
+    sponsors: SafeList[Sponsor] = []
     url: SafeStr | None = None
     status: SafeStr | None = None
 
@@ -206,7 +206,7 @@ class CommentReply(BaseModel):
 class Comment(CommentReply):
     """One comment thread on an item."""
 
-    replies: list[CommentReply] = []
+    replies: SafeList[CommentReply] = []
 
     model_config = ConfigDict(extra="allow")
 

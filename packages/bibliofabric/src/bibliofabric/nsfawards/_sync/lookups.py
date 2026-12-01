@@ -9,10 +9,17 @@ single requests, not paged.
 
 from types import GenericAlias
 from typing import Any
+from urllib.parse import quote
 
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, TypeAdapter, ValidationError as PydanticValidationError
 
-from bibliofabric import BaseApiSyncClient, attached_request, validate_model
+from bibliofabric import (
+    BaseApiSyncClient,
+    ConfigurationError,
+    ValidationError,
+    attached_request,
+    validate_model,
+)
 
 from ..models import (
     CodeNameMap,
@@ -41,6 +48,14 @@ def _list_type(model: type[Any]) -> TypeAdapter:
     return adapter
 
 
+def _encode_segment(value: str, name: str) -> str:
+    """Validate and percent-encode a single lookup path segment."""
+    cleaned = value.strip()
+    if not cleaned:
+        raise ConfigurationError(f"{name} must not be empty.")
+    return quote(cleaned, safe="")
+
+
 class LookupsSyncResource:
     """Client for the fixed vocabularies and the lookup searches."""
 
@@ -64,7 +79,17 @@ class LookupsSyncResource:
         """GET one lookup path and validate its JSON list into ``model``."""
         response = self._client.request("GET", path)
         body = self._client._parse_body(response)
-        return _list_type(model).validate_python(body)
+        try:
+            return _list_type(model).validate_python(body)
+        except PydanticValidationError as error:
+            raise ValidationError(
+                f"Invalid {model.__name__} list payload.",
+                raw=body,
+                error=error,
+                model_name=model.__name__,
+                request=attached_request(response),
+                response=response,
+            ) from error
 
     def org_names(self) -> dict[str, str]:
         """Map NSF organization codes to long names."""
@@ -84,7 +109,8 @@ class LookupsSyncResource:
 
     def congressional_districts(self, state_code: str) -> list[str]:
         """List the congressional district codes of one state."""
-        response = self._client.request("GET", f"v2/congDistCodeByState/{state_code}")
+        encoded = _encode_segment(state_code, "state_code")
+        response = self._client.request("GET", f"v2/congDistCodeByState/{encoded}")
         body = self._client._parse_body(response)
         parsed = validate_model(
             CongressionalDistricts,
@@ -98,15 +124,18 @@ class LookupsSyncResource:
         self, query: str, limit: int = _LOOKUP_LIMIT
     ) -> list[PrincipalInvestigator]:
         """Find people whose names match ``query``."""
-        return self._get_list(f"v2/piLookup/{query}/{limit}", PrincipalInvestigator)
+        encoded = _encode_segment(query, "query")
+        return self._get_list(f"v2/piLookup/{encoded}/{limit}", PrincipalInvestigator)
 
     def institutions(self, query: str, limit: int = _LOOKUP_LIMIT) -> list[Institution]:
         """Find institutions whose names match ``query``."""
-        return self._get_list(f"v2/institutionsLookup/{query}/{limit}", Institution)
+        encoded = _encode_segment(query, "query")
+        return self._get_list(f"v2/institutionsLookup/{encoded}/{limit}", Institution)
 
     def programs(self, query: str, limit: int = _LOOKUP_LIMIT) -> list[Program]:
         """Find funding programs whose names match ``query``."""
-        return self._get_list(f"v2/programsLookup/{query}/{limit}", Program)
+        encoded = _encode_segment(query, "query")
+        return self._get_list(f"v2/programsLookup/{encoded}/{limit}", Program)
 
     def program_elements(
         self, query: str, *, include_admin: bool = False, limit: int = _LOOKUP_LIMIT
@@ -116,9 +145,10 @@ class LookupsSyncResource:
         ``include_admin`` adds the administrative program elements the web
         UI keeps behind a toggle.
         """
+        encoded = _encode_segment(query, "query")
         flag = "true" if include_admin else "false"
         return self._get_list(
-            f"v2/pgmElesLookup/{query}/{flag}/{limit}", ProgramElement
+            f"v2/pgmElesLookup/{encoded}/{flag}/{limit}", ProgramElement
         )
 
     def program_references(
@@ -129,7 +159,8 @@ class LookupsSyncResource:
         Live queries returned an empty list for every tested input; the
         route answers 200 with an empty list rather than an error.
         """
-        return self._get_list(f"v2/pgmRefsLookup/{query}/{limit}", ProgramReference)
+        encoded = _encode_segment(query, "query")
+        return self._get_list(f"v2/pgmRefsLookup/{encoded}/{limit}", ProgramReference)
 
 
 __all__ = ["LookupsSyncResource", "RefineResponse"]

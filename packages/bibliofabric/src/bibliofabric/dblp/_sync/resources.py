@@ -93,6 +93,7 @@ class RecordsSyncResource(SyncResource[PublicationRecord]):
     search = unsupported_operation("search", use="client.publications.search()")
     iterate = unsupported_operation("iterate", use="client.publications.iterate()")
     collect = unsupported_operation("collect", use="client.publications.collect()")
+    first = unsupported_operation("first", use="client.publications.first()")
     count = unsupported_operation("count", use="client.publications.count()")
     batch_get = unsupported_operation(
         "batch_get", use="get() per key; DBLP has no batch record route"
@@ -127,7 +128,7 @@ class RecordsSyncResource(SyncResource[PublicationRecord]):
             )
         response = self._client.request("GET", self._item_path(id))
         request = attached_request(response)
-        data = parse_record(response.text)
+        data = parse_record(response.text, request=request, response=response)
         return self._validate(data, request=request, response=response)
 
 

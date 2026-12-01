@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 
 from bibliofabric import attached_request, validate_model
+from bibliofabric.exceptions import ConfigurationError
 
 from ..config import common_params
 from ..models import IdUrlSet, LinkSet
@@ -46,6 +47,10 @@ class LinksSyncResource:
         reference list, and the like); ``link_name`` restricts the answer to
         one of them. ``cmd=neighbor`` is the wire command this method sends.
         """
+        if isinstance(ids, str):
+            raise ConfigurationError(
+                "ids must be a sequence of uids, not a bare string; pass [id] instead."
+            )
         wire: dict[str, Any] = {
             "dbfrom": db_from,
             "db": db_to,
@@ -79,6 +84,10 @@ class LinksSyncResource:
         :class:`bibliofabric.pubmed.LinkUrl` per provider; URL entries name
         the provider and whether access needs a subscription.
         """
+        if isinstance(ids, str):
+            raise ConfigurationError(
+                "ids must be a sequence of uids, not a bare string; pass [id] instead."
+            )
         response = self._get(
             ids, {"dbfrom": db_from, "cmd": "prlinks", **(params or {})}
         )

@@ -1,5 +1,7 @@
 """Pydantic models for INSPIRE literature records (the ``hep`` schema)."""
 
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict
 
 from bibliofabric import SafeList, SafeStr
@@ -31,7 +33,7 @@ class LiteratureAuthor(BaseModel):
     last_name: SafeStr | None = None
     ids: SafeList[Id] = []
     affiliations: SafeList[Affiliation] = []
-    raw_affiliations: SafeList[dict[str, str]] = []
+    raw_affiliations: SafeList[dict[str, Any]] = []
     record: Ref | None = None
     curated_relation: bool | None = None
     uuid: str | None = None
@@ -89,9 +91,9 @@ class LiteratureMetadata(BaseModel):
     document_type: SafeList[str] = []
     publication_type: SafeList[str] = []
     primary_arxiv_category: SafeList[str] = []
-    report_numbers: SafeList[dict[str, str]] = []
-    public_notes: SafeList[dict[str, str]] = []
-    title_translations: SafeList[dict[str, str]] = []
+    report_numbers: SafeList[dict[str, Any]] = []
+    public_notes: SafeList[dict[str, Any]] = []
+    title_translations: SafeList[dict[str, Any]] = []
     legacy_version: SafeStr | None = None
     legacy_creation_date: SafeStr | None = None
     preprint_date: SafeStr | None = None

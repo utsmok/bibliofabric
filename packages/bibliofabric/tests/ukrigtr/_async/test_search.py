@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric import APIError, ConfigurationError, NotFoundError
+from bibliofabric import ConfigurationError, NotFoundError
 from bibliofabric.ukrigtr import Project
 
 from ..conftest import PROJECT_ID, envelope, project_record
@@ -31,16 +31,9 @@ async def test_search_page_size_is_capped_at_100(httpx_mock, client):
     assert httpx_mock.get_requests()[0].url.params["s"] == "100"
 
 
-async def test_search_page_size_below_10_is_sent_as_is(httpx_mock, client):
-    """The API rejects sizes under 10 with a 400; the client sends it anyway."""
-    httpx_mock.add_response(
-        status_code=400,
-        json={
-            "text": "Invalid request: Page size cannot be less than 10",
-            "timestamp": 1,
-        },
-    )
-    with pytest.raises(APIError):
+async def test_search_page_size_below_10_is_rejected(client):
+    """The API rejects sizes under 10 with a 400; the client guards locally."""
+    with pytest.raises(ConfigurationError, match="page_size"):
         await client.projects.search(page_size=5)
 
 
@@ -112,7 +105,7 @@ async def test_count_requests_the_minimum_page_size(httpx_mock, client):
 async def test_iterate_stops_at_the_total(httpx_mock, client):
     records = [project_record(record_id=f"ID-{n}") for n in range(3)]
     httpx_mock.add_response(json=envelope("project", records, totalSize=3))
-    collected = [record.id async for record in client.projects.iterate(page_size=2)]
+    collected = [record.id async for record in client.projects.iterate(page_size=10)]
     assert collected == ["ID-0", "ID-1", "ID-2"]
     assert len(httpx_mock.get_requests()) == 1
 
@@ -124,7 +117,7 @@ async def test_iterate_walks_pages(httpx_mock, client):
     httpx_mock.add_response(
         json=envelope("project", [project_record()], totalSize=2, totalPages=2)
     )
-    collected = [record.id async for record in client.projects.iterate(page_size=1)]
+    collected = [record.id async for record in client.projects.iterate(page_size=10)]
     assert len(collected) == 2
     assert len(httpx_mock.get_requests()) == 2
 

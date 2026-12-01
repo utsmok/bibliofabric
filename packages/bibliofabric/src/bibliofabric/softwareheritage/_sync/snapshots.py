@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any, override
 from urllib.parse import quote
 
-from bibliofabric import OnError, Page
+from bibliofabric import OnError, Page, unsupported_operation
 from bibliofabric._sync.resources import _walk_pages
 from bibliofabric.exceptions import ConfigurationError, ValidationError
 
@@ -140,6 +140,11 @@ class SnapshotsSyncResource(SoftwareHeritageSyncResource[Snapshot]):
             "SnapshotsResource does not support search(): the upstream API has "
             "no route for it."
         )
+
+    iterate = unsupported_operation("iterate", use="iterate_branches()")
+    collect = unsupported_operation("collect", use="iterate_branches()")
+    first = unsupported_operation("first", use="get()")
+    count = unsupported_operation("count")
 
 
 __all__ = ["SnapshotsSyncResource"]

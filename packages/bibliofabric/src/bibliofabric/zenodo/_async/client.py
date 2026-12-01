@@ -110,7 +110,7 @@ class ZenodoClient(BaseApiClient):
         return VocabulariesResource(self, dialect=self._dialect)
 
     @cached_property
-    def oai(self):
+    def oai(self) -> OaiPmhResource:
         """The OAI-PMH harvester for ``https://zenodo.org/oai2d``."""
         endpoint = str(httpx.URL(self.base_url).copy_with(path=ZENODO_OAI_PATH))
         return OaiPmhResource(

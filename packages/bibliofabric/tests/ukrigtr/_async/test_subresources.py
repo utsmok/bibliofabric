@@ -1,5 +1,8 @@
 """Sub-route forwarding: paths, models, and guards (mocked)."""
 
+import pytest
+
+from bibliofabric import ConfigurationError
 from bibliofabric.ukrigtr import Fund, Organisation, Person, Project
 
 from ..conftest import (
@@ -9,6 +12,7 @@ from ..conftest import (
     PROJECT_ID,
     envelope,
     fund_record,
+    load_fixture,
     organisation_record,
     person_record,
     project_record,
@@ -114,3 +118,32 @@ async def test_fund_get(httpx_mock, client):
     fund = await client.funds.get(FUND_ID)
     assert fund.start is not None
     assert httpx_mock.get_requests()[0].url.path == f"/gtr/api/funds/{FUND_ID}"
+
+
+async def test_project_outcomes_uses_outcomes_unwrapper(httpx_mock, client):
+    httpx_mock.add_response(json=load_fixture("project_outcomes.json"))
+    page = await client.projects.outcomes(PROJECT_ID)
+    assert len(page.results) > 0
+    assert httpx_mock.get_requests()[0].url.path == (
+        f"/gtr/api/projects/{PROJECT_ID}/outcomes"
+    )
+
+
+async def test_configs_and_outcomes_unsupported_and_guards(client):
+    for method in ("search", "collect", "first", "count"):
+        with pytest.raises(ConfigurationError):
+            await getattr(client.configs, method)()
+    with pytest.raises(ConfigurationError):
+        client.configs.iterate()
+
+    with pytest.raises(ConfigurationError):
+        await client.outcomes.get("abc")
+    with pytest.raises(ConfigurationError):
+        await client.outcomes.exists("abc")
+    with pytest.raises(ConfigurationError):
+        client.outcomes.iterate()
+
+    with pytest.raises(ConfigurationError, match="page_size"):
+        await client.projects.search(page_size=5)
+    with pytest.raises(ConfigurationError, match="non-empty"):
+        await client.projects.funds("   ")

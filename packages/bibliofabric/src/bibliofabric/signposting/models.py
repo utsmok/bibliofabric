@@ -103,6 +103,8 @@ class SignpostingLinksetGroup(_LinksView):
         """
         if not isinstance(data, dict):
             return data
+        if "links" in data and set(data).issubset({"anchor", "links"}):
+            return data
         links: list[dict[str, object]] = []
         for key, value in data.items():
             if key == "anchor":

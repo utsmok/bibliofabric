@@ -37,7 +37,7 @@ class OutputStats(_CoreModel):
 class JournalStats(_CoreModel):
     """Record counts of a journal."""
 
-    identifier: int | None = _field("identifier")
+    identifier: str | None = _field("identifier")
     count_metadata: Count = _field("countMetadata")
     count_fulltext: Count = _field("countFulltext")
     doi_count: Count = _field("doiCount")

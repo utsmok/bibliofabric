@@ -38,6 +38,7 @@ class ChemRxivSettings(BaseApiSettings):
         extra="ignore",
     )
 
+    base_url: str | None = None
     max_requests_per_second: float | None = Field(
         default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0
     )

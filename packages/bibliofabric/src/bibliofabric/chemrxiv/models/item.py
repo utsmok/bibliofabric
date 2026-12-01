@@ -4,7 +4,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from bibliofabric import SafeStr
+from bibliofabric import SafeList, SafeStr
 
 from .common import (
     Asset,
@@ -83,31 +83,31 @@ class Item(BaseModel):
     title: SafeStr | None = None
     abstract: SafeStr | None = None
     contentType: ContentType | None = None
-    categories: list[Category] = []
+    categories: SafeList[Category] = []
     subject: Subject | None = None
     event: Event | None = None
     status: SafeStr | None = None
     statusDate: datetime | None = None
-    funders: list[Funder] = []
-    authors: list[Author] = []
-    metrics: list[Metric] | None = None
+    funders: SafeList[Funder] = []
+    authors: SafeList[Author] = []
+    metrics: SafeList[Metric] = []
     version: SafeStr | None = None
-    versionRefs: list[VersionRef] = []
+    versionRefs: SafeList[VersionRef] = []
     submittedDate: datetime | None = None
     publishedDate: datetime | None = None
     approvedDate: datetime | None = None
-    keywords: list[SafeStr] = []
+    keywords: SafeList[SafeStr] = []
     hasCompetingInterests: bool | None = None
     competingInterestsDeclaration: SafeStr | None = None
     gainedEthicsApproval: SafeStr | None = None
-    suppItems: list[SuppItem] = []
+    suppItems: SafeList[SuppItem] = []
     asset: Asset | None = None
     license: LicenseRef | None = None
-    webLinks: list[WebLink] = []
+    webLinks: SafeList[WebLink] = []
     origin: SafeStr | None = None
     termsAcceptance: bool | None = None
     versionNote: SafeStr | None = None
-    latestComments: list[Comment] = []
+    latestComments: SafeList[Comment] = []
     commentsCount: int | None = None
     isLatestVersion: bool | None = None
     legacyId: SafeStr | None = None

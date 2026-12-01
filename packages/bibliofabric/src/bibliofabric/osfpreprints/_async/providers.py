@@ -140,7 +140,9 @@ class ProvidersResource(OsfResource[OsfPreprintProvider]):
         default; the flag's effect is unverified beyond a 200 answer.
         """
         params: dict[str, str] | None = (
-            {"filter[default]": "true"} if default is not None else None
+            {"filter[default]": "true" if default else "false"}
+            if default is not None
+            else None
         )
         scoped = _ProviderCitationStyles(
             self._client, path=self._scoped_path(id, "citation_styles")

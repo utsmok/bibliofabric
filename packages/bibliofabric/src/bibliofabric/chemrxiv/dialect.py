@@ -1,6 +1,6 @@
 """Constants and helpers of the ChemRxiv API (``chemrxiv.org``)."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import QueryDialect
@@ -100,6 +100,8 @@ def search_date(value: date | datetime | str) -> str:
     shapes. Anything else raises :class:`ConfigurationError`.
     """
     if isinstance(value, datetime):
+        if value.tzinfo is not None:
+            value = value.astimezone(UTC)
         return value.strftime("%Y-%m-%dT%H:%M:%SZ")
     if isinstance(value, date):
         return value.isoformat()

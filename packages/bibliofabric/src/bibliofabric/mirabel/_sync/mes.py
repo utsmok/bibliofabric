@@ -107,9 +107,12 @@ class MesSyncResource:
     def _partner_params(self, partner_key: str | None) -> dict[str, str]:
         """Resolve the key argument against the settings; raise without one."""
         settings = self._client.settings
-        key = partner_key or (
-            settings.partner_key if isinstance(settings, MirabelSettings) else None
+        configured = (
+            settings.partner_key.get_secret_value()
+            if isinstance(settings, MirabelSettings) and settings.partner_key
+            else None
         )
+        key = partner_key or configured
         if not key:
             raise ConfigurationError(
                 f"{type(self).__name__} requires a partner key; pass "

@@ -96,6 +96,7 @@ class DryadSearchFilters(BaseModel):
         validation_alias=AliasChoices(
             "relatedWorkIdentifier", "related_work_identifier"
         ),
+        serialization_alias="relatedWorkIdentifier",
     )
     """DOI or URL linking a related work; ``*`` wildcard allowed at the start."""
     related_work_relationship: str | None = Field(
@@ -103,6 +104,7 @@ class DryadSearchFilters(BaseModel):
         validation_alias=AliasChoices(
             "relatedWorkRelationship", "related_work_relationship"
         ),
+        serialization_alias="relatedWorkRelationship",
     )
     """Type of the related-work relationship."""
     modified_since: str | None = Field(

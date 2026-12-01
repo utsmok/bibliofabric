@@ -30,9 +30,18 @@ def serialize_01_params(
     rejects those spellings with HTTP 400 ("Arguments non-valides") and
     expects ``1``/``0``.
     """
+    if filters is None:
+        return {}
+    raw = (
+        filters.model_dump(mode="python", exclude_none=True, by_alias=True)
+        if isinstance(filters, BaseModel)
+        else {k: v for k, v in filters.items() if v is not None}
+    )
+    bool_keys = {k for k, v in raw.items() if isinstance(v, bool)}
+    serialized = serialize_filter_params(filters)
     return {
-        key: {"true": "1", "false": "0"}.get(value, value)
-        for key, value in serialize_filter_params(filters).items()
+        key: ({"true": "1", "false": "0"}[value] if key in bool_keys else value)
+        for key, value in serialized.items()
     }
 
 

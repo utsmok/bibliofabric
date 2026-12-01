@@ -237,3 +237,16 @@ async def test_get_returns_a_validated_record(client, httpx_mock):
     httpx_mock.add_response(json={"data": load_fixture("preprint")})
     record = await client.preprints.get("muryv_v2")
     assert isinstance(record.title, str) and record.title
+
+
+async def test_citation_styles_default_false_sends_false(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([]))
+    await client.providers.citation_styles("osf", default=False)
+    assert dict(httpx_mock.get_requests()[0].url.params)["filter[default]"] == "false"
+
+
+async def test_preprints_batch_get_unsupported_and_empty_sort_rejected(client):
+    with pytest.raises(ConfigurationError):
+        await client.preprints.batch_get(["muryv_v2"])
+    with pytest.raises(ConfigurationError, match="sort"):
+        await client.preprints.search(sort=[])

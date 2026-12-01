@@ -22,6 +22,9 @@ GND_ENTITY_TYPES = (
     "Work",
 )
 
+#: Maximum Elasticsearch result window (``from + size``).
+LOBIDGND_MAX_WINDOW = 10_000
+
 #: Search pages with ``from``/``size``. Elasticsearch rejects deep windows:
 #: the upstream answers 500 once ``from`` passes roughly 10000, and it
 #: ignores ``from`` at the boundary, so iteration caps there.
@@ -45,4 +48,5 @@ __all__ = [
     "LOBIDGND_API_BASE_URL",
     "LOBIDGND_CONTEXT_URL",
     "LOBIDGND_DIALECT",
+    "LOBIDGND_MAX_WINDOW",
 ]

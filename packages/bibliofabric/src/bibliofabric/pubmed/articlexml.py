@@ -237,7 +237,9 @@ def _parse_citation(citation: ElementTree.Element) -> dict[str, object]:
     ]
     if grants:
         parsed["grants"] = grants
-    parsed["vernacular_title"] = _child_text(citation, "VernacularTitle")
+    parsed["vernacular_title"] = (
+        _child_text(article, "VernacularTitle") if article is not None else None
+    )
     return parsed
 
 

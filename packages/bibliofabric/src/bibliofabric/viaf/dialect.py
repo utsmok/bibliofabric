@@ -70,8 +70,8 @@ def cql(index: str, relation: str = "=", *terms: str) -> str:
         )
     if not terms:
         raise ConfigurationError("Pass at least one search term.")
-    quoted = " ".join(f'"{term}"' for term in terms)
-    return f"{index} {relation} {quoted}"
+    joined = " ".join(terms).replace("\\", "\\\\").replace('"', '\\"')
+    return f'{index} {relation} "{joined}"'
 
 
 __all__ = [

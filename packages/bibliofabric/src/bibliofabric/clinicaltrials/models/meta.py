@@ -179,8 +179,8 @@ class FieldValuesStats(BaseModel):
     unique_values_count: int | None = Field(default=None, alias="uniqueValuesCount")
     longest: LongestString | None = None
     formats: SafeList[str] = Field(default_factory=list)
-    max: float | None = None
-    min: float | None = None
+    max: float | str | None = None
+    min: float | str | None = None
     avg: float | None = None
     false_count: int | None = Field(default=None, alias="falseCount")
     true_count: int | None = Field(default=None, alias="trueCount")

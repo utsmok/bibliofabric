@@ -5,7 +5,7 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
-from bibliofabric import validate_model
+from bibliofabric import attached_request, unsupported_operation, validate_model
 
 from ..dialect import LOBIDGND_DIALECT
 from ..models import (
@@ -27,6 +27,15 @@ class ReconcileSyncResource(LobidGndSyncResource[ReconcileManifest]):
     path = "reconcile"
     model = ReconcileManifest
     dialect = LOBIDGND_DIALECT
+    batch_size = 0
+
+    get = unsupported_operation("get", use="manifest() or query()")
+    exists = unsupported_operation("exists", use="manifest() or query()")
+    search = unsupported_operation("search", use="manifest() or query()")
+    iterate = unsupported_operation("iterate", use="manifest() or query()")
+    collect = unsupported_operation("collect", use="manifest() or query()")
+    first = unsupported_operation("first", use="manifest() or query()")
+    count = unsupported_operation("count", use="manifest() or query()")
 
     def manifest(self) -> ReconcileManifest:
         """Return the service manifest (name, type tree, versions)."""
@@ -35,7 +44,7 @@ class ReconcileSyncResource(LobidGndSyncResource[ReconcileManifest]):
         return validate_model(
             ReconcileManifest,
             body,
-            request=response.request,
+            request=attached_request(response),
             response=response,
         )
 
@@ -66,7 +75,7 @@ class ReconcileSyncResource(LobidGndSyncResource[ReconcileManifest]):
         return validate_model(
             ReconcileResponse,
             body,
-            request=response.request,
+            request=attached_request(response),
             response=response,
         )
 

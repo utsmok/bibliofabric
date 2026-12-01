@@ -1,8 +1,11 @@
 """Outgoing request shapes of the RAiD client."""
 
+from typing import Any, cast
+
 import pytest
 
-from bibliofabric.exceptions import ConfigurationError, NotFoundError
+from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
+from bibliofabric.raid.unwrapper import RaidUnwrapper
 
 from ..conftest import load_fixture, load_object
 
@@ -149,3 +152,30 @@ async def test_updated_since_flows_through_count(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("search_page.json"))
     await client.raids.count(updated_since="1790000000")
     assert last_query(httpx_mock)["updatedSince"] == "1790000000"
+
+
+async def test_by_prefix_validates_on_error_and_service_points_checks_list(
+    client, httpx_mock
+):
+    with pytest.raises(ConfigurationError):
+        await client.raids.by_prefix("10.26259", on_error=cast(Any, "ignore"))
+
+    httpx_mock.add_response(json={"not": "a-list"})
+    with pytest.raises(APIError):
+        await client.service_points.list()
+
+
+def test_unwrapper_next_cursor_respects_has_next_page():
+    unwrapper = RaidUnwrapper()
+    assert (
+        unwrapper.next_cursor(
+            {"pageInfo": {"hasNextPage": False, "endCursor": "cursor-1"}}
+        )
+        is None
+    )
+    assert (
+        unwrapper.next_cursor(
+            {"pageInfo": {"hasNextPage": True, "endCursor": "cursor-1"}}
+        )
+        == "cursor-1"
+    )

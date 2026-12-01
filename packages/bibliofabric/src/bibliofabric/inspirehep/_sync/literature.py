@@ -114,23 +114,29 @@ class LiteratureSyncResource(InspireHepSyncResource[LiteratureRecord]):
         when a page answers no records.
         """
         page_size = 100
+        seen = 0
 
         def fetch_page(
             state: str | None,
-        ) -> tuple[list[dict[str, Any]], str | None]:
+        ) -> tuple[list[CitationSummary], str | None]:
+            nonlocal seen
             number = int(state) if state is not None else 1
             page = self.citations(id, page=number, page_size=page_size)
-            raw = page.meta.get("metadata", {}).get("citations", [])
+            items = list(page.results)
+            seen += len(items)
             total = page.total
-            if total is not None and number * page_size >= total:
-                return raw, None
-            return raw, str(number + 1) if raw else None
+            if total is not None and seen >= total:
+                return items, None
+            return items, str(number + 1) if items else None
 
-        return _walk_pages(fetch_page, _validate_citation, limit=limit)
+        return _walk_pages(fetch_page, lambda item: item, limit=limit)
 
     def _by_identifier(self, scheme: str, value: str) -> LiteratureRecord:
         """Fetch one record through the ``/{scheme}/{value}`` identifier route."""
-        path = f"{scheme}/{quote(value.strip(), safe='')}"
+        cleaned = value.strip()
+        if not cleaned:
+            raise ConfigurationError(f"{scheme} identifier must not be blank.")
+        path = f"{scheme}/{quote(cleaned, safe='/')}"
         response = self._client.request("GET", path)
         body = self._client._parse_body(response)
         unwrapped = self._unwrapper.item(body)
@@ -140,11 +146,6 @@ class LiteratureSyncResource(InspireHepSyncResource[LiteratureRecord]):
             request=attached_request(response),
             response=response,
         )
-
-
-def _validate_citation(record: Any) -> CitationSummary:
-    """Validate one raw citation summary; ``None`` entries are absent."""
-    return CitationSummary.model_validate(record)
 
 
 __all__ = ["LiteratureSyncResource"]

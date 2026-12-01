@@ -46,6 +46,8 @@ class RaidUnwrapper:
         page_info = self._object(body).get("pageInfo")
         if not isinstance(page_info, dict):
             return None
+        if page_info.get("hasNextPage") is False:
+            return None
         cursor = page_info.get("endCursor")
         return cursor if isinstance(cursor, str) and cursor else None
 

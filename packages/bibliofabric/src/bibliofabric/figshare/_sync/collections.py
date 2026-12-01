@@ -10,7 +10,7 @@ from bibliofabric import OnError, unsupported_operation
 from bibliofabric.exceptions import ValidationError
 from bibliofabric.paging import Page
 
-from ..dialect import COLLECTION_ORDER_FIELDS
+from ..dialect import ARTICLE_ORDER_FIELDS, COLLECTION_ORDER_FIELDS
 from ..ids import normalize_id
 from ..models import FigshareArticle, FigshareCollection, FigshareCollectionVersionRef
 from .resources import FigshareSyncResource
@@ -68,6 +68,7 @@ class CollectionsSyncResource(FigshareSyncResource[FigshareCollection]):
             model=FigshareArticle,
             filters=filters,
             sort=sort,
+            order_fields=ARTICLE_ORDER_FIELDS,
             page=page,
             page_size=page_size,
             on_error=on_error,

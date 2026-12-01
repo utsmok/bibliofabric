@@ -49,10 +49,10 @@ async def main() -> None:
 
         facets = await client.documents.search(
             query="quantum",
-            page_size=0,
+            page_size=1,
             params={"facets": "dcyear", "facet_limit": "10"},
         )
-        print(facets.meta["facet_counts"]["facet_fields"]["dcyear"])
+        print(facets.meta["facet_counts"]["facet_fields"]["f_dcyear"])
 
 
 asyncio.run(main())

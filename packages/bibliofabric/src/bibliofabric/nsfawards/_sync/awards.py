@@ -2,6 +2,7 @@
 """Client for the NSF v1 award routes."""
 
 from typing import Any, override
+from urllib.parse import quote
 
 from bibliofabric import NotFoundError, attached_request, validate_model
 
@@ -59,11 +60,13 @@ class AwardsSyncResource(NsfAwardsSyncResource[Award]):
         The route answers the same body as ``get()`` today, with the
         outcomes report carried in ``project_outcomes_report``.
         """
+        encoded_id = quote(str(id), safe="")
         response = self._client.request(
-            "GET", f"v1/awards/{id}/projectoutcomes.json", params=params
+            "GET", f"v1/awards/{encoded_id}/projectoutcomes.json", params=params
         )
         body = self._client._parse_body(response)
-        records = self._unwrapper.results(body)
+        with self._unwrap_context(response):
+            records = self._unwrapper.results(body)
         if not records:
             raise NotFoundError(
                 "No award found for the requested id.",

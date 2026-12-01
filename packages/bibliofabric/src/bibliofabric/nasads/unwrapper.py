@@ -38,13 +38,17 @@ class NasAdsUnwrapper:
         return None
 
     def next_cursor(self, body: Any) -> str | None:
-        """Return ``response.nextCursorMark``, or ``None`` when absent.
+        """Return ``nextCursorMark`` from the top-level envelope, or ``None``.
 
+        Live Solr returns ``nextCursorMark`` at the top level of the JSON
+        response; falls back to ``response.nextCursorMark`` if absent.
         Absent means the search did not page by ``cursorMark``; exhaustion
         itself is reported by the cursor repeating, which the paging code
         compares against the sent cursor.
         """
-        cursor = self._response(body).get("nextCursorMark")
+        cursor = body.get("nextCursorMark") if isinstance(body, dict) else None
+        if cursor is None:
+            cursor = self._response(body).get("nextCursorMark")
         return None if cursor is None else str(cursor)
 
     def meta(self, body: Any) -> dict[str, Any]:

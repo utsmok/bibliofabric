@@ -142,7 +142,10 @@ class ObjectIdsSyncResource:
                 yield entry
             if limit is not None and len(entries) < limit:
                 return
-            after = str(entries[-1].id)
+            next_after = str(entries[-1].id)
+            if next_after == after:
+                return
+            after = next_after
 
 
 __all__ = ["ObjectIdsSyncResource"]

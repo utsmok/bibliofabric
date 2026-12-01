@@ -63,8 +63,12 @@ class FigshareSyncClient(BaseApiSyncClient):
                 retains ownership and is responsible for closing it).
         """
         resolved = resolve_settings(settings, FigshareSettings, mailto=mailto)
-        raw_token = resolved.api_token if api_token is None else api_token
-        token = (raw_token or "").strip() or None
+        raw_token = (
+            resolved.api_token.get_secret_value()
+            if api_token is None and resolved.api_token is not None
+            else (api_token or "")
+        )
+        token = raw_token.strip() or None
         super().__init__(
             base_url=base_url or FIGSHARE_API_BASE_URL,
             settings=resolved,

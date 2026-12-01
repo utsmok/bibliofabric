@@ -3,11 +3,13 @@
 
 import logging
 from functools import cached_property
+from urllib.parse import quote
 
 import httpx
 
 from bibliofabric import BaseApiSyncClient
 from bibliofabric.config import resolve_settings
+from bibliofabric.exceptions import ConfigurationError
 
 from ..config import HalSettings
 from ..unwrapper import HalUnwrapper
@@ -77,7 +79,10 @@ class HalSyncClient(BaseApiSyncClient):
         The code is lowercase (``tel``, ``hal``); the case after
         ``/search/`` decides between portal and collection upstream.
         """
-        return DocumentsSyncResource(self, path=f"search/{code}")
+        cleaned = code.strip()
+        if not cleaned:
+            raise ConfigurationError("portal code must not be blank.")
+        return DocumentsSyncResource(self, path=f"search/{quote(cleaned, safe='')}")
 
     def in_collection(self, code: str) -> DocumentsSyncResource:
         """Return the document index of one collection.
@@ -85,7 +90,10 @@ class HalSyncClient(BaseApiSyncClient):
         The code is uppercase (``FRANCE-GRILLES``); the case after
         ``/search/`` decides between portal and collection upstream.
         """
-        return DocumentsSyncResource(self, path=f"search/{code}")
+        cleaned = code.strip()
+        if not cleaned:
+            raise ConfigurationError("collection code must not be blank.")
+        return DocumentsSyncResource(self, path=f"search/{quote(cleaned, safe='')}")
 
     @cached_property
     def structures(self) -> StructuresSyncResource:

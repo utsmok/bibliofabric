@@ -72,6 +72,7 @@ class PreprintsSyncResource(OsfSyncResource[OsfPreprint]):
 
     path = "preprints/"
     model = OsfPreprint
+    batch_size = 0
     _sort_options = PREPRINT_SORT_OPTIONS
 
     def _scoped_path(self, id: str, suffix: str) -> str:

@@ -1,5 +1,7 @@
 """Helpers for SWHIDs and object hashes in route paths."""
 
+from urllib.parse import quote
+
 from bibliofabric.exceptions import ConfigurationError
 
 _CORE_SWHID_PARTS = 4
@@ -15,7 +17,7 @@ def swhid_path(swhid: str) -> str:
     stripped = swhid.strip()
     if not stripped:
         raise ConfigurationError("The SWHID must be a non-empty string.")
-    return stripped
+    return quote(stripped, safe=":;=")
 
 
 def object_hash(value: str) -> str:

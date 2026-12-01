@@ -2,11 +2,13 @@
 
 import logging
 from functools import cached_property
+from urllib.parse import quote
 
 import httpx
 
 from bibliofabric import BaseApiClient
 from bibliofabric.config import resolve_settings
+from bibliofabric.exceptions import ConfigurationError
 
 from ..config import HalSettings
 from ..unwrapper import HalUnwrapper
@@ -76,7 +78,10 @@ class HalClient(BaseApiClient):
         The code is lowercase (``tel``, ``hal``); the case after
         ``/search/`` decides between portal and collection upstream.
         """
-        return DocumentsResource(self, path=f"search/{code}")
+        cleaned = code.strip()
+        if not cleaned:
+            raise ConfigurationError("portal code must not be blank.")
+        return DocumentsResource(self, path=f"search/{quote(cleaned, safe='')}")
 
     def in_collection(self, code: str) -> DocumentsResource:
         """Return the document index of one collection.
@@ -84,7 +89,10 @@ class HalClient(BaseApiClient):
         The code is uppercase (``FRANCE-GRILLES``); the case after
         ``/search/`` decides between portal and collection upstream.
         """
-        return DocumentsResource(self, path=f"search/{code}")
+        cleaned = code.strip()
+        if not cleaned:
+            raise ConfigurationError("collection code must not be blank.")
+        return DocumentsResource(self, path=f"search/{quote(cleaned, safe='')}")
 
     @cached_property
     def structures(self) -> StructuresResource:

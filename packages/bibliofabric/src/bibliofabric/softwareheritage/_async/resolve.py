@@ -40,7 +40,9 @@ class RawResource(SoftwareHeritageResource[ResolvedSwhid]):
 
     async def download(self, swhid: str, dest: Path | str) -> Path:
         """Download the raw object bytes of a SWHID to ``dest``."""
-        return await self._client.download(f"raw/{swhid_path(swhid)}/", dest)
+        return await self._client.download(
+            f"raw/{swhid_path(swhid)}/", dest, headers={"Accept": "*/*"}
+        )
 
     get = unsupported_operation("get", use="download() for the raw bytes")
     search = unsupported_operation("search")

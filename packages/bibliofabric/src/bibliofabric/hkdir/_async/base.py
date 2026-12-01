@@ -18,6 +18,7 @@ from bibliofabric import (
     ConfigurationError,
     NotFoundError,
     Resource,
+    attached_request,
     unsupported_operation,
 )
 
@@ -42,6 +43,7 @@ class HkdirResource[E: BaseModel](Resource[E]):
     an unfiltered match-all query.
     """
 
+    path = HKDIR_QUERY_JSON_PATH
     dialect = HKDIR_DIALECT
     batch_size = 0
     search_method = "POST"
@@ -56,12 +58,6 @@ class HkdirResource[E: BaseModel](Resource[E]):
     """The wire name of the id column ``get()`` filters on."""
     default_variabel: ClassVar[str] = "Original tittel"
     """The wire name of the variable the match-all default filter uses."""
-
-    @override
-    def _search_path(self, query: str | None) -> str:
-        """Return the JSON query route; the query travels in the body."""
-        del query
-        return HKDIR_QUERY_JSON_PATH
 
     @override
     def _build_filter_params(
@@ -200,7 +196,13 @@ class HkdirResource[E: BaseModel](Resource[E]):
             params=params,
             retry=True,
         )
-        for record in iter_query_csv(response.text, self.model):  # noqa: UP028 (sync twin is a plain generator, where `yield from` is valid)
+        rows = iter_query_csv(
+            response.text,
+            self.model,
+            request=attached_request(response),
+            response=response,
+        )
+        for record in rows:  # noqa: UP028 (sync twin is a plain generator, where `yield from` is valid)
             yield record
 
 

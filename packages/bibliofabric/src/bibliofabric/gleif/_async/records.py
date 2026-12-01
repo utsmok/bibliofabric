@@ -44,7 +44,7 @@ class LeiRecordsResource(GleifLeiResource):
     ) -> list[LeiRecord]:
         """Return the children the record consolidates directly."""
         return await self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/direct-children",
+            f"{self._item_path(lei)}/direct-children",
             LeiRecord,
             limit=limit,
         )
@@ -54,7 +54,7 @@ class LeiRecordsResource(GleifLeiResource):
     ) -> list[LeiRecord]:
         """Return the children consolidated anywhere down the tree."""
         return await self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/ultimate-children",
+            f"{self._item_path(lei)}/ultimate-children",
             LeiRecord,
             limit=limit,
         )
@@ -76,7 +76,7 @@ class LeiRecordsResource(GleifLeiResource):
     ) -> list[RelationshipRecord]:
         """Return the Level 2 records behind :meth:`direct_children`."""
         return await self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/direct-child-relationships",
+            f"{self._item_path(lei)}/direct-child-relationships",
             RelationshipRecord,
             limit=limit,
         )
@@ -86,7 +86,7 @@ class LeiRecordsResource(GleifLeiResource):
     ) -> list[RelationshipRecord]:
         """Return the Level 2 records behind :meth:`ultimate_children`."""
         return await self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/ultimate-child-relationships",
+            f"{self._item_path(lei)}/ultimate-child-relationships",
             RelationshipRecord,
             limit=limit,
         )
@@ -126,7 +126,7 @@ class LeiRecordsResource(GleifLeiResource):
     async def isins(self, lei: str, *, limit: int | None = None) -> list[Isin]:
         """Return the ISIN-to-LEI mappings reported for this record."""
         return await self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/isins", Isin, limit=limit
+            f"{self._item_path(lei)}/isins", Isin, limit=limit
         )
 
     async def field_modifications(
@@ -143,7 +143,7 @@ class LeiRecordsResource(GleifLeiResource):
         """
         serialized = serialize_filter_params(filters)
         return await self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/field-modifications",
+            f"{self._item_path(lei)}/field-modifications",
             FieldModification,
             limit=limit,
             params={f"filter[{key}]": value for key, value in serialized.items()}

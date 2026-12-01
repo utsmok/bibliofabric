@@ -21,7 +21,7 @@ class OutputsSyncResource(CoreSyncResource[Output]):
     def stats(self, id: str | int) -> OutputStats:
         """Return the harvest dates of one output."""
         response = self._client.request(
-            "GET", f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}/stats"
+            "GET", f"{self.path.rstrip('/')}/{self._quoted_id(id)}/stats"
         )
         return validate_model(
             OutputStats,
@@ -43,7 +43,7 @@ class OutputsSyncResource(CoreSyncResource[Output]):
         single Output, so either answer shape validates.
         """
         response = self._client.request(
-            "GET", f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}/history"
+            "GET", f"{self.path.rstrip('/')}/{self._quoted_id(id)}/history"
         )
         parsed = self._client._parse_body(response)
         results = self._unwrapper.item(parsed)
@@ -60,7 +60,7 @@ class OutputsSyncResource(CoreSyncResource[Output]):
     def raw(self, id: str | int, dest: Path | str) -> Path:
         """Save the raw harvested XML record of one output to ``dest``."""
         return self._client.download(
-            f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}/raw",
+            f"{self.path.rstrip('/')}/{self._quoted_id(id)}/raw",
             dest,
         )
 
@@ -78,7 +78,7 @@ class OutputsSyncResource(CoreSyncResource[Output]):
         """
         suffix = f"?format={output_format}" if output_format else ""
         return self._client.download(
-            f"{self.path.rstrip('/')}/{self._normalize_id(str(id))}/download{suffix}",
+            f"{self.path.rstrip('/')}/{self._quoted_id(id)}/download{suffix}",
             dest,
         )
 

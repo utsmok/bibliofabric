@@ -3,7 +3,8 @@
 
 from collections.abc import Sequence
 
-from bibliofabric import unsupported_operation
+from bibliofabric import attached_request, unsupported_operation, validate_model
+from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import KNOWN_BATCH_CAP
 from ..ids import swhid_path
@@ -29,6 +30,10 @@ class KnownSyncResource(SoftwareHeritageSyncResource[KnownCheck]):
         chunks of that size. The result maps every input SWHID to its
         ``KnownCheck``.
         """
+        if isinstance(swhids, str):
+            raise ConfigurationError(
+                "swhids must be a sequence of SWHID strings, not a single str."
+            )
         swhids = list(swhids)
         if not swhids:
             return {}
@@ -41,11 +46,17 @@ class KnownSyncResource(SoftwareHeritageSyncResource[KnownCheck]):
             body = [swhid_path(swhid) for swhid in chunk]
             response = self._client.request("POST", "known/", json=body, retry=True)
             payload = self._client._parse_body(response)
-            with self._unwrap_context(response):
-                if not isinstance(payload, dict):
-                    raise ValueError("The known answer is not a JSON object.")
-                for swhid, flag in payload.items():
-                    checks[swhid] = KnownCheck.model_validate(flag)
+            request = attached_request(response)
+            if not isinstance(payload, dict):
+                raise APIError(
+                    "The known answer is not a JSON object.",
+                    request=request,
+                    response=response,
+                )
+            for swhid, flag in payload.items():
+                checks[swhid] = validate_model(
+                    KnownCheck, flag, request=request, response=response
+                )
         return checks
 
     get = unsupported_operation("get", use="check() for existence flags")

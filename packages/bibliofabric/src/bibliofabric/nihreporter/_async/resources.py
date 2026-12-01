@@ -115,7 +115,7 @@ class NihReporterResource[E: BaseModel](Resource[E]):
             cursor=cursor,
             params=params,
         )
-        if select is not None:
+        if select:
             query_params["include_fields"] = list(select)
         return query_params
 

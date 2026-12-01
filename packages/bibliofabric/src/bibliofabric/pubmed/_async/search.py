@@ -29,6 +29,10 @@ class IdsResource(Resource[Uid]):
         "get",
         use="client.summaries.get() or client.records.get() for one record",
     )
+    exists = unsupported_operation(
+        "exists",
+        use="client.summaries.get() or client.records.get() to check one uid",
+    )
 
     def _default_params(self) -> dict[str, str]:
         """Parameters sent with every esearch request."""

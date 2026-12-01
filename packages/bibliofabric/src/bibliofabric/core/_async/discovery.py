@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from bibliofabric import validate_model
+from bibliofabric import unsupported_operation, validate_model
 from bibliofabric._async.resources import Resource, attached_request
 
 from ..models import DiscoveryResult, Output
@@ -17,6 +17,15 @@ class DiscoveryResource(Resource[DiscoveryResult]):
 
     path = "discover"
     model = DiscoveryResult
+    batch_size = 0
+
+    get = unsupported_operation("get", use="find()")
+    exists = unsupported_operation("exists", use="find()")
+    search = unsupported_operation("search", use="find()")
+    iterate = unsupported_operation("iterate", use="find()")
+    collect = unsupported_operation("collect", use="find()")
+    first = unsupported_operation("first", use="find()")
+    count = unsupported_operation("count", use="find()")
 
     async def find(
         self,
@@ -37,11 +46,12 @@ class DiscoveryResource(Resource[DiscoveryResult]):
         body: dict[str, object] = {
             "doi": doi,
             "title": title,
-            "year": year if year is not None else "",
             "eprints_id": eprints_id,
             "plugin_id": plugin_id,
             "referrer": referrer,
         }
+        if year is not None:
+            body["year"] = year
         response = await self._client.request("POST", self.path, json=body)
         return validate_model(
             DiscoveryResult,
@@ -60,6 +70,15 @@ class RecommendationsResource(Resource[Output]):
 
     path = "recommend"
     model = Output
+    batch_size = 0
+
+    get = unsupported_operation("get", use="find()")
+    exists = unsupported_operation("exists", use="find()")
+    search = unsupported_operation("search", use="find()")
+    iterate = unsupported_operation("iterate", use="find()")
+    collect = unsupported_operation("collect", use="find()")
+    first = unsupported_operation("first", use="find()")
+    count = unsupported_operation("count", use="find()")
 
     async def find(
         self,

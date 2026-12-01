@@ -10,6 +10,8 @@ become author refs, repeated ``ee`` and ``url`` elements become lists.
 from typing import Any
 from xml.etree import ElementTree
 
+import httpx
+
 from bibliofabric.exceptions import ValidationError
 
 #: Tags parsed into lists of author refs.
@@ -19,7 +21,12 @@ _AUTHOR_TAGS = frozenset({"author", "editor"})
 _LIST_TAGS = frozenset({"ee", "url"})
 
 
-def parse_record(xml: str) -> dict[str, Any]:
+def parse_record(
+    xml: str,
+    *,
+    request: httpx.Request | None = None,
+    response: httpx.Response | None = None,
+) -> dict[str, Any]:
     """Parse one record page into a dict for
     :class:`bibliofabric.dblp.models.PublicationRecord`.
 
@@ -34,7 +41,18 @@ def parse_record(xml: str) -> dict[str, Any]:
             raw=xml,
             error=error,
             model_name="PublicationRecord",
+            request=request,
+            response=response,
         ) from None
+    if root.tag != "dblp":
+        raise ValidationError(
+            f"DBLP record page root element is <{root.tag}>; expected <dblp>.",
+            raw=xml,
+            error=ValueError(f"expected <dblp> root element, got <{root.tag}>"),
+            model_name="PublicationRecord",
+            request=request,
+            response=response,
+        )
     records = list(root)
     if len(records) != 1:
         raise ValidationError(
@@ -42,6 +60,8 @@ def parse_record(xml: str) -> dict[str, Any]:
             raw=xml,
             error=ValueError("expected exactly one record element"),
             model_name="PublicationRecord",
+            request=request,
+            response=response,
         )
     element = records[0]
     data: dict[str, Any] = {
@@ -60,6 +80,10 @@ def parse_record(xml: str) -> dict[str, Any]:
             )
         elif child.tag in _LIST_TAGS:
             data.setdefault(child.tag, []).append(child.text or "")
+        elif child.tag == "title":
+            text = "".join(child.itertext())
+            if text.strip():
+                data[child.tag] = text
         elif child.text and child.text.strip():
             data[child.tag] = child.text
     return data

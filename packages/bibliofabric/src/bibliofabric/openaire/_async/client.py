@@ -36,22 +36,32 @@ _V4_PREFIX = "v4/"
 
 def _resolve_auth(settings: OpenAireSettings) -> AuthStrategy:
     """Resolve the auth strategy: refresh token, client credentials, or anonymous."""
-    if settings.refresh_token:
+    refresh_token = (
+        settings.refresh_token.get_secret_value()
+        if settings.refresh_token is not None
+        else None
+    )
+    client_secret = (
+        settings.client_secret.get_secret_value()
+        if settings.client_secret is not None
+        else None
+    )
+    if refresh_token:
         return RefreshTokenAuth(
             settings.token_url,
-            settings.refresh_token,
+            refresh_token,
             client_id=settings.client_id or None,
-            client_secret=settings.client_secret or None,
+            client_secret=client_secret or None,
             user_agent=settings.effective_user_agent(),
         )
-    if settings.client_id and settings.client_secret:
+    if settings.client_id and client_secret:
         return ClientCredentialsAuth(
             settings.client_id,
-            settings.client_secret,
+            client_secret,
             settings.token_url,
             user_agent=settings.effective_user_agent(),
         )
-    if settings.client_id or settings.client_secret:
+    if settings.client_id or client_secret:
         raise ConfigurationError(
             "Both 'client_id' and 'client_secret' must be set "
             "together for OAuth2 client-credentials authentication."

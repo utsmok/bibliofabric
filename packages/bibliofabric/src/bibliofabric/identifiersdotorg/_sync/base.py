@@ -83,6 +83,32 @@ class IdorgSyncResource[E: BaseModel](SyncResource[E]):
             params=dict(route_params),
         )
 
+    def _fetch_search_route_raw(
+        self,
+        route: str,
+        query_params: Mapping[str, Any],
+        *,
+        on_error: Literal["raise", "skip"],
+        failures: list[ValidationError] | None,
+    ) -> tuple[Page[E], int]:
+        """Fetch one ``search/...`` route and return ``(page, raw_count)``."""
+        response = self._client.request(
+            "GET", f"{self.path}/{route}", params=dict(query_params) or None
+        )
+        body = self._client._parse_body(response)
+        with self._unwrap_context(response):
+            raw_records = list(self._unwrapper.results(body))
+            results = self._validate_records(
+                raw_records,
+                on_error=on_error,
+                failures=failures,
+                request=attached_request(response),
+                response=response,
+            )
+            total = self._unwrapper.total(body)
+            meta = self._unwrapper.meta(body)
+        return Page(results=results, total=total, meta=meta), len(raw_records)
+
     def _fetch_search_route(
         self,
         route: str,
@@ -97,21 +123,10 @@ class IdorgSyncResource[E: BaseModel](SyncResource[E]):
         block) and some unpaged; both shapes read through the same
         unwrapper, and an unpaged answer reports ``total=None``.
         """
-        response = self._client.request(
-            "GET", f"{self.path}/{route}", params=dict(query_params) or None
+        page, _ = self._fetch_search_route_raw(
+            route, query_params, on_error=on_error, failures=failures
         )
-        body = self._client._parse_body(response)
-        with self._unwrap_context(response):
-            results = self._validate_records(
-                self._unwrapper.results(body),
-                on_error=on_error,
-                failures=failures,
-                request=attached_request(response),
-                response=response,
-            )
-            total = self._unwrapper.total(body)
-            meta = self._unwrapper.meta(body)
-        return Page(results=results, total=total, meta=meta)
+        return page
 
     def _fetch_all(
         self,
@@ -131,9 +146,10 @@ class IdorgSyncResource[E: BaseModel](SyncResource[E]):
         page carries fewer records than one full page.
         """
         records: list[E] = []
+        seen_raw = 0
         page = self.dialect.page_start
         while True:
-            results = self._fetch_search_route(
+            results, raw_count = self._fetch_search_route_raw(
                 route,
                 self._search_params_for(
                     route_params,
@@ -145,11 +161,11 @@ class IdorgSyncResource[E: BaseModel](SyncResource[E]):
                 failures=failures,
             )
             records.extend(results)
-            seen = len(records)
-            full_page = len(results.results) >= self.dialect.max_page_size
+            seen_raw += raw_count
+            full_page = raw_count >= self.dialect.max_page_size
             done = (
-                not results
-                or (results.total is not None and seen >= results.total)
+                raw_count == 0
+                or (results.total is not None and seen_raw >= results.total)
                 or (results.total is None and not full_page)
             )
             if done:

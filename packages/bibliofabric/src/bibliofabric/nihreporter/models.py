@@ -95,9 +95,9 @@ class AgencyIcFunding(AgencyIc):
     model_config = _ModelConfig
 
     fy: int | None = None
-    total_cost: int | None = None
-    direct_cost_ic: int | None = None
-    indirect_cost_ic: int | None = None
+    total_cost: float | None = None
+    direct_cost_ic: float | None = None
+    indirect_cost_ic: float | None = None
 
 
 class OrganizationType(BaseModel):
@@ -144,7 +144,7 @@ class Project(BaseModel):
 
     model_config = _ModelConfig
 
-    appl_id: int
+    appl_id: int | None = None
     subproject_id: int | None = None
     fiscal_year: int | None = None
     project_num: SafeStr | None = None

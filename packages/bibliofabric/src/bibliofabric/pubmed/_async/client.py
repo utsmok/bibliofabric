@@ -63,15 +63,16 @@ class PubmedClient(BaseApiClient):
         resolved = resolve_settings(
             settings, PubmedSettings, api_key=api_key, tool=tool, email=email
         )
+        key = (
+            resolved.api_key.get_secret_value().strip()
+            if resolved.api_key is not None
+            else ""
+        )
         super().__init__(
             base_url=base_url or EUTILS_BASE_URL,
             settings=resolved,
             unwrapper=PubmedUnwrapper(),
-            auth=(
-                QueryParameterAuth("api_key", resolved.api_key)
-                if resolved.api_key
-                else NoAuth()
-            ),
+            auth=(QueryParameterAuth("api_key", key) if key else NoAuth()),
             http_client=http_client,
         )
         logger.debug("%s initialized.", type(self).__name__)

@@ -4,7 +4,7 @@ Loaded from environment variables prefixed with ``DATAVERSE_`` and a
 ``.env`` file in the working directory.
 """
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
@@ -41,7 +41,7 @@ class DataverseSettings(BaseApiSettings):
         default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0
     )
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
-    api_key: str | None = Field(default=None, repr=False)
+    api_key: SecretStr | None = Field(default=None, repr=False)
     """Optional Dataverse API token.
 
     Sent as the ``X-Dataverse-key`` header. Private data and the write

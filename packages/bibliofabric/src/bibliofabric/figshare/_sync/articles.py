@@ -147,12 +147,14 @@ class ArticlesSyncResource(FigshareSyncResource[FigshareArticle]):
         The route answers a redirect to ``ndownloader.figshare.com``, which
         the core download follows to the storage host.
         """
-        return self._client.download(self._item_path(id) + "/download", dest)
+        return self._client.download(
+            self._item_path(id) + "/download", dest, headers={"Accept": "*/*"}
+        )
 
     def download_version(self, id: str | int, version: int, dest: Path | str) -> Path:
         """Stream one published version of an item to ``dest``."""
         path = f"{self._version_path(id)}/{quote(str(version), safe='')}/download"
-        return self._client.download(path, dest)
+        return self._client.download(path, dest, headers={"Accept": "*/*"})
 
     def download_file(self, file_id: str | int, dest: Path | str) -> Path:
         """Stream one file to ``dest`` by its file id.
@@ -162,7 +164,7 @@ class ArticlesSyncResource(FigshareSyncResource[FigshareArticle]):
         storage host, which the core download follows.
         """
         path = f"file/download/{quote(str(file_id), safe='')}"
-        return self._client.download(path, dest)
+        return self._client.download(path, dest, headers={"Accept": "*/*"})
 
     def version_files(self, id: str | int, version: int) -> list[FigshareFile]:
         """List the files of one published version."""

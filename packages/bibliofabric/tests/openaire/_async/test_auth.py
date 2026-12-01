@@ -62,8 +62,11 @@ async def test_credentials_come_from_environment(monkeypatch):
     monkeypatch.setenv("OPENAIRE_REFRESH_TOKEN", "env-refresh")
     settings = OpenAireSettings(_env_file=None)
     assert settings.client_id == "env-id"
-    assert settings.client_secret == "env-secret"
-    assert settings.refresh_token == "env-refresh"
+    assert settings.client_secret is not None
+    assert settings.client_secret.get_secret_value() == "env-secret"
+    assert settings.refresh_token is not None
+    assert settings.refresh_token.get_secret_value() == "env-refresh"
+    assert "env-secret" not in repr(settings)
     assert "env-refresh" not in repr(settings)
 
 

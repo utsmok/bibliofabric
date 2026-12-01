@@ -1,6 +1,6 @@
 """Settings for the OpenAire client, loaded from the environment or ``.env``."""
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
@@ -37,8 +37,8 @@ class OpenAireSettings(BaseApiSettings):
     # credentials the client stays anonymous; partial client credentials raise
     # ConfigurationError.
     client_id: str | None = None
-    client_secret: str | None = None
-    refresh_token: str | None = Field(default=None, repr=False)
+    client_secret: SecretStr | None = Field(default=None, repr=False)
+    refresh_token: SecretStr | None = Field(default=None, repr=False)
     token_url: str = DEFAULT_TOKEN_URL
 
     # OpenAIRE allows about 7200 requests per rolling hour.

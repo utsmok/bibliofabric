@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, override
 
-from bibliofabric import OnError, attached_request
+from bibliofabric import OnError, attached_request, unsupported_operation
 from bibliofabric._async.resources import _check_on_error
 from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 from bibliofabric.paging import Page
@@ -24,6 +24,12 @@ class VersionsResource(DryadResource[DryadVersion]):
     path = "versions"
     model = DryadVersion
     batch_size = 0
+
+    search = unsupported_operation("search", use="client.datasets.versions(doi)")
+    iterate = unsupported_operation("iterate", use="client.datasets.versions(doi)")
+    collect = unsupported_operation("collect", use="client.datasets.versions(doi)")
+    first = unsupported_operation("first", use="client.datasets.versions(doi)")
+    count = unsupported_operation("count", use="client.datasets.versions(doi)")
 
     @override
     def _normalize_id(self, value: str) -> str:

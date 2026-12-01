@@ -3,8 +3,8 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, override
 
-from bibliofabric import attached_request
-from bibliofabric.exceptions import APIError, ConfigurationError
+from bibliofabric import attached_request, unsupported_operation
+from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 
 from ..ids import normalize_file_id
 from ..models import FileMetadata
@@ -23,10 +23,26 @@ class FilesResource(DataverseResource[FileMetadata]):
     model = FileMetadata
     batch_size = 0
 
+    search = unsupported_operation("search", use="client.search.search()")
+    iterate = unsupported_operation("iterate", use="client.search.iterate()")
+    collect = unsupported_operation("collect", use="client.search.collect()")
+    first = unsupported_operation("first", use="client.search.first()")
+    count = unsupported_operation("count", use="client.search.count()")
+
     @override
     def _normalize_id(self, value: str) -> str:
         """Return the bare numeric file id behind ``value``."""
         return normalize_file_id(value)
+
+    @override
+    async def exists(self, id: str | int) -> bool:
+        """Return ``True`` when the file exists, ``False`` on 404."""
+        segment, query = identifier_route(id)
+        try:
+            await self._client.request("GET", f"files/{segment}", params=query or None)
+        except NotFoundError:
+            return False
+        return True
 
     @override
     async def get(

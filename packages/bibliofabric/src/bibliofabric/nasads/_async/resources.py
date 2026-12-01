@@ -21,7 +21,8 @@ def _sort_string(sort: str | Sequence[str]) -> str:
     Accepts ``"date desc"``, ``"date:desc"``, and a bare ``"date"`` (which
     becomes ``"date asc"``); a sequence joins its entries with ``", "``.
     """
-    entries = [sort] if isinstance(sort, str) else list(sort)
+    raw_entries = [sort] if isinstance(sort, str) else list(sort)
+    entries = [part.strip() for raw in raw_entries for part in raw.split(",")]
     normalized: list[str] = []
     for entry in entries:
         field, separator, direction = entry.partition(":" if ":" in entry else " ")
@@ -56,7 +57,10 @@ def _fq_entries(filters: BaseModel | Mapping[str, Any] | None) -> list[str]:
         if isinstance(value, str | int | float | bool):
             entries.append(f"{key}:{_fq_value(value)}")
         else:
-            joined = " OR ".join(_fq_value(item) for item in value)
+            items = [_fq_value(item) for item in value]
+            if not items:
+                continue
+            joined = " OR ".join(items)
             entries.append(f"{key}:({joined})")
     return entries
 

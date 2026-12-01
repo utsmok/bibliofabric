@@ -4,7 +4,7 @@ from typing import Any, override
 
 import httpx
 
-from bibliofabric import Resource
+from bibliofabric import Resource, unsupported_operation
 from bibliofabric.exceptions import NotFoundError
 
 from ..dialect import MESH_DIALECT
@@ -32,6 +32,12 @@ class RecordsResource(Resource[MeshRecord]):
     dialect = MESH_DIALECT
     batch_size = 0
 
+    search = unsupported_operation("search", use="get(id) or client.lookup")
+    iterate = unsupported_operation("iterate", use="get(id) or client.lookup")
+    collect = unsupported_operation("collect", use="get(id) or client.lookup")
+    first = unsupported_operation("first", use="get(id) or client.lookup")
+    count = unsupported_operation("count", use="get(id) or client.lookup")
+
     @override
     def _item_path(self, id: str | int) -> str:
         return f"{normalize_mesh_id(str(id))}.json"
@@ -44,8 +50,7 @@ class RecordsResource(Resource[MeshRecord]):
         request: httpx.Request | None = None,
         response: httpx.Response | None = None,
     ) -> MeshRecord:
-        declared = self._model_keys()
-        if isinstance(data, dict) and declared and not data.keys() & declared:
+        if isinstance(data, dict) and not data:
             raise NotFoundError(
                 "MeSH carries no record data for this id; the route answered "
                 "an empty JSON-LD document.",

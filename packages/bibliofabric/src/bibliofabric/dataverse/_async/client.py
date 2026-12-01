@@ -47,6 +47,7 @@ class DataverseClient(BaseApiClient):
         *,
         api_key: str | None = None,
         base_url: str | None = None,
+        mailto: str | None = None,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         """Build the client.
@@ -59,12 +60,20 @@ class DataverseClient(BaseApiClient):
                 settings carry a key.
             base_url: API base URL override; the default points at the
                 Harvard installation.
+            mailto: Contact address placed in the ``User-Agent`` header;
+                overrides ``settings.mailto``.
             http_client: Optional pre-configured ``httpx.AsyncClient``
                 (caller retains ownership and is responsible for closing
                 it).
         """
-        resolved = resolve_settings(settings, DataverseSettings, base_url=base_url)
-        raw_key = resolved.api_key if api_key is None else api_key
+        resolved = resolve_settings(
+            settings, DataverseSettings, base_url=base_url, mailto=mailto
+        )
+        raw_key = (
+            resolved.api_key.get_secret_value()
+            if api_key is None and resolved.api_key is not None
+            else api_key
+        )
         key = (raw_key or "").strip() or None
         super().__init__(
             base_url=resolved.base_url,

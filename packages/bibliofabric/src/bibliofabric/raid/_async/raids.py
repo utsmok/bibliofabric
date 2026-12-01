@@ -8,8 +8,8 @@ from urllib.parse import quote
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request, validate_model
-from bibliofabric._async.resources import _walk_pages
-from bibliofabric.exceptions import ConfigurationError, ValidationError
+from bibliofabric._async.resources import _check_on_error, _walk_pages
+from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 
 from ..dialect import RAID_MAX_PAGE_SIZE
 from ..models import Raid, ServicePoint
@@ -260,6 +260,7 @@ class RaidsResource(RaidResource[Raid]):
             ConfigurationError: ``prefix`` is not a bare dotted prefix
                 such as ``10.26259``.
         """
+        _check_on_error(on_error)
         if page_size is not None and not 1 <= page_size <= RAID_MAX_PAGE_SIZE:
             raise ConfigurationError(
                 f"page_size must be between 1 and {RAID_MAX_PAGE_SIZE}, "
@@ -321,8 +322,10 @@ class ServicePointsResource:
         response = await self._client.request("GET", "service-point/", params=params)
         body = self._client._parse_body(response)
         if not isinstance(body, list):
-            raise ConfigurationError(
-                "The service point directory answered no JSON array."
+            raise APIError(
+                "The service point directory answered no JSON array.",
+                request=attached_request(response),
+                response=response,
             )
         return [
             validate_model(

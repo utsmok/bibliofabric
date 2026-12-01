@@ -23,9 +23,8 @@ FIELD_STATS_TYPES = frozenset(
 )
 
 #: Shape of a canonical NCT id, matched case-insensitively upstream; ``NCT``
-#: followed by up to eight digits where leading zeros may precede the first
-#: nonzero digit.
-NCT_ID_PATTERN = re.compile(r"^NCT0*[1-9]\d{0,7}$", re.IGNORECASE)
+#: followed by eight digits (at least one nonzero).
+NCT_ID_PATTERN = re.compile(r"^NCT(?=\d{8}$)0*[1-9]\d*$", re.IGNORECASE)
 
 CTG_DIALECT = QueryDialect(
     page_size_param="pageSize",

@@ -10,6 +10,7 @@ route.
 
 from collections.abc import Mapping, Sequence
 from typing import Any, ClassVar, override
+from urllib.parse import quote
 
 from pydantic import BaseModel
 
@@ -29,6 +30,13 @@ class CoreSyncResource[E: BaseModel](SyncResource[E]):
     batch_size = 0
     entity_type: ClassVar[str]
 
+    def _quoted_id(self, id: str | int) -> str:
+        """Normalize ``id``, reject blank values, and URL-quote it for a path."""
+        normalized = self._normalize_id(str(id)).strip()
+        if not normalized:
+            raise ConfigurationError(f"{type(self).__name__} requires a non-empty id.")
+        return quote(normalized, safe="")
+
     def _validate_children[M: BaseModel](
         self,
         records: list[Any],
@@ -40,6 +48,7 @@ class CoreSyncResource[E: BaseModel](SyncResource[E]):
         response: Any,
     ) -> list[M]:
         """Validate child records of another entity type than ``self.model``."""
+        _check_on_error(on_error)
         results: list[M] = []
         for entry in records:
             try:
@@ -47,9 +56,10 @@ class CoreSyncResource[E: BaseModel](SyncResource[E]):
                     validate_model(model, entry, request=request, response=response)
                 )
             except ValidationError as error:
-                if on_error == "raise" or failures is None:
+                if on_error == "raise":
                     raise
-                failures.append(error)
+                if failures is not None:
+                    failures.append(error)
         return results
 
     @override

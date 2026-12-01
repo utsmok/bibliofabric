@@ -12,6 +12,7 @@ and ``startswith``.
 from typing import Any
 
 from bibliofabric import (
+    APIError,
     SyncResource,
     attached_request,
     unsupported_operation,
@@ -63,7 +64,13 @@ class LookupSyncResource(SyncResource[LookupHit]):
     model = LookupHit
     dialect = MESH_DIALECT
     batch_size = 0
+    get = unsupported_operation("get", use="descriptors(), terms(), or pairs()")
+    exists = unsupported_operation("exists", use="descriptors(), terms(), or pairs()")
     search = unsupported_operation("search", use="descriptors(), terms(), or pairs()")
+    iterate = unsupported_operation("iterate", use="descriptors(), terms(), or pairs()")
+    collect = unsupported_operation("collect", use="descriptors(), terms(), or pairs()")
+    first = unsupported_operation("first", use="descriptors(), terms(), or pairs()")
+    count = unsupported_operation("count", use="descriptors(), terms(), or pairs()")
 
     def descriptors(
         self,
@@ -156,7 +163,7 @@ class LookupSyncResource(SyncResource[LookupHit]):
         response = self._client.request("GET", "lookup/years")
         body = self._client._parse_body(response)
         if not isinstance(body, list):
-            raise ConfigurationError(
+            raise APIError(
                 f"The MeSH years route answered {body.__class__.__name__} "
                 "where a JSON array was expected.",
                 request=attached_request(response),
@@ -175,7 +182,7 @@ class LookupSyncResource(SyncResource[LookupHit]):
         )
         body = self._client._parse_body(response)
         if not isinstance(body, list):
-            raise ConfigurationError(
+            raise APIError(
                 f"The MeSH label route answered {body.__class__.__name__} "
                 "where a JSON array was expected.",
                 request=attached_request(response),
@@ -188,7 +195,7 @@ class LookupSyncResource(SyncResource[LookupHit]):
         response = self._client.request("GET", f"lookup/{route}", params=params)
         body = self._client._parse_body(response)
         if not isinstance(body, list):
-            raise ConfigurationError(
+            raise APIError(
                 f"The MeSH lookup route answered {body.__class__.__name__} "
                 "where a JSON array was expected.",
                 request=attached_request(response),

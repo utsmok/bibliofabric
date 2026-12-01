@@ -50,6 +50,8 @@ class OsfResource[E: BaseModel](Resource[E]):
         params: Mapping[str, Any] | None = None,
     ) -> dict[str, str]:
         """Build the query parameters and reject unverifiable sorts."""
+        if sort is not None and not isinstance(sort, str) and not sort:
+            raise ConfigurationError("sort must not be empty.")
         wanted = sort if isinstance(sort, str) else ",".join(sort) if sort else None
         options = type(self)._sort_options
         if wanted is not None and options is not None and wanted not in options:

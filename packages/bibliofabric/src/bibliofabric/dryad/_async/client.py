@@ -79,7 +79,13 @@ class DryadClient(BaseApiClient):
             else ""
         )
         if raw_id and raw_secret:
-            auth = ClientCredentialsAuth(raw_id, raw_secret, DRYAD_OAUTH_TOKEN_URL)
+            auth = ClientCredentialsAuth(
+                raw_id,
+                raw_secret,
+                DRYAD_OAUTH_TOKEN_URL,
+                timeout=resolved.timeout,
+                user_agent=resolved.effective_user_agent(),
+            )
         elif raw_id or raw_secret:
             raise ConfigurationError(
                 "Dryad credentials are incomplete: set both client_id and "

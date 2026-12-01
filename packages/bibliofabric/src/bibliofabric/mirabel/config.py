@@ -4,7 +4,7 @@ Loaded from environment variables prefixed with ``MIRABEL_`` and a ``.env``
 file in the working directory.
 """
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
@@ -41,7 +41,7 @@ class MirabelSettings(BaseApiSettings):
     )
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
 
-    partner_key: str | None = None
+    partner_key: SecretStr | None = Field(default=None, repr=False)
 
 
 __all__ = [

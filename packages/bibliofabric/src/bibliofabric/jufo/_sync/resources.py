@@ -35,6 +35,7 @@ from ..filters import (
 from ..models import ChannelHit
 
 _CRITERION_PARAMS = frozenset({"nimi", "issn", "isbn", "lyhenne", TYPE_FILTER_PARAM})
+_VALID_CHANNEL_TYPES = frozenset({TYPE_JOURNAL, TYPE_BOOK_PUBLISHER, TYPE_CONFERENCE})
 
 
 class JufoSyncResource[E: BaseModel](SyncResource[E]):
@@ -85,6 +86,26 @@ class JufoSyncResource[E: BaseModel](SyncResource[E]):
             params["isbn"] = require_isbn_prefix(params["isbn"])
         if "lyhenne" in params:
             params["lyhenne"] = require_abbreviation(params["lyhenne"])
+        if "nimi" in params:
+            nimi = str(params["nimi"]).strip()
+            if not nimi:
+                raise ConfigurationError(
+                    "nimi filter must be a non-empty name fragment."
+                )
+            params["nimi"] = nimi
+        if TYPE_FILTER_PARAM in params:
+            channel_type = str(params[TYPE_FILTER_PARAM]).strip()
+            if channel_type not in _VALID_CHANNEL_TYPES:
+                raise ConfigurationError(
+                    f"{params[TYPE_FILTER_PARAM]!r} is not a valid JUFO channel type "
+                    "(expected '1', '2', or '3')."
+                )
+            if self.channel_type is not None and channel_type != self.channel_type:
+                raise ConfigurationError(
+                    f"{type(self).__name__} is narrowed to tyyppi={self.channel_type!r} "
+                    "and cannot be overridden; use client.channels.search() instead."
+                )
+            params[TYPE_FILTER_PARAM] = channel_type
         return params
 
     @override

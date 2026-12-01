@@ -48,7 +48,9 @@ class VaultResource(SoftwareHeritageResource[VaultTask]):
         still cooking.
         """
         return await self._client.download(
-            self._bundle_path(bundle, swhid, raw=True), dest
+            self._bundle_path(bundle, swhid, raw=True),
+            dest,
+            headers={"Accept": "*/*"},
         )
 
     get = unsupported_operation("get", use="status() for the cooking status")

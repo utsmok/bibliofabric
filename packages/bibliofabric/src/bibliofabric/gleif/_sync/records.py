@@ -43,7 +43,7 @@ class LeiRecordsSyncResource(GleifLeiSyncResource):
     def direct_children(self, lei: str, *, limit: int | None = None) -> list[LeiRecord]:
         """Return the children the record consolidates directly."""
         return self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/direct-children",
+            f"{self._item_path(lei)}/direct-children",
             LeiRecord,
             limit=limit,
         )
@@ -53,7 +53,7 @@ class LeiRecordsSyncResource(GleifLeiSyncResource):
     ) -> list[LeiRecord]:
         """Return the children consolidated anywhere down the tree."""
         return self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/ultimate-children",
+            f"{self._item_path(lei)}/ultimate-children",
             LeiRecord,
             limit=limit,
         )
@@ -75,7 +75,7 @@ class LeiRecordsSyncResource(GleifLeiSyncResource):
     ) -> list[RelationshipRecord]:
         """Return the Level 2 records behind :meth:`direct_children`."""
         return self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/direct-child-relationships",
+            f"{self._item_path(lei)}/direct-child-relationships",
             RelationshipRecord,
             limit=limit,
         )
@@ -85,7 +85,7 @@ class LeiRecordsSyncResource(GleifLeiSyncResource):
     ) -> list[RelationshipRecord]:
         """Return the Level 2 records behind :meth:`ultimate_children`."""
         return self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/ultimate-child-relationships",
+            f"{self._item_path(lei)}/ultimate-child-relationships",
             RelationshipRecord,
             limit=limit,
         )
@@ -122,9 +122,7 @@ class LeiRecordsSyncResource(GleifLeiSyncResource):
 
     def isins(self, lei: str, *, limit: int | None = None) -> list[Isin]:
         """Return the ISIN-to-LEI mappings reported for this record."""
-        return self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/isins", Isin, limit=limit
-        )
+        return self._collect_path(f"{self._item_path(lei)}/isins", Isin, limit=limit)
 
     def field_modifications(
         self,
@@ -140,7 +138,7 @@ class LeiRecordsSyncResource(GleifLeiSyncResource):
         """
         serialized = serialize_filter_params(filters)
         return self._collect_path(
-            f"{self.path}/{self._normalize_id(lei)}/field-modifications",
+            f"{self._item_path(lei)}/field-modifications",
             FieldModification,
             limit=limit,
             params={f"filter[{key}]": value for key, value in serialized.items()}

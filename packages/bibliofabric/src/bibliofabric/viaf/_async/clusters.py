@@ -2,12 +2,21 @@
 
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from typing import Any, override
+from urllib.parse import quote
 from xml.etree.ElementTree import Element
 
 import httpx
 from pydantic import BaseModel
 
-from bibliofabric import OnError, Page, Resource, ValidationError, validate_model
+from bibliofabric import (
+    OnError,
+    Page,
+    Resource,
+    ValidationError,
+    attached_request,
+    unsupported_operation,
+    validate_model,
+)
 from bibliofabric._async.resources import _walk_pages
 from bibliofabric.decode import decode_xml
 from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
@@ -179,7 +188,7 @@ class ViafResource[E: BaseModel](Resource[E]):
                 records,
                 on_error=on_error,
                 failures=failures,
-                request=response.request,
+                request=attached_request(response),
                 response=response,
             )
             total = body.get("numberOfRecords")
@@ -365,7 +374,7 @@ class ViafResource[E: BaseModel](Resource[E]):
         *,
         query: str | None = None,
         sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,  # noqa: ARG002 (SRU has no field selection)
+        select: Sequence[str] | None = None,
         limit: int | None = None,
         page_size: int | None = None,
         cursor: str | None = None,
@@ -378,8 +387,10 @@ class ViafResource[E: BaseModel](Resource[E]):
         return [
             entity
             async for entity in self.iterate(
+                filters,
                 query=query,
                 sort=sort,
+                select=select,
                 page_size=page_size,
                 limit=limit,
                 cursor=cursor,
@@ -397,7 +408,7 @@ class ViafResource[E: BaseModel](Resource[E]):
         *,
         query: str | None = None,
         sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,  # noqa: ARG002 (SRU has no field selection)
+        select: Sequence[str] | None = None,
         page_size: int | None = 1,
         cursor: str | None = None,
         on_error: OnError = "raise",
@@ -406,10 +417,12 @@ class ViafResource[E: BaseModel](Resource[E]):
     ) -> E | None:
         """Return the first matching cluster, or ``None`` when there is none."""
         page = await self.search(
-            None,
+            filters,
             query=query,
             sort=sort,
-            page_size=1,
+            select=select,
+            page_size=page_size,
+            cursor=cursor,
             on_error=on_error,
             failures=failures,
             params=params,
@@ -425,7 +438,7 @@ class ViafResource[E: BaseModel](Resource[E]):
         params: Mapping[str, Any] | None = None,
     ) -> int:
         """Return ``numberOfRecords`` of the query (one 1-record request)."""
-        page = await self.search(None, query=query, page_size=1, params=params)
+        page = await self.search(filters, query=query, page_size=1, params=params)
         return page.total or 0
 
 
@@ -462,7 +475,7 @@ class ClustersResource(ViafResource[ViafCluster]):
         return validate_model(
             ViafCluster,
             parse_cluster(fragment),
-            request=response.request,
+            request=attached_request(response),
             response=response,
         )
 
@@ -502,7 +515,10 @@ class ClustersResource(ViafResource[ViafCluster]):
 
     async def by_lccn(self, lccn: str) -> ViafCluster:
         """Return the cluster an LCCN resolves to, for example ``n79032879``."""
-        return await self._get_cluster(f"lccn/{lccn.strip()}")
+        cleaned = lccn.strip()
+        if not cleaned:
+            raise ConfigurationError("by_lccn needs a non-empty LCCN.")
+        return await self._get_cluster(f"lccn/{quote(cleaned, safe='')}")
 
     async def by_source_id(self, source_code: str, local_id: str) -> ViafCluster:
         """Return the cluster one authority file's local id resolves to.
@@ -518,7 +534,9 @@ class ClustersResource(ViafResource[ViafCluster]):
             raise ConfigurationError(
                 "by_source_id needs a non-empty source code and local id."
             )
-        return await self._get_cluster(f"sourceID/{code}|{local}")
+        return await self._get_cluster(
+            f"sourceID/{quote(code, safe='')}|{quote(local, safe='')}"
+        )
 
     async def explain(self) -> ViafExplain:
         """Return the SRU ``explain`` facts of the search service."""
@@ -534,7 +552,7 @@ class ClustersResource(ViafResource[ViafCluster]):
         return validate_model(
             ViafExplain,
             parse_explain(root),
-            request=response.request,
+            request=attached_request(response),
             response=response,
         )
 
@@ -552,6 +570,9 @@ class BriefClustersResource(ViafResource[ViafBriefCluster]):
     record_schema = "BriefVIAF"
     max_page_size = VIAF_BRIEF_MAX_PAGE_SIZE
     default_page_size = VIAF_BRIEF_DEFAULT_PAGE_SIZE
+
+    get = unsupported_operation("get", use="client.clusters.get(id)")
+    exists = unsupported_operation("exists", use="client.clusters.exists(id)")
 
 
 __all__ = ["BriefClustersResource", "ClustersResource"]

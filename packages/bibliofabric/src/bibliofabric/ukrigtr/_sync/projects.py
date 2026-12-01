@@ -5,17 +5,23 @@ from collections.abc import Sequence
 from urllib.parse import quote
 
 from bibliofabric import OnError, ValidationError
+from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 
 from ..models.outcome import Outcome
 from ..models.records import Fund, Organisation, Person, Project
+from ..unwrapper import GtrOutcomesUnwrapper
 from .resources import UKRIGTR_DIALECT, UkriGtrSyncResource, sub_page
 
 _ON_ERROR_DEFAULT: OnError = "raise"
+_OUTCOMES_UNWRAPPER = GtrOutcomesUnwrapper()
 
 
 def _quoted(id: str) -> str:
-    return quote(str(id), safe="")
+    stripped = str(id).strip()
+    if not stripped:
+        raise ConfigurationError("Sub-route id must be a non-empty string.")
+    return quote(stripped, safe="")
 
 
 class ProjectsSyncResource(UkriGtrSyncResource[Project]):
@@ -129,6 +135,7 @@ class ProjectsSyncResource(UkriGtrSyncResource[Project]):
             on_error=on_error,
             failures=failures,
             params=params,
+            unwrapper=_OUTCOMES_UNWRAPPER,
         )
 
 

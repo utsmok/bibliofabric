@@ -14,9 +14,9 @@
   "response": {
     "numFound": 7,
     "start": 0,
-    "nextCursorMark": "AoEwOTQ0YThmMGRlMWQ1MTFlOGFlYTQ0YTY4MjY1MjE0",
     "docs": [
       {"bibcode": "2018Sci...359.1453C", "title": ["A terrestrial-mass exoplanet"]}
     ]
-  }
+  },
+  "nextCursorMark": "AoEwOTQ0YThmMGRlMWQ1MTFlOGFlYTQ0YTY4MjY1MjE0"
 }

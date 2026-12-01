@@ -16,7 +16,7 @@ class FigshareCollectionVersionRef(BaseModel):
 
     version: int | None = None
     url: str | None = None
-    funding: SafeList[FigshareFunding] = []
+    funding: SafeList[FigshareFunding | str] = []
 
     model_config = ConfigDict(extra="allow")
 
@@ -45,8 +45,8 @@ class FigshareCollection(BaseModel):
     categories: SafeList[FigshareCategory] = []
     references: SafeList[SafeStr] = []
     related_materials: SafeList[FigshareRelatedMaterial] = []
-    funding: SafeList[FigshareFunding] = []
-    funding_list: SafeList[FigshareFunding] = []
+    funding: SafeList[FigshareFunding | str] = []
+    funding_list: SafeList[FigshareFunding | str] = []
     custom_fields: SafeList[FigshareCustomField] = []
     license: FigshareLicense | None = None
     public: bool | None = None

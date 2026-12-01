@@ -74,6 +74,8 @@ class PubmedUnwrapper:
     def total(self, body: Any) -> int | None:
         """Return the esearch hit count, or ``None`` for other envelopes."""
         search = _esearch_result(body)
+        if "ERROR" in search:
+            raise ConfigurationError(f"E-utilities esearch failed: {search['ERROR']}")
         count = search.get("count")
         if isinstance(count, str) and count.isdigit():
             return int(count)

@@ -76,7 +76,7 @@ class OpenPolicyFinderResource[E: BaseModel](Resource[E]):
         )
         effective_page = self.dialect.page_start if page is None else page
         offset = (effective_page - self.dialect.page_start) * size
-        if offset * size >= MAX_OFFSET_RECORDS:
+        if offset >= MAX_OFFSET_RECORDS:
             raise ConfigurationError(
                 f"Position paging stops at record {MAX_OFFSET_RECORDS}: the "
                 f"requested page would use offset={offset} with "
@@ -125,22 +125,26 @@ class OpenPolicyFinderResource[E: BaseModel](Resource[E]):
 
     @override
     async def exists(self, id: str | int) -> bool:
+        params = {**self._default_params(), "identifier": self._normalize_id(str(id))}
         try:
-            await self._client.request(
-                "HEAD", RETRIEVE_BY_ID_PATH, params=self._default_params()
-            )
+            await self._client.request("HEAD", RETRIEVE_BY_ID_PATH, params=params)
         except NotFoundError:
             return False
         except APIError as error:
             if error.status_code not in (HTTPStatus.METHOD_NOT_ALLOWED, 501):
                 raise
             try:
-                await self._client.request(
-                    "GET",
-                    RETRIEVE_BY_ID_PATH,
-                    params={**self._default_params(), "identifier": str(id)},
+                response = await self._client.request(
+                    "GET", RETRIEVE_BY_ID_PATH, params=params
                 )
             except NotFoundError:
+                return False
+            body = self._client._parse_body(response)
+            if (
+                isinstance(body, dict)
+                and isinstance(body.get("items"), list)
+                and not body["items"]
+            ):
                 return False
         return True
 

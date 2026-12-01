@@ -1,9 +1,18 @@
 """Outgoing request shape: paths, query parameters, paging, lookups."""
 
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from bibliofabric import ConfigurationError, NotFoundError
-from bibliofabric.chemrxiv import ItemFilters
+from bibliofabric.chemrxiv import (
+    Author,
+    ChemRxivClient,
+    ChemRxivSettings,
+    Item,
+    ItemFilters,
+)
+from bibliofabric.chemrxiv.dialect import search_date
 
 from ..conftest import BASE_URL, item, items_page, load_fixture
 
@@ -207,3 +216,48 @@ async def test_oai_endpoint_mounts_on_the_api_host(client):
 async def test_batch_get_is_unsupported(client):
     with pytest.raises(ConfigurationError):
         await client.items.batch_get(["0" * 24, "1" * 24])
+
+
+async def test_by_doi_410_raises_not_found_and_bad_doi_raises_config_error(
+    client, httpx_mock
+):
+    with pytest.raises(ConfigurationError):
+        await client.items.by_doi("   ")
+    httpx_mock.add_response(status_code=410)
+    with pytest.raises(NotFoundError, match="withdrawn"):
+        await client.items.by_doi("10.26434/chemrxiv-2024-25hj6")
+
+
+async def test_taxonomy_resources_disable_get_and_exists(client):
+    for resource in (client.categories, client.subjects, client.licenses):
+        with pytest.raises(ConfigurationError):
+            await resource.get("abc")
+        with pytest.raises(ConfigurationError):
+            await resource.exists("abc")
+
+
+def test_search_date_converts_aware_datetime_to_utc():
+    dt = datetime(2024, 6, 1, 14, 30, 0, tzinfo=timezone(timedelta(hours=2)))
+    assert search_date(dt) == "2024-06-01T12:30:00Z"
+
+
+def test_item_and_common_models_accept_null_lists():
+    item = Item.model_validate(
+        {
+            "id": "1",
+            "categories": None,
+            "funders": None,
+            "authors": None,
+            "keywords": None,
+        }
+    )
+    assert item.categories == []
+    assert item.authors == []
+    author = Author.model_validate({"firstName": "A", "institutions": None})
+    assert author.institutions == []
+
+
+async def test_settings_base_url_override():
+    s = ChemRxivSettings(_env_file=None, base_url="https://engage.example.org/api/v1")
+    async with ChemRxivClient(settings=s) as c:
+        assert c.base_url == "https://engage.example.org/api/v1"

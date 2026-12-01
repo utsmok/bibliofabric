@@ -15,7 +15,9 @@ from bibliofabric.paging import parse_link_header
 
 from .models import SignpostingLink, SignpostingLinkset, SignpostingLinksetGroup
 
-_KNOWN_ATTRIBUTES = frozenset({"rel", "type", "profile", "anchor"})
+_KNOWN_ATTRIBUTES = frozenset(
+    {"rel", "type", "profile", "anchor", "href", "media_type"}
+)
 
 #: Shortest possible quoted value (an opening and a closing quote).
 _MIN_QUOTED_LENGTH = 2
@@ -139,13 +141,27 @@ def _split_top_level(value: str, separator: str) -> list[str]:
     current: list[str] = []
     depth = 0
     in_quotes = False
+    escaped = False
     for char in value:
+        if escaped:
+            current.append(char)
+            escaped = False
+            continue
+        if in_quotes:
+            if char == "\\":
+                escaped = True
+                current.append(char)
+                continue
+            if char == '"':
+                in_quotes = False
+            current.append(char)
+            continue
         if char == "<":
             depth += 1
         elif char == ">":
             depth = max(depth - 1, 0)
         elif depth == 0 and char == '"':
-            in_quotes = not in_quotes
+            in_quotes = True
         if char == separator and depth == 0 and not in_quotes:
             parts.append("".join(current).strip())
             current = []

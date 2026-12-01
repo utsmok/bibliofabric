@@ -1,6 +1,7 @@
 """Client for the Dryad report endpoints."""
 
 from pathlib import Path
+from urllib.parse import quote
 
 from bibliofabric import attached_request
 from bibliofabric.exceptions import APIError, ConfigurationError
@@ -29,8 +30,8 @@ class ReportsResource:
                 request=attached_request(response),
                 response=response,
             )
-        links = body.get("_links", {})
-        entries = links.get("reports", [])
+        links = body.get("_links") or {}
+        entries = (links.get("reports") or []) if isinstance(links, dict) else []
         names: list[str] = []
         for entry in entries:
             href = entry.get("href", "") if isinstance(entry, dict) else ""
@@ -49,7 +50,7 @@ class ReportsResource:
         if not wanted or "/" in wanted:
             raise ConfigurationError(f"{name!r} is not a Dryad report name.")
         return await self._client.download(
-            f"reports/{wanted}",
+            f"reports/{quote(wanted, safe='')}",
             dest,
             headers={"Accept": "*/*"},
         )
