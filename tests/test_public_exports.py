@@ -54,7 +54,7 @@ def _public_names(module: types.ModuleType, package: str) -> list[str]:
         if isinstance(value, types.ModuleType):
             continue
         origin = getattr(value, "__module__", "")
-        if origin and not origin.startswith(f"{package}."):
+        if origin and origin != package and not origin.startswith(f"{package}."):
             continue
         if origin == "__future__":
             continue

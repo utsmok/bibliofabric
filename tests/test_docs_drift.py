@@ -112,7 +112,9 @@ def _listed_scripts(section: str) -> set[str]:
 def test_examples_index_matches_scripts() -> None:
     """Every example script has an index row, and every row has a script."""
     index = (DOCS_ROOT / "guide" / "examples.md").read_text(encoding="utf-8")
-    on_disk = sorted(path.name for path in EXAMPLES_ROOT.glob("*/*.py"))
+    on_disk = {
+        f"{path.parent.name}/{path.name}" for path in EXAMPLES_ROOT.glob("*/*.py")
+    }
     listed: set[str] = set()
     for heading, directory in SECTION_DIRS.items():
         scripts = _listed_scripts(_section(heading, index))
@@ -120,8 +122,8 @@ def test_examples_index_matches_scripts() -> None:
         assert scripts == actual, (
             f"{heading}: docs rows {sorted(scripts)} != disk {sorted(actual)}"
         )
-        listed |= scripts
-    assert listed == set(on_disk)
+        listed |= {f"{directory}/{script}" for script in scripts}
+    assert listed == on_disk
 
 
 # The client modules, in the canonical order of docs/index.md.

@@ -18,6 +18,8 @@ GENERATOR = REPO_ROOT / "scripts" / "unasync.py"
 
 
 def pytest_configure(config: pytest.Config) -> None:
+    if hasattr(config, "workerinput"):
+        return
     spec = importlib.util.spec_from_file_location("bibliofabric_unasync", GENERATOR)
     assert spec and spec.loader, f"cannot load {GENERATOR}"
     module = importlib.util.module_from_spec(spec)

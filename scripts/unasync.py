@@ -247,6 +247,7 @@ def unasync_file(path: Path) -> None:
     safe.
     """
     text = path.read_text(encoding="utf-8")
+    text = text.replace("bibliofabric.concurrency", "bibliofabric._sync.concurrency")
     text = re.sub(
         r"for entity in (self\._emit\(.*?\)):\n(\s+)yield entity\n",
         r"yield from \1\n",
@@ -272,7 +273,7 @@ def stage(
         shutil.copyfile(root / rel, scratch / rel)
     unasync.unasync_files([str(scratch / rel) for rel in rels], [rule])
     outs = [
-        (Path(str(scratch / rel).replace("_async", GENERATED_SUFFIX)), sync_path(rel))
+        (scratch / Path(str(rel).replace("_async", GENERATED_SUFFIX)), sync_path(rel))
         for rel in rels
     ]
     for output, _ in outs:
@@ -288,6 +289,8 @@ def render(staged: list[tuple[Path, Path]], config: str) -> dict[Path, str]:
     pyproject.toml above it, so ruff would use defaults; the repository
     config is pinned explicitly. Two ruff calls cover all staged files.
     """
+    if not staged:
+        return {}
     paths = [str(output) for output, _ in staged]
     subprocess.run(
         [
@@ -402,7 +405,7 @@ def run(root: Path, *, check: bool = False, tests_only: bool = False) -> int:
             if check:
                 orphaned.append(rel)
             else:
-                (root / rel).unlink()
+                (root / rel).unlink(missing_ok=True)
                 removed += 1
         for rel in sorted(dests):
             target = root / rel
