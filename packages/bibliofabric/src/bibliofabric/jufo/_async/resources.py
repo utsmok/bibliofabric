@@ -109,7 +109,11 @@ class JufoResource[E: BaseModel](Resource[E]):
 
     @override
     async def _search_request(
-        self, query: str | None, query_params: Mapping[str, Any]
+        self,
+        query: str | None,
+        query_params: Mapping[str, Any],
+        *,
+        cursor: str | None = None,
     ) -> Any:
         """Reject criterion-free searches before sending.
 
@@ -125,7 +129,7 @@ class JufoResource[E: BaseModel](Resource[E]):
                 "issn=. The JUFO API answers a criterion-free search with "
                 "the first 100 records of the whole database."
             )
-        return await super()._search_request(query, query_params)
+        return await super()._search_request(query, query_params, cursor=cursor)
 
     @override
     def _search_path(self, query: str | None) -> str:

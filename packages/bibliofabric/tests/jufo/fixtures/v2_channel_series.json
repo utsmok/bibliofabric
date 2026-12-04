@@ -1,0 +1,116 @@
+{
+  "abbreviation": null,
+  "continued_by": null,
+  "continues": null,
+  "country": {
+    "id": "NO",
+    "localized_labels": {
+      "en": "Norway",
+      "fi": "Norja",
+      "sv": "Norge"
+    }
+  },
+  "created": "2021-10-14 07:53:16",
+  "external": {
+    "index_info": [
+      "Open policy finder",
+      "Openalex"
+    ],
+    "level_norway": 0,
+    "license": {
+      "channel": "unknown",
+      "sa_accepted": "CC BY NC",
+      "sa_published": "CC BY"
+    },
+    "oa_info": {
+      "has_apc": "unknown",
+      "immediate_sa_allowed_accepted": "yes",
+      "immediate_sa_allowed_published": "no",
+      "is_diamondOA": false,
+      "is_finelib": false,
+      "is_hybrid": false,
+      "is_oa": false,
+      "is_sa": true,
+      "open_access_type": "unknown"
+    },
+    "other_disciplines": {
+      "norway": [
+        "Biosciences"
+      ]
+    },
+    "volume": -1
+  },
+  "is_active": true,
+  "is_general": false,
+  "is_professional": false,
+  "is_scientific": true,
+  "isbn": null,
+  "issn_electronic": "1504-3118",
+  "issn_print": "0028-0887",
+  "issnl": "0028-0887",
+  "jufo_id": 89817,
+  "language_iso639_2": {
+    "id": "nb",
+    "localized_labels": {
+      "en": "Norwegian Bokmål",
+      "fi": "norjan bokmål",
+      "sv": "bokmål"
+    }
+  },
+  "language_iso639_3": {
+    "id": "nob",
+    "localized_labels": {
+      "en": "Norwegian Bokmål",
+      "fi": "norjan bokmål",
+      "sv": "bokmål"
+    }
+  },
+  "level": 0,
+  "level_history": {
+    "2012": "",
+    "2013": "",
+    "2014": "",
+    "2015": "",
+    "2016": "",
+    "2017": "",
+    "2018": "",
+    "2019": "",
+    "2020": "",
+    "2021": "0",
+    "2022": "0",
+    "2023": "0",
+    "2024": "0",
+    "2025": "0",
+    "2026": "0"
+  },
+  "level_pending": null,
+  "modified": "2026-01-01 00:16:58",
+  "okm_disciplines": [
+    {
+      "id": "1171",
+      "localized_labels": {
+        "en": "Geosciences 1171",
+        "fi": "1171 Geotieteet",
+        "sv": "1171 Geovetenskaper"
+      }
+    }
+  ],
+  "panels": [
+    5
+  ],
+  "publisher_name": "Universitetsforlaget",
+  "title": "Naturen",
+  "title_details": null,
+  "title_other": null,
+  "type": {
+    "id": "Series",
+    "localized_labels": {
+      "en": "Series",
+      "fi": "Lehdet ja sarjat",
+      "sv": "Tidskrift/serie"
+    }
+  },
+  "website": "https://www.idunn.no/natur",
+  "year_end": null,
+  "year_start": 1877
+}

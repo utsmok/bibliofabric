@@ -79,10 +79,40 @@ silently ignores unknown parameters.
 ::: bibliofabric.jufo.filters.require_isbn_prefix
 ::: bibliofabric.jufo.filters.require_abbreviation
 
+## v2 resources
+
+The v2 surface hangs off `JufoClient.v2` and validates into the
+`V2Channel` model. Only the members the v2 resources change or add are
+shown here; they inherit `search`, `iterate`, `collect`, and `first` from
+`bibliofabric.Resource`.
+
+::: bibliofabric.jufo.V2SearchResource
+    options:
+      members:
+        - by_issn
+        - by_isbn_prefix
+        - by_abbreviation
+
+::: bibliofabric.jufo.V2ChannelsResource
+    options:
+      members:
+        - get
+        - exists
+
+## v2 filters
+
+::: bibliofabric.jufo.filters.V2SearchFilters
+    options:
+      members: []
+
+::: bibliofabric.jufo.filters.require_modified_date
+
 ## Models
 
 The models live in `bibliofabric.jufo.models` and are re-exported from the
-top-level package. They are plain Pydantic models with `extra="allow"`.
+top-level package. They are plain Pydantic models with `extra="allow"`;
+the `V2Channel` family ignores unknown keys instead, because the upstream
+adds v2 fields between minor versions.
 
 ::: bibliofabric.jufo.models.Channel
     options:
@@ -91,5 +121,25 @@ top-level package. They are plain Pydantic models with `extra="allow"`.
         - level_history
 
 ::: bibliofabric.jufo.models.ChannelHit
+    options:
+      members: []
+
+::: bibliofabric.jufo.V2Channel
+    options:
+      members: []
+
+::: bibliofabric.jufo.IdentifiedObject
+    options:
+      members: []
+
+::: bibliofabric.jufo.V2External
+    options:
+      members: []
+
+::: bibliofabric.jufo.V2License
+    options:
+      members: []
+
+::: bibliofabric.jufo.V2OAInfo
     options:
       members: []

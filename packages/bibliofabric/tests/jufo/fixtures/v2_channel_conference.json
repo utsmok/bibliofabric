@@ -1,0 +1,90 @@
+{
+  "abbreviation": "GRAPP",
+  "continued_by": null,
+  "continues": null,
+  "country": null,
+  "created": "2023-07-04 13:59:27",
+  "external": {
+    "index_info": [],
+    "level_norway": null,
+    "license": {
+      "channel": null,
+      "sa_accepted": null,
+      "sa_published": null
+    },
+    "oa_info": {
+      "has_apc": null,
+      "immediate_sa_allowed_accepted": null,
+      "immediate_sa_allowed_published": null,
+      "is_diamondOA": false,
+      "is_finelib": false,
+      "is_hybrid": false,
+      "is_oa": false,
+      "is_sa": false,
+      "open_access_type": null
+    },
+    "other_disciplines": {
+      "norway": null
+    },
+    "volume": null
+  },
+  "is_active": true,
+  "is_general": false,
+  "is_professional": false,
+  "is_scientific": true,
+  "isbn": null,
+  "issn_electronic": null,
+  "issn_print": null,
+  "issnl": null,
+  "jufo_id": 58044,
+  "language_iso639_2": null,
+  "language_iso639_3": null,
+  "level": 1,
+  "level_history": {
+    "2012": "1",
+    "2013": "1",
+    "2014": "1",
+    "2015": "1",
+    "2016": "1",
+    "2017": "1",
+    "2018": "1",
+    "2019": "1",
+    "2020": "1",
+    "2021": "1",
+    "2022": "1",
+    "2023": "1",
+    "2024": "1",
+    "2025": "1",
+    "2026": "1"
+  },
+  "level_pending": null,
+  "modified": "2026-01-01 00:16:58",
+  "okm_disciplines": [
+    {
+      "id": "113",
+      "localized_labels": {
+        "en": "Computer and information sciences 113",
+        "fi": "113 Tietojenkäsittely ja informaatiotieteet",
+        "sv": "113 Data- och informationsvetenskap"
+      }
+    }
+  ],
+  "panels": [
+    2
+  ],
+  "publisher_name": null,
+  "title": "International conference on computer graphics theory and applications",
+  "title_details": null,
+  "title_other": null,
+  "type": {
+    "id": "Conference",
+    "localized_labels": {
+      "en": "Conference",
+      "fi": "Konferenssit",
+      "sv": "Konferens"
+    }
+  },
+  "website": "http://www.grapp.visigrapp.org/",
+  "year_end": null,
+  "year_start": null
+}

@@ -9,7 +9,8 @@ REST API
 v1.1](https://wiki.eduuni.fi/spaces/cscvirtajtp/pages/48922203/Julkaisukanavatietokannan+REST-rajapinta),
 the database behind the Publication Forum (Julkaisufoorumi) classification.
 It covers the three kinds of publication channels: journals and series,
-book publishers, and conferences. Calls return typed Pydantic models
+book publishers, and conferences, plus the richer v2 routes under
+`client.v2` (see the [v2 how-to](v2.md)). Calls return typed Pydantic models
 through an async client and a generated sync twin.
 
 ## Credentials
@@ -129,9 +130,12 @@ Runnable scripts live in
 
 - [`quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/jufo/quickstart.py): fetch, name search, and identifier lookups.
 - [`sync_quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/jufo/sync_quickstart.py): the same calls with `JufoSyncClient`.
+- [`v2_quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/jufo/v2_quickstart.py): paged v2 search, channel by id, and the license fields.
+- [`sync_v2_quickstart.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/jufo/sync_v2_quickstart.py): the same v2 calls with `JufoSyncClient`.
 - [`read_dump.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/jufo/read_dump.py): count the channels of a downloaded nightly dump, offline.
 
 ## Next
 
+- [API v2 how-to](v2.md): the paged full-record search of the v2 routes.
 - [Upstream quirks](upstream-quirks.md): caps, silent matches, and schema drift.
 - [API reference](reference.md): every class and method.

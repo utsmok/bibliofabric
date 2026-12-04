@@ -104,9 +104,10 @@ The Virta additions zip is not wrapped: its records carry only the
 `Jufo_ID`, `JulkaisunTunnus`, `CreatedAt`, and `ModifiedAt` of the
 VirtaAdditions table.
 
-## A v2 API exists
+## The v2 routes
 
 A newer API serves `https://jufo-rest.csc.fi/v2.0/search` and
-`/v2.0/channel/{id}` with a different, richer schema (OpenSearch-backed
-paging with `_size` and `_from`, localized labels, license and open-access
-details, ISBN as an array). bibliofabric.jufo targets v1.1 only.
+`/v2.0/channel/{id}` with a richer schema and real paging; the client wraps
+it under `client.v2` and its behavior is documented on the
+[v2 how-to page](v2.md). This page describes the v1.1 routes and the
+nightly dump.

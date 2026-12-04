@@ -19,17 +19,19 @@ from .resources import (
     ConferencesSyncResource,
     JournalsSyncResource,
 )
+from .v2 import SyncV2Api
 
 logger = logging.getLogger(__name__)
 
 
 class JufoSyncClient(BaseApiSyncClient):
-    """Client for the JUFO publication channel REST API v1.1.
+    """Client for the JUFO publication channel REST API.
 
-    The API needs no credentials. The client paces itself to 2 requests
-    per second with 2 concurrent requests. ``mailto`` sets the contact
-    address in the ``User-Agent``; an explicit argument wins over the
-    settings value.
+    Covers the v1.1 routes and the richer v2 surface under
+    :attr:`v2`. The API needs no credentials. The client paces itself
+    to 2 requests per second with 2 concurrent requests. ``mailto`` sets
+    the contact address in the ``User-Agent``; an explicit argument wins
+    over the settings value.
     """
 
     def __init__(
@@ -84,6 +86,15 @@ class JufoSyncClient(BaseApiSyncClient):
     def conferences(self) -> ConferencesSyncResource:
         """Search narrowed to conferences."""
         return ConferencesSyncResource(self)
+
+    @cached_property
+    def v2(self) -> SyncV2Api:
+        """The v2 API surface: paged full-record search and channel records.
+
+        The v2 routes serve license and open-access fields, localized
+        labels, and offset paging with ``_size`` and ``_from``.
+        """
+        return SyncV2Api(self)
 
 
 __all__ = ["JufoSyncClient"]

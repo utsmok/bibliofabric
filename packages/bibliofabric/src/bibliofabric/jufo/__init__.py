@@ -1,4 +1,9 @@
-"""bibliofabric.jufo: Python interface for the JUFO publication channel REST API v1.1."""
+"""bibliofabric.jufo: Python interface for the JUFO publication channel REST API.
+
+Wraps the v1.1 routes and the richer v2.0 surface (``client.v2``) of the
+database behind the Finnish Publication Forum (Julkaisufoorumi)
+classification.
+"""
 
 from ._async.channels import ChannelsResource
 from ._async.client import JufoClient
@@ -7,6 +12,7 @@ from ._async.resources import (
     ConferencesResource,
     JournalsResource,
 )
+from ._async.v2 import V2Api, V2ChannelsResource, V2SearchResource
 from ._sync.channels import ChannelsSyncResource
 from ._sync.client import JufoSyncClient
 from ._sync.resources import (
@@ -14,6 +20,7 @@ from ._sync.resources import (
     ConferencesSyncResource,
     JournalsSyncResource,
 )
+from ._sync.v2 import SyncV2Api, V2ChannelsSyncResource, V2SearchSyncResource
 from .config import JufoSettings
 from .dump import iter_dump_records
 from .filters import (
@@ -21,8 +28,17 @@ from .filters import (
     ChannelFilters,
     ConferenceFilters,
     JournalFilters,
+    V2SearchFilters,
 )
-from .models import Channel, ChannelHit
+from .models import (
+    Channel,
+    ChannelHit,
+    IdentifiedObject,
+    V2Channel,
+    V2External,
+    V2License,
+    V2OAInfo,
+)
 
 __all__ = [
     "BookPublisherFilters",
@@ -36,6 +52,7 @@ __all__ = [
     "ConferenceFilters",
     "ConferencesResource",
     "ConferencesSyncResource",
+    "IdentifiedObject",
     "iter_dump_records",
     "JournalFilters",
     "JournalsResource",
@@ -43,4 +60,15 @@ __all__ = [
     "JufoClient",
     "JufoSettings",
     "JufoSyncClient",
+    "SyncV2Api",
+    "V2Api",
+    "V2Channel",
+    "V2ChannelsResource",
+    "V2ChannelsSyncResource",
+    "V2External",
+    "V2License",
+    "V2OAInfo",
+    "V2SearchFilters",
+    "V2SearchResource",
+    "V2SearchSyncResource",
 ]
