@@ -1,0 +1,31 @@
+{
+ "numFound": 810,
+ "start": 0,
+ "numFoundExact": true,
+ "docs": [
+  {
+   "key": "/subjects/fiction_science_fiction_general",
+   "name": "Fiction, science fiction, general",
+   "subject_type": "subject",
+   "work_count": 37723,
+   "type": "subject",
+   "count": 37723
+  },
+  {
+   "key": "/subjects/science_fiction",
+   "name": "Science fiction",
+   "subject_type": "subject",
+   "work_count": 17313,
+   "type": "subject",
+   "count": 17313
+  },
+  {
+   "key": "/subjects/comics__graphic_novels_science_fiction",
+   "name": "Comics & graphic novels, science fiction",
+   "subject_type": "subject",
+   "work_count": 7866,
+   "type": "subject",
+   "count": 7866
+  }
+ ]
+}

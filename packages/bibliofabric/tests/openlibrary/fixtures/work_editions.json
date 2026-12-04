@@ -1,0 +1,124 @@
+{
+ "links": {
+  "self": "/works/OL45804W/editions.json?limit=2&offset=2",
+  "work": "/works/OL45804W",
+  "prev": "/works/OL45804W/editions.json?limit=2&offset=0",
+  "next": "/works/OL45804W/editions.json?limit=2&offset=4"
+ },
+ "size": 161,
+ "entries": [
+  {
+   "type": {
+    "key": "/type/edition"
+   },
+   "authors": [
+    {
+     "key": "/authors/OL34184A"
+    },
+    {
+     "key": "/authors/OL236943A"
+    }
+   ],
+   "languages": [
+    {
+     "key": "/languages/eng"
+    }
+   ],
+   "pagination": "80",
+   "publish_date": "2024",
+   "publishers": [
+    "Penguin Books, Limited"
+   ],
+   "source_records": [
+    "bwb:9780241610923"
+   ],
+   "subjects": [
+    "English language"
+   ],
+   "title": "Penguin Readers Level 2",
+   "subtitle": "Roald Dahl Fantastic Mr Fox",
+   "full_title": "Penguin Readers Level 2 Roald Dahl Fantastic Mr Fox",
+   "works": [
+    {
+     "key": "/works/OL45804W"
+    }
+   ],
+   "key": "/books/OL50652985M",
+   "isbn_13": [
+    "9780241610923"
+   ],
+   "lc_classifications": [
+    "PE1128.F3 2024"
+   ],
+   "latest_revision": 5,
+   "revision": 5,
+   "created": {
+    "type": "/type/datetime",
+    "value": "2024-01-31T01:34:06.701000"
+   },
+   "last_modified": {
+    "type": "/type/datetime",
+    "value": "2026-08-29T22:46:18.919740"
+   }
+  },
+  {
+   "type": {
+    "key": "/type/edition"
+   },
+   "publish_date": "1977",
+   "publish_country": "is",
+   "languages": [
+    {
+     "key": "/languages/heb"
+    }
+   ],
+   "work_titles": [
+    "Fantastic Mr. Fox"
+   ],
+   "title": "Mar Shu\u02bbal ha-mehulal",
+   "by_statement": "me-Anglit Uri\u02beel Ofe\u1e33",
+   "authors": [
+    {
+     "key": "/authors/OL34184A"
+    }
+   ],
+   "oclc_numbers": [
+    "19161784"
+   ],
+   "series": [
+    "Marganit"
+   ],
+   "notes": {
+    "type": "/type/text",
+    "value": "Translation of: Fantastic Mr. Fox."
+   },
+   "publishers": [
+    "Zemorah, Bitan, Modan"
+   ],
+   "publish_places": [
+    "Tel Aviv"
+   ],
+   "pagination": "78 p.",
+   "number_of_pages": 78,
+   "source_records": [
+    "marc:harvard_bibliographic_metadata/ab.bib.00.20150123.full.mrc:9519034:557"
+   ],
+   "works": [
+    {
+     "key": "/works/OL45804W"
+    }
+   ],
+   "key": "/books/OL50230204M",
+   "latest_revision": 2,
+   "revision": 2,
+   "created": {
+    "type": "/type/datetime",
+    "value": "2023-12-08T02:09:14.814932"
+   },
+   "last_modified": {
+    "type": "/type/datetime",
+    "value": "2026-08-29T22:46:18.919740"
+   }
+  }
+ ]
+}

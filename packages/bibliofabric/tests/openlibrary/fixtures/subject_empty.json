@@ -1,0 +1,8 @@
+{
+ "key": "/subjects/nosuchsubjectzzzqqq",
+ "name": "nosuchsubjectzzzqqq",
+ "subject_type": "subject",
+ "solr_query": "subject_key:\"nosuchsubjectzzzqqq\"",
+ "work_count": 0,
+ "works": []
+}
