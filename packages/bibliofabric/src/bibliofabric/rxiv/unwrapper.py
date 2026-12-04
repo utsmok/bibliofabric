@@ -29,13 +29,19 @@ def check_status(body: Any, *, response: httpx.Response | None = None) -> None:
     """Raise :class:`APIError` for an error status in ``messages``.
 
     ``ok`` in any capitalization passes, and so does the ``no ... found``
-    family the API sends for empty answers. Every other status names a
+    family the API sends for empty answers. A status containing ``not
+    recognizable`` also passes: the API sends ``DOI <doi> not recognizable``
+    with no records when a DOI has none. Every other status names a
     request the API rejected; the raised error carries ``request`` and
     ``response`` when they are known.
     """
     status = str(_message(body).get("status") or "").strip()
     lowered = status.lower()
-    if lowered == "ok" or (lowered.startswith("no ") and "found" in lowered):
+    if (
+        lowered == "ok"
+        or (lowered.startswith("no ") and "found" in lowered)
+        or "not recognizable" in lowered
+    ):
         return
     raise APIError(
         f"The bioRxiv API rejected the request: {status!r}.",

@@ -17,7 +17,7 @@ The routes page by an offset in the path, not by a query parameter, so the clien
 
 ## Upstream facts
 
-- The API answers HTTP 200 for errors and puts the reason in `messages[0].status`, for example `Both dates must be in yyyy-mm-dd format` or `funder value not found`. Empty answers say `no posts found` or `no articles found for ...`. `check_status()` raises `APIError` (with the request and response attached) for the first kind and passes the second; the pass condition is a `no ` prefix that also contains `found`.
+- The API answers HTTP 200 for errors and puts the reason in `messages[0].status`, for example `Both dates must be in yyyy-mm-dd format` or `funder value not found`. Empty answers say `no posts found` or `no articles found for ...`. `check_status()` raises `APIError` (with the request and response attached) for the first kind and passes the second; the pass condition is a `no ` prefix that also contains `found`, or a status containing `not recognizable` (a DOI with no record).
 - The "N most recent" (`/details/biorxiv/45`) and "last N days" (`/details/biorxiv/2d`) forms take no cursor: with one the API answers the date-format error. `recent()` sends them without a cursor; the N form answers one page (up to 30 details records), and the days form can answer hundreds of records at once. The `pub` route has the same forms (`/pub/25`, `/pub/7d`) for published articles; `PublishedResource.recent()` wraps them.
 - DOIs travel in the path unescaped upstream; a DOI with parentheses, such as `10.1371/journal.pone(1)`, breaks the route, so the clients percent-escape the DOI segment with `quote(..., safe="/")`.
 - The funder route accepts date ranges only (from 2025-04-10 on); `30d` answers the date-format error.

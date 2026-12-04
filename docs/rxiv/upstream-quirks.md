@@ -12,8 +12,8 @@ The API answers HTTP 200 for rejected requests and puts the reason in
 `messages[0].status`, for example `Both dates must be in yyyy-mm-dd format`
 or `funder value not found`. `check_status()` raises `APIError` with the
 request and response attached for those answers. Empty answers pass. The
-statuses `no posts found` and `no articles found for ...` mean that the answer
-has no records.
+statuses `no posts found`, `no articles found for ...`, and
+`DOI <doi> not recognizable` mean that the answer has no records.
 
 ## The recent forms take no cursor
 

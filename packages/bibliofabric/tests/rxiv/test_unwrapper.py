@@ -36,9 +36,10 @@ def test_check_status_passes_ok_in_any_capitalization():
         "no posts found",
         "no articles found",
         "no articles found for this DOI",
+        "DOI 10.1101/lm.054101.125 not recognizable",
     ],
 )
-def test_check_status_passes_the_no_found_family(status):
+def test_check_status_passes_empty_answer_statuses(status):
     check_status({"messages": [{"status": status}]})
 
 
@@ -48,6 +49,7 @@ def test_check_status_passes_the_no_found_family(status):
         "Both dates must be in yyyy-mm-dd format",
         "no such route",
         "No such server",
+        "server busy",
     ],
 )
 def test_check_status_raises_api_error(status):

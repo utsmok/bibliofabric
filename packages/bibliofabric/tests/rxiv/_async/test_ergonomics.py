@@ -93,3 +93,12 @@ async def test_published_by_doi_accepts_a_content_url(client, httpx_mock):
     httpx_mock.add_response(json=PUBS)
     await client.published.by_doi(f"https://www.medrxiv.org/content/{DOI}v1")
     assert last_url(httpx_mock) == f"{BASE}/pubs/medrxiv/{DOI}/na/json"
+
+
+async def test_published_by_doi_unknown_doi_raises_not_found(client, httpx_mock):
+    httpx_mock.add_response(
+        json={"messages": [{"status": "DOI 10.1101/lm.054101.125 not recognizable"}]}
+    )
+    with pytest.raises(NotFoundError):
+        await client.published.by_doi("10.1101/lm.054101.125")
+    assert last_url(httpx_mock) == f"{BASE}/pubs/biorxiv/10.1101/lm.054101.125/na/json"
