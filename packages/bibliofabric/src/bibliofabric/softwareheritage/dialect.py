@@ -5,7 +5,7 @@ dialect declares no paging parameters; every list route walks through
 ``_walk_pages`` with the next-page URL of the ``Link`` header as the cursor.
 """
 
-from bibliofabric import QueryDialect
+from bibliofabric import QueryDialect, ids
 
 #: Base URL of the Software Heritage archive Web API.
 SWH_API_BASE_URL = "https://archive.softwareheritage.org/api/1"
@@ -13,8 +13,9 @@ SWH_API_BASE_URL = "https://archive.softwareheritage.org/api/1"
 #: Path of the API health check, relative to the base URL.
 SWH_PING_PATH = "ping/"
 
-#: SWHID object types accepted by routes that take an object identifier.
-SWHID_TYPES = frozenset({"cnt", "dir", "rev", "rel", "snp"})
+#: SWHID object types accepted by routes that take an object identifier; the
+#: canonical set lives in :mod:`bibliofabric.ids` with the SWHID normalizer.
+SWHID_TYPES = ids.SWHID_TYPES
 
 #: Hash algorithms accepted by the content routes.
 HASH_TYPES = frozenset({"sha1", "sha1_git", "sha256", "blake2s256"})

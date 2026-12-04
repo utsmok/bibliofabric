@@ -6,9 +6,13 @@ from pydantic import BaseModel, Field, ValidationError as PydanticValidationErro
 from bibliofabric import ConfigurationError
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.ids import (
+    is_ark,
     is_doi,
     is_lei,
     is_raid,
+    is_spdx,
+    is_swhid,
+    normalize_ark,
     normalize_arxiv,
     normalize_doi,
     normalize_gnd,
@@ -21,6 +25,8 @@ from bibliofabric.ids import (
     normalize_pmid,
     normalize_raid,
     normalize_ror,
+    normalize_spdx,
+    normalize_swhid,
     normalize_viaf,
     normalize_wikidata_qid,
     strip_url_prefix,
@@ -172,6 +178,165 @@ def test_strip_url_prefix():
         strip_url_prefix("https://openalex.org/W1", ["https://openalex.org/"]) == "W1"
     )
     assert strip_url_prefix("W1", ["https://openalex.org/"]) == "W1"
+
+
+def test_normalize_ark():
+    # Spec examples and the two big resolvers; the canonical form drops the
+    # slash after the label, as the ARK normalization rules require.
+    assert normalize_ark("ark:/13030/tf5p30086k") == "ark:13030/tf5p30086k"
+    assert normalize_ark("ark:12345/x54.44") == "ark:12345/x54.44"
+    assert normalize_ark("https://n2t.net/ark:/12345/x54") == "ark:12345/x54"
+    assert normalize_ark("http://arks.org/ark:12345/x54/") == "ark:12345/x54"
+    # Any URL whose path carries the ARK after a slash works, like the spec's
+    # NMA rules.
+    assert (
+        normalize_ark("https://library.example.org/view/ark:/67531/metadc107835")
+        == "ark:67531/metadc107835"
+    )
+    # The label and the NAAN are lowercased; the Name keeps its case, because
+    # ARK names are case-sensitive.
+    assert normalize_ark("ARK:/12345/Xy9Z") == "ark:12345/Xy9Z"
+    assert normalize_ark("ark:/BCDFG/blade") == "ark:bcdfg/blade"
+    # Hyphens are lexically insignificant and disappear.
+    assert normalize_ark("ark:12345/x5-4-xz-321") == "ark:12345/x54xz321"
+    # %-escape pairs are uppercased, query strings and fragments disappear,
+    # structural runs collapse, and trailing structural characters go away.
+    assert normalize_ark("ark:12345/%2fx") == "ark:12345/%2Fx"
+    assert normalize_ark("https://n2t.net/ark:/12345/x?info") == "ark:12345/x"
+    assert normalize_ark("https://n2t.net/ark:/12345/x#info") == "ark:12345/x"
+    assert normalize_ark("ark:12345//x54") == "ark:12345/x54"
+    assert normalize_ark("ark:12345/x54.") == "ark:12345/x54"
+    # Values without an ``ark:`` label come back tidied but untouched.
+    assert normalize_ark("https://example.com/not-an-ark") == (
+        "https://example.com/not-an-ark"
+    )
+    assert normalize_ark("12345/x54") == "12345/x54"
+
+
+def test_is_ark():
+    assert is_ark("ark:12345/x54")
+    assert is_ark("ark:/13030/tf5p30086k")
+    assert is_ark("https://n2t.net/ark:/12345/fk4217")
+    assert is_ark("ark:99152/pk5432")
+    # The NAAN may use betanumeric letters, per the spec's NAAN alphabet.
+    assert is_ark("ark:bcdfghj/x1")
+    # Bad shapes: no Name, no NAAN, a vowel in the NAAN, a space in the Name,
+    # and text that only looks like it carries an ARK all fail.
+    assert not is_ark("ark:12345")
+    assert not is_ark("ark:/x")
+    assert not is_ark("ark:1a345/x")
+    assert not is_ark("ark:12345/x y")
+    assert not is_ark("shark:12345/x")
+    assert not is_ark("https://example.com/elsewhere")
+    # A Name made only of structural characters is not a Name.
+    assert not is_ark("ark:12345/./")
+    assert not is_ark("ark:12345//")
+    # Hyphens are removed, so a Name of only hyphens has nothing left.
+    assert not is_ark("ark:12345/--")
+
+
+def test_normalize_swhid():
+    core = "swh:1:cnt:4d99d2d18326621ccdd70f5ea66c2e2ac236ad8b"
+    assert normalize_swhid(core) == core
+    assert normalize_swhid(f"  {core} ") == core
+    assert normalize_swhid("SWH:1:CNT:4D99D2D18326621CCDD70F5EA66C2E2AC236AD8B") == core
+    assert normalize_swhid(f"https://archive.softwareheritage.org/{core}/") == core
+    # Qualifier values keep their case: only the core part is lowercased.
+    qualified = (
+        f"{core};origin=https://Example.org/repo.git"
+        ";visit=swh:1:snp:d7f1b9eb7ccb596c2622c4780febaa02549830f9"
+        ";anchor=swh:1:rev:2db189928c94d62a3b4757b3eec68f0a4d4113f0"
+        ";path=/Examples/SimpleFarm/simplefarm.ml;lines=9-15"
+    )
+    assert normalize_swhid(qualified) == qualified
+
+
+def test_is_swhid():
+    core = "swh:1:cnt:4d99d2d18326621ccdd70f5ea66c2e2ac236ad8b"
+    qualified = (
+        f"{core};origin=https://gitorious.org/ocamlp3l/ocamlp3l_cvs.git"
+        ";visit=swh:1:snp:d7f1b9eb7ccb596c2622c4780febaa02549830f9"
+        ";anchor=swh:1:rev:2db189928c94d62a3b4757b3eec68f0a4d4113f0"
+        ";path=/Examples/SimpleFarm/simplefarm.ml;lines=9-15"
+    )
+    assert is_swhid(core)
+    assert is_swhid(qualified)
+    assert is_swhid(f"https://archive.softwareheritage.org/{core}")
+    assert is_swhid(f"{core};lines=9")
+    assert is_swhid(f"{core};path=/doc/readme.md")
+    assert is_swhid(f"{core};bytes=154-315")
+    assert is_swhid(f"{core};bytes=7")
+    # Bad shapes: a short hash, non-hex digits, the origin type (no
+    # identifier of type ``ori`` is addressable), the wrong scheme version,
+    # an unknown qualifier key, a non-SWHID visit value, a relative path, a
+    # broken lines range, and an empty qualifier value all fail.
+    assert not is_swhid("swh:1:cnt:4d99")
+    assert not is_swhid("swh:1:cnt:" + "g" * 40)
+    assert not is_swhid("swh:1:ori:" + "0" * 40)
+    assert not is_swhid("swh:2:cnt:" + "0" * 40)
+    assert not is_swhid(f"{core};foo=bar")
+    assert not is_swhid(f"{core};visit=notaswhid")
+    assert not is_swhid(f"{core};path=Examples/x")
+    assert not is_swhid(f"{core};lines=9-1-5")
+    assert not is_swhid(f"{core};lines=x")
+    assert not is_swhid(f"{core};origin=")
+    assert not is_swhid("not a swhid")
+    # Qualifier rules from the spec: each qualifier at most once, ``visit``
+    # points at a snapshot, ``anchor`` points at a directory, revision,
+    # release, or snapshot, and a content carries at most one fragment
+    # qualifier, which non-content objects cannot carry at all.
+    assert not is_swhid(f"{core};origin=https://a;origin=https://b")
+    assert not is_swhid(f"{core};lines=9;lines=10")
+    assert not is_swhid(f"{core};lines=9;bytes=154-315")
+    assert not is_swhid(
+        f"{core};visit=swh:1:rev:2db189928c94d62a3b4757b3eec68f0a4d4113f0"
+    )
+    assert not is_swhid(
+        f"{core};anchor=swh:1:cnt:4d99d2d18326621ccdd70f5ea66c2e2ac236ad8b"
+    )
+    assert not is_swhid("swh:1:rev:2db189928c94d62a3b4757b3eec68f0a4d4113f0;lines=9")
+    assert not is_swhid("swh:1:rev:2db189928c94d62a3b4757b3eec68f0a4d4113f0;bytes=1-2")
+
+
+def test_normalize_spdx():
+    assert normalize_spdx("MIT") == "MIT"
+    assert normalize_spdx("  Apache-2.0  ") == "Apache-2.0"
+    # The operator keywords are uppercased; the ids keep their case, because
+    # the module does not ship the SPDX license list.
+    assert normalize_spdx("mit or apache-2.0") == "mit OR apache-2.0"
+    assert normalize_spdx("(mit and apache-2.0)") == "(mit AND apache-2.0)"
+    assert normalize_spdx("mit or apache-2.0 with classpath-exception-2.0") == (
+        "mit OR apache-2.0 WITH classpath-exception-2.0"
+    )
+    # Whitespace between tokens collapses; parentheses hug their terms.
+    assert normalize_spdx("MIT  OR   BSD-2-Clause") == "MIT OR BSD-2-Clause"
+    assert normalize_spdx("( MIT OR BSD-2-Clause )") == "(MIT OR BSD-2-Clause)"
+    assert normalize_spdx("LicenseRef-Mycustom-1.0") == "LicenseRef-Mycustom-1.0"
+    assert normalize_spdx("gpl-2.0+") == "gpl-2.0+"
+    # Invalid structure comes back stripped but otherwise untouched.
+    assert normalize_spdx("MIT OR") == "MIT OR"
+    assert normalize_spdx("not a license") == "not a license"
+
+
+def test_is_spdx():
+    assert is_spdx("MIT")
+    assert is_spdx("0BSD")
+    assert is_spdx("LicenseRef-Other-1.0")
+    assert is_spdx("MIT OR Apache-2.0")
+    assert is_spdx("(MIT OR GPL-2.0-only) WITH Classpath-exception-2.0")
+    assert is_spdx("LGPL-2.1+")
+    assert is_spdx("((MIT OR BSD-2-Clause) AND CC-BY-4.0)")
+    # Bad structures: dangling operators, unbalanced parentheses, ids without
+    # letters, unknown operators, and the empty string all fail.
+    assert not is_spdx("MIT OR")
+    assert not is_spdx("OR MIT")
+    assert not is_spdx("(MIT OR Apache-2.0")
+    assert not is_spdx("MIT OR Apache-2.0)")
+    assert not is_spdx("123")
+    assert not is_spdx("MIT XOR Apache-2.0")
+    assert not is_spdx("WITH MIT")
+    assert not is_spdx("MIT WITH")
+    assert not is_spdx("")
 
 
 @pytest.mark.parametrize(

@@ -133,6 +133,45 @@ _DOI_PATTERN = re.compile(r"^10\.\d{4,9}/\S+$")
 #: suffix of letters, digits, dots, underscores, and hyphens.
 _RAID_PATTERN = re.compile(r"\d+(?:\.\d+)+/[A-Za-z0-9][A-Za-z0-9._-]*")
 
+#: The NAAN alphabet of the ARK spec: digits and consonants without ``l``.
+_ARK_NAAN_CHARS = "bcdfghjkmnpqrstvwxz0123456789"
+
+#: A normalized ARK: the ``ark:`` label, a betanumeric NAAN, a slash, and a
+#: Name of ARK characters (letters, digits, ``=~*+@_$``, and the reserved
+#: ``% . /``).
+_ARK_PATTERN = re.compile(rf"ark:[{_ARK_NAAN_CHARS}]+/[A-Za-z0-9=~*+@_$%./]+")
+
+#: The ARK label, matched case-insensitively inside a received value.
+_ARK_LABEL_PATTERN = re.compile(r"ark:", re.IGNORECASE)
+
+#: Base URLs that serve a bare SWHID as their whole path.
+_SWHID_PREFIXES = (
+    "https://archive.softwareheritage.org/",
+    "http://archive.softwareheritage.org/",
+)
+
+#: A core SWHID: ``swh``, scheme version ``1``, one of the five object types,
+#: and the 40 hex digits of the object id.
+_SWHID_PATTERN = re.compile(r"swh:1:(?:cnt|dir|rel|rev|snp):[0-9a-f]{40}")
+
+#: A ``lines`` or ``bytes`` qualifier value: one number or a ``first-last`` range.
+_SWHID_LINES_PATTERN = re.compile(r"\d+(?:-\d+)?")
+
+#: Fragment qualifier keys of a full SWHID (SWHID v1).
+_SWHID_FRAGMENT_KEYS = frozenset({"lines", "bytes"})
+
+#: A ``visit`` qualifier value: a snapshot SWHID.
+_SWHID_SNAPSHOT_PATTERN = re.compile(r"swh:1:snp:[0-9a-f]{40}")
+
+#: An ``anchor`` qualifier value: a directory, revision, release, or snapshot SWHID.
+_SWHID_ANCHOR_PATTERN = re.compile(r"swh:1:(?:dir|rel|rev|snp):[0-9a-f]{40}")
+
+#: Object types of a core SWHID (SWHID v1).
+SWHID_TYPES = frozenset({"cnt", "dir", "rel", "rev", "snp"})
+
+#: Tokens of an SPDX license expression: parentheses or whitespace-free words.
+_SPDX_TOKEN_PATTERN = re.compile(r"\(|\)|[^\s()]+")
+
 
 def _compact(value: str) -> str:
     """Drop hyphens and spaces and uppercase, so an ``x`` check digit becomes ``X``."""
@@ -192,6 +231,139 @@ def _is_valid_lei_check(lei: str) -> bool:
         else:
             total = (total * 100 + ord(char) - ord("A") + 10) % 97
     return total == 1
+
+
+def _ark_label_index(value: str) -> int:
+    """Return the start of the first ``ark:`` label, ``-1`` without one.
+
+    The label counts when it opens the value or follows the ``/`` or ``=``
+    of a resolver URL, so the ``ark:`` inside ``shark:`` does not count.
+    """
+    match = _ARK_LABEL_PATTERN.search(value)
+    while match:
+        if match.start() == 0 or value[match.start() - 1] in "/=":
+            return match.start()
+        match = _ARK_LABEL_PATTERN.search(value, match.start() + 1)
+    return -1
+
+
+def _ark_uppercase_escapes(value: str) -> str:
+    """Uppercase the two characters after every ``%``, as the ARK spec says."""
+    out = []
+    index = 0
+    while index < len(value):
+        char = value[index]
+        if char == "%":
+            out.append(char)
+            out.extend(value[index + 1 : index + 3].upper())
+            index += 3
+        else:
+            out.append(char)
+            index += 1
+    return "".join(out)
+
+
+def _collapse_ark_structural(value: str) -> str:
+    """Collapse runs of the ARK structural characters ``/`` and ``.``."""
+    for pair in ("//", "./", "/.", ".."):
+        while pair in value:
+            value = value.replace(pair, pair[0])
+    return value
+
+
+def _is_ark_naan(value: str) -> bool:
+    """Whether ``value`` is a non-empty NAAN of betanumeric characters."""
+    return bool(value) and all(char.lower() in _ARK_NAAN_CHARS for char in value)
+
+
+def _are_valid_swhid_qualifiers(qualifiers: str, core: str) -> bool:
+    """Whether every ``;key=value`` segment is one of the six qualifiers.
+
+    Each qualifier appears at most once, ``visit`` points at a snapshot,
+    ``anchor`` points at a directory, revision, release, or snapshot, and
+    the fragment qualifiers ``lines`` and ``bytes`` are only valid on a
+    content, with at most one of them present.
+    """
+    seen: set[str] = set()
+    fragments = 0
+    object_type = core.split(":")[2]
+    for segment in qualifiers.split(";"):
+        key, eq, qualifier_value = segment.partition("=")
+        if not eq or not qualifier_value or key in seen:
+            return False
+        seen.add(key)
+        if key == "visit":
+            if not _SWHID_SNAPSHOT_PATTERN.fullmatch(qualifier_value):
+                return False
+        elif key == "anchor":
+            if not _SWHID_ANCHOR_PATTERN.fullmatch(qualifier_value):
+                return False
+        elif key == "path":
+            if not qualifier_value.startswith("/"):
+                return False
+        elif key in _SWHID_FRAGMENT_KEYS:
+            if object_type != "cnt" or not _SWHID_LINES_PATTERN.fullmatch(
+                qualifier_value
+            ):
+                return False
+            fragments += 1
+        elif key != "origin":
+            return False
+    return fragments <= 1
+
+
+def _is_spdx_atom(token: str) -> bool:
+    """Whether a token is one SPDX id: a listed id or a ``LicenseRef-`` id.
+
+    An id is ASCII letters, digits, dots, and hyphens with at least one
+    letter, so ``MIT``, ``0BSD``, and ``Apache-2.0`` pass and ``123`` fails.
+    The ``AND``, ``OR``, and ``WITH`` keywords are operators, never ids.
+    """
+    if token.upper() in ("AND", "OR", "WITH"):
+        return False
+    if token.startswith("LicenseRef-"):
+        token = token.removeprefix("LicenseRef-")
+    core = token.removesuffix("+")
+    return (
+        bool(core)
+        and any(char.isalpha() for char in core)
+        and all(char.isascii() and (char.isalnum() or char in ".-") for char in core)
+    )
+
+
+def _spdx_term(tokens: list[str], start: int) -> int | None:
+    """Parse one id or parenthesized group with its optional ``WITH`` tail.
+
+    Returns the index after the term, or ``None`` on a syntax error.
+    """
+    if start >= len(tokens):
+        return None
+    token = tokens[start]
+    if token == "(":
+        after = _spdx_expression(tokens, start + 1)
+        if after is None or after >= len(tokens) or tokens[after] != ")":
+            return None
+        after += 1
+    else:
+        if not _is_spdx_atom(token):
+            return None
+        after = start + 1
+    if after < len(tokens) and tokens[after].upper() == "WITH":
+        if after + 1 >= len(tokens) or not _is_spdx_atom(tokens[after + 1]):
+            return None
+        after += 2
+    return after
+
+
+def _spdx_expression(tokens: list[str], start: int) -> int | None:
+    """Parse ``term (AND term | OR term)*``; return the stop index or ``None``."""
+    after = _spdx_term(tokens, start)
+    while after is not None and after < len(tokens):
+        operator = tokens[after].upper()
+        if operator not in ("AND", "OR"):
+            break
+        after = _spdx_term(tokens, after + 1)
+    return after
 
 
 def strip_url_prefix(value: str, prefixes: Iterable[str]) -> str:
@@ -371,10 +543,128 @@ def normalize_viaf(value: str) -> str:
     return str(int(stripped)) if _is_ascii_digits(stripped) else stripped
 
 
+def normalize_ark(value: str) -> str:
+    """Return the ARK in the normalized ``ark:NAAN/Name`` form (``ark:13030/tf5p30086k``).
+
+    Accepts the ``ark:/`` spelling, ``n2t.net`` and ``arks.org`` resolver
+    URLs, and any URL whose path carries the ARK after a slash. Per the ARK
+    normalization rules: hyphens disappear, the label and the NAAN are
+    lowercased, ``%``-escape pairs are uppercased, runs of ``/`` and ``.``
+    collapse, a trailing ``/`` or ``.`` disappears, and the Name keeps its
+    case, because ARK names are case-sensitive.
+    """
+    stripped = _tidy(value.strip())
+    index = _ark_label_index(stripped)
+    if index == -1:
+        return stripped
+    candidate = stripped[index + len("ark:") :]
+    candidate = candidate.removeprefix("/")
+    candidate = candidate.replace("-", "")
+    candidate = _ark_uppercase_escapes(candidate)
+    naan, _, name = candidate.partition("/")
+    if not _is_ark_naan(naan) or not name:
+        return stripped
+    naan, _, name = _collapse_ark_structural(f"{naan}/{name}").partition("/")
+    name = name.rstrip("/.")
+    if not name:
+        return stripped
+    return f"ark:{naan.lower()}/{name}"
+
+
+def is_ark(value: str) -> bool:
+    """Whether the value is a well-formed ARK (``ark:NAAN/Name``).
+
+    A well-formed ARK has a betanumeric NAAN, a slash, and a Name of ARK
+    characters with at least one non-structural character; resolver URLs and
+    the ``ark:/`` spelling normalize first.
+    """
+    normalized = normalize_ark(value)
+    if not _ARK_PATTERN.fullmatch(normalized):
+        return False
+    name = normalized.partition("/")[2]
+    return any(char not in "/." for char in name)
+
+
+def normalize_swhid(value: str) -> str:
+    """Return the SWHID with its core part lowercased (``swh:1:cnt:...``).
+
+    Accepts ``archive.softwareheritage.org`` URLs in either scheme; the
+    ``#fragment`` and ``?query`` of such a URL disappear with the core part.
+    Qualifiers are preserved: origin URLs and paths are case-sensitive, so
+    only the ``swh:1:<type>:<hash>`` part is lowercased.
+    """
+    stripped = strip_url_prefix(value.strip(), _SWHID_PREFIXES)
+    core, has_qualifiers, qualifiers = stripped.partition(";")
+    core = _tidy(core).lower()
+    if not has_qualifiers:
+        return core
+    return f"{core};{';'.join(part.strip() for part in qualifiers.split(';'))}"
+
+
+def is_swhid(value: str) -> bool:
+    """Whether the value is a valid SWHID (SWHID v1).
+
+    A valid SWHID has a core ``swh:1:<type>:<hash>`` with 40 lowercase hex
+    digits and optional ``;key=value`` qualifiers whose keys are ``origin``,
+    ``visit``, ``anchor``, ``path``, ``lines``, and ``bytes``. Each qualifier
+    appears at most once, ``visit`` points at a snapshot, ``anchor`` points
+    at a directory, revision, release, or snapshot, and the fragment
+    qualifiers ``lines`` and ``bytes`` are only valid on a content, with at
+    most one of them present.
+    """
+    normalized = normalize_swhid(value)
+    core, has_qualifiers, qualifiers = normalized.partition(";")
+    if not _SWHID_PATTERN.fullmatch(core):
+        return False
+    return not has_qualifiers or _are_valid_swhid_qualifiers(qualifiers, core)
+
+
+def normalize_spdx(value: str) -> str:
+    """Return the SPDX expression with ``AND``, ``OR``, and ``WITH`` uppercased.
+
+    Whitespace between tokens collapses to single spaces and parentheses hug
+    their terms (``(MIT OR Apache-2.0)``). License ids keep their case:
+    checking their spelling against the SPDX license list would need the full
+    list (about 700 entries), which this module does not ship, so only the
+    expression structure is validated and normalized.
+    """
+    stripped = value.strip()
+    tokens = _SPDX_TOKEN_PATTERN.findall(stripped)
+    if _spdx_expression(tokens, 0) != len(tokens):
+        return stripped
+    out = ""
+    for raw_token in tokens:
+        operator = raw_token.upper()
+        token = operator if operator in ("AND", "OR", "WITH") else raw_token
+        if token == "(":
+            out += " (" if out else "("
+        elif token == ")":
+            out += ")"
+        else:
+            out += token if not out or out.endswith("(") else f" {token}"
+    return out
+
+
+def is_spdx(value: str) -> bool:
+    """Whether the value is a structurally valid SPDX license expression.
+
+    A valid expression is ids (``MIT``, ``LicenseRef-...``, a trailing ``+``)
+    joined by ``AND`` and ``OR``, with optional ``WITH`` exception ids and
+    balanced parentheses. Ids are not checked against the SPDX license list.
+    """
+    tokens = _SPDX_TOKEN_PATTERN.findall(value)
+    return _spdx_expression(tokens, 0) == len(tokens)
+
+
 __all__ = [
+    "SWHID_TYPES",
+    "is_ark",
     "is_doi",
     "is_lei",
     "is_raid",
+    "is_spdx",
+    "is_swhid",
+    "normalize_ark",
     "normalize_arxiv",
     "normalize_doi",
     "normalize_gnd",
@@ -385,7 +675,10 @@ __all__ = [
     "normalize_orcid",
     "normalize_pmcid",
     "normalize_pmid",
+    "normalize_raid",
     "normalize_ror",
+    "normalize_spdx",
+    "normalize_swhid",
     "normalize_viaf",
     "normalize_wikidata_qid",
     "strip_url_prefix",

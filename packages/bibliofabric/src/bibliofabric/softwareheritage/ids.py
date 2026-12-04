@@ -3,9 +3,7 @@
 from urllib.parse import quote
 
 from bibliofabric.exceptions import ConfigurationError
-
-_CORE_SWHID_PARTS = 4
-"""Namespace, scheme version, type, and hash of a core SWHID."""
+from bibliofabric.ids import is_swhid, normalize_swhid
 
 
 def swhid_path(swhid: str) -> str:
@@ -24,18 +22,19 @@ def object_hash(value: str) -> str:
     """Return the raw hex hash of a SWHID, or the value when it is a bare hash.
 
     Routes that take a ``sha1_git`` answer the hash form; ``swh:1:rev:<hex>``
-    and qualified variants are reduced to ``<hex>`` here.
+    and qualified variants are reduced to ``<hex>`` here. The shape is
+    validated by the core SWHID normalizer, so a malformed SWHID raises.
     """
     stripped = value.strip()
     if not stripped:
         raise ConfigurationError("The object id must be a non-empty string.")
-    if stripped.startswith("swh:1:"):
-        parts = stripped.split(";")[0].split(":")
-        if len(parts) != _CORE_SWHID_PARTS:
+    if stripped.lower().startswith("swh:1:"):
+        normalized = normalize_swhid(stripped)
+        if not is_swhid(normalized):
             raise ConfigurationError(
                 f"Not a core SWHID: {stripped!r}. Expected swh:1:<type>:<hash>."
             )
-        return parts[3]
+        return normalized.partition(";")[0].split(":")[3]
     return stripped
 
 

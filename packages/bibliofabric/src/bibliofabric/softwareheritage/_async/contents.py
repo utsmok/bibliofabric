@@ -8,10 +8,9 @@ from bibliofabric import unsupported_operation
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import HASH_TYPES
+from ..ids import object_hash
 from ..models import Content, Filetype, Language, License
 from .resources import SoftwareHeritageResource
-
-_SWHID_PARTS = 4
 
 
 def _content_query(id: str) -> str:
@@ -24,12 +23,7 @@ def _content_query(id: str) -> str:
     if not stripped:
         raise ConfigurationError("The content id must be a non-empty string.")
     if stripped.startswith("swh:1:cnt:"):
-        parts = stripped.split(";")[0].split(":")
-        if len(parts) != _SWHID_PARTS or not parts[3]:
-            raise ConfigurationError(
-                f"Not a content SWHID: {stripped!r}. Expected swh:1:cnt:<hash>."
-            )
-        return f"sha1_git:{quote(parts[3], safe='')}"
+        return f"sha1_git:{quote(object_hash(stripped), safe='')}"
     hash_type, _, hash_value = stripped.partition(":")
     if not hash_value:
         return quote(stripped, safe="")

@@ -9,7 +9,7 @@ from bibliofabric import OnError, Page, unsupported_operation
 from bibliofabric._sync.resources import _walk_pages
 from bibliofabric.exceptions import ConfigurationError, ValidationError
 
-from ..ids import swhid_path
+from ..ids import object_hash
 from ..models import Branch, Snapshot
 from .resources import SoftwareHeritageSyncResource
 
@@ -34,8 +34,8 @@ class SnapshotsSyncResource(SoftwareHeritageSyncResource[Snapshot]):
     def _item_path(self, id: str | int) -> str:
         """Return the snapshot path for a snapshot SWHID or raw id."""
         value = str(id).strip()
-        if value.startswith("swh:1:snp:"):
-            return f"snapshot/{swhid_path(value.split(':')[-1])}/"
+        if value.startswith("swh:1:"):
+            return f"snapshot/{object_hash(value)}/"
         return f"snapshot/{quote(value, safe='')}/"
 
     @override

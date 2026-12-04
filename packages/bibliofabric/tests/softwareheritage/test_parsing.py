@@ -2,12 +2,17 @@
 
 from datetime import datetime
 
+import pytest
+
+from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.softwareheritage import (
     ArchiveStats,
     Branch,
     OriginSummary,
     OriginVisit,
     Snapshot,
+    object_hash,
+    swhid_path,
 )
 
 from .conftest import load_fixture
@@ -58,3 +63,32 @@ async def test_archive_stats_validates_the_counters():
     stats = ArchiveStats.model_validate(load_fixture("stat_counters.json")["body"])
     assert stats.skipped_content == 835825
     assert stats.origin_visit == 2081101695
+
+
+def test_object_hash_reduces_swhids_and_passes_bare_hashes_through():
+    hash_value = "dcb2d732994e615aab0777bfe625bd1f07e486ac"
+    assert object_hash(f"swh:1:rev:{hash_value}") == hash_value
+    # Uppercase hex arrives lowercased; qualifiers are stripped.
+    assert object_hash(f"SWH:1:REV:{hash_value.upper()}") == hash_value
+    assert (
+        object_hash(f"swh:1:dir:{hash_value};origin=https://example.org/repo")
+        == hash_value
+    )
+    assert object_hash(hash_value) == hash_value
+    with pytest.raises(ConfigurationError):
+        object_hash("swh:1:rev:not-a-hash")
+    with pytest.raises(ConfigurationError):
+        object_hash("swh:1:ori:" + "0" * 40)
+    with pytest.raises(ConfigurationError):
+        object_hash("")
+    with pytest.raises(ConfigurationError):
+        swhid_path("  ")
+
+
+def test_swhid_path_quotes_spaces_but_keeps_swhid_punctuation():
+    # ``quote`` keeps only ``:``, ``;``, and ``=`` raw, so spaces and the
+    # slashes of an origin URL arrive escaped.
+    assert swhid_path("swh:1:cnt:abc def") == "swh:1:cnt:abc%20def"
+    assert swhid_path("swh:1:cnt:abc;origin=https://example.org") == (
+        "swh:1:cnt:abc;origin=https:%2F%2Fexample.org"
+    )
