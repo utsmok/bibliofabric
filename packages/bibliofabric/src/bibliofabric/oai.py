@@ -2,8 +2,10 @@
 
 The metadata payload of an OAI record depends on the metadata prefix
 (``oai_dc``, ``marcxml``, ...), so :attr:`OaiRecord.metadata` keeps the raw
-XML string of the metadata element plus the prefix and its namespace;
-modeling every metadata schema is out of scope. The harvester client lives
+XML string of the metadata element plus the prefix and its namespace, and
+:attr:`OaiRecord.dublin_core` carries the typed parse when the prefix is
+``oai_dc``, the one prefix every OAI-PMH repository must serve. Modeling
+the other metadata schemas is out of scope. The harvester client lives
 in :mod:`bibliofabric._async.oai` (with a generated sync twin).
 """
 
@@ -22,6 +24,26 @@ EMPTY_ERROR_CODES = frozenset({"noRecordsMatch", "noSetHierarchy"})
 
 #: Error codes that mean "this identifier does not exist".
 NOT_FOUND_ERROR_CODES = frozenset({"idDoesNotExist"})
+
+#: The 15 Dublin Core elements of an ``oai_dc`` payload, in schema order.
+#: Each element is optional and repeatable.
+DC_ELEMENTS: tuple[str, ...] = (
+    "title",
+    "creator",
+    "subject",
+    "description",
+    "publisher",
+    "contributor",
+    "date",
+    "type",
+    "format",
+    "identifier",
+    "source",
+    "language",
+    "relation",
+    "coverage",
+    "rights",
+)
 
 
 class OaiResumptionToken(BaseModel):
@@ -51,12 +73,42 @@ class OaiHeader(BaseModel):
         return self.status == "deleted"
 
 
+class OaiDublinCore(BaseModel):
+    """The typed ``oai_dc`` payload of one OAI record.
+
+    Every one of the 15 Dublin Core elements is optional and repeatable, so
+    each field is a list of strings in document order; an element the
+    payload omits answers an empty list. The parser matches the Dublin Core
+    element names and ignores attributes such as ``xml:lang`` and elements
+    outside the 15 names.
+    """
+
+    title: SafeList[str] = []
+    creator: SafeList[str] = []
+    subject: SafeList[str] = []
+    description: SafeList[str] = []
+    publisher: SafeList[str] = []
+    contributor: SafeList[str] = []
+    date: SafeList[str] = []
+    type: SafeList[str] = []
+    format: SafeList[str] = []
+    identifier: SafeList[str] = []
+    source: SafeList[str] = []
+    language: SafeList[str] = []
+    relation: SafeList[str] = []
+    coverage: SafeList[str] = []
+    rights: SafeList[str] = []
+
+
 class OaiRecord(BaseModel):
     """One OAI-PMH record.
 
     ``metadata`` is the raw XML string of the metadata element, tagged with
     the ``metadata_prefix`` that produced it and the namespace URI of that
     prefix. ``about`` holds the raw XML strings of the ``about`` elements.
+    ``dublin_core`` is the typed parse of that metadata when the prefix is
+    ``oai_dc``; for every other prefix it stays ``None`` and ``metadata``
+    carries the raw XML.
     """
 
     header: OaiHeader | None = None
@@ -64,6 +116,7 @@ class OaiRecord(BaseModel):
     about: SafeList[str] = []
     metadata_prefix: str | None = None
     metadata_namespace: str | None = None
+    dublin_core: OaiDublinCore | None = None
 
     model_config = {"extra": "allow"}
 
@@ -236,6 +289,18 @@ def _header(element: ElementTree.Element) -> OaiHeader:
     )
 
 
+def _dublin_core(element: ElementTree.Element) -> OaiDublinCore:
+    """Parse an ``oai_dc:dc`` element into an :class:`OaiDublinCore`."""
+    values: dict[str, list[str]] = {name: [] for name in DC_ELEMENTS}
+    for child in element.iter():
+        name = child.tag.rpartition("}")[2]
+        if name in values:
+            text = (child.text or "").strip()
+            if text:
+                values[name].append(text)
+    return OaiDublinCore(**values)
+
+
 def _record(element: ElementTree.Element, metadata_prefix: str) -> OaiRecord:
     header_el = element.find(f"{OAI_NAMESPACE}header")
     metadata_el = element.find(f"{OAI_NAMESPACE}metadata")
@@ -248,6 +313,9 @@ def _record(element: ElementTree.Element, metadata_prefix: str) -> OaiRecord:
         ElementTree.tostring(item, encoding="unicode")
         for item in element.findall(f"{OAI_NAMESPACE}about")
     ]
+    dublin_core = None
+    if metadata_prefix == "oai_dc" and metadata_el is not None and len(metadata_el):
+        dublin_core = _dublin_core(metadata_el[0])
     return OaiRecord(
         header=_header(header_el) if header_el is not None else None,
         metadata=(
@@ -258,6 +326,7 @@ def _record(element: ElementTree.Element, metadata_prefix: str) -> OaiRecord:
         about=about,
         metadata_prefix=metadata_prefix,
         metadata_namespace=namespace,
+        dublin_core=dublin_core,
     )
 
 
@@ -280,9 +349,11 @@ def _int(value: str | None) -> int | None:
 
 
 __all__ = [
+    "DC_ELEMENTS",
     "EMPTY_ERROR_CODES",
     "NOT_FOUND_ERROR_CODES",
     "OAI_NAMESPACE",
+    "OaiDublinCore",
     "OaiFormats",
     "OaiHeader",
     "OaiIdentify",

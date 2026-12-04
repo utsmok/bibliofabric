@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-12-04T15:28:49Z</responseDate>
+    <request verb="GetRecord" identifier="oai:arXiv.org:2005.14165v4" metadataPrefix="oai_dc">https://oaipmh.arxiv.org/oai</request>
+    <GetRecord>
+        <record>
+            <header>
+                <identifier>oai:arXiv.org:2005.14165</identifier>
+                <datestamp>2020-07-24</datestamp>
+                <setSpec>cs:cs:CL</setSpec>
+            </header>
+            <metadata>
+                <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ https://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+                    <dc:title>Language Models are Few-Shot Learners</dc:title>
+                    <dc:creator>Brown, Tom B.</dc:creator>
+                    <dc:creator>Mann, Benjamin</dc:creator>
+                    <dc:creator>Ryder, Nick</dc:creator>
+                    <dc:subject>Computation and Language</dc:subject>
+                    <dc:description>Recent work has demonstrated substantial gains on many NLP tasks and benchmarks by pre-training on a large corpus of text followed by fine-tuning on a specific task.</dc:description>
+                    <dc:description>40+32 pages</dc:description>
+                    <dc:date>2020-05-28</dc:date>
+                    <dc:date>2020-07-22</dc:date>
+                    <dc:type>text</dc:type>
+                    <dc:identifier>https://arxiv.org/abs/2005.14165</dc:identifier>
+                    <dc:identifier>http://arxiv.org/abs/2005.14165</dc:identifier>
+                </oai_dc:dc>
+            </metadata>
+        </record>
+    </GetRecord>
+</OAI-PMH>

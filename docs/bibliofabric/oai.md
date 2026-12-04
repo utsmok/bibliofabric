@@ -66,7 +66,26 @@ dialect: `metadata_prefix="oai_dc"`, and the set selector is `oai_set`.
 
 `OaiRecord.metadata` keeps the raw XML string of the metadata element
 together with the `metadata_prefix` that produced it and the namespace
-URI of that prefix; modeling every metadata schema is out of scope.
+URI of that prefix. With `metadata_prefix="oai_dc"`, the one prefix every
+OAI-PMH repository must serve, the record also carries `dublin_core`, a
+typed `OaiDublinCore` parse of that payload: each of the 15 Dublin Core
+elements is a list of strings in document order, and an element the
+payload omits answers an empty list. Records under any other prefix keep
+`dublin_core` as `None`, and attributes such as `xml:lang` are not kept.
+
+```python
+answer = await client.oai.get_record("oai:arXiv.org:2005.14165v4")
+dc = answer.record.dublin_core
+print(dc.title)
+print(dc.creator[:3])
+print(dc.date)
+```
+
+```text
+Language Models are Few-Shot Learners
+['Brown, Tom B.', 'Mann, Benjamin', 'Ryder, Nick']
+['2020-05-28', '2020-07-22']
+```
 
 ## The resumption token walk
 

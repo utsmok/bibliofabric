@@ -15,7 +15,7 @@ bibliofabric.arxiv is an async + generated-sync Python client for the arXiv API.
 | `dialect.py` | `ARXIV_*` constants (base URL, page size limits, `ARXIV_BATCH_SIZE`, `ARXIV_ITERATE_PAGE_SIZE`), `ARXIV_QUERY_DIALECT`, and `parse_sort` (aliases `submitted_date`, `updated`, `updated_date`; orders `asc`/`desc`) |
 | `config.py` | `ArxivSettings` (`ARXIV_` prefix), 1/3 request per second, concurrency 1 |
 
-`QueryResource` subclasses `Resource[ArxivEntry]`; because the API answers XML and pages by a `start` offset, it overrides the fetch layer to parse the Atom feed and builds `Page` objects itself. `iterate()` validates entry by entry instead of re-yielding a list, because the generated sync twin would otherwise trip ruff's `UP028`.
+`QueryResource` subclasses `Resource[ArxivEntry]`; because the API answers XML and pages by a `start` offset, it overrides the fetch layer to parse the Atom feed and builds `Page` objects itself. `iterate()` validates entry by entry instead of re-yielding a list, because the generated sync twin would otherwise trip ruff's `UP028`. With `metadataPrefix="oai_dc"` each OAI record also carries the typed `OaiRecord.dublin_core` parse from the shared core; other prefixes stay raw XML.
 
 ## Upstream facts
 

@@ -5,6 +5,7 @@ from datetime import date, datetime
 import pytest
 
 from bibliofabric import APIError, ConfigurationError, NotFoundError, ValidationError
+from bibliofabric.rxiv import Preprint
 
 from ..conftest import envelope, load_fixture
 
@@ -361,3 +362,80 @@ async def test_statistics_routes(client, httpx_mock):
     assert monthly
     with pytest.raises(ConfigurationError):
         await client.statistics.content("d")
+
+
+async def test_download_jats_fetches_the_url_of_a_preprint(client, httpx_mock):
+    httpx_mock.add_response(text="<article>JATS</article>")
+    preprint = Preprint(
+        doi="10.1101/339747",
+        version="1",
+        jatsxml="https://www.biorxiv.org/content/early/2018/06/05/339747.source.xml",
+    )
+    text = await client.details.download_jats(preprint)
+    assert text == "<article>JATS</article>"
+    request = httpx_mock.get_requests()[0]
+    assert (
+        str(request.url)
+        == "https://www.biorxiv.org/content/early/2018/06/05/339747.source.xml"
+    )
+    assert request.headers["Accept"] == "application/xml"
+
+
+async def test_download_jats_resolves_a_doi_first(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("details_doi.json"))
+    httpx_mock.add_response(text="<article/>")
+    text = await client.details.download_jats("10.1101/339747")
+    assert text == "<article/>"
+    urls = [str(request.url) for request in httpx_mock.get_requests()]
+    assert urls[0] == f"{BASE}/details/biorxiv/10.1101/339747/na/json"
+    # Without a version the newest version answers.
+    assert (
+        urls[1] == "https://www.biorxiv.org/content/early/2019/05/10/339747.source.xml"
+    )
+
+
+async def test_download_jats_version_picks_one_version(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("details_doi.json"))
+    httpx_mock.add_response(text="<article/>")
+    await client.details.download_jats("10.1101/339747", version=1)
+    assert (
+        str(httpx_mock.get_requests()[1].url)
+        == "https://www.biorxiv.org/content/early/2018/06/05/339747.source.xml"
+    )
+
+
+async def test_download_jats_unknown_version_raises(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("details_doi.json"))
+    with pytest.raises(NotFoundError):
+        await client.details.download_jats("10.1101/339747", version="9")
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_download_jats_without_a_url_raises(client, httpx_mock):
+    preprint = Preprint(doi="10.1101/1", version="1", jatsxml="NA")
+    with pytest.raises(ConfigurationError):
+        await client.details.download_jats(preprint)
+    assert httpx_mock.get_requests() == []
+
+
+async def test_download_jats_follows_redirects(client, httpx_mock):
+    httpx_mock.add_response(
+        url="https://www.biorxiv.org/content/early/2019/05/10/339747.source.xml",
+        status_code=301,
+        headers={
+            "Location": "https://www.biorxiv.org/content/biorxiv/early/"
+            "2019/05/10/339747.source.xml"
+        },
+    )
+    httpx_mock.add_response(
+        url="https://www.biorxiv.org/content/biorxiv/early/2019/05/10/"
+        "339747.source.xml",
+        text="<article/>",
+    )
+    preprint = Preprint(
+        doi="10.1101/339747",
+        version="4",
+        jatsxml="https://www.biorxiv.org/content/early/2019/05/10/339747.source.xml",
+    )
+    text = await client.details.download_jats(preprint)
+    assert text == "<article/>"

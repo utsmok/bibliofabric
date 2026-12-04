@@ -275,6 +275,62 @@ class DetailsResource(_RoutesResource):
             raise NotFoundError(f"No {segment} preprint with DOI {doi!r}.")
         return versions
 
+    async def download_jats(
+        self,
+        preprint: Preprint | str,
+        *,
+        server: str | None = None,
+        version: str | int | None = None,
+    ) -> str:
+        """Return the JATS XML source of one preprint version as text.
+
+        ``preprint`` accepts a :class:`Preprint` (its ``jatsxml`` URL is
+        fetched) or a DOI in the forms :meth:`by_doi` accepts. The DOI form
+        resolves the preprint through the ``details`` route first. For the
+        DOI form, ``server`` names the server of a bare DOI (``biorxiv`` by
+        default) and ``version`` picks one version when the preprint has
+        several, newest by default; both arguments are ignored for a
+        :class:`Preprint`, which names its own URL and version. Redirects
+        are followed, because the content host redirects its
+        ``content/early`` paths.
+
+        Raises:
+            ConfigurationError: The record carries no usable ``jatsxml``
+                URL.
+            NotFoundError: The DOI is unknown, or ``version`` names a
+                version the API does not report.
+        """
+        if isinstance(preprint, Preprint):
+            record = preprint
+        else:
+            versions = await self.by_doi(preprint, server=server)
+            record = versions[-1]
+            if version is not None:
+                wanted = str(version)
+                for candidate in versions:
+                    if candidate.version == wanted:
+                        record = candidate
+                        break
+                else:
+                    raise NotFoundError(
+                        f"No version {wanted} of preprint {preprint!r}; the "
+                        f"API reports versions "
+                        f"{[item.version for item in versions]}."
+                    )
+        url = (record.jatsxml or "").strip()
+        if not url or url.lower() in {"na", "n/a"}:
+            raise ConfigurationError(
+                f"The preprint carries no jatsxml URL "
+                f"(DOI {record.doi!r}, version {record.version!r})."
+            )
+        response = await self._client.request(
+            "GET",
+            url,
+            headers={"Accept": "application/xml"},
+            follow_redirects=True,
+        )
+        return response.text
+
     async def search(
         self,
         start: date | str,

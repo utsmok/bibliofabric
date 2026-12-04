@@ -88,7 +88,7 @@ There are no server-side filters or `select`, because the API has one query stri
 
 ## OAI-PMH
 
-arXiv also serves an [OAI-PMH 2.0](https://info.arxiv.org/help/oa/index.html) endpoint on a separate host, `https://oaipmh.arxiv.org/oai`. `client.oai` is the shared [core harvester](../bibliofabric/oai.md) mounted on that endpoint: it answers `Identify`, `ListMetadataFormats`, `ListSets`, `ListIdentifiers`, `ListRecords`, and `GetRecord`, and the iterators follow resumption tokens. Requests carry `metadataPrefix="arXiv"` (the full arXiv metadata; `oai_dc` is also served) and share the rate budget with `client.query`, so the two hosts together still pace at one request every three seconds. The OAI host receives no Atom `Accept` header:
+arXiv also serves an [OAI-PMH 2.0](https://info.arxiv.org/help/oa/index.html) endpoint on a separate host, `https://oaipmh.arxiv.org/oai`. `client.oai` is the shared [core harvester](../bibliofabric/oai.md) mounted on that endpoint: it answers `Identify`, `ListMetadataFormats`, `ListSets`, `ListIdentifiers`, `ListRecords`, and `GetRecord`, and the iterators follow resumption tokens. Requests carry `metadataPrefix="arXiv"` (the full arXiv metadata; `oai_dc` is also served, and then each record also carries the typed `OaiRecord.dublin_core` parse) and share the rate budget with `client.query`, so the two hosts together still pace at one request every three seconds. The OAI host receives no Atom `Accept` header:
 
 ```python
 answer = await client.oai.get_record("oai:arXiv.org:1706.03762", "arXiv")
@@ -97,6 +97,20 @@ print(answer.record.metadata_prefix)
 
 ```text
 arXiv
+```
+
+With `oai_dc` the record also carries the typed `dublin_core` parse:
+
+```python
+answer = await client.oai.get_record("oai:arXiv.org:2005.14165v4", "oai_dc")
+dc = answer.record.dublin_core
+print(dc.title)
+print(dc.creator[:3])
+```
+
+```text
+Language Models are Few-Shot Learners
+['Brown, Tom B.', 'Mann, Benjamin', 'Ryder, Nick']
 ```
 
 ## Examples

@@ -76,7 +76,7 @@ These routes page by an offset in the path, so they do not use the generic `sear
 
 | Attribute | Returns | Methods |
 |---|---|---|
-| `client.details` | `Preprint` | `by_doi(doi, server=)`, `search(start, end, server=, cursor=, category=)`, `iterate(...)`, `collect(...)`, `first(...)`, `count(...)`, `recent(server, posts= or days=, category=)` |
+| `client.details` | `Preprint` | `by_doi(doi, server=)`, `search(start, end, server=, cursor=, category=)`, `iterate(...)`, `collect(...)`, `first(...)`, `count(...)`, `recent(server, posts= or days=, category=)`, `download_jats(preprint, server=, version=)` |
 | `client.published` | `PublishedArticle` | `by_doi(doi, server=)`, `search(start, end, server=, cursor=)`, `iterate(...)`, `collect(...)`, `first(...)`, `count(...)`, `search_by_publisher(prefix, start, end, cursor=)`, `iterate_by_publisher(...)`, `search_biorxiv(start, end, cursor=)`, `iterate_biorxiv(...)`, `recent(posts= or days=)` |
 | `client.funders` | `Preprint` | `search(ror_id, start, end, server=, cursor=, category=)`, `iterate(...)`, `collect(...)`, `first(...)`, `count(...)` |
 | `client.statistics` | `ContentStatistic` / `UsageStatistic` | `content(interval)`, `usage(server, interval)` |
@@ -96,6 +96,7 @@ Each script states its run command in its docstring.
 ## Next
 
 - [Preprint details](usage/details.md): versions by DOI and posts by date window.
+- [JATS XML](usage/jats.md): the article source of one version.
 - [Published articles](usage/published.md): the preprint-to-journal links.
 - [Funders and statistics](usage/funders.md): funding declarations and the monthly counts.
 - [Upstream quirks](upstream-quirks.md): where the live API behaves strangely.

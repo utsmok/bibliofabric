@@ -90,11 +90,16 @@ oai:zenodo.org:17703052 2025-12-16T15:13:04Z
 ```python
 answer = await client.oai.get_record("oai:zenodo.org:24378467", "oai_dc")
 print(len(answer.record.metadata), "characters of metadata")
+dc = answer.record.dublin_core
+print(dc.title, dc.creator, dc.date)
 ```
 
 ```text
 10616 characters of metadata
+['ROR data release'] ['DataCite'] ['2026-11-19']
 ```
+
+Records under a prefix other than `oai_dc`, for example `datacite`, carry no `dublin_core`; their metadata stays the raw XML string. The typed parse is described on the [core OAI-PMH page](../../bibliofabric/oai.md).
 
 ## Error behavior
 

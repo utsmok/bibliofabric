@@ -315,3 +315,56 @@ async def test_empty_metadata_prefix_raises_without_request(resource, httpx_mock
     with pytest.raises(ConfigurationError):
         await resource.list_records("  ", resumption_token="tok")
     assert httpx_mock.get_requests() == []
+
+
+async def test_get_record_parses_oai_dc_into_dublin_core(resource, httpx_mock):
+    """With the ``oai_dc`` prefix the record also carries the typed parse."""
+    httpx_mock.add_response(text=load_text("oai_dc_get_record_arxiv.xml"))
+    answer = await resource.get_record("oai:arXiv.org:2005.14165v4", "oai_dc")
+    record = answer.record
+    assert record is not None
+    dc = record.dublin_core
+    assert dc is not None
+    assert dc.title == ["Language Models are Few-Shot Learners"]
+    assert dc.creator == ["Brown, Tom B.", "Mann, Benjamin", "Ryder, Nick"]
+    assert dc.date == ["2020-05-28", "2020-07-22"]
+    assert dc.description == [
+        "Recent work has demonstrated substantial gains on many NLP tasks and "
+        "benchmarks by pre-training on a large corpus of text followed by "
+        "fine-tuning on a specific task.",
+        "40+32 pages",
+    ]
+    assert dc.identifier == [
+        "https://arxiv.org/abs/2005.14165",
+        "http://arxiv.org/abs/2005.14165",
+    ]
+    assert dc.subject == ["Computation and Language"]
+    assert dc.type == ["text"]
+    # The elements the payload omits answer empty lists.
+    assert dc.publisher == []
+    assert dc.rights == []
+    # The raw XML stays available next to the typed parse.
+    assert record.metadata is not None and "<dc:title>" in record.metadata
+    assert record.metadata_prefix == "oai_dc"
+
+
+async def test_list_records_parses_oai_dc_into_dublin_core(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_get_record.xml"))
+    answer = await resource.get_record("oai:zenodo.org:24378467", "oai_dc")
+    record = answer.record
+    assert record is not None
+    dc = record.dublin_core
+    assert dc is not None
+    assert dc.title == ["ROR data release"]
+    assert dc.creator == ["DataCite"]
+    assert dc.date == ["2026-11-19"]
+
+
+async def test_other_prefixes_keep_raw_metadata_only(resource, httpx_mock):
+    """A metadata payload under another prefix is not parsed as Dublin Core."""
+    httpx_mock.add_response(text=load_text("oai_records_page1.xml"))
+    page = await resource.list_records("oai_datacite4")
+    record = page.records[0]
+    assert record.dublin_core is None
+    assert record.metadata is not None and "oai_datacite" in record.metadata
+    assert record.metadata_prefix == "oai_datacite4"
