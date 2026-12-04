@@ -22,7 +22,10 @@ src/bibliofabric/openaire/
                         # ResearchProductsResource exposes relations(),
                         # iterate_relations(), and relation_types() over LinksResource;
                         # LinksResource.get/exists/batch_get raise ConfigurationError
-                        # (relation records carry no id; use relations())
+                        # (relation records carry no id; use relations());
+                        # ScholixResource routes link_provider queries to V2 and
+                        # rejects date filters; DOI-shaped source_pid/target_pid
+                        # normalize to the bare DOI before the request
   _sync/                # Generated sync twins (scripts/unasync.py; never edit by hand)
     client.py           # OpenAireSyncClient(BaseApiSyncClient)
     resources.py        # GraphSyncResource and the other XSyncResource twins

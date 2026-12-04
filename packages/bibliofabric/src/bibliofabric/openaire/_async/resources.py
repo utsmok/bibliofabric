@@ -520,6 +520,24 @@ class _ScholixLinks(Resource[ScholixRelationship]):
     dialect = SCHOLIX_DIALECT
     batch_size = 0
 
+    def _build_filter_params(
+        self, filters: BaseModel | Mapping[str, Any] | None
+    ) -> dict[str, str]:
+        """Serialize filters and normalize DOI-shaped ``sourcePid``/``targetPid``.
+
+        Scholexplorer matches PIDs as literal strings, so a DOI resolver URL
+        or ``doi:`` prefix matches nothing. Model filters arrive here already
+        dumped by alias and dict filters use the same camelCase keys, so both
+        input forms normalize in this one place. Non-DOI pids (PMIDs,
+        handles, other URLs) pass through unchanged.
+        """
+        params = super()._build_filter_params(filters)
+        for key in ("sourcePid", "targetPid"):
+            value = params.get(key)
+            if value is not None and is_doi(value):
+                params[key] = normalize_doi(value)
+        return params
+
 
 class _ScholixV3Links(_ScholixLinks):
     """``/v3/Links``."""

@@ -57,6 +57,61 @@ async def test_dict_filters_supported_on_scholix(httpx_mock, client):
     assert params_of(request)["linkProvider"] == "OpenCitations"
 
 
+async def test_doi_pids_normalized_before_send(httpx_mock, client):
+    bare = "10.5281/zenodo.3509134"
+    cases = [
+        (
+            ScholixFilters(source_pid="https://doi.org/10.5281/zenodo.3509134"),
+            "sourcePid",
+            "/v3/Links",
+        ),
+        (
+            ScholixFilters(source_pid="doi:10.5281/ZENODO.3509134"),
+            "sourcePid",
+            "/v3/Links",
+        ),
+        (
+            ScholixFilters(target_pid="https://doi.org/10.5281/zenodo.3509134"),
+            "targetPid",
+            "/v3/Links",
+        ),
+        (
+            ScholixFilters(target_pid="doi:10.5281/zenodo.3509134"),
+            "targetPid",
+            "/v3/Links",
+        ),
+        ({"sourcePid": "doi:10.5281/zenodo.3509134"}, "sourcePid", "/v3/Links"),
+        ({"targetPid": "doi:10.5281/zenodo.3509134"}, "targetPid", "/v3/Links"),
+        (
+            ScholixFilters(
+                source_pid="https://doi.org/10.5281/zenodo.3509134",
+                link_provider="Crossref",
+            ),
+            "sourcePid",
+            "/v2/Links",
+        ),
+    ]
+    for filters, _key, _path in cases:
+        httpx_mock.add_response(**json_response(load("scholix_page.json")))
+        await client.scholix.search(filters)
+    requests = httpx_mock.get_requests()
+    assert len(requests) == len(cases)
+    for (_filters, key, path), request in zip(cases, requests, strict=True):
+        assert request.url.path == path
+        assert params_of(request)[key] == bare
+
+
+async def test_non_doi_pids_pass_through(httpx_mock, client):
+    pids = ("35652342", "21.15109/DESC0002906")
+    for pid in pids:
+        httpx_mock.add_response(**json_response(load("scholix_page.json")))
+        await client.scholix.search(ScholixFilters(source_pid=pid))
+    requests = httpx_mock.get_requests()
+    assert len(requests) == len(pids)
+    for pid, request in zip(pids, requests, strict=True):
+        assert params_of(request)["sourcePid"] == pid
+
+
 async def test_links_and_scholix_fail_fast_on_unsupported_core_params(
     httpx_mock, client
 ):

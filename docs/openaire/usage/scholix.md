@@ -34,7 +34,7 @@ for link in page.results:
   IsRelatedTo | Nanometre-scale thermometry in a living cell -> Chemical Functionalization of Nanodiamonds: Opportunities and Challenges Ahead
 ```
 
-The API requires one of `source_pid`, `target_pid`, `source_publisher`, `target_publisher`, `source_type`, or `target_type`; a bare query returns HTTP 400. `iterate()` walks every matching link at 99 per page; page sizes of 100 or more silently return 10 results (see [upstream quirks](../upstream-quirks.md)).
+The API requires one of `source_pid`, `target_pid`, `source_publisher`, `target_publisher`, `source_type`, or `target_type`; a bare query returns HTTP 400. DOI resolver URLs and `doi:` prefixes in `source_pid` and `target_pid` are normalized to the bare DOI before the request; non-DOI pids (PMIDs, handles, other URLs) pass through unchanged. `iterate()` walks every matching link at 99 per page; page sizes of 100 or more silently return 10 results (see [upstream quirks](../upstream-quirks.md)).
 
 ## Versions
 

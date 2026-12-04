@@ -32,6 +32,14 @@ OpenAire enforces all three caps client-side (`GRAPH_DIALECT.max_page_size = 100
   by `link_publication_date` client-side instead, or query Graph V4 research
   products with `from_publication_date` / `to_publication_date`.
 
+## Scholexplorer matches PIDs literally
+
+`/v3/Links` and `/v2/Links` compare `sourcePid` and `targetPid` values as
+literal strings, so a DOI resolver URL (`https://doi.org/10.5281/...`) or a
+`doi:` prefix matches nothing while the bare DOI matches. The client
+normalizes DOI-shaped `source_pid` and `target_pid` values to the bare DOI
+before the request; non-DOI pids (PMIDs, handles) pass through unchanged.
+
 ## Facet totals are uneven
 
 The V4 facet aggregation reports counts per value together with a header
