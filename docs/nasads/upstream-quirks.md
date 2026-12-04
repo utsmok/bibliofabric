@@ -16,7 +16,10 @@ was built without a token.
 - Quotas are daily and per endpoint, reported in `X-RateLimit-Limit`,
   `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; the reset timestamp is
   midnight UTC. The documented search example carries a 5,000-per-day
-  limit; the bigquery route allows about 100 requests per day.
+  limit; the bigquery route allows about 100 requests per day. The client
+  enforces both sides: `window_limits` caps each class per fixed 24-hour
+  window, and the quota header hook holds the class until the reset the
+  headers report.
 - The status code 499 appears in the OpenAPI document for "server too
   busy". Standard HTTP reserves 499; treat any 4xx or 5xx as retryable
   infrastructure noise rather than a query problem.
@@ -69,16 +72,53 @@ was built without a token.
   bibcode. `rss` additionally takes a second path segment for its link
   variant, which the client does not expose.
 
+## Metrics
+
+- The metrics answer keys contain spaces (`basic stats`, `number of
+  papers`); the client maps every key onto a snake_case field through a
+  pydantic alias. A section is present only when the request's `types` list
+  asked for its type; omitting `types` returns all sections, and the GET
+  single-bibcode route returns the basic, citation, and histogram sections
+  only. Unverified.
+- Every metrics answer names the bibcodes the service could not find in
+  `skipped bibcodes`, so a request can succeed while returning no data for
+  part of the list.
+- The `timeseries` type returns per-year values for each indicator. The
+  `/metrics/detail` route returns per-bibcode, year-by-year counts; the
+  client does not wrap it.
+
+## Libraries
+
+- The list route answers `{"count", "libraries"}`; the read-one route
+  answers `{"metadata", "documents", "solr", "updates"}`, where `documents`
+  is a plain list of bibcodes and `solr` is the answer of the Solr bigquery
+  validation. The read-one route defaults to `rows=20`, `sort=date desc`,
+  and `fl=bibcode`; `raw=true` bypasses the validation and returns the
+  stored bibcodes unchanged. Unverified.
+- A public library is read through the same `libraries/{library_id}` route
+  by any authenticated user; the published biblib service registers no
+  separate public route. Checked against the `biblib-service` source, which
+  grants read access to a library when its `public` flag is true.
+
+## Stored queries
+
+- `POST /vault/query` stores a query and answers with its `qid`; the GET
+  routes then read the stored query and execute it. Executing answers with
+  the same Solr envelope as the search API, and the `jsonobj` request
+  header replaces parts of the stored query parameters.
+- `numfound` on a stored query is current only right after the query was
+  stored or executed.
+
 ## Routes outside this client
 
 - `search/qtree` returns the parsed query tree; `search/tvrh` serves the
   table of contents view. Neither is wrapped.
 - The PDF link gateway lives on the `ui.adsabs.harvard.edu` host, not on
   the API host, and redirects to arXiv or publisher sites.
-- The metrics, libraries (biblib), stored-search (vault), author
-  affiliation, citation helper, journals, objects, reference parsing,
-  resolver, and visualization services are separate route families on the
-  same host; none is wrapped.
+- The author affiliation, citation helper, journals, objects, reference
+  parsing, resolver, graphics, classic import (harbour), orcid,
+  visualization, and myADS notification services are separate route
+  families on the same host; none is wrapped.
 - `search/tokens` is named on the help page but absent from every published
   OpenAPI document. The client sends only the `q` parameter and models the
   answer permissively. Unverified.

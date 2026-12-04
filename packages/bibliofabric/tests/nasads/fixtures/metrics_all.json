@@ -1,0 +1,193 @@
+{
+ "basic stats": {
+  "number of papers": 2,
+  "normalized paper count": 1.629,
+  "median number of reads": 3.5,
+  "average number of reads": 5.5,
+  "recent number of reads": 4,
+  "total number of reads": 11,
+  "normalized number of reads": 8.285,
+  "median number of downloads": 1.0,
+  "average number of downloads": 2.0,
+  "recent number of downloads": 1,
+  "total number of downloads": 4,
+  "normalized number of downloads": 3.011
+ },
+ "basic stats refereed": {
+  "number of papers": 2,
+  "normalized paper count": 1.629,
+  "median number of reads": 3.5,
+  "average number of reads": 5.5,
+  "recent number of reads": 4,
+  "total number of reads": 11,
+  "normalized number of reads": 8.285,
+  "median number of downloads": 1.0,
+  "average number of downloads": 2.0,
+  "recent number of downloads": 1,
+  "total number of downloads": 4,
+  "normalized number of downloads": 3.011
+ },
+ "citation stats": {
+  "number of citing papers": 1553,
+  "median number of citations": 28.0,
+  "average number of citations": 776.5,
+  "total number of citations": 1553,
+  "normalized number of citations": 1193.0,
+  "median number of refereed citations": 28.0,
+  "average number of refereed citations": 712.5,
+  "total number of refereed citations": 1425,
+  "normalized number of refereed citations": 1096.0,
+  "number of self-citations": 22,
+  "self-citations": [
+   "2003ApJS..148..175S"
+  ]
+ },
+ "citation stats refereed": {
+  "number of citing papers": 1425,
+  "median number of citations": 28.0,
+  "average number of citations": 712.5,
+  "total number of citations": 1425,
+  "normalized number of citations": 1096.0,
+  "median number of refereed citations": 28.0,
+  "average number of refereed citations": 712.5,
+  "total number of refereed citations": 1425,
+  "normalized number of refereed citations": 1096.0,
+  "number of self-citations": 18,
+  "self-citations": [
+   "2003ApJS..148..175S"
+  ]
+ },
+ "indicators": {
+  "g": 125.0,
+  "h": 2,
+  "i10": 2,
+  "i100": 0,
+  "m": 0.06,
+  "read10": 8.285,
+  "riq": 5,
+  "tori": 1.25
+ },
+ "indicators refereed": {
+  "g": 125.0,
+  "h": 2,
+  "i10": 2,
+  "i100": 0,
+  "m": 0.06,
+  "read10": 8.285,
+  "riq": 5,
+  "tori": 1.25
+ },
+ "histograms": {
+  "publications": {
+   "all publications": {
+    "2003": 1,
+    "2007": 1
+   },
+   "refereed publications": {
+    "2003": 1,
+    "2007": 1
+   },
+   "all publications normalized": {
+    "2003": 0.831,
+    "2007": 0.798
+   },
+   "refereed publications normalized": {
+    "2003": 0.831,
+    "2007": 0.798
+   }
+  },
+  "reads": {
+   "all reads": {
+    "2003": 4,
+    "2007": 7
+   },
+   "refereed reads": {
+    "2003": 4,
+    "2007": 7
+   },
+   "all reads normalized": {
+    "2003": 3.325,
+    "2007": 4.96
+   },
+   "refereed reads normalized": {
+    "2003": 3.325,
+    "2007": 4.96
+   }
+  },
+  "downloads": {
+   "all downloads": {
+    "2003": 3,
+    "2007": 1
+   },
+   "refereed downloads": {
+    "2003": 3,
+    "2007": 1
+   },
+   "all downloads normalized": {
+    "2003": 2.494,
+    "2007": 0.709
+   },
+   "refereed downloads normalized": {
+    "2003": 2.494,
+    "2007": 0.709
+   }
+  },
+  "citations": {
+   "refereed to refereed": {
+    "2004": 51,
+    "2008": 88
+   },
+   "nonrefereed to refereed": {
+    "2004": 14
+   },
+   "refereed to nonrefereed": {
+    "2005": 2
+   },
+   "nonrefereed to nonrefereed": {},
+   "refereed to refereed normalized": {
+    "2004": 49.2,
+    "2008": 87.1
+   },
+   "nonrefereed to refereed normalized": {
+    "2004": 13.5
+   },
+   "refereed to nonrefereed normalized": {
+    "2005": 1.9
+   },
+   "nonrefereed to nonrefereed normalized": {}
+  }
+ },
+ "time series": {
+  "g": {
+   "2003": 6.2,
+   "2007": 61.5
+  },
+  "h": {
+   "2003": 1,
+   "2007": 2
+  },
+  "i10": {
+   "2007": 1,
+   "2012": 2
+  },
+  "i100": {},
+  "m": {
+   "2003": 0.03,
+   "2007": 0.1
+  },
+  "read10": {
+   "2013": 4.1,
+   "2023": 8.285
+  },
+  "riq": {
+   "2007": 5
+  },
+  "tori": {
+   "2007": 0.9,
+   "2015": 1.25
+  }
+ },
+ "skipped bibcodes": [
+  "1999ApJ...511..115W"
+ ]
+}

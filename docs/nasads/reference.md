@@ -16,6 +16,9 @@ Generated from the source with mkdocstrings.
         - records
         - tokens
         - exports
+        - metrics
+        - libraries
+        - vault
         - request
 
 ## Sync client
@@ -28,10 +31,14 @@ Generated from the source with mkdocstrings.
         - records
         - tokens
         - exports
+        - metrics
+        - libraries
+        - vault
         - request
 
 The sync twins of the resource clients are exported from the package root
-(`RecordsSyncResource`, `TokensSyncResource`, `ExportsSyncResource`). They
+(`RecordsSyncResource`, `TokensSyncResource`, `ExportsSyncResource`,
+`MetricsSyncResource`, `LibrariesSyncResource`, `VaultSyncResource`). They
 mirror the async resource clients method for method.
 
 ## Settings
@@ -78,6 +85,30 @@ Only class-specific members are shown here; `records.exists` and
         - custom
         - single
 
+::: bibliofabric.nasads.MetricsResource
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - compute
+        - get
+
+::: bibliofabric.nasads.LibrariesResource
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - list
+        - get
+
+::: bibliofabric.nasads.VaultResource
+    options:
+      heading_level: 3
+      show_source: false
+      members:
+        - get
+        - execute
+
 ## Filter models
 
 The filter model dumps into one `fq` entry per set field and allows extra
@@ -123,6 +154,56 @@ fields.
       show_source: false
 
 ::: bibliofabric.nasads.models.ExportResult
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.MetricsResponse
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.MetricsStats
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.MetricsCitationStats
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.MetricsIndicators
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.MetricsHistograms
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.Library
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.LibraryList
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.LibraryContents
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.LibraryUpdates
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.nasads.models.StoredQuery
     options:
       heading_level: 3
       show_source: false

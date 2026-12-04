@@ -1,0 +1,24 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "QTime": 7,
+  "params": {
+   "wt": "json"
+  }
+ },
+ "response": {
+  "numFound": 9,
+  "start": 0,
+  "docs": [
+   {
+    "id": "10690723"
+   },
+   {
+    "id": "11057363"
+   },
+   {
+    "id": "10564749"
+   }
+  ]
+ }
+}

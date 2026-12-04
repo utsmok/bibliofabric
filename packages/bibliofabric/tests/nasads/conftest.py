@@ -1,8 +1,11 @@
 """Shared fixtures and payload builders used by both test variants.
 
-The search and export payloads are trimmed from the recorded responses
-published in the ADS developer documentation (the `adsabs-dev-api`
-notebooks and OpenAPI examples). No fixture came from a live call.
+The search, export, metrics, libraries, and vault payloads are documentation
+samples: trimmed from the recorded responses published in the ADS developer
+documentation (the `adsabs-dev-api` notebooks and the OpenAPI service files
+`metrics.yaml`, `biblib.yaml`, and `vault.yaml`), with illustrative values
+where the documentation names keys but not numbers. No fixture came from a
+live call.
 
 Settings are built with every relevant field explicit (and ``_env_file=None``)
 so the suite never depends on the developer's shell or ``.env``. The variant

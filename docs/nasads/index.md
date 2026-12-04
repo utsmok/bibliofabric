@@ -4,7 +4,7 @@ title: "NASA ADS"
 
 # NASA ADS
 
-The NASA ADS client (`bibliofabric.nasads`) searches the [NASA Astrophysics Data System](https://ui.adsabs.harvard.edu/) and exports records as citation formats: keyword and bibcode searches over 30 years of astronomy and physics literature, list queries through `search/bigquery`, query tokenization, and BibTeX, AASTeX, RIS, and XML exports. Every call returns typed Pydantic models, and the client paces itself inside the ADS daily quotas. Install bibliofabric first if you have not ([setup](../guide/setup.md)). An async client and a generated sync twin share the same API.
+The NASA ADS client (`bibliofabric.nasads`) searches the [NASA Astrophysics Data System](https://ui.adsabs.harvard.edu/) and exports records as citation formats: keyword and bibcode searches over 30 years of astronomy and physics literature, list queries through `search/bigquery`, query tokenization, BibTeX, AASTeX, RIS, and XML exports, citation metrics for a bibcode list, and read access to your ADS libraries and stored queries. Every call returns typed Pydantic models, and the client paces itself at one request per second, caps search at 5,000 requests per day and bigquery at about 100 per day, and waits out the daily quota resets that ADS reports in its response headers. Install bibliofabric first if you have not ([setup](../guide/setup.md)). An async client and a generated sync twin share the same API.
 
 ## Verification status
 
@@ -18,7 +18,7 @@ Every route needs a token. Get one at [ui.adsabs.harvard.edu/user/settings/token
 export NASADS_API_TOKEN="your-token"
 ```
 
-The token travels as an `Authorization: Bearer` header on every request. ADS meters daily quotas per endpoint and reports them in the `X-RateLimit-*` response headers, reset at midnight UTC; the bigquery route allows about 100 requests per day. The client sends at most 1 request per second on one connection by default (`NASADS_MAX_REQUESTS_PER_SECOND`, `NASADS_MAX_CONCURRENCY`).
+The token travels as an `Authorization: Bearer` header on every request. ADS meters daily quotas per endpoint and reports them in the `X-RateLimit-*` response headers, reset at midnight UTC; the bigquery route allows about 100 requests per day. The client sends at most 1 request per second on one connection by default (`NASADS_MAX_REQUESTS_PER_SECOND`, `NASADS_MAX_CONCURRENCY`), caps the search class at 5,000 requests per 24-hour window and the bigquery class at about 100 (`NASADS_WINDOW_LIMITS`), and, when a response reports no remaining quota, holds that endpoint's requests until the reported reset. `NASADS_QUOTA_EXCEEDED=raise` refuses to wait and raises `QuotaExhaustedError` instead; `NASADS_MAX_QUOTA_WAIT` (default 3600 seconds) bounds the wait under either setting.
 
 The client refuses to start without a token.
 
@@ -105,6 +105,10 @@ print([token.value for token in analysis.tokens])
 ## Exports
 
 `exports.export()` covers the tagged, LaTeX, and XML formats (`bibtex`, `aastex`, `ris`, `dcxml`, and more); `exports.csl()` and `exports.custom()` cover the two formats with extra required fields; `exports.single()` fetches one bibcode through the GET route. See [reference](reference.md).
+
+## Metrics, libraries, and stored queries
+
+`metrics.compute()` aggregates citations, reads, downloads, and indicators for a bibcode list, and `metrics.get()` reads the single-bibcode route; see [metrics](metrics.md). `libraries.list()` and `libraries.get()` are the read routes of the biblib service, including public libraries; see [libraries](libraries.md). `vault.get()` and `vault.execute()` read and run a query that a `POST /vault/query` call stored under a query id; see [stored queries](stored-queries.md). The client sends none of the write routes of these services.
 
 ## Reference
 

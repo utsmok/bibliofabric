@@ -230,3 +230,100 @@ async def test_tokens_parse_sends_only_the_query(client, httpx_mock):
 async def test_export_rejects_oversized_lists(client):
     with pytest.raises(ConfigurationError):
         await client.exports.export(["x"] * 2001)
+
+
+async def test_metrics_compute_posts_bibcodes_and_options(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("metrics_basic.json"))
+    await client.metrics.compute(
+        ["2003ApJS..148..175S", "2007ApJS..170..377S"],
+        types=["basic"],
+    )
+    request = last_request(httpx_mock)
+    assert request.method == "POST"
+    assert request.url.path == "/v1/metrics"
+    assert json.loads(request.read()) == {
+        "bibcodes": ["2003ApJS..148..175S", "2007ApJS..170..377S"],
+        "types": ["basic"],
+    }
+
+
+async def test_metrics_histograms_narrows_the_groups(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("metrics_histograms.json"))
+    await client.metrics.compute(
+        ["2003ApJS..148..175S", "2007ApJS..170..377S"],
+        types=["histograms"],
+        histograms=["citations"],
+    )
+    body = json.loads(last_request(httpx_mock).read())
+    assert body["histograms"] == ["citations"]
+    assert body["types"] == ["histograms"]
+
+
+async def test_metrics_get_reads_the_single_bibcode_route(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("metrics_single.json"))
+    await client.metrics.get("2003ApJS..148..175S")
+    request = last_request(httpx_mock)
+    assert request.method == "GET"
+    assert request.url.path == "/v1/metrics/2003ApJS..148..175S"
+
+
+async def test_libraries_list_sends_paging_and_sort(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("libraries_list.json"))
+    await client.libraries.list(start=0, rows=11, sort="date_created", order="asc")
+    request = last_request(httpx_mock)
+    assert request.url.path == "/v1/biblib/libraries"
+    assert dict(request.url.params) == {
+        "start": "0",
+        "rows": "11",
+        "sort": "date_created",
+        "order": "asc",
+    }
+
+
+async def test_library_get_sends_document_paging_params(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("library_documents.json"))
+    await client.libraries.get(
+        "Z7cCXDXQRC2HxB8CA8uu2g",
+        start=25,
+        rows=10,
+        sort="date desc",
+        select=["bibcode", "title"],
+        raw=False,
+        notes=True,
+    )
+    request = last_request(httpx_mock)
+    assert request.url.path == "/v1/biblib/libraries/Z7cCXDXQRC2HxB8CA8uu2g"
+    assert dict(request.url.params) == {
+        "start": "25",
+        "rows": "10",
+        "sort": "date desc",
+        "fl": "bibcode,title",
+        "raw": "false",
+        "notes": "true",
+    }
+
+
+async def test_vault_get_reads_the_stored_query_route(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("vault_stored_query.json"))
+    await client.vault.get("dcd173130bbbbb957eafd866baf38b2c")
+    request = last_request(httpx_mock)
+    assert request.url.path == "/v1/vault/query/dcd173130bbbbb957eafd866baf38b2c"
+
+
+async def test_vault_execute_runs_the_stored_query_route(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("vault_execute.json"))
+    await client.vault.execute("dcd173130bbbbb957eafd866baf38b2c")
+    request = last_request(httpx_mock)
+    assert (
+        request.url.path == "/v1/vault/execute_query/dcd173130bbbbb957eafd866baf38b2c"
+    )
+    assert "jsonobj" not in request.headers
+
+
+async def test_vault_execute_sends_the_jsonobj_override_header(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("vault_execute.json"))
+    await client.vault.execute(
+        "dcd173130bbbbb957eafd866baf38b2c", override={"rows": 25, "sort": "date desc"}
+    )
+    header = last_request(httpx_mock).headers["jsonobj"]
+    assert json.loads(header) == {"rows": 25, "sort": "date desc"}

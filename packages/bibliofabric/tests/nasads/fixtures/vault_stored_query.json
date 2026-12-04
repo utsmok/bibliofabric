@@ -1,0 +1,5 @@
+{
+ "numfound": 9,
+ "qid": "dcd173130bbbbb957eafd866baf38b2c",
+ "query": "{\"query\": \"fq=%7B%21bitset%7D&q=%2A%3A%2A\", \"bigquery\": \"bibcode\\n2015ASPC..495..400G\\n2015IAUGA..2257982A\\n2015IAUGA..2257768A\\n2015IAUGA..2257639R\\n2015ASPC..492..208G\\n2015ASPC..492..204F\\n2015ASPC..492..189A\\n2015ASPC..492..150T\\n2015ASPC..492...85E\"}"
+}

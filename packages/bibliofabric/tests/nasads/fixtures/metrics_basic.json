@@ -1,0 +1,31 @@
+{
+ "basic stats": {
+  "number of papers": 2,
+  "normalized paper count": 1.629,
+  "median number of reads": 3.5,
+  "average number of reads": 5.5,
+  "recent number of reads": 4,
+  "total number of reads": 11,
+  "normalized number of reads": 8.285,
+  "median number of downloads": 1.0,
+  "average number of downloads": 2.0,
+  "recent number of downloads": 1,
+  "total number of downloads": 4,
+  "normalized number of downloads": 3.011
+ },
+ "basic stats refereed": {
+  "number of papers": 2,
+  "normalized paper count": 1.629,
+  "median number of reads": 3.5,
+  "average number of reads": 5.5,
+  "recent number of reads": 4,
+  "total number of reads": 11,
+  "normalized number of reads": 8.285,
+  "median number of downloads": 1.0,
+  "average number of downloads": 2.0,
+  "recent number of downloads": 1,
+  "total number of downloads": 4,
+  "normalized number of downloads": 3.011
+ },
+ "skipped bibcodes": []
+}

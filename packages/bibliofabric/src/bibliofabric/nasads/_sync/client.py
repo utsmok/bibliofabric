@@ -7,6 +7,7 @@ twin ``NasAdsSyncClient`` from this module."""
 
 import logging
 from functools import cached_property
+from typing import ClassVar
 
 import httpx
 from pydantic import SecretStr
@@ -20,8 +21,11 @@ from ..config import NasAdsSettings
 from ..dialect import NASADS_API_BASE_URL
 from ..unwrapper import NasAdsUnwrapper
 from .exports import ExportsSyncResource
+from .libraries import LibrariesSyncResource
+from .metrics import MetricsSyncResource
 from .records import RecordsSyncResource
 from .tokens import TokensSyncResource
+from .vault import VaultSyncResource
 
 logger = logging.getLogger(__name__)
 
@@ -55,10 +59,22 @@ class NasAdsSyncClient(BaseApiSyncClient):
     """Client for the NASA ADS Developer API.
 
     The client paces itself at one request per second on one connection by
-    default, inside the per-endpoint daily quotas ADS reports in the
-    ``X-RateLimit-*`` response headers. Every route needs a token; see
-    :class:`bibliofabric.nasads.config.NasAdsSettings`.
+    default. It routes ``search/query`` requests into the ``"search"`` rate
+    class and ``search/bigquery`` requests into ``"bigquery"``, caps those
+    classes at their documented daily quotas (5,000 and about 100 requests
+    per day), and gates further sends of a class on the ``X-RateLimit-*``
+    headers until the reset ADS reports (midnight UTC). Every route needs a
+    token; see :class:`bibliofabric.nasads.config.NasAdsSettings` and the
+    ``quota_exceeded`` and ``max_quota_wait`` settings for the wait-or-raise
+    choice.
     """
+
+    quota_headers: ClassVar[tuple[str, str, str] | None] = (
+        "X-RateLimit-Limit",
+        "X-RateLimit-Remaining",
+        "X-RateLimit-Reset",
+    )
+    quota_reset_epoch: ClassVar[bool] = True
 
     def __init__(
         self,
@@ -97,6 +113,20 @@ class NasAdsSyncClient(BaseApiSyncClient):
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
 
+    def _rate_class(self, request: httpx.Request) -> str:
+        """Route requests into the per-endpoint classes the daily quotas use.
+
+        ``search/query`` carries the daily search quota and ``search/bigquery``
+        the bigquery quota; every other route stays in the ``"default"``
+        class, paced at the uniform one request per second.
+        """
+        path = request.url.path
+        if path.endswith("search/bigquery"):
+            return "bigquery"
+        if path.endswith("search/query"):
+            return "search"
+        return "default"
+
     @cached_property
     def records(self) -> RecordsSyncResource:
         """The bibliographic record search resource."""
@@ -111,6 +141,21 @@ class NasAdsSyncClient(BaseApiSyncClient):
     def exports(self) -> ExportsSyncResource:
         """The citation format export resource."""
         return ExportsSyncResource(self)
+
+    @cached_property
+    def metrics(self) -> MetricsSyncResource:
+        """The citation metrics resource."""
+        return MetricsSyncResource(self)
+
+    @cached_property
+    def libraries(self) -> LibrariesSyncResource:
+        """The libraries (biblib) read resource."""
+        return LibrariesSyncResource(self)
+
+    @cached_property
+    def vault(self) -> VaultSyncResource:
+        """The stored-query (vault) read resource."""
+        return VaultSyncResource(self)
 
 
 __all__ = ["NasAdsSyncClient"]

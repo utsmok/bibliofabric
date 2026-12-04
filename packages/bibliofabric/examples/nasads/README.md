@@ -7,6 +7,8 @@ the repository root:
 ```bash
 uv run python packages/bibliofabric/examples/nasads/quickstart.py
 uv run python packages/bibliofabric/examples/nasads/export_records.py
+uv run python packages/bibliofabric/examples/nasads/metrics.py
+uv run python packages/bibliofabric/examples/nasads/libraries.py
 ```
 
 Get a token at https://ui.adsabs.harvard.edu/user/settings/token. ADS meters

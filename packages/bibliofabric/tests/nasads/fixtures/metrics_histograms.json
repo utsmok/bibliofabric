@@ -1,0 +1,29 @@
+{
+ "histograms": {
+  "citations": {
+   "refereed to refereed": {
+    "2004": 51,
+    "2008": 88
+   },
+   "nonrefereed to refereed": {
+    "2004": 14
+   },
+   "refereed to nonrefereed": {
+    "2005": 2
+   },
+   "nonrefereed to nonrefereed": {},
+   "refereed to refereed normalized": {
+    "2004": 49.2,
+    "2008": 87.1
+   },
+   "nonrefereed to refereed normalized": {
+    "2004": 13.5
+   },
+   "refereed to nonrefereed normalized": {
+    "2005": 1.9
+   },
+   "nonrefereed to nonrefereed normalized": {}
+  }
+ },
+ "skipped bibcodes": []
+}
