@@ -11,6 +11,7 @@ from urllib.parse import parse_qs
 
 import httpx
 import pytest
+import tenacity
 
 from bibliofabric import (
     APIError,
@@ -27,6 +28,7 @@ from bibliofabric import (
     validate_model,
 )
 from bibliofabric._async import _concurrency
+from bibliofabric._async.client import _RetryAfterWait
 from bibliofabric.auth import (
     ClientCredentialsAuth,
     HeaderAuth,
@@ -147,8 +149,56 @@ async def test_retry_after_header_honored(httpx_mock, make_client):
     assert time.monotonic() - started >= 0.08
 
 
-async def test_retry_after_http_date_capped(httpx_mock, make_client):
+async def test_retry_after_exceeding_max_retry_wait_is_honored(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        status_code=429,
+        headers={"Retry-After": "0.3"},
+        json={},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/works", json={"results": [], "total": 0})
+    client = make_client(settings=FakeSettings(max_retries=1, max_retry_wait=0.05))
+    started = time.monotonic()
+    response = await client.request("GET", "works")
+    assert response.status_code == 200
+    assert time.monotonic() - started >= 0.25
+
+
+def _retry_wait_state(exception: BaseException) -> tenacity.RetryCallState:
+    retrying = tenacity.Retrying(stop=tenacity.stop_after_attempt(1))
+    state = tenacity.RetryCallState(retrying, None, (), {})
+    state.set_exception((type(exception), exception, exception.__traceback__))
+    return state
+
+
+def test_retry_wait_honors_retry_after_seconds_uncapped():
+    request = httpx.Request("GET", f"{BASE_URL}/works")
+    response = httpx.Response(429, headers={"Retry-After": "300"}, request=request)
+    error = RateLimitError("limited", response=response)
+    wait = _RetryAfterWait(max_retry_wait=60.0)
+    assert wait(_retry_wait_state(error)) == 300.0
+
+
+def test_retry_wait_honors_http_date_uncapped():
     future = datetime.now(UTC) + timedelta(seconds=60)
+    request = httpx.Request("GET", f"{BASE_URL}/dated")
+    response = httpx.Response(
+        503,
+        headers={"Retry-After": format_datetime(future, usegmt=True)},
+        request=request,
+    )
+    error = APIError("unavailable", response=response)
+    wait = _RetryAfterWait(max_retry_wait=0.05)
+    assert wait(_retry_wait_state(error)) > 55
+
+
+def test_retry_wait_fallback_backoff_is_capped():
+    wait = _RetryAfterWait(max_retry_wait=0.0)
+    assert wait(_retry_wait_state(APIError("no header"))) == 0.0
+
+
+async def test_retry_after_http_date_honored_uncapped(httpx_mock, make_client):
+    future = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=2)
     httpx_mock.add_response(
         url=f"{BASE_URL}/dated",
         status_code=503,
@@ -160,7 +210,7 @@ async def test_retry_after_http_date_capped(httpx_mock, make_client):
     started = time.monotonic()
     response = await client.request("GET", "dated")
     assert response.status_code == 200
-    assert time.monotonic() - started < 1.0
+    assert time.monotonic() - started >= 0.8
 
 
 async def test_retry_gives_up_after_max_retries(httpx_mock, make_client):

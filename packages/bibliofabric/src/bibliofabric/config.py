@@ -61,6 +61,10 @@ class BaseApiSettings(BaseSettings):
     """Whether owned ``httpx`` clients follow HTTP 3xx redirects."""
     max_retries: int = Field(default=3, ge=0)
     max_retry_wait: float = Field(default=60.0, ge=0)
+    """Upper bound in seconds for the exponential backoff between retries.
+
+    A server-sent ``Retry-After`` is honored exactly, even above this bound.
+    """
     max_requests_per_second: float | None = Field(default=None, gt=0)
     """Requests per second of the ``"default"`` rate class."""
     max_concurrency: int = Field(default=10, gt=0)

@@ -135,12 +135,12 @@ def _error_for_status(
 class _RetryAfterWait(tenacity.wait.wait_base):
     """Retry-After when the server sent one, else jittered exponential backoff.
 
-    Both are capped at ``max_retry_wait``.
+    The server-sent delay is honored exactly, even above ``max_retry_wait``.
+    Only the exponential backoff is capped at ``max_retry_wait``.
     """
 
     def __init__(self, max_retry_wait: float) -> None:
         self._backoff = wait_random_exponential(multiplier=1, max=max_retry_wait)
-        self._max_retry_wait = max_retry_wait
 
     def __call__(self, retry_state: tenacity.RetryCallState) -> float:
         outcome = retry_state.outcome
@@ -149,7 +149,7 @@ class _RetryAfterWait(tenacity.wait.wait_base):
         if isinstance(response, httpx.Response):
             delay = _retry_after_seconds(response)
             if delay is not None:
-                return min(delay, self._max_retry_wait)
+                return delay
         return self._backoff(retry_state)
 
 
