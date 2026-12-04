@@ -1,0 +1,64 @@
+{
+ "award": {
+  "id": "2a12631c-4f85-4d5e-8aad-a26b402df478",
+  "href": "https://gtr.ukri.org/api/v3/awards/2a12631c-4f85-4d5e-8aad-a26b402df478",
+  "uiPath": "/find-research-and-innovation/project/2a12631c-4f85-4d5e-8aad-a26b402df478",
+  "projectTitle": "Towards a Global Answer to Emergent Issues in Seaweed Aquaculture",
+  "projectStatus": "Closed",
+  "grantRefNumber": "NE/L013223/1",
+  "grantCategory": "Research Grant",
+  "totalGrantValue": 331626.674,
+  "startDate": "2014-04-01T00:00:00Z",
+  "endDate": "2017-12-31T00:00:00Z",
+  "financeAwardId": "NE/L013223/1",
+  "fundingOrgName": "NERC",
+  "fundingOrgLongName": "NERC",
+  "leadOrgId": "206d0452-ec87-4a58-a030-fc78bf2cdfc7",
+  "leadOrgName": "Scottish Association For Marine Science",
+  "leadOrgHref": "https://gtr.ukri.org/api/v3/organisations/206d0452-ec87-4a58-a030-fc78bf2cdfc7",
+  "leadOrgUiPath": "/find-research-and-innovation/organisation/206d0452-ec87-4a58-a030-fc78bf2cdfc7",
+  "leadOrgRegion": "Scotland",
+  "leadOrgRole": "LEAD_RO",
+  "leadPersonId": "21586385-4195-45f8-9496-f5bded9c2c5b",
+  "leadPersonHref": "https://gtr.ukri.org/api/v3/persons/21586385-4195-45f8-9496-f5bded9c2c5b",
+  "leadPersonUiPath": "/find-research-and-innovation/person/21586385-4195-45f8-9496-f5bded9c2c5b",
+  "leadPersonRole": "PROJECT_LEAD",
+  "leadPersonName": {
+   "firstName": "Claire",
+   "surname": "Gachon",
+   "preferredName": "Claire Gachon"
+  }
+ },
+ "awardAbstractText": "Worldwide, seaweed aquaculture has been developing at an unabated exponential pace over the last six decades. China, Japan, and Korea lead the world in terms of quantities produced. Other Asiatic countries, South America and East Africa have an increasingly significant contribution to the sector. On the other hand, Europe and North America have a long tradition of excellent research in phycology, yet hardly any experience in industrial seaweed cultivation. The Blue Growth economy agenda creates a strong driver to introduce seaweed aquaculture in the UK.\nGlobalSeaweed:\n- furthers NERC-funded research via novel collaborations with world-leading scientists; \n- imports know-how on seaweed cultivation and breeding into the UK; \n- develops training programs to fill a widening UK knowledge gap;\n- structures the seaweed sector to streamline the transfer of research results to the seaweed industry and policy makers at a global scale; \n- creates feedback mechanisms for identifying emergent issues in seaweed cultivation.\n\nThis ambitious project will work towards three strands of deliverables: Knowledge creation, Knowledge Exchange and Training. Each of these strands will have specific impact on key beneficiary groups, each of which are required to empower the development of a strong UK seaweed cultivation industry. A multi-pronged research, training and financial sustainability roadmap is presented to achieve long-term global impact thanks to NERC's pump-priming contribution. The overarching legacy will be the creation of a well-connected global seaweed network which, through close collaboration with the United Nations University, will underpin the creation of a Seaweed International Project Office (post-completion of the IOF award).\n",
+ "outcomeDetails": {
+  "outcomeListItem": {
+   "id": "0000103d-6dcb-4486-8072-084713dcda8b",
+   "href": "https://gtr.ukri.org/api/v3/outcomes/0000103d-6dcb-4486-8072-084713dcda8b",
+   "uiPath": "/find-research-and-innovation/outcome/0000103d-6dcb-4486-8072-084713dcda8b",
+   "extId": {
+    "type": "rostOutcomeId",
+    "value": "580c93061f7d56.23613321"
+   },
+   "type": "dissemination",
+   "title": "GlobalSeaweed media coverage - policy brief:",
+   "description": "GlobalSeaweed media coverage - policy brief: WeAreWVproud",
+   "fundingOrgName": "NERC"
+  },
+  "outcomeCommon": {
+   "outcomeSystem": "RF",
+   "lastPublishedUpdateDate": "2026-08-13T10:13:41Z",
+   "supportingURL": "http://www.wearewvproud.com/story/33336818/commercial-seaweed-market-to-reach-22-billion-by-2024"
+  },
+  "awardId": "2a12631c-4f85-4d5e-8aad-a26b402df478",
+  "grantRefNumber": "NE/L013223/1",
+  "disseminationDetail": {
+   "formOfDissemination": "A magazine, newsletter or online publication",
+   "primaryAudience": "Media (as a channel to the public)",
+   "years": "2016",
+   "geographicReach": "International"
+  },
+  "common": {
+   "lastDataRefreshDate": "2026-12-02"
+  }
+ }
+}

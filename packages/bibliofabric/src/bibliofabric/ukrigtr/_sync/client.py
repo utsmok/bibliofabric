@@ -18,16 +18,19 @@ from .outcomes import OutcomesSyncResource
 from .persons import PersonsSyncResource
 from .projects import ProjectsSyncResource
 from .resources import UKRIGTR_API_BASE_URL
+from .v3 import SyncGtrV3
 
 logger = logging.getLogger(__name__)
 
 
 class UkriGtrSyncClient(BaseApiSyncClient):
-    """Client for the UKRI Gateway to Research (GTR-2) API.
+    """Client for the UKRI Gateway to Research APIs.
 
-    The API needs no credentials. The client sends
-    ``Accept: application/vnd.rcuk.gtr.json-v7`` on every request; without a
-    versioned Accept header the API answers XML.
+    The wrapped GTR-2 API needs no credentials. The client sends
+    ``Accept: application/vnd.rcuk.gtr.json-v7`` on every GTR-2 request;
+    without a versioned Accept header the API answers XML. The ``v3``
+    attribute holds the newer GTR-3 service, which rejects that header and
+    gets its own ``Accept: application/json`` on every request.
     """
 
     def __init__(
@@ -91,6 +94,12 @@ class UkriGtrSyncClient(BaseApiSyncClient):
     def configs(self) -> ConfigsSyncResource:
         """The metadata resource: ``/configs/{resource}`` and ``/examples``."""
         return ConfigsSyncResource(self)
+
+    @cached_property
+    def v3(self) -> SyncGtrV3:
+        """The GTR-3 API namespace: ``awards``, ``persons``, ``organisations``,
+        ``outcomes``, and ``metadata()``, against ``https://gtr.ukri.org/api/v3``."""
+        return SyncGtrV3(self)
 
 
 __all__ = ["UkriGtrSyncClient"]

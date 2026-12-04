@@ -1,0 +1,49 @@
+{
+ "organisationList": [
+  {
+   "name": "Northeast Normal University",
+   "id": "000111d7-0ab9-4400-9448-8bf531761817",
+   "href": "https://gtr.ukri.org/api/v3/organisations/000111d7-0ab9-4400-9448-8bf531761817",
+   "region": "Unknown",
+   "uiPath": "/find-research-and-innovation/organisation/000111d7-0ab9-4400-9448-8bf531761817"
+  },
+  {
+   "name": "Centre for Ecology & Hydrology - NERC",
+   "id": "00012ba0-a235-4845-a9fa-d44222ba74e4",
+   "href": "https://gtr.ukri.org/api/v3/organisations/00012ba0-a235-4845-a9fa-d44222ba74e4",
+   "region": "Unknown",
+   "uiPath": "/find-research-and-innovation/organisation/00012ba0-a235-4845-a9fa-d44222ba74e4"
+  }
+ ],
+ "paging": {
+  "page": 1,
+  "size": 20,
+  "totalSize": 103624,
+  "totalPages": 500
+ },
+ "totals": [
+  {
+   "entity": "Organisation",
+   "count": 103624
+  }
+ ],
+ "facets": [
+  {
+   "facetName": "region",
+   "type": "string",
+   "values": [
+    {
+     "value": "Unknown",
+     "count": 72967
+    },
+    {
+     "value": "London",
+     "count": 6265
+    }
+   ]
+  }
+ ],
+ "common": {
+  "lastDataRefreshDate": "2026-12-02"
+ }
+}

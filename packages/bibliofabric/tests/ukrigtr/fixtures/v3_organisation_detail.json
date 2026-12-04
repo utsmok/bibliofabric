@@ -1,0 +1,20 @@
+{
+ "organisationListItem": {
+  "id": "43da475d-8278-4e22-a2e8-98510b81f402",
+  "href": "https://gtr.ukri.org/api/v3/organisations/43da475d-8278-4e22-a2e8-98510b81f402",
+  "uiPath": "/find-research-and-innovation/organisation/43da475d-8278-4e22-a2e8-98510b81f402",
+  "name": "Royal College of Art",
+  "region": "London",
+  "extId": {
+   "type": "ukprn",
+   "value": "10007777"
+  }
+ },
+ "lastPublishedUpdateDate": "2026-11-02T05:27:05Z",
+ "country": "United Kingdom",
+ "postcode": "SW7 2EU",
+ "type": "Academic",
+ "common": {
+  "lastDataRefreshDate": "2026-12-02"
+ }
+}

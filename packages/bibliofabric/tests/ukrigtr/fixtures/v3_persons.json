@@ -1,0 +1,40 @@
+{
+ "personList": [
+  {
+   "personName": {
+    "firstName": "Barry",
+    "surname": "Haworth",
+    "preferredName": "Barry Haworth"
+   },
+   "id": "0000033a-809e-46c9-82e1-0ea38db915c9",
+   "href": "https://gtr.ukri.org/api/v3/persons/0000033a-809e-46c9-82e1-0ea38db915c9",
+   "uiPath": "/find-research-and-innovation/person/0000033a-809e-46c9-82e1-0ea38db915c9"
+  },
+  {
+   "personName": {
+    "firstName": "Anna",
+    "surname": "Verschik",
+    "preferredName": "Anna Verschik"
+   },
+   "id": "00014e3a-5eff-47c8-88ea-8483f19b8a31",
+   "href": "https://gtr.ukri.org/api/v3/persons/00014e3a-5eff-47c8-88ea-8483f19b8a31",
+   "uiPath": "/find-research-and-innovation/person/00014e3a-5eff-47c8-88ea-8483f19b8a31"
+  }
+ ],
+ "paging": {
+  "page": 1,
+  "size": 20,
+  "totalSize": 173445,
+  "totalPages": 500
+ },
+ "totals": [
+  {
+   "entity": "Person",
+   "count": 173445
+  }
+ ],
+ "facets": [],
+ "common": {
+  "lastDataRefreshDate": "2026-12-02"
+ }
+}

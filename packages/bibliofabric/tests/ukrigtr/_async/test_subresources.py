@@ -129,7 +129,7 @@ async def test_project_outcomes_uses_outcomes_unwrapper(httpx_mock, client):
     )
 
 
-async def test_configs_and_outcomes_unsupported_and_guards(client):
+async def test_configs_and_outcomes_unsupported_and_guards(client, httpx_mock):
     for method in ("search", "collect", "first", "count"):
         with pytest.raises(ConfigurationError):
             await getattr(client.configs, method)()
@@ -143,7 +143,8 @@ async def test_configs_and_outcomes_unsupported_and_guards(client):
     with pytest.raises(ConfigurationError):
         client.outcomes.iterate()
 
-    with pytest.raises(ConfigurationError, match="page_size"):
-        await client.projects.search(page_size=5)
     with pytest.raises(ConfigurationError, match="non-empty"):
         await client.projects.funds("   ")
+    httpx_mock.add_response(json=envelope("project", []))
+    await client.projects.search(page_size=5)
+    assert httpx_mock.get_requests()[-1].url.params["s"] == "10"

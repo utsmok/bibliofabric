@@ -1,0 +1,8 @@
+{
+ "correlationId": "4be322e5-e993-42e7-842a-3db0a4f31a52",
+ "errorType": "APIKIT:BAD_REQUEST",
+ "errorCode": "400",
+ "errorMessage": "Invalid value '10' for query parameter size. 10 is not greater or equal to 20",
+ "detailedDescription": "Invalid value '10' for query parameter size. 10 is not greater or equal to 20",
+ "timestamp": "2026-12-04T15:33:17.006534446Z"
+}

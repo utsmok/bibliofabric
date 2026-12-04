@@ -1,0 +1,79 @@
+{
+ "awardList": [
+  {
+   "awardListItem": {
+    "leadOrgRole": "LEAD_RO",
+    "fundingOrgName": "AHRC",
+    "endDate": "2018-11-01T00:00:00Z",
+    "leadOrgId": "43da475d-8278-4e22-a2e8-98510b81f402",
+    "fundingOrgLongName": "AHRC",
+    "leadOrgHref": "https://gtr.ukri.org/api/v3/organisations/43da475d-8278-4e22-a2e8-98510b81f402",
+    "totalGrantValue": 4470,
+    "grantRefNumber": "AH/S000712/1",
+    "uiPath": "/find-research-and-innovation/project/00011bdd-0971-4c62-a83e-38b0d59c57d5",
+    "leadOrgName": "Royal College of Art",
+    "projectStatus": "Closed",
+    "grantCategory": "Training Grant",
+    "leadOrgRegion": "London",
+    "leadOrgUiPath": "/find-research-and-innovation/organisation/43da475d-8278-4e22-a2e8-98510b81f402",
+    "financeAwardId": "AH/S000712/1",
+    "id": "00011bdd-0971-4c62-a83e-38b0d59c57d5",
+    "href": "https://gtr.ukri.org/api/v3/awards/00011bdd-0971-4c62-a83e-38b0d59c57d5",
+    "startDate": "2018-08-02T00:00:00Z",
+    "projectTitle": "(Rosie Ram) John McHale: Collage and Collaboration, 1945-65"
+   }
+  },
+  {
+   "awardListItem": {
+    "leadOrgRole": "LEAD_RO",
+    "fundingOrgName": "AHRC",
+    "endDate": "2029-05-31T00:00:00Z",
+    "leadOrgId": "4d418650-8de0-43bf-a9c0-817e2d062c95",
+    "fundingOrgLongName": "AHRC",
+    "leadOrgHref": "https://gtr.ukri.org/api/v3/organisations/4d418650-8de0-43bf-a9c0-817e2d062c95",
+    "grantRefNumber": "3102921",
+    "uiPath": "/find-research-and-innovation/project/000188f2-3956-430f-9d8b-f4c6bf6e08cf",
+    "leadOrgName": "University of Bristol",
+    "projectStatus": "Active",
+    "grantCategory": "Studentship",
+    "leadOrgRegion": "South West",
+    "leadOrgUiPath": "/find-research-and-innovation/organisation/4d418650-8de0-43bf-a9c0-817e2d062c95",
+    "id": "000188f2-3956-430f-9d8b-f4c6bf6e08cf",
+    "href": "https://gtr.ukri.org/api/v3/awards/000188f2-3956-430f-9d8b-f4c6bf6e08cf",
+    "startDate": "2025-10-01T00:00:00Z",
+    "projectTitle": "Tracing the Origins, Placement, and Cultural Impact of Relics in Westminster Abbey"
+   }
+  }
+ ],
+ "paging": {
+  "page": 1,
+  "size": 20,
+  "totalSize": 193874,
+  "totalPages": 500
+ },
+ "totals": [
+  {
+   "entity": "Award",
+   "count": 193874
+  }
+ ],
+ "facets": [
+  {
+   "facetName": "funder",
+   "type": "string",
+   "values": [
+    {
+     "value": "EPSRC",
+     "count": 45307
+    },
+    {
+     "value": "Innovate UK",
+     "count": 34863
+    }
+   ]
+  }
+ ],
+ "common": {
+  "lastDataRefreshDate": "2026-12-02"
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "awardList": [
+  {
+   "awardListItem": {
+    "leadOrgRole": "LEAD_RO",
+    "fundingOrgName": "BBSRC",
+    "endDate": "2018-09-14T00:00:00Z",
+    "leadOrgId": "95769b94-1a6f-4239-ac0e-1fa567b4ae25",
+    "fundingOrgLongName": "BBSRC",
+    "leadOrgHref": "https://gtr.ukri.org/api/v3/organisations/95769b94-1a6f-4239-ac0e-1fa567b4ae25",
+    "totalGrantValue": 93520,
+    "grantRefNumber": "BB/L50242X/1",
+    "uiPath": "/find-research-and-innovation/project/248f5ced-3f02-4dba-8ed3-3b391c616ad2",
+    "leadOrgName": "Loughborough University",
+    "projectStatus": "Closed",
+    "grantCategory": "Training Grant",
+    "leadOrgRegion": "East Midlands",
+    "leadOrgUiPath": "/find-research-and-innovation/organisation/95769b94-1a6f-4239-ac0e-1fa567b4ae25",
+    "financeAwardId": "BB/L50242X/1",
+    "id": "248f5ced-3f02-4dba-8ed3-3b391c616ad2",
+    "href": "https://gtr.ukri.org/api/v3/awards/248f5ced-3f02-4dba-8ed3-3b391c616ad2",
+    "startDate": "2014-09-15T00:00:00Z",
+    "projectTitle": "Development of a novel reclosable packaging for food preservation"
+   },
+   "entityLink": {
+    "relName": "Training grant holder",
+    "rel": "TRAINING_GRANT_HOLDER",
+    "linkType": "Person"
+   }
+  },
+  {
+   "awardListItem": {
+    "leadOrgRole": "LEAD_RO",
+    "fundingOrgName": "EPSRC",
+    "endDate": "2010-12-31T00:00:00Z",
+    "leadOrgId": "95769b94-1a6f-4239-ac0e-1fa567b4ae25",
+    "leadPersonUiPath": "/find-research-and-innovation/person/eead616a-11ae-4022-aa07-a0a500ed0dec",
+    "fundingOrgLongName": "EPSRC",
+    "leadOrgHref": "https://gtr.ukri.org/api/v3/organisations/95769b94-1a6f-4239-ac0e-1fa567b4ae25",
+    "totalGrantValue": 190027.05,
+    "leadPersonRole": "PROJECT_LEAD",
+    "grantRefNumber": "DT/E005837/1",
+    "leadPersonId": "eead616a-11ae-4022-aa07-a0a500ed0dec",
+    "uiPath": "/find-research-and-innovation/project/a1f8c9d3-6a21-4bf8-9acf-6b20ffad2880",
+    "leadOrgName": "Loughborough University",
+    "projectStatus": "Closed",
+    "grantCategory": "Research Grant",
+    "leadOrgRegion": "East Midlands",
+    "leadPersonHref": "https://gtr.ukri.org/api/v3/persons/eead616a-11ae-4022-aa07-a0a500ed0dec",
+    "leadOrgUiPath": "/find-research-and-innovation/organisation/95769b94-1a6f-4239-ac0e-1fa567b4ae25",
+    "leadPersonName": {
+     "firstName": "David",
+     "surname": "Whalley",
+     "preferredName": "David Whalley"
+    },
+    "financeAwardId": "DT/E005837/1",
+    "id": "a1f8c9d3-6a21-4bf8-9acf-6b20ffad2880",
+    "href": "https://gtr.ukri.org/api/v3/awards/a1f8c9d3-6a21-4bf8-9acf-6b20ffad2880",
+    "startDate": "2007-04-01T00:00:00Z",
+    "projectTitle": "New Thyristors for T & D Applications (NEWTON)"
+   },
+   "entityLink": {
+    "relName": "Project co-lead (UK)",
+    "rel": "PROJECT_CO_LEAD_UK",
+    "linkType": "Person"
+   }
+  }
+ ],
+ "paging": {
+  "page": 1,
+  "size": 20,
+  "totalSize": 2,
+  "totalPages": 1
+ },
+ "totals": [
+  {
+   "entity": "Award",
+   "count": 2
+  }
+ ],
+ "facets": [
+  {
+   "facetName": "funder",
+   "type": "string",
+   "values": [
+    {
+     "value": "BBSRC",
+     "count": 1
+    },
+    {
+     "value": "EPSRC",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "common": {
+  "lastDataRefreshDate": "2026-12-02"
+ }
+}

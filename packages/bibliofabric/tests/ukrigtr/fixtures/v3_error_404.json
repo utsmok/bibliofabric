@@ -1,0 +1,8 @@
+{
+ "correlationId": null,
+ "errorType": "HTTP:NOT_FOUND",
+ "errorCode": "404",
+ "errorMessage": "HTTP GET on resource 'https://opensearch.gtr.ukri.org:443/gtr_awards/_doc/ffffffff-0000-0000-0000-000000000000' failed: not found (404).",
+ "detailedDescription": "HTTP GET on resource 'https://opensearch.gtr.ukri.org:443/gtr_awards/_doc/ffffffff-0000-0000-0000-000000000000' failed: not found (404).",
+ "timestamp": "2026-12-04T15:33:15.890436111Z"
+}

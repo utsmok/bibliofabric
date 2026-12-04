@@ -1,0 +1,26 @@
+{
+ "metadata": {
+  "items": [
+   {
+    "name": "awards.distinctLeadOrganisations",
+    "updatedDate": "2026-12-03T11:55:29Z",
+    "label": "Number of distinct lead organisations",
+    "type": "integer",
+    "value": {
+     "valueInteger": 19761
+    },
+    "group": "awards"
+   },
+   {
+    "name": "awards.distinctLeadPeople",
+    "updatedDate": "2026-12-03T11:55:29Z",
+    "label": "Number of distinct project leads",
+    "type": "integer",
+    "value": {
+     "valueInteger": 62197
+    },
+    "group": "awards"
+   }
+  ]
+ }
+}

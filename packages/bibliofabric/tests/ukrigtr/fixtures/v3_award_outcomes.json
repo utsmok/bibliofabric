@@ -1,0 +1,27 @@
+{
+ "award": {
+  "id": "00011bdd-0971-4c62-a83e-38b0d59c57d5",
+  "href": "https://gtr.ukri.org/api/v3/awards/00011bdd-0971-4c62-a83e-38b0d59c57d5",
+  "uiPath": "/find-research-and-innovation/project/00011bdd-0971-4c62-a83e-38b0d59c57d5",
+  "projectTitle": "(Rosie Ram) John McHale: Collage and Collaboration, 1945-65",
+  "projectStatus": "Closed",
+  "grantRefNumber": "AH/S000712/1",
+  "grantCategory": "Training Grant",
+  "totalGrantValue": 4470,
+  "startDate": "2018-08-02T00:00:00Z",
+  "endDate": "2018-11-01T00:00:00Z",
+  "financeAwardId": "AH/S000712/1",
+  "fundingOrgName": "AHRC",
+  "fundingOrgLongName": "AHRC",
+  "leadOrgId": "43da475d-8278-4e22-a2e8-98510b81f402",
+  "leadOrgName": "Royal College of Art",
+  "leadOrgHref": "https://gtr.ukri.org/api/v3/organisations/43da475d-8278-4e22-a2e8-98510b81f402",
+  "leadOrgUiPath": "/find-research-and-innovation/organisation/43da475d-8278-4e22-a2e8-98510b81f402",
+  "leadOrgRegion": "London",
+  "leadOrgRole": "LEAD_RO"
+ },
+ "outcomeDetails": [],
+ "common": {
+  "lastDataRefreshDate": "2026-12-02"
+ }
+}

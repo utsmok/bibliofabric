@@ -34,7 +34,7 @@ from ..models.outcome import (
     SpinOut,
 )
 from ..unwrapper import GtrOutcomesUnwrapper
-from .resources import UKRIGTR_DIALECT, UKRIGTR_MIN_PAGE_SIZE, UkriGtrSyncResource
+from .resources import UKRIGTR_DIALECT, UkriGtrSyncResource
 
 _OUTCOMES_UNWRAPPER = GtrOutcomesUnwrapper()
 
@@ -118,7 +118,7 @@ class OutcomesSyncResource(UkriGtrSyncResource[Outcome]):
         query: str | None = None,
         sort: str | Sequence[str] | None = None,
         select: Sequence[str] | None = None,
-        page_size: int | None = UKRIGTR_MIN_PAGE_SIZE,
+        page_size: int | None = 1,
         cursor: str | None = None,
         on_error: OnError = "raise",
         failures: list[ValidationError] | None = None,
@@ -127,7 +127,9 @@ class OutcomesSyncResource(UkriGtrSyncResource[Outcome]):
         """Return the first merged outcome, or ``None`` when there is none.
 
         Reads one page of ``search()`` directly because ``collect()`` routes
-        through the disabled merged ``iterate()``.
+        through the disabled merged ``iterate()``. A page size under the
+        API floor of 10 clamps up to it through the dialect's
+        ``min_page_size``.
         """
         page = self.search(
             filters,

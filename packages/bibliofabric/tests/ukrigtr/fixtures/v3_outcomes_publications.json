@@ -1,0 +1,83 @@
+{
+ "outcomeList": [
+  {
+   "fundingOrgName": "EPSRC",
+   "publicationListItem": {
+    "journal": "eLife",
+    "author": "Silberberg JM",
+    "publicationType": "Journal Article",
+    "publicationYear": 2022
+   },
+   "id": "000017c2-f992-4acd-9a59-6ddc1009daba",
+   "href": "https://gtr.ukri.org/api/v3/outcomes/000017c2-f992-4acd-9a59-6ddc1009daba",
+   "extId": {
+    "type": "rostOutcomeId",
+    "value": "6356c7c9d76a39.95268546"
+   },
+   "type": "publication",
+   "title": "Inhibited KdpFABC transitions into an E1 off-cycle state.",
+   "uiPath": "/find-research-and-innovation/publication/000017c2-f992-4acd-9a59-6ddc1009daba",
+   "publicationDetail": {
+    "datePublished": "2022-10-01T00:00:00Z",
+    "volumeNumber": "11",
+    "ISSN": "2050-084X",
+    "PMID": "36255052",
+    "DOI": "10.7554/elife.80988"
+   }
+  },
+  {
+   "fundingOrgName": "EPSRC",
+   "publicationListItem": {
+    "journal": "Advanced Manufacturing: Polymer & Composites Science",
+    "author": "Veldenz L",
+    "publicationType": "Journal Article",
+    "publicationYear": 2019
+   },
+   "id": "00001cba-29cf-42ba-bc08-54a6552ffcf2",
+   "href": "https://gtr.ukri.org/api/v3/outcomes/00001cba-29cf-42ba-bc08-54a6552ffcf2",
+   "extId": {
+    "type": "rostOutcomeId",
+    "value": "5c863bfbd131a0.69160183"
+   },
+   "type": "publication",
+   "title": "Material selection for automated dry fiber placement using the analytical hierarchy process",
+   "uiPath": "/find-research-and-innovation/publication/00001cba-29cf-42ba-bc08-54a6552ffcf2",
+   "publicationDetail": {
+    "datePublished": "2019-01-01T00:00:00Z",
+    "issueNumber": "4",
+    "DOI": "10.1080/20550340.2018.1545377"
+   }
+  }
+ ],
+ "paging": {
+  "page": 1,
+  "size": 20,
+  "totalSize": 1272074,
+  "totalPages": 500
+ },
+ "totals": [
+  {
+   "entity": "Outcome",
+   "count": 1124629
+  }
+ ],
+ "facets": [
+  {
+   "facetName": "outcometype",
+   "type": "string",
+   "values": [
+    {
+     "value": "publication",
+     "count": 1272074
+    },
+    {
+     "value": "dissemination",
+     "count": 544469
+    }
+   ]
+  }
+ ],
+ "common": {
+  "lastDataRefreshDate": "2026-12-02"
+ }
+}

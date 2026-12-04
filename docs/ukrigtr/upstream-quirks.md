@@ -8,7 +8,7 @@ Observed behavior of the live GTR-2 API that its documentation does not spell ou
 
 ## Paging
 
-- The page size `s` must be between 10 and 100. A smaller or larger value answers HTTP 400 with `{"text": "Invalid request: Page size cannot be less than 10"}`. The client defaults to 20 (the upstream default) and caps `page_size` at 100; `count()` requests 10, the smallest legal page.
+- The page size `s` must be between 10 and 100. A smaller or larger value answers HTTP 400 with `{"text": "Invalid request: Page size cannot be less than 10"}`. The client defaults to 20 (the upstream default) and clamps requested sizes into the window through the dialect (`min_page_size` 10, `max_page_size` 100); `count()` requests 10, the smallest legal page.
 - A page number beyond the last page answers HTTP 404, not an empty page. A far larger page number (99,999) answers HTTP 500 with an error reference instead.
 - The envelope reports `page`, `size`, `totalPages`, and `totalSize`; `links` and `ext` are present but null in every observed response.
 - There is no cursor paging; iteration walks page numbers.
@@ -19,7 +19,7 @@ Observed behavior of the live GTR-2 API that its documentation does not spell ou
 - The `f` field restriction takes one field code per repeated parameter (`f=pro.t&f=pro.a`). The client does not type it; pass `params={"f": ["pro.t"]}` to use it.
 - `sf` (sort field) and `so` (`A` or `D`) are two separate parameters; the client splits `sort="pro.sd desc"` into them.
 - The `id` query parameter is absent from `/configs` and upstream ignores it: a request with `id=<uuid>` returns every project. A batch lookup would therefore fetch unrelated records and silently answer the wrong ids, so the client disables `batch_get` and raises `ConfigurationError` before any request; call `get()` per id.
-- The framework asks `first()` for a one-record page by default; the API rejects that with HTTP 400, so `first()` on this client requests a page of 10.
+- The framework asks `first()` for a one-record page by default; the dialect's `min_page_size` clamps that page up to 10.
 
 ## Records
 
@@ -46,4 +46,20 @@ Observed behavior of the live GTR-2 API that its documentation does not spell ou
 ## Metadata
 
 - The `/configs/{resource}` routes document the URL parameters and the searchable and sortable field codes; they are typed and wrapped.
-- The upstream documentation (`resources/api.html`) now redirects to UKRI pages describing a newer v3 API at `https://gtr.ukri.org/api/v3`. That service has different routes and is out of scope here.
+- The upstream documentation (`resources/api.html`) now redirects to UKRI pages describing a newer v3 API at `https://gtr.ukri.org/api/v3`. That service is wrapped separately under `client.v3`; see [The GTR-3 API](v3.md).
+
+## GTR-3
+
+Behavior of the live GTR-3 API observed in December 2026, mostly against its OpenAPI document at `https://gtr.ukri.org/openapi.yaml`.
+
+- Every request must send an `Accept` header the service knows (`application/json` or `*/*`); the GTR-2 header `application/vnd.rcuk.gtr.json-v7` answers HTTP 406. The v3 resources therefore override the client default on every request.
+- Page sizes must be between 20 and 100; a smaller value answers HTTP 400 (`Invalid value '10' for query parameter size`). The client declares a `min_page_size` of 20, so `first()` and `count()` request 20 and smaller `page_size` values clamp up.
+- `sortorder` accepts only `A` and `D`; a lowercase `d` answers HTTP 400. The client maps `asc` and `desc` to `A` and `D` and sends the uppercase form.
+- Facet filters read as repeated query parameters, and values inside one facet OR. A comma-joined value reads as one literal: `funder=BBSRC,EPSRC` matched no awards while `funder=BBSRC&funder=EPSRC` matched 66,665. The filter serialization therefore emits repeated parameters.
+- A page number beyond the envelope's `totalPages` does not error: pages 501 and 502 of an awards search with `totalPages` 500 answered full windows with different, non-sequential records, and `page=99999` answered an empty envelope. Because no record from those windows is trustworthy, the v3 unwrapper treats a `page` greater than `totalPages` as an empty page, and `iterate()` stops there. At the default page size only the first 10,000 records of a collection are reachable by page walking, while `totals` and `paging.totalSize` report the real counts.
+- The metadata route is `/gtrmetadata`; `/api/v3/metadata` and `/api/v3` itself answer 404. The OpenAPI document spells the envelope key `item`, but the live route answers `metadata.items`, which the model reads.
+- The metadata item carrying the dataset refresh date is named `lastDataRefreshDate` at the top level of the item list, not inside a `gtr` group as the document examples suggest.
+- Organisation lookups by `idtype=ukprn` answered 404 for the UKPRN `10007777` read seconds earlier from the same organisation's record, while `idtype=grantRef` award lookups resolve. Treat the organisation external-id lookups as unverified upstream.
+- The error bodies are JSON (`errorType`, `errorCode`, `errorMessage`, `detailedDescription`, sometimes `timestamp`, `correlationId`), with no content type suffix. Status 404 raises `NotFoundError`; status 400 raises `APIError`; the framework retry covers 429, 500, 502, 503, and 504 here too.
+- The list routes also answer `text/csv` when the `Accept` header asks for it. The client always requests JSON; the CSV columns are documented in the OpenAPI document.
+- The website content API (`/api/content/search/project` and friends, described on the UKRI usage pages) is a separate surface for rendering gtr.ukri.org pages and is not covered by this client.

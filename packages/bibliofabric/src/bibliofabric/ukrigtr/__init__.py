@@ -7,6 +7,13 @@ from ._async.organisations import OrganisationsResource
 from ._async.outcomes import OutcomesResource, OutcomeTypeResource
 from ._async.persons import PersonsResource
 from ._async.projects import ProjectsResource
+from ._async.v3 import (
+    GtrV3,
+    V3AwardsResource,
+    V3OrganisationsResource,
+    V3OutcomesResource,
+    V3PersonsResource,
+)
 from ._sync.client import UkriGtrSyncClient
 from ._sync.configs import ConfigsSyncResource
 from ._sync.funds import FundsSyncResource
@@ -14,7 +21,15 @@ from ._sync.organisations import OrganisationsSyncResource
 from ._sync.outcomes import OutcomesSyncResource, OutcomeTypeSyncResource
 from ._sync.persons import PersonsSyncResource
 from ._sync.projects import ProjectsSyncResource
+from ._sync.v3 import (
+    SyncGtrV3,
+    V3AwardsSyncResource,
+    V3OrganisationsSyncResource,
+    V3OutcomesSyncResource,
+    V3PersonsSyncResource,
+)
 from .config import UkriGtrSettings
+from .filters import V3AwardFilters, V3OrganisationFilters, V3OutcomeFilters
 from .models import (
     Address,
     AddressList,
@@ -54,6 +69,12 @@ from .models import (
     SoftwareAndTechnicalProduct,
     SpinOut,
     TopicCategory,
+    V3Award,
+    V3AwardOutcomes,
+    V3Metadata,
+    V3Organisation,
+    V3Outcome,
+    V3Person,
 )
 
 __all__ = [
@@ -79,6 +100,8 @@ __all__ = [
     "FurtherFunding",
     "GtrLink",
     "GtrLinks",
+    "GtrV3",
+    "SyncGtrV3",
     "Identifier",
     "IdentifierList",
     "ImpactSummary",
@@ -103,6 +126,17 @@ __all__ = [
     "ProjectsResource",
     "ProjectsSyncResource",
     "Publication",
+    "V3AwardFilters",
+    "V3AwardsResource",
+    "V3AwardsSyncResource",
+    "V3OrganisationFilters",
+    "V3OrganisationsResource",
+    "V3OrganisationsSyncResource",
+    "V3OutcomeFilters",
+    "V3OutcomesResource",
+    "V3OutcomesSyncResource",
+    "V3PersonsResource",
+    "V3PersonsSyncResource",
     "ResearchDatabaseAndModel",
     "ResearchMaterial",
     "ResourceConfig",
@@ -112,4 +146,10 @@ __all__ = [
     "UkriGtrClient",
     "UkriGtrSettings",
     "UkriGtrSyncClient",
+    "V3Award",
+    "V3AwardOutcomes",
+    "V3Metadata",
+    "V3Organisation",
+    "V3Outcome",
+    "V3Person",
 ]

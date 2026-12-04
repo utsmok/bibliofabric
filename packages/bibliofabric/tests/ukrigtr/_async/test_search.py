@@ -31,10 +31,11 @@ async def test_search_page_size_is_capped_at_100(httpx_mock, client):
     assert httpx_mock.get_requests()[0].url.params["s"] == "100"
 
 
-async def test_search_page_size_below_10_is_rejected(client):
-    """The API rejects sizes under 10 with a 400; the client guards locally."""
-    with pytest.raises(ConfigurationError, match="page_size"):
-        await client.projects.search(page_size=5)
+async def test_search_page_size_below_10_clamps_up(httpx_mock, client):
+    """The API rejects sizes under 10; the dialect's min_page_size clamps."""
+    httpx_mock.add_response(json=envelope("project", []))
+    await client.projects.search(page_size=5)
+    assert httpx_mock.get_requests()[0].url.params["s"] == "10"
 
 
 async def test_first_requests_a_legal_page_size(httpx_mock, client):

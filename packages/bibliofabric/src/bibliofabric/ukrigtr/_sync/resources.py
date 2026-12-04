@@ -21,6 +21,7 @@ UKRIGTR_API_BASE_URL = "https://gtr.ukri.org/gtr/api/"
 UKRIGTR_DIALECT = QueryDialect(
     page_size_param="s",
     max_page_size=100,
+    min_page_size=10,
     default_page_size=20,
     iterate_page_size=100,
     page_param="p",
@@ -35,10 +36,6 @@ UKRIGTR_DIALECT = QueryDialect(
 
 _SORT_DIRECTIONS = {"asc": "A", "a": "A", "desc": "D", "d": "D"}
 _MAX_SORT_PARTS = 2
-
-#: The API rejects page sizes under 10 with HTTP 400; ``first()`` must not
-#: ask for a smaller page than this.
-UKRIGTR_MIN_PAGE_SIZE = 10
 
 
 class UkriGtrSyncResource[E: BaseModel](SyncResource[E]):
@@ -57,33 +54,6 @@ class UkriGtrSyncResource[E: BaseModel](SyncResource[E]):
     batch_size = 0
 
     dialect = UKRIGTR_DIALECT
-
-    def _search_params(
-        self,
-        *,
-        filters: BaseModel | Mapping[str, Any] | None,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page: int | None = None,
-        page_size: int | None = None,
-        cursor: str | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        if page_size is not None and page_size < UKRIGTR_MIN_PAGE_SIZE:
-            raise ConfigurationError(
-                f"page_size must be >= {UKRIGTR_MIN_PAGE_SIZE}, got {page_size}."
-            )
-        return super()._search_params(
-            filters=filters,
-            query=query,
-            sort=sort,
-            select=select,
-            page=page,
-            page_size=page_size,
-            cursor=cursor,
-            params=params,
-        )
 
     def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Convert a sort request into the ``sf`` and ``so`` parameters."""
@@ -104,36 +74,6 @@ class UkriGtrSyncResource[E: BaseModel](SyncResource[E]):
                 )
             params["so"] = direction
         return params
-
-    def first(
-        self,
-        filters: BaseModel | Mapping[str, Any] | None = None,
-        *,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page_size: int | None = UKRIGTR_MIN_PAGE_SIZE,
-        cursor: str | None = None,
-        on_error: OnError = "raise",
-        failures: list[ValidationError] | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> E | None:
-        """Return the first matching entity, or ``None`` when there is none.
-
-        Overrides the framework default of a 1-record page, which the API
-        rejects with HTTP 400 (page sizes must be 10 to 100).
-        """
-        return super().first(
-            filters,
-            query=query,
-            sort=sort,
-            select=select,
-            page_size=page_size,
-            cursor=cursor,
-            on_error=on_error,
-            failures=failures,
-            params=params,
-        )
 
 
 __all__ = ["UKRIGTR_API_BASE_URL", "UKRIGTR_DIALECT", "UkriGtrSyncResource", "sub_page"]

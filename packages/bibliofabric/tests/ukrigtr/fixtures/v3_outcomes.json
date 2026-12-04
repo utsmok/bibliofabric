@@ -1,0 +1,61 @@
+{
+ "outcomeList": [
+  {
+   "fundingOrgName": "NERC",
+   "description": "GlobalSeaweed media coverage - policy brief: WeAreWVproud",
+   "id": "0000103d-6dcb-4486-8072-084713dcda8b",
+   "href": "https://gtr.ukri.org/api/v3/outcomes/0000103d-6dcb-4486-8072-084713dcda8b",
+   "extId": {
+    "type": "rostOutcomeId",
+    "value": "580c93061f7d56.23613321"
+   },
+   "type": "dissemination",
+   "title": "GlobalSeaweed media coverage - policy brief:",
+   "uiPath": "/find-research-and-innovation/outcome/0000103d-6dcb-4486-8072-084713dcda8b"
+  },
+  {
+   "fundingOrgName": "ESRC",
+   "description": "'Brexit and Democracy', Sixth Form Forum talk delivered to Years 12 and 13 at Sir John Talbot's School, Whitchurch, Shropshire, October 2nd 2018.",
+   "id": "00002714-76f3-4393-8c10-9cf3582accd3",
+   "href": "https://gtr.ukri.org/api/v3/outcomes/00002714-76f3-4393-8c10-9cf3582accd3",
+   "extId": {
+    "type": "rostOutcomeId",
+    "value": "5c713c2fedbba7.07227390"
+   },
+   "type": "dissemination",
+   "title": "'Brexit and Democracy', Sixth Form Forum talk",
+   "uiPath": "/find-research-and-innovation/outcome/00002714-76f3-4393-8c10-9cf3582accd3"
+  }
+ ],
+ "paging": {
+  "page": 1,
+  "size": 20,
+  "totalSize": 1124629,
+  "totalPages": 500
+ },
+ "totals": [
+  {
+   "entity": "Outcome",
+   "count": 1124629
+  }
+ ],
+ "facets": [
+  {
+   "facetName": "outcometype",
+   "type": "string",
+   "values": [
+    {
+     "value": "dissemination",
+     "count": 544469
+    },
+    {
+     "value": "collaboration",
+     "count": 167588
+    }
+   ]
+  }
+ ],
+ "common": {
+  "lastDataRefreshDate": "2026-12-02"
+ }
+}
