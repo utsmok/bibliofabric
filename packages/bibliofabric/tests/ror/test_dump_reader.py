@@ -1,7 +1,20 @@
-"""Reading dump archives without loading them whole (pure functions, both variants)."""
+"""Reading dump archives without loading them whole (pure functions, both variants).
+
+The committed fixture ``v2.16-2026-11-19-ror-data_first50.zip`` holds the
+first 50 records of the real data dump ``v2.16-2026-11-19-ror-data.zip``
+(2026-11-19 release, Zenodo record
+``https://doi.org/10.5281/zenodo.24378467``, downloaded 2026-12-04) and
+keeps the real member layout, the JSON record member beside the CSV
+flat-file member. ROR publishes the data under CC0 1.0. The remaining
+tests build synthetic zips because they cover malformed dumps and stream
+behavior a real file never produces: truncated or non-array members,
+missing separators between records, member selection between schema
+versions, whitespace variations, and records split across read chunks.
+"""
 
 import json
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -16,6 +29,9 @@ from bibliofabric.ror import (
 
 from .conftest import load_fixture, organization
 
+FIXTURE_ZIP = (
+    Path(__file__).parent / "fixtures" / "v2.16-2026-11-19-ror-data_first50.zip"
+)
 MEMBER = "v2.16-2026-11-19-ror-data.json"
 WEIRD_NAME = 'Weird "name" {with} [brackets], commas'
 
@@ -26,19 +42,18 @@ def write_dump(path, payload: bytes, *, member: str = MEMBER) -> None:
         archive.writestr("v2.16-2026-11-19-ror-data.csv", "id,status\n")
 
 
-def test_iter_dump_records_yields_every_record(tmp_path):
-    records = [
-        organization("006hf6230"),
-        load_fixture("organization_funder.json"),
-        organization("001z21q04", status="inactive"),
-    ]
-    write_dump(tmp_path / "ror.zip", json.dumps(records).encode())
+def test_iter_dump_records_reads_the_real_dump_fixture():
+    records = list(iter_dump_records(FIXTURE_ZIP))
 
-    loaded = list(iter_dump_records(tmp_path / "ror.zip"))
+    assert len(records) == 50
+    assert records[0].id == "https://ror.org/02d439m40"
+    assert records[0].display_name == "University Mental Health Research Institute"
+    assert records[0].established == 1989
+    assert records[-1].id == "https://ror.org/02ahxbh87"
 
-    assert [record.id for record in loaded] == [record["id"] for record in records]
-    assert loaded[1].display_name == "U.S. National Science Foundation"
-    assert loaded[2].status == "inactive"
+    grid = index_external_ids(records, "grid")
+    assert len(grid) == 50
+    assert grid["grid.1088.1"][0].id == "https://ror.org/02d439m40"
 
 
 def test_iter_dump_records_crosses_chunk_boundaries(tmp_path, monkeypatch):
