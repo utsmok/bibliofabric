@@ -14,13 +14,13 @@ dev = [
     "pytest-httpx>=0.35.0",
     "pyyaml>=6.0.1",
     "ruff==0.17.6",
-    "ty==1.0.0",
+    "ty==1.1.0",
     "unasync>=0.6.0",
 ]
 docs = [
     "mkdocs~=1.6.0",
-    "mkdocs-material~=9.5.0",
-    "mkdocstrings[python]~=0.29.0",
+    "mkdocs-material~=9.8.0",
+    "mkdocstrings[python]~=1.0",
 ]
 
 # Ruff config shared by the whole workspace (was identical in each family repo).
