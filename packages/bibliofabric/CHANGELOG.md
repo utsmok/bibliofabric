@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.1] - 2026-12-04
+
+### Fixed
+
+- Core: a server-sent `Retry-After` is honored exactly; the
+  `max_retry_wait` cap bounds only the random-exponential backoff used
+  when no header is present. A 429 with `Retry-After: 300` no longer
+  retries after 60 seconds.
+- OpenAIRE: Scholix `source_pid`/`target_pid` values that carry a DOI
+  resolver URL or a `doi:` prefix are normalized to the bare DOI before
+  the request. Scholexplorer matches PIDs literally and returned zero
+  links for the other spellings; non-DOI PIDs pass through unchanged.
+- rxiv: the `DOI ... not recognizable` answer counts as an empty result,
+  so `details.by_doi()` and `published.by_doi()` raise `NotFoundError`
+  for unknown DOIs as documented instead of `APIError`.
+
 ## [0.12.0] - 2026-12-01
 
 ### Breaking
