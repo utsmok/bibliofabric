@@ -15,8 +15,10 @@ from typing import TYPE_CHECKING, Any
 from pydantic import BaseModel
 
 from bibliofabric import ConfigurationError, attached_request, validate_model
+from bibliofabric.filters import serialize_bool
 
 from ..config import MirabelSettings
+from ..dialect import MIRABEL_DIALECT
 from ..models import Acces, AccesChanges, Titre
 
 if TYPE_CHECKING:
@@ -49,9 +51,13 @@ class MesResource:
         """
         params: dict[str, Any] = self._partner_params(partner_key)
         if possession is not None:
-            params["possession"] = "1" if possession else "0"
+            params["possession"] = serialize_bool(
+                value=possession, style=MIRABEL_DIALECT.bool_param_style
+            )
         if abonnement is not None:
-            params["abonnement"] = "1" if abonnement else "0"
+            params["abonnement"] = serialize_bool(
+                value=abonnement, style=MIRABEL_DIALECT.bool_param_style
+            )
         return await self._fetch_list("mes/acces", params, Acces)
 
     async def acces_changes(
@@ -69,9 +75,13 @@ class MesResource:
         """
         params: dict[str, Any] = {"depuis": depuis, **self._partner_params(partner_key)}
         if possession is not None:
-            params["possession"] = "1" if possession else "0"
+            params["possession"] = serialize_bool(
+                value=possession, style=MIRABEL_DIALECT.bool_param_style
+            )
         if abonnement is not None:
-            params["abonnement"] = "1" if abonnement else "0"
+            params["abonnement"] = serialize_bool(
+                value=abonnement, style=MIRABEL_DIALECT.bool_param_style
+            )
         response = await self._client.request("GET", "mes/acces/changes", params=params)
         body = self._client._parse_body(response)
         return validate_model(
@@ -98,9 +108,13 @@ class MesResource:
         if ressourceid is not None:
             params["ressourceid"] = ressourceid
         if possession is not None:
-            params["possession"] = "1" if possession else "0"
+            params["possession"] = serialize_bool(
+                value=possession, style=MIRABEL_DIALECT.bool_param_style
+            )
         if abonnement is not None:
-            params["abonnement"] = "1" if abonnement else "0"
+            params["abonnement"] = serialize_bool(
+                value=abonnement, style=MIRABEL_DIALECT.bool_param_style
+            )
         return await self._fetch_list("mes/titres", params, Titre)
 
     def _partner_params(self, partner_key: str | None) -> dict[str, str]:

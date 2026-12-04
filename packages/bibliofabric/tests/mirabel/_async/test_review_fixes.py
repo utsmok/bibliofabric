@@ -5,7 +5,6 @@ from pydantic import SecretStr
 
 from bibliofabric import ConfigurationError, NotFoundError
 from bibliofabric.mirabel import MirabelClient, MirabelSettings
-from bibliofabric.mirabel.filters import serialize_01_params
 
 
 def _client(*, partner_key: str | None = None) -> MirabelClient:
@@ -53,6 +52,12 @@ async def test_editeurs_and_themes_encode_path_segments(httpx_mock) -> None:
     assert "themes/revue/56%2F78" in str(reqs[1].url)
 
 
-def test_serialize_01_params_only_converts_bools() -> None:
-    result = serialize_01_params({"actif": True, "titre": "true", "other": "false"})
-    assert result == {"actif": "1", "titre": "true", "other": "false"}
+async def test_bool_filters_serialize_as_1_and_0(httpx_mock) -> None:
+    # The dialect's bool_param_style drives the conversion, and string
+    # values keep their spelling.
+    httpx_mock.add_response(json=[])
+    async with _client() as client:
+        await client.titres.search({"actif": True, "titre": "true"})
+    params = dict(httpx_mock.get_requests()[-1].url.params)
+    assert params["actif"] == "1"
+    assert params["titre"] == "true"

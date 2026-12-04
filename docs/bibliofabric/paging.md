@@ -14,6 +14,7 @@ from bibliofabric import QueryDialect
 DIALECT = QueryDialect(
     page_size_param="per_page",  # None for unpaged APIs (e.g. OpenCitations)
     max_page_size=200,
+    min_page_size=1,  # smaller requested page sizes clamp up to this floor
     default_page_size=25,
     page_param="page",  # None when the API has no page numbers
     page_start=1,  # 0 for OpenAIRE links and Scholix
@@ -21,22 +22,42 @@ DIALECT = QueryDialect(
     max_offset=None,  # optional cap enforced on page/offset paging
     cursor_param=None,  # "cursor" enables cursor paging
     cursor_start="*",
+    cursor_header=None,  # "X-Cursor" sends the cursor as a request header
+    next_cursor_header=None,  # response header that carries the next cursor
     sort_param="sort",
     query_param=None,  # free-text search parameter
     select_param=None,  # field selection parameter
     iterate_page_size=100,  # page size iterate() uses when the caller passes none; falls back to default_page_size
     count_page_size=0,  # page size count() requests; 0 for APIs that return totals with zero rows
+    bool_param_style="true_false",  # "one_zero" for APIs that read booleans as 1/0
 )
 ```
 
-`iterate()` uses cursor paging when `cursor_param` is set; otherwise it walks
-page numbers (`page_param`) or offsets (`offset_param`, where page N becomes
-`offset=(N - page_start) * page_size`). When `page_param`, `offset_param`, and
-`cursor_param` are all `None`, `iterate()` fetches once and stops.
+`iterate()` uses cursor paging when `cursor_param` or `cursor_header` is set;
+otherwise it walks page numbers (`page_param`) or offsets (`offset_param`,
+where page N becomes `offset=(N - page_start) * page_size`). When `page_param`,
+`offset_param`, `cursor_param`, and `cursor_header` are all `None`,
+`iterate()` fetches once and stops.
 
 Passing `query`, `select`, `sort`, `cursor`, or `page` when the corresponding
-dialect parameter is `None`, or exceeding `max_offset` in page/offset mode,
+dialect support is `None`, or exceeding `max_offset` in page/offset mode,
 raises `ConfigurationError` before sending any request.
+
+Page sizes clamp into the accepted window: values above `max_page_size`
+clamp down and values below `min_page_size` clamp up, in `search()`,
+`iterate()`, `first()`, and `count()`. Validation rejects a dialect whose
+`default_page_size`, `iterate_page_size`, or nonzero `count_page_size`
+falls outside the window.
+
+With `cursor_header`, the cursor travels in that request header instead of a
+query parameter or body key, and the request carries no page or offset.
+With `next_cursor_header`, `Page.next_cursor` and `iterate()` read the next
+cursor from that response header, falling back to the body when the header
+is absent, so walks end when the API stops sending it.
+
+Filter booleans serialize into query parameters as `"true"`/`"false"` by
+default; `bool_param_style="one_zero"` switches them to `"1"`/`"0"`. String
+values keep their spelling either way.
 
 `search()` returns a generic `Page[E]`:
 

@@ -3,6 +3,8 @@
 ``MIRABEL_DIALECT`` tells bibliofabric how the ``/titres`` route pages. The
 route has no page-size parameter: every call answers with up to 1000
 records, and ``offset`` (a multiple of 1000) walks to the next window.
+Both dialects serialize booleans as ``1``/``0`` through ``bool_param_style``:
+the API rejects ``true``/``false`` with HTTP 400.
 """
 
 from bibliofabric.paging import QueryDialect
@@ -28,6 +30,7 @@ MIRABEL_DIALECT = QueryDialect(
     query_param=None,
     select_param=None,
     sort_param=None,
+    bool_param_style="one_zero",
 )
 
 #: Dialect of the unpaged list routes (``/acces/revue``, ``/acces/titres``,
@@ -39,6 +42,7 @@ MIRABEL_UNPAGED_DIALECT = QueryDialect(
     query_param=None,
     select_param=None,
     sort_param=None,
+    bool_param_style="one_zero",
 )
 
 

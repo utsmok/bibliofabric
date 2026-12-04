@@ -21,8 +21,8 @@ specification at `docs.figshare.com/swagger.json` lists neither route.
 
 Every list and search route answers a bare JSON array. There is no count
 endpoint, so `Page.total` is always `None` and `count()` raises. Deep
-iteration stops at the offset wall (see below); walk pages and count what
-you received.
+iteration walks the `X-Cursor` header past the offset wall (see below);
+walk pages and count what you received.
 
 ## The offset wall sits at 5000
 
@@ -38,10 +38,13 @@ any request through the dialect's `max_offset`.
 Responses to the list and search routes carry an `x-cursor` header with an
 opaque token. Sending it back bypasses the documented 9,000-item retrieval
 limit. It only works as a request header: the same value as a query
-parameter or body key answers 400 "Cursor query context does not match".
-The core cursor support sends cursors as query parameters, so this client
-does not drive the cursor; callers who need it can read the header from a
-raw `client.request()` call.
+parameter or body key answers 400 "Cursor query context does not match", so
+a continuation request keeps `page_size` in its body and drops `page`. The
+client drives this through the dialect's `cursor_header` and
+`next_cursor_header` options: `iterate()` and `collect()` chain the header
+automatically, and `search(cursor=...)` resumes a saved token. A
+page/offset request (`page=` without a cursor) stays subject to
+`max_offset`.
 
 ## Blank fields arrive as null
 

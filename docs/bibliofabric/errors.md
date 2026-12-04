@@ -39,6 +39,7 @@ BibliofabricError
 ├── NetworkError              # DNS failure, connection refused
 ├── TimeoutError              # also a builtin TimeoutError
 ├── ValidationError           # response record failed pydantic validation
+├── QuotaExhaustedError       # client refused to send: quota exhausted
 └── APIError                  # other error statuses
     ├── NotFoundError         # 404
     └── RateLimitError        # 429

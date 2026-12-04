@@ -84,10 +84,14 @@ class RepositoriesResource(Resource[RepositorySummary]):
 
     @override
     async def _search_request(
-        self, query: str | None, query_params: Mapping[str, Any]
+        self,
+        query: str | None,
+        query_params: Mapping[str, Any],
+        *,
+        cursor: str | None = None,
     ) -> httpx.Response:
         """Send one list request with repeated array parameters."""
-        del query  # the query parameter already sits in query_params
+        del query, cursor  # the query sits in query_params; the route has no cursor
         expanded = _query_pairs(query_params)
         if not _has_filter(expanded):
             raise ConfigurationError(

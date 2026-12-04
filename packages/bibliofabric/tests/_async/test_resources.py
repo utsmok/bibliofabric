@@ -17,6 +17,7 @@ from bibliofabric import (
     Resource,
     ValidationError,
 )
+from bibliofabric.filters import serialize_bool, serialize_filter_params
 from bibliofabric.paging import QueryDialect
 
 from .conftest import (
@@ -1100,3 +1101,180 @@ async def test_unwrapper_errors_carry_the_call_that_produced_the_body(
         await works.batch_get(["w1", "w2"])
     _assert_names_the_call(excinfo.value, body)
     assert len(httpx_mock.get_requests()) == 5
+
+
+def test_serialize_bool_styles():
+    assert serialize_bool(value=True) == "true"
+    assert serialize_bool(value=False) == "false"
+    assert serialize_bool(value=True, style="one_zero") == "1"
+    assert serialize_bool(value=False, style="one_zero") == "0"
+    assert serialize_filter_params({"a": True, "b": "true"}, bool_style="one_zero") == {
+        "a": "1",
+        "b": "true",
+    }
+
+
+def test_min_page_size_validation():
+    with pytest.raises(ConfigurationError, match="min_page_size must be positive"):
+        QueryDialect(min_page_size=0)
+    with pytest.raises(ConfigurationError, match="at most max_page_size"):
+        QueryDialect(min_page_size=200)
+    with pytest.raises(ConfigurationError, match="default_page_size"):
+        QueryDialect(min_page_size=10, default_page_size=5)
+    with pytest.raises(ConfigurationError, match="iterate_page_size"):
+        QueryDialect(min_page_size=10, iterate_page_size=5)
+    with pytest.raises(ConfigurationError, match="count_page_size must be 0 or"):
+        QueryDialect(min_page_size=10, count_page_size=5)
+    # A zero-row count query stays legal at any floor and never clamps.
+    QueryDialect(count_page_size=0)
+
+
+async def test_min_page_size_clamps_explicit_page_size(httpx_mock, make_client):
+    floor_dialect = QueryDialect(
+        page_size_param="pageSize",
+        max_page_size=100,
+        min_page_size=10,
+        default_page_size=25,
+        page_param="page",
+        count_page_size=10,
+    )
+
+    class FloorWidgets(PageWidgets):
+        dialect = floor_dialect
+
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=10&page=1", json=_json_page([{"id": "w1"}])
+    )
+    client = make_client()
+    await FloorWidgets(client).search(page_size=5)
+    assert dict(httpx_mock.get_requests()[-1].url.params)["pageSize"] == "10"
+
+
+async def test_first_and_count_clamp_to_min_page_size(httpx_mock, make_client):
+    floor_dialect = QueryDialect(
+        page_size_param="pageSize",
+        max_page_size=100,
+        min_page_size=10,
+        default_page_size=25,
+        page_param="page",
+        count_page_size=10,
+    )
+
+    class FloorWidgets(PageWidgets):
+        dialect = floor_dialect
+
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=10&page=1", json=_json_page([{"id": "w1"}])
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=10&page=1", json=_json_page([], total=7)
+    )
+    client = make_client()
+    assert await FloorWidgets(client).first() is not None
+    assert await FloorWidgets(client).count() == 7
+    for request in httpx_mock.get_requests():
+        assert request.url.params["pageSize"] == "10"
+
+
+async def test_bool_param_style_serializes_one_zero(httpx_mock, make_client):
+    one_zero_dialect = QueryDialect(
+        page_size_param="pageSize",
+        max_page_size=100,
+        default_page_size=25,
+        page_param="page",
+        bool_param_style="one_zero",
+    )
+
+    class OneZeroWidgets(PageWidgets):
+        dialect = one_zero_dialect
+
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?tag=x&active=1&page=1&pageSize=25",
+        json=_json_page([]),
+    )
+    client = make_client()
+    await OneZeroWidgets(client).search({"tag": "x", "active": True})
+    params = dict(httpx_mock.get_requests()[-1].url.params)
+    assert params["active"] == "1"
+    assert params["tag"] == "x"
+
+
+async def test_cursor_header_sends_header_not_query_param(httpx_mock, make_client):
+    header_dialect = QueryDialect(
+        page_size_param="pageSize",
+        max_page_size=100,
+        default_page_size=25,
+        page_param="page",
+        cursor_header="X-Cursor",
+        next_cursor_header="X-Cursor",
+    )
+
+    class HeaderWidgets(PageWidgets):
+        dialect = header_dialect
+
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=25",
+        json=_json_page([{"id": "w1"}]),
+        headers={"x-cursor": "tok1"},
+    )
+    client = make_client()
+    page = await HeaderWidgets(client).search(cursor="tok0")
+    request = httpx_mock.get_requests()[-1]
+    assert request.headers["x-cursor"] == "tok0"
+    assert "cursor" not in dict(request.url.params)
+    assert page.next_cursor == "tok1"
+
+
+async def test_iterate_walks_header_cursors(httpx_mock, make_client):
+    header_dialect = QueryDialect(
+        page_size_param="pageSize",
+        max_page_size=100,
+        default_page_size=25,
+        iterate_page_size=2,
+        page_param="page",
+        cursor_header="X-Cursor",
+        next_cursor_header="X-Cursor",
+    )
+
+    class HeaderWidgets(PageWidgets):
+        dialect = header_dialect
+
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=2&page=1",
+        json=_json_page([{"id": "w1"}]),
+        headers={"x-cursor": "tok1"},
+    )
+    # The continuation drops the page key and rides the header; the walk ends
+    # when the API stops sending it and the body has no cursor either.
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=2",
+        json=_json_page([{"id": "w2"}]),
+    )
+    client = make_client()
+    collected = await HeaderWidgets(client).collect()
+    assert [widget.id for widget in collected] == ["w1", "w2"]
+    requests = httpx_mock.get_requests()
+    assert "x-cursor" not in requests[0].headers
+    assert requests[1].headers["x-cursor"] == "tok1"
+
+
+async def test_next_cursor_header_falls_back_to_body(httpx_mock, make_client):
+    header_dialect = QueryDialect(
+        page_size_param="pageSize",
+        max_page_size=100,
+        default_page_size=25,
+        page_param="page",
+        cursor_header="X-Cursor",
+        next_cursor_header="X-Cursor",
+    )
+
+    class HeaderWidgets(PageWidgets):
+        dialect = header_dialect
+
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=25&page=1",
+        json=_json_page([{"id": "w1"}], next_cursor="body-tok"),
+    )
+    client = make_client()
+    page = await HeaderWidgets(client).search()
+    assert page.next_cursor == "body-tok"

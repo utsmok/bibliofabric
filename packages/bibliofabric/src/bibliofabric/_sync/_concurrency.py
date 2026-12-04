@@ -10,7 +10,9 @@ import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any
+from typing import Any, Literal
+
+from ..exceptions import QuotaExhaustedError
 
 sleep = time.sleep
 """Pacing sleep."""
@@ -25,17 +27,27 @@ def _now() -> float:
 
 
 class Limiter:
-    """Per-class minimum-interval gates under one shared concurrency bound.
+    """Per-class minimum-interval gates, window caps, and quota holds under one shared concurrency bound.
 
     Thread-safe twin of the async limiter with the same behavior: one
     minimum-interval gate per class, booked in O(1) on a shared monotonic
-    timeline, and one shared concurrency bound claimed after waiting so
+    timeline; one fixed window of ``(max_requests, window_seconds)`` per
+    declared class whose first request inside it starts the window; and one
+    exhausted-quota hold per class that :meth:`update_quota` latches from
+    upstream quota headers. Undeclared rate classes fall back to
+    ``"default"``. One shared concurrency bound is claimed after waiting, so
     waiting callers of one class never starve another class's concurrency
-    slots. Undeclared rate classes fall back to ``"default"``.
+    slots. State is in-process only.
     """
 
     def __init__(
-        self, rate_limits: Mapping[str, float | None], max_concurrency: int
+        self,
+        rate_limits: Mapping[str, float | None],
+        max_concurrency: int,
+        window_limits: Mapping[str, tuple[int, float]] | None = None,
+        *,
+        quota_policy: Literal["wait", "raise"] = "wait",
+        max_quota_wait: float = 3600.0,
     ) -> None:
         if max_concurrency <= 0:
             raise ValueError(
@@ -45,6 +57,27 @@ class Limiter:
             name: (1.0 / rate if rate is not None and rate > 0 else None)
             for name, rate in rate_limits.items()
         }
+        self._windows: dict[str, tuple[int, float]] = dict(window_limits or {})
+        for name, window in self._windows.items():
+            cap, span = window
+            if cap < 1:
+                raise ValueError(
+                    f"window_limits[{name!r}] cap must be at least 1, got {cap}."
+                )
+            if not span > 0:
+                raise ValueError(
+                    f"window_limits[{name!r}] window must be positive, got {span}."
+                )
+        if quota_policy not in ("wait", "raise"):
+            raise ValueError(
+                f"quota_policy must be 'wait' or 'raise', got {quota_policy!r}."
+            )
+        if max_quota_wait < 0:
+            raise ValueError(
+                f"max_quota_wait must be non-negative, got {max_quota_wait}."
+            )
+        self._quota_policy = quota_policy
+        self._max_quota_wait = max_quota_wait
         self._slots = threading.Semaphore(max_concurrency)
         self._gates: dict[str, threading.Lock] = {
             name: threading.Lock()
@@ -52,9 +85,111 @@ class Limiter:
             if interval is not None
         }
         self._next_slot: dict[str, float] = {}
+        self._window_gate = threading.Lock()
+        self._window_count: dict[str, int] = {}
+        self._window_start: dict[str, float] = {}
+        self._quota_gate = threading.Lock()
+        self._quota_ready: dict[str, float | None] = {}
+
+    def _effective(self, _rate_class: str) -> str:
+        """Return the declared class backing ``_rate_class``; undeclared names fall back to ``"default"``."""
+        if _rate_class in self._intervals or _rate_class in self._windows:
+            return _rate_class
+        return "default"
+
+    def update_quota(
+        self,
+        _rate_class: str,
+        *,
+        remaining: float,
+        reset_in: float | None,
+    ) -> None:
+        """Latch or clear the exhausted-quota hold observed on a response.
+
+        ``remaining`` is what the upstream still allows; at or below zero the
+        class stops sending until ``reset_in`` seconds from now. ``reset_in``
+        of ``None`` means the response reported no usable reset time, which
+        makes the next :meth:`acquire` of the class raise
+        :class:`QuotaExhaustedError <..exceptions.QuotaExhaustedError>`. A
+        positive ``remaining`` clears the hold.
+        """
+        effective = self._effective(_rate_class)
+        with self._quota_gate:
+            if remaining > 0:
+                self._quota_ready.pop(effective, None)
+            elif reset_in is None:
+                self._quota_ready[effective] = None
+            else:
+                self._quota_ready[effective] = _now() + max(0.0, reset_in)
+
+    def _quota_delay(self, effective: str) -> float:
+        """Seconds to wait out the class's quota hold; ``0.0`` when clear.
+
+        Caller holds ``self._quota_gate``. Raises
+        :class:`QuotaExhaustedError` under the ``"raise"`` policy, when the
+        reset time is unknown, or when the wait exceeds ``max_quota_wait``.
+        """
+        if effective not in self._quota_ready:
+            return 0.0
+        ready = self._quota_ready[effective]
+        if ready is None:
+            raise QuotaExhaustedError(
+                f"Rate class {effective!r} quota is exhausted and the response "
+                "reported no usable reset time."
+            )
+        wait = ready - _now()
+        if wait <= 0:
+            del self._quota_ready[effective]
+            return 0.0
+        if self._quota_policy == "raise":
+            raise QuotaExhaustedError(
+                f"Rate class {effective!r} quota is exhausted (reset in "
+                f"{wait:.0f}s) and quota_exceeded is 'raise'."
+            )
+        if wait > self._max_quota_wait:
+            raise QuotaExhaustedError(
+                f"Rate class {effective!r} quota resets in {wait:.0f}s, above "
+                f"the max_quota_wait of {self._max_quota_wait:g}s."
+            )
+        return wait
+
+    def _window_delay(self, effective: str) -> float:
+        """Seconds until the class's window admits one more request; counts the admission.
+
+        Caller holds ``self._window_gate``. ``0.0`` means admitted: the
+        counter is already incremented.
+        """
+        window = self._windows.get(effective)
+        if window is None:
+            return 0.0
+        cap, span = window
+        now = _now()
+        start = self._window_start.get(effective)
+        if start is None or now - start >= span:
+            self._window_start[effective] = now
+            self._window_count[effective] = 1
+            return 0.0
+        if self._window_count[effective] < cap:
+            self._window_count[effective] += 1
+            return 0.0
+        return start + span - now
 
     def acquire(self, rate_class: str = "default") -> None:
-        """Wait for the class's next pacing slot, then claim a concurrency slot."""
+        """Wait out quota and window holds and the class's next pacing slot, then claim a concurrency slot."""
+        effective = self._effective(rate_class)
+        while True:
+            with self._quota_gate:
+                delay = self._quota_delay(effective)
+            if delay <= 0:
+                break
+            sleep(delay)
+        while True:
+            with self._window_gate:
+                delay = self._window_delay(effective)
+            if delay <= 0:
+                break
+            sleep(delay)
+
         if rate_class in self._intervals:
             effective_class = rate_class
             interval = self._intervals[rate_class]

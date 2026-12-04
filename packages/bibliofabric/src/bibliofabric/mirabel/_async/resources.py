@@ -17,7 +17,7 @@ from bibliofabric.exceptions import ValidationError
 
 from ..config import MirabelSettings
 from ..dialect import MAX_FILTER_IDS, MIRABEL_DIALECT, MIRABEL_UNPAGED_DIALECT
-from ..filters import AccesRevueFilters, AccesTitreFilters, serialize_01_params
+from ..filters import AccesRevueFilters, AccesTitreFilters
 from ..models import (
     Acces,
     EditeurDetail,
@@ -135,13 +135,6 @@ class TitresResource(MirabelResource[Titre]):
         return {"id": ",".join(values)}
 
     @override
-    def _build_filter_params(
-        self, filters: BaseModel | Mapping[str, Any] | None
-    ) -> dict[str, str]:
-        """Serialize filters with Mir@bel's ``1``/``0`` booleans."""
-        return serialize_01_params(filters)
-
-    @override
     def _normalize_id(self, value: str) -> str:
         """Strip whitespace; Mir@bel ids are plain integers."""
         return value.strip()
@@ -222,13 +215,6 @@ class AccesResource(Resource[Acces]):
     first = unsupported_operation("first", use="by_revue() or by_titre()")
     count = unsupported_operation("count", use="by_revue() or by_titre()")
     batch_get = unsupported_operation("batch_get", use="by_revue() or by_titre()")
-
-    @override
-    def _build_filter_params(
-        self, filters: BaseModel | Mapping[str, Any] | None
-    ) -> dict[str, str]:
-        """Serialize filters with Mir@bel's ``1``/``0`` booleans."""
-        return serialize_01_params(filters)
 
     async def by_revue(
         self,

@@ -295,3 +295,57 @@ async def test_slim_entries_validate_without_license(client, httpx_mock):
     httpx_mock.add_response(json=[slim_article()])
     page = await client.articles.latest()
     assert page.results[0].license is None
+
+
+async def test_search_sends_cursor_as_x_cursor_header(client, httpx_mock):
+    httpx_mock.add_response(json=[slim_article()], headers={"x-cursor": "token-2"})
+    page = await client.articles.search(cursor="token-1")
+    request = last_request(httpx_mock)
+    assert request.headers["x-cursor"] == "token-1"
+    assert "cursor" not in dict(request.url.params)
+    assert "page" not in json.loads(request.read())
+    assert page.next_cursor == "token-2"
+
+
+async def test_iterate_pages_past_the_offset_wall_via_x_cursor(client, httpx_mock):
+    # The page/offset walk stops at the 5,000-record wall (max_offset); the
+    # x-cursor header continues past it. Three mocked pages chain through the
+    # header, and the walk ends when the API stops sending it.
+    httpx_mock.add_response(
+        json=[slim_article(1), slim_article(2)],
+        headers={"x-cursor": "token-1"},
+    )
+    httpx_mock.add_response(
+        json=[slim_article(3), slim_article(4)],
+        headers={"x-cursor": "token-2"},
+    )
+    httpx_mock.add_response(json=[slim_article(5)])
+    collected = await client.articles.collect(page_size=2)
+    assert [entry.id for entry in collected] == [1, 2, 3, 4, 5]
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 3
+    assert "x-cursor" not in requests[0].headers
+    assert requests[1].headers["x-cursor"] == "token-1"
+    assert requests[2].headers["x-cursor"] == "token-2"
+    # Continuation bodies keep page_size and never carry a page key, which is
+    # what upstream rejects ("Cursor query context does not match").
+    for request in requests[1:]:
+        body = json.loads(request.read())
+        assert "page" not in body
+        assert body["page_size"] == 2
+
+
+async def test_iterate_stops_when_x_cursor_echoes(client, httpx_mock):
+    # An API that answers a cursor request with the same token has no next
+    # page, even when the page still carries records.
+    httpx_mock.add_response(
+        json=[slim_article(1)],
+        headers={"x-cursor": "token-1"},
+    )
+    httpx_mock.add_response(
+        json=[slim_article(2)],
+        headers={"x-cursor": "token-1"},
+    )
+    collected = await client.articles.collect(page_size=1)
+    assert [entry.id for entry in collected] == [1, 2]
+    assert len(httpx_mock.get_requests()) == 2

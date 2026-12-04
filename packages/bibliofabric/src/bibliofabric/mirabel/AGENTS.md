@@ -27,7 +27,7 @@ MirabelClient / MirabelSyncClient   # _async/client.py -> _sync/client.py
 | `_async/resources.py` | `MirabelResource[E]` base with `get()` that follows merged-id redirects by reading the JSON body `{code, nouvelid, url}` (3xx statuses) and re-requesting `nouvelid`, up to three hops. `TitresResource` (search, windows, `batch_get` by comma-joined `id`), `RevuesResource`, `EditeursResource` (plus `by_idref`), `AccesResource` (`by_revue`/`by_titre`, criterion required, partner key passthrough), `ThemesResource` (`search()` for the whole tree plus the three `by_*` anchored routes). Unsupported operations are `unsupported_operation` stubs. |
 | `_async/mes.py` | `MesResource`, a plain class (not a `Resource[E]`) like `OaiPmhResource`, for the three partner routes. Requires `MIRABEL_PARTNER_KEY` or a per-call `partner_key=`. Written from the published spec; never called live because no key is available. |
 | `unwrapper.py` | `MirabelUnwrapper`: list answers are bare arrays, detail answers bare objects; `total()` and `next_cursor()` always return `None`. |
-| `filters.py` | `TitreFilters`, `AccesRevueFilters`, `AccesTitreFilters` (`extra="forbid"`, since unknown query parameters answer 400 upstream) and `serialize_01_params()`, because the API rejects `true`/`false` booleans with HTTP 400 and expects `1`/`0`. |
+| `filters.py` | `TitreFilters`, `AccesRevueFilters`, `AccesTitreFilters` (`extra="forbid"`, since unknown query parameters answer 400 upstream). The dialects set `bool_param_style="one_zero"` because the API rejects `true`/`false` booleans with HTTP 400 and expects `1`/`0`. |
 | `config.py` | `MirabelSettings(BaseApiSettings)`, env prefix `MIRABEL_`, defaults 1 request per second, concurrency 2 (upstream asks for at most 2 per second), plus `partner_key`. |
 | `models/` | Pydantic v2 models (`Titre`, `Revue`, `Editeur`, `EditeurDetail`, `Acces`, `Theme`, `ThemeParRevue`, `Redirection`, `AccesChanges`, nested parts), `extra="allow"`, SafeList/SafeStr. |
 
@@ -37,7 +37,9 @@ MirabelClient / MirabelSyncClient   # _async/client.py -> _sync/client.py
   `unsupported_operation` everywhere and `Page.total` stays `None`.
 - `/titres` answers 1000 records per call; `iterate()` walks `offset`
   windows of 1000 until a short or empty page.
-- Boolean filters serialize as `1`/`0` (`serialize_01_params`).
+- Boolean filters serialize as `1`/`0` (`bool_param_style="one_zero"` in
+  both dialects; `mes.py` formats its plain parameters through the shared
+  `serialize_bool` with the same style).
 - No sessions, no loguru: stdlib logging throughout.
 
 ## Development

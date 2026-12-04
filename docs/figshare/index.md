@@ -120,14 +120,14 @@ with FigshareSyncClient() as client:
 ## Deep paging
 
 The offset wall sits at 5000: the start offset `(page - 1) * page_size`
-must stay at or under 5000, and the client rejects deeper requests with
-`ConfigurationError` before sending anything. Responses to the list and
-search routes carry an
-`x-cursor` header with an opaque token, and sending it back bypasses the
-wall and the documented 9,000-item retrieval limit. It only works as a
-request header: the same value as a query parameter or body key answers
-400 "Cursor query context does not match". The client does not drive the
-cursor; walk it yourself through `client.request()`:
+must stay at or under 5000, and page/offset requests past it raise
+`ConfigurationError` before sending anything. Cursor paging continues past
+the wall: responses carry an `x-cursor` header with an opaque token, and
+`iterate()` and `collect()` send that token back in the `X-Cursor` request
+header until the API stops returning it. The cursor only works as a request
+header: the same value as a query parameter or body key answers 400
+"Cursor query context does not match", so continuation requests carry no
+`page` key in their body.
 
 ```python
 import asyncio
@@ -137,23 +137,21 @@ from bibliofabric.figshare import FigshareClient
 
 async def main():
     async with FigshareClient() as client:
-        cursor = None
-        seen = 0
-        while seen < 400:
-            headers = {"x-cursor": cursor} if cursor else None
-            response = await client.request(
-                "GET", "articles", params={"page_size": 100}, headers=headers
-            )
-            seen += len(response.json())
-            cursor = response.headers.get("x-cursor")
-        print(seen, "records")
+        titles = []
+        async for article in client.articles.iterate(
+            query="proteomics", page_size=1000, limit=6000
+        ):
+            titles.append(article.title)
+        print(len(titles), "records past the offset wall")
 
 
 asyncio.run(main())
 ```
 
-Each round fetches 100 records; the loop reads the `x-cursor` header of
-each answer and sends it back as a header on the next request.
+The walk sends `X-Cursor` continuations through the dialect's
+`cursor_header` and reads the next token from the response header named by
+`next_cursor_header`. To resume an interrupted walk, pass the saved
+`next_cursor` back as the `cursor` argument of `iterate()`.
 
 ## Pacing
 

@@ -7,7 +7,7 @@ env_file=".env", extra="ignore")``). Add API-specific fields on the subclass.
 
 import math
 from importlib.metadata import PackageNotFoundError, distribution
-from typing import Any, ClassVar, Self
+from typing import Any, ClassVar, Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -77,16 +77,72 @@ class BaseApiSettings(BaseSettings):
     class to ``None`` disables pacing for that class. Each class gets its own
     minimum-interval gate; the concurrency bound is shared.
     """
+    max_requests_per_window: int | None = Field(default=None, gt=0)
+    """Request cap of the ``"default"`` rate class per window (``> 0``).
+
+    Set it together with :attr:`window_seconds`; both must be set or both
+    must be ``None``. An explicit ``window_limits["default"]`` entry wins.
+    """
+    window_seconds: float | None = Field(default=None, gt=0)
+    """Length of the ``"default"`` class window in seconds (``> 0``).
+
+    The window is fixed and aligned to the class's first request inside it:
+    once the cap is reached, :meth:`acquire <bibliofabric.concurrency.Limiter>`
+    waits until the window rolls over. Set it together with
+    :attr:`max_requests_per_window`.
+    """
+    window_limits: dict[str, tuple[int, float]] = Field(default_factory=dict)
+    """Per-class window caps as ``{class: (max_requests, window_seconds)}``.
+
+    Keys follow the same classes a client's overridden ``_rate_class``
+    assigns; a class present only here (not in :attr:`rate_limits`) still
+    gets its window, and undeclared classes fall back to a ``"default"``
+    entry when one exists. Accounting is in-process only.
+    """
+    quota_exceeded: Literal["wait", "raise"] = "wait"
+    """What the client does when quota headers report the quota exhausted.
+
+    ``"wait"`` (the default) sleeps until the reset reported by the headers;
+    ``"raise"`` raises :class:`QuotaExhaustedError
+    <bibliofabric.exceptions.QuotaExhaustedError>` immediately. Under both
+    policies the client raises when the reset is unreported or when the wait
+    would exceed :attr:`max_quota_wait`.
+    """
+    max_quota_wait: float = Field(default=3600.0, gt=0)
+    """Upper bound in seconds for waiting out a quota reset (``> 0``)."""
     user_agent: str | None = None
     mailto: str | None = None
 
     @field_validator(
-        "timeout", "connect_timeout", "max_retry_wait", "max_requests_per_second"
+        "timeout",
+        "connect_timeout",
+        "max_retry_wait",
+        "max_requests_per_second",
+        "window_seconds",
+        "max_quota_wait",
     )
     @classmethod
     def _validate_finite_float(cls, value: float | None) -> float | None:
         if value is not None and not math.isfinite(value):
             raise ValueError("must be a finite number")
+        return value
+
+    @field_validator("window_limits")
+    @classmethod
+    def _validate_window_limits(
+        cls, value: dict[str, tuple[int, float]]
+    ) -> dict[str, tuple[int, float]]:
+        for _rate_class, window in value.items():
+            cap, span = window
+            if cap < 1:
+                raise ValueError(
+                    f"window_limits[{_rate_class!r}] cap must be at least 1, got {cap!r}"
+                )
+            if not math.isfinite(span) or span <= 0:
+                raise ValueError(
+                    f"window_limits[{_rate_class!r}] window must be positive and "
+                    f"finite, got {span!r}"
+                )
         return value
 
     @field_validator("rate_limits")
@@ -101,6 +157,17 @@ class BaseApiSettings(BaseSettings):
                     f"got {rate!r}"
                 )
         return value
+
+    @model_validator(mode="after")
+    def _pair_default_window_fields(self) -> Self:
+        """Require :attr:`max_requests_per_window` and :attr:`window_seconds` together."""
+        if (self.max_requests_per_window is None) != (self.window_seconds is None):
+            raise ValueError(
+                "max_requests_per_window and window_seconds must be set together; "
+                f"got max_requests_per_window={self.max_requests_per_window!r} and "
+                f"window_seconds={self.window_seconds!r}"
+            )
+        return self
 
     @model_validator(mode="after")
     def _clear_rate_limits_for_uniform_pace(self) -> Self:

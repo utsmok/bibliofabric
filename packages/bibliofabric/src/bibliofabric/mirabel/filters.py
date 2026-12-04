@@ -2,8 +2,10 @@
 
 Every field maps to one query parameter of the route it belongs to. List
 values join with commas (the API accepts at most 200 identifiers per list),
-booleans travel as ``1``/``0`` (the API rejects ``true``/``false`` with
-HTTP 400), and ``None`` fields drop out.
+and ``None`` fields drop out. Booleans travel as ``1``/``0`` because the
+API rejects ``true``/``false`` with HTTP 400; the dialect's
+``bool_param_style`` drives that conversion, so no client-side hook is
+needed.
 
 The text filter ``titre`` ignores the leading article, ``"Monde%"`` anchors
 the match at the start, and ``"Monde"`` (no wildcard) matches anywhere. At
@@ -11,38 +13,11 @@ least one criterion must be set on the two access routes; the client
 raises ``ConfigurationError`` before sending a request otherwise.
 """
 
-from collections.abc import Mapping
-from typing import Any
-
 from pydantic import BaseModel, ConfigDict
 
-from bibliofabric.filters import IdFilter, StrFilter, serialize_filter_params
+from bibliofabric.filters import IdFilter, StrFilter
 
 _SharedConfig = ConfigDict(extra="forbid")
-
-
-def serialize_01_params(
-    filters: BaseModel | Mapping[str, Any] | None,
-) -> dict[str, str]:
-    """Serialize filters the way Mir@bel reads booleans.
-
-    The core serializer formats booleans as ``true``/``false``, but Mir@bel
-    rejects those spellings with HTTP 400 ("Arguments non-valides") and
-    expects ``1``/``0``.
-    """
-    if filters is None:
-        return {}
-    raw = (
-        filters.model_dump(mode="python", exclude_none=True, by_alias=True)
-        if isinstance(filters, BaseModel)
-        else {k: v for k, v in filters.items() if v is not None}
-    )
-    bool_keys = {k for k, v in raw.items() if isinstance(v, bool)}
-    serialized = serialize_filter_params(filters)
-    return {
-        key: ({"true": "1", "false": "0"}[value] if key in bool_keys else value)
-        for key, value in serialized.items()
-    }
 
 
 class TitreFilters(BaseModel):
@@ -115,5 +90,4 @@ __all__ = [
     "AccesRevueFilters",
     "AccesTitreFilters",
     "TitreFilters",
-    "serialize_01_params",
 ]

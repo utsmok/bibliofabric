@@ -164,6 +164,8 @@ The headers describe the last response only. Under concurrent requests, read the
 
 The client spaces requests at a default of 10 per second with at most 5 concurrent requests, and caps `search.semantic` requests at 1 per second through the `"semantic"` rate class. Change these with `OPENALEX_MAX_REQUESTS_PER_SECOND`, `OPENALEX_MAX_CONCURRENCY`, and `OPENALEX_RATE_LIMITS`.
 
+The client also watches the quota headers of every response (`x-ratelimit-remaining` and `x-ratelimit-reset`). The remaining count is credits, not requests, so the client sets no request window cap; but when a response reports no credits left, the core quota hook holds the client until the reset the headers report (seconds to UTC midnight, so `quota_reset_epoch` is `False` here). `OPENALEX_QUOTA_EXCEEDED=raise` refuses to wait and raises `QuotaExhaustedError`; `OPENALEX_MAX_QUOTA_WAIT` (default 3600 seconds) bounds the wait. The daily-budget 429 veto above stays in place: it stops retries of a 429 that already happened, while the header hook stops the next request before it is sent.
+
 ### Keyless 401s
 
 The most common 401 is cursor paging without a key. OpenAlex replaces the opaque upstream body with an `AuthError` that names the fix. Get a free key and set `OPENALEX_API_KEY`, or pass `api_key=` to `OpenAlexClient`. A keyed client keeps the upstream message. A keyless client that iterates past its first page gets this message:

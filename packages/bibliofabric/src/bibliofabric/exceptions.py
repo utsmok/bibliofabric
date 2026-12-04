@@ -244,6 +244,16 @@ class RateLimitError(APIError):
         self.retry_after = retry_after
 
 
+class QuotaExhaustedError(BibliofabricError):
+    """The client refused to send a request because the quota is exhausted.
+
+    Raised from the quota header hook, never from an upstream response: the
+    ``X-RateLimit-*`` headers of an earlier response reported no remaining
+    quota, and the reset lies beyond what the client will wait (or the
+    ``quota_exceeded`` policy is ``"raise"``).
+    """
+
+
 class ValidationError(BibliofabricError):
     """A response record failed pydantic validation.
 
@@ -319,6 +329,7 @@ __all__ = [
     "ConfigurationError",
     "NetworkError",
     "NotFoundError",
+    "QuotaExhaustedError",
     "RateLimitError",
     "TimeoutError",
     "ValidationError",

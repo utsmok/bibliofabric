@@ -56,9 +56,11 @@ The examples name the OpenAlex variables; each client uses its own prefix.
 
 The defaults for `max_requests_per_second` and `max_concurrency` follow each
 API's documented limits, so a client may override the core default; the
-client's settings reference states the value. Three more fields exist on the
-base class for special cases (`connect_timeout`, `follow_redirects`, and
-`rate_limits`); they are documented in the core settings reference.
+client's settings reference states the value. The remaining base-class
+fields cover special cases (`connect_timeout`, `follow_redirects`,
+`rate_limits`, the window caps `max_requests_per_window`, `window_seconds`,
+and `window_limits`, and the quota knobs `quota_exceeded` and
+`max_quota_wait`); they are documented in the core settings reference.
 
 Retries, rate limits, and the exceptions that these fields govern are covered in
 [Errors and retries](errors.md).

@@ -8,13 +8,14 @@ redaction in debug logs. It never parses models.
 
 import logging
 import math
+import time
 from collections.abc import AsyncGenerator, Collection, Mapping
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from http import HTTPStatus
 from pathlib import Path
-from typing import Any, Self
+from typing import Any, ClassVar, Self
 from uuid import uuid4
 
 import httpx
@@ -163,6 +164,22 @@ async def _write_body(response: httpx.Response, target: Path) -> None:
 class BaseApiClient:
     """Generic HTTP client; subclass per API with base_url and unwrapper."""
 
+    quota_headers: ClassVar[tuple[str, str, str] | None] = None
+    """Response headers ``(limit, remaining, reset)`` the client watches for quota state.
+
+    ``None`` (the default) disables the hook. When set, every response's
+    headers are read (names are case-insensitive); a ``remaining`` value of
+    zero or less latches an exhausted-quota hold for the request's rate class,
+    and the limiter then waits out the reset before the next send of that
+    class (see :attr:`quota_reset_epoch` and the ``quota_exceeded`` and
+    ``max_quota_wait`` settings). Missing or unparseable headers are ignored.
+    """
+    quota_reset_epoch: ClassVar[bool] = True
+    """Whether the reset header carries a Unix epoch timestamp (``True``) or seconds until the reset (``False``).
+
+    Set it explicitly on every subclass that sets :attr:`quota_headers`.
+    """
+
     def __init__(
         self,
         *,
@@ -180,7 +197,23 @@ class BaseApiClient:
             "default": settings.max_requests_per_second
         }
         rate_limits.update(settings.rate_limits)
-        self._limiter = Limiter(rate_limits, settings.max_concurrency)
+        window_limits: dict[str, tuple[int, float]] = dict(settings.window_limits)
+        if (
+            settings.max_requests_per_window is not None
+            and settings.window_seconds is not None
+            and "default" not in window_limits
+        ):
+            window_limits["default"] = (
+                settings.max_requests_per_window,
+                settings.window_seconds,
+            )
+        self._limiter = Limiter(
+            rate_limits,
+            settings.max_concurrency,
+            window_limits,
+            quota_policy=settings.quota_exceeded,
+            max_quota_wait=settings.max_quota_wait,
+        )
         self._should_close_client = http_client is None
         self._http_client = (
             http_client if http_client is not None else self._create_http_client()
@@ -265,6 +298,50 @@ class BaseApiClient:
         classes declared in ``BaseApiSettings.rate_limits``.
         """
         return "default"
+
+    def _now_epoch(self) -> float:
+        """Wall-clock seconds used to turn epoch quota resets into waits."""
+        return time.time()
+
+    def _observe_quota(self, request: httpx.Request, response: httpx.Response) -> None:
+        """Read the quota headers of ``response`` and update the limiter's hold.
+
+        Does nothing unless :attr:`quota_headers` names the header trio. A
+        missing or unparseable ``remaining`` header leaves the hold unchanged;
+        an unparseable or non-finite ``reset`` header is treated as "no usable
+        reset time". The reset is stored relative to now, so epoch resets
+        subtract :meth:`_now_epoch`.
+        """
+        spec = type(self).quota_headers
+        if spec is None:
+            return
+        _limit_name, remaining_name, reset_name = spec
+        remaining_raw = response.headers.get(remaining_name)
+        if remaining_raw is None:
+            return
+        try:
+            remaining = float(remaining_raw)
+        except ValueError:
+            return
+        if not math.isfinite(remaining):
+            return
+        reset_in: float | None = None
+        reset_raw = response.headers.get(reset_name)
+        if reset_raw is not None:
+            try:
+                reset_value = float(reset_raw)
+            except ValueError:
+                reset_value = None
+            if reset_value is not None and math.isfinite(reset_value):
+                if type(self).quota_reset_epoch:
+                    reset_in = reset_value - self._now_epoch()
+                else:
+                    reset_in = reset_value
+        self._limiter.update_quota(
+            self._rate_class(request),
+            remaining=remaining,
+            reset_in=reset_in,
+        )
 
     def _on_response(self, response: httpx.Response) -> None:
         """Hook invoked after every HTTP response, before status errors raise.
@@ -420,6 +497,7 @@ class BaseApiClient:
             self._sanitize_url(request.url),
         )
         self._on_response(response)
+        self._observe_quota(request, response)
         if (
             response.status_code == HTTPStatus.UNAUTHORIZED
             and refresh_auth

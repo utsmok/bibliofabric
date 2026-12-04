@@ -76,7 +76,15 @@ created when missing. The sync twin is `BaseApiSyncClient.download`.
 ## Throttling
 
 Throttling is configured with `settings.max_requests_per_second`,
-`settings.rate_limits`, and `settings.max_concurrency`. Owned `httpx` clients
+`settings.rate_limits`, and `settings.max_concurrency`. A rate class can
+also carry a window cap through `settings.window_limits` (or the
+`max_requests_per_window` and `window_seconds` pair for the default class):
+once the class has sent its cap inside one fixed window, further requests of
+the class wait until the window rolls over. Clients that declare quota
+headers (NASA ADS, OpenAlex) latch an exhausted-quota hold from the
+`X-RateLimit-*` headers of each response and hold that rate class until the
+reset, or raise `QuotaExhaustedError` under `quota_exceeded="raise"` or when
+the wait exceeds `max_quota_wait`. Owned `httpx` clients
 also auto-size `httpx.Limits` from `max_concurrency` and honor
 `follow_redirects` and `connect_timeout`.
 

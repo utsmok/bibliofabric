@@ -42,9 +42,10 @@ FigshareClient / FigshareSyncClient      # _async/client.py -> _sync/client.py
   (create, update, publish) need the token and stay out of scope.
 - No totals: every list and search route answers a bare JSON array, so
   `Page.total` is `None` and `count()` raises `ConfigurationError`.
-- The offset wall of 5,000 is checked client-side (`max_offset`); the
-  `x-cursor` header that continues past it is header-only and not driven
-  by this client.
+- The offset wall of 5,000 is checked client-side (`max_offset`) for
+  page/offset requests; `iterate()` and `collect()` continue past it by
+  chaining the header-only `x-cursor` (`cursor_header` and
+  `next_cursor_header` in the dialect).
 - Errors raise; `{"message", "code"}` bodies surface as `APIError` /
   `NotFoundError` (upstream `code` is `EntityNotFound` for 404).
 
@@ -68,7 +69,5 @@ Offline tests use pytest-httpx and assert the outgoing request shape.
 
 - Write routes, `/account/**`, `/token`, `/symplectic/**`, and
   `/institution/hrfeed` are out of scope.
-- The X-Cursor deep-paging header is not driven (header-only upstream;
-  the core sends cursors as query parameters).
 - The OAI-PMH endpoint (`/v2/oai`) is not wrapped.
 - The `stats.figshare.com` analytics host is out of scope.

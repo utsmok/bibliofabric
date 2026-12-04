@@ -2,7 +2,13 @@
 
 import pytest
 
-from bibliofabric import APIError, ConfigurationError, Page, RateLimitError
+from bibliofabric import (
+    APIError,
+    ConfigurationError,
+    Page,
+    QuotaExhaustedError,
+    RateLimitError,
+)
 from bibliofabric.openalex import (
     AwardsFilters,
     FundersFilters,
@@ -412,9 +418,11 @@ async def test_on_response_captures_rate_limit_headers(client, httpx_mock):
         await client.works.search()
     assert client.last_rate_limit_headers == {"x-ratelimit-remaining": "0"}
 
-    httpx_mock.add_response(json=entity("W2"))
-    await client.works.get("W2")
-    assert client.last_rate_limit_headers == {}
+    # The exhausted response carried no reset header, so the quota hook
+    # refuses further sends instead of guessing a wait.
+    with pytest.raises(QuotaExhaustedError, match="reset time"):
+        await client.works.get("W2")
+    assert client.last_rate_limit_headers == {"x-ratelimit-remaining": "0"}
 
 
 async def test_group_by_sends_group_by_param(client, httpx_mock):

@@ -121,7 +121,9 @@ async def test_links_and_scholix_fail_fast_on_unsupported_core_params(
         await client.research_products._links.search(sort="date")
     with pytest.raises(ConfigurationError, match="select_param is None"):
         await client.scholix._v3.search(select=["Source"])
-    with pytest.raises(ConfigurationError, match="cursor_param is None"):
+    with pytest.raises(
+        ConfigurationError, match="cursor_param and dialect.cursor_header are both None"
+    ):
         await client.scholix._v3.search(cursor="*")
     assert httpx_mock.get_requests() == []
 

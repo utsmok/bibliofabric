@@ -2,13 +2,14 @@
 """The OpenAlex API clients.
 
 ``OpenAlexClient`` owns settings resolution, auth-scheme selection, the
-keyless-401 explanation, and the daily-budget 429 veto. ``scripts/unasync.py``
-generates the sync twin ``OpenAlexSyncClient`` from this module."""
+keyless-401 explanation, the daily-budget 429 veto, and the quota header
+gate. ``scripts/unasync.py`` generates the sync twin ``OpenAlexSyncClient``
+from this module."""
 
 import logging
 from collections.abc import Mapping
 from functools import cached_property
-from typing import Any
+from typing import Any, ClassVar
 
 import httpx
 from pydantic import BaseModel
@@ -56,6 +57,14 @@ class OpenAlexSyncClient(BaseApiSyncClient):
     budget and cannot use cursor paging past the first page; a free key fixes
     both. Usage examples live in the OpenAlex documentation quick start.
     """
+
+    quota_headers: ClassVar[tuple[str, str, str] | None] = (
+        "x-ratelimit-limit",
+        "x-ratelimit-remaining",
+        "x-ratelimit-reset",
+    )
+    # OpenAlex reports the reset as seconds until UTC midnight, not an epoch.
+    quota_reset_epoch: ClassVar[bool] = False
 
     def __init__(
         self,

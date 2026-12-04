@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .exceptions import ConfigurationError
+from .filters import BoolParamStyle
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,11 +25,19 @@ class QueryDialect:
     ``cursor_param`` enables cursor paging, which takes precedence over page
     and offset paging in ``iterate()``. Set ``cursor_start=None`` for APIs
     whose first cursor request omits the cursor parameter (e.g. token-based
-    bulk search).
+    bulk search). Set ``cursor_header`` for APIs that carry the cursor in a
+    request header instead of a query parameter; ``next_cursor_header``
+    names the response header that carries the next cursor. Set
+    ``min_page_size`` for APIs that reject page sizes under a floor;
+    smaller requested sizes then clamp up to it, like ``max_page_size``
+    clamps down. ``bool_param_style`` picks how booleans serialize as query
+    parameters.
     """
 
     page_size_param: str | None = None
     max_page_size: int = 100
+    min_page_size: int = 1
+    """Smallest page size the API accepts; smaller requested sizes clamp up to it."""
     default_page_size: int = 25
     iterate_page_size: int | None = None
     """Page size ``iterate()`` uses when the caller passes none; falls back to ``default_page_size``."""
@@ -41,31 +50,63 @@ class QueryDialect:
     """Maximum allowed offset for page/offset paging; ``None`` means unbounded."""
     cursor_param: str | None = None
     cursor_start: str | None = None
+    cursor_header: str | None = None
+    """Request header that carries the cursor instead of a query parameter.
+
+    Set it for APIs that page through a request header (Figshare's
+    ``X-Cursor``): ``iterate()`` then walks cursors sent in that header, and
+    the cursor never appears as a query parameter or body key. Takes
+    precedence over ``cursor_param`` placement.
+    """
+    next_cursor_header: str | None = None
+    """Response header that carries the next cursor.
+
+    When set, ``_next_cursor`` reads the cursor from this response header and
+    falls back to the body when the header is absent or blank, so APIs that
+    stop sending the header on the last page exhaust the walk naturally.
+    """
     sort_param: str | None = None
     query_param: str | None = None
     select_param: str | None = None
+    bool_param_style: BoolParamStyle = "true_false"
+    """How booleans serialize as query parameters: ``"true_false"`` or ``"one_zero"``."""
 
     def __post_init__(self) -> None:
         if self.max_page_size <= 0:
             raise ConfigurationError(
                 f"QueryDialect.max_page_size must be positive, got {self.max_page_size}."
             )
-        if not 0 < self.default_page_size <= self.max_page_size:
+        if self.min_page_size <= 0:
             raise ConfigurationError(
-                f"QueryDialect.default_page_size must be between 1 and "
+                f"QueryDialect.min_page_size must be positive, got {self.min_page_size}."
+            )
+        if self.min_page_size > self.max_page_size:
+            raise ConfigurationError(
+                f"QueryDialect.min_page_size must be at most max_page_size "
+                f"({self.max_page_size}), got {self.min_page_size}."
+            )
+        if not self.min_page_size <= self.default_page_size <= self.max_page_size:
+            raise ConfigurationError(
+                f"QueryDialect.default_page_size must be between "
+                f"{self.min_page_size} and "
                 f"{self.max_page_size}, got {self.default_page_size}."
             )
         if (
             self.iterate_page_size is not None
-            and not 0 < self.iterate_page_size <= self.max_page_size
+            and not self.min_page_size <= self.iterate_page_size <= self.max_page_size
         ):
             raise ConfigurationError(
-                f"QueryDialect.iterate_page_size must be between 1 and "
+                f"QueryDialect.iterate_page_size must be between "
+                f"{self.min_page_size} and "
                 f"{self.max_page_size}, got {self.iterate_page_size}."
             )
-        if not 0 <= self.count_page_size <= self.max_page_size:
+        if (
+            self.count_page_size != 0
+            and not self.min_page_size <= self.count_page_size <= self.max_page_size
+        ):
             raise ConfigurationError(
-                f"QueryDialect.count_page_size must be between 0 and "
+                f"QueryDialect.count_page_size must be 0 or between "
+                f"{self.min_page_size} and "
                 f"{self.max_page_size}, got {self.count_page_size}."
             )
         if self.max_offset is not None and self.max_offset <= 0:

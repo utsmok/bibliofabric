@@ -11,7 +11,9 @@ import asyncio
 import inspect
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from typing import Any
+from typing import Any, Literal
+
+from ..exceptions import QuotaExhaustedError
 
 sleep = asyncio.sleep
 """Pacing sleep; the sync twin replaces it with ``time.sleep``."""
@@ -26,19 +28,32 @@ def _now() -> float:
 
 
 class Limiter:
-    """Per-class minimum-interval gates under one shared concurrency bound.
+    """Per-class minimum-interval gates, window caps, and quota holds under one shared concurrency bound.
 
     ``rate_limits`` maps a class name to its allowed requests per second;
-    ``None`` or a non-positive rate disables spacing for that class. Undeclared
-    rate classes fall back to ``"default"``. :meth:`acquire` reserves the
-    class's next slot on a shared monotonic timeline, sleeps outside the lock
-    before taking a concurrency slot (so waiting callers of one class never
-    starve another class's concurrency slots), and then claims a concurrency
-    slot.
+    ``None`` or a non-positive rate disables spacing for that class.
+    ``window_limits`` maps a class name to a ``(max_requests, window_seconds)``
+    cap: once the class admitted that many requests inside one fixed window,
+    further callers wait until the window rolls over (the first request in a
+    window starts it). Undeclared rate classes fall back to ``"default"`` for
+    pacing, windows, and quota holds alike. :meth:`acquire` first waits out an
+    exhausted-quota hold (:meth:`update_quota` latches one), then the class's
+    window, then reserves the class's next slot on a shared monotonic
+    timeline, sleeping outside the locks before taking a concurrency slot (so
+    waiting callers of one class never starve another class's concurrency
+    slots), and then claims a concurrency slot.
+
+    State is in-process only; nothing persists across client instances.
     """
 
     def __init__(
-        self, rate_limits: Mapping[str, float | None], max_concurrency: int
+        self,
+        rate_limits: Mapping[str, float | None],
+        max_concurrency: int,
+        window_limits: Mapping[str, tuple[int, float]] | None = None,
+        *,
+        quota_policy: Literal["wait", "raise"] = "wait",
+        max_quota_wait: float = 3600.0,
     ) -> None:
         if max_concurrency <= 0:
             raise ValueError(
@@ -48,6 +63,27 @@ class Limiter:
             name: (1.0 / rate if rate is not None and rate > 0 else None)
             for name, rate in rate_limits.items()
         }
+        self._windows: dict[str, tuple[int, float]] = dict(window_limits or {})
+        for name, window in self._windows.items():
+            cap, span = window
+            if cap < 1:
+                raise ValueError(
+                    f"window_limits[{name!r}] cap must be at least 1, got {cap}."
+                )
+            if not span > 0:
+                raise ValueError(
+                    f"window_limits[{name!r}] window must be positive, got {span}."
+                )
+        if quota_policy not in ("wait", "raise"):
+            raise ValueError(
+                f"quota_policy must be 'wait' or 'raise', got {quota_policy!r}."
+            )
+        if max_quota_wait < 0:
+            raise ValueError(
+                f"max_quota_wait must be non-negative, got {max_quota_wait}."
+            )
+        self._quota_policy = quota_policy
+        self._max_quota_wait = max_quota_wait
         self._slots = asyncio.Semaphore(max_concurrency)
         self._gates: dict[str, asyncio.Lock] = {
             name: asyncio.Lock()
@@ -55,9 +91,110 @@ class Limiter:
             if interval is not None
         }
         self._next_slot: dict[str, float] = {}
+        self._window_count: dict[str, int] = {}
+        self._window_start: dict[str, float] = {}
+        self._quota_ready: dict[str, float | None] = {}
+
+    def _effective(self, _rate_class: str) -> str:
+        """Return the declared class backing ``_rate_class``.
+
+        A name declared through ``rate_limits`` or ``window_limits`` is used
+        as is; anything else falls back to ``"default"``, mirroring pacing.
+        """
+        if _rate_class in self._intervals or _rate_class in self._windows:
+            return _rate_class
+        return "default"
+
+    def update_quota(
+        self,
+        _rate_class: str,
+        *,
+        remaining: float,
+        reset_in: float | None,
+    ) -> None:
+        """Latch or clear the exhausted-quota hold observed on a response.
+
+        ``remaining`` is what the upstream still allows; at or below zero the
+        class stops sending until ``reset_in`` seconds from now. ``reset_in``
+        of ``None`` means the response reported no usable reset time, which
+        makes the next :meth:`acquire` of the class raise
+        :class:`QuotaExhaustedError <..exceptions.QuotaExhaustedError>`. A
+        positive ``remaining`` clears the hold.
+        """
+        effective = self._effective(_rate_class)
+        if remaining > 0:
+            self._quota_ready.pop(effective, None)
+        elif reset_in is None:
+            self._quota_ready[effective] = None
+        else:
+            self._quota_ready[effective] = _now() + max(0.0, reset_in)
+
+    def _quota_delay(self, effective: str) -> float:
+        """Seconds to wait out the class's quota hold; ``0.0`` when clear.
+
+        Raises :class:`QuotaExhaustedError` under the ``"raise"`` policy,
+        when the reset time is unknown, or when the wait exceeds
+        ``max_quota_wait``. Event-loop atomic: no ``await`` inside.
+        """
+        if effective not in self._quota_ready:
+            return 0.0
+        ready = self._quota_ready[effective]
+        if ready is None:
+            raise QuotaExhaustedError(
+                f"Rate class {effective!r} quota is exhausted and the response "
+                "reported no usable reset time."
+            )
+        wait = ready - _now()
+        if wait <= 0:
+            del self._quota_ready[effective]
+            return 0.0
+        if self._quota_policy == "raise":
+            raise QuotaExhaustedError(
+                f"Rate class {effective!r} quota is exhausted (reset in "
+                f"{wait:.0f}s) and quota_exceeded is 'raise'."
+            )
+        if wait > self._max_quota_wait:
+            raise QuotaExhaustedError(
+                f"Rate class {effective!r} quota resets in {wait:.0f}s, above "
+                f"the max_quota_wait of {self._max_quota_wait:g}s."
+            )
+        return wait
+
+    def _window_delay(self, effective: str) -> float:
+        """Seconds until the class's window admits one more request; counts the admission.
+
+        ``0.0`` means admitted: the counter is already incremented. Event-loop
+        atomic: no ``await`` inside.
+        """
+        window = self._windows.get(effective)
+        if window is None:
+            return 0.0
+        cap, span = window
+        now = _now()
+        start = self._window_start.get(effective)
+        if start is None or now - start >= span:
+            self._window_start[effective] = now
+            self._window_count[effective] = 1
+            return 0.0
+        if self._window_count[effective] < cap:
+            self._window_count[effective] += 1
+            return 0.0
+        return start + span - now
 
     async def acquire(self, _rate_class: str = "default") -> None:
-        """Wait for the class's next pacing slot, then claim a concurrency slot."""
+        """Wait out quota and window holds and the class's next pacing slot, then claim a concurrency slot."""
+        effective = self._effective(_rate_class)
+        while True:
+            delay = self._quota_delay(effective)
+            if delay <= 0:
+                break
+            await sleep(delay)
+        while True:
+            delay = self._window_delay(effective)
+            if delay <= 0:
+                break
+            await sleep(delay)
+
         if _rate_class in self._intervals:
             effective_class = _rate_class
             interval = self._intervals[_rate_class]

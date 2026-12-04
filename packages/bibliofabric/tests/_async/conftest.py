@@ -131,6 +131,11 @@ class FakeSettings(BaseApiSettings):
             "max_requests_per_second": None,
             "max_concurrency": 10,
             "rate_limits": {},
+            "max_requests_per_window": None,
+            "window_seconds": None,
+            "window_limits": {},
+            "quota_exceeded": "wait",
+            "max_quota_wait": 3600.0,
             "user_agent": None,
             "mailto": None,
         }

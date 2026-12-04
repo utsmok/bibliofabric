@@ -14,8 +14,9 @@ bibliofabric.mirabel, the behavior of the client is noted.
 The OpenAPI description types `actif`, `possession`, and `abonnement` as
 booleans, but the API rejects `true` and `false` with HTTP 400
 ("Arguments non-valides", the offending field named in `fields`). The
-accepted spellings are `1` and `0`. bibliofabric.mirabel serializes every
-filter model with `1`/`0` instead of the core default `true`/`false`.
+accepted spellings are `1` and `0`. Both Mir@bel dialects set
+`bool_param_style="one_zero"`, so the core serializes every filter boolean
+as `1`/`0`; string values keep their spelling.
 
 ## The route list differs from common third-party descriptions
 

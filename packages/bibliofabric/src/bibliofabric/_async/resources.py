@@ -217,7 +217,9 @@ class Resource[E: BaseModel]:
         and sequences join with commas. Override for APIs that encode filters
         as a single structured parameter.
         """
-        return serialize_filter_params(filters)
+        return serialize_filter_params(
+            filters, bool_style=self.dialect.bool_param_style
+        )
 
     def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Convert a sort request into query parameters.
@@ -277,7 +279,11 @@ class Resource[E: BaseModel]:
         return query_params
 
     async def _search_request(
-        self, query: str | None, query_params: Mapping[str, Any]
+        self,
+        query: str | None,
+        query_params: Mapping[str, Any],
+        *,
+        cursor: str | None = None,
     ) -> httpx.Response:
         """Send one list request for search, count, iteration, and batch chunks.
 
@@ -285,7 +291,10 @@ class Resource[E: BaseModel]:
         string. ``search_method="GET"`` sends it as query parameters;
         ``search_method="POST"`` sends ``_build_search_body(query_params)``
         as the JSON body with no query string. Any other value raises
-        :class:`ConfigurationError`.
+        :class:`ConfigurationError`. ``cursor`` rides the
+        ``dialect.cursor_header`` request header when that option is set and
+        the cursor is not ``None``; it never appears as a query parameter or
+        body key.
         """
         method = self.search_method
         if method not in ("GET", "POST"):
@@ -293,26 +302,42 @@ class Resource[E: BaseModel]:
                 f"{type(self).__name__} has an invalid search_method {method!r}; "
                 'set search_method to "GET" or "POST".'
             )
+        headers = self._cursor_headers(cursor)
         if method == "POST":
             return await self._client.request(
                 "POST",
                 self._search_path(query),
                 json=self._build_search_body(query_params),
+                headers=headers,
                 retry=True,
             )
         return await self._client.request(
-            "GET", self._search_path(query), params=query_params
+            "GET", self._search_path(query), params=query_params, headers=headers
         )
+
+    def _cursor_headers(self, cursor: str | None) -> dict[str, str] | None:
+        """Return the request header that carries ``cursor``, or ``None``."""
+        header = self.dialect.cursor_header
+        if header is not None and cursor is not None:
+            return {header: cursor}
+        return None
 
     def _next_cursor(self, response: httpx.Response, body: Any) -> str | None:
         """Return the cursor that continues the paging of one search response.
 
         ``search()`` and ``_iterate_cursor()`` read the next cursor through
-        this hook. The default delegates to the client unwrapper's
-        ``next_cursor``. Override for APIs that page through the RFC 5988
-        ``Link`` header instead of the body, for example
+        this hook. When ``dialect.next_cursor_header`` is set, the named
+        response header carries the cursor, falling back to the body when the
+        header is absent or blank. The default otherwise delegates to the
+        client unwrapper's ``next_cursor``. Override for APIs that page
+        through the RFC 5988 ``Link`` header instead of the body, for example
         ``parse_link_header(response.headers.get("link")).get("next")``.
         """
+        header = self.dialect.next_cursor_header
+        if header is not None:
+            value = response.headers.get(header)
+            if value:
+                return value
         return self._unwrapper.next_cursor(body)
 
     def _batch_chunk_cap(self) -> int:
@@ -493,7 +518,7 @@ class Resource[E: BaseModel]:
             cursor=cursor,
             params=params,
         )
-        response = await self._search_request(query, query_params)
+        response = await self._search_request(query, query_params, cursor=cursor)
         body = self._client._parse_body(response)
         with self._unwrap_context(response):
             results = self._validate_records(
@@ -554,12 +579,19 @@ class Resource[E: BaseModel]:
             raise ConfigurationError(f"limit must be non-negative, got {limit}.")
         if page_size is not None and page_size < 1:
             raise ConfigurationError(f"page_size must be at least 1, got {page_size}.")
-        if cursor is not None and self.dialect.cursor_param is None:
+        if (
+            cursor is not None
+            and self.dialect.cursor_param is None
+            and self.dialect.cursor_header is None
+        ):
             raise ConfigurationError(
                 f"{type(self).__name__} does not support cursor paging "
-                "(dialect.cursor_param is None)."
+                "(dialect.cursor_param and dialect.cursor_header are both None)."
             )
-        if self.dialect.cursor_param is not None:
+        if (
+            self.dialect.cursor_param is not None
+            or self.dialect.cursor_header is not None
+        ):
             return self._iterate_cursor(
                 filters=filters,
                 query=query,
@@ -665,7 +697,7 @@ class Resource[E: BaseModel]:
         dialect = self.dialect
         cursor = (
             dialect.cursor_start
-            if dialect.cursor_param is not None
+            if (dialect.cursor_param is not None or dialect.cursor_header is not None)
             and dialect.page_param is None
             and dialect.offset_param is None
             else None
@@ -679,7 +711,7 @@ class Resource[E: BaseModel]:
             cursor=cursor,
             params=params,
         )
-        response = await self._search_request(query, query_params)
+        response = await self._search_request(query, query_params, cursor=cursor)
         with self._unwrap_context(response):
             total = self._unwrapper.total(self._client._parse_body(response))
         if total is None:
@@ -803,10 +835,14 @@ class Resource[E: BaseModel]:
                 f"Got a string as filters ({filters!r}). Pass search text as "
                 f"query={filters!r}; filters takes a filter model or a mapping."
             )
-        if cursor is not None and dialect.cursor_param is None:
+        if (
+            cursor is not None
+            and dialect.cursor_param is None
+            and dialect.cursor_header is None
+        ):
             raise ConfigurationError(
                 f"{type(self).__name__} does not support cursor paging "
-                "(dialect.cursor_param is None)."
+                "(dialect.cursor_param and dialect.cursor_header are both None)."
             )
         if page is not None and cursor is not None:
             raise ConfigurationError(
@@ -855,10 +891,15 @@ class Resource[E: BaseModel]:
             if page_size is None
             else min(page_size, dialect.max_page_size)
         )
+        if size != 0 and size < dialect.min_page_size:
+            # ``0`` is count()'s zero-row page; it never clamps.
+            size = dialect.min_page_size
         if dialect.page_size_param is not None:
             query_params[dialect.page_size_param] = size
         if cursor is not None and dialect.cursor_param is not None:
             query_params[dialect.cursor_param] = cursor
+        elif cursor is not None and dialect.cursor_header is not None:
+            pass  # The cursor rides the request header; _search_request adds it.
         elif dialect.offset_param is not None or dialect.page_param is not None:
             effective_page = dialect.page_start if page is None else page
             if effective_page < dialect.page_start:
@@ -1145,7 +1186,7 @@ class Resource[E: BaseModel]:
                 cursor=current,
                 params=params,
             )
-            response = await self._search_request(query, query_params)
+            response = await self._search_request(query, query_params, cursor=current)
             body = self._client._parse_body(response)
             with self._unwrap_context(response):
                 results = self._unwrapper.results(body)

@@ -20,9 +20,8 @@ FIGSHARE_DEFAULT_PAGE_SIZE = 10
 
 #: Largest ``offset`` the API accepts (verified live); larger values answer
 #: HTTP 400. It also caps the start offset ``(page - 1) * page_size``: the
-#: API has no route that
-#: reports totals, and deep walks past this wall need the undocumented
-#: ``X-Cursor`` header, which this client does not drive.
+#: API has no route that reports totals, and deeper walks continue through
+#: the ``X-Cursor`` header of :data:`FIGSHARE_DIALECT`.
 FIGSHARE_MAX_OFFSET = 5000
 
 #: ``order`` fields of the articles routes (list and search).
@@ -98,6 +97,8 @@ FIGSHARE_DIALECT = QueryDialect(
     sort_param="order",
     query_param="search_for",
     select_param=None,
+    cursor_header="X-Cursor",
+    next_cursor_header="X-Cursor",
 )
 
 #: Dialect of the unpaged vocabulary routes (``/categories``, ``/licenses``,
