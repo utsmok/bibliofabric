@@ -243,13 +243,6 @@ this page.
 | `quickstart.py` | The latest visit of an origin, its snapshot branches, and a page of origin search results | None |
 | `sync_quickstart.py` | A bounded origin iteration and SWHID existence checks through the sync client | None |
 
-## ChemRxiv
-
-| Script | What it prints | Credentials |
-|---|---|---|
-| `quickstart.py` | A preprint search, the same item by id and by DOI, the category list, and a bounded iteration, against a live Engage instance | None |
-| `sync_quickstart.py` | A search page, the category count, and the API version through the sync client | None |
-
 ## Open Policy Finder
 
 | Script | What it prints | Credentials |
@@ -269,6 +262,7 @@ this page.
 | Script | What it prints | Credentials |
 |---|---|---|
 | `quickstart.py` | A project search, one project's grant reference, fund value, and people | None |
+| `v3_quickstart.py` | A GTR-3 award search, one award detail, its outcomes, and the dataset refresh date | None |
 | `project_outcomes.py` | One publication with its index size, the project it links back to, that project's publication count, and a page of the merged outcomes stream | None |
 
 ## CORE
@@ -346,6 +340,8 @@ this page.
 |---|---|---|
 | `quickstart.py` | One channel by id with its level history, a name search page, book publishers by ISBN prefix, and a conference by abbreviation | None |
 | `sync_quickstart.py` | The same lookups with `JufoSyncClient` | None |
+| `v2_quickstart.py` | A paged v2 search whose hits are full records, one channel by id, and the self-archiving license of an ISSN match | None |
+| `sync_v2_quickstart.py` | The same v2 calls with `JufoSyncClient` | None |
 | `read_dump.py` | Channel counts by type and level, read offline from a downloaded dump zip you pass as an argument | None |
 
 ## PubMed
@@ -375,6 +371,8 @@ this page.
 |---|---|---|
 | `quickstart.py` | One record by bibcode, the count of a filtered query, one sorted page, and a bounded cursor iteration | `NASADS_API_TOKEN` |
 | `export_records.py` | A bigquery over four bibcodes, the page as BibTeX, and the tokens of a sample query | `NASADS_API_TOKEN` |
+| `metrics.py` | Paper, citation, and index counts for a small bibcode list | `NASADS_API_TOKEN` |
+| `libraries.py` | The libraries of the token owner with their document counts, and the bibcodes of one library | `NASADS_API_TOKEN` |
 
 ## BASE
 
@@ -382,3 +380,10 @@ this page.
 |---|---|---|
 | `quickstart.py` | A fielded search page, one record by `dcdocid`, the count of a query, and a few iterated hits | IP whitelist or `BASE_API_KEY` |
 | `repositories.py` | The repositories of the `ceu` collection and the profile of the first one | IP whitelist or `BASE_API_KEY` |
+
+## Open Library
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One work record, a filtered work search, an author search with the works of that author, an ISBN lookup, a subject page, and a cover URL | None |
+| `sync_quickstart.py` | The same calls with the generated sync client | None |

@@ -198,6 +198,7 @@ nav:
       - bioRxiv and medRxiv:
           - Quick start: rxiv/index.md
           - Preprint details: rxiv/usage/details.md
+          - JATS XML: rxiv/usage/jats.md
           - Published articles: rxiv/usage/published.md
           - Funders: rxiv/usage/funders.md
           - Statistics: rxiv/usage/statistics.md
@@ -246,10 +247,6 @@ nav:
           - Quick start: softwareheritage/index.md
           - Upstream quirks: softwareheritage/upstream-quirks.md
           - API reference: softwareheritage/reference.md
-      - ChemRxiv:
-          - Quick start: chemrxiv/index.md
-          - Upstream quirks: chemrxiv/upstream-quirks.md
-          - API reference: chemrxiv/reference.md
       - Open Policy Finder:
           - Quick start: openpolicyfinder/index.md
           - Upstream quirks: openpolicyfinder/upstream-quirks.md
@@ -260,6 +257,7 @@ nav:
           - API reference: osfpreprints/reference.md
       - Gateway to Research:
           - Quick start: ukrigtr/index.md
+          - GTR-3 API: ukrigtr/v3.md
           - Upstream quirks: ukrigtr/upstream-quirks.md
           - API reference: ukrigtr/reference.md
       - CORE:
@@ -304,6 +302,7 @@ nav:
           - API reference: signposting/reference.md
       - JUFO:
           - Quick start: jufo/index.md
+          - API v2 how-to: jufo/v2.md
           - Upstream quirks: jufo/upstream-quirks.md
           - API reference: jufo/reference.md
       - PubMed:
@@ -320,12 +319,21 @@ nav:
           - API reference: viaf/reference.md
       - NASA ADS:
           - Quick start: nasads/index.md
+          - Metrics: nasads/metrics.md
+          - Libraries: nasads/libraries.md
+          - Stored queries: nasads/stored-queries.md
           - Upstream quirks: nasads/upstream-quirks.md
           - API reference: nasads/reference.md
       - BASE:
           - Quick start: base/index.md
           - Upstream quirks: base/upstream-quirks.md
           - API reference: base/reference.md
+      - Open Library:
+          - Quick start: openlibrary/index.md
+          - Search and records: openlibrary/usage.md
+          - Covers: openlibrary/covers.md
+          - Upstream quirks: openlibrary/upstream-quirks.md
+          - API reference: openlibrary/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

@@ -11,18 +11,6 @@ This page lists everything that the clients left out, with the reason and the co
 Write routes of every API are out of scope permanently. The clients cover
 public read endpoints only, and this page lists no write routes.
 
-## Decisions not yet made
-
-These items wait for a maintainer decision, not for an upstream event.
-
-| Item | What the decision covers |
-|---|---|
-| Typed Zenodo facet aggregations | Which facets need typed models. Search answers `aggregations` with a different bucket shape per facet, and the client returns them as plain dicts in `Page.meta`, so no data is lost. |
-| Typed models for OAI-PMH metadata schemas | Which metadata prefixes need typed models. The metadata element depends on the prefix, and each Zenodo OAI-PMH record carries the metadata as raw XML. |
-| Handle `callback` and `recursive` parameters | Whether `bibliofabric.doi` exposes them. `callback` asks for a JSONP body, which no Python client needs, and `recursive` is not in the factsheet and changed no answer in the proxy. |
-| rxiv JATS download | Whether `bibliofabric.rxiv` wraps the per-version `jatsxml` download. It is a download per preprint, not an API route, and `Preprint.jatsxml` holds the URL. |
-| Typed JATS models for Europe PMC | Which JATS elements need models. The XML routes return the document as text in `XmlDocument`. |
-
 ## Dump loaders
 
 The project ships a loader for every dump in the end, with one split. A
@@ -33,7 +21,7 @@ wave. Four loaders wait there: the OpenCitations database dumps, the ORCID
 public data file, the Europe PMC full-text corpus and supplementary files,
 and the arXiv request-pays S3 buckets.
 
-Five loaders ship under this rule. `download_csv()` of `bibliofabric.hkdir`
+Six loaders ship under this rule. `download_csv()` of `bibliofabric.hkdir`
 streams each whole DBH table, and its test reads a verbatim table 850
 download kept as the fixture. `client.exports` of `bibliofabric.nsfawards`
 reads the fiscal-year export zips, and its test reads a real 1960 zip of
@@ -41,12 +29,16 @@ reads the fiscal-year export zips, and its test reads a real 1960 zip of
 the resolver dataset snapshot, and its test reads a trimmed slice of the
 real snapshot kept as the fixture. `iter_dump_records()` of
 `bibliofabric.jufo` reads the nightly `massa.json.zip` full corpus, and its
-test reads the first 200 records of a real nightly kept as the fixture. The
-ROR dump loader (`bibliofabric.ror.iter_dump_records()`) streams real dump
-zips in production, but its tests build small synthetic zips.
-`journals.download_csv()` of `bibliofabric.doaj` downloads the real public
-journal CSV export, but its tests mock the download and read synthetic CSV
-text. Those two tests read no real file of their dump.
+test reads the first 200 records of a real nightly kept as the fixture.
+`iter_dump_records()` of `bibliofabric.ror` reads the Zenodo data dump, and
+its test reads the first 50 records of a real 2026-11-19 dump zip kept as
+the fixture, with the real member layout of a JSON record member beside a
+CSV flat-file member; the other ROR tests keep synthetic zips for the
+malformed shapes a real file never produces. `journals.download_csv()` of
+`bibliofabric.doaj` downloads the real public journal CSV export, and its
+test serves the header row and the first 40 rows of a real download kept
+as the fixture; the transport tests keep synthetic bodies for error
+responses the real export does not produce.
 
 ## Core framework
 
@@ -56,15 +48,14 @@ an `Accept` type), the JSON:API unwrapper (`JsonApiUnwrapper` reads JSON:API
 envelopes), the RFC 5988 `Link` parser (`parse_link_header` and the
 `Resource._next_cursor` hook), the POST search dialect
 (`Resource.search_method`), the XML decoder (`decode_xml`), and the
-`bibliofabric.ids` normalizers for ISBN, ISNI, Wikidata, GND, and VIAF. The
-shared SPARQL sender (`bibliofabric._async.sparql`) and the shared OAI-PMH
-harvester (`OaiPmhResource` in `bibliofabric._async.oai`) are built too. The
-rest stays open.
+`bibliofabric.ids` normalizers for ARK, SWHID, SPDX, ISBN, ISNI, Wikidata,
+GND, and VIAF. The shared SPARQL sender (`bibliofabric._async.sparql`) and the
+shared OAI-PMH harvester (`OaiPmhResource` in `bibliofabric._async.oai`) are
+built too. The rest stays open.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| Window limiter and daily quota hooks | No shipped client needs a window or daily quota that the per-second limiter cannot respect. | LoC or NASA ADS, which ban or throttle by minute or by day. |
-| Identifier normalizers for ARK, SWHID, and SPDX | No shipped payload carries these identifiers as first-class fields. | arXiv or Software Heritage clients. |
+| Typed models for OAI-PMH metadata schemas other than `oai_dc` | The metadata element depends on the prefix. `oai_dc` ships typed as `OaiRecord.dublin_core`, and the other prefixes stay raw XML in `OaiRecord.metadata`. | A caller that needs a typed model for another prefix. |
 
 ## ROR (`bibliofabric.ror`)
 
@@ -80,6 +71,7 @@ rest stays open.
 |---|---|---|
 | Live check of the token settings | The `Authorization` header and the page size of 100 with a token are covered by offline tests only. | A Zenodo access token. |
 | `GET /api/records/{id}/files-archive` (every file of a record as one zip) and `GET /api/names` | Both answer 403 without a token. `download_file()` fetches each file of a record. | A Zenodo access token. |
+| Typed facet models | Search answers `aggregations` with a different bucket shape per facet, and the client returns them as plain dicts in `Page.meta`, so no data is lost. | A request for typed facets. |
 
 ## DataCite (`bibliofabric.datacite`)
 
@@ -104,6 +96,7 @@ rest stays open.
 | Resolver parameters `noredirect`, `urlappend`, `locatt`, `ignore_aliases`, and `nols` | `noredirect` answers an HTML page, not an API. The other four reshape the redirect for multiple-resolution links. `locations()` lists the redirect targets, and `handle()` returns the record that holds them. | A caller that needs the reshaped redirect. |
 | `?pretty=true` on `/ra/` and on the Handle API | It only indents the JSON. | A caller that reads the raw JSON text. |
 | Content negotiation for EIDR, JaLC, and OP | These agencies answer `/ra/`, but no sample DOI was exercised, so `AGENCY_SUPPORT` does not list them. | Sample DOIs from those agencies. |
+| The `callback` and `recursive` parameters | `callback` asks for a JSONP body, which no Python client needs, and `recursive` is not in the factsheet and changed no answer in the proxy. | Nothing on our side. |
 
 ## Semantic Scholar (`bibliofabric.semanticscholar`)
 
@@ -128,6 +121,7 @@ rest stays open.
 |---|---|---|
 | `format=xml` and `format=dc` on the search, and `format=xml` on the per-article routes | The client requests `format=json`. The other formats return the same records in XML or Dublin Core. | A caller that needs those formats, then typed wrappers for them. |
 | The `/preprint/{source}/{id}` routes of older documentation | The service answers 404 for all of them. A preprint record is available through `/article/PPR/{id}` and the `SRC:PPR` search, which the client wraps. | The service adding the routes. |
+| Typed JATS models | JATS is large, and the XML routes already return the document as text in `XmlDocument`. | A caller that needs typed JATS elements. |
 
 ## Wikidata (`bibliofabric.wikidata`)
 
@@ -232,7 +226,6 @@ browser pass through https://dblp.org.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| Deep paging past 5,000 records | The `x-cursor` request header is the only way past the 5,000-record wall of `page` and `page_size`, and the core sends cursors as query parameters, not headers. `client.request()` sends the header today. | A header-based cursor mode in the core. |
 | The `/account` routes, `/token`, and the private and write reads | They serve the account of an authenticated user. | A caller with credentials, then a decision to wrap private reads. |
 | `/symplectic`, `/institution/hrfeed`, and stats.figshare.com | They serve institution integrations and a separate statistics host. | A caller that needs one of them. |
 | The OAI-PMH endpoint | The client wraps the search API. | A caller that needs the OAI-PMH flow itself. |
@@ -267,18 +260,6 @@ browser pass through https://dblp.org.
 | The webhook receiver routes | They receive callbacks at a caller-owned host. | A caller that runs a receiver. |
 | The deprecated `/vault/directory/` and `/vault/revision/gitfast/` routes | They are deprecated aliases of the wrapped vault routes. | Nothing on our side. |
 
-## ChemRxiv (`bibliofabric.chemrxiv`)
-
-The chemrxiv.org API retired on 2026-01-21, so the default base URL answers
-403 and the examples point at a live Cambridge Open Engage instance through
-`base_url`.
-
-| Item | Why it is deferred | Unblocked by |
-|---|---|---|
-| The version routes (`/items/{id}/versions`, `/versions/{id}`, `/versions/{id}/file`) and `/item-types` | They exist in no published specification of the API and answer 404 on a live Engage instance. | ChemRxiv publishing them in a specification. |
-| `/subjects` in the published specification | The route works on live instances and the client wraps it, but no published specification lists it. | ChemRxiv adding it to a specification. |
-| A bulk dump | The public API publishes none; OAI-PMH with the `oai_dc` prefix is the only bulk channel, and the client wraps it. | Nothing on our side. |
-
 ## Open Policy Finder (`bibliofabric.openpolicyfinder`)
 
 Every route needs an API key, and none was available, so no live check ran.
@@ -302,7 +283,8 @@ Every route needs an API key, and none was available, so no live check ran.
 |---|---|---|
 | Iterating the merged `/outcomes` route and `batch_get` on the merged route | The merged route repeats records across pages, so `iterate()` and `collect()` raise `ConfigurationError` on it, and `batch_get` is disabled because upstream ignores id filters. Both raise before sending. | Upstream serving distinct records per page on `/outcomes` and honoring id filters. |
 | `/outcomes/exploitations`, `/outcomes/otherresearchitems`, and `/outcomes/researchdatabasesandmodels` | The upstream API answers 404 for all three; the records still appear in the merged `/outcomes` stream, which the client wraps. | The upstream API serving the routes. |
-| The GTR-3 API at `https://gtr.ukri.org/api/v3` (persons, organisations, awards, outcomes, metadata) | It is a newer separate service outside the wrapped GTR-2 scope, and wrapping it is a new client. | A decision to build a client for the v3 service. |
+| The `text/csv` representation of the v3 list routes (`/persons`, `/organisations`, `/awards`, `/outcomes`) | The routes answer CSV when the `Accept` header asks for it, with flat columns the OpenAPI document lists per route; the client requests JSON and models the typed records instead. | A use case that needs the CSV view. |
+| The website content API (`/api/content/search/project` and friends) | It renders the gtr.ukri.org pages and sits outside the v3 OpenAPI document and its route and field contract. | UKRI documenting the content API in the OpenAPI file. |
 
 ## CORE (`bibliofabric.core`)
 
@@ -408,13 +390,15 @@ partner key, and none was available, so no live check ran.
 ## JUFO (`bibliofabric.jufo`)
 
 The nightly `massa.json.zip` dump ships with a loader: `iter_dump_records()`
-streams a downloaded zip as validated `Channel` records. The upstream pages
-name no data license for the dump.
+streams a downloaded zip as validated `Channel` records. The v2 routes ship
+under `client.v2`: a paged full-record search, channel by id, and the
+license and open-access fields. The upstream pages name no data license for
+the dump.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
 | The `virta-additions-massa.json.zip` dump | A full-corpus nightly file with its own schema (`Jufo_ID`, `JulkaisunTunnus`, `CreatedAt`, `ModifiedAt`); no slice is small enough for a fixture. | The dump loader rule in [Dump loaders](#dump-loaders). |
-| The v2 API (`/v2.0/search`, `/v2.0/channel/{id}`) | A richer schema (OpenSearch paging, localized labels, license and OA fields); the client targets v1.1. | A `jufo_v2` module or a v2 redesign of this one. |
+| A dedicated v2.1 target | The `/v2.1/` path answers today, but the wiki names no stable v2.1 contract, and its documented ISBN-array change was not observed live; the v2 model already accepts both ISBN wire forms. | The upstream documents a v2.1 schema that differs from `/v2.0/`. |
 
 ## PubMed (`bibliofabric.pubmed`)
 
@@ -459,7 +443,12 @@ model is built from the published documentation.
 | The `tokens.parse()` answer shape | The help page names the route but publishes no schema. | One live call with a token to fix the `Token` model. |
 | The export GET route answer encoding | The spec says a JSON string; the live encoding is unverified. | One live call. |
 | `/search/qtree` and `/search/tvrh` | Query parse tree and table-of-contents view, outside the task route list. | A request for them. |
-| The other route families (metrics, `biblib/libraries`, `vault/query*`, visualizations, and siblings) | Separate surfaces on the same host, outside the task route list. | Each needs its own client slice. |
+| The metrics answer shapes | No live check ran; the fixtures are documentation samples built from the OpenAPI schema and the `Metrics_API_Python` notebook. | A live call with a token to confirm keys and value types. |
+| The libraries answer shapes | No live check ran; the fixtures are documentation samples built from `biblib.yaml` and the `Libraries_API_Python` notebook. | A live call with a token. |
+| `/metrics/detail` | Per-bibcode, year-by-year detail counts, not asked for by the approved slice. | A request for it. |
+| `vault/query2svg/{queryId}` | Returns an SVG image for interface embedding, not typed data. | A request for image access. |
+| The vault myADS notification routes (`vault/notifications*`) | A mostly write-side notification surface, outside the approved read slice. | A request for a myADS slice. |
+| The author affiliation, citation helper, journals, objects, reference parsing, resolver, graphics, classic import (harbour), orcid, and visualization services | Separate surfaces on the same host, outside the task route list. | Each needs its own client slice. |
 | The `q` length cap of 1,000 characters | Documented but not enforced by the client. | A policy decision after live use. |
 
 ## BASE (`bibliofabric.base`)
@@ -472,3 +461,16 @@ the client is built from archived copies of the Interface Guide.
 | `format=json` answers | The guide publishes no JSON example and no live check was possible. | A documented JSON sample or live access to build models from. |
 | The BASE OAI interface and metadata dumps | A partner-gated full-corpus dump with no small testable file. | Partnership credentials, then the dump loader rule in [Dump loaders](#dump-loaders). |
 | Typed facet models | Facet counts stay the raw dict in `Page.meta`. | A request for typed facets. |
+
+## Open Library (`bibliofabric.openlibrary`)
+
+The client covers the public read routes of the main host: the works,
+authors, and subjects search index, work, edition, and author records, ISBN
+lookups, subject pages, and the covers service.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The Books API (`/api/books`) | The route serves the same record data the search index and the `/books/{olid}.json` route already provide, and the live probe answered an empty object, so no client method adds data today. | A documented field only that route serves, verified live. |
+| The "search inside" full-text API | A separate index with snippet results and no metadata fields; it answers a different question than catalog search. | A request for full-text snippet search. |
+| Reading-log, ratings, notes, and lists routes | Patron-account reads and all write routes are out of scope for every client. | A decision to cover patron-account reads. |
+| Recent changes and admin routes | Maintenance and administrative surfaces, out of scope. | A request with a concrete use case. |

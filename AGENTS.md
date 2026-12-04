@@ -98,7 +98,6 @@ Forty-six clients ship in the package:
 |`nihreporter`|`NihReporter`|`NIHREPORTER_`|NIH RePORTER|
 |`dataverse`|`Dataverse`|`DATAVERSE_`|Dataverse installations (Harvard by default)|
 |`softwareheritage`|`SoftwareHeritage`|`SOFTWAREHERITAGE_`|Software Heritage archive|
-|`chemrxiv`|`ChemRxiv`|`CHEMRXIV_`|ChemRxiv (Cambridge Open Engage)|
 |`openpolicyfinder`|`OpenPolicyFinder`|`OPENPOLICYFINDER_`|Jisc Open Policy Finder (incl. OpenDOAR)|
 |`osfpreprints`|`OsfPreprints`|`OSFPREPRINTS_`|OSF API v2 preprints and providers|
 |`ukrigtr`|`UkriGtr`|`UKRIGTR_`|UKRI Gateway to Research|
@@ -118,6 +117,7 @@ Forty-six clients ship in the package:
 |`viaf`|`Viaf`|`VIAF_`|VIAF|
 |`nasads`|`NasAds`|`NASADS_`|NASA ADS|
 |`base`|`Base`|`BASE_`|BASE Search Interface|
+|`openlibrary`|`OpenLibrary`|`OPENLIBRARY_`|Open Library|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

@@ -5,6 +5,73 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Breaking
+
+- ChemRxiv: the `bibliofabric.chemrxiv` client is removed. The chemrxiv.org
+  API retired on 2026-01-21 and its default base URL answers 403.
+
+### Added
+
+- Core: window limits and quota hooks for the rate limiter. A rate class can
+  carry a cap of N requests per fixed window (`window_limits`, or
+  `max_requests_per_window` with `window_seconds` for the default class).
+  Clients that watch quota headers hold a rate class until the reported
+  reset once the remaining quota reaches zero. `quota_exceeded` chooses
+  between waiting (the default, bounded by `max_quota_wait`) and raising the
+  new `QuotaExhaustedError`.
+- Core: `QueryDialect` accepts `cursor_header` and `next_cursor_header` for
+  APIs that page through request and response headers, `bool_param_style`
+  to send filter booleans as `1`/`0`, and `min_page_size`, which raises
+  page sizes to the floor in `search()`, `iterate()`, `first()`, and
+  `count()` the way `max_page_size` lowers them to the cap.
+- Core: `normalize_ark` and `is_ark`, `normalize_swhid` and `is_swhid` (with
+  the `SWHID_TYPES` constant), and `normalize_spdx` and `is_spdx` in
+  `bibliofabric.ids`, exported from the package root. The SPDX normalizer
+  checks the expression structure and ships no license list.
+- OAI-PMH: records requested with the `oai_dc` prefix carry a typed Dublin
+  Core parse in `OaiRecord.dublin_core`. Other prefixes keep the raw XML
+  only.
+- rxiv: `details.download_jats()` returns the JATS XML source of one
+  preprint version, by `Preprint` or by DOI.
+- JUFO: `client.v2` wraps the v2.0 routes: a paged full-record search with
+  license and open-access fields, localized labels, and `V2SearchFilters`,
+  plus channel records by id. The v1.1 routes are unchanged.
+- Gateway to Research: `client.v3` wraps the GTR-3 API: awards, persons,
+  organisations, and outcomes with search, paging, typed filters, lookups by
+  id, grant reference, and UKPRN, award outcomes, and `/gtrmetadata`.
+- NASA ADS: `client.metrics` computes metrics for a bibcode list
+  (`compute()`, with `types` and `histograms` selections) or one bibcode
+  (`get()`) as typed `MetricsResponse` models. `client.libraries` lists
+  libraries and reads one library with its documents, public libraries
+  included. `client.vault` reads and executes stored queries. Write routes
+  stay out of scope, and no live check ran because no ADS token was
+  available.
+- Open Library: the new `bibliofabric.openlibrary` client wraps the Open
+  Library read API: work, author, and subject search with filter models and
+  paging, work, edition, and author records by OLID, ISBN lookups that
+  follow the redirect to the edition record, subject pages, the works of an
+  author, the editions of a work, and cover URL builders with downloads.
+
+### Changed
+
+- NASA ADS: `search/query` and `search/bigquery` run in their own rate
+  classes, capped at the documented daily quotas of 5,000 and 100 requests,
+  and the client waits out a spent quota that the `X-RateLimit-*` headers
+  report.
+- OpenAlex: the client stops sending once `X-RateLimit-Remaining` reports
+  the daily credits spent, and waits for the reset or raises
+  `QuotaExhaustedError` per `quota_exceeded`.
+- Figshare: `iterate()` and `collect()` chain the `x-cursor` header and page
+  past the 5,000-record offset limit.
+- Mir@bel: filter booleans are sent as `1`/`0` through the dialect instead
+  of a client-side helper.
+- Gateway to Research: page sizes below 10 are raised to 10 instead of
+  raising an error.
+- Software Heritage: SWHIDs are validated through the core normalizer when
+  route paths are built, so a malformed SWHID raises `ConfigurationError`.
+
 ## [0.12.1] - 2026-12-04
 
 ### Fixed

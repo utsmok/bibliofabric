@@ -48,7 +48,6 @@ SECTION_DIRS = {
     "NIH RePORTER": "nihreporter",
     "Dataverse": "dataverse",
     "Software Heritage": "softwareheritage",
-    "ChemRxiv": "chemrxiv",
     "Open Policy Finder": "openpolicyfinder",
     "OSF Preprints": "osfpreprints",
     "Gateway to Research": "ukrigtr",
@@ -68,6 +67,7 @@ SECTION_DIRS = {
     "VIAF": "viaf",
     "NASA ADS": "nasads",
     "BASE": "base",
+    "Open Library": "openlibrary",
 }
 
 CLIENT_COUNT = 46

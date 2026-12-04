@@ -44,7 +44,6 @@ out.
 | NIH RePORTER | `bibliofabric.nihreporter` | Project and publication searches with criteria, counts, batch reads, and award fields | [API docs](https://api.reporter.nih.gov/) |
 | Dataverse | `bibliofabric.dataverse` | Search, collections, datasets with versions and files, downloads, metadata blocks, server info, and metrics, against every installation through `base_url` | [API docs](https://guides.dataverse.org/en/latest/api/) |
 | Software Heritage | `bibliofabric.softwareheritage` | Origins, visits, snapshots, the revision and directory graph, contents, vault and save request reads, provenance, and origin metadata | [Web API docs](https://archive.softwareheritage.org/api/1/) |
-| ChemRxiv | `bibliofabric.chemrxiv` | Preprint search, records by id and DOI, the category, subject, and license lists, and OAI-PMH; the chemrxiv.org API retired on 2026-01-21, so point `base_url` at a live Engage instance | [API docs](https://chemrxiv.org/engage/chemrxiv/public-api/documentation) |
 | Open Policy Finder | `bibliofabric.openpolicyfinder` | Funder, funder group, publisher, policy, journal, and OpenDOAR repository records, plus the CSV id directory; every route needs an API key, and no live check ran | [API docs](https://openpolicyfinder.jisc.ac.uk/help/developers) |
 | OSF Preprints | `bibliofabric.osfpreprints` | Preprint search, records, files, citations, versions, contributors, and subjects, and the provider network with its licenses, citation styles, subjects, and taxonomies | [API docs](https://developer.osf.io/) |
 | Gateway to Research | `bibliofabric.ukrigtr` | Project, person, organisation, and fund search and records, per-entity sub-routes, the merged outcomes stream with typed outcome resources, and the configs and examples routes | [API docs](https://gtr.ukri.org/resources/api.html) |
@@ -64,6 +63,7 @@ out.
 | VIAF | `bibliofabric.viaf` | Authority cluster lookups by id, LCCN, and source id, CQL search in the full and BriefVIAF schemas, the SRU explain answer, and AutoSuggest | [VIAF API](https://developer.api.oclc.org/viaf-api) |
 | NASA ADS | `bibliofabric.nasads` | Solr search with cursor paging, bibcode bigquery, query tokenization, and BibTeX, AASTeX, RIS, and XML exports; no live check ran | [API documentation](https://adsabs.github.io/help/api/) |
 | BASE | `bibliofabric.base` | SOLR document search with facets, field projection, and offset paging, record lookup by `dcdocid`, and the repository directory with per-repository profiles; no live check ran | [Developer documentation](https://www.base-search.net/about/en/about_develop.php) |
+| Open Library | `bibliofabric.openlibrary` | Work, edition, author, and subject records, the works, authors, and subjects search index, ISBN lookups, subject pages, and cover URL builders with downloads | [Developer documentation](https://openlibrary.org/developers/api) |
 
 ## Naming
 
@@ -104,7 +104,6 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [NIH RePORTER](../nihreporter/index.md): [upstream quirks](../nihreporter/upstream-quirks.md), [API reference](../nihreporter/reference.md)
 - [Dataverse](../dataverse/index.md): [upstream quirks](../dataverse/upstream-quirks.md), [API reference](../dataverse/reference.md)
 - [Software Heritage](../softwareheritage/index.md): [upstream quirks](../softwareheritage/upstream-quirks.md), [API reference](../softwareheritage/reference.md)
-- [ChemRxiv](../chemrxiv/index.md): [upstream quirks](../chemrxiv/upstream-quirks.md), [API reference](../chemrxiv/reference.md)
 - [Open Policy Finder](../openpolicyfinder/index.md): [upstream quirks](../openpolicyfinder/upstream-quirks.md), [API reference](../openpolicyfinder/reference.md)
 - [OSF Preprints](../osfpreprints/index.md): [upstream quirks](../osfpreprints/upstream-quirks.md), [API reference](../osfpreprints/reference.md)
 - [Gateway to Research](../ukrigtr/index.md): [upstream quirks](../ukrigtr/upstream-quirks.md), [API reference](../ukrigtr/reference.md)
@@ -124,3 +123,4 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [VIAF](../viaf/index.md): [upstream quirks](../viaf/upstream-quirks.md), [API reference](../viaf/reference.md)
 - [NASA ADS](../nasads/index.md): [upstream quirks](../nasads/upstream-quirks.md), [API reference](../nasads/reference.md)
 - [BASE](../base/index.md): [upstream quirks](../base/upstream-quirks.md), [API reference](../base/reference.md)
+- [Open Library](../openlibrary/index.md): [upstream quirks](../openlibrary/upstream-quirks.md), [API reference](../openlibrary/reference.md)

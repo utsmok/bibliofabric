@@ -59,7 +59,6 @@ that holds it, and the client's quick start says what the key changes.
 | [NIH RePORTER](nihreporter/index.md) | `bibliofabric.nihreporter` | NIH-funded projects with principal investigators, organizations, and award amounts, and the publications linked to them | none |
 | [Dataverse](dataverse/index.md) | `bibliofabric.dataverse` | search, collections, datasets with versions and files, downloads, metadata blocks, server info, and metrics, against every Dataverse installation through `base_url` | optional `DATAVERSE_API_KEY` |
 | [Software Heritage](softwareheritage/index.md) | `bibliofabric.softwareheritage` | origins, visits, snapshots, the revision and directory graph, contents, the known and resolve lookups, vault and save request reads, provenance, and origin metadata | none |
-| [ChemRxiv](chemrxiv/index.md) | `bibliofabric.chemrxiv` | preprint search, records by id and DOI, the category, subject, and license lists, and OAI-PMH; the chemrxiv.org API is retired, so point `base_url` at a live Engage instance | none |
 | [Open Policy Finder](openpolicyfinder/index.md) | `bibliofabric.openpolicyfinder` | funder, funder group, publisher, policy, journal, and OpenDOAR repository records, plus the CSV id directory | key required, `OPENPOLICYFINDER_API_KEY` |
 | [OSF Preprints](osfpreprints/index.md) | `bibliofabric.osfpreprints` | preprints, files, citations, versions, contributors, subjects, and the provider network with licenses, styles, and taxonomies | none, `OSFPREPRINTS_API_KEY` for private reads |
 | [UKRI Gateway to Research](ukrigtr/index.md) | `bibliofabric.ukrigtr` | projects, people, organisations, funds, and outcomes of UKRI-funded research | none |
@@ -73,12 +72,13 @@ that holds it, and the client's quick start says what the key changes.
 | [CodeMeta and CFF](codemeta/index.md) | `bibliofabric.codemeta` | parsers for the repository metadata files codemeta.json and CITATION.cff into typed records | none, no network |
 | [HK-dir kanalregister](hkdir/index.md) | `bibliofabric.hkdir` | publication-channel publishers, journals, and their levels per year (DBH tables 850 to 853) | none |
 | [Signposting](signposting/index.md) | `bibliofabric.signposting` | the FAIR signposting of a landing page or DOI: cite-as, author, describedby, license, item, and type links, plus RFC 9264 link set documents | none |
-| [JUFO](jufo/index.md) | `bibliofabric.jufo` | Publication Forum channels: journals and series, book publishers by ISBN prefix, and conferences, with lookups by ISSN, ISBN prefix, name, abbreviation, and JUFO id, plus the nightly full-corpus dump through `iter_dump_records()` | none |
+| [JUFO](jufo/index.md) | `bibliofabric.jufo` | Publication Forum channels: journals and series, book publishers by ISBN prefix, and conferences, with lookups by ISSN, ISBN prefix, name, abbreviation, and JUFO id, plus the nightly full-corpus dump through `iter_dump_records()` and the paged full-record v2 search under `client.v2` | none |
 | [PubMed](pubmed/index.md) | `bibliofabric.pubmed` | PubMed uid search, document summaries, full records, cross-database links, and database metadata through the NCBI E-utilities | none; optional `PUBMED_API_KEY` |
 | [re3data](re3data/index.md) | `bibliofabric.re3data` | filtered repository search (schema 4.0) and full repository descriptions | none |
 | [VIAF](viaf/index.md) | `bibliofabric.viaf` | authority clusters by id, LCCN, or source id, CQL search in full and BriefVIAF schemas, and AutoSuggest | none |
 | [NASA ADS](nasads/index.md) | `bibliofabric.nasads` | Solr search over the astronomy and physics literature with bibcode bigquery, query tokenization, and BibTeX, AASTeX, RIS, and XML exports | token required, `NASADS_API_TOKEN` |
 | [BASE](base/index.md) | `bibliofabric.base` | documents by SOLR query with facets, field projection, and offset paging, plus the repository directory and per-repository profiles | IP whitelist or `BASE_API_KEY` |
+| [Open Library](openlibrary/index.md) | `bibliofabric.openlibrary` | works, editions, authors, and subjects with search, ISBN lookups, subject pages, and cover URLs and downloads | none, `OPENLIBRARY_MAILTO` for the faster tier |
 
 ## What every client does the same way
 

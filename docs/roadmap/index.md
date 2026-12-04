@@ -123,10 +123,9 @@ candidates.
 
 ### Phase 0: core enablers and existing-client extensions
 
-Phase 0 is done, except for the two additions that wait for a client that
-needs them. Per-client headers, the JSON:API unwrapper, and the ISBN, ISNI,
-Wikidata, GND, and VIAF normalizers ship in `bibliofabric` 0.8. The current
-`main` branch adds the POST search dialect, the RFC 5988 `Link` header
+Phase 0 is done. Per-client headers, the JSON:API unwrapper, and the ISBN,
+ISNI, Wikidata, GND, and VIAF normalizers ship in `bibliofabric` 0.8. Later
+releases add the POST search dialect, the RFC 5988 `Link` header
 parser with the `_next_cursor` hook, the shared SPARQL sender, the XML
 decoder `decode_xml`, and the shared OAI-PMH harvester, which
 `bibliofabric.arxiv` and `bibliofabric.zenodo` mount as `client.oai`. The
@@ -135,9 +134,12 @@ existing-client extensions are built: `bibliofabric.crossref` has
 `Work.retractions` / `Work.is_retracted` for the Retraction Watch data, and
 the OpenAlex docs describe the credit and cost headers
 (`X-RateLimit-Credits-Used`, `cost_usd`). The `bibliofabric.ids` normalizers
-also ship `normalize_raid()` and `is_raid()` for RAiD handle paths. The window
-limiter with daily quota hooks and the identifier normalizers for LEI, ARK,
-SWHID, and SPDX stay open; [Deferred work](deferred.md) lists them.
+also ship `normalize_raid()` and `is_raid()` for RAiD handle paths, and the
+LEI, ARK, SWHID, and SPDX normalizers. The limiter enforces request windows
+such as daily quotas and holds a rate class when the quota headers of a
+response report the quota spent; `bibliofabric.nasads` uses both, and
+`bibliofabric.openalex` uses the quota headers. `QueryDialect` covers cursors sent in a
+request header, booleans sent as `1`/`0`, and a minimum page size.
 
 After these enablers, work moves to Phase 2 and the Wave 2 specialists, and
 then to Phase 3 and the `bibliocanon` fusion layer.
@@ -174,7 +176,7 @@ not block the client.
 
 The wave adds domain indexes and registries: DBLP, INSPIRE-HEP, NASA ADS /
 SciXplorer, HAL, ClinicalTrials.gov v2, PubMed / NCBI E-utilities, OSF
-Preprints, ChemRxiv, GLEIF LEI, Open Policy Finder, Open Library, Lobid-GND,
+Preprints, GLEIF LEI, Open Policy Finder, Open Library, Lobid-GND,
 VIAF, Mir@bel, HK-dir, JUFO, NIH
 RePORTER v2, NSF Award Search, UKRI GtR, RAiD, Identifiers.org, and MeSH RDF.
 
@@ -182,8 +184,7 @@ The wave adds two shared protocol adapters, the FAIR Signposting
 `HEAD`/`Link` resolver and the CodeMeta and `CITATION.cff` software metadata
 parsers. The generic OAI-PMH harvester is built (Phase 0).
 
-Twenty-six Wave 2 libraries are built, and the six later additions of the
-wave bring the count to thirty-two. `bibliofabric.arxiv` covers the arXiv query
+Thirty-two Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
 API (search, lookups by id, paging) and the OAI-PMH interface through the
 shared harvester. `bibliofabric.rxiv` covers every route of
 `api.biorxiv.org` for bioRxiv and medRxiv. `bibliofabric.clinicaltrials`
@@ -209,9 +210,7 @@ metrics, against any installation through `base_url`.
 `bibliofabric.softwareheritage` covers the Software Heritage archive API:
 origins, visits, snapshots, the revision and directory graph, contents, the
 known and resolve lookups, vault and save request reads, provenance, and
-metadata services. `bibliofabric.chemrxiv` covers the ChemRxiv API: preprint
-search, records by id and DOI, the taxonomy lists, and OAI-PMH; the retired
-chemrxiv.org host needs a `base_url` override for live calls.
+metadata services.
 `bibliofabric.openpolicyfinder` covers the Jisc Open Policy Finder API:
 funders, funder groups, publishers, publisher policies, journals, and the
 OpenDOAR repository directory as the `repository` item type; every route
@@ -222,7 +221,8 @@ its licenses, citation styles, taxonomies, and sub-routes.
 `bibliofabric.ukrigtr` covers the UKRI Gateway to Research GTR-2 API:
 project, person, organisation, and fund search and records, per-entity
 sub-routes, the merged outcomes stream with typed outcome resources, and the
-configs and examples metadata routes. `bibliofabric.core` covers the CORE
+configs and examples metadata routes; `client.v3` covers the GTR-3 awards,
+persons, organisations, and outcomes routes. `bibliofabric.core` covers the CORE
 API v3: works, outputs, journals, and data providers, with the shared GET and
 POST search routes, aggregates, per-record stats, full text downloads,
 discovery, and recommendations; no live check ran. `bibliofabric.raid` covers
@@ -253,7 +253,8 @@ or a DOI: typed links with their attributes and RFC 9264 link set
 documents. `bibliofabric.jufo` covers the JUFO publication channel API v1.1:
 channel search by name, ISSN, ISBN prefix, and abbreviation, channel records
 with level history, and `iter_dump_records()` for the nightly
-`massa.json.zip` dump. `bibliofabric.pubmed` covers the NCBI E-utilities:
+`massa.json.zip` dump; `client.v2` covers the v2.0 search and channel
+records. `bibliofabric.pubmed` covers the NCBI E-utilities:
 PubMed uid search, document summaries, full XML records, cross-database
 links, and database metadata. `bibliofabric.re3data` covers the re3data API
 v40: repository search with the schema 4.0 filters and full repository
@@ -261,13 +262,16 @@ descriptions. `bibliofabric.viaf` covers VIAF: authority cluster lookups by
 id, LCCN, and source id, CQL search in the full and BriefVIAF schemas, the
 SRU explain answer, and AutoSuggest. `bibliofabric.nasads` covers the NASA
 ADS API: Solr search with cursor paging, bibcode bigquery, query
-tokenization, and text exports; no live check ran. `bibliofabric.base`
+tokenization, text exports, metrics, library reads, and stored-query
+reads; no live check ran. `bibliofabric.base`
 covers the BASE search interface: SOLR document search with facets, field
 projection, and offset paging, record lookup by `dcdocid`, and the
-repository directory with profiles; no live check ran. Two Wave 2
-candidates in the lists above have no client: Open Library, and OpenDOAR as
-a source of its own, whose repository directory ships through
-`bibliofabric.openpolicyfinder`. See
+repository directory with profiles; no live check ran.
+`bibliofabric.openlibrary` covers the Open Library read API: work, author,
+and subject search, records by OLID, ISBN lookups, subject pages, and cover
+URLs and downloads. One Wave 2 candidate
+in the lists above has no client of its own: OpenDOAR, whose repository
+directory ships through `bibliofabric.openpolicyfinder`. See
 [Deferred work](deferred.md).
 
 ### Phase 3: canonical entity fusion MVP
@@ -285,8 +289,8 @@ clients:
   Retraction Watch CSV, SPDX, CRediT), and lossy exporters (CSL-JSON, BibTeX,
   Schema.org JSON-LD, MLCommons Croissant, RIS, Parquet).
 
-Phase 3 has not started. It waits for the remaining Phase 0 enablers listed
-above.
+Phase 3 has not started. The Phase 0 enablers it waited for are built; the
+fusion layer is out of scope for now.
 
 ### Later optional waves
 
