@@ -136,9 +136,11 @@ scripts are the live checks.
 
 ## Release flow
 
-1. Bump `version` in `packages/bibliofabric/pyproject.toml` and add a Keep a
-   Changelog entry to `packages/bibliofabric/CHANGELOG.md`. Commit and push
-   `main`.
+1. Bump `version` in `packages/bibliofabric/pyproject.toml`, run `uv lock`
+   so that the root `uv.lock` records the new version, and add a Keep a
+   Changelog entry to `packages/bibliofabric/CHANGELOG.md`. CI installs with
+   `uv sync --locked`, so a bump without the lock update fails every job.
+   Commit and push `main`.
 2. Tag `v<version>` (example: `v0.9.0`) and push the tag.
 3. CI runs lint + the test matrix (Python 3.12, 3.13, 3.14), then a publish
    job that runs `uv build --package bibliofabric` and uploads `dist/` with
