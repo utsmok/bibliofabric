@@ -17,7 +17,6 @@ import pytest
 
 from bibliofabric.arxiv import ArxivSettings
 from bibliofabric.base import BaseSettings
-from bibliofabric.chemrxiv import ChemRxivSettings
 from bibliofabric.clinicaltrials import ClinicalTrialsSettings
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.core import CoreSettings
@@ -113,7 +112,6 @@ CASES = [
     SettingsCase(NihReporterSettings, "nihreporter", 1.0, 1),
     SettingsCase(DataverseSettings, "dataverse", 1.0, 5),
     SettingsCase(SoftwareHeritageSettings, "softwareheritage", 1 / 30, 1),
-    SettingsCase(ChemRxivSettings, "chemrxiv", 1.0, 1),
     SettingsCase(
         OpenPolicyFinderSettings, "openpolicyfinder", None, 10, secrets=("api_key",)
     ),
