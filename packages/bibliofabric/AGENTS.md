@@ -53,7 +53,7 @@ BaseApiSettings          # pydantic-settings config (config.py)
 
 - Python 3.12+, `uv`-managed, `uv_build` backend, `py.typed` shipped
 - httpx, pydantic v2 + pydantic-settings, tenacity
-- dev group: pytest, pytest-asyncio, pytest-httpx, pyyaml, ruff (pinned), ty (pinned exactly), unasync
+- dev group: pytest, pytest-asyncio, pytest-httpx, ruff (pinned), ty (pinned exactly), unasync
 
 ## Key patterns
 
