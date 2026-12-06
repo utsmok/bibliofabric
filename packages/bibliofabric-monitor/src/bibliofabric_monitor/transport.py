@@ -131,7 +131,7 @@ class RecordingClient:
         sink: Sink,
         user_agent: str,
         license_allows_excerpt: bool = False,
-        timeout: float = 30.0,
+        timeout: float = 60.0,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self.api = api

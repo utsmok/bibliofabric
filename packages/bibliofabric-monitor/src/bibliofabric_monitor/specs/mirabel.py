@@ -1,11 +1,13 @@
 """The Mirabel journal battery and targeted probes.
 
-Mirabel's API answers JSON arrays; the titres list caps at 1000 records
-per answer with an ``offset`` parameter and no total. Errors arrive with
-HTTP statuses (404 with a small JSON body for a missing revue), so the
-convention is HTTP_STATUS and ``native_error`` always reports None. The
-metadata is not CC0, so body excerpts stay off. Every request stays in
-the first 2000 records to keep timings small.
+Mirabel's API (reseau-mirabel.info) answers JSON arrays; the titres list
+caps at 1000 records per answer, the ``limit`` parameter enforces the cap
+with HTTP 400, and ``offset`` walks further in steps of 1000 with no
+total. Errors arrive with HTTP statuses (400 naming an unknown parameter
+or an over-cap limit, 404 with a small JSON body for a missing revue), so
+the convention is HTTP_STATUS and ``native_error`` always reports None.
+The metadata is not CC0, so body excerpts stay off. Every request stays
+in the first 2000 records to keep timings small.
 """
 
 from collections.abc import Mapping
@@ -28,7 +30,7 @@ from bibliofabric_monitor.transport import RecordedResponse
 #: HTTP status the battery treats as success.
 HTTP_OK = 200
 
-BASE_URL = "https://labo.revue.org/api"
+BASE_URL = "https://reseau-mirabel.info/api"
 TITRES = f"{BASE_URL}/titres"
 REVUES = f"{BASE_URL}/revues"
 
@@ -136,7 +138,8 @@ BATTERY = ApiBattery(
             probe=Probe.P1,
             request=Req(url=TITRES, params={"limit": "notanumber"}),
             baselines={"unfiltered": Req(url=TITRES)},
-            notes="Invalid value for the limit parameter on the titres list.",
+            notes="Invalid value for the limit parameter on the titres list; "
+            "live check answered 400.",
         ),
         BatteryCase(
             probe=Probe.P2,
@@ -145,7 +148,8 @@ BATTERY = ApiBattery(
                 "unfiltered": Req(url=TITRES),
                 "filtered": Req(url=TITRES, params={"limit": "20"}),
             },
-            notes="Typo of the limit key on the titres list.",
+            notes="Typo of the limit key on the titres list; Mirabel rejects "
+            "unknown parameters with 400 naming the parameter (live check).",
         ),
         BatteryCase(
             probe=Probe.P3,
@@ -153,7 +157,9 @@ BATTERY = ApiBattery(
             requested_size=50000,
             documented_max=LIST_CAP,
             notes="Fifty times the 1000-record answer cap on the match-all "
-            "titres list, whose total exceeds the request.",
+            "titres list, whose total exceeds the request; the API enforces "
+            "the cap with 400 (live check), so over-cap limits are loud, not "
+            "truncating.",
         ),
         BatteryCase(
             probe=Probe.P4,
