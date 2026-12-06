@@ -1,0 +1,27 @@
+[project]
+name = "bibliofabric-monitor"
+version = "0.1.0"
+description = "External contract monitor for the bibliofabric research paper: bare HTTP versus the bibliofabric client, with runs stored as evidence. Private; never published."
+readme = "README.md"
+authors = [
+    {name = "Samuel Mok", email = "s.mok@utwente.nl"}
+]
+license = "MIT"
+classifiers = [
+    "Private :: Do Not Upload",
+]
+requires-python = ">=3.12"
+dependencies = [
+    "bibliofabric",
+    "httpx>=0.27.0",
+]
+
+[tool.uv.sources]
+bibliofabric = { workspace = true }
+
+[project.scripts]
+bibliofabric-monitor = "bibliofabric_monitor.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9.22,<0.14"]
+build-backend = "uv_build"
