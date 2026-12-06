@@ -32,6 +32,7 @@ from bibliofabric_monitor.transport import RecordedResponse
 
 BASE_URL = "https://api.semanticscholar.org/graph/v1"
 HTTP_OK = 200
+HTTP_BAD_REQUEST = 400
 SEARCH = f"{BASE_URL}/paper/search"
 BULK = f"{BASE_URL}/paper/search/bulk"
 
@@ -234,28 +235,40 @@ async def _citations_window_raw(context: ProbeContext) -> Observation:
     details["citationCount"] = citation_count
     edges = 0
     offset = 0
-    for _page in range(11):
+    hit_limit_wall = False
+    while offset < SEARCH_WINDOW - 1:
+        limit = min(1000, SEARCH_WINDOW - 1 - offset)
         outcome = await context.client.send(
             "semanticscholar.citations-window.raw.walk",
             Req(
                 url=f"{BASE_URL}/paper/{CITATIONS_DOI}/citations",
-                params={"limit": "1000", "offset": str(offset)},
+                params={"limit": str(limit), "offset": str(offset)},
             ),
         )
         if outcome.problem is not None or outcome.response is None:
             details["problem"] = outcome.problem or "transport_error"
             return Observation(reproduced=None, details=details)
-        if outcome.response.status_code != HTTP_OK:
-            details["status"] = outcome.response.status_code
+        status = outcome.response.status_code
+        if status == HTTP_BAD_REQUEST and edges > 0:
+            hit_limit_wall = True
+            details["limit_wall_status"] = status
+            break
+        if status != HTTP_OK:
+            details["status"] = status
             return Observation(reproduced=None, details=details)
         body = _body(outcome.response)
         rows = body.get("data") or []
         edges += len(rows)
-        if not rows or body.get("next") is None:
+        next_offset = body.get("next")
+        if not rows or next_offset is None:
             break
-        offset = int(body["next"])
+        offset = int(next_offset)
     details["reachable_edges"] = edges
-    reproduced = edges == SEARCH_WINDOW and citation_count > SEARCH_WINDOW
+    if offset >= SEARCH_WINDOW - 1:
+        hit_limit_wall = True
+    reproduced = citation_count > SEARCH_WINDOW and (
+        edges >= SEARCH_WINDOW - 1 or hit_limit_wall
+    )
     return Observation(reproduced=reproduced, details=details)
 
 

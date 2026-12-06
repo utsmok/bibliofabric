@@ -19,6 +19,10 @@ from bibliofabric_monitor.spec import (
     TargetedProbe,
     case_offset,
 )
+from bibliofabric_monitor.specs.europepmc import _cursor_raw
+from bibliofabric_monitor.specs.nihreporter import _appl_ids_family_raw
+from bibliofabric_monitor.specs.openaire import _funder_filter_raw
+from bibliofabric_monitor.specs.semanticscholar import _citations_window_raw
 from bibliofabric_monitor.transport import RecordingClient
 
 
@@ -176,3 +180,71 @@ async def test_targeted_repeat_preserves_partial_problem(tmp_path: Path) -> None
     assert row["reproduced"] is None
     assert row["raw_outcome"] == "inconclusive"
     assert row["details"]["problems"] == ["raw_attempt_1_TimeoutError"]
+
+
+async def test_repaired_targeted_probes_classify_deterministically(
+    tmp_path: Path,
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "europepmc" in url:
+            cursor = request.url.params.get("cursorMark")
+            next_tok = "tok1" if cursor == "*" else "tok1"
+            return httpx.Response(
+                200,
+                json={
+                    "nextCursorMark": next_tok,
+                    "resultList": {"result": [{"source": "MED", "id": "1"}]},
+                },
+            )
+        if "openaire" in url:
+            return httpx.Response(400, json={"message": "Unknown filter field: funder"})
+        if "nih.gov" in url:
+            payload = json.loads(request.content.decode("utf-8"))
+            if not payload["criteria"]:
+                return httpx.Response(
+                    200, json={"results": [{"applid": 123, "coreproject": "P1"}]}
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "meta": {"total": 2},
+                    "results": [{"coreproject": "P1"}, {"coreproject": "P2"}],
+                },
+            )
+        if "citations" in url:
+            offset = int(request.url.params.get("offset", "0"))
+            limit = int(request.url.params.get("limit", "1000"))
+            assert offset + limit < 10000
+            if offset == 9000:
+                return httpx.Response(
+                    200, json={"data": [{"citingPaper": {}}] * 999, "next": 9999}
+                )
+            return httpx.Response(
+                200,
+                json={"data": [{"citingPaper": {}}] * 1000, "next": offset + 1000},
+            )
+        return httpx.Response(200, json={"citationCount": 24000})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http_client:
+        ctx = ProbeContext(
+            client=RecordingClient(
+                api="test",
+                min_interval=0.0,
+                raw_dir=tmp_path / "raw",
+                sink=lambda row: None,
+                user_agent="test",
+                http_client=http_client,
+            ),
+            credentials={},
+            api="test",
+        )
+        epmc = await _cursor_raw(ctx)
+        openaire = await _funder_filter_raw(ctx)
+        nih = await _appl_ids_family_raw(ctx)
+        s2 = await _citations_window_raw(ctx)
+    assert epmc.reproduced is True
+    assert openaire.reproduced is False
+    assert nih.reproduced is True
+    assert s2.reproduced is True
+    assert s2.details["reachable_edges"] == 9999

@@ -31,8 +31,8 @@ SEARCH = f"{BASE_URL}/search"
 #: a 200 body with errCode 404 (live, 2026-12-06).
 DOCUMENTED_PAGE_SIZE_MAX = 1000
 
-#: A multi-page query so the cursorMark walk spans several steps.
-CURSOR_WALK_QUERY = 'TITLE:"malaria"'
+#: A two-hit query so the cursorMark walk reaches exhaustion within a few steps.
+CURSOR_WALK_QUERY = "EXT_ID:23903748 OR EXT_ID:24000000"
 
 
 def _auth(credentials: Mapping[str, str]) -> AuthResult | None:  # noqa: ARG001
@@ -161,8 +161,11 @@ async def _cursor_raw(context: ProbeContext) -> Observation:
                 },
             ),
         )
-        if outcome.response is None:
+        if outcome.problem is not None or outcome.response is None:
             details["problem"] = outcome.problem or "transport_error"
+            return Observation(reproduced=None, details=details)
+        if outcome.response.status_code != HTTP_OK:
+            details["status"] = outcome.response.status_code
             return Observation(reproduced=None, details=details)
         body = _body(outcome.response)
         ids = _ids(outcome.response)
@@ -177,8 +180,8 @@ async def _cursor_raw(context: ProbeContext) -> Observation:
             return Observation(reproduced=True, details=details)
         previous_ids = ids
         if next_token is None or next_token == token:
-            # No token at all: the walk ended without an exhaustion repeat.
-            return Observation(reproduced=None, details=details)
+            # The server ended cursor paging without repeating the token.
+            return Observation(reproduced=False, details=details)
         token = next_token
     details["exhausted_budget"] = True
     return Observation(reproduced=None, details=details)

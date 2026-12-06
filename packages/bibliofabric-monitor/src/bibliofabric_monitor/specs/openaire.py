@@ -31,8 +31,9 @@ V4_PRODUCTS = f"{GRAPH_URL}/v4/research-products"
 V4_DATASOURCES = f"{GRAPH_URL}/v4/datasources"
 SCHOLIX_URL = "https://api.scholexplorer.openaire.eu"
 
-#: Ordinary-success status for descriptive checks.
+#: Ordinary-success status and loud validation status codes.
 HTTP_OK = 200
+_LOUD_REJECTION_STATUSES = frozenset({400, 422})
 
 #: The documented V4 maximum page size; larger values answer 400.
 DOCUMENTED_PAGE_SIZE_MAX = 100
@@ -466,6 +467,8 @@ async def _funder_filter_raw(context: ProbeContext) -> Observation:
             details={"problem": outcome.problem or "transport_error"},
         )
     status = outcome.response.status_code
+    if status in _LOUD_REJECTION_STATUSES:
+        return Observation(reproduced=False, details={"status": status})
     if status != HTTP_OK:
         return Observation(reproduced=None, details={"status": status})
     try:

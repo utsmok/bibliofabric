@@ -330,7 +330,7 @@ async def _appl_ids_family_raw(context: ProbeContext) -> Observation:
         )
     results = _results(known.response)
     raw_appl_id = (
-        results[0].get("appid") or results[0].get("appl_id") if results else None
+        results[0].get("applid") or results[0].get("appl_id") if results else None
     )
     if raw_appl_id is None:
         return Observation(reproduced=None, details={"problem": "no_appl_id"})
@@ -371,10 +371,20 @@ async def _appl_ids_family_client(context: ProbeContext) -> ClientObservation:
         page = await client.publications.search(
             filters=PublicationFilters(appl_ids=[26657764]), page_size=100
         )
+    core_projects = {
+        str(record.core_project_num)
+        for record in page.results
+        if record.core_project_num
+    }
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
+        returned_silent=len(core_projects) > 1,
         ids=[str(record.pmid) for record in page.results[:5]],
-        note="publications.search(appl_ids=[26657764])",
+        note=(
+            f"publications.search(appl_ids=[26657764]): "
+            f"{len(core_projects)} distinct core projects"
+        ),
     )
 
 
