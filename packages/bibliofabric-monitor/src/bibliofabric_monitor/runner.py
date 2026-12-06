@@ -79,6 +79,20 @@ BaselineKey = tuple[
 ]
 
 
+@dataclass
+class _CaseExecution:
+    """One battery case's requests, sent but not yet classified."""
+
+    battery: ApiBattery
+    case: BatteryCase
+    record: RawRecord
+    outcome: TransportOutcome
+    baselines: dict[str, Baseline]
+    merged_baselines: dict[str, Req]
+    merged_request: Req
+    failed_baselines: dict[str, str]
+
+
 def _safe(call: Any, response: Any) -> Any:
     """Run an extractor, turning a failure into a marked string."""
     try:
@@ -174,12 +188,17 @@ class Runner:
         try:
             rows: list[dict[str, Any]] = []
             if self.suite in ("battery", "all"):
+                executions = [
+                    await self._execute_case(
+                        battery, case, client, auth, baseline_cache
+                    )
+                    for case in battery.cases
+                ]
+                _repair_missing_baselines(battery, executions)
                 rows.extend(
                     [
-                        await self._run_case(
-                            battery, case, client, context, auth, baseline_cache
-                        )
-                        for case in battery.cases
+                        await self._finish_case(execution, context)
+                        for execution in executions
                     ]
                 )
             if self.suite in ("targeted", "all"):
@@ -206,15 +225,15 @@ class Runner:
         finally:
             await client.aclose()
 
-    async def _run_case(
+    async def _execute_case(
         self,
         battery: ApiBattery,
         case: BatteryCase,
         client: RecordingClient,
-        context: ProbeContext,
         auth: AuthResult | None,
         baseline_cache: dict[BaselineKey, Baseline],
-    ) -> dict[str, Any]:
+    ) -> _CaseExecution:
+        """Send one case's baselines and probe request; classify later."""
         ref = f"{battery.api}.battery.{case.probe.value}"
         record = RawRecord(
             probe=case.probe,
@@ -224,21 +243,47 @@ class Runner:
             documented_max=case.documented_max,
             window=case.window,
         )
+        merged_baselines: dict[str, Req] = {}
+        baselines: dict[str, Baseline] = {}
+        failed_baselines: dict[str, str] = {}
         if case.na_reason is None:
-            baselines: dict[str, Baseline] = {}
-            baseline_problem: str | None = None
             for name, request in case.baselines.items():
                 merged = _with_auth(auth, request)
+                merged_baselines[name] = merged
                 baseline, problem = await self._send_baseline(
                     battery, f"{ref}.baseline.{name}", merged, client, baseline_cache
                 )
                 baselines[name] = baseline
                 if problem is not None:
-                    baseline_problem = f"baseline_{name}_{problem}"
+                    failed_baselines[name] = f"baseline_{name}_{problem}"
             outcome = await client.send(ref, _with_auth(auth, case.request))
             record = _record_from(battery, case, outcome, baselines)
-            if baseline_problem is not None and record.transport_problem is None:
-                record = replace(record, transport_problem=baseline_problem)
+            if failed_baselines and record.transport_problem is None:
+                record = replace(
+                    record, baseline_problem=next(iter(failed_baselines.values()))
+                )
+        else:
+            outcome = TransportOutcome()
+        return _CaseExecution(
+            battery=battery,
+            case=case,
+            record=record,
+            outcome=outcome,
+            baselines=baselines,
+            merged_baselines=merged_baselines,
+            merged_request=_with_auth(auth, case.request),
+            failed_baselines=failed_baselines,
+        )
+
+    async def _finish_case(
+        self,
+        execution: _CaseExecution,
+        context: ProbeContext,
+    ) -> dict[str, Any]:
+        """Classify one executed case, observe the client, and build the row."""
+        battery = execution.battery
+        case = execution.case
+        record = execution.record
         classification = classify_raw(record)
         client_outcome, client_obs, client_details = await _observe_client(
             case.client_call, context, record, classification
@@ -285,22 +330,13 @@ class Runner:
         cache: dict[BaselineKey, Baseline],
     ) -> tuple[Baseline, str | None]:
         """Send one named baseline, or reuse the identical earlier request."""
-        key: BaselineKey = (
-            request.method,
-            request.url,
-            tuple(sorted(request.params.items())),
-            tuple(sorted(request.headers.items())),
-            _body_key(request),
-        )
+        key = _baseline_key(request)
         if key in cache:
             return cache[key], None
         outcome = await client.send(ref, request)
         baseline = Baseline()
         if outcome.response is not None:
-            baseline.count = _int_or_marked(_safe(battery.count, outcome.response))
-            extracted_ids = _safe(battery.ids, outcome.response)
-            if not _is_marked(extracted_ids):
-                baseline.ids = [str(item) for item in extracted_ids or []]
+            baseline = _extract_baseline(battery, outcome.response)
         if (
             outcome.problem is None
             and outcome.response is not None
@@ -308,6 +344,66 @@ class Runner:
         ):
             cache[key] = baseline
         return baseline, outcome.problem
+
+
+def _baseline_key(request: Req) -> BaselineKey:
+    """Cache key of one request after the auth merge."""
+    return (
+        request.method,
+        request.url,
+        tuple(sorted(request.params.items())),
+        tuple(sorted(request.headers.items())),
+        _body_key(request),
+    )
+
+
+def _extract_baseline(battery: ApiBattery, response: Any) -> Baseline:
+    """Run the battery's count and id extractors over one response."""
+    baseline = Baseline()
+    baseline.count = _int_or_marked(_safe(battery.count, response))
+    extracted_ids = _safe(battery.ids, response)
+    if not _is_marked(extracted_ids):
+        baseline.ids = [str(item) for item in extracted_ids or []]
+    return baseline
+
+
+def _repair_missing_baselines(
+    battery: ApiBattery,
+    executions: list[_CaseExecution],
+) -> None:
+    """Fill a failed unfiltered baseline from another probe's response.
+
+    A transient transport failure on a baseline request can leave an
+    ignored-filter probe without its baseline even though an identical
+    request later succeeded as another probe (for example P6). A response
+    counts as a substitute only when it succeeded below 4xx and its
+    extractors produced a count or ids.
+    """
+    reuse: dict[BaselineKey, Baseline] = {}
+    for execution in executions:
+        response = execution.outcome.response
+        if (
+            response is None
+            or execution.outcome.problem is not None
+            or response.status_code >= _CLIENT_ERROR_MIN
+        ):
+            continue
+        reuse[_baseline_key(execution.merged_request)] = _extract_baseline(
+            battery, response
+        )
+    for execution in executions:
+        for name in list(execution.failed_baselines):
+            if name != "unfiltered":
+                continue
+            merged = execution.merged_baselines.get(name)
+            candidate = reuse.get(_baseline_key(merged)) if merged else None
+            if candidate is None or (candidate.count is None and not candidate.ids):
+                continue
+            execution.baselines[name] = candidate
+            execution.failed_baselines.pop(name)
+            execution.record = _record_from(
+                battery, execution.case, execution.outcome, execution.baselines
+            )
 
 
 def _body_key(request: Req) -> str:
@@ -372,6 +468,9 @@ def _record_from(
     return replace(
         record,
         status_code=response.status_code,
+        content_type=response.headers.get("content-type"),
+        body_head=response.text()[:500] if response.body else None,
+        warnings_text=_warnings_text(response),
         body_error=body_error
         if isinstance(body_error, str) and not _is_marked(body_error)
         else None,
@@ -382,6 +481,17 @@ def _record_from(
         has_next_link=bool(next_link) if not _is_marked(next_link) else False,
         quota_header_names=detect_quota_headers(response.headers),
     )
+
+
+def _warnings_text(response: Any) -> str | None:
+    """Serialize a top-level ``warnings`` element of a 2xx JSON body, if any."""
+    try:
+        parsed = response.json()
+    except (ValueError, AttributeError):
+        return None
+    if isinstance(parsed, dict) and "warnings" in parsed:
+        return json.dumps(parsed["warnings"], ensure_ascii=False, default=str)
+    return None
 
 
 def _baseline_count(baselines: dict[str, Baseline], name: str) -> int | None:

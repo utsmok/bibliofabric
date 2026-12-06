@@ -37,6 +37,19 @@ _RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
 _INCONCLUSIVE_CLIENT_STATUSES = frozenset({401, 403, 429})
 _P5_CONFORMANT_STATUSES = frozenset({404, 410})
 
+#: Lower-case fragments of the kept body head that identify an anti-bot
+#: challenge page. Anubis pages name Anubis only after the kept head, so
+#: their title is the marker.
+_CHALLENGE_MARKERS = (
+    "not a bot",
+    "anubis",
+    "just a moment",
+    "checking your browser",
+    "are you a human",
+    "ddos protection",
+    "cf-chl",
+)
+
 _HTTP_OK = 200
 _SUCCESS_MIN = 200
 _SUCCESS_MAX = 299
@@ -133,6 +146,10 @@ class RawRecord:
     has_next_link: bool = False
     quota_header_names: list[str] = field(default_factory=list)
     transport_problem: str | None = None
+    baseline_problem: str | None = None
+    content_type: str | None = None
+    body_head: str | None = None
+    warnings_text: str | None = None
     na_reason: str | None = None
     skipped_reason: str | None = None
     requested_size: int | None = None
@@ -229,6 +246,9 @@ def _classify_early(record: RawRecord) -> Classification | None:
     status_class = _classify_status(record)
     if status_class is not None:
         return status_class
+    challenge = _challenge_page(record)
+    if challenge is not None:
+        return challenge
     if record.body_error is None:
         return None
     if record.error_convention.is_native_200:
@@ -237,6 +257,27 @@ def _classify_early(record: RawRecord) -> Classification | None:
         )
     return Classification(
         RawOutcome.BODY_SIGNALLED, details={"body_error": record.body_error}
+    )
+
+
+def _challenge_page(record: RawRecord) -> Classification | None:
+    """Detect an anti-bot interstitial answered where an API body was expected.
+
+    A 2xx body whose head names a known bot challenge is not an API answer:
+    the probe result is inconclusive and must not count as a detection. The
+    content type alone does not decide, because some documented read paths
+    serve HTML tables. P6 is exempt; its own handler already rejects odd
+    statuses.
+    """
+    if record.probe is Probe.P6:
+        return None
+    head = (record.body_head or "").lower()
+    if not any(marker in head for marker in _CHALLENGE_MARKERS):
+        return None
+    return Classification(
+        RawOutcome.INCONCLUSIVE,
+        reason="challenge_page",
+        details={"content_type": record.content_type},
     )
 
 
@@ -260,7 +301,8 @@ def _classify_p1(record: RawRecord) -> Classification:
         return Classification(RawOutcome.SILENT, SilentKind.FALSE_EMPTY)
     if record.unfiltered_count is None:
         return Classification(
-            RawOutcome.INCONCLUSIVE, reason="p1_missing_unfiltered_baseline"
+            RawOutcome.INCONCLUSIVE,
+            reason=record.baseline_problem or "p1_missing_unfiltered_baseline",
         )
     if _relative_diff(record.count, record.unfiltered_count) <= EQUAL_COUNT_TOLERANCE:
         return Classification(
@@ -299,6 +341,11 @@ def _classify_p2(record: RawRecord) -> Classification:
             reason="autocorrected",
             details={"count": record.count, "filtered_count": record.filtered_count},
         )
+    if record.unfiltered_count is None:
+        return Classification(
+            RawOutcome.INCONCLUSIVE,
+            reason=record.baseline_problem or "p2_missing_unfiltered_baseline",
+        )
     return Classification(
         RawOutcome.INCONCLUSIVE, reason="p2_count_matches_neither_baseline"
     )
@@ -324,6 +371,16 @@ def _classify_p3(record: RawRecord) -> Classification:
         )
     echoed = record.echoed_page_size
     signalled = (echoed is not None and echoed < requested) or record.has_next_link
+    if not signalled and _warnings_mention_clamp(record):
+        return Classification(
+            RawOutcome.SIGNALLED_CLAMP,
+            details={
+                "count": record.count,
+                "returned_count": actual,
+                "requested_size": requested,
+                "warnings": record.warnings_text,
+            },
+        )
     if signalled:
         return Classification(
             RawOutcome.SIGNALLED_CLAMP,
@@ -347,10 +404,32 @@ def _classify_p3(record: RawRecord) -> Classification:
     )
 
 
+def _warnings_mention_clamp(record: RawRecord) -> bool:
+    """True when a top-level ``warnings`` element reports the size clamp.
+
+    The warning counts as a disclosure when its text mentions the requested
+    size or the documented maximum, so a clamp the API names itself is
+    signalled rather than silent.
+    """
+    text = record.warnings_text
+    if not text:
+        return False
+    mentioned = [str(record.requested_size)]
+    if record.documented_max is not None:
+        mentioned.append(str(record.documented_max))
+    return any(value in text for value in mentioned)
+
+
 def _classify_p4(record: RawRecord) -> Classification:
     if not record.ids:
         total = record.count
-        if record.offset is not None and total is not None and total > record.offset:
+        if total is None:
+            return Classification(
+                RawOutcome.INCONCLUSIVE,
+                reason="p4_no_ids_no_total",
+                details={"offset": record.offset},
+            )
+        if record.offset is not None and total > record.offset:
             return Classification(
                 RawOutcome.SILENT,
                 SilentKind.EMPTY_PAST_WINDOW,

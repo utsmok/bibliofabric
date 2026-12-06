@@ -10,6 +10,7 @@ import email.utils
 import gzip
 import hashlib
 import json
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -26,7 +27,14 @@ from bibliofabric_monitor.spec import Req
 #: many seconds; anything longer is inconclusive rather than a long wait.
 RETRY_AFTER_CAP = 60.0
 
+#: Sleep between retries of a transient transport error, in seconds; the
+#: second attempt waits twice as long.
+TRANSPORT_BACKOFF_SECONDS = 2.0
+
 RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
+
+#: Raw ASCII control characters that may appear illegally inside JSON strings.
+_CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 
 Sink = Callable[[dict[str, Any]], None]
 
@@ -73,9 +81,19 @@ class RecordedResponse:
         return self.body.decode("utf-8", "replace")
 
     def json(self) -> Any:
-        """Parse the body as JSON, raising ValueError when it is not JSON."""
+        """Parse the body as JSON, raising ValueError when it is not JSON.
+
+        Raw control characters inside JSON strings are technically illegal
+        but occur in real responses; after the strict parse fails, they are
+        stripped and the body parsed again. A body that still fails both
+        parses raises ValueError.
+        """
         if self._json_cache is _UNSET:
-            self._json_cache = json.loads(self.body)
+            try:
+                self._json_cache = json.loads(self.body)
+            except ValueError:
+                stripped = _CONTROL_CHARACTERS.sub("", self.text())
+                self._json_cache = json.loads(stripped)
         return self._json_cache
 
 
@@ -160,7 +178,11 @@ class RecordingClient:
         self._last_sent = time.monotonic()
 
     async def send(self, ref: str, req: Req) -> TransportOutcome:
-        """Send one request, retrying a 429 or 5xx once, and record it."""
+        """Send one request, retrying transient failures, and record it.
+
+        A 429 or 5xx response and a transport error such as ConnectError
+        each get one bounded retry with backoff; both attempts are logged.
+        """
         headers = {"User-Agent": self._user_agent, **req.headers}
         problem: str | None = None
         response: RecordedResponse | None = None
@@ -168,6 +190,11 @@ class RecordingClient:
             await self._pace()
             outcome = await self._attempt(ref, req, headers, attempt)
             if outcome.problem is not None:
+                if attempt < MAX_ATTEMPTS and outcome.problem.startswith(
+                    "transport_error_"
+                ):
+                    await asyncio.sleep(TRANSPORT_BACKOFF_SECONDS * attempt)
+                    continue
                 return TransportOutcome(problem=outcome.problem)
             response = outcome.response
             assert response is not None

@@ -1,0 +1,372 @@
+"""Regression tests for the five T0 misclassification fixes; no network.
+
+The fixtures are trimmed copies of the stored T0 responses under
+data/probes/T0. The pubmed and openlibrary responses were recorded with
+``license_allows_excerpt=False`` and their bodies are not stored, so those
+fixtures follow the recorded shape: the pubmed body from the APIError
+message in the T0 result row, the openlibrary bodies from the
+``/search.json`` document shape with 12 docs (the stored P2 and P6
+responses have the same sha256, so one fixture serves both).
+"""
+
+import asyncio
+import json
+from typing import Any
+
+import httpx
+
+from bibliofabric_monitor.classify import (
+    RawOutcome,
+    RawRecord,
+    SilentKind,
+    classify_raw,
+    client_returned,
+)
+from bibliofabric_monitor.runner import (
+    Baseline,
+    TransportOutcome,
+    _CaseExecution,
+    _record_from,
+    _repair_missing_baselines,
+    _with_auth,
+)
+from bibliofabric_monitor.spec import ClientOutcome, ErrorConvention, Probe, Req
+from bibliofabric_monitor.specs.openlibrary import BATTERY as OPENLIBRARY_BATTERY
+from bibliofabric_monitor.specs.pubmed import _native_error
+from bibliofabric_monitor.transport import RecordedResponse, RecordingClient
+
+_PUBMED_P4_BODY = (
+    b'{"header": {"type": "esearch", "version": "0.3"}, '
+    b'"esearchresult": {"count": "366789", "retmax": "20", '
+    b'"idlist": ["35600857", "35593136"], '
+    b'"ERROR": "Physical end of stream exceeded\x10"}}'
+)
+
+_DBLP_ANUBIS_HTML = (
+    b"<!DOCTYPE html>\n<html><head><title>Anubis</title></head>"
+    b"<body><h1>Making sure you're not a bot</h1>"
+    b"<p>Anubis blocked this request because it looks automated.</p>"
+    b"</body></html>"
+)
+
+# The ISSN Portal serves the LTWA as an HTML table; an oversize page size
+# answers 200 with a page that has no rows and names no challenge.
+_ISSN_LTWA_HTML = (
+    b"<!DOCTYPE html>\n<html><head><title>LTWA</title></head><body>"
+    b"<table><thead><tr><th>Abbreviation</th><th>Word</th></tr></thead>"
+    b"<tbody></tbody></table><p>No results</p></body></html>"
+)
+
+# The head of the real DBLP answer at T0. The word Anubis first appears at
+# character 1168, outside the 500 characters the record keeps.
+_DBLP_ANUBIS_HEAD = (
+    '<!doctype html><html lang="en"><head>'
+    "<title>Making sure you&#39;re not a bot!</title>"
+    '<link rel="stylesheet" href="/.within.website/x/xess/xess.min.css">'
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+    '<meta name="robots" content="noindex,nofollow"><style>'
+)
+
+_WIKIDATA_WARNINGS = {
+    "wbsearchentities": {
+        "*": 'The value "500" for parameter "limit" must be between 0 and 50.'
+    }
+}
+
+# The T0 P2 and P6 responses share one sha256; 12 docs is the stored shape.
+_OPENLIBRARY_SEARCH_BODY = json.dumps(
+    {
+        "numFound": 12,
+        "docs": [{"key": f"/works/OL{i}W"} for i in range(1, 13)],
+    }
+).encode()
+
+
+def _response(
+    body: bytes, status: int = 200, content_type: str = "application/json"
+) -> RecordedResponse:
+    return RecordedResponse(
+        status_code=status,
+        headers={"content-type": content_type},
+        body=body,
+        elapsed_ms=5,
+        sha256="0" * 64,
+        method="GET",
+        url="https://example.test/",
+        excerpt=None,
+    )
+
+
+def record(probe: Probe, **kwargs: Any) -> RawRecord:
+    return RawRecord(
+        probe=probe,
+        error_convention=kwargs.pop("error_convention", ErrorConvention.HTTP_STATUS),
+        **kwargs,
+    )
+
+
+def test_control_character_body_is_body_signalled() -> None:
+    """pubmed.battery.P4: a 200 body with a raw control character and ERROR."""
+    response = _response(_PUBMED_P4_BODY)
+    try:
+        json.loads(response.body)
+        strict_parse_failed = False
+    except json.JSONDecodeError:
+        strict_parse_failed = True
+    assert strict_parse_failed
+    body_error = _native_error(response)
+    assert body_error is not None
+    result = classify_raw(
+        record(
+            Probe.P4,
+            error_convention=ErrorConvention.AD_HOC_BODY,
+            status_code=200,
+            body_error=body_error,
+            content_type=response.headers["content-type"],
+        )
+    )
+    assert result.outcome is RawOutcome.BODY_SIGNALLED
+
+
+def test_window_cap_error_element_reproduces() -> None:
+    """pubmed.esearch-window-cap: the lenient parse exposes esearchresult.ERROR."""
+    assert _native_error(_response(_PUBMED_P4_BODY)) is not None
+
+
+def test_anubis_html_is_inconclusive_challenge_page() -> None:
+    """dblp.battery.P3/P4: an HTML interstitial is not an API answer."""
+    html_head = _DBLP_ANUBIS_HTML.decode()[:500]
+    for probe, kwargs in (
+        (Probe.P3, {"requested_size": 100}),
+        (Probe.P4, {"offset": 20000}),
+    ):
+        result = classify_raw(
+            record(
+                probe,
+                status_code=202,
+                content_type="text/html; charset=utf-8",
+                body_head=html_head,
+                **kwargs,
+            )
+        )
+        assert result.outcome is RawOutcome.INCONCLUSIVE
+        assert result.reason == "challenge_page"
+    challenge = classify_raw(
+        record(
+            Probe.P3,
+            status_code=200,
+            content_type="application/json",
+            body_head=html_head,
+            requested_size=100,
+        )
+    )
+    assert challenge.reason == "challenge_page"
+
+
+def test_challenge_page_client_outcome_is_not_a_detection() -> None:
+    response = _response(_DBLP_ANUBIS_HTML, status=202, content_type="text/html")
+    classification = classify_raw(
+        record(
+            Probe.P3,
+            status_code=202,
+            content_type=response.headers["content-type"],
+            body_head=response.text()[:500],
+            requested_size=100,
+        )
+    )
+    assert (
+        client_returned(record(Probe.P3, requested_size=100), classification, None)
+        is ClientOutcome.CLIENT_RETURNED_CORRECT
+    )
+
+
+def test_html_table_answer_is_not_a_challenge_page() -> None:
+    """issn.battery.P3: the LTWA HTML table is an API answer, not an interstitial."""
+    result = classify_raw(
+        record(
+            Probe.P3,
+            status_code=200,
+            content_type="text/html; charset=utf-8",
+            body_head=_ISSN_LTWA_HTML.decode(),
+            requested_size=1000,
+            returned_count=0,
+        )
+    )
+    assert result.outcome is RawOutcome.SILENT
+    assert result.silent_kind is SilentKind.CLAMP
+
+
+def test_real_anubis_head_is_a_challenge_page() -> None:
+    """dblp.battery.P3/P4: the kept head of the real page decides."""
+    for probe, kwargs in (
+        (Probe.P3, {"requested_size": 100}),
+        (Probe.P4, {"offset": 60000}),
+    ):
+        result = classify_raw(
+            record(
+                probe,
+                status_code=202,
+                content_type="text/html; charset=utf-8",
+                body_head=_DBLP_ANUBIS_HEAD,
+                **kwargs,
+            )
+        )
+        assert result.outcome is RawOutcome.INCONCLUSIVE
+        assert result.reason == "challenge_page"
+
+
+def test_p4_without_ids_or_total_is_inconclusive() -> None:
+    """A 2xx page that yields neither ids nor a total cannot be honoured."""
+    result = classify_raw(record(Probe.P4, status_code=200, offset=20000))
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "p4_no_ids_no_total"
+
+
+def test_wikidata_warning_is_signalled_clamp() -> None:
+    """wikidata.battery.P3: the body's warnings element reports the clamp."""
+    result = classify_raw(
+        record(
+            Probe.P3,
+            error_convention=ErrorConvention.AD_HOC_BODY,
+            status_code=200,
+            count=50,
+            returned_count=50,
+            requested_size=500,
+            documented_max=50,
+            warnings_text=json.dumps(_WIKIDATA_WARNINGS),
+        )
+    )
+    assert result.outcome is RawOutcome.SIGNALLED_CLAMP
+
+
+def test_p1_422_without_baseline_is_conformant_status() -> None:
+    """openlibrary.battery.P1: a 4xx answer decides even without a baseline."""
+    result = classify_raw(
+        record(
+            Probe.P1,
+            status_code=422,
+            baseline_problem="baseline_unfiltered_transport_error_ConnectError",
+        )
+    )
+    assert result.outcome is RawOutcome.CONFORMANT_STATUS
+
+
+def test_ignored_filter_uses_another_probe_response_as_baseline() -> None:
+    """openlibrary.battery.P2: the P6 response serves as the unfiltered baseline."""
+    probe_response = _response(_OPENLIBRARY_SEARCH_BODY)
+    p2_case = next(case for case in OPENLIBRARY_BATTERY.cases if case.probe is Probe.P2)
+    p6_case = next(case for case in OPENLIBRARY_BATTERY.cases if case.probe is Probe.P6)
+    outcome = TransportOutcome(response=probe_response)
+    p2_baselines = {"unfiltered": Baseline()}
+    p2_record = _record_from(OPENLIBRARY_BATTERY, p2_case, outcome, p2_baselines)
+    p2_record = RawRecord(
+        **{
+            **p2_record.__dict__,
+            "baseline_problem": "baseline_unfiltered_transport_error_ConnectError",
+        }
+    )
+    p2_execution = _execution(
+        OPENLIBRARY_BATTERY,
+        p2_case,
+        p2_record,
+        outcome,
+        p2_baselines,
+        {"unfiltered": _with_auth(None, p2_case.baselines["unfiltered"])},
+        _with_auth(None, p2_case.request),
+        {"unfiltered": "baseline_unfiltered_transport_error_ConnectError"},
+    )
+    p6_execution = _execution(
+        OPENLIBRARY_BATTERY,
+        p6_case,
+        _record_from(OPENLIBRARY_BATTERY, p6_case, outcome, {}),
+        outcome,
+        {},
+        {},
+        _with_auth(None, p6_case.request),
+        {},
+    )
+    _repair_missing_baselines(OPENLIBRARY_BATTERY, [p2_execution, p6_execution])
+    assert p2_execution.failed_baselines == {}
+    assert p2_execution.record.unfiltered_count == 12
+    result = classify_raw(p2_execution.record)
+    assert result.outcome is RawOutcome.SILENT
+    assert result.silent_kind is SilentKind.IGNORED_FILTER
+
+
+def _execution(
+    battery: Any,
+    case: Any,
+    record_value: Any,
+    outcome: Any,
+    baselines: dict[str, Any],
+    merged_baselines: dict[str, Any],
+    merged_request: Any,
+    failed_baselines: dict[str, str],
+) -> Any:
+    return _CaseExecution(
+        battery=battery,
+        case=case,
+        record=record_value,
+        outcome=outcome,
+        baselines=baselines,
+        merged_baselines=merged_baselines,
+        merged_request=merged_request,
+        failed_baselines=failed_baselines,
+    )
+
+
+def _client_with_transport(
+    handler: Any, tmp_path: Any
+) -> tuple[RecordingClient, httpx.AsyncClient]:
+    http_client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    client = RecordingClient(
+        api="test",
+        min_interval=0.0,
+        raw_dir=tmp_path,
+        sink=lambda row: None,
+        user_agent="bibliofabric-monitor/test (mailto test@example.org)",
+        http_client=http_client,
+    )
+    return client, http_client
+
+
+def test_transport_error_is_retried_once_with_backoff(tmp_path: Any) -> None:
+    """A ConnectError gets one bounded retry; the second attempt succeeds."""
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise httpx.ConnectError("connection refused", request=request)
+        return httpx.Response(200, json={"ok": True})
+
+    async def run() -> Any:
+        client, http_client = _client_with_transport(handler, tmp_path)
+        try:
+            return await client.send("test.ref", Req(url="https://example.test/"))
+        finally:
+            await http_client.aclose()
+
+    outcome = asyncio.run(run())
+    assert attempts == 2
+    assert outcome.problem is None
+    assert outcome.response is not None
+    assert outcome.response.status_code == 200
+
+
+def test_transport_error_still_failing_stays_a_problem(tmp_path: Any) -> None:
+    """After the bounded retry a failing transport stays a named problem."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("connection refused", request=request)
+
+    async def run() -> Any:
+        client, http_client = _client_with_transport(handler, tmp_path)
+        try:
+            return await client.send("test.ref", Req(url="https://example.test/"))
+        finally:
+            await http_client.aclose()
+
+    outcome = asyncio.run(run())
+    assert outcome.problem == "transport_error_ConnectError"
