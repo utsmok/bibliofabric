@@ -4,7 +4,7 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the forty-six clients built in
+`bibliofabric` is one distribution. The core and the forty-five clients built in
 Wave 1 and Wave 2 ship together as subpackages named after their sources; the
 wave clients merged into the distribution in 0.9.0. This roadmap keeps the
 wave names as history.
@@ -180,11 +180,10 @@ Preprints, GLEIF LEI, Open Policy Finder, Open Library, Lobid-GND,
 VIAF, Mir@bel, HK-dir, JUFO, NIH
 RePORTER v2, NSF Award Search, UKRI GtR, RAiD, Identifiers.org, and MeSH RDF.
 
-The wave adds two shared protocol adapters, the FAIR Signposting
-`HEAD`/`Link` resolver and the CodeMeta and `CITATION.cff` software metadata
-parsers. The generic OAI-PMH harvester is built (Phase 0).
+The wave adds one shared protocol adapter, the FAIR Signposting
+`HEAD`/`Link` resolver. The generic OAI-PMH harvester is built (Phase 0).
 
-Thirty-two Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
+Thirty-one Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
 API (search, lookups by id, paging) and the OAI-PMH interface through the
 shared harvester. `bibliofabric.rxiv` covers every route of
 `api.biorxiv.org` for bioRxiv and medRxiv. `bibliofabric.clinicaltrials`
@@ -243,9 +242,7 @@ JSONL bulk download, and the reconciliation service.
 `bibliofabric.identifiersdotorg` covers the Identifiers.org resolution and
 registry APIs: compact identifier resolution, reverse resolution, the
 namespace, resource, institution, and location registries, and the resolver
-dataset snapshot. `bibliofabric.codemeta` parses `codemeta.json` and
-`CITATION.cff` files into typed records; the source has no API, so it ships
-as pure parser functions with no client. `bibliofabric.hkdir` covers the
+dataset snapshot. `bibliofabric.hkdir` covers the
 DBH kanalregister API: the publication-channel tables 850 to 853, one query
 per request, and `download_csv()` streams each whole table.
 `bibliofabric.signposting` resolves the FAIR signposting of a landing page
@@ -337,7 +334,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the forty-six clients with their
+- [Client roster](wave-1-libraries.md): the forty-five clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.

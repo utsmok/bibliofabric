@@ -12,6 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ChemRxiv: the `bibliofabric.chemrxiv` client is removed. The chemrxiv.org
   API retired on 2026-01-21 and its default base URL answers 403.
 
+### Removed
+
+- **Breaking:** the offline `bibliofabric.codemeta` parsers are gone, together
+  with the `bibliofabric[codemeta]` extra they needed. The subpackage parsed
+  `codemeta.json` (CodeMeta JSON-LD) and `CITATION.cff` (Citation File Format)
+  files into typed records without network access. For `CITATION.cff` files,
+  use the `cffconvert` package. A `codemeta.json` file is JSON-LD, so standard
+  JSON decoding covers most needs.
+
 ### Added
 
 - Core: window limits and quota hooks for the rate limiter. A rate class can

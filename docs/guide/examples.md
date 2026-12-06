@@ -314,12 +314,6 @@ this page.
 | `quickstart.py` | A resolved curie with its best provider, a reverse resolution, a namespace by prefix, the resources of one namespace, usage counts, and the snapshot namespace count | None |
 | `sync_quickstart.py` | The same calls without asyncio | None |
 
-## CodeMeta and CFF
-
-| Script | What it prints | Credentials |
-|---|---|---|
-| `quickstart.py` | A summary of a codemeta.json and a CITATION.cff, from the bundled fixtures or from a directory you pass | None, the parsers run offline |
-
 ## HK-dir kanalregister
 
 | Script | What it prints | Credentials |

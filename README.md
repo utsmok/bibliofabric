@@ -1,6 +1,6 @@
 # bibliofabric
 
-`bibliofabric` is one Python package with forty-six clients for scholarly
+`bibliofabric` is one Python package with forty-five clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -68,7 +68,6 @@ that holds it, and the client's quick start says what the key changes.
 | [MeSH](https://utsmok.github.io/bibliofabric/mesh/) | `bibliofabric.mesh` | descriptor, qualifier, term, and pair lookups, JSON-LD records by id, and SPARQL | none |
 | [Lobid-GND](https://utsmok.github.io/bibliofabric/lobidgnd/) | `bibliofabric.lobidgnd` | GND authority records: search, record lookup, suggest, JSONL bulk download, and reconciliation | none |
 | [Identifiers.org](https://utsmok.github.io/bibliofabric/identifiersdotorg/) | `bibliofabric.identifiersdotorg` | compact identifier resolution, reverse resolution, and the namespace registry | none |
-| [CodeMeta and CFF](https://utsmok.github.io/bibliofabric/codemeta/) | `bibliofabric.codemeta` | parsers for the repository metadata files codemeta.json and CITATION.cff into typed records | none, no network |
 | [HK-dir kanalregister](https://utsmok.github.io/bibliofabric/hkdir/) | `bibliofabric.hkdir` | publication-channel publishers, journals, and their levels per year (DBH tables 850 to 853) | none |
 | [Signposting](https://utsmok.github.io/bibliofabric/signposting/) | `bibliofabric.signposting` | the FAIR signposting of a landing page or DOI: cite-as, author, describedby, license, item, and type links, plus RFC 9264 link set documents | none |
 | [JUFO](https://utsmok.github.io/bibliofabric/jufo/) | `bibliofabric.jufo` | Publication Forum channels: journals and series, book publishers by ISBN prefix, and conferences, with lookups by ISSN, ISBN prefix, name, abbreviation, and JUFO id, plus the nightly full-corpus dump through `iter_dump_records()` and the paged full-record v2 search under `client.v2` | none |

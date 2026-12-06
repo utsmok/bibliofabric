@@ -4,15 +4,13 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships forty-six clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other forty-three were built in
-Wave 1 (eleven clients) and Wave 2 (thirty-two clients) and ship for the first
-time. Each client covers every public read endpoint of its upstream API and models
-every field the API returns. The exception is `bibliofabric.codemeta`: its source
-has no API, so it ships as pure parsers for `codemeta.json` and `CITATION.cff`.
-Write endpoints are out of scope for all of
-them, and the [deferred list](deferred.md) records what else each one leaves
-out.
+`bibliofabric` ships forty-five clients, one subpackage per source. The first
+three were separate packages until 0.9.0; the other forty-two were built in
+Wave 1 (eleven clients) and Wave 2 (thirty-one clients) and ship for the first
+time. Each client covers every public read endpoint of its upstream API and
+models every field the API returns. Write endpoints are out of scope for all
+of them, and the [deferred list](deferred.md) records what else each one
+leaves out.
 
 ## Roster
 
@@ -54,7 +52,6 @@ out.
 | MeSH | `bibliofabric.mesh` | Descriptor, qualifier, term, and pair lookups, descriptor details, JSON-LD records by id, and the SPARQL endpoint | [MeSH RDF](https://hhs.github.io/meshrdf/) |
 | Lobid-GND | `bibliofabric.lobidgnd` | Authority search with offset paging, record lookups, suggestions, JSONL bulk download, and the reconciliation service | [GND API](https://lobid.org/gnd/api) |
 | Identifiers.org | `bibliofabric.identifiersdotorg` | Compact identifier resolution, reverse resolution, the namespace, resource, institution, and location registries, and the resolver dataset snapshot | [Documentation](https://docs.identifiers.org/) |
-| CodeMeta and CFF | `bibliofabric.codemeta` | Parsers for `codemeta.json` and `CITATION.cff` into typed records; the source has no API, so there is no client | [CodeMeta](https://codemeta.github.io/), [CFF](https://citation-file-format.github.io/) |
 | HK-dir kanalregister | `bibliofabric.hkdir` | The DBH publication-channel tables 850 to 853 (publishers, journals, and their levels per year) with one query per request and whole-table bulk CSV downloads | [DBH API documentation](https://dbh.hkdir.no/static/files/dokumenter/api/api_dokumentasjon.pdf) |
 | Signposting | `bibliofabric.signposting` | The FAIR signposting of a landing page or DOI: typed links with attributes and RFC 9264 link set documents | [Signposting](https://signposting.org) |
 | JUFO | `bibliofabric.jufo` | Publication channel search by name, ISSN, ISBN prefix, and abbreviation, channel records with level history, and the nightly `massa.json.zip` dump through `iter_dump_records()` | [REST API wiki](https://wiki.eduuni.fi/spaces/cscvirtajtp/pages/48922203/Julkaisukanavatietokannan+REST-rajapinta) |
@@ -114,7 +111,6 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [MeSH](../mesh/index.md): [upstream quirks](../mesh/upstream-quirks.md), [API reference](../mesh/reference.md)
 - [Lobid-GND](../lobidgnd/index.md): [upstream quirks](../lobidgnd/upstream-quirks.md), [API reference](../lobidgnd/reference.md)
 - [Identifiers.org](../identifiersdotorg/index.md): [upstream quirks](../identifiersdotorg/upstream-quirks.md), [API reference](../identifiersdotorg/reference.md)
-- [CodeMeta and CFF](../codemeta/index.md): [upstream quirks](../codemeta/upstream-quirks.md), [API reference](../codemeta/reference.md)
 - [HK-dir kanalregister](../hkdir/index.md): [upstream quirks](../hkdir/upstream-quirks.md), [API reference](../hkdir/reference.md)
 - [Signposting](../signposting/index.md): [upstream quirks](../signposting/upstream-quirks.md), [API reference](../signposting/reference.md)
 - [JUFO](../jufo/index.md): [upstream quirks](../jufo/upstream-quirks.md), [API reference](../jufo/reference.md)

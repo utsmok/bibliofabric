@@ -362,14 +362,6 @@ partner key, and none was available, so no live check ran.
 | The undocumented HAL sub-resource routes (`namespaces/{id}/resources`, `resources/{id}/institution`, and siblings) | Undocumented and overlapping with the search routes. | Upstream documenting them. |
 | `locations/search/findByCountryCode` | Answers the same record as `locations.get()`. | Nothing on our side. |
 
-## CodeMeta and CFF (`bibliofabric.codemeta`)
-
-| Item | Why it is deferred | Unblocked by |
-|---|---|---|
-| Downloading codemeta.json or CITATION.cff from a URL or repository host | The parsers are pure and do no HTTP. | A fetcher layer in a later client. |
-| Structured JSON-LD `@context` objects | Rare for CodeMeta, and the plain URL form is what real files carry. | A use case that needs them. |
-| `@graph` multi-node documents | No real fixture uses the form. | Evidence that a corpus needs them. |
-
 ## HK-dir kanalregister (`bibliofabric.hkdir`)
 
 | Item | Why it is deferred | Unblocked by |
