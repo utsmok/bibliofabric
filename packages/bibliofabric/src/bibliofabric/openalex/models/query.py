@@ -159,7 +159,7 @@ class Link(BaseModel):
     ``link_type`` is an OpenAlex link-type URL (for example
     ``https://openalex.org/link-types/citation``) labeling how ``origin``
     relates to ``target``. OpenAlex renamed this field from
-    ``relationship`` (removed from responses on 2026-12-07); validation
+    ``relationship`` (announced for removal from responses on 2026-12-07); validation
     accepts either name, and old ``/relationships/`` urls are mapped to
     ``/link-types/`` so snapshots from before the rename parse to the
     canonical form.

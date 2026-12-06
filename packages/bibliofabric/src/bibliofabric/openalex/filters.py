@@ -16,10 +16,11 @@ Deprecated and paid filters are deliberately absent:
 - ``is_in_jstage*`` on sources: no longer returned or documented upstream.
 - ``parent_works.relationship``: renamed ``parent_works.link_type`` by
   OpenAlex (2026-11-14); the old filter name errors after 2027-03-01.
-- ``parent_works.link_type`` values ``volume`` and ``part``: replaced by
-  ``subwork`` and ``component`` on 2026-12-07. OpenAlex still reads a
-  ``volume`` value as ``subwork`` until 2027-03-01; ``part`` errors from
-  the change.
+- ``parent_works.link_type`` values ``volume`` and ``part``: OpenAlex
+  announced that they become ``subwork`` and ``component`` on
+  2026-12-07; until then they are the values the API serves. From the
+  change, OpenAlex reads a ``volume`` value as ``subwork`` until
+  2027-03-01; ``part`` errors from the change.
 - ``best_oa_version`` on works and ``works_count_range`` /
   ``cited_by_count_range``: non-existent upstream; use ``best_open_version``
   and range syntax on ``works_count`` / ``cited_by_count`` (e.g. ``">100"``).

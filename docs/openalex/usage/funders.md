@@ -55,4 +55,4 @@ Nederlandse Organisatie voor Wetenschappelijk Onderzoek
 ZonMw
 ```
 
-The grant-era names are gone upstream. The live API returns `awards_count` (not `grants_count`), and `works_api_url` no longer appears on funder objects. For the grants themselves, use [awards](awards.md). The other shared operations behave as on every resource; see [works](works.md).
+The grant-era names are gone upstream. The live API returns `awards_count` (not `grants_count`), while `works_api_url` still appears on live funder objects. For the grants themselves, use [awards](awards.md). The other shared operations behave as on every resource; see [works](works.md).

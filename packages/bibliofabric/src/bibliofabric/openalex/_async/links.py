@@ -160,8 +160,9 @@ class LinksResource(OpenAlexResource[Link]):
         edges. Ids normalize (bare ``W...`` or full URL). ``link_type``
         keeps one kind of edge (``citation``, ``subwork``, ``component``,
         ``data-series``, or ``review``); it accepts a short value or a
-        full link-type URL. ``volume`` and ``part`` were the part-of
-        kinds before OpenAlex's 2026-12-07 release.
+        full link-type URL. ``volume`` and ``part`` are the part-of
+        kinds until OpenAlex's announced 2026-12-07 change replaces
+        them with ``subwork`` and ``component``.
         """
         return await self.collect(
             self._edge_filters("origin", work_id, link_type), limit=limit

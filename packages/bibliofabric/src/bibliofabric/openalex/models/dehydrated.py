@@ -37,13 +37,13 @@ class RelatedInstitution(DehydratedInstitution):
 class RelatedWork(BaseEntity):
     """Dehydrated work with its link type (an entry of ``Work.parent_works``).
 
-    ``link_type`` is one of the part-of kinds OpenAlex defines:
-    ``subwork``, ``component`` or ``data-series``. OpenAlex renamed the
-    response field from ``relationship`` (the old name stops being served
-    on 2026-12-07); validation accepts either, so payloads harvested
-    before the cutover keep parsing. The old values ``volume`` and
-    ``part`` became ``subwork`` and ``component`` in the same release;
-    records that still carry them parse unchanged.
+    ``link_type`` is one of the part-of kinds OpenAlex defines. OpenAlex
+    announced that from 2026-12-07 they are ``subwork``, ``component``
+    and ``data-series``, with ``volume`` and ``part`` served until then.
+    OpenAlex renamed the response field from ``relationship`` (the old
+    name stops being served on 2026-12-07); validation accepts either,
+    so payloads harvested before the cutover keep parsing, and records
+    that still carry ``volume`` or ``part`` parse unchanged.
     """
 
     link_type: SafeStr | None = Field(

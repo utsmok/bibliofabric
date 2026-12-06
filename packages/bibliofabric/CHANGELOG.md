@@ -118,9 +118,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   field became `link_type` (upstream, 2026-12-07). The models read both
   field names and map old `/relationships/` ids to `/link-types/`; the
   `parent_works.link_type` and `pull_notice_works.link_type` filters
-  replace `parent_works.relationship`. Docs and docstrings use the new
-  part-of values `subwork` and `component`, which replaced `volume` and
-  `part` in the same release; values still pass through unchanged.
+  replace `parent_works.relationship`. Docs and docstrings use `subwork`
+  and `component`, the part-of values OpenAlex announced for
+  2026-12-07 in place of `volume` and `part`; values still pass through
+  unchanged.
 
 ### Added
 
