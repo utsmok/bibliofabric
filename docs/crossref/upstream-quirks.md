@@ -18,7 +18,7 @@ Behavior of the live API that shapes how the client works.
 
 - There is no `page` parameter. Paging is `offset` plus `rows`, with `offset + rows <= 10000` and `rows <= 1000`. `search()` raises `ConfigurationError` before sending a request past the cap.
 - Deep paging uses `cursor` on `/works` and scoped `*/works` routes; non-works list routes (`/journals`, `/funders`, `/members`, `/licenses`) reject `cursor` with 400 and use offset paging instead. Cursor exhaustion is implicit: the last non-empty page still returns a `next-cursor`; only the following request returns empty `items`.
-- Cursor requests reject the `issued` and `published*` sorts with a `sort-criteria-incompatible-with-cursor` 400 (since 2026-08-24). Repeated cursor walks of one index-date window return identical ordered results (checked 2026-12-06 over 500- and 1,000-record windows), so incremental sync can use `from-index-date` windows.
+- Cursor requests reject the `issued` and `published*` sorts with a `sort-criteria-incompatible-with-cursor` 400 (since 2026-08-24). Cursor result sets under index-date windows have been unstable, with repeated walks returning different ordered results. That was not reproduced on 2026-12-06, when repeated walks of a 500-record and of a 1,000-record window returned identical ordered results. Because the instability was intermittent, incremental sync should still prefer `from-created-date` / `until-created-date` windows over `from-index-date`.
 - `sample` caps at 100 and cannot combine with `rows` or `offset`; `sample()` handles both.
 - The API serves both `https://api.crossref.org` and `https://api.crossref.org/v1` with identical payloads; bibliofabric.crossref pins `/v1`.
 
