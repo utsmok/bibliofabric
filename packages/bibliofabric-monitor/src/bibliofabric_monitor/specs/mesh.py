@@ -270,7 +270,12 @@ async def _construct_cap_raw(context: ProbeContext) -> Observation:
         reproduced = None
     return Observation(
         reproduced=reproduced,
-        details={"status": status, "triple_count": triples, "requested_limit": 20000},
+        details={
+            "status": status,
+            "count": triples,
+            "triple_count": triples,
+            "requested_limit": 20000,
+        },
     )
 
 

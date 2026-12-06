@@ -3,6 +3,7 @@
 from typing import Any
 
 from bibliofabric_monitor.classify import (
+    Classification,
     RawOutcome,
     RawRecord,
     SilentKind,
@@ -313,5 +314,60 @@ def test_client_returned_after_honored_is_correct() -> None:
     classification = classify_raw(raw)
     assert (
         client_returned(raw, classification, 17)
+        is ClientOutcome.CLIENT_RETURNED_CORRECT
+    )
+
+
+def test_auth_error_statuses_are_inconclusive() -> None:
+    for status in (401, 403, 429):
+        result = classify_raw(record(Probe.P1, status_code=status))
+        assert result.outcome is RawOutcome.INCONCLUSIVE
+        assert result.reason == f"transport_status_{status}"
+
+
+def test_p5_only_accepts_404_and_410_as_conformant_status() -> None:
+    assert (
+        classify_raw(record(Probe.P5, status_code=404)).outcome
+        is RawOutcome.CONFORMANT_STATUS
+    )
+    assert (
+        classify_raw(record(Probe.P5, status_code=410)).outcome
+        is RawOutcome.CONFORMANT_STATUS
+    )
+    bad = classify_raw(record(Probe.P5, status_code=400))
+    assert bad.outcome is RawOutcome.INCONCLUSIVE
+    assert bad.reason == "p5_non_not_found_status_400"
+
+
+def test_p3_uses_returned_count_over_total_count() -> None:
+    raw = record(
+        Probe.P3,
+        status_code=200,
+        count=500000,
+        returned_count=20,
+        ids=[f"id-{i}" for i in range(20)],
+        requested_size=1000,
+    )
+    classification = classify_raw(raw)
+    assert classification.silent_kind is SilentKind.CLAMP
+    assert (
+        client_returned(raw, classification, obs_count=500000, obs_returned_count=20)
+        is ClientOutcome.CLIENT_RETURNED_SILENT
+    )
+    assert (
+        client_returned(raw, classification, obs_count=500000, obs_returned_count=25)
+        is ClientOutcome.CLIENT_RETURNED_CORRECT
+    )
+
+
+def test_client_returned_honors_explicit_client_silent_override() -> None:
+    raw = record(Probe.P1, status_code=200, count=None)
+    classification = Classification(RawOutcome.SILENT, SilentKind.IGNORED_FILTER)
+    assert (
+        client_returned(raw, classification, None, client_silent=True)
+        is ClientOutcome.CLIENT_RETURNED_SILENT
+    )
+    assert (
+        client_returned(raw, classification, 0, client_silent=False)
         is ClientOutcome.CLIENT_RETURNED_CORRECT
     )

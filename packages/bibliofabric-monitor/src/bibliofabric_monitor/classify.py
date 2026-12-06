@@ -34,6 +34,8 @@ OVERLAP_THRESHOLD = 0.5
 #: Statuses the transport retries once; a final response with one of these
 #: classifies as inconclusive.
 _RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
+_INCONCLUSIVE_CLIENT_STATUSES = frozenset({401, 403, 429})
+_P5_CONFORMANT_STATUSES = frozenset({404, 410})
 
 _HTTP_OK = 200
 _SUCCESS_MIN = 200
@@ -125,6 +127,7 @@ class RawRecord:
     status_code: int = 0
     body_error: str | None = None
     count: int | None = None
+    returned_count: int | None = None
     ids: list[str] = field(default_factory=list)
     echoed_page_size: int | None = None
     has_next_link: bool = False
@@ -180,6 +183,39 @@ def classify_raw(record: RawRecord) -> Classification:
     return handler(record)
 
 
+def _classify_status(record: RawRecord) -> Classification | None:
+    if (
+        record.status_code in _RETRYABLE_STATUSES
+        or record.status_code in _INCONCLUSIVE_CLIENT_STATUSES
+        or record.status_code >= _SERVER_ERROR_MIN
+    ):
+        return Classification(
+            RawOutcome.INCONCLUSIVE,
+            reason=f"transport_status_{record.status_code}",
+            details={"status_code": record.status_code},
+        )
+    if record.status_code >= _CLIENT_ERROR_MIN:
+        if (
+            record.probe is Probe.P5
+            and record.status_code not in _P5_CONFORMANT_STATUSES
+        ):
+            return Classification(
+                RawOutcome.INCONCLUSIVE,
+                reason=f"p5_non_not_found_status_{record.status_code}",
+                details={"status_code": record.status_code},
+            )
+        return Classification(
+            RawOutcome.CONFORMANT_STATUS,
+            details={"status_code": record.status_code},
+        )
+    if record.status_code < _SUCCESS_MIN or record.status_code > _SUCCESS_MAX:
+        return Classification(
+            RawOutcome.INCONCLUSIVE,
+            reason=f"unexpected_status_{record.status_code}",
+        )
+    return None
+
+
 def _classify_early(record: RawRecord) -> Classification | None:
     """Run the shared checks that precede the per-probe 2xx rules."""
     if record.skipped_reason is not None:
@@ -190,25 +226,9 @@ def _classify_early(record: RawRecord) -> Classification | None:
         return Classification(RawOutcome.INCONCLUSIVE, reason=record.transport_problem)
     if record.probe is Probe.P6:
         return _classify_p6(record)
-    if (
-        record.status_code in _RETRYABLE_STATUSES
-        or record.status_code >= _SERVER_ERROR_MIN
-    ):
-        return Classification(
-            RawOutcome.INCONCLUSIVE,
-            reason=f"transport_status_{record.status_code}",
-            details={"status_code": record.status_code},
-        )
-    if record.status_code >= _CLIENT_ERROR_MIN:
-        return Classification(
-            RawOutcome.CONFORMANT_STATUS,
-            details={"status_code": record.status_code},
-        )
-    if record.status_code < _SUCCESS_MIN or record.status_code > _SUCCESS_MAX:
-        return Classification(
-            RawOutcome.INCONCLUSIVE,
-            reason=f"unexpected_status_{record.status_code}",
-        )
+    status_class = _classify_status(record)
+    if status_class is not None:
+        return status_class
     if record.body_error is None:
         return None
     if record.error_convention.is_native_200:
@@ -286,12 +306,21 @@ def _classify_p2(record: RawRecord) -> Classification:
 
 def _classify_p3(record: RawRecord) -> Classification:
     requested = record.requested_size
-    if record.count is None or requested is None:
+    actual = (
+        record.returned_count
+        if record.returned_count is not None
+        else (len(record.ids) if record.ids else record.count)
+    )
+    if actual is None or requested is None:
         return Classification(RawOutcome.INCONCLUSIVE, reason="p3_missing_numbers")
-    if record.count >= requested:
+    if actual >= requested:
         return Classification(
             RawOutcome.HONORED,
-            details={"count": record.count, "requested_size": requested},
+            details={
+                "count": record.count,
+                "returned_count": actual,
+                "requested_size": requested,
+            },
         )
     echoed = record.echoed_page_size
     signalled = (echoed is not None and echoed < requested) or record.has_next_link
@@ -300,6 +329,7 @@ def _classify_p3(record: RawRecord) -> Classification:
             RawOutcome.SIGNALLED_CLAMP,
             details={
                 "count": record.count,
+                "returned_count": actual,
                 "requested_size": requested,
                 "echoed_page_size": echoed,
                 "has_next_link": record.has_next_link,
@@ -310,6 +340,7 @@ def _classify_p3(record: RawRecord) -> Classification:
         SilentKind.CLAMP,
         details={
             "count": record.count,
+            "returned_count": actual,
             "requested_size": requested,
             "echoed_page_size": echoed,
         },
@@ -365,16 +396,46 @@ def _classify_p5(record: RawRecord) -> Classification:
 
 
 def client_returned(
-    record: RawRecord, classification: Classification, obs_count: int | None
+    record: RawRecord,
+    classification: Classification,
+    obs_count: int | None,
+    obs_returned_count: int | None = None,
+    *,
+    client_silent: bool | None = None,
 ) -> ClientOutcome:
     """Classify a client call that returned instead of raising.
 
-    When the raw outcome was silent, the client returning the same count is
-    CLIENT_RETURNED_SILENT and any other count is CLIENT_RETURNED_CORRECT.
-    For every other raw outcome a returned observation is CORRECT.
+    When the raw outcome was silent, explicit ``client_silent`` wins if given;
+    otherwise P3 compares returned counts and other probes compare ``obs_count``
+    against ``record.count`` within ``EQUAL_COUNT_TOLERANCE``. For every other
+    raw outcome a returned observation is CORRECT.
     """
     if classification.outcome is not RawOutcome.SILENT:
         return ClientOutcome.CLIENT_RETURNED_CORRECT
-    if obs_count is not None and obs_count == record.count:
+    if client_silent is True:
+        return ClientOutcome.CLIENT_RETURNED_SILENT
+    if client_silent is False:
+        return ClientOutcome.CLIENT_RETURNED_CORRECT
+    if record.probe is Probe.P3:
+        raw_actual = (
+            record.returned_count
+            if record.returned_count is not None
+            else (len(record.ids) if record.ids else record.count)
+        )
+        client_actual = (
+            obs_returned_count if obs_returned_count is not None else obs_count
+        )
+        if (
+            client_actual is not None
+            and raw_actual is not None
+            and client_actual == raw_actual
+        ):
+            return ClientOutcome.CLIENT_RETURNED_SILENT
+        return ClientOutcome.CLIENT_RETURNED_CORRECT
+    if (
+        obs_count is not None
+        and record.count is not None
+        and _relative_diff(obs_count, record.count) <= EQUAL_COUNT_TOLERANCE
+    ):
         return ClientOutcome.CLIENT_RETURNED_SILENT
     return ClientOutcome.CLIENT_RETURNED_CORRECT

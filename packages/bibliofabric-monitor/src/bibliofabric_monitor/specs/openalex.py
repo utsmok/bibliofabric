@@ -95,6 +95,7 @@ async def _page_observation(
 ) -> ClientObservation:
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
         ids=[str(work.id) for work in page.results[:10] if work.id],
         note=note,
     )
@@ -222,7 +223,7 @@ async def _spec_stale_raw(context: ProbeContext) -> Observation:
     ):
         outcome = await context.client.send(
             f"openalex.spec-stale-fields.raw.{label}",
-            Req(url=url, params={"per_page": "1"}),
+            Req(url=url, params=_auth_params(context.credentials)),
         )
         if outcome.response is None:
             details["problem"] = outcome.problem or "transport_error"

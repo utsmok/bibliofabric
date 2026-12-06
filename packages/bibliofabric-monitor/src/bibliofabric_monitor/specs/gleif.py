@@ -102,6 +102,7 @@ def _has_next_link(response: RecordedResponse) -> bool:
 async def _page_observation(note: str, page: Any) -> ClientObservation:
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
         ids=[str(record.id) for record in page.results[:10]],
         note=note,
     )

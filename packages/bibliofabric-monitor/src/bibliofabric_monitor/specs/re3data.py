@@ -250,6 +250,7 @@ async def _comma_array_raw(context: ProbeContext) -> Observation:
     return Observation(
         reproduced=reproduced,
         details={
+            "count": _count(comma),
             "comma_matches": _count(comma),
             "nzl_matches": _count(nzl),
             "deu_matches": _count(deu),
@@ -307,6 +308,7 @@ async def _intersecting_array_raw(context: ProbeContext) -> Observation:
     return Observation(
         reproduced=reproduced,
         details={
+            "count": combined_count,
             "combined_matches": combined_count,
             "institutional_matches": institutional_count,
             "disciplinary_matches": disciplinary_count,
@@ -395,6 +397,7 @@ async def _ignored_unknown_param_raw(context: ProbeContext) -> Observation:
     return Observation(
         reproduced=reproduced,
         details={
+            "count": _count(bogus),
             "plain_status": plain.status_code,
             "bogus_status": bogus.status_code,
             "plain_matches": _count(plain),

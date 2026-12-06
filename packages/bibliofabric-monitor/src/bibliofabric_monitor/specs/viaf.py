@@ -206,7 +206,12 @@ async def _unknown_index_raw(context: ProbeContext) -> Observation:
     reproduced = False if diagnostic is not None else total == 0
     return Observation(
         reproduced=reproduced,
-        details={"status": status, "numberOfRecords": total, "diagnostic": diagnostic},
+        details={
+            "status": status,
+            "count": total,
+            "numberOfRecords": total,
+            "diagnostic": diagnostic,
+        },
     )
 
 
@@ -246,7 +251,12 @@ async def _malformed_cql_raw(context: ProbeContext) -> Observation:
     )
     return Observation(
         reproduced=reproduced,
-        details={"status": status, "numberOfRecords": total, "diagnostic": diagnostic},
+        details={
+            "status": status,
+            "count": total,
+            "numberOfRecords": total,
+            "diagnostic": diagnostic,
+        },
     )
 
 

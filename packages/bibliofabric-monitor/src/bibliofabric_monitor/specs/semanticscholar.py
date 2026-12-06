@@ -31,6 +31,7 @@ from bibliofabric_monitor.spec import (
 from bibliofabric_monitor.transport import RecordedResponse
 
 BASE_URL = "https://api.semanticscholar.org/graph/v1"
+HTTP_OK = 200
 SEARCH = f"{BASE_URL}/paper/search"
 BULK = f"{BASE_URL}/paper/search/bulk"
 
@@ -101,6 +102,7 @@ async def _search_page(
         page = await client.papers.search(**kwargs)
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
         ids=[str(r.paper_id) for r in page.results[:10] if r.paper_id],
         note=note,
     )
@@ -171,19 +173,22 @@ async def _bulk_token_raw(context: ProbeContext) -> Observation:
         if outcome.response is None:
             details["problem"] = outcome.problem or "transport_error"
             return Observation(reproduced=None, details=details)
+        status = outcome.response.status_code
         body = _body(outcome.response)
         token = body.get("token")
         details[f"page{step}"] = {
-            "status": outcome.response.status_code,
+            "status": status,
             "rows": len(body.get("data") or []),
             "token_tail": str(token)[-12:] if token else None,
         }
-        if token is None:
+        if status != HTTP_OK:
             return Observation(reproduced=None, details=details)
+        if token is None:
+            return Observation(reproduced=False, details=details)
         seen[token] = seen.get(token, 0) + 1
         if seen[token] > 1:
             return Observation(reproduced=True, details=details)
-    return Observation(reproduced=None, details=details)
+    return Observation(reproduced=False, details=details)
 
 
 async def _bulk_token_client(context: ProbeContext) -> ClientObservation:
@@ -212,8 +217,16 @@ async def _citations_window_raw(context: ProbeContext) -> Observation:
             params={"fields": "citationCount"},
         ),
     )
-    if outcome.response is None:
-        return Observation(reproduced=None, details={"problem": "transport_error"})
+    if outcome.problem is not None or outcome.response is None:
+        return Observation(
+            reproduced=None,
+            details={"problem": outcome.problem or "transport_error"},
+        )
+    if outcome.response.status_code != HTTP_OK:
+        return Observation(
+            reproduced=None,
+            details={"status": outcome.response.status_code},
+        )
     try:
         citation_count = int(_body(outcome.response).get("citationCount") or 0)
     except ValueError:
@@ -229,8 +242,11 @@ async def _citations_window_raw(context: ProbeContext) -> Observation:
                 params={"limit": "1000", "offset": str(offset)},
             ),
         )
-        if outcome.response is None:
+        if outcome.problem is not None or outcome.response is None:
             details["problem"] = outcome.problem or "transport_error"
+            return Observation(reproduced=None, details=details)
+        if outcome.response.status_code != HTTP_OK:
+            details["status"] = outcome.response.status_code
             return Observation(reproduced=None, details=details)
         body = _body(outcome.response)
         rows = body.get("data") or []

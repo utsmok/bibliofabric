@@ -165,10 +165,20 @@ async def _offset_wrap_raw(context: ProbeContext) -> Observation:
     )
 
 
+_SERVER_ERROR_MIN = 500
+_INCONCLUSIVE_STATUSES = frozenset({401, 403, 429})
+
+
 def reproduced_wrap(
     first_ids: list[str], wrapped_ids: list[str] | None, status: int | None
 ) -> bool | None:
     """True only when the deep offset repeats the first page's records."""
+    if (
+        status is None
+        or status >= _SERVER_ERROR_MIN
+        or status in _INCONCLUSIVE_STATUSES
+    ):
+        return None
     if status != HTTP_OK:
         return False
     if wrapped_ids is None:
@@ -348,6 +358,7 @@ async def _appl_ids_family_raw(context: ProbeContext) -> Observation:
         reproduced=len(core_projects) > 1,
         details={
             "appl_id": appl_id,
+            "count": _count(publications.response),
             "records": len(_results(publications.response)),
             "distinct_core_project_nums": len(core_projects),
             "core_projects": sorted(core_projects)[:10],
@@ -465,7 +476,7 @@ BATTERY = ApiBattery(
                     method="POST",
                     json={"criteria": {}, "offset": 0, "limit": 20},
                 ),
-                "boundary_page": Req(
+                "last_in_window_page": Req(
                     url=PROJECTS_SEARCH,
                     method="POST",
                     json={"criteria": {}, "offset": 9981, "limit": 20},

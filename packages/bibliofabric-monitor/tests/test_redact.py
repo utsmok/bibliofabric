@@ -4,6 +4,7 @@ from bibliofabric_monitor.redact import (
     REDACTED,
     redact_headers,
     redact_params,
+    redact_text,
     redact_url,
 )
 
@@ -60,3 +61,17 @@ def test_redact_url_keeps_plain_urls_intact() -> None:
 
 def test_redacted_marker_is_not_a_secret() -> None:
     assert REDACTED == "[REDACTED]"
+
+
+def test_redact_text_scrubs_query_auth_and_header_secrets() -> None:
+    raw = (
+        "Client error for url 'https://api.example.org/x?email=user@example.org"
+        "&apikey=supersecret&sort_key=title' Header Authorization: Bearer tok_123 "
+        "Cookie: sess_xyz"
+    )
+    cleaned = redact_text(raw)
+    assert "user@example.org" not in cleaned
+    assert "supersecret" not in cleaned
+    assert "tok_123" not in cleaned
+    assert "sess_xyz" not in cleaned
+    assert "sort_key=title" in cleaned

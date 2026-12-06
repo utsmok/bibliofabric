@@ -16,7 +16,7 @@ from typing import Any
 from bibliofabric.datacite import DataCiteClient, DoiFilters, RepositoryFilters
 from bibliofabric.datacite.config import DataCiteSettings
 from bibliofabric.exceptions import ConfigurationError
-from bibliofabric_monitor.classify import ClientOutcome
+from bibliofabric_monitor.classify import EQUAL_COUNT_TOLERANCE, ClientOutcome
 from bibliofabric_monitor.spec import (
     ApiBattery,
     BatteryCase,
@@ -101,9 +101,13 @@ def _has_next_link(response: RecordedResponse) -> bool:
     return links.get("next") is not None
 
 
-async def _page_observation(note: str, page: Any) -> ClientObservation:
+async def _page_observation(
+    note: str, page: Any, *, returned_silent: bool | None = None
+) -> ClientObservation:
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
+        returned_silent=returned_silent,
         ids=[str(record.id) for record in page.results[:10]],
         note=note,
     )
@@ -278,6 +282,11 @@ async def _repeat_paging_client(context: ProbeContext) -> ClientObservation:
 
 async def _ignored_filter_raw(context: ProbeContext) -> Observation:
     """Bare probe of a misspelt filter key answering the unfiltered total."""
+    plain = await _send(
+        context,
+        "datacite.ignored-filter.raw.plain",
+        Req(url=DOIS, params={"page[size]": PAGE_ONE}),
+    )
     correct = await _send(
         context,
         "datacite.ignored-filter.raw.correct",
@@ -288,22 +297,39 @@ async def _ignored_filter_raw(context: ProbeContext) -> Observation:
         "datacite.ignored-filter.raw.typo",
         Req(url=DOIS, params={"clint-id": CLIENT_ID, "page[size]": PAGE_ONE}),
     )
+    total_plain = _count(plain)
     total_correct = _count(correct)
     total_typo = _count(typo)
     reproduced = None
-    if correct.status_code == HTTP_OK and typo.status_code == HTTP_OK:
-        reproduced = bool(total_correct and total_typo == total_correct)
+    if (
+        plain.status_code == HTTP_OK
+        and correct.status_code == HTTP_OK
+        and typo.status_code == HTTP_OK
+    ):
+        reproduced = bool(
+            total_plain
+            and total_correct is not None
+            and total_typo is not None
+            and total_correct < total_plain
+            and abs(total_typo - total_plain) / total_plain <= EQUAL_COUNT_TOLERANCE
+        )
     return Observation(
         reproduced=reproduced,
-        details={"correct_total": total_correct, "typo_total": total_typo},
+        details={
+            "count": total_typo,
+            "plain_total": total_plain,
+            "correct_total": total_correct,
+            "typo_total": total_typo,
+        },
     )
 
 
 async def _ignored_filter_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
-        page = await client.dois.search(DoiFilters(client_id=CLIENT_ID), page_size=1)
+        page = await client.dois.search(params={"clint-id": CLIENT_ID}, page_size=1)
     return await _page_observation(
-        f"dois.search(DoiFilters(client_id={CLIENT_ID}))", page
+        f"dois.search(params={{'clint-id': {CLIENT_ID!r}}})",
+        page,
     )
 
 
@@ -329,7 +355,11 @@ async def _false_empty_raw(context: ProbeContext) -> Observation:
         reproduced = bool(total_alone and total_combined == 0)
     return Observation(
         reproduced=reproduced,
-        details={"alone_total": total_alone, "combined_total": total_combined},
+        details={
+            "count": total_combined,
+            "alone_total": total_alone,
+            "combined_total": total_combined,
+        },
     )
 
 
@@ -339,7 +369,9 @@ async def _false_empty_client(context: ProbeContext) -> ClientObservation:
             RepositoryFilters(year="2024"), query="arxiv", page_size=1
         )
     return await _page_observation(
-        "repositories.search(RepositoryFilters(year='2024'), query='arxiv')", page
+        "repositories.search(RepositoryFilters(year='2024'), query='arxiv')",
+        page,
+        returned_silent=(page.total == 0),
     )
 
 
@@ -374,8 +406,11 @@ async def _sparse_fieldsets_raw(context: ProbeContext) -> Observation:
 async def _sparse_fieldsets_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         page = await client.dois.search(select=["resourceTypeGeneral"], page_size=1)
+    silent = bool(page.results) and getattr(page.results[0], "types", None) is None
     return await _page_observation(
-        "dois.search(select=['resourceTypeGeneral'], page_size=1)", page
+        "dois.search(select=['resourceTypeGeneral'], page_size=1)",
+        page,
+        returned_silent=silent,
     )
 
 
@@ -406,11 +441,11 @@ async def _totals_without_client_raw(context: ProbeContext) -> Observation:
 
 async def _totals_without_client_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
-        totals = await client.prefixes.totals(CLIENT_ID)
+        totals = await client.prefixes.totals("")
     return ClientObservation(
         count=len(totals),
         ids=[str(entry.id) for entry in totals[:10]],
-        note=f"prefixes.totals({CLIENT_ID!r}); the method requires a client id",
+        note="prefixes.totals(''); the client rejects blank client_id before sending",
     )
 
 
@@ -448,6 +483,8 @@ async def _periodicals_client(context: ProbeContext) -> ClientObservation:
     )
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
+        returned_silent=any(kind.lower() != "repository" for kind in types),
         ids=[str(record.id) for record in page.results[:10]],
         note=f"repositories.search(page_size=100) client types: {types}",
     )
@@ -488,7 +525,10 @@ async def _client_prefix_fields_raw(context: ProbeContext) -> Observation:
 async def _client_prefix_fields_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         page = await client.client_prefixes.search(page_size=1)
-    return await _page_observation("client_prefixes.search(page_size=1)", page)
+    silent = bool(page.results) and not getattr(page.results[0], "prefix", None)
+    return await _page_observation(
+        "client_prefixes.search(page_size=1)", page, returned_silent=silent
+    )
 
 
 async def _events_typo_date_raw(context: ProbeContext) -> Observation:
@@ -517,7 +557,12 @@ async def _events_typo_date_raw(context: ProbeContext) -> Observation:
 async def _events_typo_date_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         page = await client.events.search(page_size=5, sort="created")
-    return await _page_observation("events.search(page_size=5, sort='created')", page)
+    silent = bool(page.results) and any(
+        getattr(record, "occurred_at", None) is None for record in page.results
+    )
+    return await _page_observation(
+        "events.search(page_size=5, sort='created')", page, returned_silent=silent
+    )
 
 
 TARGETED = [

@@ -117,7 +117,10 @@ async def _preprint_page(note: str, page: Page[OsfPreprint]) -> ClientObservatio
     ids = [str(record.id) for record in page.results]
     total = page.total
     return ClientObservation(
-        count=total if isinstance(total, int) else len(ids), ids=ids, note=note
+        count=total if isinstance(total, int) else len(ids),
+        returned_count=len(page.results),
+        ids=ids,
+        note=note,
     )
 
 

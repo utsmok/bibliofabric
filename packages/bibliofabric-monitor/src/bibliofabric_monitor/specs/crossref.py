@@ -106,6 +106,7 @@ async def _page_observation(
 ) -> ClientObservation:
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
         ids=[str(work.doi) for work in page.results[:10] if work.doi],
         note=note,
     )

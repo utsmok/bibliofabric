@@ -218,7 +218,7 @@ async def _unknown_param_raw(context: ProbeContext) -> Observation:
             and f_bad_r.status_code == HTTP_OK
             and _count(zzz_r) == _count(plain_r)
             and _ids(zzz_r) == ids_plain
-            and _ids(f_bad_r) == ids_match_all
+            and _count(f_bad_r) == _count(match_all_r)
         ),
         details={
             "status_plain": plain_r.status_code,
@@ -226,6 +226,7 @@ async def _unknown_param_raw(context: ProbeContext) -> Observation:
             "total_zzz": _count(zzz_r),
             "ids_zzz_equal_plain": _ids(zzz_r) == ids_plain,
             "total_match_all": _count(match_all_r),
+            "total_f_bad": _count(f_bad_r),
             "ids_f_bad_equal_match_all": _ids(f_bad_r) == ids_match_all,
             "total_f_ok": _count(f_ok_r),
         },
@@ -607,7 +608,7 @@ BATTERY = ApiBattery(
                     params={"s": "10", "p": "1"},
                     headers={"Accept": GTR2_ACCEPT},
                 ),
-                "last_page": Req(
+                "last_in_window_page": Req(
                     url=PROJECTS, params={"s": "10", "p": str(GTR2_TOTAL_PAGES)}
                 ),
             },

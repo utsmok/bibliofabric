@@ -258,6 +258,8 @@ class RecordingClient:
         return TransportOutcome(response=recorded)
 
     def _store_body(self, sha256: str, body: bytes) -> None:
+        if not self._license_allows_excerpt:
+            return
         self._raw_dir.mkdir(parents=True, exist_ok=True)
         target = self._raw_dir / f"{sha256}.gz"
         if target.exists():

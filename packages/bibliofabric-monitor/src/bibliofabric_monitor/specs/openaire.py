@@ -100,6 +100,7 @@ async def _products_page(
         page = await client.research_products.search(**kwargs)
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
         ids=[str(r.id) for r in page.results[:10] if r.id],
         note=note,
     )
@@ -159,7 +160,11 @@ async def _scholix_total(
     outcome = await context.client.send(
         ref, Req(url=f"{SCHOLIX_URL}/v3/Links", params=params)
     )
-    if outcome.response is None:
+    if (
+        outcome.problem is not None
+        or outcome.response is None
+        or outcome.response.status_code != HTTP_OK
+    ):
         return None, None
     try:
         body = outcome.response.json()
@@ -176,7 +181,6 @@ async def _scholix_total(
 async def _link_provider_raw(context: ProbeContext) -> Observation:
     details: dict[str, Any] = {}
     totals: dict[str, int | None] = {}
-    ok = True
     cases = (
         ("plain", {"targetType": "publication", "page": "0", "size": "1"}),
         (
@@ -194,16 +198,13 @@ async def _link_provider_raw(context: ProbeContext) -> Observation:
             context, f"openaire.scholix-v3-linkprovider.raw.{label}", params
         )
         totals[label] = total
-        ok = ok and total is not None
     plain_total = totals.get("plain")
+    provider_total = totals.get("provider")
+    if not isinstance(plain_total, int) or not isinstance(provider_total, int):
+        return Observation(reproduced=None, details={**details, "totalLinks": totals})
     return Observation(
-        reproduced=bool(
-            ok
-            and isinstance(plain_total, int)
-            and totals.get("provider") == plain_total
-            and plain_total > 0
-        ),
-        details={**details, "totalLinks": totals},
+        reproduced=bool(provider_total == plain_total and plain_total > 0),
+        details={**details, "totalLinks": totals, "count": provider_total},
     )
 
 
@@ -228,13 +229,16 @@ async def _scholix_dates_raw(context: ProbeContext) -> Observation:
         },
     )
     details["totalLinks_with_dates"] = total
-    return Observation(reproduced=bool(total == 0), details=details)
+    details["count"] = total
+    return Observation(
+        reproduced=(total == 0) if total is not None else None,
+        details=details,
+    )
 
 
 async def _scholix_v2_dates_raw(context: ProbeContext) -> Observation:
     details: dict[str, Any] = {}
     totals: dict[str, int | None] = {}
-    ok = True
     cases = (
         ("plain", {"sourceType": "publication", "page": "0", "size": "1"}),
         (
@@ -253,20 +257,27 @@ async def _scholix_v2_dates_raw(context: ProbeContext) -> Observation:
             f"openaire.scholix-v2-dates.raw.{label}",
             Req(url=f"{SCHOLIX_URL}/v2/Links", params=params),
         )
-        if outcome.response is None:
-            details["problem"] = outcome.problem or "transport_error"
+        if (
+            outcome.problem is not None
+            or outcome.response is None
+            or outcome.response.status_code != HTTP_OK
+        ):
+            details["problem"] = outcome.problem or (
+                f"http_{outcome.response.status_code}"
+                if outcome.response is not None
+                else "transport_error"
+            )
             return Observation(reproduced=None, details=details)
         try:
             body = outcome.response.json()
         except ValueError:
-            body = {}
+            return Observation(reproduced=None, details={"problem": "invalid_json"})
         total = body.get("totalLinks")
         totals[label] = total if isinstance(total, int) else None
-        ok = ok and outcome.response.status_code == HTTP_OK
+    if totals.get("plain") is None or totals.get("dates") is None:
+        return Observation(reproduced=None, details={**details, "totalLinks": totals})
     return Observation(
-        reproduced=bool(
-            ok and totals["plain"] is not None and totals["plain"] == totals["dates"]
-        ),
+        reproduced=bool(totals["plain"] == totals["dates"]),
         details={**details, "totalLinks": totals},
     )
 
@@ -285,8 +296,12 @@ async def _pid_literal_raw(context: ProbeContext) -> Observation:
             {"targetPid": pid, "page": "0", "size": "1"},
         )
         totals[label] = total
+    url_total = totals.get("url")
+    bare_total = totals.get("bare")
+    if url_total is None or bare_total is None:
+        return Observation(reproduced=None, details={**details, "totalLinks": totals})
     return Observation(
-        reproduced=bool(totals.get("url") == 0 and (totals.get("bare") or 0) > 0),
+        reproduced=bool(url_total == 0 and bare_total > 0),
         details={**details, "totalLinks": totals},
     )
 
@@ -322,8 +337,16 @@ async def _facet_mismatch_raw(context: ProbeContext) -> Observation:
             params={"search": "quantum", "facets": "type", "page_size": "1"},
         ),
     )
-    if facet_outcome.response is None:
-        details["problem"] = facet_outcome.problem or "transport_error"
+    if (
+        facet_outcome.problem is not None
+        or facet_outcome.response is None
+        or facet_outcome.response.status_code != HTTP_OK
+    ):
+        details["problem"] = facet_outcome.problem or (
+            f"http_{facet_outcome.response.status_code}"
+            if facet_outcome.response is not None
+            else "transport_error"
+        )
         return Observation(reproduced=None, details=details)
     counts = _facet_counts(facet_outcome.response)
     details["facet_counts"] = counts
@@ -339,8 +362,16 @@ async def _facet_mismatch_raw(context: ProbeContext) -> Observation:
             },
         ),
     )
-    if plain_outcome.response is None:
-        details["problem"] = plain_outcome.problem or "transport_error"
+    if (
+        plain_outcome.problem is not None
+        or plain_outcome.response is None
+        or plain_outcome.response.status_code != HTTP_OK
+    ):
+        details["problem"] = plain_outcome.problem or (
+            f"http_{plain_outcome.response.status_code}"
+            if plain_outcome.response is not None
+            else "transport_error"
+        )
         return Observation(reproduced=None, details=details)
     plain = _count(plain_outcome.response)
     details["numFound_type_publication"] = plain
@@ -364,7 +395,15 @@ async def _facet_mismatch_raw(context: ProbeContext) -> Observation:
 async def _facet_mismatch_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         facets = await client.research_products.facets("type", query="quantum")
-    return ClientObservation(count=None, note=f"facets(type) for quantum: {facets}")
+        page = await client.research_products.search(query="quantum", page_size=1)
+    type_counts = facets.get("type", {})
+    facet_sum = sum(type_counts.values())
+    silent = page.total is not None and facet_sum != page.total
+    return ClientObservation(
+        count=page.total,
+        returned_silent=silent,
+        note=f"facets(type) sum={facet_sum} vs numFound={page.total}",
+    )
 
 
 async def _links_walk(context: ProbeContext, ref: str) -> list[tuple[str, str, str]]:
@@ -421,14 +460,19 @@ async def _funder_filter_raw(context: ProbeContext) -> Observation:
             params={"search": "quantum", "filter": "funder:EC", "page_size": "1"},
         ),
     )
-    if outcome.response is None:
-        return Observation(reproduced=None, details={"problem": "transport_error"})
+    if outcome.problem is not None or outcome.response is None:
+        return Observation(
+            reproduced=None,
+            details={"problem": outcome.problem or "transport_error"},
+        )
     status = outcome.response.status_code
+    if status != HTTP_OK:
+        return Observation(reproduced=None, details={"status": status})
     try:
         message = outcome.response.json().get("message")
     except ValueError:
         message = None
-    reproduced = status == HTTP_OK and message is None and _count(outcome.response) == 0
+    reproduced = message is None and _count(outcome.response) == 0
     return Observation(
         reproduced=reproduced, details={"status": status, "message": message}
     )
@@ -453,26 +497,32 @@ async def _datasources_type_raw(context: ProbeContext) -> Observation:
             params={"filter": "type:pubsrepository::journal", "page_size": "1"},
         ),
     )
-    if filtered_outcome.response is None:
+    if filtered_outcome.problem is not None or filtered_outcome.response is None:
         details["problem"] = filtered_outcome.problem or "transport_error"
         return Observation(reproduced=None, details=details)
     details["status_filtered"] = filtered_outcome.response.status_code
-    details["numFound_filtered"] = _count(filtered_outcome.response)
+    filtered_count = _count(filtered_outcome.response)
+    details["numFound_filtered"] = filtered_count
+    details["count"] = filtered_count
     plain_outcome = await context.client.send(
         "openaire.datasources-type-filter.raw.plain",
         Req(url=V4_DATASOURCES, params={"page_size": "1"}),
     )
-    if plain_outcome.response is None:
+    if plain_outcome.problem is not None or plain_outcome.response is None:
         details["problem"] = plain_outcome.problem or "transport_error"
         return Observation(reproduced=None, details=details)
     details["status_plain"] = plain_outcome.response.status_code
-    details["numFound_plain"] = _count(plain_outcome.response)
+    plain_count = _count(plain_outcome.response)
+    details["numFound_plain"] = plain_count
+    if (
+        filtered_outcome.response.status_code != HTTP_OK
+        or plain_outcome.response.status_code != HTTP_OK
+        or filtered_count is None
+        or plain_count is None
+    ):
+        return Observation(reproduced=None, details=details)
     return Observation(
-        reproduced=bool(
-            filtered_outcome.response.status_code == HTTP_OK
-            and _count(filtered_outcome.response) == 0
-            and (_count(plain_outcome.response) or 0) > 0
-        ),
+        reproduced=bool(filtered_count == 0 and plain_count > 0),
         details=details,
     )
 

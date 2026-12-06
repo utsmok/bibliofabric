@@ -103,9 +103,13 @@ def _has_next_link(response: RecordedResponse) -> bool:
     return bool(_page_info(response).get("hasNextPage"))
 
 
-async def _page_observation(note: str, page: Any) -> ClientObservation:
+async def _page_observation(
+    note: str, page: Any, *, returned_silent: bool | None = None
+) -> ClientObservation:
     return ClientObservation(
         count=page.total,
+        returned_count=len(getattr(page, "results", [])),
+        returned_silent=returned_silent,
         ids=_ids_of_page(page),
         note=note,
     )
@@ -279,7 +283,11 @@ async def _malformed_identifier_raw(context: ProbeContext) -> Observation:
         reproduced = len(_raids(response)) == 0
     return Observation(
         reproduced=reproduced,
-        details={"status": response.status_code, "matches": len(_raids(response))},
+        details={
+            "status": response.status_code,
+            "matches": len(_raids(response)),
+            "count": len(_raids(response)),
+        },
     )
 
 
@@ -287,7 +295,9 @@ async def _malformed_identifier_client(context: ProbeContext) -> ClientObservati
     async with _client(context.credentials) as client:
         page = await client.raids.search(filters=RaidFilters(raid="10.9999/bogus"))
     return await _page_observation(
-        "raids.search(RaidFilters(raid='10.9999/bogus'))", page
+        "raids.search(RaidFilters(raid='10.9999/bogus'))",
+        page,
+        returned_silent=len(getattr(page, "results", [])) == 0,
     )
 
 

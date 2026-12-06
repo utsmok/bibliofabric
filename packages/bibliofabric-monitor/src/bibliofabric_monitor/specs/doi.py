@@ -184,6 +184,7 @@ async def _ra_missing_doi_client(context: ProbeContext) -> ClientObservation:
         answer = await client.agency("10.9999/zzzz")
     return ClientObservation(
         count=1,
+        returned_silent=bool(answer.status and "does not exist" in str(answer.status)),
         ids=[answer.doi],
         note=f"agency('10.9999/zzzz') returned status={answer.status!r}",
     )
@@ -210,6 +211,7 @@ async def _ra_prefix_only_client(context: ProbeContext) -> ClientObservation:
         answer = await client.agency("10.7334")
     return ClientObservation(
         count=1,
+        returned_silent=bool(answer.agency),
         ids=[answer.doi],
         note=f"agency('10.7334') returned RA={answer.agency!r}",
     )

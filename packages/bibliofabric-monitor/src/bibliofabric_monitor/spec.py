@@ -125,6 +125,8 @@ class ClientObservation:
     count: int | None
     ids: list[str] = field(default_factory=list)
     note: str | None = None
+    returned_count: int | None = None
+    returned_silent: bool | None = None
 
 
 @dataclass
@@ -172,6 +174,7 @@ class ApiBattery:
     auth: AuthCallable | None = None
     min_interval: float = 1.0
     license_allows_excerpt: bool = False
+    returned_count: Extractor | None = None
 
 
 @dataclass
@@ -222,28 +225,68 @@ class TargetedProbe:
     repeats: int = 1
 
 
+def _parse_int(value: Any) -> int | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def case_offset(case: BatteryCase) -> int | None:
     """Return the zero-based offset a paging probe asks for.
 
-    Reads ``offset``, or derives it from ``page`` and the page size in the
-    request params; OpenAlex defaults to 25 per page. The classifier needs
-    the offset for the P4 ``empty_past_window`` rule.
+    Supports direct offset params (``offset``, ``start``, ``f``, ``from``,
+    ``retstart``, JSON ``offset``), 1-based ``startRecord``, JSON:API
+    ``page[number]``/``page[size]``, short ``p``/``s``, and ``page`` with
+    common page-size parameter names (defaulting to 25).
     """
     params = case.request.params
-    offset = params.get("offset")
-    if offset is not None:
-        try:
-            return int(offset)
-        except ValueError:
+    for key in ("offset", "start", "f", "from", "retstart"):
+        if key in params:
+            return _parse_int(params.get(key))
+    if isinstance(case.request.json, dict) and "offset" in case.request.json:
+        return _parse_int(case.request.json.get("offset"))
+    if "startRecord" in params:
+        start_record = _parse_int(params.get("startRecord"))
+        return max(0, start_record - 1) if start_record is not None else None
+    if "page[number]" in params:
+        page_num = _parse_int(params.get("page[number]"))
+        if page_num is None:
             return None
-    page = params.get("page")
-    if page is None:
-        return None
-    size_raw = (
-        params.get("per_page") or params.get("page_size") or params.get("per-page")
-    )
-    size = int(size_raw) if size_raw else 25
-    try:
-        return (int(page) - 1) * size
-    except ValueError:
-        return None
+        size = (
+            _parse_int(
+                params.get("page[size]")
+                or params.get("page_size")
+                or params.get("size")
+            )
+            or 25
+        )
+        return max(0, (page_num - 1) * size)
+    if "page" in params:
+        page = _parse_int(params.get("page"))
+        if page is None:
+            return None
+        size = (
+            _parse_int(
+                params.get("per_page")
+                or params.get("per-page")
+                or params.get("page_size")
+                or params.get("pageSize")
+                or params.get("size")
+                or params.get("rows")
+            )
+            or 25
+        )
+        return max(0, (page - 1) * size)
+    if "p" in params:
+        page_num = _parse_int(params.get("p"))
+        if page_num is None:
+            return None
+        size = (
+            _parse_int(params.get("s") or params.get("size") or params.get("rows"))
+            or 25
+        )
+        return max(0, (page_num - 1) * size)
+    return None

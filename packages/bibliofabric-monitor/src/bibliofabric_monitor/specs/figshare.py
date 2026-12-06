@@ -91,7 +91,9 @@ async def _page_observation(
     note: str, page: Page[FigshareArticle]
 ) -> ClientObservation:
     ids = [str(article.id) for article in page.results]
-    return ClientObservation(count=len(ids), ids=ids, note=note)
+    return ClientObservation(
+        count=len(ids), returned_count=len(page.results), ids=ids, note=note
+    )
 
 
 async def _p2_client(context: ProbeContext) -> ClientObservation:

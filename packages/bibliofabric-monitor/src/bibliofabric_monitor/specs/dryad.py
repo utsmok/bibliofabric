@@ -122,7 +122,10 @@ async def _page_observation(note: str, page: Page[DryadDataset]) -> ClientObserv
     ids = [str(record.identifier) for record in page.results]
     total = page.total
     return ClientObservation(
-        count=total if isinstance(total, int) else len(ids), ids=ids, note=note
+        count=total if isinstance(total, int) else len(ids),
+        returned_count=len(page.results),
+        ids=ids,
+        note=note,
     )
 
 

@@ -127,7 +127,10 @@ async def _ids_page(
     async with _client(context.credentials) as client:
         page = await client.ids.search(query=query, page_size=1, params=params)
     return ClientObservation(
-        count=page.total, ids=[str(r.uid) for r in page.results[:10]], note=note
+        count=page.total,
+        returned_count=len(page.results),
+        ids=[str(r.uid) for r in page.results[:10]],
+        note=note,
     )
 
 
@@ -153,7 +156,10 @@ async def _p3_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         page = await client.ids.search(query="malaria", page_size=100000)
     return ClientObservation(
-        count=page.total, note="ids.search('malaria', page_size=100000)"
+        count=page.total,
+        returned_count=len(page.results),
+        ids=[str(r.uid) for r in page.results[:10]],
+        note="ids.search('malaria', page_size=100000)",
     )
 
 
@@ -163,7 +169,10 @@ async def _p4_client(context: ProbeContext) -> ClientObservation:
             query="malaria", page_size=20, params={"retstart": "20000"}
         )
     return ClientObservation(
-        count=page.total, note="ids.search('malaria', retstart=20000)"
+        count=page.total,
+        returned_count=len(page.results),
+        ids=[str(r.uid) for r in page.results[:10]],
+        note="ids.search('malaria', retstart=20000)",
     )
 
 

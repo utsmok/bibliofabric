@@ -58,8 +58,17 @@ def _load_run(run_dir: Path) -> dict[str, Any]:
             f"{run_dir} has no run.json; not a monitor run directory"
         )
     meta = json.loads(run_path.read_text(encoding="utf-8"))
-    store = RunStore(run_dir)
-    return {"meta": meta, "results": store.read_results()}
+    results_path = run_dir / "results.jsonl"
+    results = (
+        [
+            json.loads(line)
+            for line in results_path.read_text(encoding="utf-8").splitlines()
+            if line
+        ]
+        if results_path.is_file()
+        else []
+    )
+    return {"meta": meta, "results": results}
 
 
 def compare_runs(run_a_dir: Path, run_b_dir: Path) -> dict[str, Any]:
@@ -147,7 +156,7 @@ def _verdict(
     probe_id: str, row_a: dict[str, Any] | None, row_b: dict[str, Any] | None
 ) -> dict[str, Any]:
     if row_a is None or row_b is None:
-        missing = "b" if row_a is None else "a"
+        missing = "a" if row_a is None else "b"
         present = row_a if row_a is not None else row_b
         return {
             "probe_id": probe_id,

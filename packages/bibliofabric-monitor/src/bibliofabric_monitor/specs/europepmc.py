@@ -92,6 +92,7 @@ async def _search_page(
         page = await client.articles.search(query=query, **kwargs)
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
         ids=[f"{r.source}:{r.id}" for r in page.results[:10] if r.id],
         note=note,
     )
@@ -186,7 +187,7 @@ async def _cursor_raw(context: ProbeContext) -> Observation:
 async def _book_xml_raw(context: ProbeContext) -> Observation:
     outcome = await context.client.send(
         "europepmc.bookxml-200-message.raw",
-        Req(url=f"{BASE_URL}/bookXML/NBK32884", headers={"Accept": "application/xml"}),
+        Req(url=f"{BASE_URL}/NBK32884/bookXML", headers={"Accept": "application/xml"}),
     )
     if outcome.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
@@ -252,7 +253,7 @@ async def _grist_pagesize_raw(context: ProbeContext) -> Observation:
     echoed = counts.get("plain") is not None and counts["plain"] != counts.get("size")
     return Observation(
         reproduced=bool(ok and echoed),
-        details={**details, "counts": counts},
+        details={**details, "counts": counts, "count": counts.get("size")},
     )
 
 
@@ -284,7 +285,7 @@ async def _grant_field_raw(context: ProbeContext) -> Observation:
         reproduced=bool(
             ok and counts.get("field") == 0 and (counts.get("plain") or 0) > 0
         ),
-        details={**details, "counts": counts},
+        details={**details, "counts": counts, "count": counts.get("field")},
     )
 
 
@@ -319,7 +320,7 @@ async def _grist_duplicates_raw(context: ProbeContext) -> Observation:
 async def _unknown_source_raw(context: ProbeContext) -> Observation:
     outcome = await context.client.send(
         "europepmc.article-unknown-source.raw",
-        Req(url=f"{BASE_URL}/article/XXX:123", params={"format": "json"}),
+        Req(url=f"{BASE_URL}/article/XXX/123", params={"format": "json"}),
     )
     if outcome.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})

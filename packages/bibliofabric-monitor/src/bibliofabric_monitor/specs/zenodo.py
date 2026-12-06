@@ -81,7 +81,10 @@ async def _page_observation(
     total = page.total
     ids = [str(record.id) for record in page.results]
     return ClientObservation(
-        count=total if isinstance(total, int) else len(ids), ids=ids, note=note
+        count=total if isinstance(total, int) else len(ids),
+        returned_count=len(page.results),
+        ids=ids,
+        note=note,
     )
 
 

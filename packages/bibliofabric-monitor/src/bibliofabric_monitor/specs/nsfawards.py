@@ -305,15 +305,18 @@ async def _index_drift_raw(context: ProbeContext) -> Observation:
     """Two disjoint windows share an id only when the index drifted."""
     repeats: list[dict] = []
     reproduced = False
+    successful = 0
     for _ in range(3):
         first_ids, second_ids = await _drift_once(context)
+        if first_ids or second_ids:
+            successful += 1
         overlap = sorted(set(first_ids) & set(second_ids))
         repeats.append(
             {"first": len(first_ids), "second": len(second_ids), "overlap": overlap}
         )
         reproduced = reproduced or bool(overlap)
     return Observation(
-        reproduced=reproduced,
+        reproduced=reproduced if successful else None,
         details={
             "repeats": repeats,
             "note": "a clean walk is inconclusive for this intermittent quirk",
@@ -494,7 +497,7 @@ BATTERY = ApiBattery(
                 },
             ),
             baselines={
-                "boundary_page": Req(
+                "last_in_window_page": Req(
                     url=AWARDS,
                     params={
                         "keyword": WALK_QUERY,

@@ -165,20 +165,23 @@ async def _id_filter_ignored_raw(context: ProbeContext) -> Observation:
     )
     if plain.response is None or filtered.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
+    ids_plain = _ids(plain.response)
+    ids_filtered = _ids(filtered.response)
     return Observation(
         reproduced=(
             plain.response.status_code == HTTP_OK
             and filtered.response.status_code == HTTP_OK
-            and _count(plain.response) == EXACTLY_ONE
-            and _count(filtered.response) == EXACTLY_ONE
-            and _ids(filtered.response) == _ids(plain.response)
+            and len(ids_plain) == EXACTLY_ONE
+            and ids_filtered == ids_plain
         ),
         details={
             "status_plain": plain.response.status_code,
             "count_plain": _count(plain.response),
+            "ids_plain_count": len(ids_plain),
             "status_filtered": filtered.response.status_code,
             "count_filtered": _count(filtered.response),
-            "ids_equal": _ids(filtered.response) == _ids(plain.response),
+            "ids_filtered_count": len(ids_filtered),
+            "ids_equal": ids_filtered == ids_plain,
         },
     )
 
@@ -192,6 +195,8 @@ async def _id_filter_ignored_client(context: ProbeContext) -> ClientObservation:
         )
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
+        returned_silent=len(page.results) == EXACTLY_ONE,
         ids=[
             str(
                 study.protocol_section.identification_module.nct_id

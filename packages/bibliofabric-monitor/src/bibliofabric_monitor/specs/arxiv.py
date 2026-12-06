@@ -118,7 +118,10 @@ async def _page_observation(note: str, page: Page[ArxivEntry]) -> ClientObservat
     total = page.total
     ids = [str(entry.id) for entry in page.results]
     return ClientObservation(
-        count=total if isinstance(total, int) else len(ids), ids=ids, note=note
+        count=total if isinstance(total, int) else len(ids),
+        returned_count=len(page.results),
+        ids=ids,
+        note=note,
     )
 
 

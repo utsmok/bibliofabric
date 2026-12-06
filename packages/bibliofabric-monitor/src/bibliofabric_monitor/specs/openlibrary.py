@@ -146,6 +146,7 @@ async def _subject_always_200_raw(context: ProbeContext) -> Observation:
         reproduced=status == HTTP_OK and work_count == 0 and works == [],
         details={
             "status": status,
+            "count": work_count,
             "work_count": work_count,
             "works_type": type(works).__name__,
         },

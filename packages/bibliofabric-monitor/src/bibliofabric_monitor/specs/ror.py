@@ -32,7 +32,6 @@ from bibliofabric_monitor.spec import (
 from bibliofabric_monitor.transport import RecordedResponse
 
 BASE_URL = "https://api.ror.org/v2/organizations"
-ZENODO_RECORDS = "https://zenodo.org/api/records"
 
 #: ROR pages hold exactly 20 records on pages 1 to 500.
 DOCUMENTED_WINDOW = 10_000
@@ -519,61 +518,6 @@ async def _pipe_filter_raw(context: ProbeContext) -> Observation:
     )
 
 
-async def _zenodo_all_versions_raw(context: ProbeContext) -> Observation:
-    """Bare probe of the Zenodo search collapsing the ror-data release series."""
-    plain = await _send(
-        context,
-        "ror.zenodo-all-versions.raw.plain",
-        Req(
-            url=ZENODO_RECORDS, params={"q": "communities:ror-data", "type": "dataset"}
-        ),
-    )
-    every = await _send(
-        context,
-        "ror.zenodo-all-versions.raw.all",
-        Req(
-            url=ZENODO_RECORDS,
-            params={
-                "q": "communities:ror-data",
-                "type": "dataset",
-                "all_versions": "true",
-            },
-        ),
-    )
-
-    def _total(response: RecordedResponse) -> int | None:
-        hits = _body(response).get("hits", {})
-        value = hits.get("total")
-        if isinstance(value, int):
-            return value
-        if isinstance(value, dict):
-            inner = value.get("value")
-            return inner if isinstance(inner, int) else None
-        return None
-
-    plain_total = _total(plain)
-    every_total = _total(every)
-    reproduced = None
-    if plain.status_code == HTTP_OK and every.status_code == HTTP_OK:
-        reproduced = bool(
-            every_total and plain_total is not None and every_total > plain_total
-        )
-    return Observation(
-        reproduced=reproduced,
-        details={"plain_total": plain_total, "all_versions_total": every_total},
-    )
-
-
-async def _zenodo_all_versions_client(context: ProbeContext) -> ClientObservation:
-    async with _client(context.credentials) as client:
-        releases = await client.dumps.releases(limit=3)
-    return ClientObservation(
-        count=len(releases),
-        ids=[str(dump.record_id) for dump in releases[:3]],
-        note="dumps.releases(limit=3) sends all_versions=true",
-    )
-
-
 TARGETED = [
     TargetedProbe(
         probe_id="ror.errors-envelope",
@@ -694,22 +638,5 @@ TARGETED = [
             "repeated-key form returns."
         ),
         raw=_pipe_filter_raw,
-    ),
-    TargetedProbe(
-        probe_id="ror.zenodo-all-versions",
-        api="ror",
-        item_ids=["ror-12"],
-        description=(
-            "Zenodo search without all_versions=true collapses the ror-data "
-            "release series to its newest version, answering 3 records "
-            "instead of 99."
-        ),
-        expected_upstream_defect=(
-            "The plain search total is far below the all_versions=true "
-            "total, so a dump walker misses every older release."
-        ),
-        raw=_zenodo_all_versions_raw,
-        client=_zenodo_all_versions_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
     ),
 ]

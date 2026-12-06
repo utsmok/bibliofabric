@@ -223,7 +223,17 @@ async def _dump_route_keys_raw(context: ProbeContext) -> Observation:
                 "status": route.response.status_code if route.response else None,
             },
         )
-    route_keys = set(route.response.json().keys())
+    try:
+        payload = route.response.json()
+    except ValueError:
+        return Observation(reproduced=None, details={"problem": "invalid_json"})
+    route_obj = payload[0] if isinstance(payload, list) and payload else payload
+    if not isinstance(route_obj, dict):
+        return Observation(
+            reproduced=None,
+            details={"problem": "unexpected_shape", "type": type(payload).__name__},
+        )
+    route_keys = set(route_obj.keys())
     only_dump = sorted(dump_keys - route_keys)
     only_route = sorted(route_keys - dump_keys)
     return Observation(

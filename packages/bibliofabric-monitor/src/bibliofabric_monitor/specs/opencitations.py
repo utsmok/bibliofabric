@@ -224,7 +224,7 @@ async def _multi_id_raw(context: ProbeContext) -> Observation:
             and (counts.get("single_a") or 0) > 0
             and (counts.get("single_b") or 0) > 0
         ),
-        details={**details, "counts": counts},
+        details={**details, "counts": counts, "count": counts.get("multi")},
     )
 
 

@@ -1,18 +1,12 @@
 """The DBLP search API conformance battery and targeted probes.
 
-The host sits behind an Anubis proof-of-work gate: every request without a
-solved challenge cookie answers HTTP 202 with an HTML challenge page. The
-serve-side policy for a scriptable client is the ``metarefresh`` method: the
-202 page embeds a meta refresh to a pass-challenge URL, and following it sets
-the ``dblp_org-auth-*`` cookie. ``_auth`` runs that exchange once per run
-with a short-lived sync client and hands the cookie to every bare request;
-the monitor's own User-Agent is reused so the challenge metadata matches the
-requests that present the cookie.
+DBLP sits behind an Anubis challenge gate; requests without a valid session
+cookie receive HTTP 202 with an HTML challenge page. The monitor NEVER solves
+anti-bot or proof-of-work challenges automatically: optional ``DBLP_COOKIE``
+from credentials may be supplied manually, and otherwise unchallenged HTTP 202
+answers classify as ``INCONCLUSIVE``.
 """
 
-import re
-import threading
-import time
 from collections.abc import Mapping
 from typing import Any
 
@@ -32,7 +26,6 @@ from bibliofabric_monitor.spec import (
     Req,
     TargetedProbe,
 )
-from bibliofabric_monitor.storage import MONITOR_VERSION
 from bibliofabric_monitor.transport import RecordedResponse
 
 BASE_URL = "https://dblp.org/search/publ/api"
@@ -44,65 +37,11 @@ HTTP_OK = 200
 #: most 100 hits per request. The probe asks for the documented maximum.
 DOCUMENTED_H_MAX = 1000
 
-USER_AGENT = (
-    f"bibliofabric-monitor/{MONITOR_VERSION} (research contract monitor; "
-    "mailto s.mok@utwente.nl; Python httpx)"
-)
 
-_CHALLENGE_HREF = re.compile(r'<meta http-equiv="refresh" content="[^"]*?url=([^"]+)"')
-
-_lock = threading.Lock()
-_cookie_cache: dict[str, str] = {}
-
-#: The Anubis challenge status and the cookie prefixes the solve needs.
-ANUBIS_CHALLENGE_STATUS = 202
-COOKIE_PREFIXES = ("dblp_org-auth-", "dblp_org-cookie-verification-")
-
-
-def _solve_once() -> str | None:
-    """Run one Anubis challenge exchange and return the cookie header value."""
-    try:
-        with httpx.Client(
-            headers={"user-agent": USER_AGENT}, timeout=20, follow_redirects=False
-        ) as client:
-            first = client.get(f"{BASE_URL}?q=quantum&h=1&format=json")
-            match = _CHALLENGE_HREF.search(first.text)
-            if first.status_code != ANUBIS_CHALLENGE_STATUS or match is None:
-                return None
-            # The meta refresh URL is relative to the host root.
-            target = match.group(1).replace("&amp;", "&")
-            pass_url = f"https://dblp.org{target}" if target.startswith("/") else target
-            time.sleep(3.0)  # the meta refresh asks the client to wait 2s
-            second = client.get(pass_url)
-            pairs = [
-                header.split(";")[0]
-                for header in second.headers.get_list("set-cookie")
-                if header.startswith(COOKIE_PREFIXES)
-            ]
-            return "; ".join(pairs) if pairs else None
-    except httpx.HTTPError:
-        return None
-
-
-def _solve_challenge() -> str | None:
-    """Return the Anubis cookie header value, or None when the solve fails."""
-    if "cookie" in _cookie_cache:
-        return _cookie_cache["cookie"]
-    with _lock:
-        if "cookie" in _cookie_cache:
-            return _cookie_cache["cookie"]
-        for _attempt in range(3):
-            value = _solve_once()
-            if value:
-                _cookie_cache["cookie"] = value
-                return value
-            time.sleep(2.0)
-        return None
-
-
-def _auth(credentials: Mapping[str, str]) -> AuthResult | None:  # noqa: ARG001
-    value = _solve_challenge()
-    return AuthResult(headers={"cookie": value}) if value else None
+def _auth(credentials: Mapping[str, str]) -> AuthResult | None:
+    """Send user-supplied ``DBLP_COOKIE`` when configured; otherwise anonymous."""
+    cookie = credentials.get("DBLP_COOKIE")
+    return AuthResult(headers={"cookie": cookie}) if cookie else None
 
 
 def _auth_headers(credentials: Mapping[str, str]) -> dict[str, str]:
@@ -172,6 +111,7 @@ async def _search_page(
         page = await client.publications.search(query=query, **kwargs)
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
         ids=[str(r.key) for r in page.results[:10] if r.key],
         note=note,
     )

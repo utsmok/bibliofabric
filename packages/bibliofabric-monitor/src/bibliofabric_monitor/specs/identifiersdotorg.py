@@ -101,9 +101,13 @@ def _has_next_link(response: RecordedResponse) -> bool:
     return links.get("next") is not None
 
 
-async def _page_observation(note: str, page: Any) -> ClientObservation:
+async def _page_observation(
+    note: str, page: Any, *, returned_silent: bool | None = None
+) -> ClientObservation:
     return ClientObservation(
         count=page.total,
+        returned_count=len(page.results),
+        returned_silent=returned_silent,
         ids=[str(record.prefix) for record in page.results[:10]],
         note=note,
     )
@@ -244,7 +248,9 @@ async def _negative_page_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         page = await client.namespaces.search(params={"page": -1, "size": 5})
     return await _page_observation(
-        "namespaces.search(params={'page': -1, 'size': 5})", page
+        "namespaces.search(params={'page': -1, 'size': 5})",
+        page,
+        returned_silent=bool(page.results),
     )
 
 

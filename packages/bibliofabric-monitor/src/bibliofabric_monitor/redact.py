@@ -4,14 +4,56 @@ Every line the monitor writes goes through these helpers, so no key, token,
 or mailto value reaches ``requests.jsonl``, logs, or excerpts.
 """
 
+import re
 from collections.abc import Mapping
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 REDACTED = "[REDACTED]"
 
-_PARAM_NAMES = frozenset({"api_key", "mailto", "key", "token", "access_token"})
-_HEADER_NAMES = frozenset({"authorization", "x-api-key"})
+_PARAM_NAMES = frozenset(
+    {
+        "api_key",
+        "apikey",
+        "mailto",
+        "email",
+        "key",
+        "token",
+        "access_token",
+        "secret",
+        "client_secret",
+        "x-api-key",
+    }
+)
+_HEADER_NAMES = frozenset(
+    {
+        "authorization",
+        "x-api-key",
+        "api-key",
+        "x-apikey",
+        "x-auth-token",
+        "cookie",
+    }
+)
 _DROPPED_HEADERS = frozenset({"set-cookie"})
+
+_PARAM_PATTERN = "|".join(
+    re.escape(name) for name in sorted(_PARAM_NAMES, key=len, reverse=True)
+)
+_HEADER_PATTERN = "|".join(
+    re.escape(name) for name in sorted(_HEADER_NAMES, key=len, reverse=True)
+)
+_QUERY_SECRET_RE = re.compile(
+    rf"(?<![A-Za-z0-9_.-])({_PARAM_PATTERN})=([^&\s'\"<>)\]}},;]+)",
+    re.IGNORECASE,
+)
+_AUTH_SCHEME_RE = re.compile(
+    r"\b(Bearer|Basic)\s+([A-Za-z0-9._~+/=-]+)",
+    re.IGNORECASE,
+)
+_HEADER_SECRET_RE = re.compile(
+    rf"(?<![A-Za-z0-9_-])({_HEADER_PATTERN})(\s*[:=]\s*)([^\s'\"<>)\]}},;]+)",
+    re.IGNORECASE,
+)
 
 
 def redact_params(params: Mapping[str, str]) -> dict[str, str]:
@@ -45,3 +87,10 @@ def redact_url(url: str) -> str:
     return urlunsplit(
         (parts.scheme, parts.netloc, parts.path, urlencode(pairs), parts.fragment)
     )
+
+
+def redact_text(text: str) -> str:
+    """Scrub credential query params, auth schemes, and header tokens from ``text``."""
+    scrubbed = _AUTH_SCHEME_RE.sub(rf"\1 {REDACTED}", text)
+    scrubbed = _HEADER_SECRET_RE.sub(rf"\1\2{REDACTED}", scrubbed)
+    return _QUERY_SECRET_RE.sub(rf"\1={REDACTED}", scrubbed)

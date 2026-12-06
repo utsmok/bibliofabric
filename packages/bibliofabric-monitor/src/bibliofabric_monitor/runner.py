@@ -7,7 +7,9 @@ callables merge auth themselves through their module's auth helper.
 """
 
 import asyncio
+import json
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -22,6 +24,7 @@ from bibliofabric_monitor.classify import (
     client_returned,
     detect_quota_headers,
 )
+from bibliofabric_monitor.redact import redact_text
 from bibliofabric_monitor.registry import ApiSpec, discover, excluded_apis
 from bibliofabric_monitor.spec import (
     ApiBattery,
@@ -44,6 +47,8 @@ from bibliofabric_monitor.transport import (
 
 logger = logging.getLogger(__name__)
 
+_CLIENT_ERROR_MIN = 400
+
 USER_AGENT = (
     f"bibliofabric-monitor/{MONITOR_VERSION} (research contract monitor; "
     "mailto s.mok@utwente.nl; Python httpx)"
@@ -59,9 +64,15 @@ class Baseline:
 
 
 #: Cache key of one baseline request after the auth merge: method, URL,
-#: params, and request headers. Identical baselines across battery cases are
-#: sent once per API.
-BaselineKey = tuple[str, str, tuple[tuple[str, str], ...], tuple[tuple[str, str], ...]]
+#: params, request headers, and serialized body. Identical baselines across
+#: battery cases are sent once per API.
+BaselineKey = tuple[
+    str,
+    str,
+    tuple[tuple[str, str], ...],
+    tuple[tuple[str, str], ...],
+    str,
+]
 
 
 def _safe(call: Any, response: Any) -> Any:
@@ -172,9 +183,12 @@ class Runner:
                     [await _run_targeted(probe, context) for probe in spec.targeted]
                 )
             return rows
-        except BaseException as error:
+        except Exception as error:
             logger.error(
-                "api %s crashed: %s: %s", spec.name, type(error).__name__, error
+                "api %s crashed: %s: %s",
+                spec.name,
+                type(error).__name__,
+                redact_text(str(error)),
             )
             return [
                 {
@@ -272,6 +286,7 @@ class Runner:
             request.url,
             tuple(sorted(request.params.items())),
             tuple(sorted(request.headers.items())),
+            _body_key(request),
         )
         if key in cache:
             return cache[key], None
@@ -282,8 +297,27 @@ class Runner:
             extracted_ids = _safe(battery.ids, outcome.response)
             if not _is_marked(extracted_ids):
                 baseline.ids = [str(item) for item in extracted_ids or []]
-        cache[key] = baseline
+        if (
+            outcome.problem is None
+            and outcome.response is not None
+            and outcome.response.status_code < _CLIENT_ERROR_MIN
+        ):
+            cache[key] = baseline
         return baseline, outcome.problem
+
+
+def _body_key(request: Req) -> str:
+    if request.json is not None:
+        return "json:" + json.dumps(request.json, sort_keys=True, separators=(",", ":"))
+    if request.data is not None:
+        if isinstance(request.data, bytes):
+            return "bytes:" + request.data.hex()
+        if isinstance(request.data, Mapping):
+            return "form:" + json.dumps(
+                dict(request.data), sort_keys=True, separators=(",", ":")
+            )
+        return "data:" + str(request.data)
+    return ""
 
 
 def _with_auth(auth: AuthResult | None, request: Req) -> Req:
@@ -324,6 +358,13 @@ def _record_from(
     echoed = _int_or_marked(_safe(battery.echoed_page_size, response))
     next_link = _safe(battery.has_next_link, response)
     ids = _safe(battery.ids, response)
+    ids_list = [str(item) for item in ids or []] if not _is_marked(ids) else []
+    if battery.returned_count is not None:
+        returned_count = _int_or_marked(_safe(battery.returned_count, response))
+    elif not _is_marked(ids):
+        returned_count = len(ids_list)
+    else:
+        returned_count = None
     return replace(
         record,
         status_code=response.status_code,
@@ -331,7 +372,8 @@ def _record_from(
         if isinstance(body_error, str) and not _is_marked(body_error)
         else None,
         count=count,
-        ids=[str(item) for item in ids or []] if not _is_marked(ids) else [],
+        returned_count=returned_count,
+        ids=ids_list,
         echoed_page_size=echoed,
         has_next_link=bool(next_link) if not _is_marked(next_link) else False,
         quota_header_names=detect_quota_headers(response.headers),
@@ -368,22 +410,42 @@ async def _observe_client(
         return (
             ClientOutcome.CLIENT_GUARDED,
             None,
-            {"exception": type(error).__name__, "message": str(error)[:300]},
+            {
+                "exception": type(error).__name__,
+                "message": redact_text(str(error))[:300],
+            },
         )
     except BibliofabricError as error:
         return (
             ClientOutcome.CLIENT_RAISED,
             None,
-            {"exception": type(error).__name__, "message": str(error)[:300]},
+            {
+                "exception": type(error).__name__,
+                "message": redact_text(str(error))[:300],
+            },
         )
     except Exception as error:
         return (
             ClientOutcome.CLIENT_ERROR_UNTYPED,
             None,
-            {"exception": type(error).__name__, "message": str(error)[:300]},
+            {
+                "exception": type(error).__name__,
+                "message": redact_text(str(error))[:300],
+            },
         )
-    outcome = client_returned(record, classification, obs.count)
-    details = {"client_note": obs.note[:300]} if obs.note else None
+    obs_returned_count = (
+        obs.returned_count
+        if obs.returned_count is not None
+        else (len(obs.ids) if obs.ids else None)
+    )
+    outcome = client_returned(
+        record,
+        classification,
+        obs.count,
+        obs_returned_count,
+        client_silent=obs.returned_silent,
+    )
+    details = {"client_note": redact_text(obs.note)[:300]} if obs.note else None
     return outcome, obs, details
 
 
@@ -397,12 +459,18 @@ async def _run_targeted(probe: TargetedProbe, context: ProbeContext) -> dict[str
             problems.append(f"raw_attempt_{index}_{type(error).__name__}")
     reproduced: bool | None
     details: dict[str, Any] = {}
-    if problems and not observations:
+    if problems:
         reproduced = None
         details["problems"] = problems
+        if observations:
+            details["repeats"] = [obs.reproduced for obs in observations]
+            for index, obs in enumerate(observations):
+                details[f"attempt_{index}"] = obs.details
     elif len(observations) > 1 and len({obs.reproduced for obs in observations}) > 1:
         reproduced = None
         details["repeats"] = [obs.reproduced for obs in observations]
+        for index, obs in enumerate(observations):
+            details[f"attempt_{index}"] = obs.details
     else:
         reproduced = observations[0].reproduced if observations else None
         for index, obs in enumerate(observations):
