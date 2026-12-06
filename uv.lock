@@ -80,20 +80,13 @@ dependencies = [
     { name = "tenacity" },
 ]
 
-[package.optional-dependencies]
-codemeta = [
-    { name = "pyyaml" },
-]
-
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "pydantic", specifier = ">=2.9.0" },
     { name = "pydantic-settings", specifier = ">=2.9.1" },
-    { name = "pyyaml", marker = "extra == 'codemeta'", specifier = ">=6.0.1" },
     { name = "tenacity", specifier = ">=9.0.0" },
 ]
-provides-extras = ["codemeta"]
 
 [[package]]
 name = "certifi"

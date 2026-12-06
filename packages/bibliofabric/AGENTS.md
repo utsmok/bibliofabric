@@ -2,7 +2,7 @@
 
 `bibliofabric` is one distribution: the core modules directly under
 `src/bibliofabric/` and one subpackage per client under
-`src/bibliofabric/<client>/` (forty-six clients, each with its own
+`src/bibliofabric/<client>/` (forty-five clients, each with its own
 `AGENTS.md`). This guide covers the core, which owns HTTP, auth, retries,
 throttling, error mapping, paging, batch retrieval, identifier normalization,
 XML decoding, OAI-PMH, SPARQL, and typed resource clients. Each client adds
@@ -52,8 +52,8 @@ BaseApiSettings          # pydantic-settings config (config.py)
 ## Tech Stack
 
 - Python 3.12+, `uv`-managed, `uv_build` backend, `py.typed` shipped
-- httpx, pydantic v2 + pydantic-settings, tenacity (plus optional `codemeta` extra: `pyyaml>=6.0.1`)
-- dev group: pytest, pytest-asyncio, pytest-httpx, pyyaml, ruff (pinned), ty (pinned exactly), unasync
+- httpx, pydantic v2 + pydantic-settings, tenacity
+- dev group: pytest, pytest-asyncio, pytest-httpx, ruff (pinned), ty (pinned exactly), unasync
 
 ## Key patterns
 

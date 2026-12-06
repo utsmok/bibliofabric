@@ -25,9 +25,6 @@ dependencies = [
     "tenacity>=9.0.0",
 ]
 
-[project.optional-dependencies]
-codemeta = ["pyyaml>=6.0.1"]
-
 [project.urls]
 Homepage = "https://github.com/utsmok/bibliofabric"
 Repository = "https://github.com/utsmok/bibliofabric"

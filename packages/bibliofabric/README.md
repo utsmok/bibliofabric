@@ -2,7 +2,7 @@
 
 *Samuel Mok // s.mok@utwente.nl*
 
-`bibliofabric` is one package with forty-six clients for scholarly metadata
+`bibliofabric` is one package with forty-five clients for scholarly metadata
 APIs. A client fetches records from one source as typed models, with plain
 Python calls. Every client comes in an async version and a sync version that
 share the same methods, and all of them stand on one core that handles HTTP,
@@ -61,7 +61,7 @@ quick start and guide at
 
 ## Clients
 
-The forty-six clients are subpackages of `bibliofabric`, named after their
+The forty-five clients are subpackages of `bibliofabric`, named after their
 source. The [client table](https://utsmok.github.io/bibliofabric/#pick-a-client)
 in the documentation is the canonical list: for each client it shows the
 import, what you get, and any optional or required credential. Most clients

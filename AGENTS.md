@@ -68,7 +68,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Forty-six clients ship in the package:
+Forty-five clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -108,7 +108,6 @@ Forty-six clients ship in the package:
 |`mesh`|`Mesh`|`MESH_`|MeSH RDF|
 |`lobidgnd`|`LobidGnd`|`LOBIDGND_`|Lobid-GND|
 |`identifiersdotorg`|`IdentifiersDotOrg`|`IDENTIFIERSDOTORG_`|Identifiers.org|
-|`codemeta`| | |CodeMeta and CITATION.cff parsers (no client class)|
 |`hkdir`|`Hkdir`|`HKDIR_`|HK-dir kanalregister, DBH tables 850 to 853|
 |`signposting`|`Signposting`|`SIGNPOSTING_`|FAIR signposting typed links and RFC 9264 link sets|
 |`jufo`|`Jufo`|`JUFO_`|JUFO|

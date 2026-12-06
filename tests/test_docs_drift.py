@@ -58,7 +58,6 @@ SECTION_DIRS = {
     "MeSH": "mesh",
     "Lobid-GND": "lobidgnd",
     "Identifiers.org": "identifiersdotorg",
-    "CodeMeta and CFF": "codemeta",
     "HK-dir kanalregister": "hkdir",
     "Signposting": "signposting",
     "JUFO": "jufo",
@@ -70,7 +69,7 @@ SECTION_DIRS = {
     "Open Library": "openlibrary",
 }
 
-CLIENT_COUNT = 46
+CLIENT_COUNT = 45
 _MODULE_ROW = re.compile(
     r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z0-9]+)`"
 )
