@@ -308,13 +308,19 @@ async def _paged_repeat_raw(context: ProbeContext) -> Observation:
                     "errors": _native_error(response),
                 },
             )
+        items = _body(response).get("items")
+        if not isinstance(items, list):
+            return Observation(
+                reproduced=None,
+                details={
+                    "status": response.status_code,
+                    "page": page_number,
+                    "problem": "unreadable_page",
+                },
+            )
         if total is None:
             total = _count(response)
-        records.extend(
-            record
-            for record in _body(response).get("items", [])
-            if isinstance(record, dict)
-        )
+        records.extend(record for record in items if isinstance(record, dict))
     distinct = {str(record.get("id")) for record in records if record.get("id")}
     if total is None:
         return Observation(reproduced=None, details={"problem": "no_total"})

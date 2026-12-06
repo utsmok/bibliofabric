@@ -376,6 +376,9 @@ async def _facet_mismatch_raw(context: ProbeContext) -> Observation:
         return Observation(reproduced=None, details=details)
     plain = _count(plain_outcome.response)
     details["numFound_type_publication"] = plain
+    if plain is None or details["numFound_faceted"] is None:
+        details["problem"] = "unreadable_count"
+        return Observation(reproduced=None, details=details)
     facet_publication = counts.get("publication")
     agrees = (
         facet_publication is not None
@@ -407,8 +410,14 @@ async def _facet_mismatch_client(context: ProbeContext) -> ClientObservation:
     )
 
 
-async def _links_walk(context: ProbeContext, ref: str) -> list[tuple[str, str, str]]:
-    """Fetch the first pages of the targetType query; return ordered triples."""
+async def _links_walk(
+    context: ProbeContext, ref: str
+) -> list[tuple[str, str, str]] | None:
+    """Fetch the first pages of the targetType query; return ordered triples.
+
+    Returns None when a page fails (transport error, non-200 status, or an
+    unparseable body), because a partial walk cannot support a verdict.
+    """
     triples: list[tuple[str, str, str]] = []
     for page in range(UNPINNED_PAGES):
         outcome = await context.client.send(
@@ -423,11 +432,13 @@ async def _links_walk(context: ProbeContext, ref: str) -> list[tuple[str, str, s
             ),
         )
         if outcome.response is None:
-            return triples
+            return None
+        if outcome.response.status_code != HTTP_OK:
+            return None
         try:
             rows = outcome.response.json().get("result") or []
         except ValueError:
-            return triples
+            return None
         for row in rows:
             if not isinstance(row, dict):
                 continue
@@ -441,6 +452,8 @@ async def _unpinned_raw(context: ProbeContext) -> Observation:
     """Two walks over the same pages; differences show the window is unpinned."""
     first = await _links_walk(context, "openaire.links-window-unpinned.raw.walk1")
     second = await _links_walk(context, "openaire.links-window-unpinned.raw.walk2")
+    if first is None or second is None:
+        return Observation(reproduced=None, details={"problem": "walk_failed"})
     if not first or not second:
         return Observation(reproduced=None, details={"problem": "empty_walk"})
     return Observation(
@@ -475,7 +488,17 @@ async def _funder_filter_raw(context: ProbeContext) -> Observation:
         message = outcome.response.json().get("message")
     except ValueError:
         message = None
-    reproduced = message is None and _count(outcome.response) == 0
+    count = _count(outcome.response)
+    if count is None:
+        return Observation(
+            reproduced=None,
+            details={
+                "status": status,
+                "message": message,
+                "problem": "unreadable_count",
+            },
+        )
+    reproduced = message is None and count == 0
     return Observation(
         reproduced=reproduced, details={"status": status, "message": message}
     )

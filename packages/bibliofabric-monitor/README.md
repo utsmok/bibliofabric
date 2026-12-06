@@ -290,8 +290,9 @@ every battery case whose raw outcome changed.
 ## Retry and politeness policy
 
 The transport paces requests per API (`min_interval`, default one per
-second), sends a descriptive User-Agent with
-`mailto s.mok@utwente.nl`, and retries a 429 or 5xx once, honoring
-Retry-After up to 60 seconds. Timeouts, exhausted retries, and 429 or 5xx
-statuses classify as INCONCLUSIVE, never as a verdict about the API's
-contract.
+second), sends a descriptive User-Agent, and retries a 429 or 5xx once,
+honoring Retry-After up to 60 seconds. Timeouts, exhausted retries, and
+429 or 5xx statuses classify as INCONCLUSIVE, never as a verdict about
+the API's contract. Set `MONITOR_MAILTO` in the repository root `.env`
+to add a `mailto <address>` contact to the User-Agent; without it the
+User-Agent carries the project URL only.

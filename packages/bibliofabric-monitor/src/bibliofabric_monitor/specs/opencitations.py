@@ -7,6 +7,7 @@ from bibliofabric.opencitations import OpenCitationsClient
 from bibliofabric.opencitations.config import OpenCitationsSettings
 from bibliofabric_monitor.classify import ClientOutcome
 from bibliofabric_monitor.spec import (
+    LOUD_REJECTION_STATUSES,
     ApiBattery,
     AuthResult,
     BatteryCase,
@@ -181,25 +182,24 @@ async def _www_wrong_service_raw(context: ProbeContext) -> Observation:
         statuses[label] = outcome.response.status_code
         rows = _rows(outcome.response)
         keys[label] = frozenset(rows[0]) if rows and isinstance(rows[0], dict) else None
-    same_shape = keys["www"] is not None and keys["www"] == keys["canonical"]
     details["statuses"] = statuses
-    details["field_sets_equal"] = same_shape
     details["www_fields"] = sorted(keys["www"] or [])
     details["canonical_fields"] = sorted(keys["canonical"] or [])
-    return Observation(
-        reproduced=bool(
-            statuses.get("www") == HTTP_OK
-            and statuses.get("canonical") == HTTP_OK
-            and not same_shape
-        ),
-        details=details,
-    )
+    if any(status != HTTP_OK for status in statuses.values()):
+        details["problem"] = "unobservable_status"
+        return Observation(reproduced=None, details=details)
+    if keys["www"] is None or keys["canonical"] is None:
+        details["problem"] = "unreadable_rows"
+        return Observation(reproduced=None, details=details)
+    same_shape = keys["www"] == keys["canonical"]
+    details["field_sets_equal"] = same_shape
+    return Observation(reproduced=not same_shape, details=details)
 
 
 async def _multi_id_raw(context: ProbeContext) -> Observation:
     details: dict[str, Any] = {}
     counts: dict[str, int | None] = {}
-    ok = True
+    statuses: dict[str, int] = {}
     cases = (
         (
             "multi",
@@ -216,15 +216,31 @@ async def _multi_id_raw(context: ProbeContext) -> Observation:
             details["problem"] = outcome.problem or "transport_error"
             return Observation(reproduced=None, details=details)
         counts[label] = _count(outcome.response)
-        ok = ok and outcome.response.status_code == HTTP_OK
+        statuses[label] = outcome.response.status_code
+    details["counts"] = counts
+    details["statuses"] = statuses
+    multi_status = statuses.get("multi")
+    if any(status != HTTP_OK for label, status in statuses.items() if label != "multi"):
+        details["problem"] = "unobservable_control"
+        return Observation(reproduced=None, details=details)
+    if multi_status != HTTP_OK:
+        if multi_status in LOUD_REJECTION_STATUSES:
+            # A loud rejection of the compound id is not silence.
+            return Observation(reproduced=False, details=details)
+        details["problem"] = f"http_{multi_status}_multi"
+        return Observation(reproduced=None, details=details)
+    multi_count = counts.get("multi")
+    single_a = counts.get("single_a")
+    single_b = counts.get("single_b")
+    if multi_count is None:
+        details["problem"] = "unreadable_count_multi"
+        return Observation(reproduced=None, details=details)
+    if single_a is None or single_b is None:
+        details["problem"] = "unreadable_count_single"
+        return Observation(reproduced=None, details=details)
     return Observation(
-        reproduced=bool(
-            ok
-            and counts.get("multi") == 0
-            and (counts.get("single_a") or 0) > 0
-            and (counts.get("single_b") or 0) > 0
-        ),
-        details={**details, "counts": counts, "count": counts.get("multi")},
+        reproduced=multi_count == 0 and single_a > 0 and single_b > 0,
+        details=details,
     )
 
 

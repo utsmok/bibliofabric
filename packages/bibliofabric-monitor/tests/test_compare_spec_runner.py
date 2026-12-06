@@ -214,12 +214,10 @@ async def test_repaired_targeted_probes_classify_deterministically(
             )
         if "citations" in url:
             offset = int(request.url.params.get("offset", "0"))
-            limit = int(request.url.params.get("limit", "1000"))
-            assert offset + limit < 10000
-            if offset == 9000:
-                return httpx.Response(
-                    200, json={"data": [{"citingPaper": {}}] * 999, "next": 9999}
-                )
+            if offset >= 10000:
+                # The boundary page is empty and carries no next: the walk
+                # silently ends at the 10,000-edge window.
+                return httpx.Response(200, json={"data": []})
             return httpx.Response(
                 200,
                 json={"data": [{"citingPaper": {}}] * 1000, "next": offset + 1000},
@@ -247,4 +245,4 @@ async def test_repaired_targeted_probes_classify_deterministically(
     assert openaire.reproduced is False
     assert nih.reproduced is True
     assert s2.reproduced is True
-    assert s2.details["reachable_edges"] == 9999
+    assert s2.details["reachable_edges"] == 10000

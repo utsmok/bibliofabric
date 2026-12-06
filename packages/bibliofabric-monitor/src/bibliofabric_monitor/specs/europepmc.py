@@ -8,6 +8,7 @@ from bibliofabric.europepmc import EuropePmcClient
 from bibliofabric.europepmc.config import EuropePmcSettings
 from bibliofabric_monitor.classify import ClientOutcome
 from bibliofabric_monitor.spec import (
+    LOUD_REJECTION_STATUSES,
     ApiBattery,
     AuthResult,
     BatteryCase,
@@ -18,6 +19,7 @@ from bibliofabric_monitor.spec import (
     ProbeContext,
     Req,
     TargetedProbe,
+    status_unobserved,
 )
 from bibliofabric_monitor.transport import RecordedResponse
 
@@ -195,13 +197,15 @@ async def _book_xml_raw(context: ProbeContext) -> Observation:
     if outcome.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
     status = outcome.response.status_code
-    return Observation(
-        reproduced=bool(status == HTTP_OK),
-        details={
-            "status": status,
-            "content_type": outcome.response.headers.get("content-type"),
-        },
-    )
+    details = {
+        "status": status,
+        "content_type": outcome.response.headers.get("content-type"),
+    }
+    if status == HTTP_OK:
+        return Observation(reproduced=True, details=details)
+    if status in LOUD_REJECTION_STATUSES:
+        return Observation(reproduced=False, details=details)
+    return Observation(reproduced=None, details=details)
 
 
 async def _book_xml_client(context: ProbeContext) -> ClientObservation:
@@ -240,7 +244,7 @@ def _grist_hit_count(response: RecordedResponse) -> int | None:
 async def _grist_pagesize_raw(context: ProbeContext) -> Observation:
     details: dict[str, Any] = {}
     counts: dict[str, int | None] = {}
-    ok = True
+    statuses: dict[str, int] = {}
     for label, request in (
         ("plain", _grist(GRIST_PLAIN)),
         ("size", _grist(GRIST_PAGESIZE)),
@@ -252,10 +256,18 @@ async def _grist_pagesize_raw(context: ProbeContext) -> Observation:
             details["problem"] = outcome.problem or "transport_error"
             return Observation(reproduced=None, details=details)
         counts[label] = _grist_hit_count(outcome.response)
-        ok = ok and outcome.response.status_code == HTTP_OK
-    echoed = counts.get("plain") is not None and counts["plain"] != counts.get("size")
+        statuses[label] = outcome.response.status_code
+    details["statuses"] = statuses
+    for label, status in statuses.items():
+        if status != HTTP_OK:
+            details["problem"] = f"http_{status}_{label}"
+            return Observation(reproduced=None, details=details)
+    if counts.get("plain") is None or counts.get("size") is None:
+        details["problem"] = "unreadable_count"
+        return Observation(reproduced=None, details=details)
+    echoed = counts["plain"] != counts["size"]
     return Observation(
-        reproduced=bool(ok and echoed),
+        reproduced=echoed,
         details={**details, "counts": counts, "count": counts.get("size")},
     )
 
@@ -271,7 +283,7 @@ async def _grist_pagesize_client(context: ProbeContext) -> ClientObservation:
 async def _grant_field_raw(context: ProbeContext) -> Observation:
     details: dict[str, Any] = {}
     counts: dict[str, int | None] = {}
-    ok = True
+    statuses: dict[str, int] = {}
     for label, request in (
         ("field", _grist(GRIST_FIELD)),
         ("plain", _grist(GRIST_PLAIN)),
@@ -283,12 +295,20 @@ async def _grant_field_raw(context: ProbeContext) -> Observation:
             details["problem"] = outcome.problem or "transport_error"
             return Observation(reproduced=None, details=details)
         counts[label] = _grist_hit_count(outcome.response)
-        ok = ok and outcome.response.status_code == HTTP_OK
+        statuses[label] = outcome.response.status_code
+    details["statuses"] = statuses
+    for label, status in statuses.items():
+        if status != HTTP_OK:
+            details["problem"] = f"http_{status}_{label}"
+            return Observation(reproduced=None, details=details)
+    field_count = counts.get("field")
+    plain_count = counts.get("plain")
+    if field_count is None or plain_count is None:
+        details["problem"] = "unreadable_count"
+        return Observation(reproduced=None, details=details)
     return Observation(
-        reproduced=bool(
-            ok and counts.get("field") == 0 and (counts.get("plain") or 0) > 0
-        ),
-        details={**details, "counts": counts, "count": counts.get("field")},
+        reproduced=field_count == 0 and plain_count > 0,
+        details={**details, "counts": counts, "count": field_count},
     )
 
 
@@ -328,11 +348,23 @@ async def _unknown_source_raw(context: ProbeContext) -> Observation:
     if outcome.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
     status = outcome.response.status_code
-    body = _body(outcome.response)
-    reproduced = status == HTTP_OK and body.get("errCode") is not None
+    try:
+        parsed = outcome.response.json()
+    except ValueError:
+        parsed = None
+    err_code = parsed.get("errCode") if isinstance(parsed, dict) else None
+    details = {"status": status, "errCode": err_code}
+    if status in LOUD_REJECTION_STATUSES:
+        # The unknown source is refused loudly, so the defect is absent.
+        return Observation(reproduced=False, details=details)
+    if status_unobserved(status):
+        return Observation(reproduced=None, details=details)
+    if not isinstance(parsed, dict):
+        return Observation(
+            reproduced=None, details={**details, "problem": "unreadable_body"}
+        )
     return Observation(
-        reproduced=reproduced,
-        details={"status": status, "errCode": body.get("errCode")},
+        reproduced=status == HTTP_OK and err_code is not None, details=details
     )
 
 

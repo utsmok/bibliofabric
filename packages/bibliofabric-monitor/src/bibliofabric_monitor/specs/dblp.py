@@ -15,6 +15,7 @@ import httpx
 from bibliofabric.dblp import DblpClient
 from bibliofabric.dblp.config import DblpSettings
 from bibliofabric_monitor.spec import (
+    LOUD_REJECTION_STATUSES,
     ApiBattery,
     AuthResult,
     BatteryCase,
@@ -275,7 +276,7 @@ async def _unknown_param_raw(context: ProbeContext) -> Observation:
     headers = _auth_headers(context.credentials)
     details: dict[str, Any] = {}
     counts: dict[str, int | None] = {}
-    ok = True
+    statuses: dict[str, int] = {}
     for label, params in (
         ("plain", {"q": "machine learning", "h": "2", "format": "json"}),
         (
@@ -291,15 +292,26 @@ async def _unknown_param_raw(context: ProbeContext) -> Observation:
             details["problem"] = outcome.problem or "transport_error"
             return Observation(reproduced=None, details=details)
         counts[label] = _count(outcome.response)
-        ok = ok and outcome.response.status_code == HTTP_OK
-    return Observation(
-        reproduced=bool(
-            ok
-            and counts.get("plain") is not None
-            and counts["plain"] == counts.get("extra")
-        ),
-        details={**details, "totals": counts},
-    )
+        statuses[label] = outcome.response.status_code
+    details["totals"] = counts
+    details["statuses"] = statuses
+    if statuses.get("plain") != HTTP_OK:
+        details["problem"] = f"http_{statuses.get('plain')}_plain"
+        return Observation(reproduced=None, details=details)
+    if counts.get("plain") is None:
+        details["problem"] = "unreadable_count_plain"
+        return Observation(reproduced=None, details=details)
+    extra_status = statuses.get("extra")
+    if extra_status != HTTP_OK:
+        if extra_status in LOUD_REJECTION_STATUSES:
+            # A loud rejection of the bogus parameter is not silence.
+            return Observation(reproduced=False, details=details)
+        details["problem"] = f"http_{extra_status}_extra"
+        return Observation(reproduced=None, details=details)
+    if counts.get("extra") is None:
+        details["problem"] = "unreadable_count_extra"
+        return Observation(reproduced=None, details=details)
+    return Observation(reproduced=counts["plain"] == counts["extra"], details=details)
 
 
 TARGETED = [

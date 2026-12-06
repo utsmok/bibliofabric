@@ -8,6 +8,7 @@ from bibliofabric.pubmed import PubmedClient
 from bibliofabric.pubmed.config import PubmedSettings
 from bibliofabric_monitor.classify import ClientOutcome
 from bibliofabric_monitor.spec import (
+    LOUD_REJECTION_STATUSES,
     ApiBattery,
     AuthResult,
     BatteryCase,
@@ -18,6 +19,7 @@ from bibliofabric_monitor.spec import (
     ProbeContext,
     Req,
     TargetedProbe,
+    status_unobserved,
 )
 from bibliofabric_monitor.transport import RecordedResponse
 
@@ -83,6 +85,13 @@ def _ids(response: RecordedResponse) -> list[str]:
         uids = summary.get("uids", [])
         return [str(item) for item in uids] if isinstance(uids, list) else []
     return []
+
+
+def _body_readable(response: RecordedResponse) -> bool:
+    """True when the body parses as JSON or carries a documented error mark."""
+    if _body(response):
+        return True
+    return _JSON_ERROR_MARK.search(outcome_text(response)) is not None
 
 
 def _native_error(response: RecordedResponse) -> str | None:
@@ -205,6 +214,16 @@ async def _esearch_error_raw(context: ProbeContext) -> Observation:
         status = outcome.response.status_code
         has_error = _native_error(outcome.response) is not None
         details[label] = {"status": status, "error": has_error}
+        if status_unobserved(status):
+            details["problem"] = f"unobservable_{label}"
+            return Observation(reproduced=None, details=details)
+        if status in LOUD_REJECTION_STATUSES:
+            # A loud rejection of a caller mistake is not a silent 200 error.
+            reproduced = False
+            continue
+        if not _body_readable(outcome.response):
+            details["problem"] = f"unreadable_body_{label}"
+            return Observation(reproduced=None, details=details)
         reproduced = reproduced and status == HTTP_OK and has_error
     return Observation(reproduced=reproduced, details=details)
 
@@ -239,8 +258,18 @@ async def _window_cap_raw(context: ProbeContext) -> Observation:
         status = outcome.response.status_code
         error = _native_error(outcome.response)
         details[start] = {"status": status, "error": (error or "")[:120] or None}
-        if start == "10000" and status == HTTP_OK and error is not None:
-            reproduced = True
+        if start == "10000":
+            if status_unobserved(status):
+                details["problem"] = f"unobservable_retstart{start}"
+                return Observation(reproduced=None, details=details)
+            if status == HTTP_OK and not _body_readable(outcome.response):
+                details["problem"] = "unreadable_body"
+                return Observation(reproduced=None, details=details)
+            if status in LOUD_REJECTION_STATUSES:
+                # A loud rejection at the cap boundary is not a silent 200 error.
+                reproduced = False
+            else:
+                reproduced = status == HTTP_OK and error is not None
     return Observation(reproduced=reproduced, details=details)
 
 
@@ -277,20 +306,32 @@ async def _post_json_raw(context: ProbeContext) -> Observation:
     form_ok = form_outcome.response.status_code == HTTP_OK and bool(
         _esearch_result(form_outcome.response)
     )
+    json_status = json_outcome.response.status_code
+    form_status = form_outcome.response.status_code
     details["json_body"] = {
-        "status": json_outcome.response.status_code,
+        "status": json_status,
         "xml_error": json_is_xml_error,
     }
     details["form_body"] = {
-        "status": form_outcome.response.status_code,
+        "status": form_status,
         "parsed": form_ok,
     }
+    if form_status != HTTP_OK or not form_ok:
+        # The form control answer is missing, so the comparison is unusable.
+        details["problem"] = "unobservable_form_control"
+        return Observation(reproduced=None, details=details)
+    if status_unobserved(json_status):
+        return Observation(reproduced=None, details=details)
+    if json_status in LOUD_REJECTION_STATUSES:
+        # A loud rejection of the JSON body is not a silent empty term.
+        return Observation(reproduced=False, details=details)
+    if json_status != HTTP_OK:
+        return Observation(reproduced=None, details=details)
+    if not _body_readable(json_outcome.response) and not json_is_xml_error:
+        details["problem"] = "unreadable_json_body"
+        return Observation(reproduced=None, details=details)
     return Observation(
-        reproduced=bool(
-            json_outcome.response.status_code == HTTP_OK
-            and json_is_xml_error
-            and form_ok
-        ),
+        reproduced=json_is_xml_error and form_ok,
         details=details,
     )
 
@@ -307,10 +348,19 @@ async def _unknown_uid_raw(context: ProbeContext) -> Observation:
         return Observation(reproduced=None, details={"problem": "transport_error"})
     status = outcome.response.status_code
     error = _native_error(outcome.response)
-    return Observation(
-        reproduced=bool(status == HTTP_OK and error is not None),
-        details={"status": status, "error": error},
-    )
+    details = {"status": status, "error": error}
+    if status_unobserved(status):
+        return Observation(reproduced=None, details=details)
+    if status in LOUD_REJECTION_STATUSES:
+        # A loud rejection of the unknown uid is not a silent 200 error.
+        return Observation(reproduced=False, details=details)
+    if status != HTTP_OK:
+        return Observation(reproduced=None, details=details)
+    if not _body_readable(outcome.response):
+        return Observation(
+            reproduced=None, details={**details, "problem": "unreadable_body"}
+        )
+    return Observation(reproduced=error is not None, details=details)
 
 
 async def _unknown_uid_client(context: ProbeContext) -> ClientObservation:

@@ -332,12 +332,15 @@ async def _intersecting_array_client(context: ProbeContext) -> ClientObservation
 DATE_FIELDS = ("startDate", "endDate", "entryDate", "lastUpdate")
 
 
-def _partial_dates(response: RecordedResponse) -> list[str]:
-    """Return partial date values (a year or year-month) of a detail answer."""
+def _partial_dates(response: RecordedResponse) -> list[str] | None:
+    """Return partial date values (a year or year-month) of a detail answer.
+
+    None means the body was not readable XML.
+    """
     try:
         root = ET.fromstring(response.text())
     except ET.ParseError:
-        return []
+        return None
     partial: list[str] = []
     for field in DATE_FIELDS:
         for element in root.iter(field):
@@ -365,7 +368,17 @@ async def _partial_dates_raw(context: ProbeContext) -> Observation:
         )
         fetched += 1
         statuses.append(detail.status_code)
-        partial.extend(_partial_dates(detail))
+        dates = _partial_dates(detail)
+        if dates is None and detail.status_code == HTTP_OK:
+            return Observation(
+                reproduced=None,
+                details={
+                    "problem": "unparseable_xml",
+                    "fetched": fetched,
+                    "statuses": statuses,
+                },
+            )
+        partial.extend(dates or [])
     oks = statuses.count(HTTP_OK)
     unexpected = [s for s in statuses if s not in (HTTP_OK, HTTP_NOT_FOUND)]
     if oks < LEGACY_ID_MIN_FOUND or unexpected:

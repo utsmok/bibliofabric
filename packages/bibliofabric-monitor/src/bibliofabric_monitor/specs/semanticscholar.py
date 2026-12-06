@@ -17,6 +17,7 @@ from bibliofabric.semanticscholar import SemanticScholarClient
 from bibliofabric.semanticscholar.config import SemanticScholarSettings
 from bibliofabric.semanticscholar.filters import PaperSearchFilters
 from bibliofabric_monitor.spec import (
+    LOUD_REJECTION_STATUSES,
     ApiBattery,
     AuthResult,
     BatteryCase,
@@ -32,7 +33,6 @@ from bibliofabric_monitor.transport import RecordedResponse
 
 BASE_URL = "https://api.semanticscholar.org/graph/v1"
 HTTP_OK = 200
-HTTP_BAD_REQUEST = 400
 SEARCH = f"{BASE_URL}/paper/search"
 BULK = f"{BASE_URL}/paper/search/bulk"
 
@@ -46,6 +46,12 @@ BULK_QUERY = "malaria"
 
 #: A paper with far more citations than the 10,000-edge window.
 CITATIONS_DOI = "DOI:10.1038/s41586-020-2649-2"
+
+#: The boundary walk serves this many edges per page ...
+WALK_PAGE_LIMIT = 1000
+#: ... and stops after this many pages, enough to cross the window and
+#: request the page that starts at or just past the 10,000-edge boundary.
+WALK_PAGE_CAP = SEARCH_WINDOW // WALK_PAGE_LIMIT + 2
 
 
 def _auth(credentials: Mapping[str, str]) -> AuthResult | None:  # noqa: ARG001
@@ -209,7 +215,12 @@ async def _bulk_token_client(context: ProbeContext) -> ClientObservation:
 
 
 async def _citations_window_raw(context: ProbeContext) -> Observation:
-    """Count the citation edges reachable before next disappears."""
+    """Walk the citations pages and observe what happens at 10,000 edges.
+
+    The walk follows the observed ``next`` offsets; the verdict rests only
+    on what the API answers at and past the 10,000-edge boundary, never on
+    the walk's own request budget.
+    """
     details: dict[str, Any] = {}
     outcome = await context.client.send(
         "semanticscholar.citations-window.raw.record",
@@ -228,48 +239,75 @@ async def _citations_window_raw(context: ProbeContext) -> Observation:
             reproduced=None,
             details={"status": outcome.response.status_code},
         )
-    try:
-        citation_count = int(_body(outcome.response).get("citationCount") or 0)
-    except ValueError:
-        citation_count = 0
+    raw_count = _body(outcome.response).get("citationCount")
+    citation_count: int | None = None
+    if raw_count is not None:
+        try:
+            citation_count = int(raw_count)
+        except ValueError:
+            citation_count = None
+    if citation_count is None or citation_count <= SEARCH_WINDOW:
+        problem = (
+            "unreadable_citation_count"
+            if citation_count is None
+            else "paper_below_window"
+        )
+        return Observation(
+            reproduced=None,
+            details={"citationCount": raw_count, "problem": problem},
+        )
     details["citationCount"] = citation_count
     edges = 0
     offset = 0
-    hit_limit_wall = False
-    while offset < SEARCH_WINDOW - 1:
-        limit = min(1000, SEARCH_WINDOW - 1 - offset)
+    crossed = False  # a page starting at offset >= SEARCH_WINDOW was requested
+    for _page in range(WALK_PAGE_CAP):
         outcome = await context.client.send(
             "semanticscholar.citations-window.raw.walk",
             Req(
                 url=f"{BASE_URL}/paper/{CITATIONS_DOI}/citations",
-                params={"limit": str(limit), "offset": str(offset)},
+                params={"limit": str(WALK_PAGE_LIMIT), "offset": str(offset)},
             ),
         )
         if outcome.problem is not None or outcome.response is None:
             details["problem"] = outcome.problem or "transport_error"
             return Observation(reproduced=None, details=details)
         status = outcome.response.status_code
-        if status == HTTP_BAD_REQUEST and edges > 0:
-            hit_limit_wall = True
-            details["limit_wall_status"] = status
-            break
+        if offset >= SEARCH_WINDOW:
+            crossed = True
         if status != HTTP_OK:
+            if crossed and status in LOUD_REJECTION_STATUSES:
+                # The boundary request is refused loudly; the coded defect
+                # ends without any error, so the defect is absent.
+                details["boundary_status"] = status
+                return Observation(reproduced=False, details=details)
             details["status"] = status
             return Observation(reproduced=None, details=details)
         body = _body(outcome.response)
-        rows = body.get("data") or []
+        if not isinstance(body.get("data"), list):
+            details["problem"] = "unreadable_body"
+            return Observation(reproduced=None, details=details)
+        rows = body["data"]
         edges += len(rows)
         next_offset = body.get("next")
+        if next_offset is not None:
+            try:
+                offset = int(next_offset)
+            except (TypeError, ValueError):
+                details["problem"] = "unreadable_next"
+                return Observation(reproduced=None, details=details)
         if not rows or next_offset is None:
+            # The walk ended: either the edge budget ran out or next vanished.
             break
-        offset = int(next_offset)
     details["reachable_edges"] = edges
-    if offset >= SEARCH_WINDOW - 1:
-        hit_limit_wall = True
-    reproduced = citation_count > SEARCH_WINDOW and (
-        edges >= SEARCH_WINDOW - 1 or hit_limit_wall
-    )
-    return Observation(reproduced=reproduced, details=details)
+    details["crossed_boundary"] = crossed
+    served_everything = not crossed and citation_count <= edges
+    if edges > SEARCH_WINDOW or served_everything:
+        # The API served more than the coded window, or the whole graph:
+        # nothing is silently truncated.
+        return Observation(reproduced=False, details=details)
+    # The walk ended at or below the window while citationCount claims more:
+    # next simply ends, with no error. That matches the coded behaviour.
+    return Observation(reproduced=True, details=details)
 
 
 BATTERY = ApiBattery(

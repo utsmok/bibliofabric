@@ -182,9 +182,15 @@ async def _doi_or_raw(context: ProbeContext) -> Observation:
         return Observation(reproduced=None, details={"problem": "transport_error"})
     status = outcome.response.status_code
     count = _count(outcome.response)
+    if status != HTTP_OK:
+        return Observation(reproduced=None, details={"status": status, "count": count})
+    if count is None:
+        return Observation(
+            reproduced=None,
+            details={"status": status, "problem": "unreadable_count"},
+        )
     return Observation(
-        reproduced=bool(count == 0) if status == HTTP_OK else None,
-        details={"status": status, "count": count},
+        reproduced=count == 0, details={"status": status, "count": count}
     )
 
 
@@ -221,9 +227,14 @@ async def _funders_location_raw(context: ProbeContext) -> Observation:
         return Observation(reproduced=None, details={"problem": "transport_error"})
     status = outcome.response.status_code
     count = _count(outcome.response) if status == HTTP_OK else None
+    if status != HTTP_OK or count is None:
+        problem = f"http_{status}" if status != HTTP_OK else "unreadable_count"
+        return Observation(
+            reproduced=None,
+            details={"status": status, "count": count, "problem": problem},
+        )
     return Observation(
-        reproduced=bool(status == HTTP_OK and count == 0),
-        details={"status": status, "count": count},
+        reproduced=count == 0, details={"status": status, "count": count}
     )
 
 
@@ -238,7 +249,7 @@ async def _licenses_query_raw(context: ProbeContext) -> Observation:
     """Compare /licenses?query against the plain license list."""
     details: dict[str, Any] = {}
     counts: dict[str, int | None] = {}
-    ok = True
+    statuses: dict[str, int] = {}
     for label, params in (
         ("query", {"query": LICENSE_QUERY, "rows": "1"}),
         ("plain", {"rows": "1"}),
@@ -254,11 +265,17 @@ async def _licenses_query_raw(context: ProbeContext) -> Observation:
             details["problem"] = outcome.problem or "transport_error"
             return Observation(reproduced=None, details=details)
         counts[label] = _count(outcome.response)
-        ok = ok and outcome.response.status_code == HTTP_OK
+        statuses[label] = outcome.response.status_code
+    details["statuses"] = statuses
+    for label, status in statuses.items():
+        if status != HTTP_OK:
+            details["problem"] = f"http_{status}_{label}"
+            return Observation(reproduced=None, details=details)
+    if counts.get("query") is None or counts.get("plain") is None:
+        details["problem"] = "unreadable_count"
+        return Observation(reproduced=None, details=details)
     return Observation(
-        reproduced=bool(
-            ok and counts.get("query") == 0 and (counts.get("plain") or 0) > 0
-        ),
+        reproduced=counts.get("query") == 0 and (counts.get("plain") or 0) > 0,
         details={**details, "total_results": counts},
     )
 
@@ -288,6 +305,11 @@ async def _cursor_unstable_raw(context: ProbeContext) -> Observation:
             )
             if outcome.response is None:
                 details["problem"] = outcome.problem or "transport_error"
+                return Observation(reproduced=None, details=details)
+            if outcome.response.status_code != HTTP_OK:
+                details["problem"] = (
+                    f"http_{outcome.response.status_code}_walk{walk}_page{page}"
+                )
                 return Observation(reproduced=None, details=details)
             message = _message(outcome.response)
             dois.extend(str(item.get("DOI")) for item in message.get("items", []))

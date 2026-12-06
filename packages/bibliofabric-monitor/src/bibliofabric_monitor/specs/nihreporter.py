@@ -10,6 +10,7 @@ the 9,999 boundary because farther offsets change the answer class.
 Metadata is not CC0, so body excerpts stay off.
 """
 
+import re
 from collections.abc import Mapping
 
 from bibliofabric.nihreporter import NihReporterClient, PublicationFilters
@@ -46,6 +47,23 @@ BROAD_QUERY = "cancer"
 
 #: A fiscal year whose project count exceeds one page (85132 live).
 FISCAL_YEAR = 2023
+
+#: Application id of project R01GM031030 (fiscal year 2020). On 6 December
+#: 2026 its publications answer held 200 records across many unrelated core
+#: projects; both legs of the appl-ids-family probe use this same id.
+FAMILY_APPL_ID = 9959416
+
+#: A NIH core project number is activity code, IC code, and serial, for
+#: example Z01DE000712: activity Z01, IC DE, serial 000712. Intramural
+#: renumberings use three-letter activity codes (ZIA, ZIK).
+_CORE_PROJECT_NUM = re.compile(r"^(?:[A-Z]\d{2}|[A-Z]{3})(?P<serial>[A-Z]{2}\d.*)$")
+
+
+def _serial_part(core_project_num: str) -> str:
+    """Strip the activity code so one intramural project's renumberings
+    (Z01DE000712, ZIADE000712, ZIKDE000712) compare equal."""
+    match = _CORE_PROJECT_NUM.match(core_project_num.strip().upper())
+    return match.group("serial") if match else core_project_num
 
 
 def _results(response: RecordedResponse) -> list:
@@ -314,33 +332,16 @@ async def _publications_search_ignored_raw(context: ProbeContext) -> Observation
 
 async def _appl_ids_family_raw(context: ProbeContext) -> Observation:
     """One appl_id on publications answers the whole project family."""
-    known = await context.client.send(
-        "nihreporter.appl-ids-family.raw-known",
-        Req(
-            url=PUBLICATIONS_SEARCH,
-            method="POST",
-            json={"criteria": {}, "offset": 0, "limit": 1},
-        ),
-    )
-    if known.response is None or known.response.status_code != HTTP_OK:
-        status = known.response.status_code if known.response else None
-        return Observation(
-            reproduced=None,
-            details={"problem": "transport_or_status", "status": status},
-        )
-    results = _results(known.response)
-    raw_appl_id = (
-        results[0].get("applid") or results[0].get("appl_id") if results else None
-    )
-    if raw_appl_id is None:
-        return Observation(reproduced=None, details={"problem": "no_appl_id"})
-    appl_id = int(raw_appl_id)
     publications = await context.client.send(
         "nihreporter.appl-ids-family.raw-publications",
         Req(
             url=PUBLICATIONS_SEARCH,
             method="POST",
-            json={"criteria": {"appl_ids": [appl_id]}, "offset": 0, "limit": 100},
+            json={
+                "criteria": {"appl_ids": [FAMILY_APPL_ID]},
+                "offset": 0,
+                "limit": 100,
+            },
         ),
     )
     if publications.response is None or publications.response.status_code != HTTP_OK:
@@ -349,18 +350,26 @@ async def _appl_ids_family_raw(context: ProbeContext) -> Observation:
             reproduced=None,
             details={"problem": "transport_or_status", "status": status},
         )
+    records = _results(publications.response)
+    if not records:
+        return Observation(
+            reproduced=None,
+            details={"problem": "no_records", "appl_id": FAMILY_APPL_ID},
+        )
     core_projects = {
         str(record.get("coreproject"))
-        for record in _results(publications.response)
+        for record in records
         if isinstance(record, dict) and record.get("coreproject")
     }
+    serial_keys = {_serial_part(core) for core in core_projects}
     return Observation(
-        reproduced=len(core_projects) > 1,
+        reproduced=len(serial_keys) > 1,
         details={
-            "appl_id": appl_id,
+            "appl_id": FAMILY_APPL_ID,
             "count": _count(publications.response),
-            "records": len(_results(publications.response)),
+            "records": len(records),
             "distinct_core_project_nums": len(core_projects),
+            "distinct_serial_parts": len(serial_keys),
             "core_projects": sorted(core_projects)[:10],
         },
     )
@@ -369,21 +378,23 @@ async def _appl_ids_family_raw(context: ProbeContext) -> Observation:
 async def _appl_ids_family_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         page = await client.publications.search(
-            filters=PublicationFilters(appl_ids=[26657764]), page_size=100
+            filters=PublicationFilters(appl_ids=[FAMILY_APPL_ID]), page_size=100
         )
     core_projects = {
         str(record.core_project_num)
         for record in page.results
         if record.core_project_num
     }
+    serial_keys = {_serial_part(core) for core in core_projects}
     return ClientObservation(
         count=page.total,
         returned_count=len(page.results),
-        returned_silent=len(core_projects) > 1,
+        returned_silent=len(serial_keys) > 1,
         ids=[str(record.pmid) for record in page.results[:5]],
         note=(
-            f"publications.search(appl_ids=[26657764]): "
-            f"{len(core_projects)} distinct core projects"
+            f"publications.search(appl_ids=[{FAMILY_APPL_ID}]): "
+            f"{len(core_projects)} distinct core projects, "
+            f"{len(serial_keys)} distinct serial parts"
         ),
     )
 

@@ -320,6 +320,15 @@ async def _regeneration_repeat_raw(context: ProbeContext) -> Observation:
                 reproduced=None,
                 details={"status": response.status_code, "page": page},
             )
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            return Observation(
+                reproduced=None,
+                details={"problem": "unreadable_body", "page": page},
+            )
         for identifier, updated in (
             (record_id, _record_updated(record))
             for record_id, record in zip(_ids(response), _raids(response), strict=False)
@@ -331,6 +340,8 @@ async def _regeneration_repeat_raw(context: ProbeContext) -> Observation:
         cursor = _page_info(response).get("endCursor")
         if not isinstance(cursor, str) or not cursor:
             break
+    if not seen and not duplicates:
+        return Observation(reproduced=None, details={"problem": "empty_crawl"})
     return Observation(
         reproduced=bool(duplicates),
         details={
@@ -348,7 +359,10 @@ async def _shared_service_point_raw(context: ProbeContext) -> Observation:
     )
     if response.status_code != HTTP_OK:
         return Observation(reproduced=None, details={"status": response.status_code})
-    entries = response.json()
+    try:
+        entries = response.json()
+    except ValueError:
+        return Observation(reproduced=None, details={"problem": "invalid_json"})
     if not isinstance(entries, list):
         return Observation(reproduced=None, details={"problem": "not_an_array"})
     owners: dict[int, set[str]] = {}

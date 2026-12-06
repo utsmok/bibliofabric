@@ -49,10 +49,14 @@ logger = logging.getLogger(__name__)
 
 _CLIENT_ERROR_MIN = 400
 
-USER_AGENT = (
-    f"bibliofabric-monitor/{MONITOR_VERSION} (research contract monitor; "
-    "mailto s.mok@utwente.nl; Python httpx)"
-)
+
+def user_agent(mailto: str | None) -> str:
+    """Build the polite-pool User-Agent; the contact address is optional."""
+    contact = f"mailto {mailto}; " if mailto else ""
+    return (
+        f"bibliofabric-monitor/{MONITOR_VERSION} (research contract monitor; "
+        f"{contact}https://github.com/utsmok/bibliofabric; Python httpx)"
+    )
 
 
 @dataclass
@@ -160,7 +164,7 @@ class Runner:
             min_interval=battery.min_interval,
             raw_dir=self.store.raw_dir,
             sink=self.store.append_request,
-            user_agent=USER_AGENT,
+            user_agent=user_agent(self.credentials.get("MONITOR_MAILTO")),
             license_allows_excerpt=battery.license_allows_excerpt,
         )
         context = ProbeContext(

@@ -234,18 +234,41 @@ def _parse_int(value: Any) -> int | None:
         return None
 
 
+#: Statuses that hide the answer body behind auth, quota, or access
+#: trouble: a probe cannot read a verdict input from them.
+UNOBSERVABLE_STATUSES = frozenset({401, 403, 429})
+
+#: Server-side failures at or above this code hide the answer body too.
+SERVER_ERROR_MIN = 500
+
+#: Client-side rejections with which an API refuses a bad request out
+#: loud. A targeted probe whose bad input is answered with one of these
+#: can legitimately report the defect as absent.
+LOUD_REJECTION_STATUSES = frozenset({400, 404, 422})
+
+
+def status_unobserved(status: int) -> bool:
+    """True when ``status`` means the answer body was not observed."""
+    return status in UNOBSERVABLE_STATUSES or status >= SERVER_ERROR_MIN
+
+
 def case_offset(case: BatteryCase) -> int | None:
     """Return the zero-based offset a paging probe asks for.
 
     Supports direct offset params (``offset``, ``start``, ``f``, ``from``,
     ``retstart``, JSON ``offset``), 1-based ``startRecord``, JSON:API
     ``page[number]``/``page[size]``, short ``p``/``s``, and ``page`` with
-    common page-size parameter names (defaulting to 25).
+    common page-size parameter names (defaulting to 25). Some of these
+    names double as date or filter parameters (``from``, ``start``, ``f``),
+    so a candidate whose value is not an integer is skipped and the next
+    candidate decides; a date value never reads as an offset.
     """
     params = case.request.params
     for key in ("offset", "start", "f", "from", "retstart"):
         if key in params:
-            return _parse_int(params.get(key))
+            offset = _parse_int(params.get(key))
+            if offset is not None:
+                return offset
     if isinstance(case.request.json, dict) and "offset" in case.request.json:
         return _parse_int(case.request.json.get("offset"))
     if "startRecord" in params:

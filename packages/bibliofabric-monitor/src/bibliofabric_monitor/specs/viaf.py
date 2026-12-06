@@ -16,6 +16,7 @@ from collections.abc import Iterator, Mapping
 from bibliofabric.viaf import ViafClient, ViafSettings
 from bibliofabric_monitor.classify import ClientOutcome
 from bibliofabric_monitor.spec import (
+    LOUD_REJECTION_STATUSES,
     ApiBattery,
     BatteryCase,
     ClientObservation,
@@ -25,6 +26,7 @@ from bibliofabric_monitor.spec import (
     ProbeContext,
     Req,
     TargetedProbe,
+    status_unobserved,
 )
 from bibliofabric_monitor.transport import RecordedResponse
 
@@ -167,10 +169,17 @@ async def _empty_query_raw(context: ProbeContext) -> Observation:
     status = outcome.response.status_code
     root = _sru_root(outcome.response)
     root_name = _local(root.tag) if root is not None else None
-    return Observation(
-        reproduced=status == HTTP_OK and root_name == "explainResponse",
-        details={"status": status, "root_element": root_name},
-    )
+    details = {"status": status, "root_element": root_name}
+    if status == HTTP_OK:
+        if root is None:
+            return Observation(
+                reproduced=None, details={**details, "problem": "unreadable_body"}
+            )
+        return Observation(reproduced=root_name == "explainResponse", details=details)
+    if status in LOUD_REJECTION_STATUSES:
+        # An empty query refused loudly does not answer an explainResponse.
+        return Observation(reproduced=False, details=details)
+    return Observation(reproduced=None, details=details)
 
 
 async def _empty_query_client(context: ProbeContext) -> ClientObservation:
@@ -203,6 +212,10 @@ async def _unknown_index_raw(context: ProbeContext) -> Observation:
         return Observation(reproduced=None, details={"status": status})
     # The API now follows the SRU standard for an unknown index: the
     # documented zero-records-without-error defect no longer reproduces.
+    if diagnostic is None and total is None:
+        return Observation(
+            reproduced=None, details={"status": status, "problem": "unreadable_total"}
+        )
     reproduced = False if diagnostic is not None else total == 0
     return Observation(
         reproduced=reproduced,
@@ -242,22 +255,28 @@ async def _malformed_cql_raw(context: ProbeContext) -> Observation:
     diagnostic = _native_error(outcome.response)
     total_text = _first_text(root, "numberOfRecords") if root is not None else None
     total = int(total_text) if total_text and total_text.isdigit() else None
-    reproduced = (
-        status == HTTP_OK
-        and root is not None
-        and _local(root.tag) == "searchRetrieveResponse"
-        and diagnostic is None
-        and total == 0
-    )
-    return Observation(
-        reproduced=reproduced,
-        details={
-            "status": status,
-            "count": total,
-            "numberOfRecords": total,
-            "diagnostic": diagnostic,
-        },
-    )
+    details = {
+        "status": status,
+        "count": total,
+        "numberOfRecords": total,
+        "diagnostic": diagnostic,
+    }
+    if status in LOUD_REJECTION_STATUSES:
+        # Malformed CQL refused loudly is not a silent zero-records answer.
+        return Observation(reproduced=False, details=details)
+    if status_unobserved(status):
+        return Observation(reproduced=None, details=details)
+    if root is None or _local(root.tag) != "searchRetrieveResponse":
+        # Without the SRU envelope the zero-records contract is unreadable.
+        return Observation(
+            reproduced=None, details={**details, "problem": "unreadable_body"}
+        )
+    if diagnostic is None and total is None:
+        return Observation(
+            reproduced=None, details={**details, "problem": "unreadable_total"}
+        )
+    reproduced = diagnostic is None and total == 0
+    return Observation(reproduced=reproduced, details=details)
 
 
 async def _malformed_cql_client(context: ProbeContext) -> ClientObservation:
@@ -296,8 +315,25 @@ async def _quoted_vs_bare_raw(context: ProbeContext) -> Observation:
         ids = _ids(outcome.response)
         return total if total is not None else -1, diagnostic, ids
 
+    def _observable(outcome) -> bool:
+        """True when a leg answers 200 with a readable SRU record count."""
+        if outcome.response.status_code != HTTP_OK:
+            return False
+        root = _sru_root(outcome.response)
+        total_text = _first_text(root, "numberOfRecords") if root is not None else None
+        return total_text is not None and total_text.isdigit()
+
     quoted_total, quoted_diagnostic, quoted_ids = _read(quoted)
     bare_total, bare_diagnostic, bare_ids = _read(bare)
+    if not _observable(quoted) or not _observable(bare):
+        return Observation(
+            reproduced=None,
+            details={
+                "quoted_status": quoted.response.status_code,
+                "bare_status": bare.response.status_code,
+                "problem": "unobservable_leg",
+            },
+        )
     both_silent = quoted_diagnostic is None and bare_diagnostic is None
     differs = quoted_total != bare_total or set(quoted_ids) != set(bare_ids)
     return Observation(

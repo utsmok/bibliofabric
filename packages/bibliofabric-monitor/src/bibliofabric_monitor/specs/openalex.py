@@ -177,10 +177,10 @@ async def _subwork_raw(context: ProbeContext) -> Observation:
         ),
     )
     count = details.get("count")
-    return Observation(
-        reproduced=bool(count == 0) if status == HTTP_OK else None,
-        details=details,
-    )
+    if status != HTTP_OK or count is None:
+        problem = f"http_{status}" if status != HTTP_OK else "unreadable_count"
+        return Observation(reproduced=None, details={**details, "problem": problem})
+    return Observation(reproduced=count == 0, details=details)
 
 
 async def _subwork_client(context: ProbeContext) -> ClientObservation:
@@ -210,7 +210,6 @@ async def _spec_stale_raw(context: ProbeContext) -> Observation:
     """Compare the live record fields against the published spec's names."""
     details: dict[str, object] = {}
     results: dict[str, tuple[bool, bool]] = {}
-    ok = True
     for label, url, expected_present, expected_absent in (
         ("work", f"{WORKS}/{SPEC_CHECK_WORK}", "content_urls", "content_url"),
         ("author", f"{BASE_URL}/authors/{SPEC_CHECK_AUTHOR}", None, "longest_name"),
@@ -229,15 +228,18 @@ async def _spec_stale_raw(context: ProbeContext) -> Observation:
             details["problem"] = outcome.problem or "transport_error"
             return Observation(reproduced=None, details=details)
         status = outcome.response.status_code
-        ok = ok and status == HTTP_OK
         keys = _record_keys(outcome.response)
+        if status != HTTP_OK or not keys:
+            details[label] = {"status": status}
+            details["problem"] = f"unobservable_{label}"
+            return Observation(reproduced=None, details=details)
         has_expected = expected_present is None or expected_present in keys
         lacks_stale = expected_absent not in keys
         results[label] = (has_expected, lacks_stale)
         details[label] = {"status": status, "fields_ok": has_expected and lacks_stale}
     details["checks"] = results
     return Observation(
-        reproduced=bool(ok and all(all(pair) for pair in results.values())),
+        reproduced=all(all(pair) for pair in results.values()),
         details=details,
     )
 
