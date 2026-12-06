@@ -20,7 +20,7 @@ Highlights per entity:
 | Institutions | `associated_institutions`, `international`, `is_super_system`, `repositories`, `roles`, `status`, `topic_share`, `topics`, `type_id` | none |
 | Topics | `siblings` | none |
 | Publishers | `homepage_url`, `image_thumbnail_url`, `image_url`, `roles`, `summary_stats` | none |
-| Funders | `awards_count`, `roles`, `summary_stats` | `grants_count`, `works_api_url` |
+| Funders | `awards_count`, `roles`, `summary_stats` | `grants_count` |
 | Awards | `institution_awarded`, `primary_topic`, `topics` | none |
 
 Two spec errors are more than omissions:
@@ -56,7 +56,8 @@ request; `origin()` and `target()` are the intended reads.
 - Filter names and entity field names often differ (`best_oa_location` field vs `best_open_version` filter; `open_access.is_oa` field vs top-level `is_oa` filter). The filter models encode the filter names, not the field names.
 - The polite pool is gone. Since February 2026 OpenAlex ignores `mailto` and meters unkeyed traffic at $0.10/day per IP. See [errors, retries, and rate limits](#errors-retries-and-rate-limits).
 - The API has no version in its base URL and no changelog; breaking changes (field renames, removals) happen silently. Trust the live API over any static schema.
-- The 7 December 2026 update re-sorted the part-of link types: `volume` and `part` became `subwork` and `component`. Works linked only as `component` or `data-series` left the default view and stopped counting toward the `works_count` and `cited_by_count` of authors, institutions, and sources. The same update re-sent every work that has a parent under a new `updated_date`, so one day's incremental update was many times its usual size.
+- OpenAlex announced that from 7 December 2026 `volume` and `part` become `subwork` and `component`, and that works linked only as `component` or `data-series` leave the default view and stop counting toward the `works_count` and `cited_by_count` of authors, institutions, and sources ([the announcement](https://help.openalex.org/api/deprecations/#part-of-link-types-subwork-component-and-data-series)). The same update re-sends every work that has a parent under a new `updated_date`, so that day's incremental update will be several times its usual size.
+- Until the change takes effect, a filter on the not-yet-valid value `parent_works.link_type:subwork` answers 200 with zero results instead of an error (checked 2026-12-06).
 
 ## Errors, retries, and rate limits
 

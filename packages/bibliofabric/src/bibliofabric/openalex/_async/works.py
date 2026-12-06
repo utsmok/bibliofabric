@@ -96,10 +96,11 @@ class WorksResource(OpenAlexResource[Work]):
         """Search works; accepts the works-only corpus controls.
 
         ``corpus`` selects which works answer: ``core`` (default upstream)
-        excludes pulled works and works whose only part-of links are
-        ``component`` or ``data-series``, ``expansion`` is the expansion
-        set, ``all`` is everything. ``include_parts``/``include_pulled``
-        re-add those subsets to ``core``. Note that a ``is_pulled``/``is_retracted``
+        excludes pulled works and components, ``expansion`` is the
+        expansion set, ``all`` is everything. ``include_parts``/``include_pulled``
+        re-add those subsets to ``core``. From OpenAlex's announced
+        2026-12-07 change, the pieces ``core`` hides are works whose only
+        part-of links are ``component`` or ``data-series``. Note that a ``is_pulled``/``is_retracted``
         filter re-includes pulled works on its own.
 
         ``rerank=True`` reorders the top 100 of a relevance-sorted search

@@ -76,7 +76,7 @@ page = await client.works.search(filters, corpus="expansion")
 page = await client.works.search(filters, include_parts=True, include_pulled=True)
 ```
 
-`corpus` takes `core` (the upstream default, without pulled works and components), `expansion` (the expansion set), or `all`; any other value raises `ConfigurationError` before a request is sent. `rerank=True` reorders the top 100 of a relevance-sorted search. It costs 10 extra credits and needs the relevance sort that a `query` gives you, and the response reports whether it applied:
+`corpus` takes `core` (the upstream default, without pulled works and components), `expansion` (the expansion set), or `all`; any other value raises `ConfigurationError` before a request is sent. The rule that leaves components out of the default view changes on 7 December 2026 ([the announcement](https://help.openalex.org/api/deprecations/#part-of-link-types-subwork-component-and-data-series)); [upstream quirks](../upstream-quirks.md) records the details. `rerank=True` reorders the top 100 of a relevance-sorted search. It costs 10 extra credits and needs the relevance sort that a `query` gives you, and the response reports whether it applied:
 
 ```python
 page = await client.works.search(query="photosynthesis", rerank=True)
