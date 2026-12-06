@@ -95,6 +95,36 @@ def test_date_fields_parse_iso_strings(model, payload, field, expected):
 
 
 @pytest.mark.parametrize(
+    ("model", "payload", "field", "expected"),
+    [
+        pytest.param(
+            Preprint,
+            {"date": "2026-8-17"},
+            "date",
+            datetime.date(2026, 8, 17),
+            id="preprint-date",
+        ),
+        pytest.param(
+            PublishedArticle,
+            {"preprint_date": "2026-1-5", "published_date": "2026-12-3"},
+            "preprint_date",
+            datetime.date(2026, 1, 5),
+            id="article-preprint-date",
+        ),
+        pytest.param(
+            PublishedArticle,
+            {"preprint_date": "2026-1-5", "published_date": "2026-12-3"},
+            "published_date",
+            datetime.date(2026, 12, 3),
+            id="article-published-date",
+        ),
+    ],
+)
+def test_date_fields_parse_unpadded_iso_strings(model, payload, field, expected):
+    assert getattr(model.model_validate(payload), field) == expected
+
+
+@pytest.mark.parametrize(
     ("model", "payload", "fields"),
     [
         pytest.param(Preprint, {"date": "NA"}, ("date",), id="preprint-na"),

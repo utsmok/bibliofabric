@@ -29,6 +29,18 @@ async def test_details_by_doi_returns_every_version(client, httpx_mock):
     assert versions[0].author_list[0] == "Kvich, L. A."
 
 
+async def test_details_by_doi_parses_an_unpadded_date(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("details_doi_unpadded_date.json"))
+    versions = await client.details.by_doi(
+        "10.64898/2026.11.20.768059", server="medrxiv"
+    )
+    assert (
+        last_url(httpx_mock)
+        == f"{BASE}/details/medrxiv/10.64898/2026.11.20.768059/na/json"
+    )
+    assert versions[0].date == date(2026, 8, 17)
+
+
 async def test_details_by_doi_escapes_the_doi_in_the_path(client, httpx_mock):
     httpx_mock.add_response(json=load_fixture("details_doi.json"))
     await client.details.by_doi("10.1371/journal.pone(1)")
