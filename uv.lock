@@ -5,6 +5,7 @@ requires-python = ">=3.12"
 [manifest]
 members = [
     "bibliofabric",
+    "bibliofabric-monitor",
 ]
 default-groups = ["dev", "docs"]
 
@@ -94,6 +95,21 @@ requires-dist = [
     { name = "tenacity", specifier = ">=9.0.0" },
 ]
 provides-extras = ["codemeta"]
+
+[[package]]
+name = "bibliofabric-monitor"
+version = "0.1.0"
+source = { editable = "packages/bibliofabric-monitor" }
+dependencies = [
+    { name = "bibliofabric" },
+    { name = "httpx" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "bibliofabric", editable = "packages/bibliofabric" },
+    { name = "httpx", specifier = ">=0.27.0" },
+]
 
 [[package]]
 name = "certifi"

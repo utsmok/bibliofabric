@@ -1,0 +1,317 @@
+"""Unit tests for the pure classifier; no network access."""
+
+from typing import Any
+
+from bibliofabric_monitor.classify import (
+    RawOutcome,
+    RawRecord,
+    SilentKind,
+    classify_raw,
+    client_returned,
+    detect_quota_headers,
+)
+from bibliofabric_monitor.spec import ClientOutcome, ErrorConvention, Probe
+
+
+def record(probe: Probe, **kwargs: Any) -> RawRecord:
+    """Build a RawRecord with the plain REST convention by default."""
+    return RawRecord(
+        probe=probe,
+        error_convention=kwargs.pop("error_convention", ErrorConvention.HTTP_STATUS),
+        **kwargs,
+    )
+
+
+def test_p1_equal_to_unfiltered_is_ignored_filter() -> None:
+    result = classify_raw(
+        record(Probe.P1, status_code=200, count=1000, unfiltered_count=1000)
+    )
+    assert result.outcome is RawOutcome.SILENT
+    assert result.silent_kind is SilentKind.IGNORED_FILTER
+
+
+def test_p1_within_tolerance_counts_as_ignored_filter() -> None:
+    result = classify_raw(
+        record(Probe.P1, status_code=200, count=1000, unfiltered_count=1001)
+    )
+    assert result.silent_kind is SilentKind.IGNORED_FILTER
+
+
+def test_p1_zero_is_false_empty() -> None:
+    result = classify_raw(
+        record(Probe.P1, status_code=200, count=0, unfiltered_count=500)
+    )
+    assert result.silent_kind is SilentKind.FALSE_EMPTY
+
+
+def test_p1_differing_count_is_honored() -> None:
+    result = classify_raw(
+        record(Probe.P1, status_code=200, count=17, unfiltered_count=1000)
+    )
+    assert result.outcome is RawOutcome.HONORED
+
+
+def test_p1_without_baseline_is_inconclusive() -> None:
+    result = classify_raw(record(Probe.P1, status_code=200, count=17))
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+
+
+def test_p2_equal_to_unfiltered_is_ignored_filter() -> None:
+    result = classify_raw(
+        record(
+            Probe.P2,
+            status_code=200,
+            count=800,
+            unfiltered_count=800,
+            filtered_count=42,
+        )
+    )
+    assert result.silent_kind is SilentKind.IGNORED_FILTER
+
+
+def test_p2_equal_to_filtered_is_autocorrected_inconclusive() -> None:
+    result = classify_raw(
+        record(
+            Probe.P2, status_code=200, count=42, unfiltered_count=800, filtered_count=42
+        )
+    )
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "autocorrected"
+
+
+def test_p2_matching_neither_is_inconclusive() -> None:
+    result = classify_raw(
+        record(
+            Probe.P2, status_code=200, count=99, unfiltered_count=800, filtered_count=42
+        )
+    )
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+
+
+def test_p3_full_page_is_honored() -> None:
+    result = classify_raw(
+        record(Probe.P3, status_code=200, count=10000, requested_size=10000)
+    )
+    assert result.outcome is RawOutcome.HONORED
+
+
+def test_p3_clamp_with_echo_is_signalled() -> None:
+    result = classify_raw(
+        record(
+            Probe.P3,
+            status_code=200,
+            count=100,
+            requested_size=1000,
+            echoed_page_size=100,
+        )
+    )
+    assert result.outcome is RawOutcome.SIGNALLED_CLAMP
+
+
+def test_p3_clamp_with_next_link_is_signalled() -> None:
+    result = classify_raw(
+        record(
+            Probe.P3,
+            status_code=200,
+            count=100,
+            requested_size=1000,
+            has_next_link=True,
+        )
+    )
+    assert result.outcome is RawOutcome.SIGNALLED_CLAMP
+
+
+def test_p3_clamp_without_echo_is_silent() -> None:
+    result = classify_raw(
+        record(Probe.P3, status_code=200, count=100, requested_size=1000)
+    )
+    assert result.silent_kind is SilentKind.CLAMP
+
+
+def test_p4_overlap_with_first_page_is_wrap() -> None:
+    result = classify_raw(
+        record(
+            Probe.P4,
+            status_code=200,
+            ids=["a", "b", "c"],
+            first_page_ids=["a", "b", "c", "d"],
+        )
+    )
+    assert result.silent_kind is SilentKind.WRAP
+
+
+def test_p4_overlap_with_last_page_is_repeat() -> None:
+    result = classify_raw(
+        record(
+            Probe.P4,
+            status_code=200,
+            ids=["x", "y", "z"],
+            first_page_ids=["a", "b"],
+            last_in_window_ids=["x", "y", "z", "w"],
+        )
+    )
+    assert result.silent_kind is SilentKind.REPEAT
+
+
+def test_p4_empty_with_total_exceeding_offset_is_empty_past_window() -> None:
+    result = classify_raw(
+        record(Probe.P4, status_code=200, ids=[], count=500000, offset=20000)
+    )
+    assert result.silent_kind is SilentKind.EMPTY_PAST_WINDOW
+
+
+def test_p4_empty_with_small_total_is_honored() -> None:
+    result = classify_raw(
+        record(Probe.P4, status_code=200, ids=[], count=30, offset=50)
+    )
+    assert result.outcome is RawOutcome.HONORED
+
+
+def test_p4_new_ids_is_honored() -> None:
+    result = classify_raw(
+        record(
+            Probe.P4,
+            status_code=200,
+            ids=["n1", "n2"],
+            first_page_ids=["a", "b"],
+            last_in_window_ids=["y", "z"],
+        )
+    )
+    assert result.outcome is RawOutcome.HONORED
+
+
+def test_p5_empty_is_empty_lookup() -> None:
+    result = classify_raw(record(Probe.P5, status_code=200, count=0))
+    assert result.silent_kind is SilentKind.EMPTY_LOOKUP
+
+
+def test_p5_records_for_missing_id_is_inconclusive() -> None:
+    result = classify_raw(record(Probe.P5, status_code=200, count=3))
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "lookup_found_record"
+    assert result.details["status_code"] == 200
+
+
+def test_p5_2xx_record_without_count_is_inconclusive() -> None:
+    """A single-record 200 body carries no count; the ID existing is a spec error."""
+    result = classify_raw(record(Probe.P5, status_code=200, ids=["W2741809807"]))
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "lookup_found_record"
+
+
+def test_p6_quota_headers_are_listed() -> None:
+    result = classify_raw(
+        record(
+            Probe.P6,
+            status_code=200,
+            quota_header_names=["X-RateLimit-Limit", "Retry-After"],
+        )
+    )
+    assert result.outcome is RawOutcome.QUOTA_SIGNALLED
+    assert result.details["headers"] == ["X-RateLimit-Limit", "Retry-After"]
+
+
+def test_p6_without_headers_is_no_quota_signal() -> None:
+    result = classify_raw(record(Probe.P6, status_code=200))
+    assert result.outcome is RawOutcome.NO_QUOTA_SIGNAL
+
+
+def test_p6_with_unexpected_status_is_inconclusive() -> None:
+    result = classify_raw(record(Probe.P6, status_code=204))
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+
+
+def test_not_found_status_is_conformant() -> None:
+    result = classify_raw(record(Probe.P5, status_code=404))
+    assert result.outcome is RawOutcome.CONFORMANT_STATUS
+
+
+def test_rate_limit_and_server_error_statuses_are_inconclusive() -> None:
+    for status in (429, 500, 503):
+        result = classify_raw(record(Probe.P1, status_code=status))
+        assert result.outcome is RawOutcome.INCONCLUSIVE
+        assert result.reason == f"transport_status_{status}"
+
+
+def test_transport_problem_is_inconclusive() -> None:
+    result = classify_raw(record(Probe.P1, transport_problem="timeout"))
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "timeout"
+
+
+def test_na_and_skip_markers_win_over_everything() -> None:
+    result = classify_raw(record(Probe.P5, na_reason="no by-id route"))
+    assert result.outcome is RawOutcome.NOT_APPLICABLE
+    result = classify_raw(record(Probe.P5, skipped_reason="retired route"))
+    assert result.outcome is RawOutcome.SKIPPED
+
+
+def test_native_200_error_is_conformant_native() -> None:
+    result = classify_raw(
+        record(
+            Probe.P1,
+            error_convention=ErrorConvention.OAI_PMH,
+            status_code=200,
+            body_error="badArgument",
+            count=0,
+        )
+    )
+    assert result.outcome is RawOutcome.CONFORMANT_NATIVE
+
+
+def test_ad_hoc_200_error_is_body_signalled() -> None:
+    result = classify_raw(
+        record(
+            Probe.P1,
+            error_convention=ErrorConvention.AD_HOC_BODY,
+            status_code=200,
+            body_error="invalid_query",
+            count=0,
+        )
+    )
+    assert result.outcome is RawOutcome.BODY_SIGNALLED
+
+
+def test_quota_header_detection_matches_all_families() -> None:
+    headers = {
+        "RateLimit": "1;w=1",
+        "RateLimit-Policy": "1;w=1",
+        "RateLimit-Limit": "10",
+        "x-rate-limit-reset": "60",
+        "X-RateLimit-Remaining": "9",
+        "Retry-After": "3",
+        "Content-Type": "application/json",
+        "Set-Cookie": "a=b",
+    }
+    found = detect_quota_headers(headers)
+    lowered = {name.lower() for name in found}
+    assert lowered == {
+        "ratelimit",
+        "ratelimit-policy",
+        "ratelimit-limit",
+        "x-rate-limit-reset",
+        "x-ratelimit-remaining",
+        "retry-after",
+    }
+
+
+def test_client_returned_matches_silent_count() -> None:
+    raw = record(Probe.P3, status_code=200, count=100, requested_size=1000)
+    classification = classify_raw(raw)
+    assert (
+        client_returned(raw, classification, 100)
+        is ClientOutcome.CLIENT_RETURNED_SILENT
+    )
+    assert (
+        client_returned(raw, classification, 1000)
+        is ClientOutcome.CLIENT_RETURNED_CORRECT
+    )
+
+
+def test_client_returned_after_honored_is_correct() -> None:
+    raw = record(Probe.P1, status_code=200, count=17, unfiltered_count=1000)
+    classification = classify_raw(raw)
+    assert (
+        client_returned(raw, classification, 17)
+        is ClientOutcome.CLIENT_RETURNED_CORRECT
+    )
