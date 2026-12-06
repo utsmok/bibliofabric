@@ -39,6 +39,10 @@ date-format error there.
 - The statistics routes send the month counts as strings and blank or `NA`
   markers where a month has no data; `ContentStatistic` and
   `UsageStatistic` map the markers to `None` and coerce the counts to int.
+- Some `details` records carry dates without a padded month or day, for
+  example `2026-8-17` (seen for the DOI `10.64898/2026.11.20.768059`). The
+  date fields of `Preprint` and `PublishedArticle` pad the parts before
+  parsing.
 - On the statistics routes `messages` is an object, not a list, and the
   records sit under `bioRxiv content statistics` or
   `medRxiv content statistics` instead of `collection`.

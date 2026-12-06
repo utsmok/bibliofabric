@@ -1,0 +1,26 @@
+{
+ "messages": [
+  {
+   "status": "ok",
+   "category": "all"
+  }
+ ],
+ "collection": [
+  {
+   "title": "A sentinel record whose date arrives without zero padding",
+   "authors": "Example, A.; Watcher, B.",
+   "author_corresponding": "Example A.",
+   "author_corresponding_institution": "Example University",
+   "doi": "10.64898/2026.11.20.768059",
+   "date": "2026-8-17",
+   "version": "1",
+   "type": "new results",
+   "license": "cc_no",
+   "category": "microbiology",
+   "jatsxml": "https://www.medrxiv.org/content/10.1101/2026.08.17.768059v1.source.xml",
+   "abstract": "Trimmed abstract text of the sentinel record.",
+   "published": "NA",
+   "server": "medRxiv"
+  }
+ ]
+}

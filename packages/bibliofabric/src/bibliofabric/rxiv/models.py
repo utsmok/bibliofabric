@@ -9,6 +9,7 @@ missing markers normalized to ``None`` before validation.
 """
 
 import datetime
+import re
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -37,18 +38,27 @@ def _stat_value(value: Any) -> Any:
     return value
 
 
+#: A ``YYYY-M-D`` stamp: some upstream dates carry an unpadded month or day.
+_UNPADDED_DATE = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})$")
+
+
 def _date_value(value: Any) -> Any:
     """Parse an ISO ``YYYY-MM-DD`` stamp into a :class:`datetime.date`.
 
-    A missing-value marker becomes ``None``; any other text fails
-    validation, so a format change surfaces instead of hiding in a string
-    field. The API sends the dates without a time part.
+    The month and day may arrive without zero padding (``2026-8-17``) and
+    are padded before parsing. A missing-value marker becomes ``None``; any
+    other text fails validation, so a format change surfaces instead of
+    hiding in a string field. The API sends the dates without a time part.
     """
     if value is None:
         return None
     text = str(value).strip()
     if text.lower() in _MISSING_MARKERS:
         return None
+    match = _UNPADDED_DATE.fullmatch(text)
+    if match:
+        year, month, day = match.groups()
+        text = f"{year}-{month.zfill(2)}-{day.zfill(2)}"
     return datetime.date.fromisoformat(text)
 
 

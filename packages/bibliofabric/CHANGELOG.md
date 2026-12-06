@@ -81,6 +81,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Software Heritage: SWHIDs are validated through the core normalizer when
   route paths are built, so a malformed SWHID raises `ConfigurationError`.
 
+### Fixed
+
+- rxiv: some `details` records carry dates without a padded month or day,
+  for example `2026-8-17`, which failed `Preprint` validation for the whole
+  page. The date fields of `Preprint` and `PublishedArticle` pad the parts
+  before parsing.
+
 ## [0.12.1] - 2026-12-04
 
 ### Fixed
