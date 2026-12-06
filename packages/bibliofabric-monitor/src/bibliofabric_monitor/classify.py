@@ -5,6 +5,7 @@ that the runner fills from the recorded response and the battery
 extractors, and returns a :class:`Classification`.
 """
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -146,7 +147,7 @@ class RawRecord:
     has_next_link: bool = False
     quota_header_names: list[str] = field(default_factory=list)
     transport_problem: str | None = None
-    baseline_problem: str | None = None
+    baseline_problems: dict[str, str] = field(default_factory=dict)
     content_type: str | None = None
     body_head: str | None = None
     warnings_text: str | None = None
@@ -302,7 +303,8 @@ def _classify_p1(record: RawRecord) -> Classification:
     if record.unfiltered_count is None:
         return Classification(
             RawOutcome.INCONCLUSIVE,
-            reason=record.baseline_problem or "p1_missing_unfiltered_baseline",
+            reason=record.baseline_problems.get("unfiltered")
+            or "p1_missing_unfiltered_baseline",
         )
     if _relative_diff(record.count, record.unfiltered_count) <= EQUAL_COUNT_TOLERANCE:
         return Classification(
@@ -344,7 +346,8 @@ def _classify_p2(record: RawRecord) -> Classification:
     if record.unfiltered_count is None:
         return Classification(
             RawOutcome.INCONCLUSIVE,
-            reason=record.baseline_problem or "p2_missing_unfiltered_baseline",
+            reason=record.baseline_problems.get("unfiltered")
+            or "p2_missing_unfiltered_baseline",
         )
     return Classification(
         RawOutcome.INCONCLUSIVE, reason="p2_count_matches_neither_baseline"
@@ -404,20 +407,47 @@ def _classify_p3(record: RawRecord) -> Classification:
     )
 
 
+#: A warning counts as a clamp disclosure only when its text names a size
+#: context; rate-limit texts carry "limit" but mean throughput, not page
+#: size, so their markers are stripped before the context test.
+_RATE_LIMIT_MARKERS = ("rate limit", "rate_limit", "ratelimit")
+_SIZE_CONTEXT_WORDS = (
+    "parameter",
+    "max",
+    "size",
+    "limit",
+    "capped",
+    "clamped",
+    "restricted",
+    "at most",
+)
+
+
 def _warnings_mention_clamp(record: RawRecord) -> bool:
     """True when a top-level ``warnings`` element reports the size clamp.
 
-    The warning counts as a disclosure when its text mentions the requested
-    size or the documented maximum, so a clamp the API names itself is
-    signalled rather than silent.
+    The text must contain the requested size or the documented maximum as a
+    whole number (``"50"`` inside ``"1500"`` does not count) and must name a
+    size context: one of the words parameter, max, size, limit, capped,
+    clamped, restricted, at most. Rate-limit wording is stripped first, so
+    "rate limit: 1500 requests per hour" is not a disclosure.
     """
     text = record.warnings_text
     if not text:
         return False
-    mentioned = [str(record.requested_size)]
-    if record.documented_max is not None:
-        mentioned.append(str(record.documented_max))
-    return any(value in text for value in mentioned)
+    values = [
+        value
+        for value in (record.requested_size, record.documented_max)
+        if value is not None
+    ]
+    if not any(
+        re.search(rf"(?<![\d.]){value}(?![\d.])", text) is not None for value in values
+    ):
+        return False
+    lowered = text.lower()
+    for marker in _RATE_LIMIT_MARKERS:
+        lowered = lowered.replace(marker, "")
+    return any(word in lowered for word in _SIZE_CONTEXT_WORDS)
 
 
 def _classify_p4(record: RawRecord) -> Classification:
@@ -449,6 +479,21 @@ def _classify_p4(record: RawRecord) -> Classification:
         return Classification(
             RawOutcome.SILENT, SilentKind.REPEAT, details={"overlap_last_page": last}
         )
+    # An overlap of zero against a baseline that is missing proves nothing,
+    # so the honoured verdict needs both baselines present and non-empty.
+    missing = [
+        name
+        for name in ("first_page", "last_in_window_page")
+        if name in record.baseline_problems
+    ]
+    if missing:
+        return Classification(
+            RawOutcome.INCONCLUSIVE,
+            reason=record.baseline_problems[missing[0]],
+            details={"missing_baselines": missing},
+        )
+    if not record.first_page_ids or not record.last_in_window_ids:
+        return Classification(RawOutcome.INCONCLUSIVE, reason="p4_baseline_without_ids")
     return Classification(
         RawOutcome.HONORED,
         details={"new_ids": len(set(record.ids)), "overlap_first_page": first},

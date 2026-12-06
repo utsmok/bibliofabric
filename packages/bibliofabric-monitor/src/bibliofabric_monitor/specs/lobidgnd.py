@@ -29,6 +29,10 @@ MAILTO = "s.mok@utwente.nl"
 SEARCH_URL = "https://lobid.org/gnd/search"
 RECORD_URL = "https://lobid.org/gnd"
 
+#: Bounds of a 2xx status; outside them the probe's answer is unreadable.
+_SUCCESS_MIN = 200
+_SUCCESS_MAX = 299
+
 #: The API documentation lists size 1000 as the maximum.
 DOCUMENTED_SIZE_MAX = 1000
 
@@ -133,33 +137,37 @@ async def _deep_offset_raw(context: ProbeContext) -> Observation:
         "lobidgnd.deep-offset-wrap.deep",
         Req(url=SEARCH_URL, params={"q": "type:Country", "from": "10000", "size": "3"}),
     )
-    if first.response is None or deep.response is None:
+    first_response, deep_response = first.response, deep.response
+    if first_response is None or deep_response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
 
-    def _read(outcome) -> tuple[int, list[str]]:
-        body = _json(outcome.response)
+    def _read(response: RecordedResponse) -> tuple[int | None, list[str]]:
+        body = _json(response)
         total = body.get("totalItems") if isinstance(body, dict) else None
-        ids = _ids(outcome.response)
-        return (
-            total if isinstance(total, int) else -1,
-            ids,
-        )
+        return (total if isinstance(total, int) else None, _ids(response))
 
-    first_total, first_ids = _read(first)
-    deep_total, deep_ids = _read(deep)
-    wraps = bool(first_ids) and first_ids == deep_ids
-    return Observation(
-        reproduced=wraps,
-        details={
-            "first_status": first.response.status_code,
-            "first_total": first_total,
-            "first_ids": first_ids,
-            "deep_status": deep.response.status_code,
-            "deep_total": deep_total,
-            "deep_ids": deep_ids,
-            "count": deep_total,
-        },
-    )
+    first_total, first_ids = _read(first_response)
+    deep_total, deep_ids = _read(deep_response)
+    details = {
+        "first_status": first_response.status_code,
+        "first_total": first_total,
+        "first_ids": first_ids,
+        "deep_status": deep_response.status_code,
+        "deep_total": deep_total,
+        "deep_ids": deep_ids,
+        "count": deep_total,
+    }
+    for label, response in (("first", first_response), ("deep", deep_response)):
+        if not _SUCCESS_MIN <= response.status_code <= _SUCCESS_MAX:
+            details["problem"] = f"{label}_status_{response.status_code}"
+            return Observation(reproduced=None, details=details)
+    if first_total is None or not first_ids:
+        details["problem"] = "first_page_unreadable"
+        return Observation(reproduced=None, details=details)
+    if first_total <= SEARCH_WINDOW:
+        details["problem"] = "deep_offset_past_end"
+        return Observation(reproduced=None, details=details)
+    return Observation(reproduced=first_ids == deep_ids, details=details)
 
 
 async def _deep_offset_client(context: ProbeContext) -> ClientObservation:
@@ -339,9 +347,13 @@ TARGETED = [
         api="lobidgnd",
         item_ids=["lobidgnd-01"],
         description="At from=10000 the documented wrap claim did not "
-        "reproduce live on 2026-12-06: the route answered an empty member "
-        "list with totalItems intact, which is correct boundary behavior "
-        "because type:Country holds only about 300 records.",
+        "reproduce live on 2026-12-06: type:Country holds only about 300 "
+        "records, so the deep offset lies past the end of the result and "
+        "the route correctly answers an empty member list. The probe then "
+        "reports reproduced=None with problem deep_offset_past_end, "
+        "because an empty page can neither show nor refute a wrap; it "
+        "compares pages only when the first page reports a total past "
+        "the 10000 window.",
         expected_upstream_defect="A deep page silently repeats the first "
         "page instead of erroring or emptying.",
         raw=_deep_offset_raw,

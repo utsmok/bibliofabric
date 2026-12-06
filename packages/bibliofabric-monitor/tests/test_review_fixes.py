@@ -19,6 +19,7 @@ from bibliofabric_monitor.classify import (
     RawOutcome,
     RawRecord,
     SilentKind,
+    _warnings_mention_clamp,
     classify_raw,
     client_returned,
 )
@@ -30,9 +31,17 @@ from bibliofabric_monitor.runner import (
     _repair_missing_baselines,
     _with_auth,
 )
-from bibliofabric_monitor.spec import ClientOutcome, ErrorConvention, Probe, Req
+from bibliofabric_monitor.spec import (
+    ClientOutcome,
+    ErrorConvention,
+    Probe,
+    ProbeContext,
+    Req,
+)
+from bibliofabric_monitor.specs.lobidgnd import _deep_offset_raw
 from bibliofabric_monitor.specs.openlibrary import BATTERY as OPENLIBRARY_BATTERY
 from bibliofabric_monitor.specs.pubmed import _native_error
+from bibliofabric_monitor.specs.ukrigtr import _comma_facet_raw
 from bibliofabric_monitor.transport import RecordedResponse, RecordingClient
 
 _PUBMED_P4_BODY = (
@@ -222,6 +231,66 @@ def test_p4_without_ids_or_total_is_inconclusive() -> None:
     assert result.reason == "p4_no_ids_no_total"
 
 
+def test_p4_failed_baseline_is_inconclusive_with_that_reason() -> None:
+    """A failed baseline leaves the deep page undecided when nothing else shows a failure."""
+    present = {
+        "first_page": "last_in_window_ids",
+        "last_in_window_page": "first_page_ids",
+    }
+    for name, other in present.items():
+        result = classify_raw(
+            record(
+                Probe.P4,
+                status_code=200,
+                ids=["a", "b", "c"],
+                offset=10000,
+                baseline_problems={
+                    name: f"baseline_{name}_transport_error_ConnectError"
+                },
+                **{other: ["x", "y", "z"]},
+            )
+        )
+        assert result.outcome is RawOutcome.INCONCLUSIVE
+        assert result.reason == f"baseline_{name}_transport_error_ConnectError"
+        assert result.details == {"missing_baselines": [name]}
+
+
+def test_p4_proven_wrap_survives_a_failed_other_baseline() -> None:
+    """A first page equal to the deep page proves the wrap without the other baseline."""
+    result = classify_raw(
+        record(
+            Probe.P4,
+            status_code=200,
+            ids=["a", "b", "c"],
+            first_page_ids=["a", "b", "c"],
+            offset=10000,
+            baseline_problems={
+                "last_in_window_page": (
+                    "baseline_last_in_window_page_transport_error_ConnectError"
+                )
+            },
+        )
+    )
+    assert result.outcome is RawOutcome.SILENT
+    assert result.silent_kind is SilentKind.WRAP
+
+
+def test_p4_baseline_without_ids_is_inconclusive() -> None:
+    """A baseline that succeeded but yielded no ids voids the overlap verdict."""
+    result = classify_raw(
+        record(
+            Probe.P4,
+            status_code=200,
+            ids=["n1", "n2", "n3"],
+            first_page_ids=[],
+            last_in_window_ids=["x", "y", "z"],
+            offset=10000,
+        )
+    )
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "p4_baseline_without_ids"
+
+
 def test_wikidata_warning_is_signalled_clamp() -> None:
     """wikidata.battery.P3: the body's warnings element reports the clamp."""
     result = classify_raw(
@@ -239,13 +308,46 @@ def test_wikidata_warning_is_signalled_clamp() -> None:
     assert result.outcome is RawOutcome.SIGNALLED_CLAMP
 
 
+def test_rate_limit_warning_is_not_a_clamp_disclosure() -> None:
+    """A rate-limit warning carries "limit" but names throughput, not a clamp."""
+    result = classify_raw(
+        record(
+            Probe.P3,
+            status_code=200,
+            count=50,
+            returned_count=50,
+            requested_size=500,
+            documented_max=50,
+            warnings_text="rate limit: 1500 requests per hour",
+        )
+    )
+    assert result.outcome is RawOutcome.SILENT
+    assert result.silent_kind is SilentKind.CLAMP
+
+
+def test_missing_requested_size_is_not_a_clamp_disclosure() -> None:
+    """Without a requested size the text must still contain the maximum."""
+    rec = record(
+        Probe.P3,
+        status_code=200,
+        count=50,
+        returned_count=50,
+        requested_size=None,
+        documented_max=50,
+        warnings_text="parameter limit is 1500",
+    )
+    assert not _warnings_mention_clamp(rec)
+
+
 def test_p1_422_without_baseline_is_conformant_status() -> None:
     """openlibrary.battery.P1: a 4xx answer decides even without a baseline."""
     result = classify_raw(
         record(
             Probe.P1,
             status_code=422,
-            baseline_problem="baseline_unfiltered_transport_error_ConnectError",
+            baseline_problems={
+                "unfiltered": "baseline_unfiltered_transport_error_ConnectError"
+            },
         )
     )
     assert result.outcome is RawOutcome.CONFORMANT_STATUS
@@ -258,12 +360,12 @@ def test_ignored_filter_uses_another_probe_response_as_baseline() -> None:
     p6_case = next(case for case in OPENLIBRARY_BATTERY.cases if case.probe is Probe.P6)
     outcome = TransportOutcome(response=probe_response)
     p2_baselines = {"unfiltered": Baseline()}
-    p2_record = _record_from(OPENLIBRARY_BATTERY, p2_case, outcome, p2_baselines)
-    p2_record = RawRecord(
-        **{
-            **p2_record.__dict__,
-            "baseline_problem": "baseline_unfiltered_transport_error_ConnectError",
-        }
+    p2_record = _record_from(
+        OPENLIBRARY_BATTERY,
+        p2_case,
+        outcome,
+        p2_baselines,
+        {"unfiltered": "baseline_unfiltered_transport_error_ConnectError"},
     )
     p2_execution = _execution(
         OPENLIBRARY_BATTERY,
@@ -278,7 +380,7 @@ def test_ignored_filter_uses_another_probe_response_as_baseline() -> None:
     p6_execution = _execution(
         OPENLIBRARY_BATTERY,
         p6_case,
-        _record_from(OPENLIBRARY_BATTERY, p6_case, outcome, {}),
+        _record_from(OPENLIBRARY_BATTERY, p6_case, outcome, {}, {}),
         outcome,
         {},
         {},
@@ -291,6 +393,53 @@ def test_ignored_filter_uses_another_probe_response_as_baseline() -> None:
     result = classify_raw(p2_execution.record)
     assert result.outcome is RawOutcome.SILENT
     assert result.silent_kind is SilentKind.IGNORED_FILTER
+
+
+def test_repair_keeps_unrepaired_failed_baseline_on_record() -> None:
+    """openlibrary.battery.P2: a failed filtered baseline with no donor stays."""
+    probe_response = _response(_OPENLIBRARY_SEARCH_BODY)
+    p2_case = next(case for case in OPENLIBRARY_BATTERY.cases if case.probe is Probe.P2)
+    p6_case = next(case for case in OPENLIBRARY_BATTERY.cases if case.probe is Probe.P6)
+    outcome = TransportOutcome(response=probe_response)
+    p2_baselines = {"unfiltered": Baseline(), "filtered": Baseline()}
+    failed = {
+        "unfiltered": "baseline_unfiltered_transport_error_ConnectError",
+        "filtered": "baseline_filtered_status_429_after_retry",
+    }
+    p2_record = _record_from(
+        OPENLIBRARY_BATTERY, p2_case, outcome, p2_baselines, failed
+    )
+    p2_execution = _execution(
+        OPENLIBRARY_BATTERY,
+        p2_case,
+        p2_record,
+        outcome,
+        p2_baselines,
+        {
+            "unfiltered": _with_auth(None, p2_case.baselines["unfiltered"]),
+            "filtered": _with_auth(None, p2_case.baselines["filtered"]),
+        },
+        _with_auth(None, p2_case.request),
+        dict(failed),
+    )
+    p6_execution = _execution(
+        OPENLIBRARY_BATTERY,
+        p6_case,
+        _record_from(OPENLIBRARY_BATTERY, p6_case, outcome, {}, {}),
+        outcome,
+        {},
+        {},
+        _with_auth(None, p6_case.request),
+        {},
+    )
+    _repair_missing_baselines(OPENLIBRARY_BATTERY, [p2_execution, p6_execution])
+    assert p2_execution.failed_baselines == {
+        "filtered": "baseline_filtered_status_429_after_retry"
+    }
+    assert p2_execution.record.baseline_problems == {
+        "filtered": "baseline_filtered_status_429_after_retry"
+    }
+    assert p2_execution.record.unfiltered_count == 12
 
 
 def _execution(
@@ -370,3 +519,119 @@ def test_transport_error_still_failing_stays_a_problem(tmp_path: Any) -> None:
 
     outcome = asyncio.run(run())
     assert outcome.problem == "transport_error_ConnectError"
+
+
+class _StubClient:
+    """Probe-context client stand-in that answers each ref with one response."""
+
+    def __init__(self, responses: dict[str, RecordedResponse]) -> None:
+        self._responses = responses
+
+    async def send(self, ref: str, req: Req) -> TransportOutcome:
+        return TransportOutcome(response=self._responses[ref])
+
+
+def _member_body(ids: list[str], total: int) -> bytes:
+    return json.dumps(
+        {"totalItems": total, "member": [{"id": id_value} for id_value in ids]}
+    ).encode()
+
+
+def _lobidgnd_context(first: RecordedResponse, deep: RecordedResponse) -> ProbeContext:
+    return ProbeContext(
+        client=_StubClient(
+            {
+                "lobidgnd.deep-offset-wrap.first": first,
+                "lobidgnd.deep-offset-wrap.deep": deep,
+            }
+        ),
+        credentials={},
+        api="lobidgnd",
+    )
+
+
+def test_deep_offset_past_end_is_inconclusive_not_reproduced() -> None:
+    """lobidgnd.deep-offset-wrap: from=10000 past a 311-record query answers empty."""
+    first = _response(_member_body(["A1", "A2", "A3"], 311))
+    deep = _response(_member_body([], 311))
+    observation = asyncio.run(_deep_offset_raw(_lobidgnd_context(first, deep)))
+    assert observation.reproduced is None
+    assert observation.details["problem"] == "deep_offset_past_end"
+    assert observation.details["first_total"] == 311
+    assert observation.details["first_ids"] == ["A1", "A2", "A3"]
+    assert observation.details["deep_ids"] == []
+
+
+def test_deep_offset_repeating_ids_is_reproduced() -> None:
+    """lobidgnd.deep-offset-wrap: a deep page past the window that repeats first ids."""
+    first = _response(_member_body(["A1", "A2", "A3"], 20000))
+    deep = _response(_member_body(["A1", "A2", "A3"], 20000))
+    observation = asyncio.run(_deep_offset_raw(_lobidgnd_context(first, deep)))
+    assert observation.reproduced is True
+    assert "problem" not in observation.details
+
+
+def test_json_repaired_flag_marks_only_lenient_parses() -> None:
+    """A raw control character forces the second parse; a clean body does not."""
+    broken = _response(b'{"message": "bad\x10value"}')
+    assert broken.json_repaired is False
+    assert broken.json() == {"message": "badvalue"}
+    assert broken.json_repaired is True
+    clean = _response(b'{"ok": true}')
+    assert clean.json() == {"ok": True}
+    assert clean.json_repaired is False
+
+
+def test_record_body_head_is_the_first_500_characters() -> None:
+    """_record_from keeps 500 characters of the decoded head, not the whole body."""
+    body = ("é" * 600).encode()
+    response = _response(body)
+    p6_case = next(case for case in OPENLIBRARY_BATTERY.cases if case.probe is Probe.P6)
+    record_value = _record_from(
+        OPENLIBRARY_BATTERY,
+        p6_case,
+        TransportOutcome(response=response),
+        {},
+        {},
+    )
+    assert record_value.body_head == "é" * 500
+    assert record_value.body_head == response.head()[:500]
+
+
+def test_comma_facet_compares_against_the_repeated_form() -> None:
+    """ukrigtr.comma-facet: none or 11 of 66,665 awards is the silent wrong result."""
+
+    sent: dict[str, Req] = {}
+
+    class _RecordingStub(_StubClient):
+        async def send(self, ref: str, req: Req) -> TransportOutcome:
+            sent[ref] = req
+            return await super().send(ref, req)
+
+    def context(comma_total: int, repeated_total: int) -> ProbeContext:
+        def body(total: int) -> RecordedResponse:
+            envelope = {"paging": {"page": 1, "size": 100, "totalSize": total}}
+            return _response(json.dumps(envelope).encode())
+
+        return ProbeContext(
+            client=_RecordingStub(
+                {
+                    "ukrigtr.comma-facet.raw.comma": body(comma_total),
+                    "ukrigtr.comma-facet.raw.repeated": body(repeated_total),
+                }
+            ),
+            credentials={},
+            api="ukrigtr",
+        )
+
+    observed = asyncio.run(_comma_facet_raw(context(11, 66_665)))
+    assert observed.reproduced is True
+    assert observed.details["total_comma"] == 11
+    assert observed.details["total_repeated"] == 66_665
+    repeated_url = sent["ukrigtr.comma-facet.raw.repeated"].url
+    assert repeated_url.endswith("?funder=BBSRC&funder=EPSRC&size=100&page=1")
+    assert asyncio.run(_comma_facet_raw(context(0, 66_665))).reproduced is True
+    assert asyncio.run(_comma_facet_raw(context(66_665, 66_665))).reproduced is False
+    undecided = asyncio.run(_comma_facet_raw(context(0, 0)))
+    assert undecided.reproduced is None
+    assert undecided.details["problem"] == "repeated_form_matches_nothing"

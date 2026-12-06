@@ -15,7 +15,7 @@ from collections.abc import Mapping
 from bibliofabric import ConfigurationError
 from bibliofabric.ukrigtr import UkriGtrClient, V3AwardFilters
 from bibliofabric.ukrigtr.config import UkriGtrSettings
-from bibliofabric_monitor.classify import ClientOutcome
+from bibliofabric_monitor.classify import EQUAL_COUNT_TOLERANCE, ClientOutcome
 from bibliofabric_monitor.spec import (
     ApiBattery,
     AuthResult,
@@ -378,31 +378,54 @@ async def _typo_envelope_client(context: ProbeContext) -> ClientObservation:
     )
 
 
+def _paging_total(response: RecordedResponse) -> int | None:
+    """Read ``paging.totalSize`` from a GTR-3 list envelope."""
+    body = response.json()
+    paging = body.get("paging") if isinstance(body, dict) else None
+    total = paging.get("totalSize") if isinstance(paging, dict) else None
+    return total if isinstance(total, int) else None
+
+
 async def _comma_facet_raw(context: ProbeContext) -> Observation:
-    """GTR-3 funder=BBSRC,EPSRC reads as one literal and matches nothing."""
-    outcome = await context.client.send(
-        "ukrigtr.comma-facet.raw",
-        Req(
-            url=V3_AWARDS,
-            headers={"Accept": GTR3_ACCEPT},
-            params={"funder": "BBSRC,EPSRC", "size": "100", "page": "1"},
-        ),
-    )
-    if outcome.response is None or outcome.response.status_code != HTTP_OK:
-        status = outcome.response.status_code if outcome.response else None
+    """GTR-3 does not OR the values of a comma-joined facet filter.
+
+    The comma form is compared with the repeated-parameter form of the same
+    two funders. The documented failure holds when the two totals differ:
+    on 2026-12-06 the comma form answered none or 11 of 66,665 awards.
+    """
+    details: dict[str, object] = {}
+    totals: list[int | None] = []
+    for label, url, params in (
+        ("comma", V3_AWARDS, {"funder": "BBSRC,EPSRC", "size": "100", "page": "1"}),
+        ("repeated", f"{V3_AWARDS}?funder=BBSRC&funder=EPSRC&size=100&page=1", {}),
+    ):
+        outcome = await context.client.send(
+            f"ukrigtr.comma-facet.raw.{label}",
+            Req(url=url, headers={"Accept": GTR3_ACCEPT}, params=params),
+        )
+        response = outcome.response
+        status = response.status_code if response else None
+        total = (
+            _paging_total(response)
+            if response is not None and status == HTTP_OK
+            else None
+        )
+        details[f"{label}_status"] = status
+        details[f"total_{label}"] = total
+        totals.append(total)
+    comma, repeated = totals
+    if comma is None or repeated is None:
+        return Observation(
+            reproduced=None, details={**details, "problem": "transport_or_status"}
+        )
+    if repeated == 0:
         return Observation(
             reproduced=None,
-            details={"problem": "transport_or_status", "status": status},
+            details={**details, "problem": "repeated_form_matches_nothing"},
         )
-    total = _count(outcome.response)
     return Observation(
-        reproduced=(total == 0),
-        details={
-            "status": outcome.response.status_code,
-            "total_comma_literal": total,
-            "note": "the repeated-parameter form is not expressible in the "
-            "battery request type; the client comparison carries it",
-        },
+        reproduced=abs(comma - repeated) / repeated > EQUAL_COUNT_TOLERANCE,
+        details=details,
     )
 
 
@@ -710,13 +733,14 @@ TARGETED = [
         api="ukrigtr",
         item_ids=["ukrigtr-16"],
         description=(
-            "GTR-3 facet values joined by a comma read as one literal: "
-            "funder=BBSRC,EPSRC matches no awards while repeated parameters "
-            "match a large set."
+            "GTR-3 facet values joined by a comma read as one literal instead "
+            "of OR-ing them: funder=BBSRC,EPSRC answers none or a handful of "
+            "awards while the repeated parameters funder=BBSRC&funder=EPSRC "
+            "answer the union."
         ),
         expected_upstream_defect=(
-            "The natural comma form of an OR filter silently answers zero, "
-            "and the consumer records 'no awards'."
+            "The natural comma form of an OR filter silently answers a much "
+            "smaller set, often none, and the consumer records wrong counts."
         ),
         raw=_comma_facet_raw,
         client=_comma_facet_client,

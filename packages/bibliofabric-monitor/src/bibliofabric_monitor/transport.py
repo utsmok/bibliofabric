@@ -75,10 +75,15 @@ class RecordedResponse:
     url: str
     excerpt: str | None
     _json_cache: Any = field(default=_UNSET, init=False, repr=False)
+    json_repaired: bool = field(default=False, init=False)
 
     def text(self) -> str:
         """Return the body decoded with replacement characters."""
         return self.body.decode("utf-8", "replace")
+
+    def head(self, max_bytes: int = 2048) -> str:
+        """Return at most ``max_bytes`` of the body decoded with replacement."""
+        return self.body[:max_bytes].decode("utf-8", "replace")
 
     def json(self) -> Any:
         """Parse the body as JSON, raising ValueError when it is not JSON.
@@ -86,7 +91,8 @@ class RecordedResponse:
         Raw control characters inside JSON strings are technically illegal
         but occur in real responses; after the strict parse fails, they are
         stripped and the body parsed again. A body that still fails both
-        parses raises ValueError.
+        parses raises ValueError. When the second parse succeeds,
+        ``json_repaired`` is True.
         """
         if self._json_cache is _UNSET:
             try:
@@ -94,6 +100,7 @@ class RecordedResponse:
             except ValueError:
                 stripped = _CONTROL_CHARACTERS.sub("", self.text())
                 self._json_cache = json.loads(stripped)
+                self.json_repaired = True
         return self._json_cache
 
 

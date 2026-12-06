@@ -257,11 +257,7 @@ class Runner:
                 if problem is not None:
                     failed_baselines[name] = f"baseline_{name}_{problem}"
             outcome = await client.send(ref, _with_auth(auth, case.request))
-            record = _record_from(battery, case, outcome, baselines)
-            if failed_baselines and record.transport_problem is None:
-                record = replace(
-                    record, baseline_problem=next(iter(failed_baselines.values()))
-                )
+            record = _record_from(battery, case, outcome, baselines, failed_baselines)
         else:
             outcome = TransportOutcome()
         return _CaseExecution(
@@ -317,6 +313,9 @@ class Runner:
             "na_reason": case.na_reason,
             "notes": case.notes,
         }
+        response = execution.outcome.response
+        if response is not None and response.json_repaired:
+            row["details"]["json_repaired"] = True
         if client_obs is not None and client_obs.note:
             row["client_note"] = client_obs.note
         return row
@@ -402,7 +401,11 @@ def _repair_missing_baselines(
             execution.baselines[name] = candidate
             execution.failed_baselines.pop(name)
             execution.record = _record_from(
-                battery, execution.case, execution.outcome, execution.baselines
+                battery,
+                execution.case,
+                execution.outcome,
+                execution.baselines,
+                execution.failed_baselines,
             )
 
 
@@ -435,6 +438,7 @@ def _record_from(
     case: BatteryCase,
     outcome: TransportOutcome,
     baselines: dict[str, Baseline],
+    failed_baselines: dict[str, str],
 ) -> RawRecord:
     record = RawRecord(
         probe=case.probe,
@@ -449,6 +453,7 @@ def _record_from(
         filtered_count=_baseline_count(baselines, "filtered"),
         first_page_ids=_baseline_ids(baselines, "first_page"),
         last_in_window_ids=_baseline_ids(baselines, "last_in_window_page"),
+        baseline_problems=dict(failed_baselines),
     )
     response = outcome.response
     if response is None:
@@ -469,7 +474,7 @@ def _record_from(
         record,
         status_code=response.status_code,
         content_type=response.headers.get("content-type"),
-        body_head=response.text()[:500] if response.body else None,
+        body_head=response.head()[:500] if response.body else None,
         warnings_text=_warnings_text(response),
         body_error=body_error
         if isinstance(body_error, str) and not _is_marked(body_error)
