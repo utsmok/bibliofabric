@@ -134,9 +134,10 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
 - The `ga:Wellcome Trust` field query, which the grants API documentation
   suggests, answers `HitCount: "0"`, while free-text queries such as
   `malaria` match. The `ga:` field query does not match grants.
-- Grist pages repeat grant records inside a page: a `malaria` page can
-  carry the grant `346897` three times. The client passes records
-  through unchanged.
+- Grist pages no longer repeat grant records inside a page: the `malaria`
+  page answered 25 grant records with no duplicates, and grant `346897`
+  no longer appears three times (checked 2026-12-06). The client passes
+  records through unchanged.
 - A miss on `GET /article/{source}/{id}` does not answer 404: an unknown
   id (`MED:999999999`) answers HTTP 200 with an empty record, and an
   unknown source code (`XXX:123`) answers HTTP 200 with an

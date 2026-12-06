@@ -11,7 +11,11 @@ client, and the upstream documentation does not always state them.
 ## Paging
 
 - The default is numbered paging with `page[number]` and `page[size]`.
-  `page[size]` accepts 1 to 1000; 1001 clamps down to 1000.
+  `page[size]` accepts 1 to 1000; 1001 clamps down to 1000, and the
+  response reports the applied size: `links.next` carries
+  `page[size]=1000` and `meta.totalPages` counts 1000-record pages, while
+  `links.self` echoes the requested value (checked 2026-12-06 with
+  `page[size]=10000`, which answered 1000 records).
 - Numbered paging can only reach the first 10,000 records of a query.
   Beyond that, DataCite answers with the last reachable page again
   (HTTP 200; `page[number]=11` at `page[size]=1000`

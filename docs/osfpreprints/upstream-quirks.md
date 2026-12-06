@@ -48,7 +48,9 @@ always state them.
   total of 0, while every record in the corpus is published.
 - Date filters accept comparison sub-keys:
   `filter[date_created][gte]=2025-01-01`, and likewise `[gt]`, `[lte]`,
-  and `[lt]`. An unparseable date value is silently ignored.
+  and `[lt]`. An unparseable date value answers HTTP 400 with
+  `Value 'notadate' is not valid for a filter on type date.`
+  (checked 2026-12-06); it is no longer silently ignored.
 - `filter[provider]` matches the provider id (`osf`, `psyarxiv`).
 - Not filterable despite the attributes existing: `doi`,
   `is_latest_version`, `date_withdrawn`, `has_coi`, `has_data_links`,

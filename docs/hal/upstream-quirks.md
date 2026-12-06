@@ -15,7 +15,7 @@ This page lists where the HAL API behaves differently from its documentation. Th
 ## Search
 
 - `rows` answers at most 10000 records; a larger value is silently capped, not rejected. The documented default page size is 30.
-- `rows=abc` is silently ignored and the request answers the default page size. Unknown `sort` fields and unknown `fq` field names are also silently ignored.
+- `rows=abc` is silently ignored and the request answers the default page size. Unknown `sort` fields are still silently ignored, but an unknown `fq` field name now matches nothing: `fq=bogusfield_s:x` answered `numFound` 0 where the clean query answered 4,780,368 (checked 2026-12-06).
 - `cursorMark` requires a sort on the unique key; without `sort=docid asc` (or another unique-key sort) the route answers the 200 error envelope. `docid desc` works as well. The client injects `docid asc` for cursor requests without a sort.
 - `nextCursorMark` repeats unchanged once the result set is exhausted; the framework cursor iteration stops on that.
 - Offset paging with `start` works far beyond the documented cursor recommendation (a `start` of 99999 answers normally). The documentation recommends cursors for deep walks, and the client follows that advice in `iterate()`.

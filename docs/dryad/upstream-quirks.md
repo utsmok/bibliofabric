@@ -25,12 +25,13 @@ that page points at `page=2`. A harvest that starts at page 0 and follows
 `next` silently skips one page. bibliofabric.dryad sets the dialect's page
 start to 1.
 
-## per_page above 100 is silently clamped
+## per_page above 100 is clamped, and `count` reports it
 
 The documentation names 100 as the maximum `per_page`. A larger value does
-not fail: the API answers with 100 records and echoes the requested value
-in `_links.self`. bibliofabric.dryad clamps `page_size` to 100 before
-sending.
+not fail: the API answers with 100 records, the response's `count` field
+reports that applied size, and `_links.self` echoes the requested value
+(checked 2026-12-06 with `per_page=500`, which answered `count` 100).
+bibliofabric.dryad clamps `page_size` to 100 before sending.
 
 ## There is no sort, cursor, or field selection
 

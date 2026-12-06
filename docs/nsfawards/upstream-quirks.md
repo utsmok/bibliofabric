@@ -8,7 +8,7 @@ This page lists where the live NSF services behave differently from their docume
 
 ## The v1 award search
 
-- Error bodies arrive with HTTP 200. An invalid parameter answers 200 with `{"response": {"serviceNotification": [{"notificationCode": "AwardAPI-002", ...}]}}`. Unwrapping raises `APIError` instead of returning an empty page, which would look like a legitimate miss.
+- Error bodies arrive with HTTP 200: a rejected request answers `{"response": {"serviceNotification": [{"notificationCode": "...", ...}]}}`, and unwrapping raises `APIError` instead of returning an empty page, which would look like a legitimate miss. The invalid-parameter envelope no longer fires for every bad value: `rpp=abc` answered a normal default page of 25 awards with no `serviceNotification` (checked 2026-12-06).
 - There are two error codes with HTTP 200: `AwardAPI-002` names the invalid parameters, and `AwardAPI-004` is a fatal processing error (for example a malformed date range or an offset window past 10,000). `AwardAPI-001` fires when the request carries no parameter at all; `rpp` alone satisfies the requirement, so a plain `search()` without filters works.
 - The documented `rpp` cap of 25 is stale. The live server accepts larger pages and clamps them silently to 3000: a request with `rpp=10000` echoes `rpp: 3000` in the metadata. The dialect caps `page_size` at 3000 client-side.
 - One query reaches at most 10,000 records. A request whose `offset + rpp` exceeds the window answers the `AwardAPI-004` fatal error body; the last request that fits exactly (for example `offset=9000&rpp=1000`) succeeds. The client checks the window before sending and raises `ConfigurationError`; `iterate()` uses pages of 2500 so the walk ends on a clean boundary.
@@ -16,7 +16,7 @@ This page lists where the live NSF services behave differently from their docume
 - `metadata.totalCount` is display-capped: a broad query reports exactly 10,000 even when more records match. `count()` returns the cap for such queries.
 - `printFields` is documented as "no longer functional"; the client does not wrap field selection.
 - The `sortKey` values have fixed directions: `startDate` sorts descending, every other field ascending. A direction suffix such as `awardTitle:desc` is accepted and ignored.
-- The `id` filter takes one award number. A comma list answers with only the first id, so `batch_get` is disabled.
+- The `id` filter accepts a comma list: `id=2535438,2535115` answered both awards (checked 2026-12-06). The client still disables `batch_get`.
 - An unknown or malformed id in `/v1/awards/{id}.json` answers an empty award list with HTTP 200, not a 404. `get()` raises `NotFoundError`; `exists()` reads the same route because the gateway answers every `HEAD` with 200.
 - `/v1/awards/{id}/projectoutcomes.json` answers the same body as `/v1/awards/{id}.json` today. The outcomes report travels inside the record in `projectOutComesReport`.
 - The person lists (`pi`, `fundsObligated`, `primaryProgram`) arrive as JSON arrays; a scalar string would appear as a one-element list through the `SafeList` coercion.

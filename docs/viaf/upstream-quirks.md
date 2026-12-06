@@ -32,12 +32,15 @@ the client accounts for. All findings were verified live in November 2026.
 - `sortKey` accepts only `holdingscount`. Any other value either errors or
   falls back silently, so the client rejects unknown sort keys before
   sending.
-- An empty result or an unknown index answers HTTP 200 with
-  `numberOfRecords` 0, not an error. Malformed CQL falls back to
-  `serverChoice` silently; no SRU diagnostics element ever appears.
-- A quoted CQL phrase fails differently from a bare term: the search index
-  matches `"tolkien"` as expected, but the client lets you send whatever
-  CQL you build.
+- An empty result answers HTTP 200 with `numberOfRecords` 0. An unknown
+  index answers 200 with `numberOfRecords` 0 and an SRU diagnostics
+  element (`info:srw/diagnostic/1/1`, checked 2026-12-06), so the failure
+  is SRU-standard rather than silent. Malformed CQL still falls back to
+  `serverChoice` without a diagnostic.
+- Quoted and bare CQL phrases now match the same records:
+  `cql.any all "Jane Austen"` and the unquoted spelling both answered 852
+  records (checked 2026-12-06). The client lets you send whatever CQL you
+  build.
 
 ## AutoSuggest
 
@@ -45,10 +48,10 @@ the client accounts for. All findings were verified live in November 2026.
   it answers the HTML site.
 - When no hit matches, the JSON `result` field is `null` rather than an
   empty array; the client maps that to an empty list.
-- The matching is a prefix match on the leading words of a display form:
-  `austen` matches `Austen, Jane, 1775-1817`, while `Austen, Jane` and
-  `"Austen Jane"` answer zero hits. The client sends the query unchanged and
-  does not quote it.
+- The matching answers inverted display forms too: `Austen, Jane` matched
+  the same 10 hits as `austen` (checked 2026-12-06), so matching is no
+  longer a prefix match on the leading words of a display form. The client
+  sends the query unchanged and does not quote it.
 - The answer carries no total and no paging; the list holds at most 10 hits.
   Every unknown key in a hit is an authority-source id
   (`lc`, `dnb`, `bnf`, ...), which the model collects into `source_ids`.

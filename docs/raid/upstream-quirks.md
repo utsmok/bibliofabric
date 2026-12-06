@@ -29,10 +29,10 @@ Every paged response carries a `sources` block with `generatedAt`,
 `included` (each agency and its `harvestedAt`), `unavailable`, and
 `syncFrom`. bibliofabric.raid surfaces the block as `page.meta["sources"]`.
 
-The embargo rule is one-way, so a record's `access.embargoExpiry` stays
-visible on records whose embargo ended; the live dataset carried it on 86
-of 635 records while every record answered with the open-access type
-`c_abf2`.
+The stale `access.embargoExpiry` values are gone: on 2026-12-06 none of
+the records served by a 300-record scan carried an expiry while answering
+the open-access type `c_abf2` (when the page was written, the live dataset
+still carried it on 86 of 635 records).
 
 ## Routing
 
@@ -136,4 +136,5 @@ RAiD routes use. Entries carry exactly `id`, `name`, and
 collected. Service point ids are allocated in blocks per agency, but
 agencies on releases that predate the allocation were numbered from
 20000000 and can share an id with another agency, so an id identifies
-its agency only on records that carry the allocation.
+its agency only on records that carry the allocation. On 2026-12-06 none
+of the 33 service points shared an id.

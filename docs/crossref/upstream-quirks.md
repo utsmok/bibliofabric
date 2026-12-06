@@ -10,15 +10,15 @@ Behavior of the live API that shapes how the client works.
 
 - `filter=doi:a|b` returns zero results. The supported OR form is repeated keys: `filter=doi:a,doi:b`. Batch lookups use that form.
 - Crossref has no publisher filter. Scope by `prefix`, `member`, or `ror-id` instead.
-- The `location` filter on `/funders` returns zero results for every value, including `Netherlands`, while plain queries match. Funder search with a query works.
-- The `/licenses` route ignores `query` and reports a total of 0 for every query; the plain list serves about 30,000 entries.
+- The `location` filter on `/funders` answers HTTP 400, not a silent zero result set (checked 2026-12-06). Funder search with a query works.
+- The `/licenses` route answers `query` again: `query=creative commons` matched 473 entries and the plain list about 30,000, both HTTP 200 (checked 2026-12-06).
 - Unknown query parameters are rejected with 400, not ignored. The client sends only `rows`, `offset`, `query`, `filter`, `sort`, `order`, `select`, `cursor`, and `mailto`, and rejects per-route unsupported ones client-side.
 
 ## Paging
 
 - There is no `page` parameter. Paging is `offset` plus `rows`, with `offset + rows <= 10000` and `rows <= 1000`. `search()` raises `ConfigurationError` before sending a request past the cap.
 - Deep paging uses `cursor` on `/works` and scoped `*/works` routes; non-works list routes (`/journals`, `/funders`, `/members`, `/licenses`) reject `cursor` with 400 and use offset paging instead. Cursor exhaustion is implicit: the last non-empty page still returns a `next-cursor`; only the following request returns empty `items`.
-- Cursor requests reject the `issued` and `published*` sorts with a `sort-criteria-incompatible-with-cursor` 400 (since 2026-08-24). Cursor result sets are no longer stable under index-date windows, so incremental sync should prefer `from-created-date` / `until-created-date` windows over `from-index-date`.
+- Cursor requests reject the `issued` and `published*` sorts with a `sort-criteria-incompatible-with-cursor` 400 (since 2026-08-24). Repeated cursor walks of one index-date window return identical ordered results (checked 2026-12-06 over 500- and 1,000-record windows), so incremental sync can use `from-index-date` windows.
 - `sample` caps at 100 and cannot combine with `rows` or `offset`; `sample()` handles both.
 - The API serves both `https://api.crossref.org` and `https://api.crossref.org/v1` with identical payloads; bibliofabric.crossref pins `/v1`.
 

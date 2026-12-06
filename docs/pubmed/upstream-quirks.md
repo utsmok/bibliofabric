@@ -16,11 +16,11 @@ Facts below are verified against the live API.
   an empty `idlist`. `client.ids.count()` uses it.
 - `retstart` beyond the hit count answers an empty `idlist` and echoes
   `retmax` as `0`. The iterator stops on the empty page.
-- PubMed can retrieve only the first 10,000 records of a query. Past
-  `retstart` 9998, esearch can answer an `esearchresult.ERROR` whose text
-  carries a raw control character, which makes the JSON body unparseable;
-  the client then raises `APIError`. Iterating more than 10,000 records of
-  one query therefore fails instead of wrapping around.
+- PubMed can retrieve only the first 9,999 records of a query. Past
+  `retstart` 9998, esearch answers an `esearchresult.ERROR` naming the
+  9,999-record limit; the body is valid JSON again and no longer carries a
+  raw control character (checked 2026-12-06). Iterating past the cap
+  therefore stops on the error instead of wrapping around.
 - A JSON body sent by POST is ignored: the answer is the XML `Empty term`
   error document. The E-utilities read POST bodies only as
   `application/x-www-form-urlencoded`, so the client sends every search as

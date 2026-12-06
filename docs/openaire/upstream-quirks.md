@@ -78,9 +78,9 @@ request.
 
 ## The `funder` project filter needs the full id form
 
-`filter=funder:EC` answers zero rows for quantum projects,
-while `filter=funder_short_name:EC` answers 1,720. The `funder` field
-matches the full grant identifier form; use `funder_short_name` for the
+`filter=funder:EC` answers HTTP 400 with `Unknown filter field: 'funder'`
+(checked 2026-12-06), while `filter=funder_short_name:EC` matches. The
+`funder` field is no longer a valid filter; use `funder_short_name` for the
 short name of a funder such as the European Commission.
 
 ## The V4 datasources `type` and `jurisdiction` filters return zero rows
