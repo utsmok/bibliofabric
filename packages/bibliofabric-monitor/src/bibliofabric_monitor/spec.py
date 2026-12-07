@@ -262,9 +262,10 @@ def case_offset(case: BatteryCase) -> int | None:
     names double as date or filter parameters (``from``, ``start``, ``f``),
     so a candidate whose value is not an integer is skipped and the next
     candidate decides; a date value never reads as an offset.
+    An integer ``continue`` is an offset too, as MediaWiki search uses it.
     """
     params = case.request.params
-    for key in ("offset", "start", "f", "from", "retstart"):
+    for key in ("offset", "start", "f", "from", "retstart", "continue"):
         if key in params:
             offset = _parse_int(params.get(key))
             if offset is not None:

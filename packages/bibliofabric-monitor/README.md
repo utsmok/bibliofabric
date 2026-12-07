@@ -61,7 +61,9 @@ Each included API runs the same six probes.
 - **P4** pages past the documented window. At least 50 percent overlap
   with the first page is wrap; with the last in-window page is repeat; an
   empty answer whose reported total still exceeds the offset is
-  empty_past_window; new IDs is HONORED.
+  empty_past_window; new IDs is HONORED. An empty answer that reports no
+  total is INCONCLUSIVE: nothing shows whether the page lay past the end of
+  the result set or past a silent cap.
 - **P5** looks up a syntactically valid nonexistent ID on a by-ID route.
   A 2xx empty or null answer with no error is SILENT empty_lookup.
 - **P6** reads the quota headers of an ordinary 200. Descriptive only.

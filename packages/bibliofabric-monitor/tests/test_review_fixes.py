@@ -231,6 +231,53 @@ def test_p4_without_ids_or_total_is_inconclusive() -> None:
     assert result.reason == "p4_no_ids_no_total"
 
 
+def test_p4_empty_page_whose_count_is_its_length_is_inconclusive() -> None:
+    """wikidata.battery.P4: the body reports no total, so the count is the page length.
+
+    The stored row read that length, 0, as a reported total and called the
+    deep offset honoured.
+    """
+    result = classify_raw(
+        record(
+            Probe.P4,
+            status_code=200,
+            count=0,
+            first_page_ids=["Q1", "Q2"],
+            last_in_window_ids=["Q9981", "Q9982"],
+        )
+    )
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "p4_no_ids_no_total"
+
+
+def test_p4_empty_page_with_total_and_unknown_offset_is_inconclusive() -> None:
+    """Without the offset nothing says whether the reported total reaches past it."""
+    result = classify_raw(record(Probe.P4, status_code=200, count=311))
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "p4_no_ids_no_offset"
+
+
+def test_p4_empty_page_with_total_below_the_offset_is_honoured() -> None:
+    """A reported total below the offset proves that the page lay past the end."""
+    result = classify_raw(record(Probe.P4, status_code=200, count=311, offset=10000))
+    assert result.outcome is RawOutcome.HONORED
+
+
+def test_p4_new_records_beyond_the_window_are_honoured() -> None:
+    """The positive path: records that neither baseline holds are new."""
+    result = classify_raw(
+        record(
+            Probe.P4,
+            status_code=200,
+            ids=["n1", "n2"],
+            first_page_ids=["a", "b"],
+            last_in_window_ids=["x", "y"],
+            offset=10000,
+        )
+    )
+    assert result.outcome is RawOutcome.HONORED
+
+
 def test_p4_failed_baseline_is_inconclusive_with_that_reason() -> None:
     """A failed baseline leaves the deep page undecided when nothing else shows a failure."""
     present = {

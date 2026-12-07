@@ -452,14 +452,23 @@ def _warnings_mention_clamp(record: RawRecord) -> bool:
 
 def _classify_p4(record: RawRecord) -> Classification:
     if not record.ids:
+        # A count of 0 on an empty page is the page length, not a reported
+        # total, and a reported total of 0 would mean the baselines were
+        # empty as well.
         total = record.count
-        if total is None:
+        if not total:
             return Classification(
                 RawOutcome.INCONCLUSIVE,
                 reason="p4_no_ids_no_total",
-                details={"offset": record.offset},
+                details={"offset": record.offset, "reported_total": total},
             )
-        if record.offset is not None and total > record.offset:
+        if record.offset is None:
+            return Classification(
+                RawOutcome.INCONCLUSIVE,
+                reason="p4_no_ids_no_offset",
+                details={"reported_total": total},
+            )
+        if total > record.offset:
             return Classification(
                 RawOutcome.SILENT,
                 SilentKind.EMPTY_PAST_WINDOW,

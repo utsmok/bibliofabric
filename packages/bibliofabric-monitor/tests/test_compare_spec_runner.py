@@ -78,6 +78,8 @@ def test_case_offset_supports_diverse_pagination_styles() -> None:
         ({"page": "2", "pageSize": "50"}, None, 50),
         ({"p": "501", "s": "10"}, None, 5000),
         ({}, {"offset": 9980, "limit": 20}, 9980),
+        ({"continue": "10000"}, None, 10000),
+        ({"continue": '{"offset": 1}'}, None, None),
     ]
     for params, json_body, expected in cases:
         case = BatteryCase(
