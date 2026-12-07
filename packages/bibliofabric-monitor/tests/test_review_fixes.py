@@ -356,7 +356,7 @@ def test_wikidata_warning_is_signalled_clamp() -> None:
 
 
 def test_rate_limit_warning_is_not_a_clamp_disclosure() -> None:
-    """A rate-limit warning carries "limit" but names throughput, not a clamp."""
+    """A rate-limit warning carries "limit" and the requested number, not a clamp."""
     result = classify_raw(
         record(
             Probe.P3,
@@ -365,11 +365,50 @@ def test_rate_limit_warning_is_not_a_clamp_disclosure() -> None:
             returned_count=50,
             requested_size=500,
             documented_max=50,
-            warnings_text="rate limit: 1500 requests per hour",
+            warnings_text="rate limit: 500 requests per hour",
         )
     )
     assert result.outcome is RawOutcome.SILENT
     assert result.silent_kind is SilentKind.CLAMP
+
+
+def test_quota_warning_is_not_a_clamp_disclosure() -> None:
+    """Throughput texts name "limit" and a requested number but no page size."""
+    for text in (
+        "Too Many Requests: limit 1000 per day",
+        "You have used 500 of your 500 limit",
+    ):
+        rec = record(
+            Probe.P3,
+            status_code=200,
+            count=500,
+            returned_count=500,
+            requested_size=1000,
+            documented_max=500,
+            warnings_text=text,
+        )
+        assert not _warnings_mention_clamp(rec), text
+        assert classify_raw(rec).outcome is RawOutcome.SILENT
+
+
+def test_clamp_wording_without_size_words_is_a_disclosure() -> None:
+    """A disclosure may say "treated as" or "truncated" instead of size or max."""
+    for text in (
+        "per_page must be between 1 and 200. Your request for 500 was treated as 200",
+        "results truncated to 200",
+    ):
+        result = classify_raw(
+            record(
+                Probe.P3,
+                status_code=200,
+                count=200,
+                returned_count=200,
+                requested_size=500,
+                documented_max=200,
+                warnings_text=text,
+            )
+        )
+        assert result.outcome is RawOutcome.SIGNALLED_CLAMP, text
 
 
 def test_missing_requested_size_is_not_a_clamp_disclosure() -> None:

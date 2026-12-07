@@ -408,9 +408,22 @@ def _classify_p3(record: RawRecord) -> Classification:
 
 
 #: A warning counts as a clamp disclosure only when its text names a size
-#: context; rate-limit texts carry "limit" but mean throughput, not page
-#: size, so their markers are stripped before the context test.
-_RATE_LIMIT_MARKERS = ("rate limit", "rate_limit", "ratelimit")
+#: context and no throughput quota: rate-limit and quota texts carry "limit"
+#: and the requested number but say nothing about the page size.
+_THROUGHPUT_MARKERS = (
+    "rate limit",
+    "rate_limit",
+    "ratelimit",
+    "too many requests",
+    "per hour",
+    "per day",
+    "per minute",
+    "per second",
+    "quota",
+    "throttl",
+    "have used",
+    "remaining",
+)
 _SIZE_CONTEXT_WORDS = (
     "parameter",
     "max",
@@ -420,6 +433,9 @@ _SIZE_CONTEXT_WORDS = (
     "clamped",
     "restricted",
     "at most",
+    "treated as",
+    "must be between",
+    "truncated",
 )
 
 
@@ -428,9 +444,10 @@ def _warnings_mention_clamp(record: RawRecord) -> bool:
 
     The text must contain the requested size or the documented maximum as a
     whole number (``"50"`` inside ``"1500"`` does not count) and must name a
-    size context: one of the words parameter, max, size, limit, capped,
-    clamped, restricted, at most. Rate-limit wording is stripped first, so
-    "rate limit: 1500 requests per hour" is not a disclosure.
+    size context: one of parameter, max, size, limit, capped, clamped,
+    restricted, at most, treated as, must be between, truncated. A text that
+    names a throughput quota (a rate limit, too many requests, per hour, per
+    day, a quota, throttling, used, remaining) is never a disclosure.
     """
     text = record.warnings_text
     if not text:
@@ -445,8 +462,8 @@ def _warnings_mention_clamp(record: RawRecord) -> bool:
     ):
         return False
     lowered = text.lower()
-    for marker in _RATE_LIMIT_MARKERS:
-        lowered = lowered.replace(marker, "")
+    if any(marker in lowered for marker in _THROUGHPUT_MARKERS):
+        return False
     return any(word in lowered for word in _SIZE_CONTEXT_WORDS)
 
 
