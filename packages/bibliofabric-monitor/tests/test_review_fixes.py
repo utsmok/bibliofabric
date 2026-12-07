@@ -11,7 +11,7 @@ responses have the same sha256, so one fixture serves both).
 
 import asyncio
 import json
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -539,11 +539,14 @@ def _member_body(ids: list[str], total: int) -> bytes:
 
 def _lobidgnd_context(first: RecordedResponse, deep: RecordedResponse) -> ProbeContext:
     return ProbeContext(
-        client=_StubClient(
-            {
-                "lobidgnd.deep-offset-wrap.first": first,
-                "lobidgnd.deep-offset-wrap.deep": deep,
-            }
+        client=cast(
+            RecordingClient,
+            _StubClient(
+                {
+                    "lobidgnd.deep-offset-wrap.first": first,
+                    "lobidgnd.deep-offset-wrap.deep": deep,
+                }
+            ),
         ),
         credentials={},
         api="lobidgnd",
@@ -614,11 +617,14 @@ def test_comma_facet_compares_against_the_repeated_form() -> None:
             return _response(json.dumps(envelope).encode())
 
         return ProbeContext(
-            client=_RecordingStub(
-                {
-                    "ukrigtr.comma-facet.raw.comma": body(comma_total),
-                    "ukrigtr.comma-facet.raw.repeated": body(repeated_total),
-                }
+            client=cast(
+                RecordingClient,
+                _RecordingStub(
+                    {
+                        "ukrigtr.comma-facet.raw.comma": body(comma_total),
+                        "ukrigtr.comma-facet.raw.repeated": body(repeated_total),
+                    }
+                ),
             ),
             credentials={},
             api="ukrigtr",
