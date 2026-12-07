@@ -1,6 +1,6 @@
 [project]
 name = "bibliofabric"
-version = "0.12.1"
+version = "0.13.0"
 description = "Typed async and sync clients for scholarly infrastructure APIs: OpenAlex, OpenAIRE, Crossref, ROR, Zenodo, DataCite, and more, on one shared core"
 readme = "README.md"
 authors = [
