@@ -159,7 +159,7 @@ def twinned_files(
 # Core framework classes that client units reference; the suffix rule derives
 # their twins like every other class, but client units list only their own
 # sources, so the core names are added here explicitly.
-CORE_CLASS_NAMES = ("BaseApiClient", "OaiPmhResource", "Resource")
+CORE_CLASS_NAMES = ("BaseApiClient", "OaiPmhResource", "Resource", "ZenodoClient")
 
 
 def sync_name(name: str) -> str:

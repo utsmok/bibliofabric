@@ -466,3 +466,16 @@ lookups, subject pages, and the covers service.
 | The "search inside" full-text API | A separate index with snippet results and no metadata fields; it answers a different question than catalog search. | A request for full-text snippet search. |
 | Reading-log, ratings, notes, and lists routes | Patron-account reads and all write routes are out of scope for every client. | A decision to cover patron-account reads. |
 | Recent changes and admin routes | Maintenance and administrative surfaces, out of scope. | A request with a concrete use case. |
+
+## OpenAPC (`bibliofabric.openapc`)
+
+The client reads the versioned release archive that OpenAPC publishes on
+Zenodo: the release list of the record family, the newest or a pinned
+release, the release zip download, and the five harvest CSVs as bytes or
+row iterators.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The per-institution CSVs in `data/` | Hundreds of contributor files with unstable names; the harvest reads only the five aggregate CSVs. | A concrete use for the contributor files. |
+| Cleaning and typing of the cells | OpenAPC writes `NA`, `TRUE`/`FALSE`, and mixed decimal formats; coercion stays with the consumer so its behaviour cannot drift. | A typed-model request from a second consumer. |
+| Writes | OpenAPC accepts submissions on GitHub, not through Zenodo. | An upstream ingest API. |

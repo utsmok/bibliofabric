@@ -77,6 +77,7 @@ that holds it, and the client's quick start says what the key changes.
 | [NASA ADS](https://utsmok.github.io/bibliofabric/nasads/) | `bibliofabric.nasads` | Solr search over the astronomy and physics literature with bibcode bigquery, query tokenization, and BibTeX, AASTeX, RIS, and XML exports | token required, `NASADS_API_TOKEN` |
 | [BASE](https://utsmok.github.io/bibliofabric/base/) | `bibliofabric.base` | documents by SOLR query with facets, field projection, and offset paging, plus the repository directory and per-repository profiles | IP whitelist or `BASE_API_KEY` |
 | [Open Library](https://utsmok.github.io/bibliofabric/openlibrary/) | `bibliofabric.openlibrary` | works, editions, authors, and subjects with search, ISBN lookups, subject pages, and cover URLs and downloads | none, `OPENLIBRARY_MAILTO` for the faster tier |
+| [OpenAPC](https://utsmok.github.io/bibliofabric/openapc/) | `bibliofabric.openapc` | versioned release archive on Zenodo: release list, pins, downloads, and the five harvest CSVs | none |
 
 ## What every client does the same way
 

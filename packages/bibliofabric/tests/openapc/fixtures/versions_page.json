@@ -1,0 +1,211 @@
+{
+  "hits": {
+    "total": 970,
+    "hits": [
+      {
+        "created": "2026-12-09T16:13:51.437665+00:00",
+        "modified": "2026-12-09T16:13:51.607854+00:00",
+        "id": 25017716,
+        "conceptrecid": "6883472",
+        "doi": "10.5281/zenodo.25017716",
+        "conceptdoi": "10.5281/zenodo.6883472",
+        "doi_url": "https://doi.org/10.5281/zenodo.25017716",
+        "metadata": {
+          "title": "OpenAPC/openapc-de: TUHH APC + TA data 2025",
+          "doi": "10.5281/zenodo.25017716",
+          "publication_date": "2026-12-09",
+          "description": "<p>Trimmed description.</p>",
+          "access_right": "open",
+          "creators": [
+            {
+              "name": "Christoph Broschinski",
+              "affiliation": "Bielefeld University Library"
+            },
+            {
+              "name": "jbartlewski",
+              "affiliation": "Bielefeld University Library"
+            }
+          ],
+          "related_identifiers": [
+            {
+              "identifier": "https://github.com/OpenAPC/openapc-de/tree/v5.17.2-1-0",
+              "relation": "isSupplementTo",
+              "resource_type": "software",
+              "scheme": "url"
+            }
+          ],
+          "version": "v5.17.2-1-0",
+          "custom": {
+            "code:codeRepository": "https://github.com/OpenAPC/openapc-de"
+          },
+          "resource_type": {
+            "title": "Software",
+            "type": "software"
+          },
+          "relations": {
+            "version": [
+              {
+                "index": 968,
+                "is_last": true,
+                "parent": {
+                  "pid_type": "recid",
+                  "pid_value": "6883472"
+                }
+              }
+            ]
+          },
+          "contributors": [],
+          "keywords": [],
+          "dates": [],
+          "communities": []
+        },
+        "title": "OpenAPC/openapc-de: TUHH APC + TA data 2025",
+        "links": {
+          "self": "https://zenodo.org/api/records/25017716",
+          "self_html": "https://zenodo.org/records/25017716",
+          "files": "https://zenodo.org/api/records/25017716/files",
+          "latest": "https://zenodo.org/api/records/25017716/versions/latest",
+          "latest_html": "https://zenodo.org/records/25017716/latest",
+          "versions": "https://zenodo.org/api/records/25017716/versions"
+        },
+        "updated": "2026-12-09T16:13:51.607854+00:00",
+        "recid": "25017716",
+        "revision": 4,
+        "files": [
+          {
+            "id": "d8d876d4-4e47-4f09-91ea-a8cc9b3e0386",
+            "key": "OpenAPC/openapc-de-v5.17.2-1-0.zip",
+            "size": 119704514,
+            "checksum": "md5:8c6f8e2ed7e377629313b76b2a88b458",
+            "links": {
+              "self": "https://zenodo.org/api/records/25017716/files/OpenAPC/openapc-de-v5.17.2-1-0.zip/content"
+            }
+          }
+        ],
+        "swh": null,
+        "owners": [
+          {
+            "id": "143065"
+          }
+        ],
+        "status": "published",
+        "stats": {
+          "downloads": 10,
+          "unique_downloads": 8,
+          "views": 20,
+          "unique_views": 15,
+          "version_downloads": 10,
+          "version_unique_downloads": 8,
+          "version_views": 20,
+          "version_unique_views": 15
+        },
+        "state": "done",
+        "submitted": true
+      },
+      {
+        "created": "2026-12-08T15:28:15.465699+00:00",
+        "modified": "2026-12-08T15:28:15.659769+00:00",
+        "id": 24979400,
+        "conceptrecid": "6883472",
+        "doi": "10.5281/zenodo.24979400",
+        "conceptdoi": "10.5281/zenodo.6883472",
+        "doi_url": "https://doi.org/10.5281/zenodo.24979400",
+        "metadata": {
+          "title": "OpenAPC/openapc-de: Couperin data",
+          "doi": "10.5281/zenodo.24979400",
+          "publication_date": "2026-12-08",
+          "description": "<p>Trimmed description.</p>",
+          "access_right": "open",
+          "creators": [
+            {
+              "name": "Christoph Broschinski",
+              "affiliation": "Bielefeld University Library"
+            },
+            {
+              "name": "jbartlewski",
+              "affiliation": "Bielefeld University Library"
+            }
+          ],
+          "related_identifiers": [
+            {
+              "identifier": "https://github.com/OpenAPC/openapc-de/tree/v5.17.1-0-0",
+              "relation": "isSupplementTo",
+              "resource_type": "software",
+              "scheme": "url"
+            }
+          ],
+          "version": "v5.17.1-0-0",
+          "custom": {
+            "code:codeRepository": "https://github.com/OpenAPC/openapc-de"
+          },
+          "resource_type": {
+            "title": "Software",
+            "type": "software"
+          },
+          "relations": {
+            "version": [
+              {
+                "index": 967,
+                "is_last": false,
+                "parent": {
+                  "pid_type": "recid",
+                  "pid_value": "6883472"
+                }
+              }
+            ]
+          },
+          "contributors": [],
+          "keywords": [],
+          "dates": [],
+          "communities": []
+        },
+        "title": "OpenAPC/openapc-de: Couperin data",
+        "links": {
+          "self": "https://zenodo.org/api/records/24979400",
+          "self_html": "https://zenodo.org/records/24979400",
+          "files": "https://zenodo.org/api/records/24979400/files",
+          "latest": "https://zenodo.org/api/records/24979400/versions/latest",
+          "latest_html": "https://zenodo.org/records/24979400/latest",
+          "versions": "https://zenodo.org/api/records/24979400/versions"
+        },
+        "updated": "2026-12-08T15:28:15.659769+00:00",
+        "recid": "24979400",
+        "revision": 4,
+        "files": [
+          {
+            "id": "1c776aa8-300b-486c-b74c-ab077d06536d",
+            "key": "OpenAPC/openapc-de-v5.17.1-0-0.zip",
+            "size": 119604445,
+            "checksum": "md5:a3ae80793e300c56ec833a1a213aae85",
+            "links": {
+              "self": "https://zenodo.org/api/records/24979400/files/OpenAPC/openapc-de-v5.17.1-0-0.zip/content"
+            }
+          }
+        ],
+        "swh": null,
+        "owners": [
+          {
+            "id": "143065"
+          }
+        ],
+        "status": "published",
+        "stats": {
+          "downloads": 10,
+          "unique_downloads": 8,
+          "views": 20,
+          "unique_views": 15,
+          "version_downloads": 10,
+          "version_unique_downloads": 8,
+          "version_views": 20,
+          "version_unique_views": 15
+        },
+        "state": "done",
+        "submitted": true
+      }
+    ]
+  },
+  "links": {
+    "self": "https://zenodo.org/api/records/24979400/versions?page=1&size=25&sort=version",
+    "next": "https://zenodo.org/api/records/24979400/versions?page=2&size=25&sort=version"
+  }
+}

@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- OpenAPC: a new `bibliofabric.openapc` client reads the versioned release
+  archive on Zenodo (concept record 6883472). `releases.latest()`,
+  `releases.list()`, and `releases.resolve(version=, record_id=)` return
+  releases with version, date, and record id; `files.download_archive()`
+  streams the release zip through the Zenodo client; `open_archive()` reads
+  the five harvest CSVs (`apc_de`, `transformative_agreements`, `contracts`,
+  `additional_costs`, `bpc`) as raw bytes or row iterators keyed by the
+  `master`-branch headers, one CSV at a time. Sync twins ship along.
+
 ## [0.14.0] - 2026-12-09
 
 ### Added

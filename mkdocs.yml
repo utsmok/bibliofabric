@@ -330,6 +330,10 @@ nav:
           - Covers: openlibrary/covers.md
           - Upstream quirks: openlibrary/upstream-quirks.md
           - API reference: openlibrary/reference.md
+      - OpenAPC:
+          - Quick start: openapc/index.md
+          - Upstream quirks: openapc/upstream-quirks.md
+          - API reference: openapc/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

@@ -61,6 +61,7 @@ leaves out.
 | NASA ADS | `bibliofabric.nasads` | Solr search with cursor paging, bibcode bigquery, query tokenization, and BibTeX, AASTeX, RIS, and XML exports; no live check ran | [API documentation](https://adsabs.github.io/help/api/) |
 | BASE | `bibliofabric.base` | SOLR document search with facets, field projection, and offset paging, record lookup by `dcdocid`, and the repository directory with per-repository profiles; no live check ran | [Developer documentation](https://www.base-search.net/about/en/about_develop.php) |
 | Open Library | `bibliofabric.openlibrary` | Work, edition, author, and subject records, the works, authors, and subjects search index, ISBN lookups, subject pages, and cover URL builders with downloads | [Developer documentation](https://openlibrary.org/developers/api) |
+| OpenAPC | `bibliofabric.openapc` | The release list of the Zenodo record family, the newest or a pinned release, release archive downloads, and the five harvest CSVs (APC, TA, contracts, additional costs, BPC) as bytes or rows | [Zenodo REST API](https://developers.zenodo.org/) |
 
 ## Naming
 
@@ -120,3 +121,4 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [NASA ADS](../nasads/index.md): [upstream quirks](../nasads/upstream-quirks.md), [API reference](../nasads/reference.md)
 - [BASE](../base/index.md): [upstream quirks](../base/upstream-quirks.md), [API reference](../base/reference.md)
 - [Open Library](../openlibrary/index.md): [upstream quirks](../openlibrary/upstream-quirks.md), [API reference](../openlibrary/reference.md)
+- [OpenAPC](../openapc/index.md): [upstream quirks](../openapc/upstream-quirks.md), [API reference](../openapc/reference.md)

@@ -117,6 +117,7 @@ Forty-five clients ship in the package:
 |`nasads`|`NasAds`|`NASADS_`|NASA ADS|
 |`base`|`Base`|`BASE_`|BASE Search Interface|
 |`openlibrary`|`OpenLibrary`|`OPENLIBRARY_`|Open Library|
+|`openapc`|`Openapc`|`OPENAPC_`|OpenAPC release archive on Zenodo|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

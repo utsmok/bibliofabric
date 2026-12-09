@@ -382,3 +382,9 @@ this page.
 |---|---|---|
 | `quickstart.py` | One work record, a filtered work search, an author search with the works of that author, an ISBN lookup, a subject page, and a cover URL | None |
 | `sync_quickstart.py` | The same calls with the generated sync client | None |
+
+## OpenAPC
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `releases.py` | The newest releases, a pinned release, and — with `--zip PATH` — the downloaded archive with one row count per CSV entity | None |
