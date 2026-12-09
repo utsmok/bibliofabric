@@ -21,10 +21,11 @@ async def test_filter_expression_from_model(httpx_mock, client):
         ResearchProductsFilters(
             ids_doi="10.1234/abc",
             type="publication",
-            subjects=["chemistry", "biology"],
+            subjects_subject_value=["chemistry", "biology"],
             is_green=True,
-            impact_citation_count=">100",
-            oa_color="!gold",
+            indicators_citation_impact_citation_count=">100",
+            open_access_color="!gold",
+            organizations_id="10.13039/501100001871",
         )
     )
     request = httpx_mock.get_request()
@@ -33,18 +34,19 @@ async def test_filter_expression_from_model(httpx_mock, client):
     assert parts == {
         "ids.doi:10.1234/abc",
         "type:publication",
-        "subjects:chemistry|biology",
-        "is_green:true",
-        "impact.citation_count:>100",
-        "oa_color:!gold",
+        "subjects.subject.value:chemistry|biology",
+        "isGreen:true",
+        "indicators.citationImpact.citationCount:>100",
+        "openAccessColor:!gold",
+        "organizations.id:10.13039/501100001871",
     }
 
 
 async def test_filter_expression_from_dict(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("rp_page.json")))
-    await client.research_products.search({"type": "dataset", "language": "!ger"})
+    await client.research_products.search({"type": "dataset", "language.label": "!ger"})
     parts = set(params_of(httpx_mock.get_request())["filter"].split(","))
-    assert parts == {"type:dataset", "language:!ger"}
+    assert parts == {"type:dataset", "language.label:!ger"}
 
 
 async def test_query_sort_select_and_paging_params(httpx_mock, client):
@@ -58,7 +60,7 @@ async def test_query_sort_select_and_paging_params(httpx_mock, client):
     )
     params = params_of(httpx_mock.get_request())
     assert params["search"] == "quantum dots"
-    assert params["sort"] == "citation_count:desc"
+    assert params["sort"] == "citationCount:desc"
     assert params["select"] == "id,mainTitle,publicationDate"
     assert params["page_size"] == "50"
     assert params["page"] == "2"
@@ -78,9 +80,21 @@ async def test_invalid_sort_direction_rejected(httpx_mock, client):
 
 async def test_project_filter_aliases_and_status(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("projects_page.json")))
-    await client.projects.search(ProjectsFilters(funder="EC", project_status="ongoing"))
+    await client.projects.search(
+        ProjectsFilters(
+            funder="EC",
+            funding_funder_shortname="NWO",
+            project_status="ongoing",
+            start_year=[2023, 2024],
+        )
+    )
     parts = set(params_of(httpx_mock.get_request())["filter"].split(","))
-    assert parts == {"funder:EC", "project_status:ongoing"}
+    assert parts == {
+        "funder:EC",
+        "funding.funder.shortname:NWO",
+        "projectStatus:ongoing",
+        "startYear:2023|2024",
+    }
 
 
 async def test_count_sends_minimal_page(httpx_mock, client):
@@ -119,7 +133,7 @@ async def test_empty_filter_model_and_empty_list_omitted(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("rp_page.json")))
     httpx_mock.add_response(**json_response(load("rp_page.json")))
     await client.research_products.search(ResearchProductsFilters())
-    await client.research_products.search(ResearchProductsFilters(subjects=[]))
+    await client.research_products.search(ResearchProductsFilters(type=[]))
     for req in httpx_mock.get_requests():
         assert "filter" not in params_of(req)
 
@@ -140,7 +154,7 @@ async def test_filter_widened_types_dates_ints_or_not(httpx_mock, client):
         ResearchProductsFilters(
             type=["publication", "dataset"],
             from_publication_date=date(2024, 1, 15),
-            impact_citation_count=10,
+            indicators_citation_impact_citation_count=10,
         )
     )
     await client.projects.search(
@@ -149,11 +163,11 @@ async def test_filter_widened_types_dates_ints_or_not(httpx_mock, client):
     rp_parts = set(params_of(httpx_mock.get_requests()[0])["filter"].split(","))
     assert rp_parts == {
         "type:publication|dataset",
-        "from_publication_date:2024-01-15",
-        "impact.citation_count:10",
+        "fromPublicationDate:2024-01-15",
+        "indicators.citationImpact.citationCount:10",
     }
     pr_parts = set(params_of(httpx_mock.get_requests()[1])["filter"].split(","))
-    assert pr_parts == {"project_status:!completed", "start_year:2023|2024"}
+    assert pr_parts == {"projectStatus:!completed", "startYear:2023|2024"}
 
 
 async def test_sort_whitespace_and_empty_handling(httpx_mock, client):
@@ -161,7 +175,7 @@ async def test_sort_whitespace_and_empty_handling(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("rp_page.json")))
     await client.research_products.search(sort=" citation_count : DESC ")
     await client.research_products.search(sort=" , ")
-    assert params_of(httpx_mock.get_requests()[0])["sort"] == "citation_count:desc"
+    assert params_of(httpx_mock.get_requests()[0])["sort"] == "citationCount:desc"
     assert "sort" not in params_of(httpx_mock.get_requests()[1])
 
 

@@ -49,15 +49,17 @@ Each set field of `ResearchProductsFilters` becomes one `field:value` entry. A l
 from bibliofabric.openaire import ResearchProductsFilters
 
 filters = ResearchProductsFilters(
-    subjects=["chemistry", "biology"],  # subjects:chemistry|biology
-    impact_citation_count=">100",  # impact.citation_count:>100
-    oa_color="!gold",  # oa_color:!gold
-    from_publication_date="2024-01-01",
+    subjects_subject_value=["chemistry", "biology"],
+    # subjects.subject.value:chemistry|biology
+    indicators_citation_impact_citation_count=">100",
+    # indicators.citationImpact.citationCount:>100
+    open_access_color="!gold",  # openAccessColor:!gold
+    from_publication_date="2024-01-01",  # fromPublicationDate:2024-01-01
 )
 page = await client.research_products.search(filters, page_size=5)
 ```
 
-Dotted aliases mirror the API field names: `ids_doi` sends `ids.doi`, `authorships_author_orcid` sends `authorships.author.orcid`. Plain dictionaries work the same way, so `search({"type": "dataset", "language": "!ger"})` is equivalent. The [filter models](../reference.md#filters) list every field.
+Python names are the wire names lower-snake-cased: dots and camelCase humps become underscores, so `funding_funder_shortname` sends `funding.funder.shortname` and `authors_pid_id_orcid` sends `authors.pid.id.orcid` (the one exception is `default_search`, because `default` is a Python keyword). Plain dictionaries work the same way and carry the wire names themselves, so `search({"type": "dataset", "language.label": "!ger"})` is equivalent. The [filter models](../reference.md#filters) list every field.
 
 ## Page through every match
 
@@ -133,7 +135,7 @@ Records carry only the requested fields, so this is the cheap way to enrich loca
 
 ## Works of one author
 
-`by_orcid()` accepts any ORCID spelling (bare, dashed, or an `https://orcid.org/` URL), sends the `authorships.author.orcid` filter with the hyphenated form, and paginates by cursor when `limit` exceeds 100:
+`by_orcid()` accepts any ORCID spelling (bare, dashed, or an `https://orcid.org/` URL), sends the `authors.pid.id.orcid` filter with the hyphenated form, and paginates by cursor when `limit` exceeds 100:
 
 ```python
 works = await client.research_products.by_orcid("0000-0001-6966-0814", limit=3)
@@ -155,8 +157,8 @@ MetaboLights: Metabolomics data repository and the metabolomics workbench query
 facets = await client.research_products.facets("type")
 print(counts)
 
-facets = await client.research_products.facets("type", "language", page_size=1)
-print(facets["language"])
+facets = await client.research_products.facets("type", "language.label", page_size=1)
+print(facets["language.label"])
 ```
 
 ```text

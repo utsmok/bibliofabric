@@ -7,6 +7,7 @@ uv run python packages/bibliofabric/examples/openaire/quickstart.py
 uv run python packages/bibliofabric/examples/openaire/sync_quickstart.py
 uv run python packages/bibliofabric/examples/openaire/batch_and_fields.py
 uv run python packages/bibliofabric/examples/openaire/links_and_scholix.py
+uv run python packages/bibliofabric/examples/openaire/check_filters.py
 ```
 
 All scripts work anonymously. For the registered-service quota, set

@@ -200,7 +200,9 @@ async def test_repaired_targeted_probes_classify_deterministically(
                 },
             )
         if "openaire" in url:
-            return httpx.Response(400, json={"message": "Unknown filter field: funder"})
+            return httpx.Response(
+                400, json={"message": "Unknown filter field: 'projects.funder'"}
+            )
         if "nih.gov" in url:
             payload = json.loads(request.content.decode("utf-8"))
             if not payload["criteria"]:

@@ -471,7 +471,11 @@ async def _funder_filter_raw(context: ProbeContext) -> Observation:
         "openaire.graph-funder-filter.raw",
         Req(
             url=V4_PRODUCTS,
-            params={"search": "quantum", "filter": "funder:EC", "page_size": "1"},
+            params={
+                "search": "quantum",
+                "filter": "projects.funder:EC",
+                "page_size": "1",
+            },
         ),
     )
     if outcome.problem is not None or outcome.response is None:
@@ -507,10 +511,10 @@ async def _funder_filter_raw(context: ProbeContext) -> Observation:
 async def _funder_filter_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         page = await client.research_products.search(
-            query="quantum", params={"filter": "funder:EC"}, page_size=1
+            query="quantum", params={"filter": "projects.funder:EC"}, page_size=1
         )
     return ClientObservation(
-        count=page.total, note="search(params={'filter': 'funder:EC'})"
+        count=page.total, note="search(params={'filter': 'projects.funder:EC'})"
     )
 
 
@@ -773,16 +777,17 @@ TARGETED = [
         api="openaire",
         item_ids=["openaire-13"],
         description=(
-            "filter=funder:EC answers zero rows because funder matches the full grant "
-            "identifier form, while filter=funder_short_name:EC answers 1,720."
+            "filter=projects.funder:EC answers HTTP 200 with zero rows for a "
+            "quantum search whose unfiltered hits number 2.1M, while "
+            "filter=links.funding.funder.shortname:EC matches 71,011 of them "
+            "(checked 2026-12-09, after the V4 filter rename)."
         ),
         expected_upstream_defect=(
-            "The documented-looking funder filter silently empties the result set "
-            "with HTTP 200."
+            "The plausible funder filter silently empties the result set with HTTP 200."
         ),
         raw=_funder_filter_raw,
         client=_funder_filter_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
     ),
     TargetedProbe(
         probe_id="openaire.datasources-type-filter-zero",

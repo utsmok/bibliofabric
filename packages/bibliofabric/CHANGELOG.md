@@ -5,6 +5,93 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- OpenAIRE: `packages/bibliofabric/examples/openaire/check_filters.py` fetches
+  the live `<endpoint>?filter=help` lists for all five V4 endpoints and
+  reports filter or sort names the models carry that the API does not know
+  (exit 1) plus API filter names the models lack (informational). The Graph
+  API renamed its filter, sort, and facet fields on 2026-12-09 and answers
+  400 `Unknown filter field` for the old names, so this drift now fails at
+  request time; run the script after an upstream change.
+
+### Changed
+
+- **Breaking:** OpenAIRE: the V4 filter models match the API's renamed
+  filter fields (2026-12-09). Every alias now comes from the live
+  `<endpoint>?filter=help` list, and a renamed field got a Python name
+  derived from its new wire name: dots and camelCase humps become
+  underscores (`funding.funder.shortname` is `funding_funder_shortname`),
+  with `default_search` (wire `default`) the one exception because
+  `default` is a Python keyword. Renamed fields (old Python name -> new):
+  - `ResearchProductsFilters`: `ids_original` -> `original_ids`
+    (wire `originalIds`), `ids_pid` -> `pids_value`, `instance_type` ->
+    `instances_type`, `subjects` -> `subjects_subject_value`, `title_search`
+    -> `main_title`, `abstract_search` -> `descriptions`,
+    `authorships_author_fullname` -> `authors_full_name`,
+    `authorships_author_orcid` -> `authors_pid_id_orcid`,
+    `authorships_institutions_ror` -> `organizations_pids_value`,
+    `authorships_countries` -> `countries_code`, `authorships_continent` ->
+    `country_continent`, `has_license` -> `has_licence` (wire `hasLicence`),
+    `best_oa_rights` -> `best_access_right_label`, `oa_color` ->
+    `open_access_color`, `impact_influence_class` ->
+    `indicators_citation_impact_influence_class`, `impact_popularity_class`
+    -> `indicators_citation_impact_popularity_class`, `impact_impulse_class`
+    -> `indicators_citation_impact_impulse_class`, `impact_citation_count_class`
+    -> `indicators_citation_impact_citation_class`, `impact_citation_count`
+    -> `indicators_citation_impact_citation_count`, `host_datasource_id` ->
+    `instances_hosted_by_key`, `collected_from_id` -> `collected_from_key`,
+    `grants_project_id` -> `projects_id`, `grants_code` -> `projects_code`,
+    `grants_funder_short_name` -> `links_funding_funder_shortname`,
+    `grants_funding_stream_id` -> `funding_stream_id`,
+    `affiliations_organization_id` -> `organizations_id`,
+    `communities_id` -> `communities_code`, `language` -> `language_label`.
+  - `ProjectsFilters`: `funder_short_name` -> `funding_funder_shortname`
+    (wire `funding.funder.shortname`), `title_search` -> `title`,
+    `keywords_search` -> `keywords`, `funding_level_0_id` ->
+    `funding_level0_id` (wire `funding.level0.id`; likewise `level1`/`level2`),
+    `continent` -> `country_continent`, `oa_mandate_publications` ->
+    `open_access_mandate_for_publications`, `organizations_id` ->
+    `organization_id` (wire `organizationId`), `organizations_name` ->
+    `organization_name`, `organizations_country` -> `organization_country`,
+    `communities_id` -> `community_id`.
+  - `OrganizationsFilters`: `legal_name_search` -> `legal_name`,
+    `legal_short_name_search` -> `legal_short_name`, `country` ->
+    `country_code` (wire `countryCode`), `continent` -> `country_continent`,
+    `communities_id` -> `community_id`, `collected_from_id` ->
+    `collected_from_key` (wire `collectedFrom.key`).
+  - `DataSourcesFilters`: `official_name_search` -> `official_name`,
+    `english_name_search` -> `english_name`, `eosc_datasource_type` ->
+    `eoscdatasourcetype_label`, `jurisdiction` -> `jurisdiction_label`,
+    `od_languages` -> `languages`, `organizations_id` -> `organization_id`,
+    `communities_id` -> `community_id`, `collected_from_id` ->
+    `collected_from_key`, `collected_from_name` -> `collected_from_value`.
+  - `PersonsFilters`: `ids_original` -> `original_id` (wire `originalId`).
+  Fields that kept their Python name still changed on the wire where the API
+  went camelCase (`has_doi` sends `hasDoi`, `from_publication_date` sends
+  `fromPublicationDate`, `project_status` sends `projectStatus`). Plain
+  dictionaries have always carried wire names and must use the new ones
+  (`{"countryCode": "NL"}`, `{"originalId": "..."}`).
+- OpenAIRE: `PersonsResource` ORCID lookups (`get`, `batch_get_by_orcid`)
+  resolve through the `originalId` filter, and
+  `OrganizationsResource.find_variants` filters with `countryCode`, matching
+  the renamed API fields.
+- OpenAIRE: sort fields keep their Python snake_case names
+  (`sort="start_date:desc"`) but go out in the camelCase wire form the API
+  has required since the rename (`sort=startDate:desc`). Sort names are
+  listed at `<endpoint>?filter=help` under `sort`; the rename also touched
+  facet names, which `facets()` passes through verbatim (see
+  `docs/openaire/upstream-quirks.md`).
+
+### Removed
+
+- **Breaking:** OpenAIRE: `ResearchProductsFilters.title_and_abstract_search`
+  is gone. The API dropped its `title_and_abstract.search` filter in the
+  2026-12-09 rename; `default_search` (wire `default`) covers all-text
+  search.
+
 ## [0.13.0] - 2026-12-07
 
 ### Breaking

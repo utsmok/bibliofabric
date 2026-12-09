@@ -17,7 +17,7 @@ Later blocks reuse this `client`. In your own scripts, open it with
 
 ```python
 page = await client.organizations.search(
-    OrganizationsFilters(country="NL"), query="university of twente", page_size=3
+    OrganizationsFilters(country_code="NL"), query="university of twente", page_size=3
 )
 print(page.total, "matches")
 for org in page.results:
@@ -83,10 +83,10 @@ openorgs____::5051dc5a570e109474ca2f2d846ebe37 | Max Planck University of Twente
 ## Counts
 
 ```python
-n = await client.organizations.count({"country": "NL"})
+n = await client.organizations.count({"countryCode": "NL"})
 print("NL organizations:", n)
 
-by_country = await client.organizations.facets("country")["country"]
+by_country = await client.organizations.facets("countryCode")["countryCode"]
 print(dict(list(by_country.items())[:3]))
 ```
 
@@ -95,4 +95,4 @@ NL organizations: 8909
 {'UNKNOWN': 150350, 'US': 64397, 'FR': 30983}
 ```
 
-The `UNKNOWN` bucket holds records whose country is not set. Filter fields live in `OrganizationsFilters` (`country`, `continent`, `legal_name_search`, `communities_id`, and more); plain dictionaries accept the same dotted keys.
+The `UNKNOWN` bucket holds records whose country is not set. Filter fields live in `OrganizationsFilters` (`country_code`, `country_continent`, `legal_name`, `community_id`, and more); plain dictionaries accept the same wire names.

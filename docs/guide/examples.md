@@ -51,6 +51,7 @@ SEMANTICSCHOLAR_API_KEY="" uv run python packages/bibliofabric/examples/semantic
 | `batch_and_fields.py` | Batch DOI lookups, a sparse field fetch, and one aggregation over product types | None; client id and secret optional |
 | `links_and_scholix.py` | The graph relations of a product, the relation type vocabulary, and Scholix links | None; client id and secret optional |
 | `sync_quickstart.py` | The same lookups as `quickstart.py` without asyncio | None; client id and secret optional |
+| `check_filters.py` | Compares the V4 filter and sort models with the live `?filter=help` lists per endpoint and exits 1 on drift | None |
 
 ## Crossref
 

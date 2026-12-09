@@ -55,6 +55,17 @@ def _orcid_shaped(value: str) -> bool:
     return bool(_ORCID_PATTERN.fullmatch(normalize_orcid(value)))
 
 
+def _sort_wire_field(field: str) -> str:
+    """Translate a Python sort name into its V4 wire name.
+
+    The API renamed its sort fields together with its filter fields on
+    2026-12-09 and now rejects the snake_case form: ``start_date`` is sent as
+    ``startDate``. Names without an underscore pass through unchanged.
+    """
+    head, *rest = field.split("_")
+    return head + "".join(part.capitalize() for part in rest)
+
+
 class GraphResource[E: BaseModel](Resource[E]):
     """Base for the five V4 entity endpoints.
 
@@ -92,7 +103,10 @@ class GraphResource[E: BaseModel](Resource[E]):
         """Validate sort fields against the entity's allowed fields.
 
         Accepts ``"citation_count:desc"`` or a list of such entries; the
-        direction is optional and defaults to the API default.
+        direction is optional and defaults to the API default. Fields are
+        Python snake_case names and go out in their camelCase wire form
+        (``citation_count`` becomes ``citationCount``), the form the V4 API
+        has required since its 2026-12-09 field rename.
         """
         if self.dialect.sort_param is None:
             return {}
@@ -111,15 +125,16 @@ class GraphResource[E: BaseModel](Resource[E]):
                         f"Invalid sort field {field!r} for {type(self).__name__}. "
                         f"Valid fields: {valid}."
                     )
+                wire_field = _sort_wire_field(field)
                 if has_dir:
                     direction = raw_direction.strip().lower()
                     if direction not in ("asc", "desc"):
                         raise ConfigurationError(
                             f"Invalid sort direction {raw_direction!r}; use asc or desc."
                         )
-                    normalized.append(f"{field}:{direction}")
+                    normalized.append(f"{wire_field}:{direction}")
                 else:
-                    normalized.append(field)
+                    normalized.append(wire_field)
         if not normalized:
             return {}
         return {self.dialect.sort_param: ",".join(normalized)}
@@ -237,7 +252,7 @@ class OrganizationsResource(GraphResource[Organization]):
         which makes them the main source of undercounted org-project
         links, so callers decide how to merge them.
         """
-        filters = {"country": country} if country else None
+        filters = {"countryCode": country} if country else None
         found: dict[str, Organization] = {}
         for name in names:
             page = await self.search(filters, query=name, page_size=page_size)
@@ -250,7 +265,7 @@ class PersonsResource(GraphResource[Person]):
     """V4 persons endpoint: search, iterate, count, facets.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
-    Batch lookups by ORCID use an OR expression over ``ids.original``.
+    Batch lookups by ORCID use an OR expression over ``originalId``.
     """
 
     path = "v4/persons"
@@ -263,17 +278,17 @@ class PersonsResource(GraphResource[Person]):
         select: Sequence[str] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> Person:
-        """Accept ORCID-shaped ids by resolving them through ``ids.original``.
+        """Accept ORCID-shaped ids by resolving them through ``originalId``.
 
         V4 has no by-id route and V3 takes internal OpenAIRE ids only. An
-        ORCID-shaped id therefore resolves through the ``ids.original``
+        ORCID-shaped id therefore resolves through the ``originalId``
         filter; internal ids keep the V3 by-id route. Raises
         :class:`NotFoundError` when no person record matches.
         """
         text = str(id).strip()
         if _orcid_shaped(text):
             match = await self.first(
-                {"ids.original": normalize_orcid(text)}, select=select, params=params
+                {"originalId": normalize_orcid(text)}, select=select, params=params
             )
             if match is None:
                 raise NotFoundError(
@@ -284,7 +299,7 @@ class PersonsResource(GraphResource[Person]):
         return await super().get(id, select=select, params=params)
 
     def _record_keys(self, entity: Person, field: str) -> list[str]:
-        if field == "ids.original":
+        if field == "originalId":
             keys = [normalize_orcid(value) for value in entity.original_ids]
             keys.extend(
                 normalize_orcid(entry.value)
@@ -305,12 +320,12 @@ class PersonsResource(GraphResource[Person]):
 
         Accepts any spelling ``bibliofabric.ids.normalize_orcid`` handles. Keys
         are hyphenated ORCID iDs; ORCIDs without a person record are absent from
-        the result. The request goes out as ``filter=ids.original:a|b|c``.
+        the result. The request goes out as ``filter=originalId:a|b|c``.
         """
         normalized = list(dict.fromkeys(normalize_orcid(orcid) for orcid in orcids))
         return await self.batch_get(
             normalized,
-            field="ids.original",
+            field="originalId",
             batch_size=batch_size,
             concurrency=concurrency,
         )
@@ -453,12 +468,12 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
 
         Accepts any spelling ``bibliofabric.ids.normalize_orcid`` handles
         (bare, dashed, or an ``https://orcid.org/`` URL); the filter sends
-        the hyphenated form via the V4 ``authorships.author.orcid`` field and
+        the hyphenated form via the V4 ``authors.pid.id.orcid`` field and
         paginates via cursor when ``limit`` exceeds 100.
         """
         page_size = min(limit, self.dialect.max_page_size) if limit > 0 else None
         return await self.collect(
-            ResearchProductsFilters(authorships_author_orcid=normalize_orcid(orcid)),
+            ResearchProductsFilters(authors_pid_id_orcid=normalize_orcid(orcid)),
             limit=limit,
             page_size=page_size,
         )

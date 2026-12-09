@@ -16,7 +16,7 @@ src/bibliofabric/openaire/
     resources.py        # GraphResource, entity resources, LinksResource, ScholixResource
                         # ResearchProductsResource.get and PersonsResource.get accept
                         # DOI- and ORCID-shaped ids, resolving through ids.doi /
-                        # ids.original filters and raising NotFoundError on no match;
+                        # originalId filters and raising NotFoundError on no match;
                         # batch_get_by_doi/batch_get_by_orcid take any Sequence[str];
                         # sparse fetches are batch_get(ids, select=[...]);
                         # ResearchProductsResource exposes relations(),

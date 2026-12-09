@@ -32,8 +32,8 @@ async def test_by_orcid_normalizes_and_returns_list(httpx_mock, client):
     assert await client.research_products.by_orcid("0000-0002-1825-0097", limit=5)
     filters = [params_of(r)["filter"] for r in httpx_mock.get_requests()]
     assert filters == [
-        "authorships.author.orcid:0000-0002-1825-0097",
-        "authorships.author.orcid:0000-0002-1825-0097",
+        "authors.pid.id.orcid:0000-0002-1825-0097",
+        "authors.pid.id.orcid:0000-0002-1825-0097",
     ]
     sizes = [params_of(r)["page_size"] for r in httpx_mock.get_requests()]
     assert sizes == ["100", "5"]
@@ -56,7 +56,9 @@ async def test_find_variants_dedupes_and_keeps_pending(httpx_mock, client):
 @pytest.mark.parametrize(
     ("kwargs", "param", "expected"),
     [
-        pytest.param({"country": "NL"}, "filter", "country:NL", id="country_filter"),
+        pytest.param(
+            {"country": "NL"}, "filter", "countryCode:NL", id="country_filter"
+        ),
         pytest.param({"page_size": 50}, "page_size", "50", id="page_size"),
     ],
 )
@@ -113,11 +115,11 @@ async def test_product_get_raises_not_found_for_unknown_doi(httpx_mock, client):
     assert path.endswith("/v4/research-products")
 
 
-async def test_person_get_resolves_orcid_through_ids_original(httpx_mock, client):
+async def test_person_get_resolves_orcid_through_original_id(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("persons_page.json")))
     person = await client.persons.get("0000-0002-1825-0097")
     params = params_of(httpx_mock.get_request())
-    assert params["filter"] == "ids.original:0000-0002-1825-0097"
+    assert params["filter"] == "originalId:0000-0002-1825-0097"
     assert params["page_size"] == "1"
     assert person.id
 

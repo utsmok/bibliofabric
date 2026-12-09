@@ -3,10 +3,20 @@ links route, and the Scholexplorer API.
 
 The five entity filter models describe the V4 single ``filter=`` expression:
 each attribute becomes one ``field:value`` entry (comma is AND, ``|`` is OR
-within a field, ``!`` negates, and ``>``/``<`` compare). Dotted V4 field names
-are expressed through pydantic aliases (``ids_doi`` sends ``ids.doi``). The
-``LinksFilters`` and ``ScholixFilters`` models instead map one attribute to
-one query parameter, as those routes accept individual parameters.
+within a field, ``!`` negates, and ``>``/``<`` compare). Dotted or camelCase
+V4 field names are expressed through pydantic aliases (``ids_doi`` sends
+``ids.doi``). Python names are the wire names lower-snake-cased: dots and
+camelCase humps become underscores, so ``funding.funder.shortname`` is
+``funding_funder_shortname``. The one exception is ``default_search`` (wire
+name ``default``), because ``default`` is a Python keyword.
+
+The wire names come from the API's own ``<endpoint>?filter=help`` lists. The
+API renamed its filter (and sort) fields on 2026-12-09 and answers 400
+``Unknown filter field`` for the old snake_case names;
+``packages/bibliofabric/examples/openaire/check_filters.py`` re-checks the
+models against the live lists. The ``LinksFilters`` and ``ScholixFilters``
+models instead map one attribute to one query parameter, as those routes
+accept individual parameters.
 """
 
 from collections.abc import Mapping, Sequence
@@ -101,8 +111,9 @@ class ResearchProductsFilters(GraphFilters):
 
     Value strings may carry the operators the API accepts: a leading ``!``
     negates, ``>``/``<`` compare on date and numeric fields such as
-    ``impact_citation_count``, sequences join with ``|`` for OR within a field
-    (up to 50 values), and ``from_``/``to_`` pairs bound ranges.
+    ``indicators_citation_impact_citation_count``, sequences join with ``|``
+    for OR within a field (up to 50 values), and ``from_``/``to_`` pairs bound
+    ranges.
     """
 
     id: StrFilter | None = None
@@ -111,90 +122,87 @@ class ResearchProductsFilters(GraphFilters):
     ids_pmcid: StrFilter | None = Field(default=None, alias="ids.pmcid")
     ids_arxiv: StrFilter | None = Field(default=None, alias="ids.arxiv")
     ids_handle: StrFilter | None = Field(default=None, alias="ids.handle")
-    ids_original: StrFilter | None = Field(default=None, alias="ids.original")
-    ids_pid: StrFilter | None = Field(default=None, alias="ids.pid")
+    original_ids: StrFilter | None = Field(default=None, alias="originalIds")
+    pids_value: StrFilter | None = Field(default=None, alias="pids.value")
     type: V4_ENTITY_TYPES | str | Sequence[str] | None = None
-    instance_type: StrFilter | None = None
-    subjects: StrFilter | None = None
+    instances_type: StrFilter | None = Field(default=None, alias="instances.type")
+    subjects_subject_value: StrFilter | None = Field(
+        default=None, alias="subjects.subject.value"
+    )
     sdg: StrFilter | None = None
     fos: StrFilter | None = None
-    from_publication_date: DateFilter | None = None
-    to_publication_date: DateFilter | None = None
-    from_publication_year: int | None = None
-    to_publication_year: int | None = None
-    date_of_collection: DateFilter | None = None
-    title_search: str | None = Field(default=None, alias="title.search")
-    abstract_search: str | None = Field(default=None, alias="abstract.search")
-    title_and_abstract_search: str | None = Field(
-        default=None, alias="title_and_abstract.search"
+    from_publication_date: DateFilter | None = Field(
+        default=None, alias="fromPublicationDate"
     )
-    default_search: str | None = Field(default=None, alias="default.search")
-    authorships_author_fullname: StrFilter | None = Field(
-        default=None, alias="authorships.author.fullname"
+    to_publication_date: DateFilter | None = Field(
+        default=None, alias="toPublicationDate"
     )
-    authorships_author_orcid: StrFilter | None = Field(
-        default=None, alias="authorships.author.orcid"
+    from_publication_year: int | None = Field(default=None, alias="fromPublicationYear")
+    to_publication_year: int | None = Field(default=None, alias="toPublicationYear")
+    date_of_collection: DateFilter | None = Field(
+        default=None, alias="dateOfCollection"
     )
-    authorships_institutions_ror: StrFilter | None = Field(
-        default=None, alias="authorships.institutions.ror"
+    main_title: str | None = Field(default=None, alias="mainTitle")
+    descriptions: str | None = None
+    default_search: str | None = Field(default=None, alias="default")
+    authors_full_name: StrFilter | None = Field(default=None, alias="authors.fullName")
+    authors_pid_id_orcid: StrFilter | None = Field(
+        default=None, alias="authors.pid.id.orcid"
     )
-    authorships_countries: StrFilter | None = Field(
-        default=None, alias="authorships.countries"
+    organizations_pids_value: StrFilter | None = Field(
+        default=None, alias="organizations.pids.value"
     )
-    authorships_continent: StrFilter | None = Field(
-        default=None, alias="authorships.continent"
+    countries_code: StrFilter | None = Field(default=None, alias="countries.code")
+    country_continent: StrFilter | None = Field(default=None, alias="countryContinent")
+    is_global_south: bool | None = Field(default=None, alias="isGlobalSouth")
+    has_doi: bool | None = Field(default=None, alias="hasDoi")
+    has_pmid: bool | None = Field(default=None, alias="hasPmid")
+    has_pmcid: bool | None = Field(default=None, alias="hasPmcid")
+    has_arxiv: bool | None = Field(default=None, alias="hasArxiv")
+    has_handle: bool | None = Field(default=None, alias="hasHandle")
+    has_orcid: bool | None = Field(default=None, alias="hasOrcid")
+    has_abstract: bool | None = Field(default=None, alias="hasAbstract")
+    has_grant: bool | None = Field(default=None, alias="hasGrant")
+    has_licence: bool | None = Field(default=None, alias="hasLicence")
+    best_access_right_label: StrFilter | None = Field(
+        default=None, alias="bestAccessRight.label"
     )
-    authorships_is_global_south: bool | None = Field(
-        default=None, alias="authorships.is_global_south"
+    open_access_color: StrFilter | None = Field(default=None, alias="openAccessColor")
+    is_green: bool | None = Field(default=None, alias="isGreen")
+    is_peer_reviewed: bool | None = Field(default=None, alias="isPeerReviewed")
+    is_in_diamond_journal: bool | None = Field(default=None, alias="isInDiamondJournal")
+    is_publicly_funded: bool | None = Field(default=None, alias="isPubliclyFunded")
+    indicators_citation_impact_influence_class: StrFilter | None = Field(
+        default=None, alias="indicators.citationImpact.influenceClass"
     )
-    has_doi: bool | None = None
-    has_pmid: bool | None = None
-    has_pmcid: bool | None = None
-    has_arxiv: bool | None = None
-    has_handle: bool | None = None
-    has_orcid: bool | None = None
-    has_abstract: bool | None = None
-    has_grant: bool | None = None
-    has_license: bool | None = None
-    best_oa_rights: StrFilter | None = Field(default=None, alias="best_oa.rights")
-    oa_color: StrFilter | None = None
-    is_green: bool | None = None
-    is_peer_reviewed: bool | None = None
-    is_in_diamond_journal: bool | None = None
-    is_publicly_funded: bool | None = None
-    impact_influence_class: StrFilter | None = Field(
-        default=None, alias="impact.influence_class"
+    indicators_citation_impact_popularity_class: StrFilter | None = Field(
+        default=None, alias="indicators.citationImpact.popularityClass"
     )
-    impact_popularity_class: StrFilter | None = Field(
-        default=None, alias="impact.popularity_class"
+    indicators_citation_impact_impulse_class: StrFilter | None = Field(
+        default=None, alias="indicators.citationImpact.impulseClass"
     )
-    impact_impulse_class: StrFilter | None = Field(
-        default=None, alias="impact.impulse_class"
+    indicators_citation_impact_citation_class: StrFilter | None = Field(
+        default=None, alias="indicators.citationImpact.citationClass"
     )
-    impact_citation_count_class: StrFilter | None = Field(
-        default=None, alias="impact.citation_count_class"
-    )
-    impact_citation_count: int | str | None = Field(
-        default=None, alias="impact.citation_count"
+    indicators_citation_impact_citation_count: int | str | None = Field(
+        default=None, alias="indicators.citationImpact.citationCount"
     )
     publisher: StrFilter | None = None
-    host_datasource_id: StrFilter | None = Field(
-        default=None, alias="host_datasource.id"
+    instances_hosted_by_key: StrFilter | None = Field(
+        default=None, alias="instances.hostedBy.key"
     )
-    collected_from_id: StrFilter | None = Field(default=None, alias="collected_from.id")
-    grants_project_id: StrFilter | None = Field(default=None, alias="grants.project_id")
-    grants_code: StrFilter | None = Field(default=None, alias="grants.code")
-    grants_funder_short_name: StrFilter | None = Field(
-        default=None, alias="grants.funder_short_name"
+    collected_from_key: StrFilter | None = Field(
+        default=None, alias="collectedFrom.key"
     )
-    grants_funding_stream_id: StrFilter | None = Field(
-        default=None, alias="grants.funding_stream_id"
+    projects_id: StrFilter | None = Field(default=None, alias="projects.id")
+    projects_code: StrFilter | None = Field(default=None, alias="projects.code")
+    links_funding_funder_shortname: StrFilter | None = Field(
+        default=None, alias="links.funding.funder.shortname"
     )
-    affiliations_organization_id: StrFilter | None = Field(
-        default=None, alias="affiliations.organization_id"
-    )
-    communities_id: StrFilter | None = Field(default=None, alias="communities.id")
-    language: StrFilter | None = None
+    funding_stream_id: StrFilter | None = Field(default=None, alias="fundingStreamId")
+    organizations_id: StrFilter | None = Field(default=None, alias="organizations.id")
+    communities_code: StrFilter | None = Field(default=None, alias="communities.code")
+    language_label: StrFilter | None = Field(default=None, alias="language.label")
 
 
 class ProjectsFilters(GraphFilters):
@@ -204,37 +212,41 @@ class ProjectsFilters(GraphFilters):
     code: StrFilter | None = None
     acronym: StrFilter | None = None
     pid: StrFilter | None = None
-    call_identifier: StrFilter | None = None
-    project_status: V4_PROJECT_STATUS | str | Sequence[str] | None = None
-    title_search: str | None = Field(default=None, alias="title.search")
-    keywords_search: str | None = Field(default=None, alias="keywords.search")
-    default_search: str | None = Field(default=None, alias="default.search")
+    call_identifier: StrFilter | None = Field(default=None, alias="callIdentifier")
+    project_status: V4_PROJECT_STATUS | str | Sequence[str] | None = Field(
+        default=None, alias="projectStatus"
+    )
+    title: str | None = Field(default=None, alias="title")
+    keywords: str | None = Field(default=None, alias="keywords")
+    default_search: str | None = Field(default=None, alias="default")
     funder: StrFilter | None = None
-    funder_short_name: StrFilter | None = None
-    funding_stream_id: StrFilter | None = None
-    funding_level_0_id: StrFilter | None = None
-    funding_level_1_id: StrFilter | None = None
-    funding_level_2_id: StrFilter | None = None
+    funding_funder_shortname: StrFilter | None = Field(
+        default=None, alias="funding.funder.shortname"
+    )
+    funding_stream_id: StrFilter | None = Field(default=None, alias="fundingStreamId")
+    funding_level0_id: StrFilter | None = Field(default=None, alias="funding.level0.id")
+    funding_level1_id: StrFilter | None = Field(default=None, alias="funding.level1.id")
+    funding_level2_id: StrFilter | None = Field(default=None, alias="funding.level2.id")
     country: StrFilter | None = None
-    continent: StrFilter | None = None
-    is_global_south: bool | None = None
-    oa_mandate_publications: bool | None = None
-    from_start_date: DateFilter | None = None
-    to_start_date: DateFilter | None = None
-    from_end_date: DateFilter | None = None
-    to_end_date: DateFilter | None = None
-    start_year: IntFilter | None = None
-    end_year: IntFilter | None = None
-    active_year: IntFilter | None = None
-    organizations_id: StrFilter | None = Field(default=None, alias="organizations.id")
-    organizations_name: StrFilter | None = Field(
-        default=None, alias="organizations.name"
+    country_continent: StrFilter | None = Field(default=None, alias="countryContinent")
+    is_global_south: bool | None = Field(default=None, alias="isGlobalSouth")
+    open_access_mandate_for_publications: bool | None = Field(
+        default=None, alias="openAccessMandateForPublications"
     )
-    organizations_country: StrFilter | None = Field(
-        default=None, alias="organizations.country"
+    from_start_date: DateFilter | None = Field(default=None, alias="fromStartDate")
+    to_start_date: DateFilter | None = Field(default=None, alias="toStartDate")
+    from_end_date: DateFilter | None = Field(default=None, alias="fromEndDate")
+    to_end_date: DateFilter | None = Field(default=None, alias="toEndDate")
+    start_year: IntFilter | None = Field(default=None, alias="startYear")
+    end_year: IntFilter | None = Field(default=None, alias="endYear")
+    active_year: IntFilter | None = Field(default=None, alias="activeYear")
+    organization_id: StrFilter | None = Field(default=None, alias="organizationId")
+    organization_name: StrFilter | None = Field(default=None, alias="organizationName")
+    organization_country: StrFilter | None = Field(
+        default=None, alias="organizationCountry"
     )
-    communities_id: StrFilter | None = Field(default=None, alias="communities.id")
-    collected_from_id: StrFilter | None = Field(default=None, alias="collected_from.id")
+    community_id: StrFilter | None = Field(default=None, alias="communityId")
+    collected_from_id: StrFilter | None = Field(default=None, alias="collectedFromId")
 
 
 class OrganizationsFilters(GraphFilters):
@@ -242,16 +254,16 @@ class OrganizationsFilters(GraphFilters):
 
     id: StrFilter | None = None
     pid: StrFilter | None = None
-    legal_name_search: str | None = Field(default=None, alias="legal_name.search")
-    legal_short_name_search: str | None = Field(
-        default=None, alias="legal_short_name.search"
+    legal_name: str | None = Field(default=None, alias="legalName")
+    legal_short_name: str | None = Field(default=None, alias="legalShortName")
+    default_search: str | None = Field(default=None, alias="default")
+    country_code: StrFilter | None = Field(default=None, alias="countryCode")
+    country_continent: StrFilter | None = Field(default=None, alias="countryContinent")
+    is_global_south: bool | None = Field(default=None, alias="isGlobalSouth")
+    community_id: StrFilter | None = Field(default=None, alias="communityId")
+    collected_from_key: StrFilter | None = Field(
+        default=None, alias="collectedFrom.key"
     )
-    default_search: str | None = Field(default=None, alias="default.search")
-    country: StrFilter | None = None
-    continent: StrFilter | None = None
-    is_global_south: bool | None = None
-    communities_id: StrFilter | None = Field(default=None, alias="communities.id")
-    collected_from_id: StrFilter | None = Field(default=None, alias="collected_from.id")
 
 
 class DataSourcesFilters(GraphFilters):
@@ -259,28 +271,34 @@ class DataSourcesFilters(GraphFilters):
 
     id: StrFilter | None = None
     pid: StrFilter | None = None
-    official_name_search: str | None = Field(default=None, alias="official_name.search")
-    english_name_search: str | None = Field(default=None, alias="english_name.search")
-    default_search: str | None = Field(default=None, alias="default.search")
+    official_name: str | None = Field(default=None, alias="officialName")
+    english_name: str | None = Field(default=None, alias="englishName")
+    default_search: str | None = Field(default=None, alias="default")
     type: StrFilter | None = None
     subjects: StrFilter | None = None
-    content_types: StrFilter | None = None
-    eosc_datasource_type: StrFilter | None = None
-    jurisdiction: StrFilter | None = None
-    thematic: bool | None = None
-    od_languages: StrFilter | None = None
-    country: StrFilter | None = None
-    continent: StrFilter | None = None
-    is_global_south: bool | None = None
-    compatibility_id: StrFilter | None = Field(default=None, alias="compatibility.id")
-    compatibility_name: StrFilter | None = Field(
-        default=None, alias="compatibility.name"
+    content_types: StrFilter | None = Field(default=None, alias="contentTypes")
+    eoscdatasourcetype_label: StrFilter | None = Field(
+        default=None, alias="eoscdatasourcetype.label"
     )
-    organizations_id: StrFilter | None = Field(default=None, alias="organizations.id")
-    communities_id: StrFilter | None = Field(default=None, alias="communities.id")
-    collected_from_id: StrFilter | None = Field(default=None, alias="collected_from.id")
-    collected_from_name: StrFilter | None = Field(
-        default=None, alias="collected_from.name"
+    jurisdiction_label: StrFilter | None = Field(
+        default=None, alias="jurisdiction.label"
+    )
+    thematic: bool | None = None
+    languages: StrFilter | None = None
+    country: StrFilter | None = None
+    country_continent: StrFilter | None = Field(default=None, alias="countryContinent")
+    is_global_south: bool | None = Field(default=None, alias="isGlobalSouth")
+    compatibility_id: StrFilter | None = Field(default=None, alias="compatibilityId")
+    compatibility_name: StrFilter | None = Field(
+        default=None, alias="compatibilityName"
+    )
+    organization_id: StrFilter | None = Field(default=None, alias="organizationId")
+    community_id: StrFilter | None = Field(default=None, alias="communityId")
+    collected_from_key: StrFilter | None = Field(
+        default=None, alias="collectedFrom.key"
+    )
+    collected_from_value: StrFilter | None = Field(
+        default=None, alias="collectedFrom.value"
     )
 
 
@@ -288,10 +306,10 @@ class PersonsFilters(GraphFilters):
     """V4 filters for ``/v4/persons``."""
 
     id: StrFilter | None = None
-    ids_original: StrFilter | None = Field(default=None, alias="ids.original")
-    given_name: StrFilter | None = None
-    last_name: StrFilter | None = None
-    default_search: str | None = Field(default=None, alias="default.search")
+    original_id: StrFilter | None = Field(default=None, alias="originalId")
+    given_name: StrFilter | None = Field(default=None, alias="givenName")
+    last_name: StrFilter | None = Field(default=None, alias="lastName")
+    default_search: str | None = Field(default=None, alias="default")
 
 
 class LinksFilters(BaseModel):

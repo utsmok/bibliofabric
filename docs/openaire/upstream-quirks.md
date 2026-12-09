@@ -70,27 +70,43 @@ colons in place.
 ## Only some fields are facetable
 
 The `facets` parameter of a V4 search rejects unknown or non-aggregatable
-fields with HTTP 400 ("Field 'x' is not facetable"). `type`
-and `language` answer, while `result_hosts`, `best_oa_rights`,
-`publication_date`, and `country` answer 400. Facet field names are
-distinct from filter field names, and a rejected field fails the whole
-request.
+fields with HTTP 400 ("Field 'x' is not facetable"; since the 2026-12-09
+rename, an old name answers "Unknown field in 'facets'"). The aggregatable
+names are in the `<endpoint>?filter=help` answer under `facets`: for research
+products `type` answers while `language` (the pre-rename name; now
+`language.label`) answers 400. A rejected field fails the whole request.
 
-## The `funder` project filter needs the full id form
+## The 2026-12-09 filter and sort rename
 
-`filter=funder:EC` answers HTTP 400 with `Unknown filter field: 'funder'`
-(checked 2026-12-06), while `filter=funder_short_name:EC` matches. The
-`funder` field is no longer a valid filter; use `funder_short_name` for the
-short name of a funder such as the European Commission.
+On 2026-12-09 the Graph V4 API renamed its filter, sort, and facet field
+names and started answering HTTP 400 `Unknown filter field` for the old
+snake_case names. Examples: on `/v4/projects` `funder_short_name` became
+`funding.funder.shortname`; on `/v4/research-products`
+`affiliations.organization_id` became `organizations.id`; sorts went
+camelCase (`start_date` became `startDate`). The valid names are listed at
+`<endpoint>?filter=help`, and
+`packages/bibliofabric/examples/openaire/check_filters.py` compares the
+client's filter and sort models with those lists. The bibliofabric filter
+models carry the new names and derive their Python names from them.
+
+## The `funder` filter needs care on both entities
+
+On research products, `filter=projects.funder:EC` answers HTTP 200 with zero
+rows for a quantum search whose unfiltered hits number 2.1M, while
+`filter=links.funding.funder.shortname:EC` matches (checked 2026-12-09): the
+plausible funder filter silently empties the result set. On projects, plain
+`funder` matches the full grant id form only; use
+`funding_funder_shortname` (wire `funding.funder.shortname`) for the short
+name of a funder such as the European Commission.
 
 ## The V4 datasources `type` and `jurisdiction` filters return zero rows
 
 `filter=type:aggregator::pubsrepository::unknown`,
 `filter=type:pubsrepository::journal`, and
-`filter=jurisdiction:Governmental` all answer zero rows for queries whose
-unfiltered hits carry exactly those values, while `filter=country:NL` and
-plain queries work. Combine a query with `country` (or another filter you
-have verified) instead of `type` or `jurisdiction`.
+`filter=jurisdiction.label:Governmental` all answer zero rows for queries
+whose unfiltered hits carry exactly those values, while `filter=country:NL`
+and plain queries work. Combine a query with `country` (or another filter you
+have verified) instead of `type` or `jurisdiction.label`.
 
 ## Scholexplorer sends no rate-limit headers
 

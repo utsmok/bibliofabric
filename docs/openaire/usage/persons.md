@@ -29,11 +29,11 @@ for person in page.results:
   orcid_______::60f72f7e84453a86e01db34de0c25084 | Christoph Steinbeck | 0000-0001-6966-0814
 ```
 
-Filter fields live in `PersonsFilters` (`id`, `ids_original`, `given_name`, `last_name`, `default_search`). The `ids.original` filter takes ORCID iDs in the hyphenated form.
+Filter fields live in `PersonsFilters` (`id`, `original_id`, `given_name`, `last_name`, `default_search`). The `originalId` filter takes ORCID iDs in the hyphenated form.
 
 ## Get one person
 
-`get()` accepts an internal id and, for convenience, an ORCID iD in any spelling `bibliofabric.ids.normalize_orcid` handles (bare, dashed, or an `https://orcid.org/` URL). An ORCID resolves through the `ids.original` filter and raises `NotFoundError` when no person record carries it:
+`get()` accepts an internal id and, for convenience, an ORCID iD in any spelling `bibliofabric.ids.normalize_orcid` handles (bare, dashed, or an `https://orcid.org/` URL). An ORCID resolves through the `originalId` filter and raises `NotFoundError` when no person record carries it:
 
 ```python
 person = await client.persons.get("0000-0001-6966-0814")
@@ -46,7 +46,7 @@ orcid_______::60f72f7e84453a86e01db34de0c25084 | Christoph Steinbeck | 0000-0001
 
 ## Fetch many people by ORCID
 
-`batch_get_by_orcid()` sends one request per 50 iDs as an `ids.original` OR expression and returns a dict keyed by the hyphenated ORCID. iDs without a person record are absent:
+`batch_get_by_orcid()` sends one request per 50 iDs as an `originalId` OR expression and returns a dict keyed by the hyphenated ORCID. iDs without a person record are absent:
 
 ```python
 people = await client.persons.batch_get_by_orcid(

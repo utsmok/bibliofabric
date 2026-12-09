@@ -17,7 +17,7 @@ Later blocks reuse this `client`. In your own scripts, open it with
 
 ```python
 page = await client.projects.search(
-    ProjectsFilters(funder_short_name="EC"),
+    ProjectsFilters(funding_funder_shortname="EC"),
     query="quantum",
     page_size=3,
 )
@@ -27,13 +27,13 @@ for project in page.results:
 ```
 
 ```text
-1720 EC projects match quantum
+1736 EC projects match quantum
   corda_______::fcd1382dfe330728ac344d2926d2c68a | QOM | Quantum Optomechanics: quantum foundations and quantum information on the micro- and nanoscale
   corda_____he::82baa45ebd1e54c0983be5ae3f1d0523 | QCOMPLEXITY | Quantum Complexity from Quantum Field Theories to Quantum Gravity.
   corda_____he::a4d55894818476b03fbeb92fa10feed5 | QNattyNet | Quantum-Native Communication Networks: from Quantum Message to Quantum Functioning
 ```
 
-The `funder` filter matches the full grant id form and returns no rows for `EC`; `funder_short_name` matches the short name, so use it for the European Commission. Filter fields live in `ProjectsFilters` (`funder_short_name`, `funding_stream_id`, `country`, `start_year`, `organizations_id`, and more); unknown fields are rejected by pydantic.
+The `funder` filter matches the full grant id form and returns no rows for `EC`; `funding_funder_shortname` (wire name `funding.funder.shortname`) matches the short name, so use it for the European Commission. Filter fields live in `ProjectsFilters` (`funding_funder_shortname`, `funding_stream_id`, `country`, `start_year`, `organization_id`, and more); unknown fields are rejected by pydantic. The API renamed its filter and sort fields on 2026-12-09, and the model names follow its `<endpoint>?filter=help` lists.
 
 ## Sort projects
 
@@ -77,7 +77,7 @@ QOM | Quantum Optomechanics: quantum foundations and quantum information on the 
 n = await client.projects.count()
 print("projects:", n)
 
-by_status = await client.projects.facets("project_status")["project_status"]
+by_status = await client.projects.facets("projectStatus")["projectStatus"]
 print(by_status)
 ```
 
