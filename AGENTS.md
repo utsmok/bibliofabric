@@ -68,7 +68,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Forty-five clients ship in the package:
+Forty-seven clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -118,6 +118,7 @@ Forty-five clients ship in the package:
 |`base`|`Base`|`BASE_`|BASE Search Interface|
 |`openlibrary`|`OpenLibrary`|`OPENLIBRARY_`|Open Library|
 |`openapc`|`Openapc`|`OPENAPC_`|OpenAPC release archive on Zenodo|
+|`jct`|`Jct`|`JCT_`|JCT (cOAlition S) transformative agreements|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

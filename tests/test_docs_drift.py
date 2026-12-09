@@ -68,9 +68,10 @@ SECTION_DIRS = {
     "BASE": "base",
     "Open Library": "openlibrary",
     "OpenAPC": "openapc",
+    "JCT": "jct",
 }
 
-CLIENT_COUNT = 46
+CLIENT_COUNT = 47
 _MODULE_ROW = re.compile(
     r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z0-9]+)`"
 )

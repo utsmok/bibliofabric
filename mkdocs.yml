@@ -334,6 +334,10 @@ nav:
           - Quick start: openapc/index.md
           - Upstream quirks: openapc/upstream-quirks.md
           - API reference: openapc/reference.md
+      - JCT:
+          - Quick start: jct/index.md
+          - Upstream quirks: jct/upstream-quirks.md
+          - API reference: jct/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

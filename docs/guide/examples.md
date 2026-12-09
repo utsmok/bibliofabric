@@ -388,3 +388,9 @@ this page.
 | Script | What it prints | Credentials |
 |---|---|---|
 | `releases.py` | The newest releases, a pinned release, and — with `--zip PATH` — the downloaded archive with one row count per CSV entity | None |
+
+## JCT
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `agreements.py` | The index rows with their relationship groups, and one agreement sheet with its journal and institution counts; `--sheet ESAC_ID` pins the agreement, `--land DIR` lands index and sheet before parsing | None |

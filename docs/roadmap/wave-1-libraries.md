@@ -4,7 +4,7 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships forty-five clients, one subpackage per source. The first
+`bibliofabric` ships forty-seven clients, one subpackage per source. The first
 three were separate packages until 0.9.0; the other forty-two were built in
 Wave 1 (eleven clients) and Wave 2 (thirty-one clients) and ship for the first
 time. Each client covers every public read endpoint of its upstream API and
@@ -62,6 +62,7 @@ leaves out.
 | BASE | `bibliofabric.base` | SOLR document search with facets, field projection, and offset paging, record lookup by `dcdocid`, and the repository directory with per-repository profiles; no live check ran | [Developer documentation](https://www.base-search.net/about/en/about_develop.php) |
 | Open Library | `bibliofabric.openlibrary` | Work, edition, author, and subject records, the works, authors, and subjects search index, ISBN lookups, subject pages, and cover URL builders with downloads | [Developer documentation](https://openlibrary.org/developers/api) |
 | OpenAPC | `bibliofabric.openapc` | The release list of the Zenodo record family, the newest or a pinned release, release archive downloads, and the five harvest CSVs (APC, TA, contracts, additional costs, BPC) as bytes or rows | [Zenodo REST API](https://developers.zenodo.org/) |
+| JCT | `bibliofabric.jct` | The Journal Checker Tool's CC0 transformative agreements: the index of current agreements with their relationship groups, and the per-agreement journal and institution sheets, with the documented JSON compliance routes left unwrapped | [Transformative Agreements public data](https://journalcheckertool.org/transformative-agreements/) |
 
 ## Naming
 
@@ -122,3 +123,4 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [BASE](../base/index.md): [upstream quirks](../base/upstream-quirks.md), [API reference](../base/reference.md)
 - [Open Library](../openlibrary/index.md): [upstream quirks](../openlibrary/upstream-quirks.md), [API reference](../openlibrary/reference.md)
 - [OpenAPC](../openapc/index.md): [upstream quirks](../openapc/upstream-quirks.md), [API reference](../openapc/reference.md)
+- [JCT](../jct/index.md): [upstream quirks](../jct/upstream-quirks.md), [API reference](../jct/reference.md)

@@ -4,7 +4,7 @@ title: bibliofabric
 
 # bibliofabric
 
-`bibliofabric` is one Python package with forty-five clients for scholarly
+`bibliofabric` is one Python package with forty-seven clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -79,6 +79,7 @@ that holds it, and the client's quick start says what the key changes.
 | [BASE](base/index.md) | `bibliofabric.base` | documents by SOLR query with facets, field projection, and offset paging, plus the repository directory and per-repository profiles | IP whitelist or `BASE_API_KEY` |
 | [Open Library](openlibrary/index.md) | `bibliofabric.openlibrary` | works, editions, authors, and subjects with search, ISBN lookups, subject pages, and cover URLs and downloads | none, `OPENLIBRARY_MAILTO` for the faster tier |
 | [OpenAPC](openapc/index.md) | `bibliofabric.openapc` | versioned release archive on Zenodo: release list, pins, downloads, and the five harvest CSVs | none |
+| [JCT](jct/index.md) | `bibliofabric.jct` | the Journal Checker Tool's CC0 transformative agreements: the agreement index and the per-agreement journal and institution sheets, with verbatim typed rows and raw bytes for landing | none |
 
 ## What every client does the same way
 

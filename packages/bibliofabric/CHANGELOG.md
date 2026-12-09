@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the five harvest CSVs (`apc_de`, `transformative_agreements`, `contracts`,
   `additional_costs`, `bpc`) as raw bytes or row iterators keyed by the
   `master`-branch headers, one CSV at a time. Sync twins ship along.
+- JCT: a new `bibliofabric.jct` client reads the cOAlition S Journal Checker
+  Tool's CC0 transformative-agreement data: the agreement index and the
+  per-agreement journal and institution sheets, as verbatim typed rows with
+  the raw bytes for landing.
 
 ## [0.14.0] - 2026-12-09
 
