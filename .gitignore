@@ -50,6 +50,11 @@ secrets.env
 /packages/*/.agents/
 /.trash/
 
+# Kept on this machine, not part of the distribution
+/archive/
+/.agents/
+/paper/
+
 # One-off analysis data and output
 reference/
 data/
