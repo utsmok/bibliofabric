@@ -53,6 +53,9 @@ The examples name the OpenAlex variables; each client uses its own prefix.
 | `max_concurrency` | Concurrent requests in flight | per API | `OPENALEX_MAX_CONCURRENCY` |
 | `user_agent` | The `User-Agent` header sent with every request | built from the package name and version | `OPENALEX_USER_AGENT` |
 | `mailto` | Contact address appended to the `User-Agent` | unset | `OPENALEX_MAILTO` |
+| `cache_enabled` | Serve `GET` responses from an HTTP cache | off | `OPENALEX_CACHE_ENABLED` |
+| `cache_ttl` | Seconds a cached `GET` response stays fresh | per API | `OPENALEX_CACHE_TTL` |
+| `cache_sqlite_path` | SQLite file for the cache; unset keeps it in memory | unset | `OPENALEX_CACHE_SQLITE_PATH` |
 
 The defaults for `max_requests_per_second` and `max_concurrency` follow each
 API's documented limits, so a client may override the core default; the

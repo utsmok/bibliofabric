@@ -33,6 +33,9 @@ class OpenCitationsSettings(BaseApiSettings):
         extra="ignore",
     )
 
+    cache_ttl: int = Field(default=86400, gt=0)
+    """Cached GET responses stay fresh for one day; citation counts change daily."""
+
     max_requests_per_second: float | None = Field(
         default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0
     )

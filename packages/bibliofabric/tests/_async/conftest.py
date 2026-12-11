@@ -136,6 +136,9 @@ class FakeSettings(BaseApiSettings):
             "window_limits": {},
             "quota_exceeded": "wait",
             "max_quota_wait": 3600.0,
+            "cache_enabled": False,
+            "cache_ttl": 604800,
+            "cache_sqlite_path": None,
             "user_agent": None,
             "mailto": None,
         }

@@ -123,6 +123,29 @@ class BaseApiSettings(BaseSettings):
     """
     max_quota_wait: float = Field(default=3600.0, gt=0)
     """Upper bound in seconds for waiting out a quota reset (``> 0``)."""
+    cache_enabled: bool = False
+    """Whether successful ``GET`` responses are served from an HTTP cache.
+
+    ``False`` (the default) keeps the previous behavior: every request is
+    sent. ``True`` turns caching on with an in-memory cache, or with a
+    SQLite cache when :attr:`cache_sqlite_path` is set. A ``cache``
+    instance passed to the client constructor wins over this flag.
+    """
+    cache_ttl: int = Field(default=604800, gt=0)
+    """Seconds a cached ``GET`` response stays fresh (``> 0``).
+
+    The default of one week fits record APIs (works, preprints, grants,
+    repositories). Clients whose data changes more slowly override the
+    default in their settings class (registries use 30 days, citation
+    counts use one day), and a value set here, in a constructor keyword, or
+    through the environment overrides the class default.
+    """
+    cache_sqlite_path: str | None = None
+    """File path of the SQLite cache used when :attr:`cache_enabled` is set.
+
+    ``None`` (the default) selects the in-memory cache. The file is created
+    with mode ``0600`` and its bodies are compressed at rest.
+    """
     user_agent: str | None = None
     mailto: str | None = None
 
@@ -138,6 +161,13 @@ class BaseApiSettings(BaseSettings):
     def _validate_finite_float(cls, value: float | None) -> float | None:
         if value is not None and not math.isfinite(value):
             raise ValueError("must be a finite number")
+        return value
+
+    @field_validator("cache_sqlite_path")
+    @classmethod
+    def _validate_cache_sqlite_path(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("cache_sqlite_path must name a file, not be empty")
         return value
 
     @field_validator("window_limits")

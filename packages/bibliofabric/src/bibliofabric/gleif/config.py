@@ -32,6 +32,9 @@ class GleifSettings(BaseApiSettings):
         extra="ignore",
     )
 
+    cache_ttl: int = Field(default=2592000, gt=0)
+    """Cached GET responses stay fresh for 30 days; registry records change slowly."""
+
     max_requests_per_second: float | None = Field(
         default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0
     )

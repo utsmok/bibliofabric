@@ -53,6 +53,12 @@ clears the per-class map, so the overall pace applies to every request class.
 | `quota_exceeded` | `"wait"` | What a client does when quota headers report the quota exhausted (`"wait"` sleeps to the reset, `"raise"` raises `QuotaExhaustedError`) |
 | `max_quota_wait` | 3600.0 | Upper bound on waiting out a quota reset, in seconds (`> 0`) |
 
+| Field | Default | Meaning |
+|---|---|---|
+| `cache_enabled` | False | Whether successful `GET` responses are served from an HTTP cache (`False` keeps the previous behavior) |
+| `cache_ttl` | 604800 | Seconds a cached `GET` response stays fresh (`> 0`); each client's settings class ships a tier default (see [Caching responses](caching.md)) |
+| `cache_sqlite_path` | None | File of the SQLite cache used when `cache_enabled` is set; `None` selects the in-memory cache |
+
 A rate class can carry a window cap on top of its per-second pace. A window
 is fixed: the first request inside it starts it, and once the class has sent
 its cap inside that window, the limiter holds further requests of the class

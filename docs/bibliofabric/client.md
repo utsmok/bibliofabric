@@ -101,6 +101,13 @@ the wait exceeds `max_quota_wait`. Owned `httpx` clients
 also auto-size `httpx.Limits` from `max_concurrency` and honor
 `follow_redirects` and `connect_timeout`.
 
+## Caching
+
+With `cache_enabled` (or a `cache` constructor argument) the client stores
+successful `GET` responses and serves them again until their TTL expires,
+revalidating stale entries with `ETag` / `Last-Modified` when the server
+supports it. The how-to is in [Caching responses](caching.md).
+
 ## Secrets
 
 Debug logs and exception strings redact built-in secret patterns plus any

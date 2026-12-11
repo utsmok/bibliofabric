@@ -24,7 +24,16 @@ import tenacity
 from pydantic import BaseModel
 from tenacity import Retrying, stop_after_attempt, wait_random_exponential
 
+from .. import cache as cache_module
 from ..auth import AuthStrategy, NoAuth
+from ..cache import (
+    CacheEntry,
+    MemoryCache,
+    ResponseCache,
+    SqliteCache,
+    cache_key,
+    is_no_store,
+)
 from ..config import BaseApiSettings
 from ..exceptions import (
     APIError,
@@ -225,6 +234,7 @@ class BaseApiSyncClient:
         unwrapper: ResponseUnwrapper | None = None,
         auth: AuthStrategy | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._settings = settings
@@ -252,6 +262,13 @@ class BaseApiSyncClient:
             max_quota_wait=settings.max_quota_wait,
         )
         self._response_listeners: list[Callable[[httpx.Response], None]] = []
+        self._cache: ResponseCache | None = cache
+        self._owns_cache = False
+        if self._cache is None and settings.cache_enabled:
+            path = settings.cache_sqlite_path
+            self._cache = SqliteCache(path) if path is not None else MemoryCache()
+            self._owns_cache = True
+        self._cache_ttl = float(settings.cache_ttl)
         self._should_close_client = http_client is None
         self._http_client = (
             http_client if http_client is not None else self._create_http_client()
@@ -402,6 +419,14 @@ class BaseApiSyncClient:
         parsed models, for example to store them for audit. Remove a
         listener with :meth:`remove_response_listener`; closing the client
         with :meth:`aclose` clears the list.
+
+        When caching is on, a ``GET`` answered from a fresh cache entry
+        sends nothing, so no listener runs for it: the listener cannot
+        observe responses that never left the process. A revalidation does
+        send a request, and its real response (a ``304`` when the cached
+        body is still current, or a ``200`` when it changed) reaches the
+        listeners like any other sent response, even though a ``304``
+        answers the caller with the cached ``200``.
         """
         self._response_listeners.append(listener)
 
@@ -429,6 +454,99 @@ class BaseApiSyncClient:
                 listener(response)
             except BaseException as exc:
                 raise _ListenerFailure(exc) from exc
+
+    def _cache_key_for(self, method: str, request: httpx.Request) -> str:
+        """Cache key for one request: the method plus its credential-free URL."""
+        return cache_key(method, self._sanitize_url(str(request.url)))
+
+    def _response_from_cache(
+        self, entry: CacheEntry, request: httpx.Request
+    ) -> httpx.Response:
+        """Rebuild the stored response; the caller sees the cached ``200`` again."""
+        return httpx.Response(
+            entry.status,
+            headers=httpx.Headers(list(entry.headers)),
+            content=entry.body,
+            request=request,
+        )
+
+    def _entry_from_response(
+        self, request: httpx.Request, response: httpx.Response
+    ) -> CacheEntry:
+        """Build the entry stored for a successful non-streamed ``GET`` response."""
+        now = cache_module.epoch_now()
+        return CacheEntry(
+            url=self._sanitize_url(str(request.url)),
+            status=response.status_code,
+            headers=tuple(response.headers.items()),
+            body=response.content,
+            etag=response.headers.get("ETag"),
+            last_modified=response.headers.get("Last-Modified"),
+            stored_at=now,
+            expires_at=now + self._cache_ttl,
+        )
+
+    def _cache_revalidated_entry(
+        self, stored: CacheEntry, response: httpx.Response
+    ) -> CacheEntry:
+        """Refresh a stale entry after a ``304``: keep the body, adopt new validators.
+
+        The ``304`` headers may carry a new ``ETag`` or ``Last-Modified``;
+        the stored headers keep their other values, and the freshness clock
+        and the TTL restart.
+        """
+        now = cache_module.epoch_now()
+        headers = [
+            (name, value)
+            for name, value in stored.headers
+            if name.lower() not in ("etag", "last-modified")
+        ]
+        etag = response.headers.get("ETag", stored.etag)
+        last_modified = response.headers.get("Last-Modified", stored.last_modified)
+        if etag is not None:
+            headers.append(("ETag", etag))
+        if last_modified is not None:
+            headers.append(("Last-Modified", last_modified))
+        return CacheEntry(
+            url=stored.url,
+            status=stored.status,
+            headers=tuple(headers),
+            body=stored.body,
+            etag=etag,
+            last_modified=last_modified,
+            stored_at=now,
+            expires_at=now + self._cache_ttl,
+        )
+
+    def _cache_update(
+        self,
+        key: str,
+        stored: CacheEntry | None,
+        request: httpx.Request,
+        response: httpx.Response,
+    ) -> httpx.Response:
+        """Fold a sent response back into the cache and decide what the caller sees.
+
+        A ``304`` to a conditional request refreshes the stored entry and the
+        caller receives the stored ``200`` response; a ``304`` that carries
+        ``Cache-Control: no-store`` evicts the entry instead. A ``200``
+        without ``no-store`` replaces the entry, so a response that changed
+        reaches both the caller and later cache reads.
+        """
+        cache = self._cache
+        if cache is None:  # pragma: no cover - reached only when caching was on
+            return response
+        if response.status_code == HTTPStatus.NOT_MODIFIED and stored is not None:
+            if is_no_store(response.headers.get("Cache-Control")):
+                cache.evict(key)
+            else:
+                cache.put(key, self._cache_revalidated_entry(stored, response))
+            return self._response_from_cache(stored, request)
+        if response.status_code == HTTPStatus.OK and not is_no_store(
+            response.headers.get("Cache-Control")
+        ):
+            cache.put(key, self._entry_from_response(request, response))
+        return response
 
     def _is_retryable(self, response: httpx.Response) -> bool:
         """Whether a response should be retried.
@@ -818,6 +936,15 @@ class BaseApiSyncClient:
         :class:`RateLimitError`, 401/403 is :class:`AuthError`, other statuses
         are :class:`APIError`. Network failures raise :class:`NetworkError`,
         timeouts :class:`TimeoutError`.
+
+        When caching is on (:attr:`~bibliofabric.config.BaseApiSettings.cache_enabled`
+        or a ``cache`` constructor argument), a successful non-streamed
+        ``GET`` whose response allows storing is cached under its
+        credential-free URL. A fresh entry is returned without a request; a
+        stale entry with an ``ETag`` or ``Last-Modified`` is revalidated with
+        ``If-None-Match`` / ``If-Modified-Since``, and a ``304`` answers with
+        the stored body. See :mod:`bibliofabric.cache` and the caching how-to
+        guide.
         """
         request = self._http_client.build_request(
             method,
@@ -829,15 +956,38 @@ class BaseApiSyncClient:
             headers=self._effective_headers(headers),
             timeout=httpx.USE_CLIENT_DEFAULT if timeout is None else timeout,
         )
+        cache_key_value: str | None = None
+        revalidate: CacheEntry | None = None
+        if self._cache is not None and method.upper() == "GET":
+            cache_key_value = self._cache_key_for(method, request)
+            entry = self._cache.get(cache_key_value)
+            if entry is not None:
+                if entry.expires_at > cache_module.epoch_now():
+                    logger.debug(
+                        "Cache hit (fresh) for %s", self._sanitize_url(entry.url)
+                    )
+                    return self._response_from_cache(entry, request)
+                if entry.etag is not None or entry.last_modified is not None:
+                    revalidate = entry
+                    if entry.etag is not None:
+                        request.headers["If-None-Match"] = entry.etag
+                    if entry.last_modified is not None:
+                        request.headers["If-Modified-Since"] = entry.last_modified
         if retry is False:
-            return self._send_once(request, follow_redirects=follow_redirects)
-        retrying = Retrying(
-            stop=stop_after_attempt(self._settings.max_retries + 1),
-            wait=_RetryAfterWait(max_retry_wait=self._settings.max_retry_wait),
-            retry=lambda state: self._should_retry(state, retry=retry),
-            reraise=True,
-        )
-        return retrying(self._send_once, request, follow_redirects=follow_redirects)
+            response = self._send_once(request, follow_redirects=follow_redirects)
+        else:
+            retrying = Retrying(
+                stop=stop_after_attempt(self._settings.max_retries + 1),
+                wait=_RetryAfterWait(max_retry_wait=self._settings.max_retry_wait),
+                retry=lambda state: self._should_retry(state, retry=retry),
+                reraise=True,
+            )
+            response = retrying(
+                self._send_once, request, follow_redirects=follow_redirects
+            )
+        if cache_key_value is not None:
+            return self._cache_update(cache_key_value, revalidate, request, response)
+        return response
 
     @contextmanager
     def stream(
@@ -1048,7 +1198,9 @@ class BaseApiSyncClient:
 
         Also drops every response listener: a closed client sends nothing,
         so registered listeners have nothing left to observe and holding
-        them would leak their closures.
+        them would leak their closures. A cache the client built itself
+        from ``cache_enabled`` is closed too; a cache instance passed to
+        the constructor stays owned by the caller.
         """
         try:
             if self._should_close_client and not self._http_client.is_closed:
@@ -1056,6 +1208,9 @@ class BaseApiSyncClient:
         finally:
             self._auth.close()
             self._response_listeners.clear()
+            if self._owns_cache and isinstance(self._cache, SqliteCache):
+                self._cache.close()
+                self._cache = None
 
     def __enter__(self) -> Self:
         return self

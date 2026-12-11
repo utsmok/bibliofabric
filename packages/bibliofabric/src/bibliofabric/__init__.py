@@ -32,6 +32,7 @@ from .auth import (
     StaticTokenAuth,
     TokenAuthMethod,
 )
+from .cache import CacheEntry, MemoryCache, ResponseCache, SqliteCache
 from .config import BaseApiSettings
 from .decode import decode_xml
 from .exceptions import (
@@ -93,10 +94,12 @@ __all__ = [
     "BaseApiSyncClient",
     "BasicAuth",
     "BibliofabricError",
+    "CacheEntry",
     "ClientCredentialsAuth",
     "ConfigurationError",
     "HeaderAuth",
     "JsonApiUnwrapper",
+    "MemoryCache",
     "NullUnwrapper",
     "NetworkError",
     "NoAuth",
@@ -115,10 +118,12 @@ __all__ = [
     "RateLimitError",
     "RefreshTokenAuth",
     "Resource",
+    "ResponseCache",
     "ResponseUnwrapper",
     "SafeInt",
     "SafeList",
     "SafeStr",
+    "SqliteCache",
     "StaticTokenAuth",
     "SyncResource",
     "TimeoutError",

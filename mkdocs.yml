@@ -341,6 +341,7 @@ nav:
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md
+      - Caching responses: bibliofabric/caching.md
       - The OAI-PMH harvester: bibliofabric/oai.md
       - Sync twins: bibliofabric/sync.md
       - Errors and limits: bibliofabric/errors.md

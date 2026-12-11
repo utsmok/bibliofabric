@@ -40,6 +40,13 @@ class SemanticScholarSettings(BaseApiSettings):
         extra="ignore",
     )
 
+    cache_ttl: int = Field(default=86400, gt=0)
+    """Cached GET responses stay fresh for one day.
+
+    Citation counts travel inside the paper payloads, so the whole client
+    uses the one-day tier instead of splitting routes.
+    """
+
     api_key: SecretStr | None = None
     max_requests_per_second: float | None = Field(
         default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0

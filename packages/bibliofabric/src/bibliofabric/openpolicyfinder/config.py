@@ -31,6 +31,9 @@ class OpenPolicyFinderSettings(BaseApiSettings):
         extra="ignore",
     )
 
+    cache_ttl: int = Field(default=2592000, gt=0)
+    """Cached GET responses stay fresh for 30 days; registry records change slowly."""
+
     api_key: SecretStr | None = Field(default=None, repr=False)
     """The API key every Open Policy Finder route requires.
 
