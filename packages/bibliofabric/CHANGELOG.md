@@ -57,6 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - OpenAIRE and UKRI GtR filter models accept unknown fields
   (`extra="allow"`) and send them to the API.
 - `normalize_doi` strips a `#fragment` or `?query` from bare DOIs too.
+- `normalize_doi` accepts a resolver URL without its scheme
+  (`doi.org/10.1234/abc`) and drops sentence punctuation (`.`, `,`, `;`,
+  an unbalanced `)`) from the end of a value that is otherwise a DOI.
+- OpenAlex `PublisherIds` declares `grid`.
 - `bibliofabric-monitor` moved out of this repository.
 
 ### Fixed

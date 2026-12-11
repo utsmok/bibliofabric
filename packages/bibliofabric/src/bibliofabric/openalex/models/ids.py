@@ -79,6 +79,7 @@ class PublisherIds(BaseModel):
     openalex: SafeStr = ""
     ror: SafeStr | None = None
     wikidata: SafeStr | None = None
+    grid: SafeStr | None = None
 
     model_config = ConfigDict(extra="allow")
 

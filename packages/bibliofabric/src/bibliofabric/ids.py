@@ -15,6 +15,9 @@ _DOI_PREFIXES = (
     "http://doi.org/",
     "https://dx.doi.org/",
     "http://dx.doi.org/",
+    "doi.org/",
+    "dx.doi.org/",
+    "www.doi.org/",
     "doi:",
 )
 _ORCID_PREFIXES = ("https://orcid.org/", "http://orcid.org/", "orcid:")
@@ -128,6 +131,9 @@ _LEI_LENGTH = 20
 _DIGITS_X = "0123456789X"
 
 _DOI_PATTERN = re.compile(r"^10\.\d{4,9}/\S+$")
+
+#: Prose punctuation that citation strings trail DOIs with ("10.1234/abc;").
+_DOI_TRAILING_PUNCT = ".,;)"
 
 #: A bare RAiD handle path (ISO 23527): a dotted digit prefix, a slash, and a
 #: suffix of letters, digits, dots, underscores, and hyphens.
@@ -375,13 +381,34 @@ def strip_url_prefix(value: str, prefixes: Iterable[str]) -> str:
     return stripped
 
 
+def _with_trailing_punct_dropped(value: str) -> str:
+    """Drop prose punctuation from the tail of an otherwise invalid DOI.
+
+    Citation strings often trail a DOI with sentence punctuation
+    (``10.1234/abc.`` or ``10.1234/abc);``). The tail is dropped only when
+    what remains matches the DOI shape. A trailing ``)`` that closes a
+    parenthesis inside the name stays: legacy names embed ``(SICI)``.
+    """
+    if not value or value[-1] not in _DOI_TRAILING_PUNCT:
+        return value
+    trimmed = value.rstrip(_DOI_TRAILING_PUNCT)
+    if not _DOI_PATTERN.match(trimmed):
+        return value
+    if value[-1] == ")" and value.count("(") >= value.count(")"):
+        return value
+    return trimmed
+
+
 def normalize_doi(value: str) -> str:
     """Return the bare DOI, lowercased: DOI names are case-insensitive.
 
     A trailing ``#fragment`` or ``?query`` is stripped whether or not the
-    value carried a resolver URL prefix.
+    value carried a resolver URL prefix. A resolver URL without its scheme
+    (``doi.org/10.1234/abc``) is accepted, and prose punctuation at the
+    tail of an otherwise invalid value is dropped.
     """
-    return _tidy(strip_url_prefix(value.strip(), _DOI_PREFIXES)).lower()
+    stripped = _tidy(strip_url_prefix(value.strip(), _DOI_PREFIXES))
+    return _with_trailing_punct_dropped(stripped).lower()
 
 
 def is_doi(value: str) -> bool:

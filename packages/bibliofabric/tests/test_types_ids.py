@@ -426,6 +426,35 @@ def test_normalize_doi_strips_url_fragments_and_queries():
     assert normalize_doi("https://doi.org/10.1234/abc#tab-summary") == "10.1234/abc"
 
 
+def test_normalize_doi_accepts_bare_resolver_host():
+    assert normalize_doi("doi.org/10.1234/ABC") == "10.1234/abc"
+    assert normalize_doi("dx.doi.org/10.1234/abc") == "10.1234/abc"
+    assert normalize_doi("www.doi.org/10.1234/abc") == "10.1234/abc"
+    assert is_doi("doi.org/10.1234/abc")
+    # Other hosts are not DOI resolvers; the path stays untouched.
+    assert normalize_doi("example.org/10.1234/abc") == "example.org/10.1234/abc"
+
+
+def test_normalize_doi_drops_trailing_prose_punctuation():
+    assert normalize_doi("10.1234/abc.") == "10.1234/abc"
+    assert normalize_doi("10.1234/abc,") == "10.1234/abc"
+    assert normalize_doi("10.1234/abc;") == "10.1234/abc"
+    assert normalize_doi("10.1234/abc).") == "10.1234/abc"
+    assert normalize_doi("10.1234/abc);") == "10.1234/abc"
+    assert is_doi("10.1234/abc.")
+    # Punctuation that leaves no valid DOI name stays untouched.
+    assert normalize_doi("10.1234/.") == "10.1234/."
+
+
+def test_normalize_doi_keeps_parentheses_inside_the_name():
+    legacy = "10.1002/(SICI)1097-4628(19970624)65:13<2585::AID-APP3>3.0.CO;2-8"
+    assert normalize_doi(legacy) == legacy.lower()
+    # A stray ")" without an opening "(" is prose punctuation.
+    assert normalize_doi("10.1234/abc(x)") == "10.1234/abc(x)"
+    assert normalize_doi("10.1234/abc(x") == "10.1234/abc(x"
+    assert normalize_doi("10.1234/abc)") == "10.1234/abc"
+
+
 def test_sanitize_url_and_headers():
     assert (
         sanitize_url("https://api.test/w?mailto=a@b.org&api_key=sec&token=tok")
