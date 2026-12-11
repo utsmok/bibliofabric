@@ -5,6 +5,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.17.0] - 2026-12-11
+
+### Added
+
+- Opt-in HTTP response cache on `BaseApiClient`. Pass a cache to the
+  constructor (`MemoryCache` or `SqliteCache`, both exported from
+  `bibliofabric`) or set `cache_enabled` in settings; off by default.
+  Only successful non-streamed `GET` responses are stored, keyed on the
+  method and the credential-free URL, so API keys never reach the key or
+  the stored record. Stale entries with an `ETag` or `Last-Modified` are
+  revalidated with `If-None-Match` / `If-Modified-Since`; a `304` refreshes
+  the entry and answers with the cached body, a `200` replaces it.
+  `Cache-Control: no-store` responses are never stored.
+- `BaseApiSettings.cache_ttl` (seconds a cached `GET` stays fresh, default
+  one week) with tier defaults per client: 30 days for the registry clients
+  (ROR, ISSN Portal, DOAJ, GLEIF, Wikidata, lobid-GND, VIAF, MeSH RDF,
+  re3data, Identifiers.org, JUFO, Mir@bel, Open Policy Finder, HK-dir) and
+  1 day for the citation-count clients (OpenCitations, Semantic Scholar).
+- `BaseApiSettings.cache_sqlite_path`: file of a SQLite cache (WAL, mode
+  `0600`, zlib-compressed bodies) used when `cache_enabled` is set.
+- Response listeners skip fresh cache hits (nothing was sent) and see the
+  real revalidation response (`304` or `200`); documented in
+  `add_response_listener`.
+- New docs page `docs/bibliofabric/caching.md` (enable, TTL tiers,
+  revalidation, what is not cached).
+
 ## [0.16.0] - 2026-12-11
 
 ### Added
