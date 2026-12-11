@@ -146,8 +146,18 @@ scripts are the live checks.
    Changelog entry to `packages/bibliofabric/CHANGELOG.md`. CI installs with
    `uv sync --locked`, so a bump without the lock update fails every job.
    Commit and push `main`.
-2. Tag `v<version>` (example: `v0.9.0`) and push the tag.
-3. CI runs lint + the test matrix (Python 3.12, 3.13, 3.14), then a publish
+2. Run `scripts/monitor_gate.sh` from the repository root. It drives the
+   contract monitor in `/home/dockeruser/oa-paper/monitor` once against the
+   live APIs with the local checkout loaded over the PyPI pin, compares the
+   run with the previous stored run in
+   `~/.local/share/bibliofabric-monitor/runs`, and exits non-zero when the
+   comparison shows a bibliofabric regression: a client outcome that got
+   worse (`client_worse` on a targeted verdict) or an untyped client error.
+   Resolve any reported regression before tagging. The first invocation
+   records the baseline and exits 0; a nightly systemd timer
+   (`bibliofabric-monitor-gate.timer`) runs the same gate against `main`.
+3. Tag `v<version>` (example: `v0.9.0`) and push the tag.
+4. CI runs lint + the test matrix (Python 3.12, 3.13, 3.14), then a publish
    job that runs `uv build --package bibliofabric` and uploads `dist/` with
    `pypa/gh-action-pypi-publish` via OIDC to the `pypi` environment. That
    action signs a PEP 740 attestation (provenance) for each file; `uv publish`
@@ -155,7 +165,7 @@ scripts are the live checks.
    lost theirs. A `release` job then creates a GitHub Release from
    `packages/bibliofabric/CHANGELOG.md` (with `--generate-notes` fallback).
    One site deploys docs on pushes to `main`.
-4. Verify the release is on PyPI before advertising it, and that each file
+5. Verify the release is on PyPI before advertising it, and that each file
    has provenance:
    `https://pypi.org/integrity/bibliofabric/<version>/<filename>/provenance`
    lists the attestation. `uv`'s index cache can lag a fresh publish for
