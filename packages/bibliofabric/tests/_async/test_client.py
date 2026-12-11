@@ -1130,3 +1130,19 @@ def test_invalidate_token_only_clears_the_failed_token():
     auth._access_token = "tok"
     auth.invalidate_token()
     assert auth._access_token is None
+
+
+async def test_injected_http_client_base_url_does_not_divert_requests(httpx_mock):
+    httpx_mock.add_response(url=f"{BASE_URL}/ping", json={"ok": True})
+    diverted = httpx.AsyncClient(base_url="https://diverted.test/api")
+    client = BaseApiClient(
+        base_url=BASE_URL,
+        settings=FakeSettings(),
+        unwrapper=FakeUnwrapper(),
+        http_client=diverted,
+    )
+    try:
+        assert await client.get_json("ping") == {"ok": True}
+    finally:
+        await diverted.aclose()
+    assert str(httpx_mock.get_requests()[0].url) == f"{BASE_URL}/ping"

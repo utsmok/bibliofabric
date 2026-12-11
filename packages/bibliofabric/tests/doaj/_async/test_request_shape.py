@@ -248,18 +248,22 @@ async def test_search_raises_on_a_failed_record(client, httpx_mock):
 
 
 async def test_iterate_stops_cleanly_at_the_1000_record_cap(client, httpx_mock, caplog):
-    page_records = [journal(f"id{index:03d}") for index in range(50)]
     for page_number in range(1, 21):
+        records = [
+            journal(f"id{(page_number - 1) * 50 + index:04d}") for index in range(50)
+        ]
         httpx_mock.add_response(
-            json=envelope(page_records, total=1500, page=page_number, page_size=50)
+            json=envelope(records, total=1500, page=page_number, page_size=50)
         )
-    with caplog.at_level(logging.WARNING, logger="bibliofabric.doaj._async.base"):
+    with caplog.at_level(logging.WARNING, logger="bibliofabric._async.resources"):
         records = [
             record async for record in client.journals.iterate(query="*", page_size=50)
         ]
     assert len(records) == 1000
     assert len(httpx_mock.get_requests()) == 20
-    assert any("1000-record cap" in record.message for record in caplog.records)
+    warning = caplog.records[0].message
+    assert "1000-record offset cap" in warning
+    assert "serving 1000 records" in warning
 
 
 async def test_iterate_reraises_unrelated_configuration_errors(client, httpx_mock):

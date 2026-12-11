@@ -42,8 +42,8 @@ By default (`retry=None`), retries apply to the idempotent methods `GET`,
 504, network failures, and timeouts, up to `settings.max_retries`. Pass
 `retry=True` to enable retries on `POST` and `PATCH`, or `retry=False` to
 disable retries for a single call. The wait honors `Retry-After` (seconds or
-an HTTP date), capped at `settings.max_retry_wait`; otherwise the client uses
-jittered exponential backoff.
+an HTTP date) exactly, even above `settings.max_retry_wait`; only the
+exponential backoff is capped at `settings.max_retry_wait`.
 
 Override `_is_retryable(response)` to veto retries. OpenAlex answers some 429s
 with `reason: "daily_budget"` in the error body (exposed as `err.body`), and

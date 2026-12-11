@@ -36,7 +36,9 @@ clients. They never URL-encode; clients add API-specific encoding on top.
 
 The normalizers that strip URL prefixes also remove a `#fragment` and a
 `?query` before trailing slashes, so a resolver URL with trailing slash
-normalizes like the bare id (`normalize_isbn`, `normalize_isni`). Digit checks
+normalizes like the bare id (`normalize_isbn`, `normalize_isni`).
+`normalize_doi` removes a `#fragment` and a `?query` whether or not the value
+carried a resolver prefix. Digit checks
 reject non-ASCII digits such as `²` instead of raising `ValueError`.
 
 The package root exports every `normalize_*` function, `is_ark`, `is_doi`,

@@ -226,6 +226,15 @@ async def maybe_await(value: Any) -> Any:
     return value
 
 
+async def run_in_thread[R](fn: Callable[..., R], /, *args: Any, **kwargs: Any) -> R:
+    """Run ``fn(*args, **kwargs)`` in a worker thread and await its result.
+
+    The sync twin calls ``fn`` directly, so blocking file writes in shared
+    I/O code stay off the event loop without a second implementation.
+    """
+    return await asyncio.to_thread(fn, *args, **kwargs)
+
+
 async def run_bounded[T, R](
     fn: Callable[[T], Awaitable[R]],
     items: Sequence[T],

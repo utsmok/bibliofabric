@@ -49,3 +49,32 @@ def test_a_long_body_is_truncated_in_the_message():
     message = str(exc_info.value)
     assert len(message) < 500
     assert message.endswith("...")
+
+
+def _byte_response(content: bytes, charset: str) -> httpx.Response:
+    return httpx.Response(
+        200,
+        content=content,
+        headers={"Content-Type": f"application/xml; charset={charset}"},
+        request=httpx.Request("GET", "https://example.org/oai2d"),
+    )
+
+
+def test_a_declared_encoding_wins_over_a_wrong_charset_header():
+    body = ('<?xml version="1.0" encoding="utf-8"?><title>caf\u00e9</title>').encode(
+        "utf-8"
+    )
+    root = decode_xml(_byte_response(body, "iso-8859-1"))
+    assert root.text == "caf\u00e9"
+
+
+def test_without_a_declaration_the_charset_header_applies():
+    body = "<title>caf\u00e9</title>".encode("iso-8859-1")
+    root = decode_xml(_byte_response(body, "iso-8859-1"))
+    assert root.text == "caf\u00e9"
+
+
+def test_a_declaration_without_encoding_leaves_the_charset_header_in_charge():
+    body = '<?xml version="1.0"?><title>caf\u00e9</title>'.encode("iso-8859-1")
+    root = decode_xml(_byte_response(body, "iso-8859-1"))
+    assert root.text == "caf\u00e9"

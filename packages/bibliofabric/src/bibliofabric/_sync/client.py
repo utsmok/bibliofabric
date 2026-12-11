@@ -39,7 +39,7 @@ from ..exceptions import (
 )
 from ..unwrap import NullUnwrapper, ResponseUnwrapper
 from ..utils import sanitize_headers, sanitize_url
-from ._concurrency import Limiter
+from ._concurrency import Limiter, run_in_thread
 
 logger = logging.getLogger(__name__)
 
@@ -156,10 +156,14 @@ class _RetryAfterWait(tenacity.wait.wait_base):
 
 
 def _write_body(response: httpx.Response, target: Path) -> None:
-    """Write a streamed response body to a new file at ``target``."""
+    """Write a streamed response body to a new file at ``target``.
+
+    Chunk writes run in a worker thread, so disk speed never blocks the
+    event loop.
+    """
     with target.open("xb") as handle:
         for chunk in response.iter_bytes():
-            handle.write(chunk)
+            run_in_thread(handle.write, chunk)
 
 
 class BaseApiSyncClient:
@@ -639,12 +643,16 @@ class BaseApiSyncClient:
         return next_request
 
     def _resolve_url(self, path: str) -> str:
-        """Resolve relative ``path`` against ``self._base_url`` when needed."""
+        """Build the request URL from ``self._base_url``.
+
+        Relative paths always join this client's base URL, so a caller-owned
+        ``http_client`` with its own ``base_url`` cannot divert traffic away
+        from the host this client was configured with. Absolute
+        ``http://``/``https://`` paths pass through unchanged.
+        """
         if path.startswith(("http://", "https://")):
             return path
-        if not str(self._http_client.base_url):
-            return f"{self._base_url}/{path.lstrip('/')}"
-        return path
+        return f"{self._base_url}/{path.lstrip('/')}"
 
     def _effective_headers(
         self, headers: Mapping[str, str] | None

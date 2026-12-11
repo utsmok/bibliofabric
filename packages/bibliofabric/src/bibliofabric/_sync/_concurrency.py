@@ -225,6 +225,11 @@ def maybe_await(value: Any) -> Any:
     return value
 
 
+def run_in_thread[R](fn: Callable[..., R], /, *args: Any, **kwargs: Any) -> R:
+    """Call ``fn(*args, **kwargs)`` directly; the async twin uses a thread."""
+    return fn(*args, **kwargs)
+
+
 def run_bounded[T, R](
     fn: Callable[[T], R],
     items: Sequence[T],

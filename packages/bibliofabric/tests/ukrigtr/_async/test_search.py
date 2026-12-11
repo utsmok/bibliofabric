@@ -116,7 +116,13 @@ async def test_iterate_walks_pages(httpx_mock, client):
         json=envelope("project", [project_record()], totalSize=2, totalPages=2)
     )
     httpx_mock.add_response(
-        json=envelope("project", [project_record()], totalSize=2, totalPages=2)
+        json=envelope(
+            "project",
+            [project_record("0002b5ac-40e5-4c0e-9b8b-0bd3e9a3a9c1")],
+            page=2,
+            totalSize=2,
+            totalPages=2,
+        )
     )
     collected = [record.id async for record in client.projects.iterate(page_size=10)]
     assert len(collected) == 2

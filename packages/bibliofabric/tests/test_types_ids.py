@@ -67,11 +67,15 @@ def test_normalize_doi():
     assert normalize_doi("http://dx.doi.org/10.1234/x") == "10.1234/x"
     assert normalize_doi("doi:10.1234/x") == "10.1234/x"
     assert normalize_doi("  10.1234/X ") == "10.1234/x"
+    assert normalize_doi("10.1234/abc#frag") == "10.1234/abc"
+    assert normalize_doi("10.1234/abc?query=1") == "10.1234/abc"
+    assert normalize_doi("https://doi.org/10.1234/abc#frag") == "10.1234/abc"
 
 
 def test_is_doi():
     assert is_doi("10.1234/abc")
     assert is_doi("https://doi.org/10.1234/abc")
+    assert is_doi("10.1234/abc#frag")
     assert not is_doi("https://example.com/10.1234/abc")
     assert not is_doi("not-a-doi")
 

@@ -378,12 +378,10 @@ def strip_url_prefix(value: str, prefixes: Iterable[str]) -> str:
 def normalize_doi(value: str) -> str:
     """Return the bare DOI, lowercased: DOI names are case-insensitive.
 
-    Resolver URLs lose their ``#fragment`` and ``?query`` parts.
+    A trailing ``#fragment`` or ``?query`` is stripped whether or not the
+    value carried a resolver URL prefix.
     """
-    raw = value.strip()
-    stripped = strip_url_prefix(raw, _DOI_PREFIXES)
-    stripped = _tidy(stripped) if stripped != raw else stripped.rstrip("/")
-    return stripped.lower()
+    return _tidy(strip_url_prefix(value.strip(), _DOI_PREFIXES)).lower()
 
 
 def is_doi(value: str) -> bool:

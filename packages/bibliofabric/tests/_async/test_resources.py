@@ -1,5 +1,6 @@
 """Query building, iteration, count, and batch_get across the three dialects."""
 
+import logging
 from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
@@ -1278,3 +1279,52 @@ async def test_next_cursor_header_falls_back_to_body(httpx_mock, make_client):
     client = make_client()
     page = await HeaderWidgets(client).search()
     assert page.next_cursor == "body-tok"
+
+
+async def test_iterate_stops_at_the_offset_cap_with_a_warning(
+    httpx_mock, make_client, caplog
+):
+    capped = QueryDialect(
+        page_size_param="rows",
+        max_page_size=100,
+        default_page_size=10,
+        page_param=None,
+        offset_param="offset",
+        page_start=1,
+        max_offset=20,
+    )
+    client = make_client()
+    works = OffsetWidgets(client, dialect=capped)
+    for offset in (0, 10, 20):
+        httpx_mock.add_response(
+            url=f"{BASE_URL}/works?rows=10&offset={offset}",
+            json=_json_page(
+                [{"id": f"w{offset + index + 1}"} for index in range(10)], total=99
+            ),
+        )
+    with caplog.at_level(logging.WARNING, logger="bibliofabric._async.resources"):
+        collected = [widget async for widget in works.iterate(page_size=10)]
+    assert [widget.id for widget in collected] == [f"w{n}" for n in range(1, 31)]
+    assert len(httpx_mock.get_requests()) == 3
+    warning = caplog.records[0].message
+    assert "20-record offset cap" in warning
+    assert "serving 30 records" in warning
+
+
+async def test_iterate_stops_when_a_page_repeats_the_previous_page(
+    httpx_mock, make_client, caplog
+):
+    records = [{"id": "w1"}, {"id": "w2"}]
+    for page in (1, 2):
+        httpx_mock.add_response(
+            url=f"{BASE_URL}/works?pageSize=2&page={page}",
+            json=_json_page(records),
+        )
+    client = make_client()
+    with caplog.at_level(logging.WARNING, logger="bibliofabric._async.resources"):
+        collected = [w async for w in PageWidgets(client).iterate(page_size=2)]
+    assert [w.id for w in collected] == ["w1", "w2"]
+    assert len(httpx_mock.get_requests()) == 2
+    warning = caplog.records[0].message
+    assert "page 2" in warning
+    assert "repeats the previous page" in warning

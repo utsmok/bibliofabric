@@ -59,6 +59,23 @@ def _check_on_error(on_error: OnError) -> None:
         )
 
 
+def _effective_page_size(dialect: QueryDialect, page_size: int | None) -> int:
+    """Return the page size a request sends: clamped to the dialect bounds.
+
+    Shared by ``_search_params`` and the ``iterate()`` cap pre-check, so both
+    reason about the same window.
+    """
+    size = (
+        dialect.default_page_size
+        if page_size is None
+        else min(page_size, dialect.max_page_size)
+    )
+    if size != 0 and size < dialect.min_page_size:
+        # ``0`` is count()'s zero-row page; it never clamps.
+        size = dialect.min_page_size
+    return size
+
+
 def _alias_keys(alias: object) -> tuple[str, ...]:
     """Field-name keys a pydantic alias can match in a raw record.
 
@@ -818,6 +835,30 @@ class SyncResource[E: BaseModel]:
 
     # --- internals -----------------------------------------------------
 
+    def _window_violation(self, offset: int, size: int) -> str | None:
+        """Return why ``offset + size`` exceeds the offset cap, or ``None``.
+
+        One mechanism for every page/offset cap: explicit ``search()`` calls
+        raise this message, while ``iterate()`` and ``collect()`` stop
+        cleanly and log it as a WARNING. Subclasses override it when the API
+        caps the whole window rather than the start offset.
+        """
+        dialect = self.dialect
+        if dialect.window_cap is not None:
+            if offset + size > dialect.window_cap:
+                return (
+                    f"Requested offset {offset} + rows {size} exceeds the "
+                    f"offset window cap of {dialect.window_cap} records; use "
+                    "iterate() for deep result sets."
+                )
+            return None
+        if dialect.max_offset is not None and offset > dialect.max_offset:
+            return (
+                f"Requested offset {offset} exceeds QueryDialect.max_offset "
+                f"({dialect.max_offset})."
+            )
+        return None
+
     def _search_params(
         self,
         *,
@@ -887,14 +928,7 @@ class SyncResource[E: BaseModel]:
             **self._default_params(),
             **self._build_filter_params(filters),
         }
-        size = (
-            dialect.default_page_size
-            if page_size is None
-            else min(page_size, dialect.max_page_size)
-        )
-        if size != 0 and size < dialect.min_page_size:
-            # ``0`` is count()'s zero-row page; it never clamps.
-            size = dialect.min_page_size
+        size = _effective_page_size(dialect, page_size)
         if dialect.page_size_param is not None:
             query_params[dialect.page_size_param] = size
         if cursor is not None and dialect.cursor_param is not None:
@@ -908,11 +942,9 @@ class SyncResource[E: BaseModel]:
                     f"page must be >= {dialect.page_start}, got {effective_page}."
                 )
             offset = (effective_page - dialect.page_start) * size
-            if dialect.max_offset is not None and offset > dialect.max_offset:
-                raise ConfigurationError(
-                    f"Requested offset {offset} exceeds QueryDialect.max_offset "
-                    f"({dialect.max_offset})."
-                )
+            violation = self._window_violation(offset, size)
+            if violation is not None:
+                raise ConfigurationError(violation)
             offset_param = dialect.offset_param
             if offset_param is not None:
                 query_params[offset_param] = offset
@@ -1241,7 +1273,27 @@ class SyncResource[E: BaseModel]:
         page = self.dialect.page_start
         fetched = 0
         seen = 0
+        previous_records: list[Any] | None = None
         while True:
+            if has_paging:
+                size = _effective_page_size(self.dialect, page_size)
+                offset = (page - self.dialect.page_start) * size
+                if self._window_violation(offset, size) is not None:
+                    cap = (
+                        self.dialect.window_cap
+                        if self.dialect.window_cap is not None
+                        else self.dialect.max_offset
+                    )
+                    logger.warning(
+                        "%s stopped at the %s-record offset cap after serving "
+                        "%d records; the upstream API does not serve records "
+                        "past the cap. Call count() first to know whether "
+                        "results are truncated.",
+                        type(self).__name__,
+                        cap,
+                        seen,
+                    )
+                    return
             query_params = self._search_params(
                 filters=filters,
                 query=query,
@@ -1256,6 +1308,23 @@ class SyncResource[E: BaseModel]:
             with self._unwrap_context(response):
                 results = self._unwrapper.results(body)
                 total = self._unwrapper.total(body)
+            if (
+                has_paging
+                and previous_records is not None
+                and results == previous_records
+            ):
+                logger.warning(
+                    "%s stopped on page %d: the page repeats the previous "
+                    "page's records, so the upstream API ignores the %s "
+                    "parameter and iterating further would loop forever. "
+                    "%d records were served before the stop.",
+                    type(self).__name__,
+                    page,
+                    self.dialect.page_param or self.dialect.offset_param,
+                    seen,
+                )
+                return
+            previous_records = results
             seen += len(results)
             counter = [fetched]
             yield from self._emit(

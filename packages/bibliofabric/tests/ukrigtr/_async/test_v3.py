@@ -26,8 +26,15 @@ def v3_body(name: str, **overrides) -> dict:
 
 
 def v3_paged(name: str, page: int, total_pages: int) -> dict:
-    """Load a list fixture whose envelope reports the given paging position."""
+    """Load a list fixture whose envelope reports the given paging position.
+
+    Each award's ``grantRefNumber`` carries the page number, so consecutive
+    pages differ and the repeated-page guard does not stop the walk.
+    """
     body = v3_body(name)
+    for item in body["awardList"]:
+        award = item["awardListItem"]
+        award["grantRefNumber"] = f"{award['grantRefNumber']}-p{page}"
     body["paging"] = {
         "page": page,
         "size": 20,

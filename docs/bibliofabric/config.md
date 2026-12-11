@@ -24,7 +24,9 @@ class FooSettings(BaseApiSettings):
 Every client constructor resolves its settings through one core helper,
 `resolve_settings` in `bibliofabric.config`: it takes the settings instance the
 caller passed, or builds a default one, applies the constructor's `mailto` and
-credential keywords on top, and returns a frozen instance.
+credential keywords on top, and returns a frozen instance. A keyword that
+names no settings field raises `ConfigurationError` instead of being dropped,
+so a typo cannot silently change client behavior.
 
 | Field | Default | Meaning |
 |---|---|---|

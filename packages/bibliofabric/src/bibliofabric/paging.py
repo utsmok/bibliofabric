@@ -48,6 +48,10 @@ class QueryDialect:
     offset_param: str | None = None
     max_offset: int | None = None
     """Maximum allowed offset for page/offset paging; ``None`` means unbounded."""
+    window_cap: int | None = None
+    """Records-served window for page/offset paging: ``offset + page_size`` must
+    stay within it. ``None`` falls back to the plain ``max_offset`` rule. Set
+    it for APIs that cap the whole window, not the start offset alone."""
     cursor_param: str | None = None
     cursor_start: str | None = None
     cursor_header: str | None = None

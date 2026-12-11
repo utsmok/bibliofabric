@@ -13,7 +13,6 @@ from bibliofabric.paging import Page, QueryDialect
 from ..dialect import (
     CURSOR_INCOMPATIBLE_SORTS,
     ITERATE_PAGE_SIZE,
-    MAX_OFFSET_WINDOW,
     CrossrefOffsetDialect,
     serialize_filters,
     split_sort,
@@ -160,7 +159,7 @@ class CrossrefResource[E: BaseModel](Resource[E]):
             and sort is not None
         ):
             _check_cursor_sort(sort)
-        query_params = super()._search_params(
+        return super()._search_params(
             filters=filters,
             query=query,
             sort=sort,
@@ -170,27 +169,6 @@ class CrossrefResource[E: BaseModel](Resource[E]):
             cursor=cursor,
             params=params,
         )
-        if (
-            cursor is None
-            and page is not None
-            and self.dialect.offset_param is not None
-        ):
-            if page < self.dialect.page_start:
-                raise ConfigurationError(
-                    f"page must be >= {self.dialect.page_start}, got {page}."
-                )
-            size = min(
-                page_size if page_size is not None else self.dialect.default_page_size,
-                self.dialect.max_page_size,
-            )
-            offset = (page - self.dialect.page_start) * size
-            if offset + size > MAX_OFFSET_WINDOW:
-                raise ConfigurationError(
-                    f"The Crossref API caps offset paging at offset + rows <= "
-                    f"{MAX_OFFSET_WINDOW} (requested offset {offset} + rows "
-                    f"{size}); use iterate() for deep result sets."
-                )
-        return query_params
 
     def _check_route_params(
         self,

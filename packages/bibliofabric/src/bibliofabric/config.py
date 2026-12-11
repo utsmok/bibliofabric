@@ -12,6 +12,8 @@ from typing import Any, ClassVar, Literal, Self
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .exceptions import ConfigurationError
+
 
 def resolve_settings[S: BaseApiSettings](
     settings: S | None,
@@ -24,9 +26,10 @@ def resolve_settings[S: BaseApiSettings](
 
     Uses ``settings`` when given, else builds ``settings_cls()`` from the
     environment. Each keyword override whose value is not ``None`` replaces
-    the settings field of the same name via ``model_copy``, so an explicit
-    constructor argument always wins over the environment. Settings are
-    frozen: the copy is a new instance.
+    the settings field of the same name in a validated copy, so an explicit
+    constructor argument always wins over the environment. An override that
+    names no settings field raises ``ConfigurationError`` instead of being
+    dropped. Settings are frozen: the copy is a new instance.
     """
     resolved = settings if settings is not None else settings_cls()
     updates = {
@@ -35,7 +38,15 @@ def resolve_settings[S: BaseApiSettings](
         if value is not None
     }
     if updates:
-        data = {name: getattr(resolved, name) for name in type(resolved).model_fields}
+        fields = type(resolved).model_fields
+        unknown = sorted(set(updates) - set(fields))
+        if unknown:
+            raise ConfigurationError(
+                f"Unknown settings for {type(resolved).__name__}: "
+                f"{', '.join(unknown)}. Valid settings: "
+                f"{', '.join(sorted(fields))}."
+            )
+        data = {name: getattr(resolved, name) for name in fields}
         data.update(updates)
         return type(resolved).model_validate(data)
     return resolved

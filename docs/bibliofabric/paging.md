@@ -20,6 +20,7 @@ DIALECT = QueryDialect(
     page_start=1,  # 0 for OpenAIRE links and Scholix
     offset_param=None,  # "offset" for Crossref; replaces page_param
     max_offset=None,  # optional cap enforced on page/offset paging
+    window_cap=None,  # records-served cap: offset + page_size must stay within it
     cursor_param=None,  # "cursor" enables cursor paging
     cursor_start="*",
     cursor_header=None,  # "X-Cursor" sends the cursor as a request header
@@ -40,8 +41,15 @@ where page N becomes `offset=(N - page_start) * page_size`). When `page_param`,
 `iterate()` fetches once and stops.
 
 Passing `query`, `select`, `sort`, `cursor`, or `page` when the corresponding
-dialect support is `None`, or exceeding `max_offset` in page/offset mode,
-raises `ConfigurationError` before sending any request.
+dialect support is `None`, or exceeding `max_offset` (or the `window_cap`,
+when set) in page/offset mode, raises `ConfigurationError` before sending any
+request.
+
+`iterate()` never raises at the cap: when the next page would pass
+`max_offset` or `window_cap`, it stops cleanly and logs a `WARNING` naming the
+cap and the records served. It also stops with a `WARNING` when a page returns
+the same records as the previous page, because that means the API ignores the
+page or offset parameter and the walk would never end.
 
 Page sizes clamp into the accepted window: values above `max_page_size`
 clamp down and values below `min_page_size` clamp up, in `search()`,

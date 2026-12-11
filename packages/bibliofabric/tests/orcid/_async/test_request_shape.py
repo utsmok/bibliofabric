@@ -216,8 +216,9 @@ async def test_solr_search_sends_q_and_reads_results(client, httpx_mock):
 
 async def test_expanded_search_iterate_stops_at_total(client, httpx_mock):
     first = [expanded_result(f"0000-0002-4189-315{i}") for i in range(2)]
+    second = [expanded_result(f"0000-0002-4189-316{i}") for i in range(2)]
     httpx_mock.add_response(json=expanded_envelope(first, num_found=3))
-    httpx_mock.add_response(json=expanded_envelope(first, num_found=3))
+    httpx_mock.add_response(json=expanded_envelope(second, num_found=3))
     records = [
         record
         async for record in client.records.iterate_expanded(

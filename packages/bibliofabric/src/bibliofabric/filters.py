@@ -56,7 +56,8 @@ def serialize_filter_params(
     Pydantic models dump excluding ``None`` fields and using their aliases;
     plain mappings skip ``None`` entries. Each remaining criterion becomes
     its own parameter: booleans in ``bool_style``, sequences comma-joined,
-    other values stringified.
+    other values stringified. An empty sequence drops the parameter: it
+    joins to no values, so there is nothing to send.
     """
     if filters is None:
         return {}

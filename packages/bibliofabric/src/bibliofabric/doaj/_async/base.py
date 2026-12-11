@@ -8,9 +8,9 @@ fielded search, a ``doaj.org`` record URL or bare id goes to the record
 route, which answers more fields than a search result.
 """
 
-import logging
 import re
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Any, ClassVar, Literal, override
 from urllib.parse import quote
 
@@ -20,8 +20,6 @@ from bibliofabric import Resource, attached_request
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 
 from ..dialect import DOAJ_DIALECT, DOAJ_MAX_RECORDS, quote_query
-
-logger = logging.getLogger(__name__)
 
 #: Shape of a DOI prefix, ``10.1234/``.
 _DOI_SHAPE = re.compile(r"^10\.\d{4,9}/")
@@ -46,7 +44,8 @@ class DoajResource[E: BaseModel](Resource[E]):
     ``search(page=...)`` beyond the cap raises ``ConfigurationError``.
     """
 
-    dialect = DOAJ_DIALECT
+    dialect = replace(DOAJ_DIALECT, window_cap=DOAJ_MAX_RECORDS)
+    """The DOAJ dialect plus the records-served window cap the core enforces."""
     batch_size = 0
     search_prefix: ClassVar[str]
     """Path prefix of the search route, ``search/journals`` or ``search/articles``."""
@@ -74,73 +73,25 @@ class DoajResource[E: BaseModel](Resource[E]):
         return f"{self.search_prefix}/{quote_query(query)}"
 
     @override
-    def _search_params(
-        self,
-        *,
-        filters: BaseModel | Mapping[str, Any] | None,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page: int | None = None,
-        page_size: int | None = None,
-        cursor: str | None = None,
-        params: Mapping[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        """Build the query parameters and keep the window inside 1000 records.
+    def _window_violation(self, offset: int, size: int) -> str | None:
+        """Return the cap message when the window passes record 1000.
 
         DOAJ rejects a request whose ``(page - 1) * pageSize + pageSize``
         passes record 1000 with HTTP 400, even when the start offset alone
         stays under :data:`DOAJ_MAX_OFFSET`, so the whole window is checked
-        here with the page size this request will send.
+        with the page size this request will send. An explicit
+        ``search(page=...)`` beyond the cap raises; ``iterate()`` and
+        ``collect()`` stop cleanly with a warning before it.
         """
-        if page is not None:
-            size = (
-                self.dialect.default_page_size
-                if page_size is None
-                else min(page_size, self.dialect.max_page_size)
+        if offset + size > DOAJ_MAX_RECORDS:
+            page = offset // size + self.dialect.page_start
+            return (
+                f"DOAJ serves the first {DOAJ_MAX_RECORDS} records of a query "
+                f"(page={page}, pageSize={size} reaches record "
+                f"{offset + size}); request an earlier page or a smaller "
+                "pageSize."
             )
-            start = (page - self.dialect.page_start) * size
-            if start + size > DOAJ_MAX_RECORDS:
-                raise ConfigurationError(
-                    f"DOAJ serves the first {DOAJ_MAX_RECORDS} records of a query "
-                    f"(page={page}, pageSize={size} reaches record "
-                    f"{start + size}); request an earlier page or a smaller "
-                    "pageSize."
-                )
-        return super()._search_params(
-            filters=filters,
-            query=query,
-            sort=sort,
-            select=select,
-            page=page,
-            page_size=page_size,
-            cursor=cursor,
-            params=params,
-        )
-
-    @override
-    async def _iterate_pages(self, **kwargs: Any) -> AsyncIterator[E]:
-        """Iterate pages, stopping cleanly at the 1000-record cap.
-
-        DOAJ serves at most 1000 records per query. Records already yielded
-        stay yielded; when the next window would pass the cap, this override
-        catches the error, logs one warning, and ends the iteration instead
-        of raising through the caller's loop. An explicit ``search(page=...)``
-        beyond the cap still raises.
-        """
-        try:
-            async for entity in super()._iterate_pages(**kwargs):  # noqa: UP028 (sync twin is a plain generator, where `yield from` is valid)
-                yield entity
-        except ConfigurationError as error:
-            if "DOAJ serves the first" not in str(error):
-                raise
-            logger.warning(
-                "%s stopped at the DOAJ %d-record cap for one query; later "
-                "records match the query but the API does not serve them. "
-                "Call count() first to know whether results are truncated.",
-                type(self).__name__,
-                DOAJ_MAX_RECORDS,
-            )
+        return None
 
     @override
     def _normalize_id(self, value: str) -> str:

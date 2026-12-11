@@ -15,10 +15,11 @@ from dataclasses import dataclass
 
 import pytest
 
+from bibliofabric import ConfigurationError
 from bibliofabric.arxiv import ArxivSettings
 from bibliofabric.base import BaseSettings
 from bibliofabric.clinicaltrials import ClinicalTrialsSettings
-from bibliofabric.config import BaseApiSettings
+from bibliofabric.config import BaseApiSettings, resolve_settings
 from bibliofabric.core import CoreSettings
 from bibliofabric.crossref import CrossrefSettings
 from bibliofabric.datacite import DataCiteSettings
@@ -284,3 +285,13 @@ def test_overall_pace_replaces_the_rate_classes(
     assert explicit.rate_limits == {rate_class: None}
     monkeypatch.setenv(f"{module.upper()}_MAX_REQUESTS_PER_SECOND", "2.5")
     assert settings().rate_limits == {}
+
+
+def test_resolve_settings_rejects_unknown_override_keys():
+    with pytest.raises(ConfigurationError, match="not_a_setting"):
+        resolve_settings(None, ArxivSettings, not_a_setting="x")
+
+
+def test_resolve_settings_applies_valid_overrides():
+    resolved = resolve_settings(None, ArxivSettings, mailto="a@example.org")
+    assert resolved.mailto == "a@example.org"
