@@ -21,6 +21,7 @@ from bibliofabric import OnError, SyncResource, validate_model
 from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.ids import (
     is_doi,
+    normalize_arxiv,
     normalize_doi,
     normalize_issn,
     normalize_orcid,
@@ -141,9 +142,9 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
         """Canonicalize an identifier used in paths, batches, and dict keys.
 
         Strips ``https://openalex.org/`` and the entity path prefix, and
-        normalizes DOIs, ORCIDs, RORs, ISSNs, PMIDs, and PMCIDs so caller
-        inputs and returned record keys match across ``batch_get`` and
-        filters.
+        normalizes DOIs, ORCIDs, RORs, ISSNs, PMIDs, PMCIDs, arXiv ids,
+        and GRID ids so caller inputs and returned record keys match
+        across ``batch_get`` and filters.
         """
         text = value.strip()
         text = text.removeprefix(_OPENALEX_URL_PREFIX)
@@ -161,6 +162,21 @@ class OpenAlexSyncResource[E: BaseModel](SyncResource[E]):
             return strip_url_prefix(text, _PMCID_PREFIXES).rstrip("/").upper()
         if lower.startswith(_ISSN_PREFIXES) or _ISSN_PATTERN.match(text):
             return normalize_issn(strip_url_prefix(text, _ISSN_PREFIXES))
+        if lower.startswith(("arxiv:", "https://arxiv.org/", "http://arxiv.org/")):
+            return normalize_arxiv(text)
+        if lower.startswith(
+            ("grid.ac/institutes/", "https://grid.ac/", "http://grid.ac/")
+        ):
+            # GRID ids survive the publisher's shutdown as plain strings;
+            # only the site URL prefix is stripped.
+            return strip_url_prefix(
+                text,
+                (
+                    "https://grid.ac/institutes/",
+                    "http://grid.ac/institutes/",
+                    "grid.ac/institutes/",
+                ),
+            ).rstrip("/")
         return text
 
     def _item_path(self, id: str | int) -> str:

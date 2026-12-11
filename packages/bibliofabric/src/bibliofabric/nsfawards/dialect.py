@@ -34,6 +34,7 @@ NSFAWARDS_DIALECT = QueryDialect(
     page_param=None,
     offset_param="offset",
     max_offset=NSFAWARDS_MAX_OFFSET,
+    window_cap=NSFAWARDS_MAX_WINDOW,
     cursor_param=None,
     sort_param="sortKey",
     query_param="keyword",

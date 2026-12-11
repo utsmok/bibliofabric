@@ -1,5 +1,6 @@
 """Body decoders for the formats the JSON pipeline cannot handle."""
 
+import re
 from xml.etree import ElementTree
 
 import httpx
@@ -10,17 +11,30 @@ from .exceptions import APIError
 _MAX_BODY_CHARS = 120
 
 
+#: XML declaration encodings the parser must see the raw bytes for. The
+#: UTF-16 BOMs precede the ASCII ``<?xml`` declaration, so a body that
+#: starts with one must never go through the charset-decoded text path.
+_BOMS = (b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff")
+
+#: An ``encoding`` attribute assignment, with the XML 1.0 whitespace
+#: around ``=`` allowed.
+_ENCODING_ASSIGNMENT = re.compile(rb"encoding\s*=")
+
+
 def _declares_encoding(content: bytes) -> bool:
-    """Whether the body names its own encoding: a UTF-8 BOM or ``encoding=``.
+    """Whether the body names its own encoding: a BOM or ``encoding=``.
 
     Only the XML declaration counts, so the search stops at its ``?>``.
     """
-    if content.startswith(b"\xef\xbb\xbf"):
+    if content.startswith(_BOMS):
         return True
     head = content.lstrip()
     if not head.startswith(b"<?xml"):
         return False
-    return b"encoding=" in head[: head.find(b"?>")]
+    end = head.find(b"?>")
+    if end == -1:
+        return False
+    return _ENCODING_ASSIGNMENT.search(head[:end]) is not None
 
 
 def _xml_source(response: httpx.Response) -> bytes | str:

@@ -193,7 +193,7 @@ class DoajResource[E: BaseModel](Resource[E]):
                 f"DOAJ answered {self.record_path} without a JSON object.",
                 raw=body,
                 error=ValueError(f"expected a JSON object, got {type(body).__name__}"),
-                model_name=type(self.model).__name__,
+                model_name=self.model.__name__,
                 request=request,
                 response=response,
             )

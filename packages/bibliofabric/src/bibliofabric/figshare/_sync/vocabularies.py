@@ -74,12 +74,14 @@ class _UnpagedResource[E: BaseModel](FigshareSyncResource[E]):
                 f"{self.path} answered {type(body).__name__} instead of a JSON array.",
                 raw=body,
                 error=ValueError("expected a JSON array"),
+                model_name=self.model.__name__,
                 request=request,
                 response=response,
             )
         return validate_records(
             body,
             self.model,
+            resource=self,
             on_error=on_error,
             failures=failures,
             request=request,
@@ -198,12 +200,14 @@ class InstitutionsSyncResource(FigshareSyncResource[FigshareArticle]):
                 "instead of a JSON array.",
                 raw=body,
                 error=ValueError("expected a JSON array"),
+                model_name=self.model.__name__,
                 request=request,
                 response=response,
             )
         return validate_records(
             body,
             self.model,
+            resource=self,
             on_error=on_error,
             failures=failures,
             request=request,

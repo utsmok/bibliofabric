@@ -10,16 +10,20 @@ result set is exhausted.
 import json
 from typing import Any
 
+from bibliofabric.exceptions import APIError
+
 
 class OpenPolicyFinderUnwrapper:
     """Read results, totals, cursors, and metadata from the API envelope."""
 
     @staticmethod
     def _items(body: Any) -> list[Any]:
-        if not isinstance(body, dict):
-            return []
-        items = body.get("items")
-        return items if isinstance(items, list) else []
+        if not isinstance(body, dict) or not isinstance(body.get("items"), list):
+            raise APIError(
+                "Expected a JSON object with an items list from Open Policy "
+                f"Finder, got {type(body).__name__}."
+            )
+        return body["items"]
 
     def results(self, body: Any) -> list[dict[str, Any]]:
         """Return the record objects of ``items``, in order."""

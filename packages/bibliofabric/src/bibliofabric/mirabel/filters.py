@@ -1,11 +1,12 @@
 """Pydantic filter models for the Mir@bel list routes.
 
-Every field maps to one query parameter of the route it belongs to. List
-values join with commas (the API accepts at most 200 identifiers per list),
-and ``None`` fields drop out. Booleans travel as ``1``/``0`` because the
-API rejects ``true``/``false`` with HTTP 400; the dialect's
-``bool_param_style`` drives that conversion, so no client-side hook is
-needed.
+Every declared field maps to one query parameter of the route it belongs
+to. Extra fields pass through as further query parameters, so route
+parameters without a declared field stay reachable. List values join with
+commas (the API accepts at most 200 identifiers per list), and ``None``
+fields drop out. Booleans travel as ``1``/``0`` because the API rejects
+``true``/``false`` with HTTP 400; the dialect's ``bool_param_style``
+drives that conversion, so no client-side hook is needed.
 
 The text filter ``titre`` ignores the leading article, ``"Monde%"`` anchors
 the match at the start, and ``"Monde"`` (no wildcard) matches anywhere. At
@@ -17,7 +18,7 @@ from pydantic import BaseModel, ConfigDict
 
 from bibliofabric.filters import IdFilter, StrFilter
 
-_SharedConfig = ConfigDict(extra="forbid")
+_SharedConfig = ConfigDict(extra="allow")
 
 
 class TitreFilters(BaseModel):

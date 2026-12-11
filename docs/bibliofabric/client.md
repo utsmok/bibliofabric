@@ -27,10 +27,17 @@ Override `_on_response(response)` to observe every response before status
 errors are raised, for example to record rate-limit headers or timings.
 
 To observe the responses of one client instance without subclassing, call
-`client.add_response_listener(listener)`. The listener receives every
-response after `_on_response()`, retries and error responses included. A
-non-streamed response arrives with its body read, so `response.content` holds
-the bytes as received; `bibliocanon` uses this to store raw payloads.
+`client.add_response_listener(listener)`. The listener receives the final
+response of every sent request after `_on_response()`, retries and error
+responses included; the intermediate hops of a followed redirect chain stay
+available through `response.history`. The client reads its quota headers and,
+on a streamed response with status 400 or above, the error body before the
+listeners run, so `response.content` holds the bytes as received for
+non-streamed responses and for streamed errors. A listener exception
+propagates as itself and never triggers a retry of the upstream request.
+`client.remove_response_listener(listener)` detaches a listener, and
+`aclose()` clears the listener list. `bibliocanon` uses listeners to store
+raw payloads.
 
 The `_default_headers` property, a `Mapping[str, str]` that defaults to `{}`,
 adds headers to every `request()` and `stream()` call. Subclasses override

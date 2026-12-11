@@ -64,9 +64,10 @@ async def test_search_rejects_query_and_page_size(client):
         await client.titres.search(page_size=10)
 
 
-async def test_search_rejects_unknown_filter_fields(client):
-    with pytest.raises(ValueError):
-        TitreFilters(what=1)
+async def test_search_forwards_extra_filter_fields(client, httpx_mock):
+    httpx_mock.add_response(json={"data": [], "pagination": None})
+    await client.titres.search(TitreFilters(what=1))
+    assert httpx_mock.get_requests()[0].url.params["what"] == "1"
 
 
 async def test_count_is_unavailable(client):

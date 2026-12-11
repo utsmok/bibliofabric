@@ -3,9 +3,10 @@
 The v1.1 search route reads one parameter per criterion (``nimi``, ``issn``,
 ``isbn``, ``lyhenne``, ``tyyppi``). The v2 search route reads ``name``,
 ``title``, ``issn``, ``isbn``, ``abbr``, ``type``, ``min_modified``, and
-``max_modified``. Unknown parameters are silently ignored upstream, so
-every model here forbids extra fields, and the v1.1 resource base rejects
-criterion-free searches before sending.
+``max_modified``. Unknown parameters are silently ignored upstream, so every
+model here allows extra fields: an extra criterion travels as its own
+parameter and the API decides whether it matches. The v1.1 resource base
+rejects criterion-free searches before sending.
 """
 
 import re
@@ -96,7 +97,7 @@ def require_abbreviation(value: str) -> str:
     return text
 
 
-_StrictConfig = ConfigDict(extra="forbid", populate_by_name=True)
+_StrictConfig = ConfigDict(extra="allow", populate_by_name=True)
 
 
 def require_modified_date(value: str) -> str:

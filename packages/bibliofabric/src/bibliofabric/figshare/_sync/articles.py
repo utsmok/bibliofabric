@@ -210,6 +210,7 @@ class ArticlesSyncResource(FigshareSyncResource[FigshareArticle]):
         return validate_records(
             body,
             FigshareFile,
+            resource=self,
             on_error="raise",
             failures=None,
             request=request,

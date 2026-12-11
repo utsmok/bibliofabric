@@ -1,5 +1,6 @@
 """Request shape, fixture parsing, and error mapping for the core OAI-PMH harvester."""
 
+import logging
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -564,3 +565,106 @@ async def test_other_prefixes_keep_raw_metadata_only(resource, httpx_mock):
     assert record.dublin_core is None
     assert record.metadata is not None and "oai_datacite" in record.metadata
     assert record.metadata_prefix == "oai_datacite4"
+
+
+async def test_iterate_pages_list_sets_sends_no_metadata_prefix(resource, httpx_mock):
+    """ListSets carries only ``verb`` (OAI-PMH 2.0 section 4.6)."""
+    httpx_mock.add_response(text=load_text("oai_sets_page1.xml"))
+    pages = [page async for page in resource.iterate_pages("ListSets", limit=1)]
+    assert len(pages) == 1
+    assert dict(httpx_mock.get_requests()[0].url.params) == {"verb": "ListSets"}
+
+
+async def test_iterate_pages_list_sets_rejects_scoping_arguments(resource):
+    for kwargs in ({"from_": "2026-01-01"}, {"until": "2026-01-01"}, {"oai_set": "a"}):
+        with pytest.raises(ConfigurationError, match="ListSets takes no"):
+            await anext(resource.iterate_pages("ListSets", **kwargs))
+
+
+async def test_list_sets_sends_no_metadata_prefix(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_sets_page1.xml"))
+    await resource.list_sets()
+    assert dict(httpx_mock.get_requests()[0].url.params) == {"verb": "ListSets"}
+
+
+async def test_a_blank_resumption_token_ends_the_walk_without_a_request(
+    resource, httpx_mock
+):
+    """An empty token means the chain is complete; nothing is sent."""
+    pages = [
+        page
+        async for page in resource.iterate_pages(
+            "ListSets", resumption_token=OaiResumptionToken(token="")
+        )
+    ]
+    assert pages == []
+    assert httpx_mock.get_requests() == []
+
+
+async def test_a_blank_resumption_token_requests_the_first_page(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_sets_page1.xml"))
+    answer = await resource.list_sets(resumption_token="  ")
+    assert dict(httpx_mock.get_requests()[0].url.params) == {"verb": "ListSets"}
+    assert answer.sets
+
+
+def _sets_page(token: str | None) -> str:
+    token_xml = (
+        f"<resumptionToken>{token}</resumptionToken>" if token is not None else ""
+    )
+    return (
+        '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+        "<responseDate>2026-12-11T00:00:00Z</responseDate>"
+        '<request verb="ListSets">https://example.org/oai2d</request>'
+        "<ListSets>"
+        "<set><setSpec>a</setSpec><setName>A</setName></set>"
+        f"{token_xml}</ListSets></OAI-PMH>"
+    )
+
+
+async def test_iterate_pages_stops_on_a_multi_page_token_cycle(
+    resource, httpx_mock, caplog
+):
+    """A repository that cycles A -> B -> A ends the walk instead of looping."""
+    for token in ("B", "A", "A"):
+        httpx_mock.add_response(text=_sets_page(token))
+    with caplog.at_level(logging.WARNING, logger="bibliofabric._async.oai"):
+        pages = [page async for page in resource.iterate_pages("ListSets")]
+    assert len(pages) == 3
+    assert len(httpx_mock.get_requests()) == 3
+    assert "repeated resumption token" in caplog.records[-1].message
+
+
+async def test_an_error_without_a_code_attribute_raises(resource, httpx_mock):
+    """An ``error`` element with no ``code`` still raises, with the message."""
+    httpx_mock.add_response(
+        text=(
+            '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+            "<responseDate>2026-12-11T00:00:00Z</responseDate>"
+            '<request verb="ListSets">https://example.org/oai2d</request>'
+            "<error>Repository overloaded, try again later.</error>"
+            "</OAI-PMH>"
+        )
+    )
+    with pytest.raises(OaiRequestError, match="Repository overloaded") as info:
+        await resource.list_sets()
+    assert info.value.code == ""
+    assert info.value.response is not None
+
+
+async def test_oai_errors_carry_the_http_call(resource, httpx_mock):
+    httpx_mock.add_response(
+        status_code=422,
+        text=(
+            '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+            '<request verb="ListSets">https://example.org/oai2d</request>'
+            '<error code="idDoesNotExist">no such set</error>'
+            "</OAI-PMH>"
+        ),
+    )
+    with pytest.raises(NotFoundError) as info:
+        await resource.list_sets()
+    assert info.value.response is not None
+    assert info.value.response.status_code == 422
+    assert info.value.request is not None
+    assert info.value.request.url.params["verb"] == "ListSets"

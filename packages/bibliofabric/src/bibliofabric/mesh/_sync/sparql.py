@@ -16,6 +16,29 @@ from ..dialect import SPARQL_LIMIT_MAX
 #: would truncate or repeat the walk.
 _PAGING_CLAUSE = re.compile(r"\b(?:LIMIT|OFFSET)\s+\d", re.IGNORECASE)
 
+#: One SPARQL comment (``#`` to the end of the line), string literal
+#: (short or long form, with escapes), or IRI reference. ``iterate()``
+#: scrubs these before it looks for a paging clause, so a mention of
+#: ``LIMIT 10`` inside a comment or literal does not reject the query.
+_COMMENT_LITERAL_OR_IRI = re.compile(
+    r'"""(?:[^"\\]|\\.|"(?!""))*"""'
+    r"|'''(?:[^'\\]|\\.|'(?!''))*'''"
+    r'|"(?:[^"\\\n]|\\.)*"'
+    r"|'(?:[^'\\\n]|\\.)*'"
+    r"|<[^<>\n]*>"
+    r"|#[^\n]*"
+)
+
+
+def _scrub_comments_and_literals(query: str) -> str:
+    """Replace SPARQL comments, string literals, and IRIs with spaces.
+
+    Only a ``LIMIT`` or ``OFFSET`` the query executes must reject it, so
+    text inside comments, literals, and IRI references is blanked first.
+    """
+    return _COMMENT_LITERAL_OR_IRI.sub(" ", query)
+
+
 if TYPE_CHECKING:
     from .client import MeshSyncClient
 
@@ -183,7 +206,7 @@ class SparqlSyncResource:
             )
         if limit is not None and limit < 0:
             raise ConfigurationError(f"limit must be non-negative, got {limit}.")
-        clause = _PAGING_CLAUSE.search(query)
+        clause = _PAGING_CLAUSE.search(_scrub_comments_and_literals(query))
         if clause is not None:
             raise ConfigurationError(
                 "query must not carry its own LIMIT or OFFSET: iterate() "

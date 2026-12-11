@@ -168,7 +168,7 @@ async def test_unsupported_options_raise_without_request(
             "not a usable conference",
         ),
         (lambda c: c.channels.search({"bogus": 1}), "unknown search criteria"),
-        (lambda c: c.channels.search(ChannelFilters(nope="x")), "Extra inputs"),
+        # A filter model with extra="allow" forwards undeclared fields.
         (lambda c: c.channels.search({"nimi": "   "}), "non-empty name fragment"),
         (
             lambda c: c.channels.search({"nimi": "oxford", "tyyppi": "9"}),

@@ -15,6 +15,8 @@ _DOI_PREFIXES = (
     "http://doi.org/",
     "https://dx.doi.org/",
     "http://dx.doi.org/",
+    "https://www.doi.org/",
+    "http://www.doi.org/",
     "doi.org/",
     "dx.doi.org/",
     "www.doi.org/",
@@ -382,21 +384,21 @@ def strip_url_prefix(value: str, prefixes: Iterable[str]) -> str:
 
 
 def _with_trailing_punct_dropped(value: str) -> str:
-    """Drop prose punctuation from the tail of an otherwise invalid DOI.
+    """Drop prose punctuation from the tail of a DOI value.
 
     Citation strings often trail a DOI with sentence punctuation
-    (``10.1234/abc.`` or ``10.1234/abc);``). The tail is dropped only when
-    what remains matches the DOI shape. A trailing ``)`` that closes a
-    parenthesis inside the name stays: legacy names embed ``(SICI)``.
+    (``10.1234/abc.`` or ``10.1234/abc);``). The tail is peeled one
+    character at a time, and only when what remains matches the DOI shape
+    is the peeled value returned. A ``)`` that closes a parenthesis inside
+    the name stays: legacy names embed ``(SICI)`` and some end in a
+    balanced ``(YYYY)``.
     """
-    if not value or value[-1] not in _DOI_TRAILING_PUNCT:
-        return value
-    trimmed = value.rstrip(_DOI_TRAILING_PUNCT)
-    if not _DOI_PATTERN.match(trimmed):
-        return value
-    if value[-1] == ")" and value.count("(") >= value.count(")"):
-        return value
-    return trimmed
+    candidate = value
+    while candidate and candidate[-1] in _DOI_TRAILING_PUNCT:
+        if candidate[-1] == ")" and candidate.count("(") >= candidate.count(")"):
+            break
+        candidate = candidate[:-1]
+    return candidate if _DOI_PATTERN.match(candidate) else value
 
 
 def normalize_doi(value: str) -> str:
@@ -405,7 +407,7 @@ def normalize_doi(value: str) -> str:
     A trailing ``#fragment`` or ``?query`` is stripped whether or not the
     value carried a resolver URL prefix. A resolver URL without its scheme
     (``doi.org/10.1234/abc``) is accepted, and prose punctuation at the
-    tail of an otherwise invalid value is dropped.
+    tail is peeled as far as the value stays a valid DOI name.
     """
     stripped = _tidy(strip_url_prefix(value.strip(), _DOI_PREFIXES))
     return _with_trailing_punct_dropped(stripped).lower()

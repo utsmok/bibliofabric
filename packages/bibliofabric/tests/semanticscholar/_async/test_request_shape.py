@@ -263,8 +263,15 @@ async def test_search_maps_query_filters_offset_pagesize(client, httpx_mock):
     ],
 )
 async def test_search_rejects_offset_past_cap(client, resource, page):
-    with pytest.raises(ConfigurationError, match="max_offset"):
+    # The window cap fires first: offset + page size already reaches 10,000.
+    with pytest.raises(ConfigurationError, match=r"caps \w+/search at"):
         await getattr(client, resource).search(query="x", page=page)
+
+
+async def test_search_rejects_an_offset_past_the_offset_cap(client):
+    """An offset past max_offset whose window still fits raises the offset message."""
+    with pytest.raises(ConfigurationError, match="max_offset"):
+        await client.papers.search(query="x", page=992, page_size=10)
 
 
 @pytest.mark.parametrize(

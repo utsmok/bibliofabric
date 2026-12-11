@@ -8,7 +8,9 @@ with the ``oai_dc`` prefix the record also carries the typed
 :class:`bibliofabric.oai.OaiDublinCore` parse.
 """
 
+import logging
 from collections.abc import Iterator
+from typing import Any
 
 import httpx
 
@@ -19,6 +21,7 @@ from bibliofabric.exceptions import (
     ConfigurationError,
     NotFoundError,
     OaiRequestError,
+    attached_request,
 )
 from bibliofabric.oai import (
     CONFIGURATION_ERROR_CODES,
@@ -52,6 +55,8 @@ from bibliofabric.oai import (
 )
 
 from ..decode import decode_xml
+
+logger = logging.getLogger(__name__)
 
 
 class OaiPmhSyncResource:
@@ -87,9 +92,10 @@ class OaiPmhSyncResource:
 
     def identify(self) -> OaiIdentifyResponse:
         """Return the repository identity (``Identify``)."""
-        root = decode_xml(self._fetch("Identify", {}))
-        self._raise_for_error(root)
-        element = _container(root, "Identify")
+        response = self._fetch("Identify", {})
+        root = decode_xml(response)
+        self._raise_for_error(root, response=response)
+        element = _container(root, "Identify", response=response)
         identify = OaiIdentify(
             repository_name=_text(element, "repositoryName"),
             base_url=_text(element, "baseURL"),
@@ -107,9 +113,10 @@ class OaiPmhSyncResource:
     def list_metadata_formats(self, *, identifier: str | None = None) -> OaiFormats:
         """Return the metadata prefixes the repository offers."""
         params = {"identifier": identifier} if identifier else {}
-        root = decode_xml(self._fetch("ListMetadataFormats", params))
-        self._raise_for_error(root)
-        element = _container(root, "ListMetadataFormats")
+        response = self._fetch("ListMetadataFormats", params)
+        root = decode_xml(response)
+        self._raise_for_error(root, response=response)
+        element = _container(root, "ListMetadataFormats", response=response)
         formats = [
             OaiMetadataFormat(
                 metadata_prefix=_text(item, "metadataPrefix"),
@@ -121,15 +128,19 @@ class OaiPmhSyncResource:
         return _wrap(OaiFormats(formats=formats), root)
 
     def list_sets(self, *, resumption_token: str | None = None) -> OaiSets:
-        """Return one page of sets; pass the resumption token for the next page."""
-        root = decode_xml(
-            self._fetch("ListSets", _without_nones(resumptionToken=resumption_token))
-        )
+        """Return one page of sets; pass the resumption token for the next page.
+
+        A blank ``resumption_token`` counts as absent, so it requests the
+        first page instead of sending ``resumptionToken=``.
+        """
+        token = _blank_token_is_none(resumption_token)
+        response = self._fetch("ListSets", _without_nones(resumptionToken=token))
+        root = decode_xml(response)
         error = _error(root)
         if error is not None and error.code in EMPTY_ERROR_CODES:
             return _wrap(OaiSets(), root)
-        self._raise_for_error(root, error)
-        element = _container(root, "ListSets")
+        self._raise_for_error(root, error, response=response)
+        element = _container(root, "ListSets", response=response)
         sets = [
             OaiSet(
                 set_spec=_text(item, "setSpec"),
@@ -156,20 +167,23 @@ class OaiPmhSyncResource:
 
         With ``resumption_token`` the request sends only ``verb`` and
         ``resumptionToken``, as OAI-PMH 2.0 requires; ``from_``, ``until``,
-        and ``oai_set`` select the first page.
+        and ``oai_set`` select the first page. A blank ``resumption_token``
+        counts as absent.
         """
         prefix = _prefix(metadata_prefix)
+        token = _blank_token_is_none(resumption_token)
         params = (
-            _without_nones(resumptionToken=resumption_token)
-            if resumption_token is not None
+            _without_nones(resumptionToken=token)
+            if token is not None
             else _list_params(prefix, from_=from_, until=until, oai_set=oai_set)
         )
-        root = decode_xml(self._fetch("ListIdentifiers", params))
+        response = self._fetch("ListIdentifiers", params)
+        root = decode_xml(response)
         error = _error(root)
         if error is not None and error.code in EMPTY_ERROR_CODES:
             return _wrap(OaiIdentifiers(), root)
-        self._raise_for_error(root, error)
-        element = _container(root, "ListIdentifiers")
+        self._raise_for_error(root, error, response=response)
+        element = _container(root, "ListIdentifiers", response=response)
         headers = [_header(item) for item in element.findall(f"{OAI_NAMESPACE}header")]
         return _wrap(
             OaiIdentifiers(
@@ -192,20 +206,23 @@ class OaiPmhSyncResource:
 
         With ``resumption_token`` the request sends only ``verb`` and
         ``resumptionToken``, as OAI-PMH 2.0 requires; ``from_``, ``until``,
-        and ``oai_set`` select the first page.
+        and ``oai_set`` select the first page. A blank ``resumption_token``
+        counts as absent.
         """
         prefix = _prefix(metadata_prefix)
+        token = _blank_token_is_none(resumption_token)
         params = (
-            _without_nones(resumptionToken=resumption_token)
-            if resumption_token is not None
+            _without_nones(resumptionToken=token)
+            if token is not None
             else _list_params(prefix, from_=from_, until=until, oai_set=oai_set)
         )
-        root = decode_xml(self._fetch("ListRecords", params))
+        response = self._fetch("ListRecords", params)
+        root = decode_xml(response)
         error = _error(root)
         if error is not None and error.code in EMPTY_ERROR_CODES:
             return _wrap(OaiRecords(), root)
-        self._raise_for_error(root, error)
-        element = _container(root, "ListRecords")
+        self._raise_for_error(root, error, response=response)
+        element = _container(root, "ListRecords", response=response)
         records = [
             _record(item, prefix) for item in element.findall(f"{OAI_NAMESPACE}record")
         ]
@@ -224,18 +241,19 @@ class OaiPmhSyncResource:
         wanted = identifier.strip()
         if not wanted:
             raise ConfigurationError("identifier must be a non-empty string.")
-        root = decode_xml(
-            self._fetch(
-                "GetRecord",
-                {"identifier": wanted, "metadataPrefix": _prefix(metadata_prefix)},
-            )
+        response = self._fetch(
+            "GetRecord",
+            {"identifier": wanted, "metadataPrefix": _prefix(metadata_prefix)},
         )
-        self._raise_for_error(root)
-        element = _container(root, "GetRecord")
+        root = decode_xml(response)
+        self._raise_for_error(root, response=response)
+        element = _container(root, "GetRecord", response=response)
         record_el = element.find(f"{OAI_NAMESPACE}record")
         if record_el is None:
             raise NotFoundError(
-                f"The repository answered no record for {identifier!r}."
+                f"The repository answered no record for {identifier!r}.",
+                request=attached_request(response),
+                response=response,
             )
         record = _record(record_el, _prefix(metadata_prefix))
         return _wrap(OaiRecordResponse(record=record), root)
@@ -267,15 +285,21 @@ class OaiPmhSyncResource:
         sends only ``verb`` and ``resumptionToken``, as OAI-PMH 2.0
         requires. ``limit`` stops the walk once it has served that many
         items in total; the page that crosses the limit is yielded whole.
-        Iteration stops when a page carries no new token, when a repository
-        repeats the token it was given, and on an error page.
+        Iteration stops when a page carries no new token, when a blank
+        token arrives (an empty ``resumptionToken`` element means the list
+        is complete), when a repository repeats a token of the chain
+        (immediately or after several pages), and on an error page. For
+        ``ListSets`` the request sends no ``metadataPrefix``, and
+        ``from_``, ``until``, and ``oai_set`` are rejected: OAI-PMH 2.0
+        section 4.6 gives ``ListSets`` only an optional resumption token.
 
         An answer whose error code is ``noRecordsMatch`` or
         ``noSetHierarchy`` ends the walk with one page whose ``error``
         carries the typed :class:`OaiError` and whose item lists are empty;
         every other error code raises the mapped exception, so a caller can
         catch ``BadResumptionTokenError`` and restart the chain from the
-        first page.
+        first page. Raised errors carry the ``request`` and ``response``
+        of the failed call.
         """
         if verb not in OAI_LIST_VERBS:
             raise ConfigurationError(
@@ -286,20 +310,42 @@ class OaiPmhSyncResource:
             raise ConfigurationError(f"limit must be >= 0, got {limit}.")
         if limit == 0:
             return
-        prefix = _prefix(metadata_prefix)
+        if verb == "ListSets" and (
+            from_ is not None or until is not None or oai_set is not None
+        ):
+            raise ConfigurationError(
+                "ListSets takes no from, until, or oai_set argument "
+                "(OAI-PMH 2.0 section 4.6); pass them on ListRecords or "
+                "ListIdentifiers only."
+            )
+        prefix = "" if verb == "ListSets" else _prefix(metadata_prefix)
         token = (
             resumption_token.token
             if isinstance(resumption_token, OaiResumptionToken)
             else resumption_token
         )
+        if token is not None and not token.strip():
+            # An empty resumptionToken element means the chain is complete.
+            return
         seen = 0
+        seen_tokens: set[str] = set()
         while True:
-            params = (
-                _without_nones(resumptionToken=token)
-                if token is not None
-                else _list_params(prefix, from_=from_, until=until, oai_set=oai_set)
-            )
-            root = decode_xml(self._fetch(verb, params))
+            if token is not None:
+                if token in seen_tokens:
+                    logger.warning(
+                        "The OAI repository repeated resumption token %r; "
+                        "ending the walk to avoid a cycle.",
+                        token,
+                    )
+                    return
+                seen_tokens.add(token)
+                params = _without_nones(resumptionToken=token)
+            elif verb == "ListSets":
+                params = {}
+            else:
+                params = _list_params(prefix, from_=from_, until=until, oai_set=oai_set)
+            response = self._fetch(verb, params)
+            root = decode_xml(response)
             error = _error(root)
             if error is not None and error.code in EMPTY_ERROR_CODES:
                 yield OaiPage(
@@ -307,8 +353,8 @@ class OaiPmhSyncResource:
                     response_date=root.findtext(f"{OAI_NAMESPACE}responseDate"),
                 )
                 return
-            self._raise_for_error(root, error)
-            element = _container(root, verb)
+            self._raise_for_error(root, error, response=response)
+            element = _container(root, verb, response=response)
             page = _list_page(verb, element, prefix, include_raw=include_raw)
             page.response_date = root.findtext(f"{OAI_NAMESPACE}responseDate")
             yield page
@@ -316,7 +362,7 @@ class OaiPmhSyncResource:
             if limit is not None and seen >= limit:
                 return
             next_token = page.resumption_token.token if page.resumption_token else None
-            if not next_token or next_token == token:
+            if not next_token or not next_token.strip():
                 return
             token = next_token
 
@@ -410,6 +456,7 @@ class OaiPmhSyncResource:
     def _raise_for_error(
         root,
         error=None,
+        response: httpx.Response | None = None,
     ) -> None:
         """Map an OAI error code to a bibliofabric exception.
 
@@ -419,27 +466,34 @@ class OaiPmhSyncResource:
         ``BadResumptionTokenError`` (the harvest is restartable),
         ``badArgument``, ``badVerb``, and ``cannotDisseminateFormat`` raise
         ``ConfigurationError``, and every other code raises
-        ``OaiRequestError``.
+        ``OaiRequestError`` — an ``error`` element without a ``code``
+        attribute included. Raised errors carry the ``request`` and
+        ``response`` of the failed call.
         """
         wanted = error if error is not None else _error(root)
-        if wanted is None or not wanted.code:
+        if wanted is None:
             return
+        context: dict[str, Any] = {
+            "request": attached_request(response),
+            "response": response,
+        }
         if wanted.code in NOT_FOUND_ERROR_CODES:
             raise NotFoundError(
                 f"The OAI repository reported {wanted.code}: {wanted.message}."
                 if wanted.message
-                else f"The OAI repository reported {wanted.code}."
+                else f"The OAI repository reported {wanted.code}.",
+                **context,
             )
         if wanted.code in CONFIGURATION_ERROR_CODES:
             detail = (
                 f"{wanted.code}: {wanted.message}" if wanted.message else wanted.code
             )
             raise ConfigurationError(
-                f"The OAI repository rejected the request: {detail}."
+                f"The OAI repository rejected the request: {detail}.", **context
             )
         if wanted.code in RESTARTABLE_ERROR_CODES:
-            raise BadResumptionTokenError(wanted.code, wanted.message)
-        raise OaiRequestError(wanted.code, wanted.message)
+            raise BadResumptionTokenError(wanted.code, wanted.message, **context)
+        raise OaiRequestError(wanted.code, wanted.message, **context)
 
 
 def _list_params(
@@ -471,6 +525,16 @@ def _prefix(metadata_prefix: str) -> str:
 def _without_nones(**params: str | None) -> dict[str, str]:
     """Drop the ``None`` parameters of a keyword call."""
     return {name: value for name, value in params.items() if value is not None}
+
+
+def _blank_token_is_none(token: str | None) -> str | None:
+    """Return ``None`` for a blank token.
+
+    OAI-PMH treats an empty ``resumptionToken`` element as "the list is
+    complete", so a blank string must not travel as ``resumptionToken=``;
+    the single-page methods request the first page instead.
+    """
+    return token if token is not None and token.strip() else None
 
 
 __all__ = ["OaiPmhSyncResource"]

@@ -9,6 +9,81 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `bibliofabric.PLUMBING_METHODS`: the `BaseApiClient` plumbing method names
+  (`request`, `stream`, `download`, `aclose`, the response-listener pair,
+  and the async context methods). Introspection tools that expose client
+  methods (the dashboard Explore catalog) treat these names as internal,
+  including on subclasses that override them.
+- `BaseApiClient.remove_response_listener(listener)` removes a listener
+  added with `add_response_listener`.
+- re3data, JUFO, and Mir@bel filter models accept extra fields
+  (`extra="allow"`), so route parameters without a declared field travel
+  as their own query parameter.
+- OpenAlex: `_normalize_id` (and therefore `batch_get`) accepts arXiv
+  inputs (`arxiv:`, `https://arxiv.org/abs/...`) and GRID site URLs.
+- Late entries for earlier releases: openlibrary and lobidgnd id
+  validation raise `ConfigurationError` (previously a bare `ValueError`).
+
+### Changed
+
+- Response listeners run after the quota headers are observed and, on a
+  streamed response with status 400 or above, after the error body is
+  read. A listener exception propagates as itself and never triggers a
+  retry of the upstream request. The listener docstring no longer claims
+  that redirect hops invoke listeners; the hops of a followed chain stay
+  available via `response.history`. `aclose()` clears the listener list.
+- `resolve_settings` rejects an unknown override even when its value is
+  `None`, and a reconstructed settings copy keeps `model_fields_set`
+  accurate, so `uniform_pace_clears_rate_limits` still clears
+  `rate_limits` after an override.
+- Semantic Scholar, NSF Awards, and Zenodo declare their search window as
+  `QueryDialect.window_cap`: `iterate()` and `collect()` now stop cleanly
+  with a warning before the failing page instead of crashing mid-walk
+  (previously a `ConfigurationError` in Semantic Scholar and NSF Awards,
+  HTTP 400 in Zenodo). The explicit-`search()` error messages are
+  unchanged.
+- `list_sets`, `list_identifiers`, and `list_records` treat a blank
+  `resumption_token` as absent, and `iterate_pages` ends the walk on one
+  without sending a request.
+
+### Fixed
+
+- OAI-PMH: `iterate_pages("ListSets")` no longer sends `metadataPrefix`
+  or accepts `from_`/`until`/`oai_set` (OAI-PMH 2.0 section 4.6); a
+  multi-page resumption-token cycle ends the walk with a warning instead
+  of looping forever; an `<error>` element without a `code` attribute
+  raises `OaiRequestError` instead of being ignored; and every OAI error
+  carries the `request` and `response` of the failed call.
+- `normalize_doi` peels trailing punctuation one character at a time, so
+  a balanced parenthesis inside the name survives prose punctuation
+  (`10.1234/abc(x).` stays `10.1234/abc(x)`), and `http(s)://www.doi.org/`
+  URLs are accepted.
+- lobidgnd: `download_jsonl()` accepts `filters=` (or a `q`/`filter` in
+  `params=`) without `query=`, and a whitespace-only `query` raises
+  `ConfigurationError`.
+- OpenCitations: `_bare_doi` strips resolver-URL fragments and queries,
+  lowercases preserved `#`/`?` suffixes of bare DOIs, and no longer
+  deletes mid-DOI punctuation before the suffix.
+- NASA ADS: a range string with leading whitespace (`" [2012 TO 2013]"`)
+  is no longer double-bracketed.
+- OpenAIRE, ClinicalTrials.gov, CORE, and Open Policy Finder unwrappers
+  raise `APIError` on a malformed response envelope instead of returning
+  `[]`, and OpenAIRE `item()` raises `APIError` instead of a bare
+  `ValueError` (a breaking change for callers catching `ValueError`).
+- DOAJ: `get()` on a non-object body names the model in the
+  `ValidationError` (was `"ModelMetaclass"`).
+- Figshare: non-array/object envelope errors carry `model_name`, and
+  record validation applies the declared-key guard like the core.
+- `decode_xml` recognizes UTF-16 BOMs and whitespace around
+  `encoding =` in the XML declaration.
+- Semantic Scholar `RecommendationsResource.for_list` rejects a bare
+  string of ids instead of splitting it into characters.
+- MeSH: `iterate()` no longer rejects a query that mentions `LIMIT` or
+  `OFFSET` inside a comment, string literal, or IRI.
+- `iterate()`/`collect()` stop logs report the records served after
+  `on_error="skip"`, not the raw count. Wikidata `batch_get`-style
+  `on_error` validation reuses the core check.
+
 - OAI-PMH: `OaiPmhResource.iterate_pages(verb, ...)` walks one
   `ListRecords`, `ListIdentifiers`, or `ListSets` chain and yields
   `OaiPage` objects with the parsed items, the serialized `<record>`

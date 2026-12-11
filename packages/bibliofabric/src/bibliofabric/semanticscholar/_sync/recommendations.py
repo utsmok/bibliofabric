@@ -76,6 +76,11 @@ class RecommendationsSyncResource:
         as a paper get, semanticscholar.org paper URLs included. The POST
         is read-only and is sent with retries.
         """
+        if isinstance(positive_paper_ids, str) or isinstance(negative_paper_ids, str):
+            raise ConfigurationError(
+                "for_list takes sequences of paper ids, not a single string; "
+                "wrap the id in a list, or call for_paper() for one id."
+            )
         if not positive_paper_ids and not negative_paper_ids:
             raise ConfigurationError(
                 "at least one positive or negative paper id is required."

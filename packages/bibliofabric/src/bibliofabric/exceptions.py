@@ -262,9 +262,13 @@ class OaiRequestError(APIError):
         response: httpx.Response | None = None,
         redacted_query_params: Collection[str] = (),
     ) -> None:
-        detail = f"{code}: {message}" if message else code
+        detail = f"{code}: {message}" if code and message else (code or message)
         super().__init__(
-            f"The OAI repository reported {detail}.",
+            (
+                f"The OAI repository reported {detail}."
+                if detail
+                else "The OAI repository answered with an error element."
+            ),
             request=request,
             response=response,
             redacted_query_params=redacted_query_params,

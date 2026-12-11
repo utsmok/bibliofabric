@@ -1291,7 +1291,7 @@ class Resource[E: BaseModel]:
                         "results are truncated.",
                         type(self).__name__,
                         cap,
-                        seen,
+                        fetched,
                     )
                     return
             query_params = self._search_params(
@@ -1321,7 +1321,7 @@ class Resource[E: BaseModel]:
                     type(self).__name__,
                     page,
                     self.dialect.page_param or self.dialect.offset_param,
-                    seen,
+                    fetched,
                 )
                 return
             previous_records = results

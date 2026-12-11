@@ -151,18 +151,30 @@ class AuthoritiesResource(LobidGndResource[GndResource]):
         interrupted download leaves no partial file. The path is returned.
 
         Raises:
-            ConfigurationError: ``query`` is empty and ``all_records`` is
-                not ``True``.
+            ConfigurationError: ``query`` is blank, no filters or ``q``
+                parameter scope the download, and ``all_records`` is not
+                ``True``.
         """
-        if not query and not all_records:
+        stripped = query.strip() if isinstance(query, str) else ""
+        if query is not None and not stripped:
+            raise ConfigurationError(
+                "query must not be blank; omit it (or pass None) and scope "
+                "the download with filters= instead."
+            )
+        filter_params = self._build_filter_params(filters)
+        has_scope = bool(
+            stripped
+            or filter_params
+            or (params and ("q" in params or "filter" in params))
+        )
+        if not has_scope and not all_records:
             raise ConfigurationError(
                 "download_jsonl() without a query streams the whole GND "
                 "corpus; pass query= or all_records=True to confirm."
             )
-        query_params: dict[str, Any] = {"format": "jsonl"}
-        query_params.update(self._build_filter_params(filters))
-        if query is not None:
-            query_params["q"] = query
+        query_params: dict[str, Any] = {"format": "jsonl", **filter_params}
+        if stripped:
+            query_params["q"] = stripped
         if params is not None:
             query_params.update(params)
         path = f"{self.path}?{urlencode(query_params, doseq=True)}"

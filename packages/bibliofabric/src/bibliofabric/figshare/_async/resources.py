@@ -33,6 +33,7 @@ def validate_records[E: BaseModel](
     records: Sequence[Any],
     model: type[E],
     *,
+    resource: Resource[Any],
     on_error: OnError,
     failures: list[ValidationError] | None,
     request: httpx.Request | None,
@@ -42,12 +43,15 @@ def validate_records[E: BaseModel](
 
     A record of foreign shape (a non-object entry of a bare array) fails
     like any other validation failure: it raises under ``on_error="raise"``
-    and is skipped into ``failures`` with a warning under ``"skip"``.
+    and is skipped into ``failures`` with a warning under ``"skip"``. A
+    record that carries none of the keys the model declares fails the same
+    way, through the resource's declared-key guard.
     """
     _check_on_error(on_error)
     entities: list[E] = []
     for record in records:
         try:
+            resource._require_declared_key(record, request=request, response=response)
             entities.append(
                 validate_model(model, record, request=request, response=response)
             )
@@ -160,12 +164,14 @@ class FigshareResource[E: BaseModel](Resource[E]):
                 f"{path} answered {type(body).__name__} instead of a JSON array.",
                 raw=body,
                 error=ValueError("expected a JSON array"),
+                model_name=model.__name__,
                 request=request,
                 response=response,
             )
         results = validate_records(
             body,
             model,
+            resource=self,
             on_error=on_error,
             failures=failures,
             request=request,
@@ -188,6 +194,7 @@ class FigshareResource[E: BaseModel](Resource[E]):
                 f"The route answered {type(body).__name__} instead of a JSON object.",
                 raw=body,
                 error=ValueError("expected a JSON object"),
+                model_name=model.__name__,
                 request=attached_request(response),
                 response=response,
             )

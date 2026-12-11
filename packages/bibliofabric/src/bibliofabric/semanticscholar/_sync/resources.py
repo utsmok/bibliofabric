@@ -162,43 +162,29 @@ class SemanticScholarSyncResource[E: BaseModel](SyncResource[E]):
         return self.batch_size
 
     @override
-    def _search_params(
-        self,
-        *,
-        filters: BaseModel | Mapping[str, Any] | None,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page: int | None = None,
-        page_size: int | None = None,
-        cursor: str | None = None,
-        params: Mapping[str, Any] | None,
-    ) -> dict[str, Any]:
-        query_params = super()._search_params(
-            filters=filters,
-            query=query,
-            sort=sort,
-            select=select,
-            page=page,
-            page_size=page_size,
-            cursor=cursor,
-            params=params,
-        )
-        offset = query_params.get(self.dialect.offset_param)
-        size = query_params.get(self.dialect.page_size_param)
-        if (
-            isinstance(offset, int)
-            and isinstance(size, int)
-            and offset + size >= SEARCH_WINDOW_MAX
-        ):
-            raise ConfigurationError(
+    def _window_violation(self, offset: int, size: int) -> str | None:
+        """Return the cap message when ``offset + size`` reaches the window.
+
+        The Academic Graph search routes answer HTTP 400 with
+        ``offset + limit must be < 10000``, so the whole window is checked,
+        not the start offset alone. An explicit ``search(page=...)`` past
+        the cap raises; ``iterate()`` and ``collect()`` stop cleanly with a
+        warning before the failing page.
+        """
+        if offset + size >= SEARCH_WINDOW_MAX:
+            return (
                 f"Semantic Scholar caps {self._search_path(None)} at "
                 f"offset + page size < {SEARCH_WINDOW_MAX} "
                 f"(requested {offset} + {size}); narrow the filters or use "
                 "the bulk token route where the API provides one "
                 "(papers: iterate()/bulk_iterate())."
             )
-        return query_params
+        if self.dialect.max_offset is not None and offset > self.dialect.max_offset:
+            return (
+                f"Requested offset {offset} exceeds QueryDialect.max_offset "
+                f"({self.dialect.max_offset})."
+            )
+        return None
 
     @override
     def _normalize_id(self, value: str) -> str:

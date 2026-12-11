@@ -25,9 +25,11 @@ SEMANTICSCHOLAR_DATASETS_BASE_URL = "https://api.semanticscholar.org/datasets/v1
 PAPER_SEARCH_MAX_LIMIT = 100
 
 #: The API rejects a search request whose ``offset + limit`` reaches this
-#: cap (HTTP 400: ``offset + limit must be < 10000``). The window check
-#: that enforces it per page lives in
-#: :meth:`bibliofabric.semanticscholar._async.resources.SemanticScholarResource._search_params`.
+#: cap (HTTP 400: ``offset + limit must be < 10000``). The framework
+#: enforces it per page through ``QueryDialect.window_cap``:
+#: :meth:`bibliofabric.resources.Resource._window_violation` raises for an
+#: explicit ``search(page=...)`` past the cap, and ``iterate()`` and
+#: ``collect()`` stop cleanly with a warning.
 SEARCH_WINDOW_MAX = 10000
 
 #: ``max_offset`` bounds the offset alone for the framework's own guard.
@@ -53,6 +55,7 @@ SEMANTICSCHOLAR_DIALECT = QueryDialect(
     page_param=None,
     offset_param="offset",
     max_offset=SEARCH_MAX_OFFSET,
+    window_cap=SEARCH_WINDOW_MAX - 1,
     sort_param=None,
     query_param="query",
     select_param="fields",

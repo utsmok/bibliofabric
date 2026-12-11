@@ -29,24 +29,26 @@ def resolve_settings[S: BaseApiSettings](
     the settings field of the same name in a validated copy, so an explicit
     constructor argument always wins over the environment. An override that
     names no settings field raises ``ConfigurationError`` instead of being
-    dropped. Settings are frozen: the copy is a new instance.
+    dropped — an override whose value is ``None`` included. Settings are
+    frozen: the copy is a new instance, and only the fields that were set
+    on ``settings`` or overridden count as explicitly set on it.
     """
     resolved = settings if settings is not None else settings_cls()
-    updates = {
-        key: value
-        for key, value in {"mailto": mailto, **overrides}.items()
-        if value is not None
-    }
+    overrides_all = {"mailto": mailto, **overrides}
+    fields = type(resolved).model_fields
+    unknown = sorted(set(overrides_all) - set(fields))
+    if unknown:
+        raise ConfigurationError(
+            f"Unknown settings for {type(resolved).__name__}: "
+            f"{', '.join(unknown)}. Valid settings: "
+            f"{', '.join(sorted(fields))}."
+        )
+    updates = {key: value for key, value in overrides_all.items() if value is not None}
     if updates:
-        fields = type(resolved).model_fields
-        unknown = sorted(set(updates) - set(fields))
-        if unknown:
-            raise ConfigurationError(
-                f"Unknown settings for {type(resolved).__name__}: "
-                f"{', '.join(unknown)}. Valid settings: "
-                f"{', '.join(sorted(fields))}."
-            )
-        data = {name: getattr(resolved, name) for name in fields}
+        # Only fields set on ``resolved`` (or overridden) enter the copy, so
+        # ``model_fields_set`` keeps saying which values were explicit; the
+        # uniform-pace validator of a subclass relies on that.
+        data = {name: getattr(resolved, name) for name in resolved.model_fields_set}
         data.update(updates)
         return type(resolved).model_validate(data)
     return resolved

@@ -11,9 +11,10 @@ in :mod:`bibliofabric._async.oai` (with a generated sync twin).
 
 from xml.etree import ElementTree
 
+import httpx
 from pydantic import BaseModel
 
-from bibliofabric.exceptions import APIError
+from bibliofabric.exceptions import APIError, attached_request
 from bibliofabric.types import SafeList, SafeStr
 
 #: ElementTree namespace prefix of the OAI-PMH 2.0 schema.
@@ -280,11 +281,19 @@ def _error(root: ElementTree.Element) -> OaiError | None:
     )
 
 
-def _container(root: ElementTree.Element, verb: str) -> ElementTree.Element:
+def _container(
+    root: ElementTree.Element,
+    verb: str,
+    response: httpx.Response | None = None,
+) -> ElementTree.Element:
     """Return the per-verb container element of a successful answer."""
     element = root.find(f"{OAI_NAMESPACE}{verb}")
     if element is None:
-        raise APIError(f"The OAI-PMH answer carries no {verb} element.")
+        raise APIError(
+            f"The OAI-PMH answer carries no {verb} element.",
+            request=attached_request(response),
+            response=response,
+        )
     return element
 
 

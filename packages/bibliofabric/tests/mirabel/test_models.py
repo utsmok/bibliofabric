@@ -1,8 +1,5 @@
 """Pure model and filter tests; no I/O, run once for both variants."""
 
-import pytest
-from pydantic import ValidationError as PydanticValidationError
-
 from bibliofabric.mirabel import (
     Acces,
     Editeur,
@@ -62,6 +59,7 @@ def test_extra_fields_are_kept():
     assert (titre.model_extra or {}).get("brand_new_field") == [1, 2]
 
 
-def test_titre_filters_reject_unknown_fields():
-    with pytest.raises(PydanticValidationError):
-        TitreFilters.model_validate({"not_a_param": 1})
+def test_titre_filters_keep_extra_fields():
+    assert TitreFilters.model_validate({"not_a_param": 1}).model_extra == {
+        "not_a_param": 1
+    }

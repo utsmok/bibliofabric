@@ -413,7 +413,8 @@ class MetaSyncResource:
         request with the ``__`` separator, and one answer row comes back
         per identifier found. An unknown identifier contributes no row. A
         long list travels as several requests, so the request URLs stay
-        short; the rows come back in request order.
+        short; the rows come back in request order. ``sort=`` therefore
+        orders the rows within each chunk only, not across the whole list.
         """
         params = _row_params(
             require=require, filters=filters, sort=sort, output_format=output_format

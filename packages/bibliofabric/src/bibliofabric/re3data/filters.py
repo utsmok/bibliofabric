@@ -22,14 +22,16 @@ class Re3dataFilters(BaseModel):
     """The three array filters of the list route.
 
     Each field takes one value or a sequence of values; a sequence repeats
-    the parameter once per value.
+    the parameter once per value. Unknown extra fields pass through as
+    further ``name[]``/``name`` parameters, so the 30-odd array filters the
+    route documents stay reachable without model changes.
     """
 
     countries: StrFilter = None
     subjects: StrFilter = None
     types: StrFilter = None
 
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
 
 __all__ = ["Re3dataFilters"]

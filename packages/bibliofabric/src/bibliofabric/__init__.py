@@ -15,7 +15,7 @@ except PackageNotFoundError:
 __author__ = "Samuel Mok"
 __email__ = "s.mok@utwente.nl"
 
-from ._async.client import BaseApiClient
+from ._async.client import PLUMBING_METHODS, BaseApiClient
 from ._async.oai import OaiPmhResource
 from ._async.resources import OnError, Resource, unsupported_operation
 from ._sync.client import BaseApiSyncClient
@@ -108,6 +108,7 @@ __all__ = [
     "OaiRequestError",
     "OnError",
     "Page",
+    "PLUMBING_METHODS",
     "QueryDialect",
     "QueryParameterAuth",
     "QuotaExhaustedError",

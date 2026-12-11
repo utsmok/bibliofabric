@@ -580,3 +580,20 @@ def test_query_dialect_invariants():
     unpaged = QueryDialect(page_size_param=None, page_param=None)
     assert unpaged.page_size_param is None
     assert unpaged.page_param is None
+
+
+def test_normalize_doi_peels_punctuation_one_character_at_a_time():
+    """A balanced parenthesis survives trailing prose punctuation."""
+    assert normalize_doi("10.1234/abc(x).") == "10.1234/abc(x)"
+    assert normalize_doi("10.1234/abc(x),") == "10.1234/abc(x)"
+    assert normalize_doi("10.1234/abc(x);") == "10.1234/abc(x)"
+    # A citation wrapper's own ")" is prose punctuation; the inner one stays.
+    assert normalize_doi("10.1234/abc(x))") == "10.1234/abc(x)"
+    assert normalize_doi("10.1234/abc(x)).") == "10.1234/abc(x)"
+    assert is_doi("10.1234/abc(x)).")
+
+
+def test_normalize_doi_accepts_www_doi_org_urls():
+    assert normalize_doi("https://www.doi.org/10.1234/ABC") == "10.1234/abc"
+    assert normalize_doi("http://www.doi.org/10.1234/abc") == "10.1234/abc"
+    assert is_doi("https://www.doi.org/10.1234/abc")

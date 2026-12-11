@@ -46,6 +46,38 @@ logger = logging.getLogger(__name__)
 RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "PUT", "DELETE"})
 
+#: Method names of :class:`BaseApiClient` plumbing: HTTP lifecycle, retries,
+#: streaming, downloads, and response listeners. Introspection tools that
+#: expose a client's methods (for example the dashboard's Explore catalog)
+#: treat these names as internal everywhere, including on subclasses that
+#: override them; every other public method is a resource or helper method.
+PLUMBING_METHODS: frozenset[str] = frozenset(
+    {
+        "request",
+        "get_json",
+        "stream",
+        "download",
+        "close",
+        "add_response_listener",
+        "remove_response_listener",
+        "__enter__",
+        "__exit__",
+    }
+)
+
+
+class _ListenerFailure(BaseException):
+    """Internal wrapper around an exception a response listener raised.
+
+    ``BaseException`` keeps the listener crash out of the ``httpx`` request
+    mapping and the retry policy: a broken listener must surface as itself,
+    never as a network error that retries the upstream request.
+    """
+
+    def __init__(self, exc: BaseException) -> None:
+        super().__init__(exc)
+        self.exc = exc
+
 
 def _same_origin(url: httpx.URL, other: httpx.URL) -> bool:
     """Whether both URLs share scheme, host, and port."""
@@ -358,13 +390,45 @@ class BaseApiSyncClient:
     def add_response_listener(self, listener: Callable[[httpx.Response], None]) -> None:
         """Call ``listener`` with every HTTP response, before status errors raise.
 
-        Listeners run after :meth:`_on_response`, once per attempt (retries
-        and redirect hops included). A non-streamed response arrives with its
-        body read, so ``response.content`` holds the bytes as received. A
-        streamed response arrives unread. Use a listener to keep the raw
-        payloads behind parsed models, for example to store them for audit.
+        Listeners run after :meth:`_on_response`, once per sent request;
+        the final response of a redirect chain carries the earlier hops in
+        ``response.history``, and the intermediate hops themselves do not
+        invoke listeners. A non-streamed response arrives with its body
+        read, so ``response.content`` holds the bytes as received. A
+        streamed response arrives unread, except a streamed response with a
+        status of 400 or above, whose body is read first so a listener can
+        inspect the error payload. Quota headers are observed before the
+        listeners run. Use a listener to keep the raw payloads behind
+        parsed models, for example to store them for audit. Remove a
+        listener with :meth:`remove_response_listener`; closing the client
+        with :meth:`aclose` clears the list.
         """
         self._response_listeners.append(listener)
+
+    def remove_response_listener(
+        self, listener: Callable[[httpx.Response], None]
+    ) -> None:
+        """Remove a listener added with :meth:`add_response_listener`.
+
+        Raises ``ValueError`` when the listener is not registered.
+        """
+        self._response_listeners.remove(listener)
+
+    def _notify_listeners(self, response: httpx.Response) -> None:
+        """Call every response listener, isolating a listener failure.
+
+        The listeners are snapshotted first, so a listener that registers
+        or removes listeners during the call cannot skip or double-visit
+        the others. A listener exception is wrapped in ``_ListenerFailure``
+        so the ``httpx`` request mapping and the retry policy never treat
+        it as a transport fault; the wrapper is unwrapped and the original
+        exception re-raised before the error leaves :meth:`_send_and_map`.
+        """
+        for listener in tuple(self._response_listeners):
+            try:
+                listener(response)
+            except BaseException as exc:
+                raise _ListenerFailure(exc) from exc
 
     def _is_retryable(self, response: httpx.Response) -> bool:
         """Whether a response should be retried.
@@ -387,7 +451,12 @@ class BaseApiSyncClient:
             return False
         exception = outcome.exception()
         if retry is None:
-            request = getattr(exception, "request", None)
+            try:
+                request = getattr(exception, "request", None)
+            except RuntimeError:
+                # httpx raises when a RequestError carries no request, which
+                # a response listener's exception may not have set.
+                request = None
             if request is None and retry_state.args:
                 candidate = retry_state.args[0]
                 if isinstance(candidate, httpx.Request):
@@ -474,6 +543,10 @@ class BaseApiSyncClient:
                     request, response, streaming=False, refresh_auth=refresh_auth
                 ):
                     yield item
+        except _ListenerFailure as failure:
+            # A response listener crashed; its exception is not a transport
+            # fault, so it leaves unwrapped and never triggers a retry.
+            raise failure.exc from failure.exc
         except httpx.TooManyRedirects as error:
             err_req = getattr(error, "request", None) or request
             raise NetworkError(
@@ -514,9 +587,16 @@ class BaseApiSyncClient:
             self._sanitize_url(request.url),
         )
         self._on_response(response)
-        for listener in self._response_listeners:
-            listener(response)
         self._observe_quota(request, response)
+        if (
+            streaming
+            and response.status_code >= HTTPStatus.BAD_REQUEST
+            and not response.is_stream_consumed
+        ):
+            # Read the error body before the listeners run, so a listener
+            # can inspect the payload the status mapping is about to use.
+            response.read()
+        self._notify_listeners(response)
         if (
             response.status_code == HTTPStatus.UNAUTHORIZED
             and refresh_auth
@@ -529,8 +609,6 @@ class BaseApiSyncClient:
             yield response, True
             return
         if response.status_code >= HTTPStatus.BAD_REQUEST:
-            if streaming:
-                response.read()
             raise _error_for_status(
                 response,
                 redacted_query_params=self._redacted_query_params,
@@ -966,12 +1044,18 @@ class BaseApiSyncClient:
         )
 
     def close(self) -> None:
-        """Close the HTTP client when owned, and the auth strategy's resources."""
+        """Close the HTTP client when owned, and the auth strategy's resources.
+
+        Also drops every response listener: a closed client sends nothing,
+        so registered listeners have nothing left to observe and holding
+        them would leak their closures.
+        """
         try:
             if self._should_close_client and not self._http_client.is_closed:
                 self._http_client.close()
         finally:
             self._auth.close()
+            self._response_listeners.clear()
 
     def __enter__(self) -> Self:
         return self

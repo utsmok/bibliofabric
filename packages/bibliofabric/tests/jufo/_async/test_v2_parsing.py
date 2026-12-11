@@ -2,9 +2,6 @@
 
 from datetime import date
 
-import pytest
-from pydantic import ValidationError
-
 from bibliofabric.jufo import (
     IdentifiedObject,
     V2Channel,
@@ -127,9 +124,10 @@ def test_filter_model_serializes_aliases():
     }
 
 
-def test_filter_model_rejects_unknown_fields():
-    with pytest.raises(ValidationError):
-        V2SearchFilters(nimi="nature")
+def test_filter_model_keeps_extra_fields():
+    filters = V2SearchFilters(nimi="nature", custom="x")
+    extra = filters.model_extra or {}
+    assert extra.get("custom") == "x"
 
 
 def test_identified_object_labels():

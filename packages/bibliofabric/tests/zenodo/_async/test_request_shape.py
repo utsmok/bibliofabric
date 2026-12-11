@@ -107,9 +107,19 @@ async def test_search_page_size_is_clamped_to_25(client, httpx_mock):
 
 
 async def test_deep_page_is_rejected_without_request(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="max_offset"):
+    """Page 401 would cross the 10,000-record Elasticsearch window."""
+    with pytest.raises(ConfigurationError, match="offset window cap"):
         await client.records.search(page=401, page_size=25)
     assert not httpx_mock.get_requests()
+
+
+async def test_last_full_window_page_is_sent(client, httpx_mock):
+    """Page 400 ends at record 10,000 and stays inside the window."""
+    httpx_mock.add_response(json={"hits": {"hits": [], "total": 0}})
+    await client.records.search(page=400, page_size=25)
+    params = httpx_mock.get_requests()[0].url.params
+    assert params["page"] == "400"
+    assert params["size"] == "25"
 
 
 @pytest.mark.parametrize("kwargs", [{"select": ["id"]}, {"cursor": "*"}])

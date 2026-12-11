@@ -1161,3 +1161,92 @@ async def test_injected_http_client_base_url_does_not_divert_requests(httpx_mock
     finally:
         await diverted.aclose()
     assert str(httpx_mock.get_requests()[0].url) == f"{BASE_URL}/ping"
+
+
+async def test_a_listener_exception_propagates_without_a_retry(httpx_mock, make_client):
+    """A broken listener surfaces as itself; the upstream call is not retried."""
+    httpx_mock.add_response(url=f"{BASE_URL}/ok", json={"ok": True})
+    client = make_client(settings=FakeSettings(max_retries=3, max_retry_wait=0))
+
+    def broken(response: httpx.Response) -> None:
+        raise RuntimeError("listener boom")
+
+    client.add_response_listener(broken)
+    with pytest.raises(RuntimeError, match="listener boom"):
+        await client.request("GET", "ok")
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_a_listener_network_error_is_not_mapped_or_retried(
+    httpx_mock, make_client
+):
+    """A listener raising httpx.RequestError is not translated to NetworkError."""
+    httpx_mock.add_response(url=f"{BASE_URL}/ok", json={"ok": True})
+    client = make_client(settings=FakeSettings(max_retries=3, max_retry_wait=0))
+    client.add_response_listener(
+        lambda response: (_ for _ in ()).throw(httpx.ConnectError("from listener"))
+    )
+    with pytest.raises(httpx.ConnectError, match="from listener"):
+        await client.request("GET", "ok")
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_quota_is_observed_before_the_listeners_run(httpx_mock, make_client):
+    """The limiter has seen the quota headers by the time a listener runs."""
+    httpx_mock.add_response(url=f"{BASE_URL}/ok", json={"ok": True})
+    observed: list[bool] = []
+
+    class _SpyClient(BaseApiClient):
+        def _observe_quota(self, request, response):
+            observed.append(True)
+            super()._observe_quota(request, response)
+
+    client = _SpyClient(
+        base_url=BASE_URL,
+        settings=FakeSettings(),
+        unwrapper=FakeUnwrapper(),
+        http_client=httpx.AsyncClient(base_url=BASE_URL),
+    )
+    client.add_response_listener(
+        lambda response: observed.append(False) if not observed else None
+    )
+    try:
+        await client.request("GET", "ok")
+    finally:
+        await client.aclose()
+    # _observe_quota ran (True) before the listener appended anything after it.
+    assert observed == [True]
+
+
+async def test_a_streamed_error_body_arrives_read(httpx_mock, make_client):
+    """A streamed 404 body is read before the listeners run."""
+    httpx_mock.add_response(url=f"{BASE_URL}/missing", status_code=404, text="gone")
+    bodies: list[bytes] = []
+    client = make_client(settings=FakeSettings(max_retries=0))
+    client.add_response_listener(lambda response: bodies.append(response.content))
+    with pytest.raises(NotFoundError):
+        async with client.stream("GET", "missing"):
+            pass
+    assert bodies == [b"gone"]
+
+
+async def test_remove_response_listener(httpx_mock, make_client):
+    httpx_mock.add_response(url=f"{BASE_URL}/ok", json={"ok": True})
+    httpx_mock.add_response(url=f"{BASE_URL}/ok", json={"ok": True})
+    client = make_client(settings=FakeSettings(max_retries=0))
+    seen: list[int] = []
+    listener = lambda response: seen.append(1)  # noqa: E731
+    client.add_response_listener(listener)
+    await client.request("GET", "ok")
+    client.remove_response_listener(listener)
+    with pytest.raises(ValueError):
+        client.remove_response_listener(listener)
+    await client.request("GET", "ok")
+    assert seen == [1]
+
+
+async def test_aclose_clears_the_response_listeners(make_client):
+    client = make_client(settings=FakeSettings(max_retries=0))
+    client.add_response_listener(lambda response: None)
+    await client.aclose()
+    assert not client._response_listeners

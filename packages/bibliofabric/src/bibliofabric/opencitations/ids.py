@@ -41,24 +41,29 @@ _ORCID_SHAPE = re.compile(r"\d{4}-\d{4}-\d{4}-\d{3}[0-9X]")
 _ISSN_SHAPE = re.compile(r"\d{4}-\d{3}[0-9X]")
 
 #: The first character that cuts a URL path short (a fragment ``#`` or a
-#: query ``?``). A DOI suffix may carry either; OpenCitations ids keep it
-#: verbatim where the core DOI helpers would cut it off.
+#: query ``?``). A bare DOI suffix may carry either; OpenCitations ids
+#: keep it verbatim where the core DOI helpers would cut it off.
 _PATH_CUT = re.compile(r"[#?]")
 
 
 def _bare_doi(identifier: str) -> str:
-    """Normalize a bare DOI while keeping a trailing ``#fragment``/``?query``.
+    """Normalize a DOI value into the form OpenCitations ids use.
 
-    The core :func:`bibliofabric.ids.normalize_doi` cuts the fragment or
-    query off a DOI, because the doi.org resolver would cut it from the
-    path. OpenCitations ids travel to a different API and keep the suffix,
-    so it is split off first, the DOI part normalized, and the suffix
-    re-attached verbatim.
+    A resolver URL (``https://doi.org/10.1234/abc#tab-summary``) goes
+    through the core :func:`bibliofabric.ids.normalize_doi`, which strips
+    the prefix and the fragment or query. A bare value with a ``#`` or
+    ``?`` suffix keeps the suffix (lowercased, like the DOI itself): these
+    ids travel to the OpenCitations API, not to the doi.org resolver, so
+    the suffix is data here — and no prose-punctuation peeling runs on the
+    slice before it, because that punctuation belongs to the name.
     """
-    cut = _PATH_CUT.search(identifier)
+    text = identifier.strip()
+    if text[:4].lower() in ("http", "doi:", "doi.") or "doi.org/" in text.lower():
+        return normalize_doi(text)
+    cut = _PATH_CUT.search(text)
     if cut is None:
-        return normalize_doi(identifier)
-    return normalize_doi(identifier[: cut.start()]) + identifier[cut.start() :]
+        return normalize_doi(text)
+    return (text[: cut.start()] + text[cut.start() :]).lower()
 
 
 @dataclass(frozen=True, slots=True)

@@ -8,16 +8,24 @@ Single-study answers are the study object itself, unwrapped.
 
 from typing import Any
 
+from bibliofabric.exceptions import APIError
+
 
 class ClinicalTrialsUnwrapper:
     """Extracts studies, totals, and page tokens from ClinicalTrials.gov JSON."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the list of study records in a search answer."""
-        if not isinstance(body, dict):
-            return []
-        studies = body.get("studies")
-        return list(studies) if isinstance(studies, list) else []
+        """Return the list of study records in a search answer.
+
+        Raises ``APIError`` when the body is not the expected envelope: a
+        dropped answer would silently shrink the search to zero studies.
+        """
+        if not isinstance(body, dict) or not isinstance(body.get("studies"), list):
+            raise APIError(
+                "Expected a search envelope with a studies list from "
+                f"ClinicalTrials.gov, got {type(body).__name__}."
+            )
+        return list(body["studies"])
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the record itself; single-study routes are unwrapped."""

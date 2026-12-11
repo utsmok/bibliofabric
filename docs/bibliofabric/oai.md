@@ -133,11 +133,17 @@ and `complete_list_size` attributes when the repository sends them.
 Pass `resumption_token` to resume a chain from a token you saved
 earlier; the token accepts a plain string or an `OaiResumptionToken`,
 and that first request sends only `verb` and `resumptionToken`, as
-OAI-PMH 2.0 requires. `limit` stops the walk once it has served that
-many items in total, and the page that crosses the limit is yielded
-whole. The walk ends when a page carries no new token and when the
-repository repeats the token it was given, which stops an endpoint that
-answers the same token forever from looping.
+OAI-PMH 2.0 requires. A blank token ends the walk without a request,
+because an empty `resumptionToken` element means the list is complete.
+`limit` stops the walk once it has served that many items in total, and
+the page that crosses the limit is yielded whole. The walk ends when a
+page carries no new token and when the repository repeats a token of
+the chain (immediately or after several pages), which stops an endpoint
+that cycles its tokens from looping.
+
+`ListSets` sends no `metadataPrefix` (OAI-PMH 2.0 section 4.6 gives the
+verb only an optional resumption token), and passing `from_`,
+`until`, or `oai_set` raises `ConfigurationError`.
 
 ```python
 async for page in client.oai.iterate_pages(
@@ -155,7 +161,11 @@ The `error` element of an answer maps to the bibliofabric exceptions:
   an exception. On `iterate_pages` the chain ends with one page whose
   `error` field carries the typed `OaiError`, so you can tell an empty
   set from an empty page.
-- `idDoesNotExist` raises `NotFoundError`.
+- `idDoesNotExist` raises `NotFoundError`. Every mapped error also
+  carries the `request` and the `response` of the failed call, so you
+  can inspect the URL, the status, and the raw XML.
+- An `<error>` element without a `code` attribute raises
+  `OaiRequestError` with its message text and an empty `code`.
 - `badResumptionToken` raises `BadResumptionTokenError`. Per OAI-PMH
   2.0 section 3.5 the harvest is restartable: catch this exception and
   start the chain again from the first page, a bounded number of times.

@@ -7,6 +7,7 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, OnError, attached_request
+from bibliofabric._async.resources import _check_on_error
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.paging import Page, QueryDialect
 
@@ -15,8 +16,6 @@ from ..ids import normalize_wikidata_id
 from ..models import Entity, EntitySearchResult
 from ..unwrapper import WikidataUnwrapper, is_missing, not_found_error, rejected_id
 from .base import WikidataResource, join_values
-
-_VALID_ON_ERROR = frozenset({"raise", "skip"})
 
 
 def redirect_targets(body: Any) -> dict[str, str]:
@@ -761,10 +760,7 @@ class EntitiesResource:
         ``sitefilter`` pass through to ``wbgetentities``. A redirect id
         yields the entity of its target.
         """
-        if on_error not in _VALID_ON_ERROR:
-            raise ConfigurationError(
-                f"on_error must be 'raise' or 'skip', got {on_error!r}."
-            )
+        _check_on_error(on_error)
         return self._get_view._iterate_ids(
             ids,
             select=select,

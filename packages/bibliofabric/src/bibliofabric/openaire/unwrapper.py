@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from bibliofabric.exceptions import APIError
+
 
 class OpenAireUnwrapper:
     """Reads the Graph API envelope ``{"header": ..., "results": [...]}``.
@@ -17,10 +19,17 @@ class OpenAireUnwrapper:
         return {}
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the list of raw result records in a search/list response."""
-        if isinstance(body, dict) and isinstance(body.get("results"), list):
-            return body["results"]
-        return []
+        """Return the list of raw result records in a search/list response.
+
+        Raises ``APIError`` when the body is not the expected envelope: a
+        dropped answer would silently shrink the search to zero records.
+        """
+        if not isinstance(body, dict) or not isinstance(body.get("results"), list):
+            raise APIError(
+                "Expected a search envelope with a results list from "
+                f"OpenAIRE, got {type(body).__name__}."
+            )
+        return body["results"]
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the raw record for a single-entity response.
@@ -31,10 +40,12 @@ class OpenAireUnwrapper:
             records = body["results"]
             if records and isinstance(records[0], dict):
                 return records[0]
-            raise ValueError("Response envelope contains no results.")
+            raise APIError("The OpenAIRE response envelope contains no results.")
         if isinstance(body, dict):
             return body
-        raise ValueError("Response body is not a JSON object.")
+        raise APIError(
+            f"The OpenAIRE response body is not a JSON object (got {type(body).__name__})."
+        )
 
     def total(self, body: Any) -> int | None:
         """Return the total number of matching records, or ``None`` if unknown."""
@@ -61,10 +72,17 @@ class ScholixUnwrapper:
     "totalPages", "result": [...]}``; note ``result``, not ``results``."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the list of raw link records in a search response."""
-        if isinstance(body, dict) and isinstance(body.get("result"), list):
-            return body["result"]
-        return []
+        """Return the list of raw link records in a search response.
+
+        Raises ``APIError`` when the body is not the expected envelope: a
+        dropped answer would silently shrink the search to zero links.
+        """
+        if not isinstance(body, dict) or not isinstance(body.get("result"), list):
+            raise APIError(
+                "Expected a search envelope with a result list from "
+                f"Scholexplorer, got {type(body).__name__}."
+            )
+        return body["result"]
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the raw record for a single-entity response."""
@@ -72,10 +90,13 @@ class ScholixUnwrapper:
             records = body["result"]
             if records and isinstance(records[0], dict):
                 return records[0]
-            raise ValueError("Response envelope contains no results.")
+            raise APIError("The Scholexplorer response envelope contains no results.")
         if isinstance(body, dict):
             return body
-        raise ValueError("Response body is not a JSON object.")
+        raise APIError(
+            f"The Scholexplorer response body is not a JSON object "
+            f"(got {type(body).__name__})."
+        )
 
     def total(self, body: Any) -> int | None:
         """Return the total number of matching links, or ``None`` if unknown."""

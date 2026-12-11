@@ -9,16 +9,24 @@ CORE pages by ``offset`` and ``limit``; the response carries no cursor.
 
 from typing import Any
 
+from bibliofabric.exceptions import APIError
+
 
 class CoreUnwrapper:
     """Extracts results, totals, and metadata from CORE JSON envelopes."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the list of result records in a search response."""
-        if not isinstance(body, dict):
-            return []
-        results = body.get("results")
-        return results if isinstance(results, list) else []
+        """Return the list of result records in a search response.
+
+        Raises ``APIError`` when the body is not the expected envelope: a
+        dropped answer would silently shrink the search to zero records.
+        """
+        if not isinstance(body, dict) or not isinstance(body.get("results"), list):
+            raise APIError(
+                "Expected a search envelope with a results list from CORE, "
+                f"got {type(body).__name__}."
+            )
+        return body["results"]
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the record itself; CORE single routes are unwrapped."""

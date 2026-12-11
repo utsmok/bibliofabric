@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric import ValidationError
+from bibliofabric import APIError, ValidationError
 from bibliofabric.openaire import (
     DataSource,
     Organization,
@@ -263,11 +263,11 @@ def test_data_source_repr_and_type_name():
 def test_unwrapper_edge_cases():
     oa = OpenAireUnwrapper()
     assert oa.total({"header": {"numFound": None, "totalLinks": 42}}) == 42
-    with pytest.raises(ValueError, match="no results"):
+    with pytest.raises(APIError, match="no results"):
         oa.item({"results": []})
 
     sx = ScholixUnwrapper()
-    with pytest.raises(ValueError, match="no results"):
+    with pytest.raises(APIError, match="no results"):
         sx.item({"result": []})
 
 

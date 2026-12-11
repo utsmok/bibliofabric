@@ -2,13 +2,13 @@
 """Shared base for the NSF award search resources.
 
 The v1 search enforces a combined window: a request fails unless
-``offset + rpp`` stays at or under 10,000. The framework checks the offset
-alone, so this base adds the window check and validates ``sortKey``
-values.
+``offset + rpp`` stays at or under 10,000. The dialect declares that
+window as ``QueryDialect.window_cap``, and this base gives it the
+upstream message and validates ``sortKey`` values.
 """
 
-from collections.abc import Mapping, Sequence
-from typing import Any, override
+from collections.abc import Sequence
+from typing import override
 
 from pydantic import BaseModel
 
@@ -43,41 +43,21 @@ class NsfAwardsSyncResource[E: BaseModel](SyncResource[E]):
         return {"sortKey": field}
 
     @override
-    def _search_params(
-        self,
-        *,
-        filters: BaseModel | Mapping[str, Any] | None,
-        query: str | None = None,
-        sort: str | Sequence[str] | None = None,
-        select: Sequence[str] | None = None,
-        page: int | None = None,
-        page_size: int | None = None,
-        cursor: str | None = None,
-        params: Mapping[str, Any] | None,
-    ) -> dict[str, Any]:
-        """Build the query and enforce the ``offset + rpp`` window."""
-        query_params = super()._search_params(
-            filters=filters,
-            query=query,
-            sort=sort,
-            select=select,
-            page=page,
-            page_size=page_size,
-            cursor=cursor,
-            params=params,
-        )
-        offset = query_params.get("offset")
-        rpp = query_params.get("rpp")
-        if (
-            offset is not None
-            and rpp is not None
-            and offset + rpp > NSFAWARDS_MAX_WINDOW
-        ):
-            raise ConfigurationError(
-                f"offset ({offset}) + rpp ({rpp}) exceeds the "
+    def _window_violation(self, offset: int, size: int) -> str | None:
+        """Return the cap message when ``offset + rpp`` passes the window.
+
+        The v1 search fails a request whose ``offset + rpp`` exceeds
+        10,000, so the whole window is checked, not the start offset alone.
+        An explicit ``search(page=...)`` past the cap raises;
+        ``iterate()`` and ``collect()`` stop cleanly with a warning before
+        the failing page.
+        """
+        if offset + size > NSFAWARDS_MAX_WINDOW:
+            return (
+                f"offset ({offset}) + rpp ({size}) exceeds the "
                 f"{NSFAWARDS_MAX_WINDOW}-record window of the award search."
             )
-        return query_params
+        return None
 
 
 __all__ = ["NsfAwardsSyncResource"]

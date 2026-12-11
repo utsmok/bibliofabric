@@ -80,9 +80,10 @@ def _fq_value(value: Any) -> str:
     if isinstance(value, bool):
         return str(value).lower()
     text = str(value)
-    if text.startswith(("[", "{", "'", '"')):
+    stripped = text.strip()
+    if stripped.startswith(("[", "{", "'", '"')):
         return text
-    match = _BARE_RANGE.match(text.strip())
+    match = _BARE_RANGE.match(stripped)
     if match:
         return f"[{match.group(1)} TO {match.group(2)}]"
     return text
