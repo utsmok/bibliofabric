@@ -11,4 +11,4 @@ uv run python packages/bibliofabric/examples/openalex/batch_and_citations.py
 
 The quickstart and sync scripts stay inside one cursor page, so they run
 without a key. Set `OPENALEX_API_KEY` for unbounded iteration and the higher
-daily budget; see the docs index for what a key unlocks.
+daily budget; see the docs index for what a key allows.

@@ -38,7 +38,7 @@ asyncio.run(main())
 `JctSyncClient` is generated from the async source and offers the same methods without `async` and `await`. The page [Async and sync clients](../guide/async-sync.md) explains when to use which.
 
 ```python
-from bibliofabric.jct import JctSyncClient, iter_sheet_rows
+from bibliofabric.jct import AgreementSheetRow, JctSyncClient, iter_sheet_rows
 
 with JctSyncClient() as client:
     path = client.sheets.download(
@@ -46,7 +46,7 @@ with JctSyncClient() as client:
         "?gid=684626521&single=true&output=csv",
         "agreement.csv",
     )
-    rows = list(iter_sheet_rows(path.read_bytes()))
+    rows = list(iter_sheet_rows(path.read_bytes(), AgreementSheetRow))
     print(rows[0].journal_name, rows[0].ror_id)
 ```
 

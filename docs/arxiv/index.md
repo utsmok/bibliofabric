@@ -82,7 +82,7 @@ The count reflects the live index and moves over time. When to prefer which clie
 | Attribute | Returns | Methods |
 |---|---|---|
 | `client.query` | `ArxivEntry` | `search`, `iterate`, `collect`, `first`, `get`, `exists`, `batch_get`, `count` |
-| `client.oai` | OAI-PMH answer models | `identify`, `list_metadata_formats`, `list_sets`, `list_identifiers`, `list_records`, `get_record`, `iterate_records`, `iterate_identifiers` |
+| `client.oai` | OAI-PMH answer models | `identify`, `list_metadata_formats`, `list_sets`, `list_identifiers`, `list_records`, `get_record`, `iterate_pages`, `iterate_records`, `iterate_identifiers` |
 
 There are no server-side filters or `select`, because the API has one query string and an `id_list`. The helpers `clause()`, `date_range()`, and `combine()` build query strings; `parse_feed()` exposes the raw feed for custom parsing. `client.query.get()` accepts new-style ids (`1706.03762`), old-style ids (`hep-th/9711200`), versions (`1706.03762v1`), and the `arXiv:` and `https://arxiv.org/abs/` forms.
 

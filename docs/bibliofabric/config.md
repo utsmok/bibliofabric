@@ -34,7 +34,7 @@ so a typo cannot silently change client behavior.
 | `connect_timeout` | None | Optional TCP/TLS connect timeout in seconds (`> 0`); defaults to `timeout` |
 | `follow_redirects` | False | Whether owned `httpx` clients follow HTTP 3xx redirects |
 | `max_retries` | 3 | Retries per request (`>= 0`) |
-| `max_retry_wait` | 60.0 | Upper bound on a single retry wait (`>= 0`) |
+| `max_retry_wait` | 60.0 | Upper bound in seconds for the exponential backoff between retries (`>= 0`); a server-sent `Retry-After` is honored even above it |
 | `max_requests_per_second` | None | Default-class client-side rate limit (`> 0`); `None` disables it |
 | `max_concurrency` | 10 | Shared concurrent requests bound (`> 0`); also auto-sizes connection pools |
 | `rate_limits` | `{}` | Optional per-class rates (`dict[str, float \| None]`) used with `BaseApiClient._rate_class()` |

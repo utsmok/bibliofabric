@@ -4,7 +4,7 @@ title: "Dataverse"
 
 # Dataverse
 
-The Dataverse client (`bibliofabric.dataverse`) is a Python client for the [Dataverse native API and search API](https://guides.dataverse.org/en/latest/api/). One client serves every Dataverse installation, because they all expose the same routes: the default points at the [Harvard Dataverse](https://dataverse.harvard.edu), and you pass another installation with `base_url=`. It covers the search API, collections, datasets (with versions, files, metadata, and exports), file downloads, metadata block definitions, server info, and the metrics routes. Every call returns a typed Pydantic model, and the client keeps a default pace under 2 requests per second. It ships an async client and a generated sync twin with the same API. Install follows the [setup guide](../guide/setup.md).
+The Dataverse client (`bibliofabric.dataverse`) is a Python client for the [Dataverse native API and search API](https://guides.dataverse.org/en/latest/api/). One client serves every Dataverse installation, because they all expose the same routes: the default points at the [Harvard Dataverse](https://dataverse.harvard.edu), and you pass another installation with `base_url=`. It covers the search API, collections, datasets (with versions, files, metadata, and exports), file downloads, metadata block definitions, server info, and the metrics routes. Search and metadata calls return typed Pydantic models; the export call returns text, and the download methods write files. The client paces itself at one request per second by default. It ships an async client and a generated sync twin with the same API. Install follows the [setup guide](../guide/setup.md).
 
 ## Credentials
 
@@ -43,7 +43,7 @@ async def main():
 asyncio.run(main())
 ```
 
-`search()` returns a `Page` of `SearchResult`; `datasets.get()` accepts the numeric id or a `doi:` persistent id; `version()` takes one of `:latest`, `:draft`, `:latest-published`, or a `major.minor` pair. The script prints, on the Harvard Dataverse:
+`search()` returns a `Page` of `SearchResult`; `datasets.get()` accepts the numeric id or a `doi:` persistent id; `version()` takes one of `:latest`, `:draft`, `:latest-published`, or a `major.minor` pair. On the Harvard Dataverse the script prints output like this, with numbers that move as the catalog grows:
 
 ```text
 308675 ['Replication data for: ...', ...]

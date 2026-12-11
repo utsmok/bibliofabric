@@ -145,27 +145,63 @@ its API tolerates:
 
 | Client | Default pace (requests/s) | Default concurrency |
 |---|---|---|
-| [arXiv](../arxiv/upstream-quirks.md) | 1/3 | 1 |
-| [Crossref](../crossref/upstream-quirks.md#exceptions) | 3 | 3 |
-| [DataCite](../datacite/upstream-quirks.md) | 1.5 | 3 |
-| [DOAJ](../doaj/upstream-quirks.md) | 1 | 2 |
-| [DOI](../doi/upstream-quirks.md) | 2 | 2 |
-| [Europe PMC](../europepmc/upstream-quirks.md) | 3 | 2 |
-| [ISSN Portal](../issn/upstream-quirks.md) | 1 | 2 |
 | [OpenAlex](../openalex/upstream-quirks.md) | 10 (semantic search 1) | 5 |
 | [OpenAIRE](../openaire/upstream-quirks.md) | 2 (Scholix 1) | 4 |
-| [OpenCitations](../opencitations/upstream-quirks.md) | 3 | 3 |
-| [ORCID](../orcid/upstream-quirks.md) | 4 | 4 |
+| [Crossref](../crossref/upstream-quirks.md#exceptions) | 3 | 3 |
 | [ROR](../ror/upstream-quirks.md) | 6 | 5 |
-| [bioRxiv and medRxiv](../rxiv/upstream-quirks.md) | 1 | 1 |
-| [Semantic Scholar](../semanticscholar/upstream-quirks.md) | 1 | 1 |
-| [Wikidata](../wikidata/upstream-quirks.md) | 2 | 1 |
 | [Zenodo](../zenodo/upstream-quirks.md) | 2 | 5 |
+| [DataCite](../datacite/upstream-quirks.md) | 1.5 | 3 |
+| [OpenCitations](../opencitations/upstream-quirks.md) | 3 | 3 |
+| [DOI](../doi/upstream-quirks.md) | 2 | 2 |
+| [Semantic Scholar](../semanticscholar/upstream-quirks.md) | 1 | 1 |
+| [ORCID](../orcid/upstream-quirks.md) | 4 | 4 |
+| [Europe PMC](../europepmc/upstream-quirks.md) | 3 | 2 |
+| [Wikidata](../wikidata/upstream-quirks.md) | 2 | 1 |
+| [DOAJ](../doaj/upstream-quirks.md) | 1 | 2 |
+| [ISSN Portal](../issn/upstream-quirks.md) | 1 | 2 |
+| [arXiv](../arxiv/upstream-quirks.md) | 1/3 | 1 |
+| [bioRxiv and medRxiv](../rxiv/upstream-quirks.md) | 1 | 1 |
+| [ClinicalTrials.gov](../clinicaltrials/upstream-quirks.md) | 0.5 | 2 |
+| [INSPIRE-HEP](../inspirehep/upstream-quirks.md) | 2 | 2 |
+| [HAL](../hal/upstream-quirks.md) | 3 | 2 |
+| [DBLP](../dblp/upstream-quirks.md) | 1 | 1 |
+| [GLEIF](../gleif/upstream-quirks.md) | 0.95 | 3 |
+| [Dryad](../dryad/upstream-quirks.md) | 0.5 | 2 |
+| [Figshare](../figshare/upstream-quirks.md) | 0.9 | 4 |
+| [NIH RePORTER](../nihreporter/upstream-quirks.md) | 1 | 1 |
+| [Dataverse](../dataverse/upstream-quirks.md) | 1 | 5 |
+| [Software Heritage](../softwareheritage/upstream-quirks.md) | 1/30 | 1 |
+| [Open Policy Finder](../openpolicyfinder/upstream-quirks.md) | no pace cap | 10 |
+| [OSF Preprints](../osfpreprints/upstream-quirks.md) | 1 | 2 |
+| [Gateway to Research](../ukrigtr/upstream-quirks.md) | 2 | 2 |
+| [CORE](../core/upstream-quirks.md) | 0.15 | 1 |
+| [RAiD](../raid/upstream-quirks.md) | 2 | 2 |
+| [NSF Award Search](../nsfawards/upstream-quirks.md) | 2 | 2 |
+| [Mir@bel](../mirabel/upstream-quirks.md) | 1 | 2 |
+| [MeSH](../mesh/upstream-quirks.md) | 2 | 2 |
+| [Lobid-GND](../lobidgnd/upstream-quirks.md) | 2 | 2 |
+| [Identifiers.org](../identifiersdotorg/upstream-quirks.md) | 1 | 2 |
+| [HK-dir kanalregister](../hkdir/upstream-quirks.md) | 1 | 2 |
+| [Signposting](../signposting/upstream-quirks.md) | 2 | 2 |
+| [JUFO](../jufo/upstream-quirks.md) | 2 | 2 |
+| [PubMed](../pubmed/upstream-quirks.md) | 3 | 2 |
+| [re3data](../re3data/upstream-quirks.md) | 2 | 1 |
+| [VIAF](../viaf/upstream-quirks.md) | 2 | 2 |
+| [NASA ADS](../nasads/upstream-quirks.md) | 1 | 1 |
+| [BASE](../base/upstream-quirks.md) | 1 | 1 |
+| [Open Library](../openlibrary/upstream-quirks.md) | 1 | 1 |
+| [OpenAPC](../openapc/upstream-quirks.md) | 2 | 5 |
+| [JCT](../jct/upstream-quirks.md) | 1 | 2 |
+
+The numbers are the defaults in each settings class, and a constructor
+argument or an environment variable overrides them. Open Policy Finder sets
+no pace of its own; its concurrency default is the core value of 10.
 
 `max_requests_per_second` sets the overall pace, `max_concurrency` bounds
 requests in flight, and `rate_limits` assigns a pace to a class of requests
-that a client routes separately, such as OpenAlex semantic search or OpenAIRE
-Scholix. Set a class to `None` to remove its cap. After a response, the
+that a client routes separately, such as OpenAlex semantic search or the
+Wikidata SPARQL route. Set a class to `None` to remove its cap. After a
+response, the
 OpenAlex and Crossref clients expose the rate-limit headers the API sent as
 the read-only `client.last_rate_limit_headers`.
 

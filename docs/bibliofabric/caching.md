@@ -96,16 +96,15 @@ example, drops the ROR client to one day).
 
 A fresh entry is returned without a request. The freshness window is fixed:
 it starts when the entry is stored and does not restart on reads, so an
-entry read many times still goes stale at `stored_at + cache_ttl` and is
-then revalidated. When an entry is stale and the stored response carries an
-`ETag` or a
+entry read many times still goes stale at `stored_at + cache_ttl`. When an
+entry is stale and the stored response carries an `ETag` or a
 `Last-Modified` header, the client revalidates: it sends the request again
 with `If-None-Match` or `If-Modified-Since`. A `304` answer refreshes the
 stored entry (adopting new validators when the server sent them, TTL
-restarting) and the
-caller receives the stored `200` response with the cached body. A `200`
-answer replaces the entry. A stale entry without either header is dropped
-and fetched again.
+restarting) and the caller receives the stored `200` response with the
+cached body. A `200` answer replaces the entry. A stale entry without
+either header is not revalidated: the client sends the request and stores
+the response when it is a storable `200`.
 
 A `304` that carries `Cache-Control: no-store` removes the entry; the
 caller still receives the cached body one last time.
@@ -117,7 +116,7 @@ A `GET` answered from a fresh cache entry sends nothing, so
 send a request, and its real response reaches the listeners: a `304` when
 the cached body is still current, a `200` when it changed. The caller
 receives the cached `200` in the `304` case, while the listener saw the
-`304`. This is stated in the `add_response_listener` docstring too.
+`304`. The `add_response_listener` docstring documents the same behavior.
 
 ## What is not cached
 

@@ -1,4 +1,4 @@
-# Crossref — Project guide
+# Crossref: Project guide
 
 ## What it is
 

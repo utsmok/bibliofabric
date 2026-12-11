@@ -45,7 +45,6 @@ DryadClient / DryadSyncClient          # _async/client.py -> _sync/client.py
   else with `ConfigurationError`. Version and file ids must be digits.
 - `search()` always maps to the `/search` route; the plain `/datasets`
   route is `browse()`. There is no sort, cursor, or select anywhere.
-
 - Base URL `https://datadryad.org/api/v2` for every read; the
   client-credentials token is minted at the fixed
   `https://datadryad.org/oauth/token`.

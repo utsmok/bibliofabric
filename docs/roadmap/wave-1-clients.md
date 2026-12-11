@@ -27,20 +27,19 @@ the upstream-quirks page of the client records the difference.
 `follow_redirects`, `connect_timeout`, and cached `TypeAdapter(list[E])`
 validation.
 
-Six lightweight, backwards-compatible core additions unlock Wave 2 without
-per-client workarounds. Five of them are built, in whole or in part: the
-per-client default headers of addition 1, the JSON:API unwrapper and the
-`Link` header parser of addition 2, the POST search dialect of addition 3,
-the XML decoder of addition 5, and five identifier normalizers from
-addition 6 (ISBN, ISNI, Wikidata, GND, and VIAF). Addition 4 and the other
-normalizers of addition 6 wait for a client that needs them. The
+Six lightweight, backwards-compatible core additions make Wave 2 possible
+without per-client workarounds. All six are built: the per-client default
+headers of addition 1, the JSON:API unwrapper and the `Link` header parser
+of addition 2, the POST search dialect of addition 3, the quota hooks of
+addition 4, the XML decoder of addition 5, and the identifier normalizers
+of addition 6. The
 [deferred list](deferred.md#core-framework) has what is open with the reason
 for each, and each addition below states its status:
 
 1. Addition 1 adds per-client default headers: an optional
    `_default_headers: Mapping[str, str] | None` parameter (or an `Accept`
    default on `BaseApiSettings`/`BaseApiClient`) merged into owned and
-   caller-supplied requests unless overridden per call. It unlocks ORCID
+   caller-supplied requests unless overridden per call. It serves ORCID
    (`Accept: application/vnd.orcid+json`), UKRI GtR
    (`Accept: application/vnd.rcuk.gtr.json-v7`), GLEIF
    (`Accept: application/vnd.api+json`), and DOI Content Negotiation
@@ -50,7 +49,7 @@ for each, and each addition below states its status:
    `Link` parser: `ResponseUnwrapper.next_cursor()` (or an optional
    companion method) reads `httpx.Headers`, and a small
    `parse_link_header()` helper ships alongside a reusable JSON:API
-   unwrapper mixin (`data[].attributes` + `links.next`). It unlocks
+   unwrapper mixin (`data[].attributes` + `links.next`). It serves
    Software Heritage (`Link: <...>; rel="next"`), DataCite REST, OSF v2,
    Zenodo `links.next`, GLEIF LEI, and ARC NCGP. Both parts are built:
    `parse_link_header()` is exported from `bibliofabric`, and
@@ -60,7 +59,7 @@ for each, and each addition below states its status:
    `Resource` subclasses declare `search_method = "POST"` with a
    `_build_search_body()` hook that places filters, page size, and
    offset/cursor in the JSON request body instead of query parameters
-   (with `retry=True` for read-only search POSTs). It unlocks NIH
+   (with `retry=True` for read-only search POSTs). It serves NIH
    RePORTER v2, Figshare `/articles/search`, ETER v4, CORE v3 POST
    search, Lens.org, and SPARQL endpoints. This addition is built as
    `Resource.search_method` with the `_build_search_body()` hook. The shared
@@ -69,13 +68,15 @@ for each, and each addition below states its status:
 4. Addition 4 adds daily quota hooks to the rate limiter. `Limiter`
    enforces explicit `(max_requests, window_seconds)` caps (fixed and
    sliding window) alongside the `req/s` spacing, plus optional daily
-   budget/quota callbacks. It unlocks LoC (`20 req/min` to prevent 1h to
+   budget/quota callbacks. It serves LoC (`20 req/min` to prevent 1h to
    72h IP bans), GLEIF (`60 req/min`), ROR (`2,000 / 5 min`), DataCite
    (`500 to 3,000 / 5 min`), ORCID (`25k to 100k / day`), and NASA ADS
-   (`5,000 / day`). This addition is not built, and no client needs it yet.
+   (`5,000 / day`). This addition is built: `Limiter` takes `window_limits`
+   and quota holds, and `bibliofabric.nasads` and `bibliofabric.openalex`
+   use them.
 5. Addition 5 adds an XML decoder next to `BaseApiClient._parse_body()`:
    `decode_xml(response)` parses an XML body into an `Element` and raises
-   `APIError` the way `_parse_body()` does for malformed JSON. It unlocks
+   `APIError` the way `_parse_body()` does for malformed JSON. It serves
    arXiv Atom XML, PubMed `efetch`, re3data, VIAF/LoC SRU, DOI BibTeX
    ConNeg, ARK/N2T, and generic OAI-PMH harvesting. This addition is
    built. The Atom parser of `bibliofabric.arxiv` and the shared OAI-PMH
@@ -90,8 +91,8 @@ for each, and each addition below states its status:
    - `normalize_gnd`, `normalize_viaf`, `normalize_ark`
    - `normalize_raid`, `normalize_swhid`, `normalize_spdx`
 
-   The ISBN, ISNI, Wikidata, GND, and VIAF normalizers are built. The LEI,
-   ARK, RAiD, SWHID, and SPDX normalizers are not.
+   Every normalizer in the list is built and re-exported from the
+   package root.
 
 ## Immediate extensions to existing clients
 

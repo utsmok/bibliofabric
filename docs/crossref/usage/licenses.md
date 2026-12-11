@@ -6,7 +6,7 @@ title: "Crossref: Licenses"
 
 `client.licenses` covers the `/licenses` list route, which lists the license URIs Crossref records carry. Crossref has no single-license route, so `licenses.get()` and `licenses.exists()` raise `ConfigurationError`.
 
-The route accepts no `query`. Every query returns a total of 0 while the plain list serves about 30,000 entries. Call `search()` without a query and filter the results yourself, or use the `license.url`, `license.version`, and `license.delay` filters on works (see [Works](works.md#filter-works)).
+The route accepts a plain `query`, but its answers are inconsistent upstream: `query=creative commons` matched 473 entries while the plain list serves about 30,000 (checked 2026-12-06; see [upstream quirks](../upstream-quirks.md#filters)). For targeted license lookups, use the `license.url`, `license.version`, and `license.delay` filters on works (see [Works](works.md#filter-works)).
 
 ```python
 import asyncio

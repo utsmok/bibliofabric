@@ -98,7 +98,8 @@ and treats per-installation facts as data, not constants.
 - `/dataverses/{alias}/contents` answers one unpaged list with child
   collections first and child datasets second. The root of a busy
   installation makes this route slow; Harvard's root times out. The
-  client does not page it and the docs warn about large collections.
+  client does not page it, so large collections take a long time to
+  read.
 - `/dataverses/{alias}/facets` answers facet names as plain strings;
   with `returnDetails=true` it answers objects with `id`,
   `displayName`, and `name`.
@@ -157,7 +158,7 @@ they raise `ConfigurationError` before the request.
 
 The documentation names no rate limit. Sustained reads at 2 requests
 per second against Harvard answered no 429s during development; the
-client keeps a default pace under 2 requests per second with no
+client keeps a default pace of one request per second with no
 special rate class. If an installation answers 429, the framework's
 retry handling honors `Retry-After`.
 

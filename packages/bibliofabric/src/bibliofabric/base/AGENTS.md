@@ -24,7 +24,7 @@ BaseClient / BaseSyncClient
 | `dialect.py` | Constants: `BASE_API_BASE_URL`, `BASE_SEARCH_PATH` (both resources share the single script path; `func` selects the method), `BASE_DIALECT` (offset paging, `hits` 0 to 125, `offset` 0 to 999, `sortby`, `query`, `fields`, `count_page_size=0`), `SORT_FIELDS`, `FACET_FIELDS`. |
 | `solr.py` | Pure parsers (no sync twin): `parse_search_response` turns the Solr XML tree into `{"responseHeader", "response": {"numFound", "start", "maxScore", "docs"}, "facet_counts", ...}` and raises `APIError` on an `<error>` root; `parse_repository_list` and `parse_repository_profile` read the plain repository trees. |
 | `unwrapper.py` | `BaseUnwrapper` (plain module, no sync twin): `results` reads `response.docs`, `total` reads `numFound`, `next_cursor` is always `None` (offset paging), `meta` keeps `responseHeader`, `start`, `maxScore`, and `facet_counts`. |
-| `config.py` | `BaseSettings(BaseApiSettings)`, env prefix `BASE_`. Defaults: 1 request per second (the documented 1 QPS limit), concurrency 1, `api_key: str | None`. |
+| `config.py` | `BaseSettings(BaseApiSettings)`, env prefix `BASE_`. Defaults: 1 request per second (the documented 1 QPS limit), concurrency 1, `api_key: SecretStr | None`. |
 | `models/` | Pydantic v2 models, `extra="allow"`, camelCase wire aliases. `Document` (the search record; `dcdocid` becomes `id`, `dcoa` keeps 0/1/2 as `open_access`), `Repository` (`ListRepositories` entry), `RepositoryProfile` (`ListProfile` counts). |
 
 ## Conventions

@@ -15,7 +15,7 @@ the [setup guide](../guide/setup.md).
 ## Credentials
 
 Public reads need no token. The optional `FIGSHARE_API_TOKEN` environment
-variable unlocks private item reads; the client sends it as an
+variable grants private item reads; the client sends it as an
 `Authorization: token` header. You can also pass it as a constructor
 argument, `FigshareClient(api_token=...)`; an explicit argument wins over
 the environment value, and `api_token=""` forces anonymous access. The

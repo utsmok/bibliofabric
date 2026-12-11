@@ -94,7 +94,7 @@ the `q` string, in the CORE query language:
 | `a AND b`, `a OR b` | both, either |
 | `_exists_:fullText` | records with a full text |
 
-That is why the resources take no `filters=` on `search()`: pass the whole
+The search resources therefore ship no filter models: pass the whole
 expression as `query`.
 
 ## Data providers, discovery, and recommendations

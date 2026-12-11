@@ -38,4 +38,4 @@ Each row carries `work_id`, `native_id` with `native_id_namespace`, `provenance`
 
 ## PDF links for a work
 
-For "give me the PDF links for this work", prefer `client.works.oa_pdf_urls()` ([works](works.md#get-pdf-links)). It fetches the work once, orders the copies best OA first, and does not pay for a locations query. Use the locations endpoint when you need every copy row with its provenance and source, not only the PDF links.
+For "give me the PDF links for this work", prefer `client.works.oa_pdf_urls()` ([works](works.md#get-pdf-links)). It fetches the work once, orders the copies best OA first, and does not pay for a locations query. Use the locations endpoint when you need every copy row with its provenance and source; the helper returns the PDF links only.

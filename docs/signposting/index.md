@@ -8,10 +8,9 @@ The signposting client (`bibliofabric.signposting`) reads the signposting of
 a scholarly object: the typed links (`cite-as`, `author`, `describedby`,
 `describes`, `license`, `item`, `collection`, `type`) that a landing page
 serves in its HTTP `Link` header, following the conventions on
-[signposting.org](https://signposting.org/conventions/). It is a resolver,
-not a catalog: you give it a landing page URL or a DOI, and it answers one
-typed result. Every async method has a generated sync twin with the same
-API.
+[signposting.org](https://signposting.org/conventions/). It is a resolver.
+You give it a landing page URL or a DOI, and it answers one typed result.
+Every async method has a generated sync twin with the same API.
 
 ## Credentials
 

@@ -73,8 +73,10 @@ repeats keys like `doi:a,doi:b`.
 path-encoded batch endpoints while keeping chunking, deduplication,
 concurrency, validation, `on_error`/`failures`, and keying.
 
-`_normalize_id(value)` returns the canonical identifier form; the DOI default
-uses `bibliofabric.ids.normalize_doi`. `_record_keys(entity, field)` returns
+`_normalize_id(value)` returns the canonical identifier form; the default
+strips whitespace. Override it when an API needs its ids in a canonical
+shape, for example DOIs through `bibliofabric.ids.normalize_doi`.
+`_record_keys(entity, field)` returns
 the normalized keys an entity matches in `batch_get`. `_item_path(id)` builds
 the single-entity path; the default URL-encodes the id.
 

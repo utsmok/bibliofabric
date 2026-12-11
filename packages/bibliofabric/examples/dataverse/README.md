@@ -9,8 +9,8 @@ uv run python packages/bibliofabric/examples/dataverse/files.py
 ```
 
 `quickstart.py` searches datasets, fetches one with the numeric id,
-reads its typed metadata fields, and asks the server for its version
-and dataset count. `files.py` lists the files of one dataset version
+reads its typed metadata fields, and asks the server for its name and
+dataset count. `files.py` lists the files of one dataset version
 and streams the smallest one into a temporary directory.
 
 No credentials are needed. Set the optional `DATAVERSE_API_KEY` to read

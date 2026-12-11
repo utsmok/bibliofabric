@@ -107,6 +107,10 @@ shown here; they inherit `search`, `iterate`, `collect`, and `first` from
 
 ::: bibliofabric.jufo.filters.require_modified_date
 
+## Dump reader
+
+::: bibliofabric.jufo.iter_dump_records
+
 ## Models
 
 The models live in `bibliofabric.jufo.models` and are re-exported from the

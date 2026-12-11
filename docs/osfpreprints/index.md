@@ -77,8 +77,8 @@ osf provider serves 78304 preprints
 
 Totals move as new preprints arrive; the exact numbers above come from one
 run. `search(page=)` walks numbered pages (up to 100 records per page), and
-`iterate()` and `collect()` page through a whole result set, including past
-the first 100,000 records of a filter.
+`iterate()` and `collect()` follow the `next` links the API serves page by
+page.
 
 ## Sync quick start
 

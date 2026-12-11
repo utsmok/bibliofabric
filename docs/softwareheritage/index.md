@@ -80,7 +80,7 @@ Both variants take the same parameters and raise the same errors.
 
 | Attribute | Returns | Methods | Notes |
 |---|---|---|---|
-| `client.origins` | `OriginSummary`, `OriginVisit` | `get`, `search`, `iterate`, `visits`, `iterate_visits`, `visit`, `visit_latest`, `search_metadata`, plus `collect`, `first`, `count` | `get()` accepts the raw URL or an `swh:1:ori:` SWHID |
+| `client.origins` | `OriginSummary`, `OriginVisit` | `get`, `search`, `iterate`, `visits`, `iterate_visits`, `visit`, `visit_latest`, `search_metadata`, plus `collect`, `first`, `count` | `get()` accepts the origin URL |
 | `client.snapshots` | `Snapshot` | `get`, `iterate_branches`; the `search`-family helpers raise | branch pages walk `Link` headers |
 | `client.revisions` | `Revision` | `get`, `log`, `directory`, `directory_entry`, `vulnerabilities` | |
 | `client.releases` | `Release` | `get` and the generic helpers | |
@@ -91,7 +91,7 @@ Both variants take the same parameters and raise the same errors.
 | `client.raw` | byte streams | `download` | serves the object itself, not its metadata |
 | `client.extid` | `Extid` | `by_extid`, `targets` | maps external ids to SWHIDs and back |
 | `client.provenance` | plain values | `whereis`, `whereare` | the archive answers anonymous calls with 401 |
-| `client.metadata` | `RawMetadata`, `Authority` | `origin_intrinsic`, `origin_extrinsic`, `authorities`, `origin_authorities`, `raw`, `citation`, `origin_citation` | |
+| `client.metadata` | `OriginMetadata`, `Authority`, `RawMetadata`, `Citation` | `origin_intrinsic`, `origin_extrinsic`, `authorities`, `origin_authorities`, `raw`, `citation`, `origin_citation` | |
 | `client.vault` | `VaultTask` | `status`, `download` | bundles are `flat`, `git-bare`, or `gitfast` |
 | `client.saves` | `SaveRequest` | `get`, `for_origin`, `iterate_bulk_requests`, `bulk_request` | `bulk_request` needs authentication |
 | `client.forges` | `AddForgeRequest` | `get`, `list_requests` | the archive answers 404 for a request id you did not submit |

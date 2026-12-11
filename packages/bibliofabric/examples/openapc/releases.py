@@ -2,7 +2,7 @@
 
 Without --zip the script lists the newest releases and resolves a pinned
 one (no archive download). With --zip PATH it downloads the release archive
-of the pinned release — about 120 MB — and counts the rows of each of the
+of the pinned release (about 120 MB) and counts the rows of each of the
 five CSVs inside it.
 
 Run: uv run python packages/bibliofabric/examples/openapc/releases.py

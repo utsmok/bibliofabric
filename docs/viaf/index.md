@@ -122,6 +122,6 @@ rejects values above 250. `sort` accepts only
 server facts: index names, the default `maximumRecords`, and the record
 count of the index.
 
-See [upstream quirks](upstream-quirks.md) for the server behaviours the
+See [upstream quirks](upstream-quirks.md) for the server behaviors the
 client works around, and the [API reference](reference.md) for the full
 surface.

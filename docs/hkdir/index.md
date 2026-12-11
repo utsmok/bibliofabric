@@ -105,7 +105,7 @@ each `search()` answer carries every matching record, `page.total` is
 `None`, and `count()` raises `ConfigurationError`. `batch_get()` raises
 `ConfigurationError` on every resource because the API has no multi-id
 route; call `get()` per id. The level tables key rows by channel id and
-year together, so their `get()` is unsupported. `iterate()`, `collect()`,
+year together, so their `get()` and `exists()` raise `ConfigurationError`. `iterate()`, `collect()`,
 and `first()` run over the single full answer; `first()` returns the
 first matching record or `None`.
 
@@ -119,7 +119,7 @@ snapshot (about 0.8 MB for table 850, 15 MB for 851, 2.7 MB for 852, and
 records:
 
 ```python
-from bibliofabric.hkdir import iter_table_csv
+from bibliofabric.hkdir import Journal, iter_table_csv
 
 path = await client.journals.download_csv("journals.csv")
 journals = list(iter_table_csv(path, Journal))

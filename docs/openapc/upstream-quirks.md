@@ -51,7 +51,7 @@ version can take a few dozen requests (970 releases = 39 pages).
 OpenAPC writes missing values as the string `NA` and booleans as
 `TRUE`/`FALSE`; euro amounts appear as `250.0` and `1800` in the same
 column. The client yields the cells verbatim and coerces nothing. The
-harvest owns the cleaning, so its behaviour cannot drift with a library
+harvest owns the cleaning, so its behavior cannot drift with a library
 release.
 
 ## Dates

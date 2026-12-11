@@ -179,5 +179,5 @@ print(normalize_issn("https://portal.issn.org/resource/ISSN/1932-6203"))
 1932-6203
 ```
 
-Combine pages for worked examples that pass identifiers between clients are
-in [Use several clients together](combine.md).
+For worked examples that pass identifiers between clients, see
+[Use several clients together](combine.md).

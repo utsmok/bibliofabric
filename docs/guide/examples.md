@@ -213,7 +213,7 @@ this page.
 
 | Script | What it prints | Credentials |
 |---|---|---|
-| `quickstart.py` | A dataset search, one dataset, its versions, and the files of the newest version | None; `DRYAD_CLIENT_ID` and `DRYAD_CLIENT_SECRET` unlock the download routes |
+| `quickstart.py` | A dataset search, one dataset, its versions, and the files of the newest version | None; `DRYAD_CLIENT_ID` and `DRYAD_CLIENT_SECRET` are needed for the download routes |
 | `reports_and_files.py` | The report index, one report CSV, and files fetched by digest | None |
 
 ## Figshare

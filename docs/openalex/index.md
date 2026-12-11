@@ -8,7 +8,7 @@ The OpenAlex client (`bibliofabric.openalex`) searches and fetches scholarly met
 
 ## Credentials
 
-OpenAlex works without a key, but keyless traffic shares a $0.10/day budget per IP address and cannot use cursor paging past the first page. A free key raises the budget to $1/day and unlocks full cursor paging. Request one at [openalex.org/settings/api](https://openalex.org/settings/api) and set it as the `OPENALEX_API_KEY` environment variable, or put it in your `.env` file:
+OpenAlex works without a key, but keyless traffic shares a $0.10/day budget per IP address and cannot use cursor paging past the first page. A free key raises the budget to $1/day and allows full cursor paging. Request one at [openalex.org/settings/api](https://openalex.org/settings/api) and set it as the `OPENALEX_API_KEY` environment variable, or put it in your `.env` file:
 
 ```bash
 export OPENALEX_API_KEY="your-key"
@@ -86,7 +86,7 @@ The sync script prints the same title, match count, and three results as the asy
 
 ## What the client offers
 
-Every resource supports the common operations `get`, `search`, `iterate`, `collect`, `first`, `count`, and `batch_get`, plus OpenAlex's `sample`, `group_by`, and `iterate_group_by`. Nothing is disabled.
+Every resource supports the common operations `get`, `search`, `iterate`, `collect`, `first`, `count`, and `batch_get`, plus OpenAlex's `sample`, `group_by`, and `iterate_group_by`. The `links` resource raises `ConfigurationError` for the operations its route cannot serve.
 
 | Attribute | Returns | Extras on top of the common operations |
 |---|---|---|

@@ -60,7 +60,7 @@ The date filters take `2025`, `2025-01`, `2025-01-01`, `2025-01-01T12`, or `2025
 
 ## Page and count
 
-The route pages by a 0-based page number. `search()` takes `page_size=` (1 to 1000, default 20 on the route) and `page=`, and `page.next_cursor` holds the next page number as a string, or `None` after the last page. `count()` reads the total with one 1-row request and returns `0` when the envelope carries no total.
+The route pages by a 0-based page number. `search()` takes `page_size=` (1 to 1000; the client sends 25 when you omit it) and `page=`, and `page.next_cursor` holds the next page number as a string, or `None` after the last page. `count()` reads the total with one 1-row request and returns `0` when the envelope carries no total.
 
 ```python
 total = await client.data_citations.count(relation="references")

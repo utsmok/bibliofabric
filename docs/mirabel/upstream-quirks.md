@@ -72,7 +72,7 @@ omission on `/acces/titres` answers HTTP 500 with a non-JSON body.
 bibliofabric.mirabel rejects a criterion-less call client-side on both
 routes.
 
-## Partner keys unlock extra fields
+## Partner keys add extra fields
 
 The `partenaire` query parameter carries the private key a Mir@bel partner
 activates on their administration page. With a key, the access routes add

@@ -16,7 +16,7 @@ publishes the data under the open licence (Licence Ouverte, Etalab:
 ## Credentials
 
 No route needs credentials to read. A partner key, set with
-`MIRABEL_PARTNER_KEY`, unlocks the three `/mes/` routes on `client.mes` and
+`MIRABEL_PARTNER_KEY`, opens the three `/mes/` routes on `client.mes` and
 adds the partner-scoped fields (`urlproxy`, `identifiantpartenaire`) to the
 access routes. The client paces itself to one request per second
 (Mir@bel asks for at most two); tune it with `MIRABEL_MAX_REQUESTS_PER_SECOND`

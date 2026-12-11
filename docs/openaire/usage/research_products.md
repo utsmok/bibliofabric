@@ -155,7 +155,7 @@ MetaboLights: Metabolomics data repository and the metabolomics workbench query
 
 ```python
 facets = await client.research_products.facets("type")
-print(counts)
+print(facets)
 
 facets = await client.research_products.facets("type", "language.label", page_size=1)
 print(facets["language.label"])

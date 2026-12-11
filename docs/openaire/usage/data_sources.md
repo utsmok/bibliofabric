@@ -19,14 +19,14 @@ Later blocks reuse this `client`. In your own scripts, open it with
 page = await client.data_sources.search(query="zenodo", page_size=3)
 print(page.total, "matches")
 for source in page.results:
-    print(" ", source.id, "|", source.officialName, "|", source.type.value)
+    print(" ", source.id, "|", source.official_name, "|", source.type.value)
 ```
 
 ```text
 16 matches
-  openaire____::5b0f14bf4ac4978a3dcb4fe4bd4036fc | Aladdin Aliyev | aggregator::pubsrepository::unknown Publication Repository Aggregator
-  opendoar____::d91d1b4d82419de8a614abce9cc0e6d4 | Dspace at IIT Bombay | pubsrepository::unknown Publication Repository
-  fairsharing_::8d2355364e9a2ba1f82f975414937b43 | InfraNode | datarepository::unknown Data Repository
+  openaire____::5b0f14bf4ac4978a3dcb4fe4bd4036fc | Aladdin Aliyev | aggregator::pubsrepository::unknown
+  opendoar____::d91d1b4d82419de8a614abce9cc0e6d4 | Dspace at IIT Bombay | pubsrepository::unknown
+  fairsharing_::8d2355364e9a2ba1f82f975414937b43 | InfraNode | datarepository::unknown
 ```
 
 Filter fields live in `DataSourcesFilters` (`type`, `subjects`, `jurisdiction_label`, `compatibility_name`, `eoscdatasourcetype_label`, `country`, and more). The `type` and `jurisdiction_label` filters return zero rows even for values copied from live records, while `country` and plain queries work (see [upstream quirks](../upstream-quirks.md)); prefer a query until that changes.

@@ -55,6 +55,7 @@ members that Dataverse changes or adds are shown here.
     options:
       members:
         - get
+        - exists
         - version
         - versions
         - files
@@ -65,6 +66,7 @@ members that Dataverse changes or adds are shown here.
     options:
       members:
         - get
+        - exists
 
 ::: bibliofabric.dataverse.AccessResource
     options:

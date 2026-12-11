@@ -38,7 +38,7 @@ print(version("bibliofabric"))
 ```
 
 ```text
-0.9.1
+0.17.0
 ```
 
 The printed number is the version you have installed; it may be newer than

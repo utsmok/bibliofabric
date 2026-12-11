@@ -26,6 +26,7 @@ Generated from the source with mkdocstrings. Every path below is the public impo
       members:
         - max_requests_per_second
         - max_concurrency
+        - cache_ttl
 
 ## Resources
 

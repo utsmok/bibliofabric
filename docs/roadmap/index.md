@@ -13,7 +13,7 @@ The `bibliofabric` monorepo is designed as a three-layer open scholarly
 infrastructure stack:
 
 ```text
-Layer 3: Canonical Entity Fusion (working name: bibliocanon)
+Layer 3: Canonical Entity Fusion (bibliocanon)
          Multi-source PID resolution, per-field Claim provenance,
          license governance, SQLite/DuckDB cache, lossy exporters
                               ▲
@@ -291,8 +291,8 @@ clients. bibliocanon and its dashboard live in their own repository,
   Retraction Watch CSV, SPDX, CRediT), and lossy exporters (CSL-JSON, BibTeX,
   Schema.org JSON-LD, MLCommons Croissant, RIS, Parquet).
 
-Phase 3 has not started. The Phase 0 enablers it waited for are built; the
-fusion layer is out of scope for now.
+This repository ships no fusion code. bibliocanon is developed in its own
+repository and PyPI publishes it as `bibliocanon` 0.1.0.
 
 ### Later optional waves
 

@@ -1,7 +1,7 @@
 # Examples
 
 Plain scripts against the Mir@bel API. No route needs credentials; a partner
-key only unlocks the `/mes/` routes and partner-scoped fields. Run them from
+key is needed only for the `/mes/` routes and partner-scoped fields. Run them from
 the repository root:
 
 ```bash

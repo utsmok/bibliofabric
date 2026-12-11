@@ -32,12 +32,13 @@ print(client.settings.timeout)
 5.0
 ```
 
-The settings live on the client as `client.settings`. Every client
-constructor also takes `mailto=`, and a client with credentials takes each
+The settings live on the client as `client.settings`. Most client
+constructors also take `mailto=`, and a client with credentials takes each
 credential field as a keyword, such as `api_key=` on `OpenAlexClient` or
-`access_token=` on `OrcidClient`. A keyword overrides the settings object
-and the environment. There are no constructor keywords for the other
-tunables; pass a settings object for those.
+`access_token=` on `OrcidClient`. The exceptions are Software Heritage, CORE,
+and PubMed, whose constructors take no `mailto=`. A keyword overrides the
+settings object and the environment. There are no constructor keywords for
+the other tunables; pass a settings object for those.
 
 ## Fields every client shares
 
@@ -71,28 +72,60 @@ Retries, rate limits, and the exceptions that these fields govern are covered in
 ## Every client
 
 The table comes from importing every subpackage and reading each settings
-class's `model_fields` and `model_config`. No API in the list requires
-credentials; the optional ones raise no error when unset, but the API may answer slower
-or with lower rate limits.
+class's `model_fields` and `model_config`. Every credential is optional, and
+every client constructs without one. Without its credential, an API may
+answer slower, with lower rate limits, or with errors on the routes that
+need the key.
 
 | Subpackage | Async client | Sync client | Settings class | Prefix | Credentials |
 |---|---|---|---|---|---|
-| `bibliofabric.arxiv` | `ArxivClient` | `ArxivSyncClient` | `ArxivSettings` | `ARXIV_` | None |
-| `bibliofabric.crossref` | `CrossrefClient` | `CrossrefSyncClient` | `CrossrefSettings` | `CROSSREF_` | Optional `CROSSREF_PLUS_TOKEN` |
-| `bibliofabric.datacite` | `DataCiteClient` | `DataCiteSyncClient` | `DataCiteSettings` | `DATACITE_` | None |
-| `bibliofabric.doaj` | `DoajClient` | `DoajSyncClient` | `DoajSettings` | `DOAJ_` | None |
-| `bibliofabric.doi` | `DoiClient` | `DoiSyncClient` | `DoiSettings` | `DOI_` | None |
-| `bibliofabric.europepmc` | `EuropePmcClient` | `EuropePmcSyncClient` | `EuropePmcSettings` | `EUROPEPMC_` | None |
-| `bibliofabric.issn` | `IssnClient` | `IssnSyncClient` | `IssnSettings` | `ISSN_` | None |
-| `bibliofabric.openaire` | `OpenAireClient` | `OpenAireSyncClient` | `OpenAireSettings` | `OPENAIRE_` | Optional `OPENAIRE_CLIENT_ID`, `OPENAIRE_CLIENT_SECRET`, `OPENAIRE_REFRESH_TOKEN` |
 | `bibliofabric.openalex` | `OpenAlexClient` | `OpenAlexSyncClient` | `OpenAlexSettings` | `OPENALEX_` | Optional `OPENALEX_API_KEY` |
-| `bibliofabric.opencitations` | `OpenCitationsClient` | `OpenCitationsSyncClient` | `OpenCitationsSettings` | `OPENCITATIONS_` | None |
-| `bibliofabric.orcid` | `OrcidClient` | `OrcidSyncClient` | `OrcidSettings` | `ORCID_` | Optional `ORCID_ACCESS_TOKEN`, `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET` |
+| `bibliofabric.openaire` | `OpenAireClient` | `OpenAireSyncClient` | `OpenAireSettings` | `OPENAIRE_` | Optional `OPENAIRE_CLIENT_ID`, `OPENAIRE_CLIENT_SECRET`, `OPENAIRE_REFRESH_TOKEN` |
+| `bibliofabric.crossref` | `CrossrefClient` | `CrossrefSyncClient` | `CrossrefSettings` | `CROSSREF_` | Optional `CROSSREF_PLUS_TOKEN` |
 | `bibliofabric.ror` | `RorClient` | `RorSyncClient` | `RorSettings` | `ROR_` | None |
-| `bibliofabric.rxiv` | `RxivClient` | `RxivSyncClient` | `RxivSettings` | `RXIV_` | None |
-| `bibliofabric.semanticscholar` | `SemanticScholarClient` | `SemanticScholarSyncClient` | `SemanticScholarSettings` | `SEMANTICSCHOLAR_` | Optional `SEMANTICSCHOLAR_API_KEY` |
-| `bibliofabric.wikidata` | `WikidataClient` | `WikidataSyncClient` | `WikidataSettings` | `WIKIDATA_` | None |
 | `bibliofabric.zenodo` | `ZenodoClient` | `ZenodoSyncClient` | `ZenodoSettings` | `ZENODO_` | Optional `ZENODO_API_TOKEN` |
+| `bibliofabric.datacite` | `DataCiteClient` | `DataCiteSyncClient` | `DataCiteSettings` | `DATACITE_` | None |
+| `bibliofabric.opencitations` | `OpenCitationsClient` | `OpenCitationsSyncClient` | `OpenCitationsSettings` | `OPENCITATIONS_` | None |
+| `bibliofabric.doi` | `DoiClient` | `DoiSyncClient` | `DoiSettings` | `DOI_` | None |
+| `bibliofabric.semanticscholar` | `SemanticScholarClient` | `SemanticScholarSyncClient` | `SemanticScholarSettings` | `SEMANTICSCHOLAR_` | Optional `SEMANTICSCHOLAR_API_KEY` |
+| `bibliofabric.orcid` | `OrcidClient` | `OrcidSyncClient` | `OrcidSettings` | `ORCID_` | Optional `ORCID_ACCESS_TOKEN`, `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET` |
+| `bibliofabric.europepmc` | `EuropePmcClient` | `EuropePmcSyncClient` | `EuropePmcSettings` | `EUROPEPMC_` | None |
+| `bibliofabric.wikidata` | `WikidataClient` | `WikidataSyncClient` | `WikidataSettings` | `WIKIDATA_` | None |
+| `bibliofabric.doaj` | `DoajClient` | `DoajSyncClient` | `DoajSettings` | `DOAJ_` | None |
+| `bibliofabric.issn` | `IssnClient` | `IssnSyncClient` | `IssnSettings` | `ISSN_` | None |
+| `bibliofabric.arxiv` | `ArxivClient` | `ArxivSyncClient` | `ArxivSettings` | `ARXIV_` | None |
+| `bibliofabric.rxiv` | `RxivClient` | `RxivSyncClient` | `RxivSettings` | `RXIV_` | None |
+| `bibliofabric.clinicaltrials` | `ClinicalTrialsClient` | `ClinicalTrialsSyncClient` | `ClinicalTrialsSettings` | `CLINICALTRIALS_` | None |
+| `bibliofabric.inspirehep` | `InspireHepClient` | `InspireHepSyncClient` | `InspireHepSettings` | `INSPIREHEP_` | None |
+| `bibliofabric.hal` | `HalClient` | `HalSyncClient` | `HalSettings` | `HAL_` | None |
+| `bibliofabric.dblp` | `DblpClient` | `DblpSyncClient` | `DblpSettings` | `DBLP_` | None |
+| `bibliofabric.gleif` | `GleifClient` | `GleifSyncClient` | `GleifSettings` | `GLEIF_` | None |
+| `bibliofabric.dryad` | `DryadClient` | `DryadSyncClient` | `DryadSettings` | `DRYAD_` | Optional `DRYAD_CLIENT_ID`, `DRYAD_CLIENT_SECRET` |
+| `bibliofabric.figshare` | `FigshareClient` | `FigshareSyncClient` | `FigshareSettings` | `FIGSHARE_` | Optional `FIGSHARE_API_TOKEN` |
+| `bibliofabric.nihreporter` | `NihReporterClient` | `NihReporterSyncClient` | `NihReporterSettings` | `NIHREPORTER_` | None |
+| `bibliofabric.dataverse` | `DataverseClient` | `DataverseSyncClient` | `DataverseSettings` | `DATAVERSE_` | Optional `DATAVERSE_API_KEY` |
+| `bibliofabric.softwareheritage` | `SoftwareHeritageClient` | `SoftwareHeritageSyncClient` | `SoftwareHeritageSettings` | `SOFTWAREHERITAGE_` | None |
+| `bibliofabric.openpolicyfinder` | `OpenPolicyFinderClient` | `OpenPolicyFinderSyncClient` | `OpenPolicyFinderSettings` | `OPENPOLICYFINDER_` | Optional `OPENPOLICYFINDER_API_KEY` |
+| `bibliofabric.osfpreprints` | `OsfPreprintsClient` | `OsfPreprintsSyncClient` | `OsfPreprintsSettings` | `OSFPREPRINTS_` | Optional `OSFPREPRINTS_API_KEY` |
+| `bibliofabric.ukrigtr` | `UkriGtrClient` | `UkriGtrSyncClient` | `UkriGtrSettings` | `UKRIGTR_` | None |
+| `bibliofabric.core` | `CoreClient` | `CoreSyncClient` | `CoreSettings` | `CORE_` | Optional `CORE_API_KEY` |
+| `bibliofabric.raid` | `RaidClient` | `RaidSyncClient` | `RaidSettings` | `RAID_` | None |
+| `bibliofabric.nsfawards` | `NsfAwardsClient` | `NsfAwardsSyncClient` | `NsfAwardsSettings` | `NSFAWARDS_` | None |
+| `bibliofabric.mirabel` | `MirabelClient` | `MirabelSyncClient` | `MirabelSettings` | `MIRABEL_` | Optional `MIRABEL_PARTNER_KEY` |
+| `bibliofabric.mesh` | `MeshClient` | `MeshSyncClient` | `MeshSettings` | `MESH_` | None |
+| `bibliofabric.lobidgnd` | `LobidGndClient` | `LobidGndSyncClient` | `LobidGndSettings` | `LOBIDGND_` | None |
+| `bibliofabric.identifiersdotorg` | `IdentifiersDotOrgClient` | `IdentifiersDotOrgSyncClient` | `IdentifiersDotOrgSettings` | `IDENTIFIERSDOTORG_` | None |
+| `bibliofabric.hkdir` | `HkdirClient` | `HkdirSyncClient` | `HkdirSettings` | `HKDIR_` | None |
+| `bibliofabric.signposting` | `SignpostingClient` | `SignpostingSyncClient` | `SignpostingSettings` | `SIGNPOSTING_` | None |
+| `bibliofabric.jufo` | `JufoClient` | `JufoSyncClient` | `JufoSettings` | `JUFO_` | None |
+| `bibliofabric.pubmed` | `PubmedClient` | `PubmedSyncClient` | `PubmedSettings` | `PUBMED_` | Optional `PUBMED_API_KEY` |
+| `bibliofabric.re3data` | `Re3dataClient` | `Re3dataSyncClient` | `Re3dataSettings` | `RE3DATA_` | None |
+| `bibliofabric.viaf` | `ViafClient` | `ViafSyncClient` | `ViafSettings` | `VIAF_` | None |
+| `bibliofabric.nasads` | `NasAdsClient` | `NasAdsSyncClient` | `NasAdsSettings` | `NASADS_` | Optional `NASADS_API_TOKEN` |
+| `bibliofabric.base` | `BaseClient` | `BaseSyncClient` | `BaseSettings` | `BASE_` | Optional `BASE_API_KEY` |
+| `bibliofabric.openlibrary` | `OpenLibraryClient` | `OpenLibrarySyncClient` | `OpenLibrarySettings` | `OPENLIBRARY_` | None |
+| `bibliofabric.openapc` | `OpenapcClient` | `OpenapcSyncClient` | `OpenapcSettings` | `OPENAPC_` | Optional `OPENAPC_API_TOKEN` |
+| `bibliofabric.jct` | `JctClient` | `JctSyncClient` | `JctSettings` | `JCT_` | None |
 
 Optional credentials raise no error when left unset; what a key changes for
 one API, such as Semantic Scholar's, is described on that client's page.

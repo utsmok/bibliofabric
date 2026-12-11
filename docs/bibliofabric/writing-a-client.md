@@ -83,9 +83,9 @@ settings class, the resource classes and their sync twins, filter models,
 the record models users receive, and domain helpers a user calls. It does
 not re-export core exceptions, `Page`, unwrappers, dialect objects, or
 client-scoped resource bases. The root `bibliofabric` package exports the
-core: client bases, `Resource` and `SyncResource`, `Page`, `QueryDialect`,
-the exceptions, auth strategies, `SafeStr`, `SafeList`, `SafeInt`, the
-`normalize_*` helpers, `is_doi`, `is_lei`, `is_raid`, and `unsupported_operation`.
+shared core, among it the client bases, `Resource` and `SyncResource`,
+`Page`, `QueryDialect`, the exceptions, auth strategies, `SafeStr`,
+`SafeList`, `SafeInt`, the identifier helpers, and `unsupported_operation`.
 
 Hooks and plumbing stay private. On `Resource` the hooks include
 `_build_filter_params`, `_format_sort`, `_build_batch_params`,

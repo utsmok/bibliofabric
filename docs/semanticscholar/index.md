@@ -75,7 +75,7 @@ The output is the same as the async script. When to use which client is covered 
 | `client.recommendations` | `Paper` | None of the common methods | `for_paper()`, `for_list()` |
 | `client.datasets` | `Release`, `DatasetMetadata` | None of the common methods | `releases()`, `release()`, `dataset()`, `diffs()` |
 | `client.snippets` | `SnippetSearchResult` | None of the common methods | `search()` |
-| `client.patents` | `Patent` | `get`, `search`, `iterate`, `collect`, `first`, `count` | `outbound_citations()`; `batch_get` is disabled |
+| `client.patents` | `Patent` | `get`, `search`, `iterate`, `collect`, `first`, `count`, `exists` | `outbound_citations()`; `batch_get` is disabled |
 
 `iterate()` and `collect()` on papers and authors follow the bulk continuation tokens by default, so a harvest is not capped at the 10,000-record window of the relevance search; pass `via="search"` to page offsets instead. Models use snake_case field names (`paper_id`, `citation_count`) and also accept the API's camelCase wire names. Paper and author searches accept the typed `PaperSearchFilters` (`min_citation_count`, `year`, and so on). Errors and the shared-pool 429s are covered in [errors](../guide/errors.md).
 

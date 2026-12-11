@@ -90,7 +90,7 @@ top-level package. They are plain Pydantic models with `extra="allow"`.
 The module constants `ROR_API_BASE_URL`, `ROR_HEARTBEAT_PATH`,
 `ROR_PAGE_SIZE`, `ROR_MAX_PAGE`, `ORGANIZATION_TYPES`, `RECORD_STATUSES`,
 `ROR_FILTER_KEYS`, and the Zenodo host constants of the data dump helper
-all export from `bibliofabric.ror`.
+all live in `bibliofabric.ror.dialect`.
 
 ::: bibliofabric.ror.iter_dump_records
     options:

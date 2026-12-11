@@ -124,8 +124,8 @@ an empty `works` list.
 
 `client.subjects.get("love")` returns the subject page with the works under
 the subject; the subject index (`client.subjects.search()`) reads
-`/search/subjects.json` and returns `Subject` records with `count` and
-`work_count` from the index.
+`/search/subjects.json` and returns `Subject` records whose `work_count`
+comes from the index.
 
 ```python
 import asyncio

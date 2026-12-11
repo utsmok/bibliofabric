@@ -7,7 +7,7 @@ title: Quick start
 This tutorial takes you from an empty project to your first Crossref records.
 The Crossref API needs no key, and the three steps repeat for every client in
 the package, so what you learn here transfers to OpenAlex, ROR, Europe PMC,
-and the other forty-four.
+and the other forty-three.
 
 ## Install the package
 

@@ -72,6 +72,7 @@ BibliofabricError
 ├── NetworkError                 # DNS, connection refused, reset
 ├── TimeoutError                 # also a builtin TimeoutError
 ├── ConfigurationError           # bad input caught client-side
+├── QuotaExhaustedError          # a quota gate gave up waiting for budget
 └── ValidationError              # a record failed model validation
 ```
 

@@ -72,6 +72,10 @@ exports from the same module: `from bibliofabric.gleif import GleifSyncClient`.
 
 ## Registry resources
 
+Each resource below inherits the generic operations of `bibliofabric.Resource`;
+the list under each name shows the operations it supports on this API, and
+`LeiIssuersResource` adds `jurisdictions()`.
+
 ::: bibliofabric.gleif.FieldsResource
     options:
       members:

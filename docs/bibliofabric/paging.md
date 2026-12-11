@@ -53,7 +53,7 @@ page or offset parameter and the walk would never end.
 
 Page sizes clamp into the accepted window: values above `max_page_size`
 clamp down and values below `min_page_size` clamp up, in `search()`,
-`iterate()`, `first()`, and `count()`. Validation rejects a dialect whose
+`iterate()`, and `first()`. Validation rejects a dialect whose
 `default_page_size`, `iterate_page_size`, or nonzero `count_page_size`
 falls outside the window.
 

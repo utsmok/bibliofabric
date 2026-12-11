@@ -179,7 +179,7 @@ sample: ['10.1016/j.jvoice.2026.07.059', '10.18034/apjee.v4i2.519', '10.1038/sj.
 
 ## Scoped works
 
-Every parent resource exposes a `works()` method that returns a scoped works client with the full works list method set (search, iterate, count, facets, sample, batch; single-work methods such as `get`, `exists`, `agency`, and `latest_version` are omitted because Crossref serves them only at `/works/{doi}`):
+Every parent resource exposes a `works()` method that returns a scoped works client with the full works list method set (search, iterate, count, facets, sample, batch; the single-work methods `get`, `exists`, `agency`, and `latest_version` raise `ConfigurationError` on a scoped client because Crossref serves them only at `/works/{doi}`):
 
 ```python
 scoped = await client.journals.works("0028-0836").search(page_size=2)

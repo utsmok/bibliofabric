@@ -32,10 +32,9 @@ in Nature
 
 Three shortcuts return one representation with a typed answer and no union.
 `client.csl(doi)` returns a `CslItem`, `client.datacite(doi)` a
-`DataciteRecord`, and `client.schema_org(doi)` a `SchemaOrgThing`. There is
-no general JSON method: `client.text(doi, media_type)` rejects the three
-JSON media types with `ConfigurationError`, because they parse into these
-models. Both the shortcuts and `text()` raise `NotFoundError` when the
+`DataciteRecord`, and `client.schema_org(doi)` a `SchemaOrgThing`. There is no general JSON method. `client.text(doi, media_type)` rejects the
+three JSON media types with `ConfigurationError`, because they parse into
+these models. Both the shortcuts and `text()` raise `NotFoundError` when the
 agency answers HTTP 204 (no metadata available) for the DOI.
 
 ## Get DataCite and schema.org records

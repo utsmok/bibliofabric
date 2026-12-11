@@ -4,7 +4,7 @@ title: "Europe PMC: Grants, profiles, and preprints"
 
 # Grants, profiles, and preprints
 
-It covers three smaller resources: the grants (Grist) API, the profile endpoint, and the preprint-scoped article resource. The examples on this page use the client from the first block; later blocks reuse it.
+The client wraps three smaller resources: the grants (Grist) API, the profile endpoint, and the preprint-scoped article resource. The examples on this page use the client from the first block; later blocks reuse it.
 
 ```python
 import asyncio

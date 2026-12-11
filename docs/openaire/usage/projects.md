@@ -4,7 +4,7 @@ title: "OpenAIRE: Projects"
 
 # Projects
 
-`client.projects` queries `/v4/projects` and returns `Project` records. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus `facets`, and it is the only entity whose `sort` accepts dates.
+`client.projects` queries `/v4/projects` and returns `Project` records. It supports the shared operations (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get`) plus `facets`.
 
 ```python
 from bibliofabric.openaire import OpenAireClient, ProjectsFilters

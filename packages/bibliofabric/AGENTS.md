@@ -1,8 +1,8 @@
-# bibliofabric — package guide
+# bibliofabric package guide
 
 `bibliofabric` is one distribution: the core modules directly under
 `src/bibliofabric/` and one subpackage per client under
-`src/bibliofabric/<client>/` (forty-five clients, each with its own
+`src/bibliofabric/<client>/` (forty-seven clients, each with its own
 `AGENTS.md`). This guide covers the core, which owns HTTP, auth, retries,
 throttling, error mapping, paging, batch retrieval, identifier normalization,
 XML decoding, OAI-PMH, SPARQL, and typed resource clients. Each client adds

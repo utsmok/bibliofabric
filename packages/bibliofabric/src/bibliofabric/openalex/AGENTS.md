@@ -1,4 +1,4 @@
-# OpenAlex — Project Guide
+# OpenAlex: Project guide
 
 OpenAlex is an async + generated-sync Python client for the OpenAlex API, shipped in `bibliofabric.openalex`.
 

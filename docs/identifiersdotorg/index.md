@@ -116,7 +116,7 @@ Runnable scripts live in
 
 ## Pages
 
-- [Upstream quirks](upstream-quirks.md): HAL paging shapes, sort spelling, and error bodies.
+- [Upstream quirks](upstream-quirks.md): resolver and registry hosts, HAL paging shapes, sort spelling, and error bodies.
 - [API reference](reference.md): every public class, generated from the source.
 
 ## Next
