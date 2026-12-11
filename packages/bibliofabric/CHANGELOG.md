@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   work, typically the preprint of a version of record.
 - Crossref: the pool of the last request is the public `last_pool`
   property.
+- The package root exports the OAI-PMH harvester:
+  `bibliofabric.OaiPmhResource` and its sync twin
+  `bibliofabric.OaiPmhSyncResource`.
 
 ### Changed
 

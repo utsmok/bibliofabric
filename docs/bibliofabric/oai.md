@@ -7,7 +7,9 @@ title: The OAI-PMH harvester
 Several scholarly repositories expose their oldest and most complete
 metadata through OAI-PMH 2.0, an XML protocol with six verbs. The core
 ships one harvester, `OaiPmhResource` in `bibliofabric._async.oai` (sync
-twin `OaiPmhSyncResource`), that any client mounts on its repository's
+twin `OaiPmhSyncResource`; both are also exported from the package root as
+`bibliofabric.OaiPmhResource` and `bibliofabric.OaiPmhSyncResource`), that
+any client mounts on its repository's
 endpoint: `client.oai` returns it. The XML answers go through the shared
 `decode_xml` decoder into the typed pydantic models of `bibliofabric.oai`,
 so every client serves the same OAI surface.

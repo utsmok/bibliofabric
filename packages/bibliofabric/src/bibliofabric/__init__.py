@@ -16,8 +16,10 @@ __author__ = "Samuel Mok"
 __email__ = "s.mok@utwente.nl"
 
 from ._async.client import BaseApiClient
+from ._async.oai import OaiPmhResource
 from ._async.resources import OnError, Resource, unsupported_operation
 from ._sync.client import BaseApiSyncClient
+from ._sync.oai import OaiPmhSyncResource
 from ._sync.resources import SyncResource
 from .auth import (
     AuthStrategy,
@@ -101,6 +103,8 @@ __all__ = [
     "NotFoundError",
     "OaiError",
     "OaiPage",
+    "OaiPmhResource",
+    "OaiPmhSyncResource",
     "OaiRequestError",
     "OnError",
     "Page",
