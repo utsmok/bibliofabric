@@ -59,7 +59,7 @@ payload but an anonymous client cannot observe it.
 Routes such as `/snapshot/{swhid}` accept the core SWHID
 (`swh:1:snp:<hash>`); the client strips the `swh:1:<type>:` prefix before
 building the path, so `snapshots.get("swh:1:snp:...")` and the bare hash hit
-the same URL. Content routes additionally accept computed SWHID qualifiers
+the same URL. Content routes also accept computed SWHID qualifiers
 such as `swh:1:cnt:<hash>;origin=<url>`. Two routes deviate: `/resolve/`
 requires the full SWHID (a bare hash answers 400), and the citation origin
 route takes the origin URL in an `origin_url` query parameter, although the

@@ -585,3 +585,59 @@ async def test_search_iterate_pages_by_continue(client, httpx_mock):
     assert first_params["limit"] == "50"
     assert first_params["continue"] == "0"
     assert dict(second.url.params)["continue"] == "50"
+
+
+async def test_bool_params_use_the_action_api_spellings(client, httpx_mock):
+    add_entities(client, httpx_mock, [entity()])
+    await client.entities.get("Q42", params={"redirects": True})
+    assert last_params(httpx_mock)["redirects"] == "yes"
+    add_entities(client, httpx_mock, [entity()])
+    await client.entities.get("Q42", params={"redirects": False})
+    assert last_params(httpx_mock)["redirects"] == "no"
+
+
+async def test_rest_datatypes_rejects_a_non_object_answer(client, httpx_mock):
+    httpx_mock.add_response(json=["unexpected"])
+    with pytest.raises(APIError):
+        await client.properties.datatypes()
+
+
+async def test_rest_item_label_and_description_routes(client, httpx_mock):
+    httpx_mock.add_response(json={"language": "en", "value": "Douglas Adams"})
+    term = await client.items.label("Q42", "en")
+    assert term.value == "Douglas Adams"
+    assert last_request(httpx_mock).url.path == (
+        "/w/rest.php/wikibase/v1/entities/items/Q42/labels/en"
+    )
+    httpx_mock.add_response(json={"language": "en", "value": "an author"})
+    got = await client.items.description("Q42", "en")
+    assert got.value == "an author"
+    assert last_request(httpx_mock).url.path == (
+        "/w/rest.php/wikibase/v1/entities/items/Q42/descriptions/en"
+    )
+
+
+async def test_rest_item_fallback_routes_answer_the_plain_value(client, httpx_mock):
+    httpx_mock.add_response(json={"language": "en", "value": "fallback label"})
+    label = await client.items.label_with_fallback("Q42", "simple")
+    assert label == "fallback label"
+    httpx_mock.add_response(json={"language": "en", "value": "fallback description"})
+    description = await client.items.description_with_fallback("Q42", "simple")
+    assert description == "fallback description"
+    assert last_request(httpx_mock).url.path == (
+        "/w/rest.php/wikibase/v1/entities/items/Q42/"
+        "descriptions_with_language_fallback/simple"
+    )
+
+
+async def test_entity_search_collect_and_first(client, httpx_mock):
+    httpx_mock.add_response(
+        json=search_envelope([search_result("Q1", "a"), search_result("Q2", "b")])
+    )
+    hits = await client.entities.collect(query="douglas", limit=2)
+    assert [hit.id for hit in hits] == ["Q1", "Q2"]
+    httpx_mock.add_response(json=search_envelope([search_result("Q3", "c")]))
+    first = await client.entities.first(query="douglas")
+    assert first is not None and first.id == "Q3"
+    httpx_mock.add_response(json=search_envelope([]))
+    assert await client.entities.first(query="douglas") is None

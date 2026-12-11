@@ -45,7 +45,12 @@ class GrantsResource:
             ``hitCount`` the API reports (a JSON string upstream, read as
             an int). The route pages by page number, so ``next_cursor`` is
             always ``None``.
+
+        Raises:
+            ConfigurationError: ``page`` is below 1.
         """
+        if page < 1:
+            raise ConfigurationError(f"page must be at least 1, got {page}.")
         response = await self._get(query, page, params)
         records = (
             response.record_list.record if response.record_list is not None else []

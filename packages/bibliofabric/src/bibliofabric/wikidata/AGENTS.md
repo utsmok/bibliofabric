@@ -37,7 +37,9 @@ WikidataClient / WikidataSyncClient   # _async/client.py -> _sync/client.py
 
 ## Conventions
 
-- Two hosts: `www.wikidata.org` (Action API + REST) and `query.wikidata.org` (SPARQL). No authentication.
+- Base URL `https://www.wikidata.org` for the Action API (`w/api.php`) and
+  the Wikibase REST API; SPARQL runs on `https://query.wikidata.org`. No
+  authentication.
 - Action API errors answer HTTP 200 with `{"error": {code, info}}`; the unwrapper raises before validation.
 - `wbgetentities` answers `toomanyvalues` above 50 ids; every batch path chunks at 50.
 - `wbsearchentities` reports no total; `entities.count()` raises `ConfigurationError`; REST search/suggest return one page with `total=None`.

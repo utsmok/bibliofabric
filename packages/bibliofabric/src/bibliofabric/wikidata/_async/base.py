@@ -25,11 +25,15 @@ class WikidataResource[E: BaseModel](Resource[E]):
 def join_values(values: Any) -> Any:
     """Join a sequence for MediaWiki multi-value parameters (``|``).
 
-    Scalars pass through as strings so an ``int`` or ``bool`` parameter
-    value serializes instead of raising.
+    Scalars pass through as strings so an ``int`` or ``float`` parameter
+    value serializes instead of raising. A ``bool`` maps to the Action API
+    two-value spelling, ``yes`` and ``no`` (the API rejects the Python
+    ``True`` and ``False`` spellings).
     """
     if values is None:
         return None
+    if isinstance(values, bool):
+        return "yes" if values else "no"
     if isinstance(values, str):
         return values
     if isinstance(values, int | float):

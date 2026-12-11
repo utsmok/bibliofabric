@@ -368,7 +368,7 @@ class Article(BaseModel):
     auth_man: bool | None = Field(None, alias="authMan")
     nih_auth_man: bool | None = Field(None, alias="nihAuthMan")
     license: str | None = None
-    hit_count: int | None = Field(None, alias="HitCount")
+    hit_count: int | None = Field(None, alias="hitCount")
 
     @field_validator(
         "in_epmc",

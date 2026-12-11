@@ -402,3 +402,26 @@ async def test_client_accepts_mailto_and_secret_api_key(settings, httpx_mock):
     req = last_request(httpx_mock)
     assert "user@example.org" in req.headers["User-Agent"]
     assert req.headers["X-Dataverse-key"] == "secret-token"
+
+
+async def test_dataverses_exists_probes_the_alias(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("dataverse_harvard.json"))
+    assert await client.dataverses.exists(ALIAS) is True
+    httpx_mock.add_response(json=NOT_FOUND, status_code=404)
+    assert await client.dataverses.exists("missing-alias") is False
+    paths = [r.url.path for r in httpx_mock.get_requests()]
+    assert paths == ["/api/v1/dataverses/harvard", "/api/v1/dataverses/missing-alias"]
+
+
+async def test_dataset_ids_accept_resolver_urls_and_reject_junk(client, httpx_mock):
+    httpx_mock.add_response(json=DATASET_PAYLOAD)
+    httpx_mock.add_response(json=DATASET_PAYLOAD)
+    await client.datasets.get("https://doi.org/10.7910/DVN/27221")
+    await client.datasets.get("hdl:1902.1/12345")
+    requests = httpx_mock.get_requests()
+    assert requests[0].url.path == "/api/v1/datasets/:persistentId"
+    assert requests[0].url.params["persistentId"] == DATASET_PID
+    assert requests[1].url.params["persistentId"] == "hdl:1902.1/12345"
+    with pytest.raises(ConfigurationError):
+        await client.datasets.get("not-numeric")
+    assert len(httpx_mock.get_requests()) == 2

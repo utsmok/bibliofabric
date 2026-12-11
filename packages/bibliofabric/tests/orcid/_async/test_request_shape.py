@@ -350,3 +350,31 @@ async def test_solr_count_sends_query_and_minimal_rows(client, httpx_mock):
         "rows": "1",
         "start": "0",
     }
+
+
+async def test_employment_and_peer_review_single_routes(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("employment.json"))
+    employment = await client.activities.employment(ORCID_ID, 85908)
+    assert employment.put_code == 85908
+    assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/employment/85908"
+
+    httpx_mock.add_response(json=load_fixture("peer_review.json"))
+    review = await client.activities.peer_review(ORCID_ID, 31091)
+    assert review.put_code == 31091
+    assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/peer-review/31091"
+
+
+async def test_activities_additional_sections(client, httpx_mock):
+    sections = {
+        "memberships": client.activities.memberships,
+        "invited-positions": client.activities.invited_positions,
+        "qualifications": client.activities.qualifications,
+        "services": client.activities.services,
+    }
+    for suffix, method in sections.items():
+        httpx_mock.add_response(json={"affiliation-group": []})
+        section = await method(ORCID_ID)
+        assert section is not None
+        assert last_request(httpx_mock).url.path == f"/v3.0/{ORCID_ID}/{suffix}"
+    httpx_mock.add_response(status_code=404)
+    assert await client.activities.memberships(ORCID_ID) is None

@@ -1,0 +1,29 @@
+{
+  "created-date": {
+    "value": 1460757532543
+  },
+  "last-modified-date": {
+    "value": 1460757532543
+  },
+  "source": null,
+  "put-code": 31091,
+  "path": "/0000-0002-1694-233X/peer-review/31091",
+  "visibility": "public",
+  "display-index": "0",
+  "review-group-id": "issn:12345678",
+  "review-url": {
+    "value": "https://example.org/review/31091"
+  },
+  "review-type": "review",
+  "review-completion-date": {
+    "year": {
+      "value": "2016"
+    },
+    "month": {
+      "value": "03"
+    },
+    "day": {
+      "value": "14"
+    }
+  }
+}

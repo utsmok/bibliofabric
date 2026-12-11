@@ -169,6 +169,22 @@ class ArticlesSyncResource(EuropePmcSyncResource[Article]):
     # A batch route does not exist for articles; a search query can match ids.
     batch_size = 0
 
+    # Keys the routes answer around the record (the 200 miss payload for an
+    # unknown id carries ``hitCount`` and ``errorList`` without any record
+    # key), so the miss guard ignores them when it looks for record keys.
+    _ENVELOPE_KEYS = frozenset(
+        {
+            "version",
+            "hitCount",
+            "errorList",
+            "request",
+            "cursorMark",
+            "nextCursorMark",
+            "page",
+            "pageSize",
+        }
+    )
+
     @override
     def _item_path(self, id: str | int) -> str:
         """Return ``article/{source}/{id}`` for a combined article id."""
@@ -238,7 +254,7 @@ class ArticlesSyncResource(EuropePmcSyncResource[Article]):
         ``Article`` declares, so it would otherwise surface as a
         ``ValidationError``.
         """
-        declared = self._model_keys()
+        declared = self._model_keys() - self._ENVELOPE_KEYS
         if isinstance(data, dict) and declared and not data.keys() & declared:
             present = ", ".join(sorted(str(key) for key in data)) or "none"
             raise NotFoundError(

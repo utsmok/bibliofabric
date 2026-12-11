@@ -37,6 +37,8 @@ DataverseClient / DataverseSyncClient   # _async/client.py -> _sync/client.py
 
 ## Conventions
 
+- Base URL `https://dataverse.harvard.edu/api/v1/` (Harvard Dataverse by
+  default); `base_url=` points the same client at any other installation.
 - Public reads need no key. The optional `api_key` settings field
   (`DATAVERSE_API_KEY`, or the `api_key=` constructor argument) sends
   `X-Dataverse-key` via `HeaderAuth`. Write routes are out of scope.

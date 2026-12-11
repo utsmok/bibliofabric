@@ -44,6 +44,8 @@ operations on record-bound views are disabled with
 
 ## Upstream facts
 
+- Base URL `https://pub.orcid.org/v3.0` (the Public API). The member API on
+  `api.orcid.org` is not wrapped.
 - The models keep the API's own field names and wrappers. `Title.text` is
   the one convenience property: it reads `title.title.text` (a work's main
   title) so callers do not repeat the wrapper name.

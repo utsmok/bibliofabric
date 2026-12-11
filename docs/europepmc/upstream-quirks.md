@@ -143,7 +143,8 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   unknown source code (`XXX:123`) answers HTTP 200 with an
   `errCode`/`errMsg` payload. `articles.get()` and `preprints.get()`
   raise `NotFoundError` for an unknown id, and `exists()` returns `False`
-  for it; an unknown source code raises `ValidationError`. Only the XML
+  for it; an unknown source code raises `NotFoundError` the same way,
+  through the same 200 miss payload. Only the XML
   routes answer 404 and raise `NotFoundError` on the route level.
 
 ## Rate limits

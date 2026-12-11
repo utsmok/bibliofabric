@@ -9,7 +9,7 @@ the persistent id behind the ``:persistentId`` segment.
 """
 
 from collections.abc import Sequence
-from typing import Any, override
+from typing import override
 
 from pydantic import BaseModel
 
@@ -42,13 +42,6 @@ class DataverseSyncResource[E: BaseModel](SyncResource[E]):
     def _format_sort(self, sort: str | Sequence[str]) -> dict[str, str]:
         """Build the ``sort``/``order`` pair the search API expects."""
         return parse_search_sort(sort)
-
-    @staticmethod
-    def _flag(value: Any) -> dict[str, str]:
-        """Return the ``true``/``false`` query spelling of a switch."""
-        if value is None:
-            return {}
-        return {"value": "true" if value else "false"}
 
 
 __all__ = ["DataverseSyncResource", "identifier_route"]

@@ -243,8 +243,8 @@ def test_pub_type_list_unwraps_the_dict_shape():
     assert record.pub_type_list == ["Journal Article", "review"]
 
 
-def test_hit_count_reads_the_pascal_case_key():
-    record = Article.model_validate(lite_record(HitCount=42))
+def test_hit_count_reads_the_camel_case_key():
+    record = Article.model_validate(lite_record(hitCount=42))
     assert record.hit_count == 42
 
 

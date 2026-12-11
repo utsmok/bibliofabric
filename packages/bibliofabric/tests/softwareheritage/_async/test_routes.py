@@ -150,3 +150,33 @@ async def test_save_bulk_requests_require_authentication(client, httpx_mock):
     httpx_mock.add_response(json=payload, status_code=401)
     with pytest.raises(AuthError):
         await client.saves.iterate_bulk_requests().__anext__()
+
+
+async def test_revision_directory_entry_resolves_a_path(client, httpx_mock):
+    payload = load_fixture("directory_entry_path.json")["body"]
+    httpx_mock.add_response(json=payload)
+    entry = await client.revisions.directory_entry(REV["id"], "README.md")
+    assert entry.name == payload["name"]
+    assert httpx_mock.get_requests()[-1].url.path == (
+        f"/api/1/revision/{REV['id']}/directory/README.md/"
+    )
+
+
+async def test_revision_vulnerabilities_returns_the_raw_list(client, httpx_mock):
+    payload = [{"vulnerability_id": "CVE-2026-0001", "is_reviewed": True}]
+    httpx_mock.add_response(json=payload)
+    rows = await client.revisions.vulnerabilities(REV["id"])
+    assert rows == payload
+    assert httpx_mock.get_requests()[-1].url.path == (
+        f"/api/1/revision/{REV['id']}/vulnerabilities/"
+    )
+
+
+async def test_whereare_requires_authentication(client, httpx_mock):
+    payload = load_fixture("unauthorized_whereis.json")["body"]
+    httpx_mock.add_response(json=payload, status_code=401)
+    with pytest.raises(AuthError):
+        await client.provenance.whereare(["swh:1:cnt:" + "0" * 40])
+    request = httpx_mock.get_requests()[-1]
+    assert request.method == "POST"
+    assert request.url.path == "/api/1/provenance/whereare/"

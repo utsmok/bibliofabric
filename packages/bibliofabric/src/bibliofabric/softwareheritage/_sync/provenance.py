@@ -3,8 +3,8 @@
 
 from collections.abc import Sequence
 
-from bibliofabric import unsupported_operation
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric import attached_request, unsupported_operation
+from bibliofabric.exceptions import APIError
 
 from ..ids import swhid_path
 from .resources import SoftwareHeritageSyncResource
@@ -27,7 +27,16 @@ class ProvenanceSyncResource(SoftwareHeritageSyncResource):
         response = self._client.request(
             "GET", f"provenance/whereis/{swhid_path(swhid)}/"
         )
-        return response.text.strip().strip('"')
+        payload = self._client._parse_body(response)
+        if not isinstance(payload, str):
+            raise APIError(
+                f"The provenance whereis route answered "
+                f"{type(payload).__name__} instead of a JSON string.",
+                body=payload,
+                request=attached_request(response),
+                response=response,
+            )
+        return payload
 
     def whereare(self, swhids: Sequence[str]) -> list[str]:
         """Return the qualified SWHIDs with provenance info for many core SWHIDs.
@@ -41,9 +50,12 @@ class ProvenanceSyncResource(SoftwareHeritageSyncResource):
         )
         payload = self._client._parse_body(response)
         if not isinstance(payload, list):
-            raise ConfigurationError(
+            raise APIError(
                 f"Provenance whereare expected a list answer, got "
-                f"{type(payload).__name__}."
+                f"{type(payload).__name__}.",
+                body=payload,
+                request=attached_request(response),
+                response=response,
             )
         return [str(item) for item in payload]
 

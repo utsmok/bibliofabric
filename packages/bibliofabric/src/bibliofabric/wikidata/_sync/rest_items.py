@@ -4,7 +4,7 @@
 from typing import Any
 
 from bibliofabric import BaseApiSyncClient, attached_request, validate_model
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError
 from bibliofabric.paging import Page
 
 from ..dialect import REST_PREFIX
@@ -270,6 +270,13 @@ class PropertiesSyncResource:
         """Return ``/property-data-types``: data type id to value type id."""
         response = self._client.request("GET", f"{REST_PREFIX}/property-data-types")
         body = self._client._parse_body(response)
+        if not isinstance(body, dict):
+            raise APIError(
+                f"The property-data-types route answered "
+                f"{type(body).__name__} instead of a JSON object.",
+                request=attached_request(response),
+                response=response,
+            )
         return {
             key: value
             for key, value in body.items()

@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any, override
 from urllib.parse import quote
 
-from bibliofabric import OnError, Page, unsupported_operation
+from bibliofabric import OnError, unsupported_operation
 from bibliofabric._sync.resources import _walk_pages
 from bibliofabric.exceptions import ConfigurationError, ValidationError
 
@@ -127,20 +127,7 @@ class SnapshotsSyncResource(SoftwareHeritageSyncResource[Snapshot]):
 
         return _walk_pages(fetch_page, _identity, limit=limit, on_page=on_page)
 
-    def search(
-        self,
-        filters: Any = None,
-        *,
-        query: str | None = None,
-        **kwargs: Any,
-    ) -> Page[Snapshot]:
-        """Unsupported: the snapshot route has no search."""
-        del filters, query, kwargs
-        raise ConfigurationError(
-            "SnapshotsResource does not support search(): the upstream API has "
-            "no route for it."
-        )
-
+    search = unsupported_operation("search")
     iterate = unsupported_operation("iterate", use="iterate_branches()")
     collect = unsupported_operation("collect", use="iterate_branches()")
     first = unsupported_operation("first", use="get()")

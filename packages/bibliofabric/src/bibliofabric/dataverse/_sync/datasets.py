@@ -33,7 +33,7 @@ from ..ids import (
     normalize_persistent_id,
 )
 from ..models import Dataset, DatasetVersion, FileMetadata, MetadataBlocks
-from .resources import DataverseSyncResource
+from .resources import DataverseSyncResource, identifier_route
 
 
 class _VersionListings(DataverseSyncResource[DatasetVersion]):
@@ -55,11 +55,13 @@ class _VersionFiles(DataverseSyncResource[FileMetadata]):
 
 
 def _dataset_segment(value: str | int) -> tuple[str, dict[str, str]]:
-    """Return the route segment for a dataset id or persistent id."""
-    text = str(value).strip()
-    if is_persistent_id(text):
-        return ":persistentId", {"persistentId": normalize_persistent_id(text)}
-    return normalize_dataset_id(text), {}
+    """Return the route segment for a dataset id or persistent id.
+
+    The persistent-id split comes from ``identifier_route``; the plain
+    branch still validates the numeric id.
+    """
+    segment, query = identifier_route(value)
+    return (segment if query else normalize_dataset_id(segment)), query
 
 
 class DatasetsSyncResource(DataverseSyncResource[Dataset]):

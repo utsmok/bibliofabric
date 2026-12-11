@@ -285,3 +285,211 @@ async def test_snapshots_unsupported_operations(client):
             await getattr(client.snapshots, method)()
     with pytest.raises(ConfigurationError):
         client.snapshots.iterate()
+
+
+async def test_snapshot_search_is_unsupported(client):
+    with pytest.raises(ConfigurationError):
+        await client.snapshots.search()
+
+
+async def test_origin_visit_reads_one_visit(client, httpx_mock):
+    fixture = load_fixture("visit_by_id.json")
+    httpx_mock.add_response(json=fixture["body"])
+    visit = await client.origins.visit(
+        fixture["body"]["origin"], fixture["body"]["visit"]
+    )
+    assert visit.snapshot == fixture["body"]["snapshot"]
+    assert last_request(httpx_mock).url.path == (
+        f"/api/1/origin/{fixture['body']['origin']}/visit/{fixture['body']['visit']}/"
+    )
+
+
+async def test_origin_visits_reads_one_page(client, httpx_mock):
+    page = load_fixture("origin_visits_page.json")
+    add_page(httpx_mock, page)
+    result = await client.origins.visits("https://github.com/hylang/hy", page_size=3)
+    assert len(result.results) == len(page["body"])
+    request = last_request(httpx_mock)
+    assert request.url.path == "/api/1/origin/https://github.com/hylang/hy/visits/"
+    assert request.url.params["per_page"] == "3"
+
+
+async def test_origin_search_metadata_sends_the_fulltext(client, httpx_mock):
+    httpx_mock.add_response(json=SEARCH_PAGE["body"])
+    page = await client.origins.search_metadata("hy compiler", limit=5)
+    assert page.next_cursor is None
+    request = last_request(httpx_mock)
+    assert request.url.path == "/api/1/origin/metadata-search/"
+    assert request.url.params["fulltext"] == "hy compiler"
+    assert request.url.params["limit"] == "5"
+
+
+async def test_origin_count_reads_the_total_header(client, httpx_mock):
+    add_page(httpx_mock, SEARCH_PAGE)
+    assert await client.origins.count(query="hylang") == int(
+        SEARCH_PAGE["x_total_count"]
+    )
+    with pytest.raises(ConfigurationError):
+        await client.origins.count()
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_contents_get_reads_the_content_record(client, httpx_mock):
+    payload = load_fixture("content.json")["body"]
+    httpx_mock.add_response(json=payload)
+    content = await client.contents.get(payload["checksums"]["sha1_git"])
+    assert content.swhid == payload["swhid"]
+    sha = payload["checksums"]["sha1_git"]
+    assert last_request(httpx_mock).url.path == f"/api/1/content/{sha}/"
+
+
+async def test_contents_language_and_license_facets(client, httpx_mock):
+    httpx_mock.add_response(json={"language": "Python"})
+    language = await client.contents.language("6b87" + "0" * 36)
+    assert language.language == "Python"
+    assert last_request(httpx_mock).url.path.endswith("/language/")
+    httpx_mock.add_response(json={"licenses": ["GPL-2.0-only"]})
+    license = await client.contents.license("6b87" + "0" * 36)
+    assert license.licenses == ["GPL-2.0-only"]
+    assert last_request(httpx_mock).url.path.endswith("/license/")
+
+
+async def test_directories_entries_lists_the_children(client, httpx_mock):
+    payload = load_fixture("directory_entries.json")["body"]
+    httpx_mock.add_response(json=payload)
+    entries = await client.directories.entries(payload[0]["dir_id"])
+    assert entries[0].name == ".dockerignore"
+    assert (
+        last_request(httpx_mock).url.path == f"/api/1/directory/{payload[0]['dir_id']}/"
+    )
+
+
+async def test_metadata_origin_intrinsic_and_extrinsic(client, httpx_mock):
+    payload = load_fixture("extrinsic_metadata_origin.json")["body"]
+    origin = "https://github.com/hylang/hy"
+    httpx_mock.add_response(json=payload)
+    httpx_mock.add_response(json=payload)
+    extrinsic = await client.metadata.origin_extrinsic(origin)
+    intrinsic = await client.metadata.origin_intrinsic(origin)
+    assert extrinsic[0].name == payload[0]["name"]
+    assert intrinsic[0].name == payload[0]["name"]
+    first, second = httpx_mock.get_requests()
+    assert first.url.path == "/api/1/extrinsic-metadata/origin/"
+    assert first.url.params["origin_url"] == origin
+    assert second.url.path == "/api/1/intrinsic-metadata/origin/"
+
+
+async def test_metadata_origin_authorities_lists_providers(client, httpx_mock):
+    payload = load_fixture("authorities.json")["body"]
+    httpx_mock.add_response(json=payload)
+    authorities = await client.metadata.origin_authorities(
+        "https://github.com/hylang/hy"
+    )
+    assert authorities[0].url == "https://pypi.org/"
+    assert last_request(httpx_mock).url.path == (
+        "/api/1/raw-extrinsic-metadata/origin/authorities/https://github.com/hylang/hy/"
+    )
+
+
+async def test_metadata_iterate_raw_walks_the_link_pages(client, httpx_mock):
+    page = load_fixture("raw_extrinsic_metadata.json")
+    authority = page["body"][0]["authority"]
+    target = page["body"][0]["target"]
+    auth = f"{authority['type']} {authority['url']}"
+    httpx_mock.add_response(
+        json=page["body"],
+        headers={
+            "Link": '<https://archive.softwareheritage.org/api/1/raw-extrinsic-metadata/swhid/x/?page_token=abc>; rel="next"'
+        },
+    )
+    httpx_mock.add_response(json=[])
+    rows = [row async for row in client.metadata.iterate_raw(target, authority=auth)]
+    assert len(rows) == len(page["body"])
+    assert last_request(httpx_mock).url.params["page_token"] == "abc"
+
+
+async def test_citation_routes_send_the_format_and_target(client, httpx_mock):
+    swhid = "swh:1:cnt:" + "6" * 40
+    payload = {
+        "format": "bibtex",
+        "content": "@misc{software-heritage}",
+        "source_swhid": swhid,
+    }
+    httpx_mock.add_response(json=payload)
+    citation = await client.metadata.citation(swhid)
+    assert citation.format == "bibtex"
+    request = last_request(httpx_mock)
+    assert request.url.path == "/api/1/raw-intrinsic-metadata/citation/swhid/"
+    assert request.url.params["citation_format"] == "bibtex"
+    assert request.url.params["target_swhid"] == swhid
+    httpx_mock.add_response(json=payload)
+    origin_citation = await client.metadata.origin_citation(
+        "https://github.com/hylang/hy"
+    )
+    assert origin_citation.content == "@misc{software-heritage}"
+    request = last_request(httpx_mock)
+    assert request.url.path == "/api/1/raw-intrinsic-metadata/citation/origin/"
+    assert request.url.params["origin_url"] == "https://github.com/hylang/hy"
+
+
+async def test_citation_rejects_an_unknown_format(client, httpx_mock):
+    with pytest.raises(ConfigurationError):
+        await client.metadata.citation("swh:1:cnt:" + "6" * 40, citation_format="ris")
+    with pytest.raises(ConfigurationError):
+        await client.metadata.origin_citation(
+            "https://github.com/hylang/hy", citation_format="ris"
+        )
+    assert httpx_mock.get_requests() == []
+
+
+def save_request_payload() -> dict:
+    return {
+        "id": 7,
+        "origin_url": "https://github.com/hylang/hy",
+        "visit_type": "git",
+        "save_request_date": "2026-01-01T00:00:00+00:00",
+        "save_request_status": "accepted",
+    }
+
+
+async def test_saves_get_reads_one_request(client, httpx_mock):
+    httpx_mock.add_response(json=save_request_payload())
+    saved = await client.saves.get(7)
+    assert saved.id == 7 and saved.save_request_status == "accepted"
+    assert last_request(httpx_mock).url.path == "/api/1/origin/save/7/"
+
+
+async def test_saves_for_origin_sends_visit_type_and_origin_url(client, httpx_mock):
+    httpx_mock.add_response(json=[save_request_payload()])
+    saved = await client.saves.for_origin("git", "https://github.com/hylang/hy")
+    assert saved[0].visit_type == "git"
+    request = last_request(httpx_mock)
+    assert request.url.path == "/api/1/origin/save/"
+    assert request.url.params["visit_type"] == "git"
+    assert request.url.params["origin_url"] == "https://github.com/hylang/hy"
+    with pytest.raises(ConfigurationError):
+        await client.saves.for_origin("mercurial", "https://github.com/hylang/hy")
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_saves_bulk_request_reads_one_page(client, httpx_mock):
+    httpx_mock.add_response(
+        json=[{"origin_url": "https://github.com/hylang/hy", "status": "PENDING"}]
+    )
+    page = await client.saves.bulk_request("b7a3f2")
+    assert page.results[0].origin_url == "https://github.com/hylang/hy"
+    request = last_request(httpx_mock)
+    assert request.url.path == "/api/1/origin/save/bulk/request/b7a3f2/"
+
+
+async def test_saves_bulk_request_page_size_guard(client):
+    with pytest.raises(ConfigurationError):
+        await client.saves.bulk_request("b7a3f2", page_size=10001)
+
+
+async def test_releases_get_reads_one_release(client, httpx_mock):
+    payload = load_fixture("release.json")["body"]
+    httpx_mock.add_response(json=payload)
+    release = await client.releases.get(payload["id"])
+    assert release.name == payload["name"]
+    assert last_request(httpx_mock).url.path == f"/api/1/release/{payload['id']}/"

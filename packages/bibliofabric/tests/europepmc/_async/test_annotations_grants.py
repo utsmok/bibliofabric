@@ -222,3 +222,19 @@ async def test_grants_search_glues_params_into_the_path(httpx_mock, client):
         "/europepmc/GristAPI/rest/get/query=malaria&format=json&page=2&desc=1"
     )
     assert str(request.url).count("?") == 0
+
+
+async def test_grants_reject_a_page_below_one(client, httpx_mock):
+    with pytest.raises(ConfigurationError):
+        await client.grants.search("malaria", page=0)
+    assert httpx_mock.get_requests() == []
+
+
+async def test_profiles_fields_reads_the_search_terms(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("fields.json"))
+    fields = await client.profiles.fields()
+    assert fields.search_term_list is not None
+    assert fields.search_term_list.search_terms[0].term == "ABBR"
+    request = httpx_mock.get_requests()[-1]
+    assert request.url.path == "/europepmc/webservices/rest/fields"
+    assert request.url.params["format"] == "json"
