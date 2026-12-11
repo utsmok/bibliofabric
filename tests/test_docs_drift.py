@@ -1,11 +1,13 @@
 """Drift tests between the docs and the repository they describe.
 
-Four checks: the client tables in ``README.md``, ``docs/index.md``, the
+Five checks: the client tables in ``README.md``, ``docs/index.md``, the
 ``AGENTS.md`` client table, and ``docs/roadmap/wave-1-libraries.md`` list
 the same client modules (SITE-11); every example script under
 ``packages/bibliofabric/examples/`` has a row in the matching section of
-``docs/guide/examples.md`` and vice versa (EX-2); and every keyword argument
-in a ``docs/<module>/`` code block is accepted by the documented method.
+``docs/guide/examples.md`` and vice versa (EX-2); every keyword argument
+in a ``docs/<module>/`` code block is accepted by the documented method;
+and the same keyword check runs over the ``docs/bibliofabric/`` and
+``docs/guide/`` pages.
 """
 
 from __future__ import annotations
@@ -210,6 +212,108 @@ def test_documented_call_keywords_exist() -> None:
                         continue
                     where = f"{page.relative_to(REPO_ROOT)}:{node.lineno}"
                     if base == "client" and not hasattr(obj, parts[-1]):
+                        problems.append(f"{where}: {'.'.join(parts)} does not exist")
+                        continue
+                    if any(kw.arg is None for kw in node.keywords):
+                        continue
+                    try:
+                        method = getattr(obj, parts[-1])
+                        if not callable(method):
+                            continue
+                        parameters = inspect.signature(method).parameters
+                    except Exception:
+                        continue
+                    if any(
+                        p.kind is inspect.Parameter.VAR_KEYWORD
+                        for p in parameters.values()
+                    ):
+                        continue
+                    unknown = [
+                        kw.arg for kw in node.keywords if kw.arg not in parameters
+                    ]
+                    if unknown:
+                        problems.append(f"{where}: {'.'.join(parts)} rejects {unknown}")
+    assert not problems, "documented calls do not match the client:\n" + "\n".join(
+        problems
+    )
+
+
+def _page_client_bindings(
+    tree: ast.AST, instances: dict[str, object]
+) -> dict[str, object]:
+    """Map the client variables of one code block to client instances.
+
+    Reads ``client = OpenAlexClient()`` assignments and
+    ``with OpenAlexSyncClient() as client:`` items. A sync binding maps to
+    the module's async instance, because the twins share method signatures.
+    """
+    bindings: dict[str, object] = {}
+
+    def class_name(node: ast.AST) -> str | None:
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            return node.func.id
+        return None
+
+    def resolve(name: str) -> object | None:
+        prefix = name.removesuffix("Sync")
+        for instance in instances.values():
+            if type(instance).__name__.startswith(prefix):
+                return instance
+        return None
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            target = node.targets[0] if len(node.targets) == 1 else None
+            if isinstance(target, ast.Name):
+                cls = class_name(node.value)
+                if cls and cls.endswith("Client"):
+                    instance = resolve(cls[: -len("Client")])
+                    if instance is not None:
+                        bindings[target.id] = instance
+        elif isinstance(node, ast.withitem):
+            cls = class_name(node.context_expr)
+            if (
+                cls
+                and cls.endswith("Client")
+                and isinstance(node.optional_vars, ast.Name)
+            ):
+                instance = resolve(cls[: -len("Client")])
+                if instance is not None:
+                    bindings[node.optional_vars.id] = instance
+    return bindings
+
+
+def test_core_and_guide_doc_keywords_exist() -> None:
+    """Keyword arguments in docs/bibliofabric/ and docs/guide/ code blocks exist on the client."""
+    instances = {module: _client_instance(module) for module in MODULES}
+    problems: list[str] = []
+    for root in (DOCS_ROOT / "bibliofabric", DOCS_ROOT / "guide"):
+        for page in sorted(root.rglob("*.md")):
+            text = page.read_text(encoding="utf-8")
+            bindings: dict[str, object] = {}
+            for block in _CODE_BLOCK.findall(text):
+                try:
+                    tree = ast.parse(block)
+                except SyntaxError:
+                    continue
+                bindings.update(_page_client_bindings(tree, instances))
+                for node in ast.walk(tree):
+                    if not isinstance(node, ast.Call):
+                        continue
+                    chain = _receiver_chain(node.func)
+                    if chain is None:
+                        continue
+                    base, parts = chain
+                    if not parts or base not in bindings:
+                        continue
+                    obj = bindings[base]
+                    try:
+                        for attr in parts[:-1]:
+                            obj = getattr(obj, attr)
+                    except Exception:
+                        continue
+                    where = f"{page.relative_to(REPO_ROOT)}:{node.lineno}"
+                    if not hasattr(obj, parts[-1]):
                         problems.append(f"{where}: {'.'.join(parts)} does not exist")
                         continue
                     if any(kw.arg is None for kw in node.keywords):

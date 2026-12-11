@@ -57,6 +57,39 @@ built too. The rest stays open.
 |---|---|---|
 | Typed models for OAI-PMH metadata schemas other than `oai_dc` | The metadata element depends on the prefix. `oai_dc` ships typed as `OaiRecord.dublin_core`, and the other prefixes stay raw XML in `OaiRecord.metadata`. | A caller that needs a typed model for another prefix. |
 
+## OpenAlex (`bibliofabric.openalex`)
+
+The client covers the eleven read surfaces of the API: works, authors,
+sources, institutions, topics, keywords, publishers, funders, awards,
+locations, and links.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Typed filter fields beyond the common set | The filter models carry the fields callers need most; `extra="allow"` passes every other filter upstream unchanged, so a new or renamed filter still works. | A request for typed fields on one filter. |
+| The deprecated and paid filter fields | OpenAlex deprecates them or reserves them for the paid tier; raw `params=` passes them for a caller that holds the access. | A caller that holds paid access and names the field. |
+| By-id calls on links (`get()`, `exists()`, `batch_get()`, `group_by()`, `iterate_group_by()`, `sample()`) | A link record carries no id, so the by-id calls have nothing to address; `search()` and `iterate()` read the route and require an `origin` or `target` filter. | Nothing; the route serves no id field. |
+
+## OpenAIRE (`bibliofabric.openaire`)
+
+The client covers the Graph API v4 entities, the relations route over the
+links endpoint, and Scholexplorer V3.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `get()`, `exists()`, and `batch_get()` on links | A relation record carries no id, so the by-id calls have nothing to address; `relations()` and `iterate_relations()` read the route. | Nothing; the route serves no id field. |
+| The Scholexplorer V2 host beyond link-provider queries | V3 is the current Scholix version; the client reaches V2 only because V3 silently ignores `linkProvider`. | Upstream honoring `linkProvider` in V3. |
+
+## Crossref (`bibliofabric.crossref`)
+
+The client covers the works, journals, funders, members, types, prefixes,
+and licenses routes and the beta Data Citations API.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| A live pass over a Metadata Plus pool | The offline suite covers Plus auth with fixtures; no live call has exercised a Plus pool or its rate classes. | A Plus token, then a run of the example scripts against it. |
+| A list route for prefixes | Upstream serves no prefix list; `search()`, `count()`, `iterate()`, and `batch_get()` raise `ConfigurationError`, and `get()` fetches one prefix by id. | An upstream list route. |
+| `get()`, `exists()`, `agency()`, and `latest_version()` on scoped works views | The scoped `/{parent}/{id}/works` route answers a list, not a record; `parent.works(id)` addresses one work. | Nothing; the route has no by-id form. |
+
 ## ROR (`bibliofabric.ror`)
 
 | Item | Why it is deferred | Unblocked by |
@@ -288,9 +321,9 @@ Every route needs an API key, and none was available, so no live check ran.
 
 ## CORE (`bibliofabric.core`)
 
-No live check ran: the production host was unreachable from the build
-sandbox, so the tests run on fixtures written from the published OpenAPI
-document and recorded production payloads.
+No live check ran: the production host did not answer, so the tests run on
+fixtures written from the published OpenAPI document and recorded production
+payloads.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
@@ -357,7 +390,7 @@ partner key, and none was available, so no live check ran.
 |---|---|---|
 | `GET /restApi/profile/{entity}` | Answers 401; the ALPS metadata is not public. | Upstream making the profile public. |
 | `POST /prefixRegistrationApi/registerPrefix` and the 17 `validate*` routes | A registration write workflow, not registry reads. | Nothing; permanently out of scope unless the scope changes. |
-| The metadata service (`metadata.api.identifiers.org`) and the SPARQL endpoint | Different services, outside the resolver-plus-registry scope. | A new assignment. |
+| The metadata service (`metadata.api.identifiers.org`) and the SPARQL endpoint | Different services, outside the resolver-plus-registry scope. | A separate client for those services. |
 | `getResolverDataset?rewriteForEmbeddedPrefixes=true` | An experimental flag, tested upstream only. | Upstream declaring it stable. |
 | The undocumented HAL sub-resource routes (`namespaces/{id}/resources`, `resources/{id}/institution`, and siblings) | Undocumented and overlapping with the search routes. | Upstream documenting them. |
 | `locations/search/findByCountryCode` | Answers the same record as `locations.get()`. | Nothing on our side. |
@@ -375,7 +408,7 @@ partner key, and none was available, so no live check ran.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| HTML `<link>` signposting | Springer and others put signposting in the HTML head instead of the HTTP header. | A mandate to parse HTML landing pages. |
+| HTML `<link>` signposting | Springer and others put signposting in the HTML head instead of the HTTP header. | A decision to parse HTML landing pages. |
 | Bypassing the Harvard Dataverse WAF challenge (HTTP 202, no links) | A CAPTCHA-style challenge, not a protocol behavior; an empty result is the honest answer. | Nothing on our side. |
 | `author` links on a live server | Implemented and tested from the signposting.org example header; no swept server served them. | A live provider that serves `author` (Frontiers stopped). |
 
@@ -404,7 +437,7 @@ Dataset changes, so nothing wraps it.
 | `PubmedBookArticle` records in `efetch` answers | Book records are a different XML tree; the parser skips them and the docs say so. | A typed book model. |
 | `esummary` and `efetch` through form-encoded POST | Only relevant for single requests over 200 ids; the client chunks GETs at 200 ids. | Nothing. |
 | Other E-utilities databases (protein, gene, and so on) | The resources default to `db=pubmed` and the models are PubMed-shaped; `params={"db": ...}` passes other databases through. | Per-database docsum models. |
-| The PMC OAI-PMH service and the BioC API | Outside the assigned route list. | A task naming them. |
+| The PMC OAI-PMH service and the BioC API | Separate services beside the E-utilities database, outside the PubMed client's scope. | A request for either service. |
 
 ## re3data (`bibliofabric.re3data`)
 
@@ -426,7 +459,7 @@ Dataset changes, so nothing wraps it.
 
 ## NASA ADS (`bibliofabric.nasads`)
 
-No live check ran: no ADS token exists in the build environment, so every
+No live check ran: no ADS token was available, so every
 model is built from the published documentation.
 
 | Item | Why it is deferred | Unblocked by |
@@ -434,13 +467,13 @@ model is built from the published documentation.
 | A live check of every route | Zero live requests were sent; the shapes come from the published notebooks and OpenAPI file. | An ADS token, then one smoke call per resource. |
 | The `tokens.parse()` answer shape | The help page names the route but publishes no schema. | One live call with a token to fix the `Token` model. |
 | The export GET route answer encoding | The spec says a JSON string; the live encoding is unverified. | One live call. |
-| `/search/qtree` and `/search/tvrh` | Query parse tree and table-of-contents view, outside the task route list. | A request for them. |
+| `/search/qtree` and `/search/tvrh` | Query parse tree and table-of-contents view, outside the client's coverage. | A request for them. |
 | The metrics answer shapes | No live check ran; the fixtures are documentation samples built from the OpenAPI schema and the `Metrics_API_Python` notebook. | A live call with a token to confirm keys and value types. |
 | The libraries answer shapes | No live check ran; the fixtures are documentation samples built from `biblib.yaml` and the `Libraries_API_Python` notebook. | A live call with a token. |
-| `/metrics/detail` | Per-bibcode, year-by-year detail counts, not asked for by the approved slice. | A request for it. |
+| `/metrics/detail` | Per-bibcode, year-by-year detail counts, not part of the client's coverage. | A request for it. |
 | `vault/query2svg/{queryId}` | Returns an SVG image for interface embedding, not typed data. | A request for image access. |
-| The vault myADS notification routes (`vault/notifications*`) | A mostly write-side notification surface, outside the approved read slice. | A request for a myADS slice. |
-| The author affiliation, citation helper, journals, objects, reference parsing, resolver, graphics, classic import (harbour), orcid, and visualization services | Separate surfaces on the same host, outside the task route list. | Each needs its own client slice. |
+| The vault myADS notification routes (`vault/notifications*`) | A mostly write-side notification surface, outside the read scope. | A request for a myADS reader. |
+| The author affiliation, citation helper, journals, objects, reference parsing, resolver, graphics, classic import (harbour), orcid, and visualization services | Separate surfaces on the same host, outside the client's coverage. | Each needs its own client. |
 | The `q` length cap of 1,000 characters | Documented but not enforced by the client. | A policy decision after live use. |
 
 ## BASE (`bibliofabric.base`)
@@ -479,3 +512,16 @@ row iterators.
 | The per-institution CSVs in `data/` | Hundreds of contributor files with unstable names; the harvest reads only the five aggregate CSVs. | A concrete use for the contributor files. |
 | Cleaning and typing of the cells | OpenAPC writes `NA`, `TRUE`/`FALSE`, and mixed decimal formats; coercion stays with the consumer so its behaviour cannot drift. | A typed-model request from a second consumer. |
 | Writes | OpenAPC accepts submissions on GitHub, not through Zenodo. | An upstream ingest API. |
+
+## JCT (`bibliofabric.jct`)
+
+The client reads the two CC0 CSV exports that the Journal Checker Tool
+publishes: the agreement index and one journal-and-institution sheet per
+agreement. The index is one file of about 600 rows and returns as a list,
+so there is no `iterate()`.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The documented JSON compliance routes (`/calculate`, `/ta`, `/tj/{issn}`, `/funder_language/{funder}`) | They answer per-query compliance checks, not the agreement data the client wraps. | A caller that needs them, then a third resource. |
+| The `ta_search` route | Undocumented upstream, and it answers agreement stubs for one ISSN or ROR, so it cannot enumerate the index. | Upstream documenting the route. |
+| Parsing and normalization of the CSV cells | Cells stay verbatim strings, so cleaning cannot drift with a library release; callers parse dates, strip values, and normalize ISSNs. | A typed-model request from a second consumer. |

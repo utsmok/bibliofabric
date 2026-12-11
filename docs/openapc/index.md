@@ -7,9 +7,9 @@ title: "OpenAPC"
 The OpenAPC client (`bibliofabric.openapc`) reads the versioned release
 archive that [OpenAPC](https://github.com/OpenAPC/openapc-de) publishes on
 Zenodo: the release list, the newest or a pinned release, the release zip,
-and the rows of the five harvest CSVs inside it — the national APC data
-(`apc_de.csv`), the transformative agreements and their contracts, the
-additional costs, and the book processing charges. The release family is
+and the rows of the five harvest CSVs inside it. The files are the national
+APC data (`apc_de.csv`), the transformative agreements and their contracts,
+the additional costs, and the book processing charges. The release family is
 served by Zenodo, so the client owns a
 [Zenodo client](../zenodo/index.md) and rides its pacing, retries, and
 error mapping. An async client and a generated sync twin expose the same
@@ -99,14 +99,14 @@ latest. The five CSVs are named by their files: `apc_de`,
 the way the Zenodo client downloads files (atomic write, retries), and
 `open_archive` checks the CSV layout at open time. `iter_rows` reads one
 CSV at a time with flat memory use and leaves every cell as OpenAPC wrote
-it — `NA` for missing values, `TRUE`/`FALSE` for booleans.
+it: `NA` for missing values, `TRUE`/`FALSE` for booleans.
 
 ## Examples
 
 Runnable scripts live in
 [packages/bibliofabric/examples/openapc](https://github.com/utsmok/bibliofabric/tree/main/packages/bibliofabric/examples/openapc):
 
-- [`releases.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openapc/releases.py): the newest releases, a pinned release, and — with `--zip PATH` — the downloaded archive with one row per CSV entity.
+- [`releases.py`](https://github.com/utsmok/bibliofabric/blob/main/packages/bibliofabric/examples/openapc/releases.py): the newest releases, a pinned release, and the downloaded archive with one row per CSV entity when you pass `--zip PATH`.
 
 ## Next
 

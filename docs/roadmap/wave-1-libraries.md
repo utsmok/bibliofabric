@@ -5,8 +5,8 @@ title: "Client roster"
 # Client roster
 
 `bibliofabric` ships forty-seven clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other forty-two were built in
-Wave 1 (eleven clients) and Wave 2 (thirty-one clients) and ship for the first
+three were separate packages until 0.9.0; the other forty-four were built in
+Wave 1 (eleven clients) and Wave 2 (thirty-three clients) and ship for the first
 time. Each client covers every public read endpoint of its upstream API and
 models every field the API returns. Write endpoints are out of scope for all
 of them, and the [deferred list](deferred.md) records what else each one

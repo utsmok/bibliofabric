@@ -13,10 +13,10 @@ The harvests that read the `master` branch see upstream commits the moment
 they land; the releases are cut on a slower rhythm (several per week; 970
 release versions existed by 2026-12-09). A release can therefore differ
 from `master`. The five harvest CSVs carry identical file names, paths, and
-column headers in both sources as of 2026-12-09 — `apc_de.csv` (18
-columns), `transformative_agreements/transformative_agreements.csv` (21),
-`transformative_agreements/contracts.csv` (9), `additional_costs.csv` (9),
-`bpc.csv` (13) — but the row counts differ with the release lag.
+column headers in both sources as of 2026-12-09 (18 columns in
+`apc_de.csv`, 21 in `transformative_agreements/transformative_agreements.csv`,
+9 in `transformative_agreements/contracts.csv`, 9 in `additional_costs.csv`,
+and 13 in `bpc.csv`), but the row counts differ with the release lag.
 
 ## Every release is one zip
 
@@ -35,8 +35,8 @@ five CSVs wherever the snapshot directory is named.
   records 14191274 and 14191203. An exact pin resolves to the newest of
   the duplicates, because the version pages sort newest first.
 - Zenodo's record search rejects `version:` queries (HTTP 400, "Invalid
-  query string syntax"), so pins always walk the `versions` route — the
-  authoritative, database-backed list.
+  query string syntax"), so pins always walk the `versions` route, the
+  authoritative database-backed list.
 
 ## The `versions` route needs a version id
 
@@ -50,7 +50,7 @@ version can take a few dozen requests (970 releases = 39 pages).
 
 OpenAPC writes missing values as the string `NA` and booleans as
 `TRUE`/`FALSE`; euro amounts appear as `250.0` and `1800` in the same
-column. The client yields the cells verbatim and coerces nothing — the
+column. The client yields the cells verbatim and coerces nothing. The
 harvest owns the cleaning, so its behaviour cannot drift with a library
 release.
 

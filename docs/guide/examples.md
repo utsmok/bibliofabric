@@ -387,7 +387,7 @@ this page.
 
 | Script | What it prints | Credentials |
 |---|---|---|
-| `releases.py` | The newest releases, a pinned release, and — with `--zip PATH` — the downloaded archive with one row count per CSV entity | None |
+| `releases.py` | The newest releases, a pinned release, and the downloaded archive with one row count per CSV entity when you pass `--zip PATH` | None |
 
 ## JCT
 

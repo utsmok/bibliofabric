@@ -24,9 +24,13 @@ Layer 2: Modular Single-Source Client Libraries
          Wave 1 (built): ROR v2, Zenodo, DataCite,
                   OpenCitations, DOI RA/ConNeg, Semantic Scholar, ORCID v3,
                   Europe PMC, Wikidata, DOAJ v4, ISSN Portal
-         Wave 2 (built): arXiv, bioRxiv and medRxiv
-         Wave 2 (planned): Domain indexes, repositories, funder APIs,
-                  protocol adapters
+         Wave 2 (built, thirty-three clients): arXiv, bioRxiv and medRxiv,
+                  ClinicalTrials.gov, INSPIRE-HEP, HAL, DBLP, GLEIF, Dryad,
+                  Figshare, NIH RePORTER, Dataverse, Software Heritage,
+                  Open Policy Finder, OSF Preprints, Gateway to Research,
+                  CORE, RAiD, NSF Award Search, Mir@bel, MeSH, Lobid-GND,
+                  Identifiers.org, HK-dir, Signposting, JUFO, PubMed,
+                  re3data, VIAF, NASA ADS, BASE, Open Library, OpenAPC, JCT
                               ▲
 Layer 1: bibliofabric Core Framework
          Async + generated sync HTTP, auth, retries, throttling, paging,
@@ -183,7 +187,7 @@ RePORTER v2, NSF Award Search, UKRI GtR, RAiD, Identifiers.org, and MeSH RDF.
 The wave adds one shared protocol adapter, the FAIR Signposting
 `HEAD`/`Link` resolver. The generic OAI-PMH harvester is built (Phase 0).
 
-Thirty-one Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
+Thirty-three Wave 2 libraries are built. `bibliofabric.arxiv` covers the arXiv query
 API (search, lookups by id, paging) and the OAI-PMH interface through the
 shared harvester. `bibliofabric.rxiv` covers every route of
 `api.biorxiv.org` for bioRxiv and medRxiv. `bibliofabric.clinicaltrials`
