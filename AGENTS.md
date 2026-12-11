@@ -39,6 +39,7 @@ repository.
 |`packages/bibliofabric/tests/<client>/`|that client's tests: `_async/` written with pytest-httpx, plus `_sync/` twins that the root `conftest.py` generates before every pytest run (not committed)|
 |`packages/bibliofabric/examples/<client>/`|plain scripts against the live API|
 |`packages/bibliocanon/`|the fusion layer: `canon.py` (`Canon`, one method per kind), `model.py` and `record.py` (shared types, `SourceRecord`), one module per kind (`work.py`, `person.py`, `organization.py`, `venue.py`, `project.py`: facts and canonical classes), `rules.py` (field rules, source orders), `adapters/<kind>/` (one client model to facts per source), `sources/<kind>.py` (how to fetch), `identity.py`, `fusion.py`, `discrepancies.py`, `harvest.py` (OAI-PMH), `store.py` (SQLite), `resolver.py`, `export.py`; design in `docs/bibliocanon/design.md`|
+|`packages/dashboard/`|the local web dashboard: FastAPI app in `src/bibliofabric_dashboard/` (routers under `routes/`, SQLite cache, settings, runner, canon jobs), Vite SPA in `frontend/` built into `src/bibliofabric_dashboard/static/`; served by `uv run bibliofabric dashboard`|
 |`docs/<client>/`|that client's docs pages: `index.md`, `upstream-quirks.md`, `reference.md`, and a `usage/` subfolder when the client has more than three how-to pages (flat otherwise); `docs/bibliofabric/` documents the core|
 |`docs/roadmap/`|API landscape, client specs, the client roster, and the deferred list|
 |`scripts/unasync.py`|generates the `_sync/` twins from `_async/`: the committed ones under `src/`, and with `--tests-only` the uncommitted ones under `tests/`|
@@ -65,7 +66,7 @@ uv run pytest tests                               # repository-level tests (publ
 uv run pytest packages/bibliofabric/tests/openalex   # one client's suite
 uv run ruff check                                 # lint the package, tests/, and scripts/
 uv run ruff format --check                        # formatting gate
-uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples packages/bibliocanon tests scripts/unasync.py conftest.py   # type gate
+uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples packages/bibliocanon packages/dashboard tests scripts/unasync.py conftest.py   # type gate
 uv run python scripts/unasync.py --check          # verify the committed _sync/ source twins are fresh
 uv run python scripts/unasync.py                  # regenerate _sync/ twins after _async/ edits
 uv run mkdocs build --strict                      # docs gate

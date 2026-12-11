@@ -60,3 +60,7 @@ reference/
 data/
 output/
 *.session
+
+# Dashboard: built frontend and installed node modules
+/packages/dashboard/src/bibliofabric_dashboard/static/
+/packages/dashboard/frontend/node_modules/

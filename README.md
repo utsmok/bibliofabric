@@ -24,6 +24,12 @@ search, paging, the async client, and error handling, then explains
 [what every client gives you](https://utsmok.github.io/bibliofabric/guide/),
 and ends with a quick start and a guide for every client.
 
+A checkout of this repository also contains a local web dashboard. Run
+`uv run bibliofabric dashboard` to call any client from a form, cache and
+export the results, and resolve identifiers with bibliocanon into fused
+records that show which source supplied each value. The
+[dashboard README](packages/dashboard/README.md) describes it.
+
 ## Clients
 
 Each client is a subpackage of `bibliofabric`, named after its source. Most
