@@ -77,6 +77,14 @@ from .ids import (
     normalize_wikidata_qid,
 )
 from .oai import OaiError, OaiPage
+from .oai_cerif import (
+    CerifEntity,
+    CerifOrgUnit,
+    CerifPerson,
+    CerifProduct,
+    CerifProject,
+    CerifPublication,
+)
 from .paging import Page, QueryDialect, parse_link_header
 from .types import SafeInt, SafeList, SafeStr
 from .unwrap import JsonApiUnwrapper, NullUnwrapper, ResponseUnwrapper
@@ -95,6 +103,12 @@ __all__ = [
     "BasicAuth",
     "BibliofabricError",
     "CacheEntry",
+    "CerifEntity",
+    "CerifOrgUnit",
+    "CerifPerson",
+    "CerifProduct",
+    "CerifProject",
+    "CerifPublication",
     "ClientCredentialsAuth",
     "ConfigurationError",
     "HeaderAuth",

@@ -16,6 +16,15 @@ from bibliofabric import (
 )
 from bibliofabric._async.oai import OaiPmhResource
 from bibliofabric.oai import OaiResumptionToken
+from bibliofabric.oai_cerif import (
+    CerifFunding,
+    CerifIdentifier,
+    CerifLocalizedString,
+    CerifOrgUnit,
+    CerifPerson,
+    CerifProduct,
+    CerifPublication,
+)
 
 from .conftest import FakeSettings
 
@@ -668,3 +677,203 @@ async def test_oai_errors_carry_the_http_call(resource, httpx_mock):
     assert info.value.response.status_code == 422
     assert info.value.request is not None
     assert info.value.request.url.params["verb"] == "ListSets"
+
+
+# --- CERIF payloads under ``oai_cerif_openaire`` -----------------------
+
+
+async def test_list_records_parses_cerif_publication(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_cerif_publications_journal.xml"))
+    page = await resource.list_records(
+        "oai_cerif_openaire", oai_set="publications:year2024"
+    )
+    record = page.records[0]
+    assert record.metadata_prefix == "oai_cerif_openaire"
+    pub = record.cerif
+    assert isinstance(pub, CerifPublication)
+    assert pub.type == "http://purl.org/coar/resource_type/c_6501"
+    assert pub.language == "en"
+    assert pub.titles[0] == CerifLocalizedString(
+        lang="en", value="More than mundane matters"
+    )
+    assert (
+        pub.subtitles[0].value
+        == "an exploration of how schools organize professional learning teams"
+    )
+    assert pub.published_in is not None
+    assert pub.published_in.type == "http://purl.org/coar/resource_type/c_0640"
+    assert (
+        pub.published_in.titles[0].value
+        == "International journal of leadership in education"
+    )
+    assert pub.publication_date == "2024-01-02"
+    assert (pub.volume, pub.issue, pub.start_page, pub.end_page) == (
+        "27",
+        "1",
+        "1",
+        "20",
+    )
+    assert pub.doi == "10.1080/13603124.2020.1790668"
+    assert pub.issns == ["1360-3124", "1464-5092"]
+    assert (
+        pub.url
+        == "https://research.utwente.nl/en/publications/ab47c73e-9350-4de5-8b8d-56de0e8b6a9b"
+    )
+    first_author = pub.authors[0]
+    assert first_author.person is not None
+    assert first_author.person.name.family_names == "Wolthuis"
+    assert first_author.person.name.first_names == "Fenna"
+    assert first_author.affiliations[0].acronym == "RUG"
+    assert pub.publishers[0].org_unit.names[0].value == "Routledge"
+    assert pub.licenses == ["cc_by_nc_nd"]
+    assert pub.status == ["published"]
+    assert pub.access_right == "http://purl.org/coar/access_right/c_abf2"
+    funding = pub.originates_from[0]
+    assert isinstance(funding, CerifFunding)
+    assert "specific grant" in funding.descriptions[0].value
+    assert "<ns1:Publication" in record.metadata
+
+
+async def test_get_record_parses_cerif_publication(resource, httpx_mock):
+    record_el = load_text("oai_cerif_publications_journal.xml")
+    record = record_el[
+        record_el.index("<record>") : record_el.index("</record>") + len("</record>")
+    ]
+    httpx_mock.add_response(
+        text=(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+            "<responseDate>2026-12-11T21:00:00Z</responseDate>"
+            '<request metadataPrefix="oai_cerif_openaire" verb="GetRecord">'
+            "https://example.org/oai2d</request>"
+            f"<GetRecord>{record}</GetRecord></OAI-PMH>"
+        )
+    )
+    answer = await resource.get_record(
+        "oai:ris.utwente.nl:publications/ab47c73e", "oai_cerif_openaire"
+    )
+    pub = answer.record.cerif
+    assert isinstance(pub, CerifPublication)
+    assert pub.doi == "10.1080/13603124.2020.1790668"
+
+
+async def test_list_records_parses_cerif_person(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_cerif_persons.xml"))
+    page = await resource.list_records(
+        "oai_cerif_openaire", oai_set="openaire_cris_persons"
+    )
+    person = page.records[0].cerif
+    assert isinstance(person, CerifPerson)
+    assert person.id == "openaire_cris_persons/e44967b7-fe0e-494d-ae2a-3bdf77b72ba5"
+    assert person.name is not None
+    assert person.name.family_names == "Garcia Alba"
+    assert person.name.first_names == "Laura"
+
+
+async def test_list_records_parses_cerif_org_unit(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_cerif_orgunits.xml"))
+    page = await resource.list_records(
+        "oai_cerif_openaire", oai_set="openaire_cris_orgunits"
+    )
+    org_unit = page.records[0].cerif
+    assert isinstance(org_unit, CerifOrgUnit)
+    assert org_unit.type == "university"
+    assert org_unit.acronym == "University of Twente"
+    assert org_unit.names[0].value == "University of Twente"
+    assert len(org_unit.identifiers) == 10
+    assert org_unit.identifiers[0] == CerifIdentifier(
+        type="Scopus affiliation ID", value="60020599"
+    )
+    faculty = page.records[1].cerif
+    assert isinstance(faculty, CerifOrgUnit)
+    assert faculty.part_of is not None
+    assert faculty.part_of.names[0].value == "University of Twente"
+
+
+async def test_list_records_parses_cerif_product(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_cerif_products.xml"))
+    page = await resource.list_records(
+        "oai_cerif_openaire", oai_set="openaire_cris_products"
+    )
+    product = page.records[0].cerif
+    assert isinstance(product, CerifProduct)
+    assert product.type == "http://purl.org/coar/resource_type/c_7ad9"
+    assert product.names[0] == CerifLocalizedString(
+        lang="nl", value="Waarom de politie geen hoger opgeleiden kan vasthouden"
+    )
+    creator = product.creators[0]
+    assert creator.person is not None
+    assert creator.person.name.family_names == "Meershoek"
+    assert creator.affiliations[0].names[0].value == "Public Administration"
+    assert product.publishers[0].org_unit.names[0].value == "NRC"
+    assert product.access_right == "http://purl.org/coar/access_right/c_abf2"
+
+
+async def test_iterate_pages_follows_cerif_resumption_tokens(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_cerif_publications_page1.xml"))
+    httpx_mock.add_response(text=load_text("oai_cerif_publications_page2.xml"))
+    pages = [
+        page
+        async for page in resource.iterate_pages(
+            "ListRecords",
+            metadata_prefix="oai_cerif_openaire",
+            oai_set="openaire_cris_publications",
+            limit=4,
+            include_raw=True,
+        )
+    ]
+    assert len(pages) == 2
+    assert all(
+        isinstance(record.cerif, CerifPublication)
+        for page in pages
+        for record in page.records
+    )
+    assert pages[0].resumption_token.complete_list_size == 168494
+    assert pages[0].resumption_token.cursor == 0
+    assert pages[1].resumption_token.cursor == 100
+    assert "<ns1:Publication" in pages[0].raw_records[0]
+    second_request = httpx_mock.get_requests()[1]
+    assert dict(second_request.url.params) == {
+        "verb": "ListRecords",
+        "resumptionToken": pages[0].resumption_token.token,
+    }
+
+
+async def test_cerif_unknown_elements_are_tolerated(resource, httpx_mock):
+    """An element outside the profile does not fail the record parse."""
+    payload = load_text("oai_cerif_persons.xml").replace(
+        "</cerif:PersonName>",
+        "</cerif:PersonName><cerif:CrystalBall>42</cerif:CrystalBall>",
+        1,
+    )
+    httpx_mock.add_response(text=payload)
+    page = await resource.list_records("oai_cerif_openaire")
+    person = page.records[0].cerif
+    assert isinstance(person, CerifPerson)
+    assert person.name.family_names == "Garcia Alba"
+
+
+async def test_a_cerif_payload_without_a_model_stays_raw(resource, httpx_mock):
+    """An entity type bibliofabric does not model answers a raw record."""
+    httpx_mock.add_response(
+        text=(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" '
+            'xmlns:cerif="https://www.openaire.eu/cerif-profile/1.1/">'
+            "<responseDate>2026-12-11T21:00:00Z</responseDate>"
+            '<request metadataPrefix="oai_cerif_openaire" verb="GetRecord">'
+            "https://example.org/oai2d</request>"
+            "<GetRecord><record>"
+            "<header><identifier>oai:example.org:1</identifier>"
+            "<datestamp>2026-12-11</datestamp></header>"
+            '<metadata><cerif:Equipment id="e1">'
+            '<cerif:Name xml:lang="en">Microscope</cerif:Name>'
+            "</cerif:Equipment></metadata>"
+            "</record></GetRecord></OAI-PMH>"
+        )
+    )
+    answer = await resource.get_record("oai:example.org:1", "oai_cerif_openaire")
+    record = answer.record
+    assert record.cerif is None
+    assert record.metadata_namespace == "https://www.openaire.eu/cerif-profile/1.1/"
+    assert "<ns1:Equipment" in record.metadata

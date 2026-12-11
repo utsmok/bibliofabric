@@ -5,7 +5,9 @@ The answers are XML; this client parses them with the standard library and
 types the envelope, headers, sets, and metadata formats. Record metadata
 stays a raw XML string because its schema depends on the metadata prefix;
 with the ``oai_dc`` prefix the record also carries the typed
-:class:`bibliofabric.oai.OaiDublinCore` parse.
+:class:`bibliofabric.oai.OaiDublinCore` parse, and with the
+``oai_cerif_openaire`` prefix the typed CERIF parse of
+:mod:`bibliofabric.oai_cerif`.
 """
 
 import logging

@@ -77,8 +77,10 @@ URI of that prefix. With `metadata_prefix="oai_dc"`, the one prefix every
 OAI-PMH repository must serve, the record also carries `dublin_core`, a
 typed `OaiDublinCore` parse of that payload: each of the 15 Dublin Core
 elements is a list of strings in document order, and an element the
-payload omits answers an empty list. Records under any other prefix keep
-`dublin_core` as `None`, and attributes such as `xml:lang` are not kept.
+payload omits answers an empty list. Records under the
+`oai_cerif_openaire` prefix carry the typed CERIF parse on `cerif`
+instead, and a record under any other prefix keeps both as `None`.
+Attributes such as `xml:lang` are not kept on `dublin_core`.
 
 ```python
 answer = await client.oai.get_record("oai:arXiv.org:2005.14165v4")
@@ -121,8 +123,8 @@ oai:zenodo.org:17703052 2025-12-16T15:13:04Z
 ## Raw pages
 
 `iterate_pages` walks one resumption chain and yields an `OaiPage` per
-answer, so you can parse the answer yourself, for example a CERIF or
-MARCXML payload that bibliofabric does not model. Set `verb` to
+answer, so you can parse the answer yourself, for example a MARCXML
+payload that bibliofabric does not model. Set `verb` to
 `ListRecords`, `ListIdentifiers`, or `ListSets`; the page fills the item
 list that fits the verb (`records`, `headers`, or `sets`) and leaves the
 other two empty. With `include_raw=True`, a `ListRecords` page also
@@ -150,8 +152,63 @@ async for page in client.oai.iterate_pages(
     "ListRecords", oai_set="user-ror-data", include_raw=True
 ):
     for record_xml in page.raw_records:
-        parse_cerif_record(record_xml)
+        parse_marcxml_record(record_xml)
 ```
+
+## CERIF records from a CRIS repository
+
+Research information systems such as Elsevier Pure expose richer
+metadata through the `oai_cerif_openaire` format of the OpenAIRE
+Guidelines for CRIS Managers (the CERIF-XML profile). With that prefix,
+`list_records`, `get_record`, and the iterators fill `OaiRecord.cerif`
+with one typed model: `CerifPublication`, `CerifPerson`, `CerifOrgUnit`,
+`CerifProject`, or `CerifProduct`, depending on the payload element. All
+six are exported from the package root, and `metadata` still keeps the
+raw XML.
+
+Start from the sets. A Pure repository groups CERIF records under
+`openaire_cris_*` sets, such as `openaire_cris_publications`,
+`openaire_cris_persons`, `openaire_cris_orgunits`, and
+`openaire_cris_products`; `list_sets()` lists what your repository
+serves and `list_metadata_formats()` confirms the prefix. The
+University of Twente serves its harvest endpoint at
+`https://ris.utwente.nl/ws/oai`, while its public portal lives at
+`research.utwente.nl`:
+
+```python
+async for record in client.oai.iterate_records(
+    "oai_cerif_openaire", oai_set="publications:year2024", limit=1
+):
+    pub = record.cerif
+    print(pub.type, pub.doi)
+    print(pub.titles[0].value)
+    author = pub.authors[0]
+    print(author.person.name.family_names, author.person.name.first_names)
+    print(pub.published_in.titles[0].value, pub.volume, pub.issue)
+```
+
+```text
+http://purl.org/coar/resource_type/c_6501 10.1080/13603124.2020.1790668
+More than mundane matters
+Wolthuis Fenna
+International journal of leadership in education 27 1
+```
+
+On a publication, `type` and `access_right` are COAR URIs, `published_in`
+holds the journal or serial, `part_of` the containing publication,
+`authors`, `editors`, and `publishers` hold the embedded people and
+organisation units with their affiliations, `originates_from` holds the
+projects and funding streams, and `references` holds the linked
+publications and products. A person carries `orcid`, `researcher_id`,
+and `scopus_author_id` when the repository sends them; an organisation
+unit carries its `identifiers` (ROR, GRID, Scopus affiliation ID) and
+its `part_of` parent.
+
+The parser matches element names and ignores namespaces, so profile 1.1
+and 1.2 answers parse the same way. Fields the payload omits stay empty,
+and an element outside the profile, or an entity type without a model
+(patent, funding, equipment, event), never fails the parse; the record
+keeps the untouched XML in `metadata`.
 
 ## Error mapping
 
@@ -198,6 +255,11 @@ oai:zenodo.org:23669037
 ## API reference
 
 ::: bibliofabric.oai
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.oai_cerif
     options:
       heading_level: 3
       show_source: false

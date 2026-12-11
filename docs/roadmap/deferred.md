@@ -42,20 +42,20 @@ responses the real export does not produce.
 
 ## Core framework
 
-The shipped part of the six planned core additions covers per-client default
+All six planned core additions ship: per-client default
 headers (`BaseApiClient._default_headers` sends per-client headers such as
 an `Accept` type), the JSON:API unwrapper (`JsonApiUnwrapper` reads JSON:API
 envelopes), the RFC 5988 `Link` parser (`parse_link_header` and the
 `Resource._next_cursor` hook), the POST search dialect
 (`Resource.search_method`), the XML decoder (`decode_xml`), and the
-`bibliofabric.ids` normalizers for ARK, SWHID, SPDX, ISBN, ISNI, Wikidata,
-GND, and VIAF. The shared SPARQL sender (`bibliofabric._async.sparql`) and the
+`bibliofabric.ids` normalizers for ARK, SWHID, SPDX, LEI, RAiD, ISBN, ISNI,
+Wikidata, GND, and VIAF. The shared SPARQL sender (`bibliofabric._async.sparql`) and the
 shared OAI-PMH harvester (`OaiPmhResource` in `bibliofabric._async.oai`) are
 built too. The rest stays open.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| Typed models for OAI-PMH metadata schemas other than `oai_dc` | The metadata element depends on the prefix. `oai_dc` ships typed as `OaiRecord.dublin_core`, and the other prefixes stay raw XML in `OaiRecord.metadata`. | A caller that needs a typed model for another prefix. |
+| Typed models for OAI-PMH metadata schemas other than `oai_dc` and `oai_cerif_openaire` | The metadata element depends on the prefix. `oai_dc` ships typed as `OaiRecord.dublin_core`, and `oai_cerif_openaire` ships typed as `OaiRecord.cerif` (the five CERIF entity models; other entity types answer `None`). The remaining prefixes stay raw XML in `OaiRecord.metadata`. | A caller that needs a typed model for another prefix. |
 
 ## OpenAlex (`bibliofabric.openalex`)
 

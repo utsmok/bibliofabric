@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-11
+
+### Added
+
+- Typed CERIF-XML parsing for the OAI-PMH harvester. With the
+  `oai_cerif_openaire` metadata prefix (OpenAIRE Guidelines for CRIS
+  Managers, CERIF-XML profile) `OaiRecord.cerif` carries a typed
+  `CerifPublication`, `CerifPerson`, `CerifOrgUnit`, `CerifProject`, or
+  `CerifProduct` parse; the models and `CerifEntity` are exported from
+  `bibliofabric`. The parser matches element names, tolerates unknown
+  elements, and answers `None` for entity types without a model.
+  `oai_dc` parsing is unchanged. The OAI-PMH docs page has a new section
+  on harvesting CERIF from a Pure repository such as the University of
+  Twente's (`https://ris.utwente.nl/ws/oai`).
+
 ## [0.17.0] - 2026-12-11
 
 ### Added

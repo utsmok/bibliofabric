@@ -1,11 +1,14 @@
 """Typed models and XML helpers for OAI-PMH 2.0 repositories.
 
-The metadata payload of an OAI record depends on the metadata prefix
-(``oai_dc``, ``marcxml``, ...), so :attr:`OaiRecord.metadata` keeps the raw
-XML string of the metadata element plus the prefix and its namespace, and
-:attr:`OaiRecord.dublin_core` carries the typed parse when the prefix is
-``oai_dc``, the one prefix every OAI-PMH repository must serve. Modeling
-the other metadata schemas is out of scope. The harvester client lives
+The metadata payload of an OAI record depends on the metadata prefix, so
+:attr:`OaiRecord.metadata` keeps the raw XML string of the metadata element
+plus the prefix and its namespace. :attr:`OaiRecord.dublin_core` carries
+the typed parse when the prefix is ``oai_dc``, the one prefix every OAI-PMH
+repository must serve, and :attr:`OaiRecord.cerif` carries the typed parse
+when the prefix is ``oai_cerif_openaire``, the OpenAIRE CERIF-XML profile
+of the CRIS repositories. The typed CERIF models live in
+:mod:`bibliofabric.oai_cerif`; modeling every other metadata schema is out
+of scope. The harvester client lives
 in :mod:`bibliofabric._async.oai` (with a generated sync twin).
 """
 
@@ -15,6 +18,7 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric.exceptions import APIError, attached_request
+from bibliofabric.oai_cerif import CerifEntity, from_element
 from bibliofabric.types import SafeList, SafeStr
 
 #: ElementTree namespace prefix of the OAI-PMH 2.0 schema.
@@ -120,8 +124,9 @@ class OaiRecord(BaseModel):
     the ``metadata_prefix`` that produced it and the namespace URI of that
     prefix. ``about`` holds the raw XML strings of the ``about`` elements.
     ``dublin_core`` is the typed parse of that metadata when the prefix is
-    ``oai_dc``; for every other prefix it stays ``None`` and ``metadata``
-    carries the raw XML.
+    ``oai_dc``, and ``cerif`` the typed parse when the prefix is
+    ``oai_cerif_openaire``; for every other prefix both stay ``None`` and
+    ``metadata`` carries the raw XML.
     """
 
     header: OaiHeader | None = None
@@ -130,6 +135,7 @@ class OaiRecord(BaseModel):
     metadata_prefix: str | None = None
     metadata_namespace: str | None = None
     dublin_core: OaiDublinCore | None = None
+    cerif: CerifEntity | None = None
 
     model_config = {"extra": "allow"}
 
@@ -403,8 +409,15 @@ def _record(element: ElementTree.Element, metadata_prefix: str) -> OaiRecord:
         for item in element.findall(f"{OAI_NAMESPACE}about")
     ]
     dublin_core = None
+    cerif = None
     if metadata_prefix == "oai_dc" and metadata_el is not None and len(metadata_el):
         dublin_core = _dublin_core(metadata_el[0])
+    if (
+        metadata_prefix == "oai_cerif_openaire"
+        and metadata_el is not None
+        and len(metadata_el)
+    ):
+        cerif = from_element(metadata_el)
     return OaiRecord(
         header=_header(header_el) if header_el is not None else None,
         metadata=(
@@ -416,6 +429,7 @@ def _record(element: ElementTree.Element, metadata_prefix: str) -> OaiRecord:
         metadata_prefix=metadata_prefix,
         metadata_namespace=namespace,
         dublin_core=dublin_core,
+        cerif=cerif,
     )
 
 

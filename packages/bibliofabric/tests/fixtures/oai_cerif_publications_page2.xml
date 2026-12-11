@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd https://www.openaire.eu/cerif-profile/1.2/ https://www.openaire.eu/schema/cris/1.2/openaire-cerif-profile.xsd">
+  <responseDate>2026-12-11T21:43:56Z</responseDate>
+  <request resumptionToken="oai_cerif_openaire/168494/583623334/100/0/5090373/openaire_cris_publications/x/x" verb="ListRecords">https://ris.utwente.nl/ws/oai</request>
+  <ListRecords>
+    <record>
+      <header>
+        <identifier>oai:ris.utwente.nl:openaire_cris_publications/cb0e0cb9-3b61-411a-b3cb-6838fd9857e5</identifier>
+        <datestamp>2024-11-27T14:54:35Z</datestamp>
+        <setSpec>openaire_cris_publications</setSpec>
+      </header>
+      <metadata>
+        <cerif:Publication xmlns:sc="https://www.openaire.eu/cerif-profile/vocab/OpenAIRE_Service_Compatibility" xmlns:ar="http://purl.org/coar/access_right" xmlns:pubt="https://www.openaire.eu/cerif-profile/vocab/COAR_Publication_Types" xmlns:prot="https://www.openaire.eu/cerif-profile/vocab/COAR_Product_Types" xmlns:funt="https://www.openaire.eu/cerif-profile/vocab/OpenAIRE_Funding_Types" xmlns:patt="https://www.openaire.eu/cerif-profile/vocab/COAR_Patent_Types" xmlns:cerif="https://www.openaire.eu/cerif-profile/1.2/" id="openaire_cris_publications/cb0e0cb9-3b61-411a-b3cb-6838fd9857e5">
+          <pubt:Type xmlns:pure="https://pure.elsevier.com/schema/extensions/oai_cerif_openaire" pure:publicationCategory="/dk/atira/pure/researchoutput/category/professional">http://purl.org/coar/resource_type/c_93fc</pubt:Type>
+          <cerif:Language>en</cerif:Language>
+          <cerif:Title xml:lang="en">A simple derivation of the waiting time distributions in a non-preemptive M/M/c queue with priorities</cerif:Title>
+          <cerif:Subtitle xml:lang="en"></cerif:Subtitle>
+          <cerif:PublicationDate>2014-12-31</cerif:PublicationDate>
+          <cerif:URL>https://research.utwente.nl/en/publications/cb0e0cb9-3b61-411a-b3cb-6838fd9857e5</cerif:URL>
+          <cerif:Authors>
+            <cerif:Author>
+              <cerif:Person>
+                <cerif:PersonName>
+                  <cerif:FamilyNames>van Vianen</cerif:FamilyNames>
+                  <cerif:FirstNames>Lars A.</cerif:FirstNames>
+                </cerif:PersonName>
+              </cerif:Person>
+            </cerif:Author>
+            <cerif:Author>
+              <cerif:Person>
+                <cerif:PersonName>
+                  <cerif:FamilyNames>Gabor</cerif:FamilyNames>
+                  <cerif:FirstNames>Adriana F.</cerif:FirstNames>
+                </cerif:PersonName>
+              </cerif:Person>
+            </cerif:Author>
+            <cerif:Author>
+              <cerif:Person id="9bd15381-9f52-41f9-ab5e-1776a0e55ac0">
+                <cerif:PersonName>
+                  <cerif:FamilyNames>van Ommeren</cerif:FamilyNames>
+                  <cerif:FirstNames>Jan C.W.</cerif:FirstNames>
+                </cerif:PersonName>
+              </cerif:Person>
+              <cerif:Affiliation>
+                <cerif:OrgUnit id="feb87d2b-bd3d-4343-bc74-999d4bf8a41f">
+                  <cerif:Name xml:lang="en">Stochastic Operations Research</cerif:Name>
+                </cerif:OrgUnit>
+              </cerif:Affiliation>
+            </cerif:Author>
+          </cerif:Authors>
+          <cerif:Publishers>
+            <cerif:Publisher>
+              <cerif:OrgUnit>
+                <cerif:Name xml:lang="en">University of Twente</cerif:Name>
+              </cerif:OrgUnit>
+            </cerif:Publisher>
+          </cerif:Publishers>
+          <cerif:Keyword xml:lang="en">Multi-server queue</cerif:Keyword>
+          <cerif:Keyword xml:lang="en">Lattice-paths</cerif:Keyword>
+          <cerif:Keyword xml:lang="en">Non-preemptive priority</cerif:Keyword>
+          <cerif:Abstract xml:lang="en">In this article we give a new derivation for the waiting time distributions in an M=M=c queue with multiple priorities and a common service rate by using elementary lattice paths counting. An advantage of the approach is that it does not require inversion of the Laplace-Stieltjes transform.</cerif:Abstract>
+          <cerif:Status scheme="/dk/atira/pure/researchoutput/status">published</cerif:Status>
+          <ar:Access>http://purl.org/coar/access_right/c_abf2</ar:Access>
+          <cerif:FileLocations>
+            <cerif:Medium>
+              <cerif:Type scheme="/dk/atira/pure/researchoutput/electronicversion/versiontype">publishersversion</cerif:Type>
+              <cerif:Title xml:lang="en">memo2039.pdf</cerif:Title>
+              <cerif:URI>https://research.utwente.nl/files/5090403/memo2039.pdf</cerif:URI>
+              <cerif:MimeType>application/octet-stream</cerif:MimeType>
+              <cerif:Size>124140</cerif:Size>
+              <ar:Access>http://purl.org/coar/access_right/c_abf2</ar:Access>
+            </cerif:Medium>
+          </cerif:FileLocations>
+        </cerif:Publication>
+      </metadata>
+    </record>
+    <record>
+      <header>
+        <identifier>oai:ris.utwente.nl:openaire_cris_publications/6b91a1c7-1838-44bf-8f4f-58650a75a89e</identifier>
+        <datestamp>2023-12-31T20:30:32Z</datestamp>
+        <setSpec>openaire_cris_publications</setSpec>
+      </header>
+      <metadata>
+        <cerif:Publication xmlns:sc="https://www.openaire.eu/cerif-profile/vocab/OpenAIRE_Service_Compatibility" xmlns:ar="http://purl.org/coar/access_right" xmlns:pubt="https://www.openaire.eu/cerif-profile/vocab/COAR_Publication_Types" xmlns:prot="https://www.openaire.eu/cerif-profile/vocab/COAR_Product_Types" xmlns:funt="https://www.openaire.eu/cerif-profile/vocab/OpenAIRE_Funding_Types" xmlns:patt="https://www.openaire.eu/cerif-profile/vocab/COAR_Patent_Types" xmlns:cerif="https://www.openaire.eu/cerif-profile/1.2/" id="openaire_cris_publications/6b91a1c7-1838-44bf-8f4f-58650a75a89e">
+          <pubt:Type xmlns:pure="https://pure.elsevier.com/schema/extensions/oai_cerif_openaire" pure:publicationCategory="/dk/atira/pure/researchoutput/category/professional">http://purl.org/coar/resource_type/c_93fc</pubt:Type>
+          <cerif:Language>und</cerif:Language>
+          <cerif:Title xml:lang="und">A Bayesian solution to multi-target tracking problems with mixed labelling</cerif:Title>
+          <cerif:Subtitle xml:lang="und"></cerif:Subtitle>
+          <cerif:PublicationDate>2014-07</cerif:PublicationDate>
+          <cerif:URL>https://research.utwente.nl/en/publications/6b91a1c7-1838-44bf-8f4f-58650a75a89e</cerif:URL>
+          <cerif:Authors>
+            <cerif:Author>
+              <cerif:Person id="671ece5e-f8ac-44e9-86d9-1f29a7a07e0f">
+                <cerif:PersonName>
+                  <cerif:FamilyNames>Aoki</cerif:FamilyNames>
+                  <cerif:FirstNames>E.H.</cerif:FirstNames>
+                </cerif:PersonName>
+              </cerif:Person>
+            </cerif:Author>
+            <cerif:Author>
+              <cerif:Person id="fd952125-a754-4f90-bd29-839b3b515327">
+                <cerif:PersonName>
+                  <cerif:FamilyNames>Boers</cerif:FamilyNames>
+                  <cerif:FirstNames>Y.</cerif:FirstNames>
+                </cerif:PersonName>
+              </cerif:Person>
+            </cerif:Author>
+            <cerif:Author>
+              <cerif:Person>
+                <cerif:PersonName>
+                  <cerif:FamilyNames>Svensson</cerif:FamilyNames>
+                  <cerif:FirstNames>Lennart</cerif:FirstNames>
+                </cerif:PersonName>
+              </cerif:Person>
+            </cerif:Author>
+            <cerif:Author>
+              <cerif:Person id="43d71d6f-c835-48a6-b34d-aa8f64ab82d2">
+                <cerif:PersonName>
+                  <cerif:FamilyNames>Mandal</cerif:FamilyNames>
+                  <cerif:FirstNames>Pranab K.</cerif:FirstNames>
+                </cerif:PersonName>
+              </cerif:Person>
+            </cerif:Author>
+            <cerif:Author>
+              <cerif:Person id="e2c13cf9-d007-461a-ba7d-fba819091c44">
+                <cerif:PersonName>
+                  <cerif:FamilyNames>Bagchi</cerif:FamilyNames>
+                  <cerif:FirstNames>Arunabha</cerif:FirstNames>
+                </cerif:PersonName>
+              </cerif:Person>
+            </cerif:Author>
+          </cerif:Authors>
+          <cerif:Publishers>
+            <cerif:Publisher>
+              <cerif:OrgUnit>
+                <cerif:Name xml:lang="en">University of Twente</cerif:Name>
+              </cerif:OrgUnit>
+            </cerif:Publisher>
+          </cerif:Publishers>
+          <cerif:Keyword xml:lang="en">Labelling error</cerif:Keyword>
+          <cerif:Keyword xml:lang="en">EWI-24915</cerif:Keyword>
+          <cerif:Keyword xml:lang="en">Multi-target tracking</cerif:Keyword>
+          <cerif:Keyword xml:lang="en">IR-91442</cerif:Keyword>
+          <cerif:Keyword xml:lang="en">METIS-305948</cerif:Keyword>
+          <cerif:Keyword xml:lang="en">Track labelling</cerif:Keyword>
+          <cerif:Keyword xml:lang="en">Sequential Monte Carlo methods</cerif:Keyword>
+          <cerif:Abstract xml:lang="en">In Multi-Target Tracking (MTT), the problem of assigning labels to tracks (track labelling) is vastly covered in literature and has been previously formulated using Bayesian recursion. However, the existing literature lacks an appropriate measure of uncertainty related to the assigned labels which has sound mathematical basis and clear practical meaning (to the user). This is especially important in a situation where targets move in close proximity with each other and thereafter separate again. Because, in such a situation it is well-known that there will be confusion on target identities, also known as “mixed labelling‿. In this paper, we provide a mathematical characterization of the labelling uncertainties present in Bayesian multi-target tracking and labelling (MTTL) problems and define measures of labelling uncertainties with clear physical interpretation. The introduced uncertainty measures can be used to find the optimal track label assignment, and evaluate track labelling performance. We also analyze in details the mixed labelling phenomenon in the presence of two targets. In addition, we propose a new Sequential Monte Carlo (SMC) algorithm, the Labelling Uncertainty Aware Particle Filter (LUA-PF), for the multi target tracking and labelling problem that can provide good estimates of the uncertainty measures. We validate this using simulation and show that the proposed method performs much better when compared with the performance of the SIR multi-target SMC filter.</cerif:Abstract>
+          <cerif:Status scheme="/dk/atira/pure/researchoutput/status">published</cerif:Status>
+          <ar:Access>http://purl.org/coar/access_right/c_14cb</ar:Access>
+        </cerif:Publication>
+      </metadata>
+    </record>
+    
+    <resumptionToken cursor="100" completeListSize="168494">oai_cerif_openaire/168494/583623334/200/0/5092772/openaire_cris_publications/x/x</resumptionToken>
+  </ListRecords>
+</OAI-PMH>
