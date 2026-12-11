@@ -528,6 +528,42 @@ def _records(payload: Any) -> list[Any]:
     return []
 
 
+#: Scholix query parameters keyed by their ``ScholixFilters`` field name.
+#: Dict filters may spell a criterion either way; serialization maps the
+#: snake_case field names onto the camelCase query parameters the model
+#: aliases already use.
+_SCHOLIX_PARAM_ALIASES: dict[str, str] = {
+    name: field.alias or name for name, field in ScholixFilters.model_fields.items()
+}
+
+#: The pid parameters Scholexplorer matches as literal strings.
+_SCHOLIX_PID_PARAMS = ("sourcePid", "targetPid")
+
+
+def _rename_scholix_keys(filters: Mapping[str, Any]) -> dict[str, Any]:
+    """Map snake_case :class:`ScholixFilters` field names onto the wire names.
+
+    Unknown keys pass through untouched. When a key is present in both
+    spellings the wire name wins and the field-name entry is dropped, so no
+    criterion silently travels under a name the route ignores.
+    """
+    renamed = dict(filters)
+    for name, alias in _SCHOLIX_PARAM_ALIASES.items():
+        if name == alias or name not in renamed:
+            continue
+        value = renamed.pop(name)
+        if alias not in renamed:
+            renamed[alias] = value
+    return renamed
+
+
+def _normalize_pid_value(value: Any) -> Any:
+    """Strip resolver prefixes from one DOI-shaped pid, keep everything else."""
+    if isinstance(value, str) and is_doi(value):
+        return normalize_doi(value)
+    return value
+
+
 class _ScholixLinks(Resource[ScholixRelationship]):
     """One version of the Scholexplorer ``Links`` endpoint."""
 
@@ -537,20 +573,34 @@ class _ScholixLinks(Resource[ScholixRelationship]):
 
     def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
-    ) -> dict[str, str]:
-        """Serialize filters and normalize DOI-shaped ``sourcePid``/``targetPid``.
+    ) -> dict[str, Any]:
+        """Serialize filters; normalize and repeat DOI-shaped pid values.
 
         Scholexplorer matches PIDs as literal strings, so a DOI resolver URL
-        or ``doi:`` prefix matches nothing. Model filters arrive here already
-        dumped by alias and dict filters use the same camelCase keys, so both
-        input forms normalize in this one place. Non-DOI pids (PMIDs,
-        handles, other URLs) pass through unchanged.
+        or ``doi:`` prefix matches nothing: every element of ``sourcePid`` and
+        ``targetPid`` normalizes here, before any joining, so resolver URLs in
+        a list value cannot sneak through. A sequence value sends one
+        parameter per element (repeated ``targetPid=...``), matching the
+        repeated-parameter form the rest of the route uses. Model filters
+        arrive dumped by alias; dict filters may spell known criteria with
+        either the model's field names or the wire names. Non-DOI pids
+        (PMIDs, handles, other URLs) pass through unchanged.
         """
-        params = super()._build_filter_params(filters)
-        for key in ("sourcePid", "targetPid"):
+        prepared: BaseModel | Mapping[str, Any] | None = filters
+        if isinstance(prepared, Mapping):
+            prepared = _rename_scholix_keys(prepared)
+        params: dict[str, Any] = super()._build_filter_params(prepared)
+        for key in _SCHOLIX_PID_PARAMS:
             value = params.get(key)
-            if value is not None and is_doi(value):
-                params[key] = normalize_doi(value)
+            if value is None:
+                continue
+            raw = prepared.get(key) if isinstance(prepared, Mapping) else None
+            if isinstance(raw, Sequence) and not isinstance(raw, str | bytes):
+                params[key] = [
+                    _normalize_pid_value(item) for item in raw if item is not None
+                ]
+            else:
+                params[key] = _normalize_pid_value(value)
         return params
 
 
@@ -615,7 +665,9 @@ class ScholixResource:
             return False
         if isinstance(filters, ScholixFilters):
             return filters.link_provider is not None
-        return filters.get("linkProvider") is not None
+        return any(
+            filters.get(key) is not None for key in ("linkProvider", "link_provider")
+        )
 
     def _select_target(
         self, filters: ScholixFilters | Mapping[str, Any] | None

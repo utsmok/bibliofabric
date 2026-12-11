@@ -33,7 +33,7 @@ for project in page.results:
   corda_____he::a4d55894818476b03fbeb92fa10feed5 | QNattyNet | Quantum-Native Communication Networks: from Quantum Message to Quantum Functioning
 ```
 
-The `funder` filter matches the full grant id form and returns no rows for `EC`; `funding_funder_shortname` (wire name `funding.funder.shortname`) matches the short name, so use it for the European Commission. Filter fields live in `ProjectsFilters` (`funding_funder_shortname`, `funding_stream_id`, `country`, `start_year`, `organization_id`, and more); unknown fields are rejected by pydantic. The API renamed its filter and sort fields on 2026-12-09, and the model names follow its `<endpoint>?filter=help` lists.
+The `funder` filter matches the full grant id form and returns no rows for `EC`; `funding_funder_shortname` (wire name `funding.funder.shortname`) matches the short name, so use it for the European Commission. Filter fields live in `ProjectsFilters` (`funding_funder_shortname`, `funding_stream_id`, `country`, `start_year`, `organization_id`, and more); unknown fields pass through into the `filter` expression, so a filter the API adds later keeps working. The API renamed its filter and sort fields on 2026-12-09, and the model names follow its `<endpoint>?filter=help` lists.
 
 ## Sort projects
 

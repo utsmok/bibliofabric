@@ -21,7 +21,7 @@ class V3AwardFilters(BaseModel):
     criteria combine with AND.
     """
 
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     status: list[str] | None = None
     amount: list[str] | None = None
@@ -36,7 +36,7 @@ class V3AwardFilters(BaseModel):
 class V3OrganisationFilters(BaseModel):
     """Filters for an organisation search: the lead organisation UK region."""
 
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     region: list[str] | None = None
 
@@ -50,7 +50,7 @@ class V3OutcomeFilters(BaseModel):
     OR; separate criteria combine with AND.
     """
 
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     outcome_type: list[str] | None = Field(None, alias="outcometype")
     funder: list[str] | None = None

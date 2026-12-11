@@ -2,13 +2,12 @@
 """Clients for person search and the per-person sub-routes."""
 
 from collections.abc import Sequence
-from urllib.parse import quote
 
 from bibliofabric import OnError, ValidationError
 from bibliofabric.paging import Page
 
 from ..models.records import Organisation, Person, Project
-from .resources import UKRIGTR_DIALECT, UkriGtrSyncResource, sub_page
+from .resources import UKRIGTR_DIALECT, UkriGtrSyncResource, _quoted_id, sub_page
 
 _ON_ERROR_DEFAULT: OnError = "raise"
 
@@ -35,7 +34,7 @@ class PersonsSyncResource(UkriGtrSyncResource[Person]):
         """Fetch one page of the projects of a person."""
         return sub_page(
             self._client,
-            f"persons/{quote(str(id), safe='')}/projects",
+            f"persons/{_quoted_id(id)}/projects",
             Project,
             query=query,
             sort=sort,
@@ -61,7 +60,7 @@ class PersonsSyncResource(UkriGtrSyncResource[Person]):
         """Fetch one page of the organisations of a person."""
         return sub_page(
             self._client,
-            f"persons/{quote(str(id), safe='')}/organisations",
+            f"persons/{_quoted_id(id)}/organisations",
             Organisation,
             query=query,
             sort=sort,

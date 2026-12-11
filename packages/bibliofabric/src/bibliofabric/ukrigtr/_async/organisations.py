@@ -1,13 +1,12 @@
 """Clients for organisation search and the per-organisation sub-routes."""
 
 from collections.abc import Sequence
-from urllib.parse import quote
 
 from bibliofabric import OnError, ValidationError
 from bibliofabric.paging import Page
 
 from ..models.records import Fund, Organisation, Person, Project
-from .resources import UKRIGTR_DIALECT, UkriGtrResource, sub_page
+from .resources import UKRIGTR_DIALECT, UkriGtrResource, _quoted_id, sub_page
 
 _ON_ERROR_DEFAULT: OnError = "raise"
 
@@ -34,7 +33,7 @@ class OrganisationsResource(UkriGtrResource[Organisation]):
         """Fetch one page of the fund records of an organisation."""
         return await sub_page(
             self._client,
-            f"organisations/{quote(str(id), safe='')}/funds",
+            f"organisations/{_quoted_id(id)}/funds",
             Fund,
             query=query,
             sort=sort,
@@ -60,7 +59,7 @@ class OrganisationsResource(UkriGtrResource[Organisation]):
         """Fetch one page of the person records of an organisation."""
         return await sub_page(
             self._client,
-            f"organisations/{quote(str(id), safe='')}/persons",
+            f"organisations/{_quoted_id(id)}/persons",
             Person,
             query=query,
             sort=sort,
@@ -86,7 +85,7 @@ class OrganisationsResource(UkriGtrResource[Organisation]):
         """Fetch one page of the projects of an organisation."""
         return await sub_page(
             self._client,
-            f"organisations/{quote(str(id), safe='')}/projects",
+            f"organisations/{_quoted_id(id)}/projects",
             Project,
             query=query,
             sort=sort,

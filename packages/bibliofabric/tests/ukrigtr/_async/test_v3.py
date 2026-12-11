@@ -90,6 +90,13 @@ async def test_filters_serialize_as_repeated_parameters(httpx_mock, client):
     assert params["person"] == PERSON_ID
 
 
+async def test_unknown_filter_keys_pass_through_as_parameters(httpx_mock, client):
+    filters = V3AwardFilters.model_validate({"brand_new_facet": "bbsrc"})
+    httpx_mock.add_response(json=v3_body("v3_awards.json"))
+    await client.v3.awards.search(filters=filters)
+    assert httpx_mock.get_requests()[0].url.params["brand_new_facet"] == "bbsrc"
+
+
 async def test_awards_by_person_filter_carry_entity_links(httpx_mock, client):
     httpx_mock.add_response(json=v3_body("v3_awards_byperson.json"))
     page = await client.v3.awards.search(filters=V3AwardFilters(person=PERSON_ID))

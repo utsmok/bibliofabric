@@ -95,8 +95,8 @@ Hooks and plumbing stay private. On `Resource` the hooks include
 `_rate_class`, `_on_response`, `_is_retryable`, `_default_headers`, and
 `_unwrapper`, with the constructor keyword `unwrapper=` staying public.
 Client-specific helpers follow the same split: private like
-`CrossrefClient._last_pool`, or a small public read-only property like
-`last_rate_limit_headers` on the OpenAlex and Crossref clients. Public on
+`CrossrefClient._pool`, or a small public read-only property like
+`last_pool` and `last_rate_limit_headers` on the Crossref client. Public on
 clients are `request`, `stream`, `download`, `get_json`, the context
 managers, `settings`, `base_url`, the resource attributes, and real user
 methods such as `rate_limit()` and `autocomplete()`. Resources keep

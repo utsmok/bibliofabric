@@ -170,3 +170,34 @@ async def test_kpi_document(httpx_mock, client):
     kpi = await client.scholix.kpi()
     assert httpx_mock.get_request().url.path == "/kpi/getKPI"
     assert '"links"' in kpi
+
+
+async def test_snake_case_dict_filters_map_to_wire_names(httpx_mock, client):
+    httpx_mock.add_response(**json_response(load("scholix_page.json")))
+    await client.scholix.search(
+        {"source_pid": "https://doi.org/10.1234/x", "link_provider": "DataCite"}
+    )
+    request = httpx_mock.get_request()
+    assert request.url.path == "/v2/Links"
+    params = params_of(request)
+    assert params["linkProvider"] == "DataCite"
+    assert params["sourcePid"] == "10.1234/x"
+    assert "link_provider" not in params
+    assert "source_pid" not in params
+
+
+async def test_list_pid_values_normalize_each_element_and_repeat(httpx_mock, client):
+    httpx_mock.add_response(**json_response(load("scholix_page.json")))
+    await client.scholix.search(
+        {"targetPid": ["https://doi.org/10.1234/a", "doi:10.5678/b"]}
+    )
+    request = httpx_mock.get_request()
+    assert request.url.path == "/v3/Links"
+    assert request.url.params.get_list("targetPid") == ["10.1234/a", "10.5678/b"]
+
+
+async def test_unknown_scholix_filter_keys_pass_through(httpx_mock, client):
+    filters = ScholixFilters.model_validate({"new_upstream_param": "x"})
+    httpx_mock.add_response(**json_response(load("scholix_page.json")))
+    await client.scholix.search(filters)
+    assert params_of(httpx_mock.get_request())["new_upstream_param"] == "x"

@@ -15,7 +15,7 @@ async def main() -> None:
     async with CrossrefClient() as client:
         work = await client.works.get("10.1038/nature12373")
         print(work.doi, work.primary_title)
-        print("pool:", client._last_pool or "unknown")
+        print("pool:", client.last_pool or "unknown")
 
         page = await client.works.search(
             WorksFilters(type="journal-article", has_abstract=True),

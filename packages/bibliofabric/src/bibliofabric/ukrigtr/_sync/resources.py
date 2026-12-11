@@ -3,6 +3,7 @@
 
 from collections.abc import Mapping, Sequence
 from typing import Any
+from urllib.parse import quote
 
 from pydantic import BaseModel
 
@@ -79,6 +80,19 @@ class UkriGtrSyncResource[E: BaseModel](SyncResource[E]):
 __all__ = ["UKRIGTR_API_BASE_URL", "UKRIGTR_DIALECT", "UkriGtrSyncResource", "sub_page"]
 
 
+def _quoted_id(id: str) -> str:
+    """Quote one sub-route id; a blank id raises ``ConfigurationError``.
+
+    Every sub-route builds its path through this helper, so the id is
+    validated where the path is built and a blank id can never reach the
+    wire as an empty path segment.
+    """
+    stripped = str(id).strip()
+    if not stripped:
+        raise ConfigurationError("Sub-route id must be a non-empty string.")
+    return quote(stripped, safe="")
+
+
 def sub_page[E: BaseModel](
     client: BaseApiSyncClient,
     path: str,
@@ -93,9 +107,10 @@ def sub_page[E: BaseModel](
     params: Mapping[str, Any] | None,
     unwrapper: Any = None,
 ) -> Page[E]:
-    """Fetch one page of a sub-route (``projects/{id}/persons`` and friends)."""
-    if "//" in path:
-        raise ConfigurationError("Sub-route id must be a non-empty string.")
+    """Fetch one page of a sub-route (``projects/{id}/persons`` and friends).
+
+    The path arrives already quoted and validated by ``_quoted_id``.
+    """
     resource: UkriGtrSyncResource[E] = _BoundListResource(
         client, path, model, unwrapper=unwrapper
     )

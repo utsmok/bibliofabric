@@ -1,26 +1,17 @@
 """Clients for project search and the per-project sub-routes."""
 
 from collections.abc import Sequence
-from urllib.parse import quote
 
 from bibliofabric import OnError, ValidationError
-from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 
 from ..models.outcome import Outcome
 from ..models.records import Fund, Organisation, Person, Project
 from ..unwrapper import GtrOutcomesUnwrapper
-from .resources import UKRIGTR_DIALECT, UkriGtrResource, sub_page
+from .resources import UKRIGTR_DIALECT, UkriGtrResource, _quoted_id, sub_page
 
 _ON_ERROR_DEFAULT: OnError = "raise"
 _OUTCOMES_UNWRAPPER = GtrOutcomesUnwrapper()
-
-
-def _quoted(id: str) -> str:
-    stripped = str(id).strip()
-    if not stripped:
-        raise ConfigurationError("Sub-route id must be a non-empty string.")
-    return quote(stripped, safe="")
 
 
 class ProjectsResource(UkriGtrResource[Project]):
@@ -45,7 +36,7 @@ class ProjectsResource(UkriGtrResource[Project]):
         """Fetch one page of the fund records of a project."""
         return await sub_page(
             self._client,
-            f"projects/{_quoted(id)}/funds",
+            f"projects/{_quoted_id(id)}/funds",
             Fund,
             query=query,
             sort=sort,
@@ -71,7 +62,7 @@ class ProjectsResource(UkriGtrResource[Project]):
         """Fetch one page of the person records of a project."""
         return await sub_page(
             self._client,
-            f"projects/{_quoted(id)}/persons",
+            f"projects/{_quoted_id(id)}/persons",
             Person,
             query=query,
             sort=sort,
@@ -97,7 +88,7 @@ class ProjectsResource(UkriGtrResource[Project]):
         """Fetch one page of the organisation records of a project."""
         return await sub_page(
             self._client,
-            f"projects/{_quoted(id)}/organisations",
+            f"projects/{_quoted_id(id)}/organisations",
             Organisation,
             query=query,
             sort=sort,
@@ -125,7 +116,7 @@ class ProjectsResource(UkriGtrResource[Project]):
         """
         return await sub_page(
             self._client,
-            f"projects/{_quoted(id)}/outcomes",
+            f"projects/{_quoted_id(id)}/outcomes",
             Outcome,
             query=None,
             sort=None,

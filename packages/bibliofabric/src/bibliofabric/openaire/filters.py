@@ -96,9 +96,14 @@ def encode_filter_mapping(items: Mapping[str, Any]) -> str:
 
 
 class GraphFilters(BaseModel):
-    """Base class for V4 entity filter models."""
+    """Base class for V4 entity filter models.
 
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    Unknown extra keys serialize into the ``filter`` expression under the
+    name they were given, so a filter the API introduces later keeps working
+    before the model learns it.
+    """
+
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     def to_expression(self) -> str:
         """Dump the set fields into one V4 ``filter`` expression."""
@@ -316,10 +321,11 @@ class LinksFilters(BaseModel):
     """Query parameters for the Graph ``/v3/research-products/links`` route.
 
     This route takes individual parameters (not the V4 filter expression), so
-    each attribute maps to one query parameter.
+    each attribute maps to one query parameter. Unknown extra keys pass
+    through as query parameters under the name they were given.
     """
 
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     source_pid: str | None = Field(
         default=None,
@@ -363,10 +369,11 @@ class ScholixFilters(BaseModel):
     queries carrying ``link_provider`` are routed to V2 automatically.
     ``from_date``/``to_date`` are rejected by :class:`ScholixResource` with
     :class:`ConfigurationError` because V3 returns zero rows for them and V2
-    silently ignores them (see ``docs/openaire/quirks.md``).
+    silently ignores them (see ``docs/openaire/quirks.md``). Unknown extra
+    keys pass through as query parameters under the name they were given.
     """
 
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     source_pid: str | None = Field(default=None, alias="sourcePid")
     target_pid: str | None = Field(default=None, alias="targetPid")

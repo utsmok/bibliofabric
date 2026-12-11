@@ -108,7 +108,7 @@ class CrossrefClient(BaseApiClient):
         self._rate_headers: dict[str, str] = {}
 
     @property
-    def _last_pool(self) -> str | None:
+    def last_pool(self) -> str | None:
         """The ``x-api-pool`` header value from the most recent response, if any."""
         return self._pool
 

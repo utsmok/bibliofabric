@@ -25,14 +25,17 @@ from bibliofabric.exceptions import APIError
 from bibliofabric.unwrap import ResponseUnwrapper
 
 
-def _envelope_int(message: dict[str, Any], key: str) -> int | None:
+def _envelope_int(
+    message: dict[str, Any], key: str, *, source: str = "/beta/datacitations"
+) -> int | None:
     """Read an integer field of ``message`` strictly.
 
     The beta route has sent booleans and non-numeric strings in its envelope;
     anything that is not an ``int`` or a digit string raises
     :class:`bibliofabric.APIError` with the envelope attached instead of
-    coercing the value. The core's unwrap context attaches the request and
-    response of the call that produced the payload.
+    coercing the value. ``source`` names the route in the error message. The
+    core's unwrap context attaches the request and response of the call that
+    produced the payload.
     """
     value = message.get(key)
     if value is None:
@@ -41,7 +44,7 @@ def _envelope_int(message: dict[str, Any], key: str) -> int | None:
     is_digit_str = isinstance(value, str) and value.isdecimal()
     if not (is_int or is_digit_str):
         raise APIError(
-            f"Crossref /beta/datacitations sent a non-integer {key!r}: {value!r}.",
+            f"Crossref {source} sent a non-integer {key!r}: {value!r}.",
             body=message,
         )
     return int(value)
@@ -65,9 +68,13 @@ class CrossrefUnwrapper(ResponseUnwrapper):
         return self._message(body)
 
     def total(self, body: Any) -> int | None:
-        """Extract the total count from ``message.total-results``."""
-        total = self._message(body).get("total-results")
-        return int(total) if total is not None else None
+        """Extract the total count from ``message.total-results``.
+
+        Strict like the beta envelope reader: a boolean or a non-numeric
+        string raises :class:`bibliofabric.APIError` instead of coercing, so
+        a malformed total cannot silently miscount pages.
+        """
+        return _envelope_int(self._message(body), "total-results", source="REST API")
 
     def next_cursor(self, body: Any) -> str | None:
         """Extract the next cursor from ``message.next-cursor``."""

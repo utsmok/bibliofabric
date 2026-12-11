@@ -657,12 +657,20 @@ async def test_batch_get_by_doi_normalizes_keys(client, httpx_mock):
     assert params["filter"] == "doi:10.1234/abc|10.5678/def"
 
 
-async def test_citing_filters_by_cites(client, httpx_mock):
+async def test_citing_rejects_a_caller_cites_filter(client, httpx_mock):
+    """citing() derives ``cites`` from work_id; a caller cites filter raises."""
+    for filters in ({"cites": "W_IGNORED"}, WorksFilters(cites="W_IGNORED")):
+        with pytest.raises(ConfigurationError, match="not both"):
+            await client.works.citing("W2741809807", limit=5, filters=filters)
+    assert httpx_mock.get_requests() == []
+
+
+async def test_citing_merges_other_filters_with_cites(client, httpx_mock):
     httpx_mock.add_response(json=envelope([entity("W9")]))
     citing = await client.works.citing(
         "W2741809807",
         limit=5,
-        filters={"cites": "W_IGNORED", "is_oa": True, "language": None},
+        filters={"is_oa": True, "language": None},
     )
     assert len(citing) == 1
     params = last_params(httpx_mock)

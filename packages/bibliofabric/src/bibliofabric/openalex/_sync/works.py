@@ -256,9 +256,16 @@ class WorksSyncResource(OpenAlexSyncResource[Work]):
         Streams cursor pages until ``limit`` records are collected or the
         upstream cursor runs out, so the count of citing works may exceed
         the 10,000-entry offset window. ``filters``, ``sort``, ``select``,
-        and ``page_size`` mirror :meth:`search`.
+        and ``page_size`` mirror :meth:`search`; a ``cites`` criterion in
+        ``filters`` raises :class:`ConfigurationError`, because ``citing()``
+        derives ``cites`` from ``work_id``.
         """
         merged = _dump_filters(filters)
+        if "cites" in merged:
+            raise ConfigurationError(
+                "Pass filters['cites'] or work_id, not both; citing() derives "
+                "'cites' from work_id."
+            )
         merged["cites"] = self._normalize_id(work_id)
         return self.collect(
             merged, sort=sort, select=select, limit=limit, page_size=page_size

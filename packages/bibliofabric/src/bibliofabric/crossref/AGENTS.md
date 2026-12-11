@@ -13,7 +13,7 @@ CrossrefClient (_async/client.py, extends bibliofabric.BaseApiClient)
  │   (mailto is always propagated into settings so User-Agent carries mailto: even with plus_token)
  │   (keyword-only constructor shortcuts: mailto=, plus_token=, auth_strategy=, base_url=, http_client=;
  │    an explicit argument wins over the settings value; a caller-owned http_client stays open on aclose())
- ├─ pool-aware defaults (when rate_limits / max_concurrency / max_requests_per_second unset): Plus 50/50 (10 conc), Polite 10/3 (3 conc), Public 5/1 (1 conc), every pool's `datacitations` class at 3; on_response tracks last_pool & last_rate_limit_headers (including the beta route's singular `x-rate-limit` header)
+ ├─ pool-aware defaults (when rate_limits / max_concurrency / max_requests_per_second unset): Plus 50/50 (10 conc), Polite 10/3 (3 conc), Public 5/1 (1 conc), every pool's `datacitations` class at 3; on_response feeds the public `last_pool` and `last_rate_limit_headers` properties (including the beta route's singular `x-rate-limit` header)
  ├─ CrossrefUnwrapper (unwrapper.py): message / message.items / total-results / next-cursor
  └─ cached_property resources (_async/*.py + generated _sync/*.py), all on CrossrefResource (_async/dialect.py):
      ├─ WorksResource           /works: full list/search/iterate/count/facets/sample/batch
@@ -81,6 +81,9 @@ uv run pytest packages/bibliofabric/tests/crossref
 
 ## Key patterns and conventions
 
+- **Base URL `https://api.crossref.org/v1`.** The beta data-citations route
+  sits beside it at `https://api.crossref.org/beta/datacitations`, relative
+  to the origin, not to `/v1`.
 - **Edit `_async/` only; never hand-edit `_sync/`.** Regenerate sync twins with `uv run python scripts/unasync.py`.
 - **Guards mirror API 400s and 404s.** Parameters or endpoints a route rejects raise `ConfigurationError` client-side; never send known-bad requests.
 - **Models use `extra="allow"`** and tolerant types because the Crossref spec is incomplete and route shapes differ.

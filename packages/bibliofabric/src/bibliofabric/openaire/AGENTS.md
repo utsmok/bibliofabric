@@ -85,6 +85,9 @@ to 10 results, pages there are not pinned, and V3 by-id paths 404 when the
 follows in its section "Conventions every client follows". The rules that
 matter most for openaire, plus the openaire-specific ones:
 
+- Base URLs: Graph `https://api.openaire.eu/graph` and Scholix
+  `https://api.scholexplorer.openaire.eu`; the token endpoint is
+  `https://aai.openaire.eu/auth/realms/openaire/protocol/openid-connect/token`.
 - Sync twins are suffix style (`ScholixSyncResource`, `OpenAireSyncClient`);
   `scripts/unasync.py` derives them, so never edit `_sync/` by hand.
 - Exports: client, sync twin, settings, resource classes and their twins,

@@ -218,11 +218,11 @@ async def test_on_response_tracks_crossref_rate_limit_headers(httpx_mock):
     httpx_mock.add_response(json=EMPTY)
 
     async with CrossrefClient(settings=settings(mailto="tester@example.org")) as client:
-        assert client._last_pool is None
+        assert client.last_pool is None
         assert client.last_rate_limit_headers == {}
 
         await client.works.search()
-        assert client._last_pool == "polite-array"
+        assert client.last_pool == "polite-array"
         assert client.last_rate_limit_headers == {
             "x-api-pool": "polite-array",
             "x-rate-limit-limit": "3",
@@ -236,7 +236,7 @@ async def test_on_response_tracks_crossref_rate_limit_headers(httpx_mock):
         assert client.last_rate_limit_headers["x-api-pool"] == "polite-array"
 
         await client.works.search()
-        assert client._last_pool is None
+        assert client.last_pool is None
         assert client.last_rate_limit_headers == {}
 
 

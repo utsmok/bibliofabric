@@ -148,3 +148,24 @@ async def test_configs_and_outcomes_unsupported_and_guards(client, httpx_mock):
     httpx_mock.add_response(json=envelope("project", []))
     await client.projects.search(page_size=5)
     assert httpx_mock.get_requests()[-1].url.params["s"] == "10"
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda c: c.projects.funds("  "),
+        lambda c: c.projects.persons(""),
+        lambda c: c.projects.organisations("  "),
+        lambda c: c.projects.outcomes(""),
+        lambda c: c.persons.projects("  "),
+        lambda c: c.persons.organisations(""),
+        lambda c: c.organisations.funds("  "),
+        lambda c: c.organisations.persons(""),
+        lambda c: c.organisations.projects("  "),
+    ],
+)
+async def test_blank_sub_route_ids_raise_before_any_request(client, httpx_mock, call):
+    """Every sub-route validates its id where it builds the path."""
+    with pytest.raises(ConfigurationError, match="non-empty"):
+        await call(client)
+    assert httpx_mock.get_requests() == []

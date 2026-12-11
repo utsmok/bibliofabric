@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric import ValidationError
+from bibliofabric import APIError, ValidationError
 from bibliofabric.crossref import WorksFilters
 
 from .conftest import fixture, work, works_envelope
@@ -164,3 +164,20 @@ async def test_validated_parsing_reports_the_model_name(httpx_mock, client, bad)
     with pytest.raises(ValidationError) as exc_info:
         await client.works.search()
     assert exc_info.value.model_name == "Work"
+
+
+@pytest.mark.parametrize("bad_total", [True, "1.5", "soon"])
+async def test_non_integer_total_results_raise_api_error(httpx_mock, client, bad_total):
+    httpx_mock.add_response(
+        json={"status": "ok", "message": {"items": [], "total-results": bad_total}}
+    )
+    with pytest.raises(APIError, match="non-integer 'total-results'"):
+        await client.works.count()
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_digit_string_total_results_are_accepted(httpx_mock, client):
+    httpx_mock.add_response(
+        json={"status": "ok", "message": {"items": [], "total-results": "42"}}
+    )
+    assert await client.works.count() == 42

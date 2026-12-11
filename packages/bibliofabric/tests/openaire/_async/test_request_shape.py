@@ -138,6 +138,13 @@ async def test_empty_filter_model_and_empty_list_omitted(httpx_mock, client):
         assert "filter" not in params_of(req)
 
 
+async def test_unknown_filter_keys_pass_through(httpx_mock, client):
+    filters = ResearchProductsFilters.model_validate({"brand_new_filter": "abc|def"})
+    httpx_mock.add_response(**json_response(load("rp_page.json")))
+    await client.research_products.search(filters)
+    assert params_of(httpx_mock.get_request())["filter"] == "brand_new_filter:abc|def"
+
+
 async def test_filter_or_limit_enforced_client_side(httpx_mock, client):
     too_many = [f"10.1/{i}" for i in range(51)]
     with pytest.raises(ConfigurationError, match="at most 50"):
