@@ -29,9 +29,9 @@ from ..dialect import (
     META_SPARQL_URL,
 )
 from ..ids import (
+    meta_id_chunks,
     normalize_index_id,
     normalize_issn,
-    normalize_meta_ids,
     normalize_oci,
     normalize_person_id,
 )
@@ -410,13 +410,18 @@ class MetaResource:
         ``pmid``, and ``pmcid``. A bare DOI or a ``https://doi.org/`` URL
         gains its prefix. Several identifiers are packed into one
         request with the ``__`` separator, and one answer row comes back
-        per identifier found. An unknown identifier contributes no row.
+        per identifier found. An unknown identifier contributes no row. A
+        long list travels as several requests, so the request URLs stay
+        short; the rows come back in request order.
         """
-        path = f"{META_API_PATH}/metadata/{normalize_meta_ids(ids)}"
         params = _row_params(
             require=require, filters=filters, sort=sort, output_format=output_format
         )
-        return await _fetch_rows(self._client, MetadataRecord, path, params)
+        rows: list[MetadataRecord] = []
+        for chunk in meta_id_chunks(ids):
+            path = f"{META_API_PATH}/metadata/{chunk}"
+            rows.extend(await _fetch_rows(self._client, MetadataRecord, path, params))
+        return rows
 
     async def by_author(
         self,

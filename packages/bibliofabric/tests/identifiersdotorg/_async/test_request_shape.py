@@ -130,3 +130,22 @@ async def test_usage_route(client, httpx_mock):
     assert usage.nb_uniq_visitors == 127
     assert usage.nb_visits == 133
     assert str(httpx_mock.get_requests()[0].url).endswith("/statistics/namespace/4dn")
+
+
+async def test_unpaged_full_page_walk_stops_after_one_request(client, httpx_mock):
+    """An unpaged answer that fills one page must end the walk.
+
+    The unpaged registry routes ignore ``page`` and ``size``; asking again
+    returns the identical body, so an unpaged answer of 1000 records (the
+    full page size) used to loop forever.
+    """
+    body = {
+        "_embedded": {
+            "resources": [{"id": i, "providerCode": ""} for i in range(1000)]
+        },
+        "_links": {},
+    }
+    httpx_mock.add_response(json=body)
+    records = await client.resources.by_namespace(28)
+    assert len(records) == 1000
+    assert len(httpx_mock.get_requests()) == 1

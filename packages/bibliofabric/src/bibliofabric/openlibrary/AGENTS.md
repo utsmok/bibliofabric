@@ -23,6 +23,12 @@ Async I/O modules under `_async/` are the single source of truth;
 | `ids.py` | `normalize_olid()` (bare OLID from any spelling) and `normalize_subject_slug()` (lower case, underscores, strips `/subjects/`). |
 | `models/` | Pydantic v2 models (`Work`, `Edition`, `Author`, `Subject`, `SubjectWork`, and parts), `extra="allow"`, SafeStr/SafeList. `common.SafeText` flattens text objects (`{"type": "/type/text", "value": …}`) to strings; `common.KeyList` accepts both `[{"key": …}]` and bare strings. The search documents and the full records share one model per resource (search documents carry an extra field vocabulary, all optional). |
 
+## Conventions
+
+- Base URL `https://openlibrary.org`; the covers builders point at the
+  separate covers host `https://covers.openlibrary.org` and send
+  nothing.
+
 ## Upstream facts
 
 - Search (`/search.json`, `/search/authors.json`, `/search/subjects.json`)

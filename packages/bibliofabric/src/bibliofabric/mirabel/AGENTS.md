@@ -36,7 +36,8 @@ MirabelClient / MirabelSyncClient   # _async/client.py -> _sync/client.py
 - Every answer is bare JSON; no route reports totals, so `count()` is
   `unsupported_operation` everywhere and `Page.total` stays `None`.
 - `/titres` answers 1000 records per call; `iterate()` walks `offset`
-  windows of 1000 until a short or empty page.
+  windows of 1000 until an empty page (the API reports no totals, and the
+  core walk also stops when a page repeats the previous one).
 - Boolean filters serialize as `1`/`0` (`bool_param_style="one_zero"` in
   both dialects; `mes.py` formats its plain parameters through the shared
   `serialize_bool` with the same style).

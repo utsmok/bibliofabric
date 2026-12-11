@@ -45,7 +45,7 @@ class AuthoritiesResource(LobidGndResource[GndResource]):
     def _item_path(self, id: str | int) -> str:
         normalized = self._normalize_id(str(id))
         if not normalized:
-            raise ValueError(f"{type(self).__name__} requires a non-empty id.")
+            raise ConfigurationError(f"{type(self).__name__} requires a non-empty id.")
         return f"{quote(normalized, safe='')}.json"
 
     @override
@@ -136,17 +136,29 @@ class AuthoritiesResource(LobidGndResource[GndResource]):
         query: str | None = None,
         filters: BaseModel | Mapping[str, Any] | None = None,
         params: Mapping[str, Any] | None = None,
+        all_records: bool = False,
     ) -> Path:
         """Stream every matching record as JSON lines into ``dest``.
 
         ``format=jsonl`` answers one JSON-LD record per line and ignores
         ``size``: the response holds the complete result set, so scope the
-        query (for example ``q=type:Country``). Read the file with
-        :func:`bibliofabric.lobidgnd.iter_gnd_jsonl`. The download goes to
-        a temporary file next to ``dest`` that replaces ``dest`` only
-        after the last chunk arrived, so an interrupted download leaves no
-        partial file. The path is returned.
+        query (for example ``q=type:Country``). Without ``query`` (or
+        filters in ``params``) the download would stream the whole GND
+        corpus, so passing ``all_records=True`` is required for that.
+        Read the file with :func:`bibliofabric.lobidgnd.iter_gnd_jsonl`.
+        The download goes to a temporary file next to ``dest`` that
+        replaces ``dest`` only after the last chunk arrived, so an
+        interrupted download leaves no partial file. The path is returned.
+
+        Raises:
+            ConfigurationError: ``query`` is empty and ``all_records`` is
+                not ``True``.
         """
+        if not query and not all_records:
+            raise ConfigurationError(
+                "download_jsonl() without a query streams the whole GND "
+                "corpus; pass query= or all_records=True to confirm."
+            )
         query_params: dict[str, Any] = {"format": "jsonl"}
         query_params.update(self._build_filter_params(filters))
         if query is not None:

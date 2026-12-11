@@ -17,6 +17,12 @@ bibliofabric.arxiv is an async + generated-sync Python client for the arXiv API.
 
 `QueryResource` subclasses `Resource[ArxivEntry]`; because the API answers XML and pages by a `start` offset, it overrides the fetch layer to parse the Atom feed and builds `Page` objects itself. `iterate()` validates entry by entry instead of re-yielding a list, because the generated sync twin would otherwise trip ruff's `UP028`. With `metadataPrefix="oai_dc"` each OAI record also carries the typed `OaiRecord.dublin_core` parse from the shared core; other prefixes stay raw XML.
 
+## Conventions
+
+- Base URL `https://export.arxiv.org/api` for the query route; the
+  OAI-PMH resource is served from the second, fixed host
+  `https://oaipmh.arxiv.org/oai`.
+
 ## Upstream facts
 
 - `/api/query` takes `search_query`, `id_list` (comma-separated), `start`, `max_results`, `sortBy` (`relevance`, `lastUpdatedDate`, `submittedDate`), and `sortOrder` (`ascending`, `descending`).

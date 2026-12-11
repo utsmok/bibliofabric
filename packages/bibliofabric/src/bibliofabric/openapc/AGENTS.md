@@ -39,6 +39,12 @@ of `scripts/unasync.py`, like `BaseApiClient`.
 | `models/` | `OpenapcRelease` (record id, version, date, file key) and `OpenapcReleaseFile`; `from_zenodo` maps a `ZenodoRecord`. Pure, shared by both variants. |
 | `unwrapper.py`, `filters.py` | Do not exist: no route of this client is searched or unwrapped. |
 
+## Conventions
+
+- The client has no base URL of its own: every call goes through
+  `bibliofabric.zenodo`, whose settings pin `https://zenodo.org/api` and
+  own the pacing, retries, and error mapping.
+
 ## Upstream facts
 
 - Every release so far ships exactly one file: the repository zip

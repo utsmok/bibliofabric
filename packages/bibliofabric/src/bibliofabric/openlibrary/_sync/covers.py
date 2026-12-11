@@ -78,8 +78,10 @@ class CoversSyncResource:
         if isinstance(record, Edition):
             if record.covers:
                 return self.by_cover_id(record.covers[0], size=size, default=default)
-            for isbn in record.isbn_13:
-                return self.by_isbn(isbn, size=size, default=default)
+            if record.isbn_13:
+                return self.by_isbn(record.isbn_13[0], size=size, default=default)
+            if record.isbn_10:
+                return self.by_isbn(record.isbn_10[0], size=size, default=default)
         raise ConfigurationError(
             f"{type(record).__name__} carries no cover id or ISBN to build a cover URL from."
         )

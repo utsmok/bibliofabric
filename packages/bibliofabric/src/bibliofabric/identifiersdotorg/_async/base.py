@@ -89,8 +89,11 @@ class IdorgResource[E: BaseModel](Resource[E]):
         *,
         on_error: Literal["raise", "skip"],
         failures: list[ValidationError] | None,
-    ) -> tuple[Page[E], int]:
-        """Fetch one ``search/...`` route and return ``(page, raw_count)``."""
+    ) -> tuple[Page[E], int, bool]:
+        """Fetch one ``search/...`` route and return ``(page, raw_count, paged)``.
+
+        ``paged`` reports whether the body carried a HAL ``page`` block.
+        """
         response = await self._client.request(
             "GET", f"{self.path}/{route}", params=dict(query_params) or None
         )
@@ -106,7 +109,8 @@ class IdorgResource[E: BaseModel](Resource[E]):
             )
             total = self._unwrapper.total(body)
             meta = self._unwrapper.meta(body)
-        return Page(results=results, total=total, meta=meta), len(raw_records)
+            paged = isinstance(body, dict) and isinstance(body.get("page"), dict)
+        return Page(results=results, total=total, meta=meta), len(raw_records), paged
 
     async def _fetch_search_route(
         self,
@@ -122,7 +126,7 @@ class IdorgResource[E: BaseModel](Resource[E]):
         block) and some unpaged; both shapes read through the same
         unwrapper, and an unpaged answer reports ``total=None``.
         """
-        page, _ = await self._fetch_search_route_raw(
+        page, _, _ = await self._fetch_search_route_raw(
             route, query_params, on_error=on_error, failures=failures
         )
         return page
@@ -141,14 +145,15 @@ class IdorgResource[E: BaseModel](Resource[E]):
         The registry caps one page at :data:`REGISTRY_MAX_PAGE_SIZE`
         records, which covers most routes in a single request; the loop
         keeps asking until the reported total or an empty page ends it.
-        An unpaged answer (no ``page`` block) ends the walk as soon as a
-        page carries fewer records than one full page.
+        An unpaged answer (no ``page`` block) ends the walk after one
+        request: the route ignores paging parameters, so asking again
+        would return the same records forever.
         """
         records: list[E] = []
         seen_raw = 0
         page = self.dialect.page_start
         while True:
-            results, raw_count = await self._fetch_search_route_raw(
+            results, raw_count, paged = await self._fetch_search_route_raw(
                 route,
                 self._search_params_for(
                     route_params,
@@ -161,6 +166,8 @@ class IdorgResource[E: BaseModel](Resource[E]):
             )
             records.extend(results)
             seen_raw += raw_count
+            if not paged:
+                return records
             full_page = raw_count >= self.dialect.max_page_size
             done = (
                 raw_count == 0

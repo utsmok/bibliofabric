@@ -3,6 +3,7 @@
 import pytest
 from pydantic import ValidationError as PydanticValidationError
 
+from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.openlibrary import (
     Author,
     Edition,
@@ -92,7 +93,7 @@ def test_normalize_olid_accepts_three_spellings():
     assert normalize_olid("/works/OL45804W") == "OL45804W"
     assert normalize_olid("https://openlibrary.org/works/OL45804W") == "OL45804W"
     assert normalize_olid("/authors/OL31353A") == "OL31353A"
-    with pytest.raises(ValueError):
+    with pytest.raises(ConfigurationError):
         normalize_olid("not-an-olid")
 
 

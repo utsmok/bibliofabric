@@ -21,6 +21,7 @@ from bibliofabric.filters import serialize_bool
 from ..config import MirabelSettings
 from ..dialect import MIRABEL_DIALECT
 from ..models import Acces, AccesChanges, Titre
+from .resources import _array_records
 
 if TYPE_CHECKING:
     from .client import MirabelSyncClient
@@ -144,12 +145,11 @@ class MesSyncResource:
         """Fetch one partner list and validate every record into ``model``."""
         response = self._client.request("GET", path, params=params)
         body = self._client._parse_body(response)
-        request = attached_request(response)
-        records = body if isinstance(body, list) else []
         return [
-            validate_model(model, record, request=request, response=response)
-            for record in records
-            if isinstance(record, dict)
+            validate_model(
+                model, record, request=attached_request(response), response=response
+            )
+            for record in _array_records(response, body)
         ]
 
 

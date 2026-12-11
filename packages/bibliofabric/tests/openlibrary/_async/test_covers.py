@@ -78,3 +78,12 @@ async def test_download_raises_not_found_without_placeholder(
             "https://covers.openlibrary.org/b/isbn/978000000000X-M.jpg?default=false",
             tmp_path / "missing.jpg",
         )
+
+
+def test_cover_url_falls_back_to_the_isbn_10(client):
+    """An edition with only an ISBN-10 still builds a cover URL."""
+    edition = Edition.model_validate({"isbn_10": ["0451524934"]})
+    assert (
+        client.covers.cover_url(edition)
+        == "https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg?default=false"
+    )

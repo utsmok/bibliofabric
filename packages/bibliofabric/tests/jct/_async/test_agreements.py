@@ -9,6 +9,7 @@ import pytest
 
 from bibliofabric import ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.jct import AgreementIndexEntry, JctClient
+from bibliofabric.jct.dialect import JCT_INDEX_URL
 
 from ..conftest import REDIRECT_HOST, load_bytes
 
@@ -125,3 +126,29 @@ async def test_a_404_index_raises_not_found(client, httpx_mock):
     httpx_mock.add_response(status_code=404, text="Not Found")
     with pytest.raises(NotFoundError):
         await client.agreements.list()
+
+
+async def test_fetch_returns_the_bytes_and_the_rows(client, httpx_mock):
+    """fetch() serves both halves of the index from one request."""
+    register_redirect(httpx_mock, INDEX)
+    index = await client.agreements.fetch()
+    assert index.url == JCT_INDEX_URL
+    assert len(index.rows) == 4
+    assert index.rows[1].relationship == "Hybrid & OA"
+
+
+async def test_fetch_content_matches_the_registered_body(client, httpx_mock):
+    register_redirect(httpx_mock, INDEX)
+    index = await client.agreements.fetch()
+    assert index.content == INDEX
+    first, second = httpx_mock.get_requests()
+    assert first.url.host == "docs.google.com"
+    assert second.url.host == "fixtures.googleusercontent.com"
+
+
+async def test_list_reads_the_rows_of_fetch(client, httpx_mock):
+    register_redirect(httpx_mock, INDEX)
+    entries = await client.agreements.list()
+    register_redirect(httpx_mock, INDEX)
+    index = await client.agreements.fetch()
+    assert index.rows == entries

@@ -179,3 +179,35 @@ def test_unwrapper_next_cursor_respects_has_next_page():
         )
         == "cursor-1"
     )
+
+
+async def test_a_query_over_the_upstream_cap_raises_without_a_request(
+    client, httpx_mock
+):
+    """The 200-character q cap is enforced before the request goes out."""
+    with pytest.raises(ConfigurationError, match="200"):
+        await client.raids.search(query="x" * 201)
+    with pytest.raises(ConfigurationError, match="200"):
+        [r async for r in client.raids.iterate(query="x" * 201)]
+    assert httpx_mock.get_requests() == []
+
+
+async def test_first_with_a_sync_window_returns_the_first_raid(client, httpx_mock):
+    """`first()` keeps the sync-window overrides of `search()`."""
+    httpx_mock.add_response(json=load_fixture("search_page.json"))
+    raid = await client.raids.first(updated_since="1790000000")
+    assert raid is not None
+    assert last_query(httpx_mock)["updatedSince"] == "1790000000"
+
+
+async def test_first_returns_a_record_from_a_last_page(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("search_page2.json"))
+    raid = await client.raids.first(created_since="2026-11-30")
+    assert raid is not None
+    assert last_query(httpx_mock)["createdSince"] == "2026-11-30"
+
+
+async def test_first_returns_none_when_nothing_matches(client, httpx_mock):
+    httpx_mock.add_response(json={"raids": [], "totalCount": 0, "pageInfo": {}})
+    assert await client.raids.first(query="coral") is None
+    assert last_query(httpx_mock)["q"] == "coral"

@@ -101,3 +101,28 @@ async def test_iter_gnd_jsonl_rejects_broken_lines(tmp_path):
     with pytest.raises(Exception) as error:
         list(iter_gnd_jsonl(bad))
     assert "not valid JSON" in str(error.value)
+
+
+async def test_download_jsonl_without_a_query_raises(client, tmp_path):
+    """The no-query download would stream the whole GND corpus."""
+    with pytest.raises(ConfigurationError, match="all_records=True"):
+        await client.authorities.download_jsonl(tmp_path / "all.jsonl")
+
+
+async def test_download_jsonl_all_records_needs_no_query(tmp_path, httpx_mock, client):
+    httpx_mock.add_response(
+        text="", headers={"content-type": "application/x-jsonlines"}
+    )
+    result = await client.authorities.download_jsonl(
+        tmp_path / "all.jsonl", all_records=True
+    )
+    request = httpx_mock.get_requests()[0]
+    assert request.url.params["format"] == "jsonl"
+    assert "q" not in request.url.params
+    assert result == tmp_path / "all.jsonl"
+
+
+async def test_an_empty_id_raises_configuration_error(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="non-empty id"):
+        await client.authorities.get("")
+    assert httpx_mock.get_requests() == []

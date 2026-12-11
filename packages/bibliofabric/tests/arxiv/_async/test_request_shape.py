@@ -225,3 +225,14 @@ def test_validation_skip_records_failures(client):
         )
     assert excinfo.value.response is response
     assert excinfo.value.request is None  # the response is detached
+
+
+async def test_exists_looks_the_id_up_through_search(client, httpx_mock):
+    """`exists()` is the documented `search(ids=[id])` override."""
+    httpx_mock.add_response(text=TWO)
+    assert await client.query.exists("1706.03762v7") is True
+    request = httpx_mock.get_requests()[0]
+    assert params(request)["id_list"] == "1706.03762v7"
+    assert params(request)["max_results"] == "1"
+    httpx_mock.add_response(text=feed(total=0))
+    assert await client.query.exists("9999.99999") is False

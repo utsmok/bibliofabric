@@ -1,5 +1,8 @@
 """Pagination: iterate over real-shaped envelopes, no duplicates, limits."""
 
+import copy
+import logging
+
 from bibliofabric.dryad import DryadSearchFilters
 
 from ..conftest import load_fixture
@@ -106,3 +109,20 @@ async def test_browse_page_carries_total_and_meta(client, httpx_mock):
     assert page.results[0].identifier == DOI
     assert page.meta["count"] == BROWSE_PAGE["count"]
     assert page.next_cursor is None
+
+
+async def test_browse_skip_logs_and_records_the_bad_record(client, httpx_mock, caplog):
+    """A skipped record is logged like the core walk does, not dropped silently."""
+    body = copy.deepcopy(BROWSE_PAGE)
+    body["_embedded"]["stash:datasets"].insert(0, {"id": "not-an-int"})
+    httpx_mock.add_response(json=body, headers={"content-type": "application/hal+json"})
+    failures: list = []
+    with caplog.at_level(logging.WARNING):
+        page = await client.datasets.browse(
+            page=1, page_size=2, on_error="skip", failures=failures
+        )
+    assert len(page.results) == 2
+    assert all(record.id is not None for record in page.results)
+    assert len(failures) == 1
+    assert failures[0].model_name == "DryadDataset"
+    assert "Skipping record" in caplog.text

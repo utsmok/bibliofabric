@@ -5,11 +5,13 @@ from xml.etree import ElementTree
 
 import pytest
 
+from bibliofabric.exceptions import APIError
 from bibliofabric.re3data import Re3dataFilters, Repository, RepositorySummary
 from bibliofabric.re3data.record import (
     parse_repository,
     parse_repository_list,
 )
+from bibliofabric.re3data.unwrapper import Re3dataUnwrapper
 
 from .conftest import DETAIL_XML, LIST_XML, MINIMAL_XML
 
@@ -150,3 +152,23 @@ class TestFilters:
         filters = Re3dataFilters(countries="NZL", subjects=["1", "2"])
         dumped = filters.model_dump(exclude_none=True, by_alias=True)
         assert dumped == {"countries": "NZL", "subjects": ["1", "2"]}
+
+
+def test_unwrapper_raises_for_a_wrong_shaped_body():
+    """A broken answer must not read as a search without matches."""
+    unwrapper = Re3dataUnwrapper()
+    with pytest.raises(APIError, match="repositories document"):
+        unwrapper.results({"no": "repositories key"})
+    with pytest.raises(APIError, match="not a record"):
+        unwrapper.results({"repositories": [{"r3d:identifier": "1"}, "junk"]})
+    with pytest.raises(APIError, match="repository record"):
+        unwrapper.item("not xml at all")
+
+
+def test_unwrapper_reads_the_detail_body_and_one_entry_lists():
+    unwrapper = Re3dataUnwrapper()
+    root = ElementTree.fromstring(DETAIL_XML)
+    detail = parse_repository(root)
+    assert unwrapper.item(detail) == detail
+    listing = parse_repository_list(ElementTree.fromstring(LIST_XML))
+    assert unwrapper.item(listing) == listing["repositories"][0]

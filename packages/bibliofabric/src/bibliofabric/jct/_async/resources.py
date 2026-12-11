@@ -11,7 +11,12 @@ from pathlib import Path
 from bibliofabric import BaseApiClient, ConfigurationError, attached_request
 
 from ..dialect import JCT_INDEX_URL
-from ..models import AgreementIndexEntry, AgreementSheet, AgreementSheetRow
+from ..models import (
+    AgreementIndex,
+    AgreementIndexEntry,
+    AgreementSheet,
+    AgreementSheetRow,
+)
 from ..sheet_csv import iter_index_rows, iter_sheet_rows
 
 #: Headers for the CSV reads; Google answers ``text/csv`` on the
@@ -45,16 +50,17 @@ class AgreementsResource:
         """Build the agreements client over an owning :class:`JctClient`."""
         self._client = client
 
-    async def list(self) -> list[AgreementIndexEntry]:
-        """Fetch the index and return one validated entry per row.
+    async def fetch(self) -> AgreementIndex:
+        """Fetch the index: the raw bytes plus the validated rows.
 
-        The index is about 600 rows and 130 KB, small enough to return
-        as a list. Rows appear in the order of the sheet.
+        One request serves both halves: ``content`` is the exact response
+        body for landing, ``rows`` the validated entries. :meth:`list`
+        reads its rows from here.
         """
         response = await self._client.request(
             "GET", JCT_INDEX_URL, headers=_CSV_HEADERS, follow_redirects=True
         )
-        return list(
+        rows = list(
             iter_index_rows(
                 response.content,
                 AgreementIndexEntry,
@@ -62,6 +68,15 @@ class AgreementsResource:
                 response=response,
             )
         )
+        return AgreementIndex(url=JCT_INDEX_URL, content=response.content, rows=rows)
+
+    async def list(self) -> list[AgreementIndexEntry]:
+        """Fetch the index and return one validated entry per row.
+
+        The index is about 600 rows and 130 KB, small enough to return
+        as a list. Rows appear in the order of the sheet.
+        """
+        return (await self.fetch()).rows
 
     async def download(self, dest: Path | str) -> Path:
         """Stream the index CSV to ``dest`` and return the path.

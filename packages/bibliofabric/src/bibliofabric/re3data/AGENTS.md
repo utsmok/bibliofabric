@@ -16,6 +16,11 @@ re3data API, schema 4.0 (`https://www.re3data.org/api/v40`).
 | `dialect.py` | `RE3DATA_API_BASE_URL`, `RE3DATA_DIALECT` (`query_param="query"`, no paging). |
 | `config.py` | `Re3dataSettings` (`RE3DATA_` prefix), 2 requests per second, concurrency 1. |
 
+## Conventions
+
+- Base URL `https://www.re3data.org/api/v40` (schema 4.0); the list and
+  detail routes are `repositories` and `repository` under it.
+
 ## Upstream facts
 
 - The API ships three versions: `v40` (schema 4.0, filters), `v1` (schema

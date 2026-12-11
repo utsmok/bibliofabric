@@ -8,6 +8,8 @@ accepts the record path (``/works/OL45804W``) and the full URL
 
 import re
 
+from bibliofabric.exceptions import ConfigurationError
+
 #: A trailing Open Library id: the ``OL`` prefix, digits, and a type letter.
 _OLID_RE = re.compile(r"OL\d+[A-Z]")
 
@@ -21,11 +23,11 @@ def normalize_olid(value: str) -> str:
     redirects lower-case input.
 
     Raises:
-        ValueError: ``value`` carries no Open Library id.
+        ConfigurationError: ``value`` carries no Open Library id.
     """
     match = _OLID_RE.search(value)
     if match is None:
-        raise ValueError(
+        raise ConfigurationError(
             f"{value!r} carries no Open Library id (expected OL…W, OL…M, or OL…A)."
         )
     return match.group(0)

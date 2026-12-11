@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any, Literal, override
 from urllib.parse import quote
 
+import httpx
 from pydantic import BaseModel
 
 from bibliofabric import (
@@ -14,7 +15,7 @@ from bibliofabric import (
     unsupported_operation,
     validate_model,
 )
-from bibliofabric.exceptions import ValidationError
+from bibliofabric.exceptions import APIError, ValidationError
 
 from ..config import MirabelSettings
 from ..dialect import MAX_FILTER_IDS, MIRABEL_DIALECT, MIRABEL_UNPAGED_DIALECT
@@ -34,6 +35,33 @@ _REDIRECT_STATUSES = frozenset({300, 301, 302, 303, 307, 308})
 
 #: Redirect hops one ``get()`` follows before giving up.
 _MAX_REDIRECT_HOPS = 3
+
+
+def _array_records(response: httpx.Response, body: Any) -> list[dict[str, Any]]:
+    """Return the record objects of a bare JSON array answer.
+
+    The Mir@bel list routes answer bare arrays. A wrong shape must not
+    read as an empty list, because a broken source would look like a
+    source without records, so a non-array body and a non-object record
+    raise :class:`APIError` with the body attached.
+    """
+    request = attached_request(response)
+    if not isinstance(body, list):
+        raise APIError(
+            f"Expected a JSON array from the Mir@bel API, got {type(body).__name__}.",
+            request=request,
+            response=response,
+            body=body,
+        )
+    for index, record in enumerate(body):
+        if not isinstance(record, dict):
+            raise APIError(
+                f"Record {index} of the Mir@bel answer is not a JSON object.",
+                request=request,
+                response=response,
+                body=body,
+            )
+    return body
 
 
 class MirabelSyncResource[E: BaseModel](SyncResource[E]):
@@ -113,9 +141,10 @@ class TitresSyncResource(MirabelSyncResource[Titre]):
     """Client for ``/titres`` and ``/titres/{id}``.
 
     ``search()`` pages in windows of 1000 records through the ``offset``
-    parameter; ``iterate()`` and ``collect()`` walk the windows until the
-    API answers a short page. The API reports no matched total, so
-    ``count()`` is not available. ``batch_get(ids, field="id")`` sends the
+    parameter; ``iterate()`` and ``collect()`` walk the windows of 1000
+    until an empty page (the API reports no matched total, so ``count()``
+    is not available; the core walk also stops when a page repeats the
+    previous one). ``batch_get(ids, field="id")`` sends the
     ids as one ``id=1,2,3`` filter of at most 200 values.
     """
 
@@ -344,12 +373,14 @@ class ThemesSyncResource(SyncResource[Theme]):
             "GET", f"themes/grappe/{encoded}", params=params
         )
         body = self._client._parse_body(response)
-        request = attached_request(response)
-        records = body if isinstance(body, list) else []
         return [
-            validate_model(ThemeParRevue, record, request=request, response=response)
-            for record in records
-            if isinstance(record, dict)
+            validate_model(
+                ThemeParRevue,
+                record,
+                request=attached_request(response),
+                response=response,
+            )
+            for record in _array_records(response, body)
         ]
 
     def _fetch_themes(self, path: str) -> list[Theme]:

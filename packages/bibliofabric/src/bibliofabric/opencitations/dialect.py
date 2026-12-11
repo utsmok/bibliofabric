@@ -26,6 +26,12 @@ META_SPARQL_URL = "https://sparql.opencitations.net/meta"
 #: segment (documented for the Meta ``/metadata/{ids}`` operation).
 MULTI_ID_SEPARATOR = "__"
 
+#: Longest ``/metadata/`` path (in characters, identifiers percent-encoded)
+#: the client sends. No upstream limit is documented, so this follows the
+#: ``doi`` client's ``RA_MAX_PATH_CHARS``: a long identifier list takes
+#: several requests, and the rows come back in request order.
+META_MAX_PATH_CHARS = 4000
+
 #: Result representations accepted by the ``format`` parameter. It overrides
 #: whatever the ``Accept`` header asks for.
 FORMATS = frozenset({"json", "csv"})
@@ -52,6 +58,7 @@ __all__ = [
     "INDEX_SPARQL_URL",
     "META_API_PATH",
     "META_ID_SCHEMES",
+    "META_MAX_PATH_CHARS",
     "META_SPARQL_URL",
     "MULTI_ID_SEPARATOR",
     "OPENCITATIONS_API_BASE_URL",

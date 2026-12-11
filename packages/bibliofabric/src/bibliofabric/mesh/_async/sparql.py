@@ -1,5 +1,6 @@
 """Client for the SPARQL endpoint at ``/sparql``."""
 
+import re
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
@@ -8,6 +9,11 @@ from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.sparql import SparqlBinding, SparqlResult
 
 from ..dialect import SPARQL_LIMIT_MAX
+
+#: A ``LIMIT`` or ``OFFSET`` clause with its number inside the query text.
+#: ``iterate()`` sets both itself, so a query carrying its own clause
+#: would truncate or repeat the walk.
+_PAGING_CLAUSE = re.compile(r"\b(?:LIMIT|OFFSET)\s+\d", re.IGNORECASE)
 
 if TYPE_CHECKING:
     from .client import MeshClient
@@ -161,8 +167,14 @@ class SparqlResource:
         The walk pages through the endpoint's ``offset`` parameter and
         stops on a page that carries fewer rows than ``page_size``. The
         query must not carry its own ``LIMIT`` or ``OFFSET``: the walker
-        sets both. ``limit`` caps the total number of rows; ``limit=0``
+        sets both, and ``iterate()`` rejects a query that does.
+        ``limit`` caps the total number of rows; ``limit=0``
         sends no request.
+
+        Raises:
+            ConfigurationError: ``page_size`` is out of range, ``limit``
+                is negative, or ``query`` carries its own ``LIMIT`` or
+                ``OFFSET`` clause.
         """
         if not 0 < page_size <= SPARQL_LIMIT_MAX:
             raise ConfigurationError(
@@ -170,6 +182,12 @@ class SparqlResource:
             )
         if limit is not None and limit < 0:
             raise ConfigurationError(f"limit must be non-negative, got {limit}.")
+        clause = _PAGING_CLAUSE.search(query)
+        if clause is not None:
+            raise ConfigurationError(
+                "query must not carry its own LIMIT or OFFSET: iterate() "
+                f"pages with the endpoint offset itself; found {clause.group(0)!r}."
+            )
         offset = 0
         yielded = 0
         while True:

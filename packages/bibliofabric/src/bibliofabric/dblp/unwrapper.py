@@ -4,10 +4,14 @@ A DBLP search envelope nests the hits under ``result.hits.hit``. Every
 ``hit`` object carries ``info`` (the record fields), ``@score`` and ``@id``.
 Attribute-style keys are read from the raw JSON where they live; only the
 ``info`` objects reach the record models. When a query matches nothing, the
-``hits`` object carries no ``hit`` key at all.
+``hits`` object carries no ``hit`` key at all. A hit without an ``info``
+object raises ``APIError`` instead of being dropped, because a dropped hit
+would silently shrink the answer.
 """
 
 from typing import Any
+
+from bibliofabric.exceptions import APIError
 
 
 def _result(body: Any) -> dict[str, Any]:
@@ -23,24 +27,41 @@ def _hits(body: Any) -> dict[str, Any]:
 
 
 def _raw_hits(body: Any) -> list[Any]:
+    """Return the raw hit entries, or raise for a malformed hit block."""
     raw = _hits(body).get("hit")
     if isinstance(raw, list):
         return raw
     if isinstance(raw, dict):
         return [raw]
-    return []
+    if raw is None:
+        return []
+    raise APIError(
+        f"The hits block of the DBLP answer carries {type(raw).__name__} "
+        "where the hit entries belong."
+    )
 
 
 class DblpUnwrapper:
     """Extracts hits, totals, and metadata from DBLP search JSON."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the ``info`` object of every hit, in hit order."""
-        return [
-            hit["info"]
-            for hit in _raw_hits(body)
-            if isinstance(hit, dict) and isinstance(hit.get("info"), dict)
-        ]
+        """Return the ``info`` object of every hit, in hit order.
+
+        Raises:
+            APIError: The body is not a JSON object, the hits block is
+                malformed, or a hit carries no ``info`` object.
+        """
+        if not isinstance(body, dict):
+            raise APIError(f"Expected a DBLP search answer, got {type(body).__name__}.")
+        infos: list[dict[str, Any]] = []
+        for index, hit in enumerate(_raw_hits(body)):
+            info = hit.get("info") if isinstance(hit, dict) else None
+            if not isinstance(info, dict):
+                raise APIError(
+                    f"Hit {index} of the DBLP answer carries no info object."
+                )
+            infos.append(info)
+        return infos
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the first hit's ``info``, or an empty dict."""

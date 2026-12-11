@@ -50,6 +50,9 @@ NihReporterClient / NihReporterSyncClient
 - Settings: `NihReporterSettings`, env prefix `NIHREPORTER_`, 1 request per
   second, concurrency 1, no credentials.
 
+- Base URL `https://api.reporter.nih.gov/v2`; both routes are POST
+  searches under it (`/projects/search`, `/publications/search`).
+
 ## Development
 
 Commands live at the workspace root (see the root `AGENTS.md`).

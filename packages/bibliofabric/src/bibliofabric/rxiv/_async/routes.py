@@ -346,14 +346,12 @@ class DetailsResource(_RoutesResource):
         ``page.next_cursor`` value of the previous page. ``category``
         filters by subject category (``cell biology`` or ``cell_biology``).
         """
-        path = (
-            f"details/{server_segment(server or 'biorxiv')}/{date_range(start, end)}"
-            f"/{_check_cursor(cursor)}"
-        )
+        path = self._prefix(start, end, server=server)
+        cursor_value = _check_cursor(cursor)
         return await self._page(
-            path,
+            f"{path}/{cursor_value}",
             Preprint,
-            cursor=_check_cursor(cursor),
+            cursor=cursor_value,
             page_size=DETAILS_PAGE_SIZE,
             params=_category(category),
         )

@@ -64,7 +64,22 @@ class AgreementSheet(BaseModel):
     rows: list[AgreementSheetRow]
 
 
+class AgreementIndex(BaseModel):
+    """The fetched Transformative Agreement Index: raw bytes plus the rows.
+
+    ``url`` is :data:`~bibliofabric.jct.dialect.JCT_INDEX_URL`,
+    ``content`` is the exact response body (the verbatim evidence for
+    every value), and ``rows`` the validated
+    :class:`AgreementIndexEntry` records in sheet order.
+    """
+
+    url: str
+    content: bytes
+    rows: list[AgreementIndexEntry]
+
+
 __all__ = [
+    "AgreementIndex",
     "AgreementIndexEntry",
     "AgreementSheet",
     "AgreementSheetRow",

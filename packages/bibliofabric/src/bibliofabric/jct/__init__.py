@@ -7,10 +7,16 @@ from ._sync.client import JctSyncClient
 from ._sync.resources import AgreementsSyncResource, SheetsSyncResource
 from .config import JctSettings
 from .dialect import JCT_API_BASE_URL, JCT_INDEX_URL
-from .models import AgreementIndexEntry, AgreementSheet, AgreementSheetRow
+from .models import (
+    AgreementIndex,
+    AgreementIndexEntry,
+    AgreementSheet,
+    AgreementSheetRow,
+)
 from .sheet_csv import iter_index_rows, iter_sheet_rows
 
 __all__ = [
+    "AgreementIndex",
     "AgreementIndexEntry",
     "AgreementsResource",
     "AgreementsSyncResource",

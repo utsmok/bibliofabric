@@ -21,12 +21,18 @@ JctClient / JctSyncClient
 | File(s) | Role |
 |---|---|
 | `_async/client.py` | `JctClient(BaseApiClient)`. No credentials; base URL `https://api.journalcheckertool.org`, to which the client sends nothing today (see below). Default `NullUnwrapper`; `_default_headers` sends `Accept: text/csv, */*`. Exposes `agreements` and `sheets` as cached properties. |
-| `_async/resources.py` | Two plain classes over `BaseApiClient` (no `Resource[E]`: the exports are single files, not paged JSON routes). `AgreementsResource.list()` fetches `JCT_INDEX_URL` and returns validated `AgreementIndexEntry` records; `sheets.fetch(url)` returns an `AgreementSheet` with `content` (exact bytes) and `rows` from one request. Both resources pass sheet URLs as absolute URLs, which `BaseApiClient._resolve_url` forwards unchanged; `download()` goes through the core atomic download. Every fetch sets `follow_redirects=True` explicitly, like the core `download()` does, because Google answers with `307`. |
-| `models.py` | `AgreementIndexEntry` (the six documented index columns), `AgreementSheetRow` (the nine documented sheet columns), `AgreementSheet` (`url`, `content: bytes`, `rows`). Every CSV field is a verbatim `str` with alias to the wire column and default `""`: empty cells stay empty, dates stay strings, ROR IDs stay URLs. Parsing and normalization stay with the caller. |
+| `_async/resources.py` | Two plain classes over `BaseApiClient` (no `Resource[E]`: the exports are single files, not paged JSON routes). `AgreementsResource.fetch()` fetches `JCT_INDEX_URL` and returns an `AgreementIndex` (`url`, `content` bytes, validated rows); `list()` reads its rows from `fetch()`, so both are one request; `sheets.fetch(url)` returns an `AgreementSheet` with `content` (exact bytes) and `rows` from one request. Both resources pass sheet URLs as absolute URLs, which `BaseApiClient._resolve_url` forwards unchanged; `download()` goes through the core atomic download. Every fetch sets `follow_redirects=True` explicitly, like the core `download()` does, because Google answers with `307`. |
+| `models.py` | `AgreementIndex` (`url`, `content: bytes`, `rows`), `AgreementIndexEntry` (the six documented index columns), `AgreementSheetRow` (the nine documented sheet columns), `AgreementSheet` (`url`, `content: bytes`, `rows`). Every CSV field is a verbatim `str` with alias to the wire column and default `""`: empty cells stay empty, dates stay strings, ROR IDs stay URLs. Parsing and normalization stay with the caller. |
 | `sheet_csv.py` | The readers. `_iter_csv_rows` decodes (`utf-8-sig`, `errors="replace"`), checks the required columns, pads short rows, drops overlong ones, skips fully empty rows, and validates each record with `validate_model`. `iter_index_rows` requires the five columns journal-browser checks (`Relationship` is read but optional); `iter_sheet_rows` additionally renames a pandas-style `<Required>.<digits>` header cell (`Journal Name.0`) to the plain column when the plain one is absent. Missing columns or a headerless body raise `ValidationError` with the raw header attached. |
 | `dialect.py` | `JCT_API_BASE_URL` (the documented JSON API host, unused today) and `JCT_INDEX_URL` (the published index CSV the transformative-agreements page links). |
 | `config.py` | `JctSettings(BaseApiSettings)`, env prefix `JCT_`. Defaults: 1 request per second, concurrency 2 (the published-CSV routes document no rate limit; journal-browser paces the same load at one per second with jitter), `follow_redirects=True` (Google `307`s to a `googleusercontent.com` host; the core default is `False`). |
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
+
+## Conventions
+
+- Base URL `https://api.journalcheckertool.org`, to which the client
+  sends nothing today: the index and the sheets are absolute
+  published-CSV URLs (`JCT_INDEX_URL` and the index rows' `Data URL`).
 
 ## Upstream facts (verified live on 2026-12-09)
 

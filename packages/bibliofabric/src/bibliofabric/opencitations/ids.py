@@ -22,7 +22,9 @@ from bibliofabric.ids import (
 
 from .dialect import (
     INDEX_ID_SCHEMES,
+    META_API_PATH,
     META_ID_SCHEMES,
+    META_MAX_PATH_CHARS,
     MULTI_ID_SEPARATOR,
     PERSON_ID_SCHEMES,
 )
@@ -37,6 +39,26 @@ _ORCID_SHAPE = re.compile(r"\d{4}-\d{4}-\d{4}-\d{3}[0-9X]")
 #: the hyphens is not recognized, because it is indistinguishable from a
 #: bare PubMed id.
 _ISSN_SHAPE = re.compile(r"\d{4}-\d{3}[0-9X]")
+
+#: The first character that cuts a URL path short (a fragment ``#`` or a
+#: query ``?``). A DOI suffix may carry either; OpenCitations ids keep it
+#: verbatim where the core DOI helpers would cut it off.
+_PATH_CUT = re.compile(r"[#?]")
+
+
+def _bare_doi(identifier: str) -> str:
+    """Normalize a bare DOI while keeping a trailing ``#fragment``/``?query``.
+
+    The core :func:`bibliofabric.ids.normalize_doi` cuts the fragment or
+    query off a DOI, because the doi.org resolver would cut it from the
+    path. OpenCitations ids travel to a different API and keep the suffix,
+    so it is split off first, the DOI part normalized, and the suffix
+    re-attached verbatim.
+    """
+    cut = _PATH_CUT.search(identifier)
+    if cut is None:
+        return normalize_doi(identifier)
+    return normalize_doi(identifier[: cut.start()]) + identifier[cut.start() :]
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,7 +112,7 @@ def _recognize_bare(identifier: str, schemes: frozenset[str]) -> str | None:
     do not say which scheme they belong to.
     """
     if "doi" in schemes and is_doi(identifier):
-        return f"doi:{normalize_doi(identifier)}"
+        return f"doi:{_bare_doi(identifier)}"
     if "orcid" in schemes:
         orcid = normalize_orcid(identifier)
         if _ORCID_SHAPE.fullmatch(orcid):
@@ -163,18 +185,14 @@ def normalize_index_id(value: str) -> str:
     return _require_prefixed(value, schemes=INDEX_ID_SCHEMES, usage="index id")
 
 
-def normalize_meta_ids(value: str | Sequence[str]) -> str:
-    """Validate Meta identifiers and join them with the ``__`` separator.
+def meta_id_parts(value: str | Sequence[str]) -> list[str]:
+    """Return the validated, percent-encoded parts of a meta id request.
 
-    Accepts one identifier or a list of them. A string is split on the
-    ``__`` separator only where every part is one identifier (a
-    ``scheme:value`` pair or a bare DOI), so a single DOI whose suffix
-    carries ``__`` stays one identifier (the API packs several ids into one
-    request; ``doi:10.1234/a__b`` is one DOI, while
-    ``doi:10.1234/a__doi:10.2/b`` is a request of two). Each identifier
-    must use a scheme the Meta ``/metadata`` operation documents, and comes
-    back percent-encoded; a bare DOI or resolver URL gains its ``doi:``
-    prefix. Raises :class:`ConfigurationError` otherwise.
+    One identifier or a list of them; a string is split on the ``__``
+    separator only where every part is one identifier (a ``scheme:value``
+    pair or a bare DOI), so a single DOI whose suffix carries ``__`` stays
+    one identifier. Each part must use a scheme the Meta ``/metadata``
+    operation documents. Raises :class:`ConfigurationError` otherwise.
     """
     parts = value.split(MULTI_ID_SEPARATOR) if isinstance(value, str) else list(value)
     if not parts:
@@ -183,11 +201,46 @@ def normalize_meta_ids(value: str | Sequence[str]) -> str:
         _is_one_identifier(part, META_ID_SCHEMES) for part in parts
     ):
         parts = [value]
-    validated = [
+    return [
         _require_prefixed(part, schemes=META_ID_SCHEMES, usage="meta id")
         for part in parts
     ]
-    return MULTI_ID_SEPARATOR.join(validated)
+
+
+def meta_id_chunks(value: str | Sequence[str]) -> list[str]:
+    """Group validated meta ids into ``__``-joined request path bodies.
+
+    A chunk holds as many identifiers as fit under
+    :data:`~bibliofabric.opencitations.dialect.META_MAX_PATH_CHARS`
+    characters, so a list of thousands of ids travels as several requests
+    instead of one enormous URL. The order of the parts decides the order
+    of the chunks.
+    """
+    parts = meta_id_parts(value)
+    budget = META_MAX_PATH_CHARS - len(META_API_PATH) - len("/metadata/")
+    chunks: list[str] = []
+    current: list[str] = []
+    length = 0
+    for part in parts:
+        size = len(part) + len(MULTI_ID_SEPARATOR)
+        if current and length + size > budget:
+            chunks.append(MULTI_ID_SEPARATOR.join(current))
+            current, length = [], 0
+        current.append(part)
+        length += size
+    if current:
+        chunks.append(MULTI_ID_SEPARATOR.join(current))
+    return chunks
+
+
+def normalize_meta_ids(value: str | Sequence[str]) -> str:
+    """Validate Meta identifiers and join them with the ``__`` separator.
+
+    Accepts one identifier or a list of them; see :func:`meta_id_parts`
+    for the accepted shapes. The answer is one ``__``-joined,
+    percent-encoded path segment.
+    """
+    return MULTI_ID_SEPARATOR.join(meta_id_parts(value))
 
 
 def normalize_person_id(value: str) -> str:
@@ -228,6 +281,8 @@ def normalize_oci(value: str) -> str:
 
 __all__ = [
     "ParsedIdentifier",
+    "meta_id_chunks",
+    "meta_id_parts",
     "normalize_index_id",
     "normalize_issn",
     "normalize_meta_ids",

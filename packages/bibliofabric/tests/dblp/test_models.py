@@ -12,7 +12,8 @@ from bibliofabric.dblp import (
     parse_record,
     record_key,
 )
-from bibliofabric.exceptions import ConfigurationError, ValidationError
+from bibliofabric.dblp.unwrapper import DblpUnwrapper
+from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 
 from .conftest import RECORD_XML
 
@@ -158,3 +159,17 @@ def test_parse_record_rejects_a_body_that_is_not_xml():
 def test_parse_record_rejects_an_empty_dblp_root():
     with pytest.raises(ValidationError, match="0 records"):
         parse_record("<dblp></dblp>")
+
+
+def test_unwrapper_raises_for_dropped_or_malformed_hits():
+    """A hit without an info object must raise, not shrink the answer."""
+    unwrapper = DblpUnwrapper()
+    with pytest.raises(APIError, match="no info object"):
+        unwrapper.results(
+            {"result": {"hits": {"hit": [{"info": {"title": "ok"}}, {"@id": "1"}]}}}
+        )
+    with pytest.raises(APIError, match="DBLP search answer"):
+        unwrapper.results(["not", "an", "object"])
+    with pytest.raises(APIError, match="hit entries belong"):
+        unwrapper.results({"result": {"hits": {"hit": "junk"}}})
+    assert unwrapper.results({"result": {"hits": {"@total": "0"}}}) == []

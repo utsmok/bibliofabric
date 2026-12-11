@@ -11,11 +11,24 @@ from bibliofabric import OnError, attached_request, validate_model
 from bibliofabric._async.resources import _check_on_error, _walk_pages
 from bibliofabric.exceptions import APIError, ConfigurationError, ValidationError
 
-from ..dialect import RAID_MAX_PAGE_SIZE
+from ..dialect import RAID_MAX_PAGE_SIZE, RAID_MAX_QUERY_CHARS
 from ..models import Raid, ServicePoint
 from .resources import RaidResource
 
 _PREFIX_PATTERN = r"\d+(?:\.\d+)+"
+
+
+def _check_query(query: str | None) -> None:
+    """Reject a ``q`` longer than the upstream cap before sending.
+
+    A longer ``q`` (or one with an unbalanced double quote) is a 400
+    answer, so the client refuses the over-long keyword up front.
+    """
+    if query is not None and len(query) > RAID_MAX_QUERY_CHARS:
+        raise ConfigurationError(
+            f"query carries {len(query)} characters; the upstream cap for "
+            f"q is {RAID_MAX_QUERY_CHARS}."
+        )
 
 
 def _check_prefix(prefix: str) -> str:
@@ -81,10 +94,13 @@ class RaidsResource(RaidResource[Raid]):
 
         Raises:
             ConfigurationError: ``sort``, ``select``, or ``page`` is set,
-                or ``filters`` carries more than one identifier filter.
+                or ``filters`` carries more than one identifier filter,
+                or ``query`` is longer than
+                :data:`~bibliofabric.raid.dialect.RAID_MAX_QUERY_CHARS`.
                 The API has no such parameters, so the client sends no
                 request.
         """
+        _check_query(query)
         return await super().search(
             filters,
             query=query,
@@ -127,6 +143,7 @@ class RaidsResource(RaidResource[Raid]):
         checkpoints progress. Pass a ``cursor`` from a previous crawl to
         resume it.
         """
+        _check_query(query)
         return super().iterate(
             filters,
             query=query,

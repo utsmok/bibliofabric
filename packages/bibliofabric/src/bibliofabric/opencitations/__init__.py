@@ -15,6 +15,8 @@ from ._sync.resources import IndexSyncResource, MetaSyncResource
 from .config import OpenCitationsSettings
 from .ids import (
     ParsedIdentifier,
+    meta_id_chunks,
+    meta_id_parts,
     normalize_index_id,
     normalize_issn,
     normalize_meta_ids,
@@ -41,6 +43,8 @@ __all__ = [
     "SparqlHead",
     "SparqlResult",
     "SparqlResults",
+    "meta_id_chunks",
+    "meta_id_parts",
     "normalize_index_id",
     "normalize_issn",
     "normalize_meta_ids",

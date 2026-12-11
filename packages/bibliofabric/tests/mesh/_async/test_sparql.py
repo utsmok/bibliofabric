@@ -139,3 +139,12 @@ async def test_query_rejects_bad_limits_and_offsets(client):
         await client.sparql.query(QUERY, offset=-1)
     with pytest.raises(ConfigurationError, match="year must be"):
         await client.sparql.query(QUERY, year=" ")
+
+
+async def test_iterate_rejects_a_query_with_its_own_paging_clause(client):
+    """An inline LIMIT or OFFSET would truncate or repeat the walk."""
+    with pytest.raises(ConfigurationError, match="LIMIT or OFFSET"):
+        [b async for b in client.sparql.iterate(QUERY + " LIMIT 10")]
+    with pytest.raises(ConfigurationError, match="LIMIT or OFFSET"):
+        [b async for b in client.sparql.iterate("SELECT * WHERE { ?s ?p ?o } offset 3")]
+    assert True

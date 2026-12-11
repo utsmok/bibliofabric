@@ -15,7 +15,7 @@ from bibliofabric import (
     ValidationError,
     attached_request,
 )
-from bibliofabric._sync.resources import _walk_pages
+from bibliofabric._sync.resources import _check_on_error, _walk_pages
 from bibliofabric.decode import decode_xml
 from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_arxiv
@@ -35,21 +35,10 @@ from ..models import ArxivEntry
 #: A trailing version such as ``v2``.
 _VERSION_SUFFIX = re.compile(r"v\d+$")
 
-#: Supported ``on_error`` policies.
-_VALID_ON_ERROR = frozenset({"raise", "skip"})
-
 
 def _identity[E](record: E) -> E:
     """Pass a record through; the walk's per-record hook."""
     return record
-
-
-def _check_on_error(on_error: OnError) -> None:
-    """Raise unless ``on_error`` is a supported policy."""
-    if on_error not in _VALID_ON_ERROR:
-        raise ConfigurationError(
-            f"on_error must be 'raise' or 'skip', got {on_error!r}."
-        )
 
 
 def _reject_unsupported(

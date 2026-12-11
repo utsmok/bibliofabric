@@ -7,8 +7,10 @@ there points at page 2, skipping content). There are no sort, cursor, or
 select parameters anywhere.
 """
 
+import logging
 from typing import Any
 
+import httpx
 from pydantic import BaseModel
 
 from bibliofabric import OnError, Resource, attached_request, validate_model
@@ -16,6 +18,8 @@ from bibliofabric.exceptions import ValidationError
 from bibliofabric.paging import Page
 
 from ..dialect import DRYAD_DIALECT
+
+logger = logging.getLogger(__name__)
 
 
 class DryadResource[E: BaseModel](Resource[E]):
@@ -31,7 +35,7 @@ class DryadResource[E: BaseModel](Resource[E]):
         page: int | None,
         on_error: OnError,
         failures: list[ValidationError] | None,
-        response: Any,
+        response: httpx.Response,
     ) -> Page[M]:
         """Validate the embedded records of a HAL envelope into ``model``.
 
@@ -52,6 +56,11 @@ class DryadResource[E: BaseModel](Resource[E]):
                     raise
                 if failures is not None:
                     failures.append(error)
+                logger.warning(
+                    "Skipping record that failed %s validation: %s",
+                    model.__name__,
+                    error,
+                )
         effective_page = page if page is not None else self.dialect.page_start
         return Page(
             results=results,
