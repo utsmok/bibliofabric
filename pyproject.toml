@@ -5,7 +5,7 @@ package = false
 default-groups = ["dev", "docs"]
 
 [tool.uv.workspace]
-members = ["packages/bibliofabric", "packages/bibliofabric-monitor"]
+members = ["packages/bibliofabric"]
 
 [dependency-groups]
 dev = [
@@ -59,7 +59,7 @@ max-returns = 10
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
-known-first-party = ["bibliofabric", "bibliofabric_monitor"]  # explicit: scripts/unasync.py renders twins in a scratch tree where ruff cannot detect the package
+known-first-party = ["bibliofabric"]  # explicit: scripts/unasync.py renders twins in a scratch tree where ruff cannot detect the package
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
@@ -71,7 +71,6 @@ pythonpath = ["."]
 testpaths = [
     "tests",
     "packages/bibliofabric/tests",
-    "packages/bibliofabric-monitor/tests",
 ]
 python_files = "test_*.py"
 python_functions = "test_*"
