@@ -26,6 +26,12 @@ single retry after a 401 token refresh, and typed error mapping.
 Override `_on_response(response)` to observe every response before status
 errors are raised, for example to record rate-limit headers or timings.
 
+To observe the responses of one client instance without subclassing, call
+`client.add_response_listener(listener)`. The listener receives every
+response after `_on_response()`, retries and error responses included. A
+non-streamed response arrives with its body read, so `response.content` holds
+the bytes as received; `bibliocanon` uses this to store raw payloads.
+
 The `_default_headers` property, a `Mapping[str, str]` that defaults to `{}`,
 adds headers to every `request()` and `stream()` call. Subclasses override
 the property to pin one representation for a whole API, for example

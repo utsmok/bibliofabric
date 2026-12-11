@@ -805,6 +805,21 @@ async def test_custom_auth_redaction_in_logs_and_errors(
     assert "'x-custom-pass': '***'" in caplog.text
 
 
+async def test_response_listener_sees_retried_and_error_bodies(httpx_mock, make_client):
+    bodies: list[tuple[int, bytes]] = []
+    httpx_mock.add_response(url=f"{BASE_URL}/flaky", status_code=503, text="busy")
+    httpx_mock.add_response(url=f"{BASE_URL}/flaky", json={"ok": True})
+    httpx_mock.add_response(url=f"{BASE_URL}/missing", status_code=404, text="gone")
+    client = make_client(settings=FakeSettings(max_retries=1, max_retry_wait=0))
+    client.add_response_listener(lambda r: bodies.append((r.status_code, r.content)))
+
+    await client.request("GET", "flaky")
+    with pytest.raises(NotFoundError):
+        await client.request("GET", "missing")
+
+    assert bodies == [(503, b"busy"), (200, b'{"ok":true}'), (404, b"gone")]
+
+
 async def test_on_response_hook_and_stream(httpx_mock):
     observed: list[tuple[int, str | None]] = []
 

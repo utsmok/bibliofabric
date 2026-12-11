@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   than the start offset. Crossref (10000) and DOAJ (1000) use it.
 - JCT: `agreements.fetch()` returns the bytes and the rows of the
   agreement index, and `AgreementIndex` is exported (#23).
+- `BaseApiClient.add_response_listener(listener)` calls a function with
+  every HTTP response of a client instance, retries and error responses
+  included, before status errors raise. A caller can keep the raw bodies
+  behind parsed models without subclassing the client.
+- OpenAlex: `WorkIds.arxiv` holds the arXiv id that OpenAlex merged into a
+  work, typically the preprint of a version of record.
 - Crossref: the pool of the last request is the public `last_pool`
   property.
 

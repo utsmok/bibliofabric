@@ -14,6 +14,8 @@ class WorkIds(BaseModel):
     mag: int | str | None = None
     pmid: SafeStr | None = None
     pmcid: SafeStr | None = None
+    arxiv: SafeStr | None = None
+    """arXiv id (``2401.14376``) that OpenAlex merged into this work, often its preprint."""
 
     model_config = ConfigDict(extra="allow")
 

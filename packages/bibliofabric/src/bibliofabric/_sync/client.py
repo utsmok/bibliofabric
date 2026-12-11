@@ -10,7 +10,7 @@ redaction in debug logs. It never parses models.
 import logging
 import math
 import time
-from collections.abc import Collection, Generator, Mapping
+from collections.abc import Callable, Collection, Generator, Mapping
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -219,6 +219,7 @@ class BaseApiSyncClient:
             quota_policy=settings.quota_exceeded,
             max_quota_wait=settings.max_quota_wait,
         )
+        self._response_listeners: list[Callable[[httpx.Response], None]] = []
         self._should_close_client = http_client is None
         self._http_client = (
             http_client if http_client is not None else self._create_http_client()
@@ -353,6 +354,17 @@ class BaseApiSyncClient:
 
         Override to inspect rate-limit headers, response timings, or telemetry.
         """
+
+    def add_response_listener(self, listener: Callable[[httpx.Response], None]) -> None:
+        """Call ``listener`` with every HTTP response, before status errors raise.
+
+        Listeners run after :meth:`_on_response`, once per attempt (retries
+        and redirect hops included). A non-streamed response arrives with its
+        body read, so ``response.content`` holds the bytes as received. A
+        streamed response arrives unread. Use a listener to keep the raw
+        payloads behind parsed models, for example to store them for audit.
+        """
+        self._response_listeners.append(listener)
 
     def _is_retryable(self, response: httpx.Response) -> bool:
         """Whether a response should be retried.
@@ -502,6 +514,8 @@ class BaseApiSyncClient:
             self._sanitize_url(request.url),
         )
         self._on_response(response)
+        for listener in self._response_listeners:
+            listener(response)
         self._observe_quota(request, response)
         if (
             response.status_code == HTTPStatus.UNAUTHORIZED
