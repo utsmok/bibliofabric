@@ -74,9 +74,10 @@ and one of these happened:
 - the connection failed (`NetworkError`)
 - the request timed out (`TimeoutError`)
 
-The wait between attempts honors a `Retry-After` header, in seconds or as an
-HTTP date, capped at `max_retry_wait` (60 seconds). Without that header the
-client uses jittered exponential backoff with the same cap. When the last
+The wait between attempts honors a `Retry-After` header exactly, in
+seconds or as an HTTP date, even above `max_retry_wait`. Without that
+header the client uses jittered exponential backoff capped at
+`max_retry_wait` (60 seconds). When the last
 attempt still fails, the exception reaches your code, and `RateLimitError`
 carries the last `Retry-After` value in `.retry_after`.
 
@@ -123,6 +124,18 @@ skipped: 0 records
 The list stayed empty because every record validated. Each `ValidationError`
 in `failures` keeps the untouched payload in `.raw`, which is what you need
 to report a model gap.
+
+## Harvest an OAI-PMH repository
+
+Clients that mount an OAI-PMH harvester (arXiv and Zenodo expose it as
+`client.oai`) map the OAI `error` element of an answer onto the same
+hierarchy: `idDoesNotExist` raises `NotFoundError`, a wrong argument
+raises `ConfigurationError`, and a rejected resumption token raises
+`BadResumptionTokenError`, which tells you to restart the harvest from
+the first page. `iterate_pages` reports the harmless codes
+(`noRecordsMatch`, `noSetHierarchy`) as a typed `OaiError` on the page
+instead of raising, so an empty set needs no exception handling. The
+details are in [The OAI-PMH harvester](../bibliofabric/oai.md).
 
 ## Client-side rate limits
 

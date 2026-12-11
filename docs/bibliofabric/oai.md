@@ -46,7 +46,7 @@ and the error status of your repository.
 
 ## The verbs
 
-Eight methods cover the six OAI-PMH verbs. The defaults follow Zenodo's
+Nine methods cover the six OAI-PMH verbs. The defaults follow Zenodo's
 dialect: `metadata_prefix="oai_dc"`, and the set selector is `oai_set`.
 
 - `identify()` answers `OaiIdentifyResponse` with the repository name,
@@ -63,6 +63,11 @@ dialect: `metadata_prefix="oai_dc"`, and the set selector is `oai_set`.
 - `iterate_records(...)` and `iterate_identifiers(...)` yield every
   record or header that matches, following resumption tokens until the
   repository reports the end of the list.
+- `iterate_pages(verb, metadata_prefix=, from_=, until=, oai_set=,
+  resumption_token=, limit=, include_raw=)` yields the pages of one
+  `ListRecords`, `ListIdentifiers`, or `ListSets` chain as `OaiPage`
+  objects, with the serialized `<record>` elements and the typed error
+  of a page when you ask for them.
 
 `OaiRecord.metadata` keeps the raw XML string of the metadata element
 together with the `metadata_prefix` that produced it and the namespace
@@ -111,14 +116,54 @@ oai:zenodo.org:15132361 2025-04-28T17:27:08Z
 oai:zenodo.org:17703052 2025-12-16T15:13:04Z
 ```
 
+## Raw pages
+
+`iterate_pages` walks one resumption chain and yields an `OaiPage` per
+answer, so you can parse the answer yourself, for example a CERIF or
+MARCXML payload that bibliofabric does not model. Set `verb` to
+`ListRecords`, `ListIdentifiers`, or `ListSets`; the page fills the item
+list that fits the verb (`records`, `headers`, or `sets`) and leaves the
+other two empty. With `include_raw=True`, a `ListRecords` page also
+fills `raw_records` with the serialized `<record>` elements. Each page
+carries `response_date` and its `resumption_token` with the `cursor`
+and `complete_list_size` attributes when the repository sends them.
+
+Pass `resumption_token` to resume a chain from a token you saved
+earlier; the token accepts a plain string or an `OaiResumptionToken`,
+and that first request sends only `verb` and `resumptionToken`, as
+OAI-PMH 2.0 requires. `limit` stops the walk once it has served that
+many items in total, and the page that crosses the limit is yielded
+whole. The walk ends when a page carries no new token and when the
+repository repeats the token it was given, which stops an endpoint that
+answers the same token forever from looping.
+
+```python
+async for page in client.oai.iterate_pages(
+    "ListRecords", oai_set="user-ror-data", include_raw=True
+):
+    for record_xml in page.raw_records:
+        parse_cerif_record(record_xml)
+```
+
 ## Error mapping
 
 The `error` element of an answer maps to the bibliofabric exceptions:
-`noRecordsMatch` and `noSetHierarchy` answer an empty page instead of an
-exception, `idDoesNotExist` raises `NotFoundError`, and the remaining
-codes raise `ConfigurationError`. Only the configured `error_status`
-counts as an OAI answer; a rate limit or server fault raises its own
-exception and is never parsed as XML.
+
+- `noRecordsMatch` and `noSetHierarchy` answer an empty page instead of
+  an exception. On `iterate_pages` the chain ends with one page whose
+  `error` field carries the typed `OaiError`, so you can tell an empty
+  set from an empty page.
+- `idDoesNotExist` raises `NotFoundError`.
+- `badResumptionToken` raises `BadResumptionTokenError`. Per OAI-PMH
+  2.0 section 3.5 the harvest is restartable: catch this exception and
+  start the chain again from the first page, a bounded number of times.
+- `badArgument`, `badVerb`, and `cannotDisseminateFormat` raise
+  `ConfigurationError`.
+- Every other code raises `OaiRequestError`, which carries the OAI code
+  in `.code` and the repository's message in `.oai_message`.
+
+Only the configured `error_status` counts as an OAI answer; a rate limit
+or server fault raises its own exception and is never parsed as XML.
 
 ## Sync usage
 
@@ -156,5 +201,6 @@ oai:zenodo.org:23669037
         - list_identifiers
         - list_records
         - get_record
+        - iterate_pages
         - iterate_records
         - iterate_identifiers

@@ -35,10 +35,12 @@ from .decode import decode_xml
 from .exceptions import (
     APIError,
     AuthError,
+    BadResumptionTokenError,
     BibliofabricError,
     ConfigurationError,
     NetworkError,
     NotFoundError,
+    OaiRequestError,
     QuotaExhaustedError,
     RateLimitError,
     TimeoutError,
@@ -71,6 +73,7 @@ from .ids import (
     normalize_viaf,
     normalize_wikidata_qid,
 )
+from .oai import OaiError, OaiPage
 from .paging import Page, QueryDialect, parse_link_header
 from .types import SafeInt, SafeList, SafeStr
 from .unwrap import JsonApiUnwrapper, NullUnwrapper, ResponseUnwrapper
@@ -82,6 +85,7 @@ __all__ = [
     "APIError",
     "AuthError",
     "AuthStrategy",
+    "BadResumptionTokenError",
     "BaseApiClient",
     "BaseApiSettings",
     "BaseApiSyncClient",
@@ -95,6 +99,9 @@ __all__ = [
     "NetworkError",
     "NoAuth",
     "NotFoundError",
+    "OaiError",
+    "OaiPage",
+    "OaiRequestError",
     "OnError",
     "Page",
     "QueryDialect",

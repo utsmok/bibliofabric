@@ -1,11 +1,20 @@
 """Request shape, fixture parsing, and error mapping for the core OAI-PMH harvester."""
 
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
-from bibliofabric import APIError, ConfigurationError, NotFoundError, RateLimitError
+from bibliofabric import (
+    APIError,
+    BadResumptionTokenError,
+    ConfigurationError,
+    NotFoundError,
+    OaiRequestError,
+    RateLimitError,
+)
 from bibliofabric._async.oai import OaiPmhResource
+from bibliofabric.oai import OaiResumptionToken
 
 from .conftest import FakeSettings
 
@@ -167,27 +176,214 @@ async def test_id_does_not_exist_maps_to_not_found(resource, httpx_mock):
             id="bad-argument",
         ),
         pytest.param(
-            {"resumption_token": "stale"},
-            "badResumptionToken",
-            "Invalid token",
-            id="bad-resumption-token",
+            {"metadata_prefix": "midi"},
+            "cannotDisseminateFormat",
+            "The prefix is not supported",
+            id="cannot-disseminate-format",
         ),
     ],
 )
 async def test_an_oai_error_code_maps_to_configuration_error(
     resource, httpx_mock, kwargs, code, message
 ):
-    httpx_mock.add_response(
-        status_code=422,
-        text=(
-            '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
-            '<request verb="ListRecords">https://example.org/oai2d</request>'
-            f'<error code="{code}">{message}</error>'
-            "</OAI-PMH>"
-        ),
-    )
+    httpx_mock.add_response(status_code=422, text=error_body(code, message))
     with pytest.raises(ConfigurationError):
-        await resource.list_records("oai_dc", **kwargs)
+        await resource.list_records(**{"metadata_prefix": "oai_dc", **kwargs})
+
+
+def error_body(code: str, message: str) -> str:
+    """One OAI-PMH answer that carries only an error element."""
+    return (
+        '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+        '<request verb="ListRecords">https://example.org/oai2d</request>'
+        f'<error code="{code}">{message}</error>'
+        "</OAI-PMH>"
+    )
+
+
+def records_body(*identifiers: str, token: str | None = None) -> str:
+    """One ``ListRecords`` answer with the given identifiers and token."""
+    records = "".join(
+        "<record><header>"
+        f"<identifier>{identifier}</identifier>"
+        "<datestamp>2026-01-01</datestamp>"
+        "</header></record>"
+        for identifier in identifiers
+    )
+    tail = f"<resumptionToken>{token}</resumptionToken>" if token else ""
+    return (
+        '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+        "<responseDate>2026-12-11T00:00:00Z</responseDate>"
+        '<request verb="ListRecords">https://example.org/oai2d</request>'
+        f"<ListRecords>{records}{tail}</ListRecords></OAI-PMH>"
+    )
+
+
+async def test_bad_verb_maps_to_configuration_error():
+    """``badVerb`` cannot come from a fixed-verb method, so map the answer directly."""
+    root = ElementTree.fromstring(error_body("badVerb", "Illegal verb"))
+    with pytest.raises(ConfigurationError):
+        OaiPmhResource._raise_for_error(root)
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        pytest.param("badResumptionToken", BadResumptionTokenError, id="restartable"),
+        pytest.param("notARealCode", OaiRequestError, id="unknown-code"),
+    ],
+)
+async def test_other_oai_errors_raise_oai_request_error(
+    resource, httpx_mock, code, expected
+):
+    httpx_mock.add_response(status_code=422, text=error_body(code, "Invalid token"))
+    with pytest.raises(OaiRequestError) as caught:
+        await resource.list_records("oai_dc", resumption_token="stale")
+    assert type(caught.value) is expected
+    assert caught.value.code == code
+    assert caught.value.oai_message == "Invalid token"
+
+
+async def test_iterate_pages_raises_bad_resumption_token_for_a_restart(
+    resource, httpx_mock
+):
+    """A rejected token raises so the caller can restart the set from scratch."""
+    httpx_mock.add_response(
+        status_code=422, text=error_body("badResumptionToken", "Token expired")
+    )
+    with pytest.raises(BadResumptionTokenError):
+        await anext(
+            resource.iterate_pages("ListIdentifiers", resumption_token="expired")
+        )
+
+
+async def test_iterate_pages_yields_records_with_token_attributes(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_records_page1.xml"))
+    httpx_mock.add_response(text=load_text("oai_no_records_match.xml"))
+    pages = [
+        page
+        async for page in resource.iterate_pages(
+            "ListRecords", metadata_prefix="oai_datacite4"
+        )
+    ]
+    assert len(pages) == 2
+    first = pages[0]
+    assert len(first.records) == 1
+    assert first.error is None
+    assert first.response_date is not None
+    assert first.headers == [] and first.sets == []
+    assert first.resumption_token is not None
+    assert first.resumption_token.cursor == 0
+    assert first.resumption_token.complete_list_size == 92554
+    assert pages[1].records == []
+    assert pages[1].error is not None
+    assert pages[1].error.code == "noRecordsMatch"
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        pytest.param("tok-0", id="string"),
+        pytest.param(OaiResumptionToken(token="tok-0"), id="model"),
+    ],
+)
+async def test_iterate_pages_resumes_from_a_token(resource, httpx_mock, token):
+    httpx_mock.add_response(text=load_text("oai_identifiers_page1.xml"))
+    httpx_mock.add_response(text=load_text("oai_no_records_match.xml"))
+    pages = [
+        page
+        async for page in resource.iterate_pages(
+            "ListIdentifiers", resumption_token=token
+        )
+    ]
+    request = httpx_mock.get_requests()[0]
+    assert dict(request.url.params) == {
+        "verb": "ListIdentifiers",
+        "resumptionToken": "tok-0",
+    }
+    assert pages[0].headers
+
+
+async def test_iterate_pages_include_raw_serializes_records(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_records_page1.xml"))
+    page = await anext(
+        resource.iterate_pages(
+            "ListRecords", metadata_prefix="oai_datacite4", include_raw=True
+        )
+    )
+    assert len(page.raw_records) == len(page.records) == 1
+    assert "oai:zenodo.org:23669037" in page.raw_records[0]
+
+
+async def test_include_raw_keeps_other_verbs_empty(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_identifiers_page1.xml"))
+    page = await anext(resource.iterate_pages("ListIdentifiers", include_raw=True))
+    assert page.raw_records == []
+    assert page.headers
+
+
+async def test_iterate_pages_limit_stops_fetching(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_records_page1.xml"))
+    pages = [
+        page
+        async for page in resource.iterate_pages(
+            "ListRecords", metadata_prefix="oai_datacite4", limit=1
+        )
+    ]
+    assert len(pages) == 1
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_iterate_pages_stops_on_a_repeated_token(resource, httpx_mock):
+    """A repository that repeats the token it was given ends the walk."""
+    body = (
+        '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+        "<responseDate>2026-12-11T00:00:00Z</responseDate>"
+        '<request verb="ListSets">https://example.org/oai2d</request>'
+        "<ListSets>"
+        "<set><setSpec>a</setSpec><setName>A</setName></set>"
+        '<resumptionToken cursor="50" completeListSize="100">again</resumptionToken>'
+        "</ListSets></OAI-PMH>"
+    )
+    httpx_mock.add_response(text=body)
+    httpx_mock.add_response(text=body)
+    pages = [page async for page in resource.iterate_pages("ListSets")]
+    assert len(pages) == 2
+    assert len(httpx_mock.get_requests()) == 2
+    assert pages[0].sets[0].set_spec == "a"
+
+
+async def test_iterate_pages_rejects_other_verbs_and_bad_limits(resource, httpx_mock):
+    with pytest.raises(ConfigurationError):
+        await anext(resource.iterate_pages("GetRecord"))
+    with pytest.raises(ConfigurationError):
+        await anext(resource.iterate_pages("ListRecords", limit=-1))
+    assert [page async for page in resource.iterate_pages("ListRecords", limit=0)] == []
+    assert httpx_mock.get_requests() == []
+
+
+async def test_iterate_records_limit_stops_mid_page(resource, httpx_mock):
+    httpx_mock.add_response(text=records_body("oai:a:1", "oai:a:2", token="next"))
+    records = [record async for record in resource.iterate_records(limit=1)]
+    assert [record.header.identifier for record in records] == ["oai:a:1"]
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_iterate_identifiers_limit_stops_mid_page(resource, httpx_mock):
+    httpx_mock.add_response(text=load_text("oai_identifiers_page1.xml"))
+    httpx_mock.add_response(text=load_text("oai_no_records_match.xml"))
+    headers = [header async for header in resource.iterate_identifiers(limit=3)]
+    assert len(headers) == 1
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_iterate_records_limit_zero_or_negative_requests_nothing(
+    resource, httpx_mock
+):
+    assert [record async for record in resource.iterate_records(limit=0)] == []
+    with pytest.raises(ConfigurationError):
+        [record async for record in resource.iterate_records(limit=-1)]
+    assert httpx_mock.get_requests() == []
 
 
 async def test_empty_arguments_raise_without_request(resource, httpx_mock):

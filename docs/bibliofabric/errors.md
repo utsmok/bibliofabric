@@ -42,12 +42,16 @@ BibliofabricError
 ├── QuotaExhaustedError       # client refused to send: quota exhausted
 └── APIError                  # other error statuses
     ├── NotFoundError         # 404
-    └── RateLimitError        # 429
+    ├── RateLimitError        # 429
+    └── OaiRequestError       # OAI-PMH error element, carries .code
+        └── BadResumptionTokenError  # badResumptionToken: restartable
 ```
 
 Import every exception from the package root. `APIError` and its subclasses
 also carry `body`, the parsed JSON error payload (or `None`), so callers can
-read fields like OpenAlex's `reason`.
+read fields like OpenAlex's `reason`. The OAI-PMH harvester maps the
+`error` element of an answer onto this hierarchy; the full mapping is in
+[The OAI-PMH harvester](oai.md).
 
 ## Retries
 
@@ -59,9 +63,9 @@ retried automatically unless the caller passes `retry=True` (for example on
 read-only `POST` batch endpoints). Pass `retry=False` to disable retries for a
 single call.
 
-When the server sends `Retry-After` (seconds or HTTP date), the wait honors it
-capped at `settings.max_retry_wait`; otherwise the client uses jittered
-exponential backoff with the same cap.
+When the server sends `Retry-After` (seconds or HTTP date), the wait
+honors it exactly, even above `settings.max_retry_wait`; only the
+jittered exponential backoff is capped at `settings.max_retry_wait`.
 
 For auth strategies that expose `invalidate_token()` (`ClientCredentialsAuth`,
 `RefreshTokenAuth`), HTTP 401 triggers one automatic token invalidation and

@@ -244,6 +244,43 @@ class RateLimitError(APIError):
         self.retry_after = retry_after
 
 
+class OaiRequestError(APIError):
+    """An OAI-PMH repository answered with an ``error`` element.
+
+    ``code`` holds the OAI-PMH error code (for example ``badArgument``) and
+    ``oai_message`` holds the error text the repository sent. Codes with a
+    dedicated mapping raise ``NotFoundError``, ``ConfigurationError``, or
+    ``BadResumptionTokenError`` instead; this class covers the rest.
+    """
+
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        *,
+        request: httpx.Request | None = None,
+        response: httpx.Response | None = None,
+        redacted_query_params: Collection[str] = (),
+    ) -> None:
+        detail = f"{code}: {message}" if message else code
+        super().__init__(
+            f"The OAI repository reported {detail}.",
+            request=request,
+            response=response,
+            redacted_query_params=redacted_query_params,
+        )
+        self.code = code
+        self.oai_message = message
+
+
+class BadResumptionTokenError(OaiRequestError):
+    """The repository rejected the resumption token (``badResumptionToken``).
+
+    Per OAI-PMH 2.0 section 3.5 the harvest is restartable: the caller can
+    start the chain again from the first page.
+    """
+
+
 class QuotaExhaustedError(BibliofabricError):
     """The client refused to send a request because the quota is exhausted.
 
@@ -325,10 +362,12 @@ __all__ = [
     "APIError",
     "AuthError",
     "attached_request",
+    "BadResumptionTokenError",
     "BibliofabricError",
     "ConfigurationError",
     "NetworkError",
     "NotFoundError",
+    "OaiRequestError",
     "QuotaExhaustedError",
     "RateLimitError",
     "TimeoutError",

@@ -13,8 +13,8 @@ from xml.etree import ElementTree
 
 from pydantic import BaseModel
 
-from bibliofabric import SafeList, SafeStr
 from bibliofabric.exceptions import APIError
+from bibliofabric.types import SafeList, SafeStr
 
 #: ElementTree namespace prefix of the OAI-PMH 2.0 schema.
 OAI_NAMESPACE = "{http://www.openarchives.org/OAI/2.0/}"
@@ -24,6 +24,18 @@ EMPTY_ERROR_CODES = frozenset({"noRecordsMatch", "noSetHierarchy"})
 
 #: Error codes that mean "this identifier does not exist".
 NOT_FOUND_ERROR_CODES = frozenset({"idDoesNotExist"})
+
+#: Error codes that mean "the request itself is wrong" (caller's mistake).
+CONFIGURATION_ERROR_CODES = frozenset(
+    {"badArgument", "badVerb", "cannotDisseminateFormat"}
+)
+
+#: Error code that means the token expired; the harvest is restartable from
+#: the first page, per OAI-PMH 2.0 section 3.5.
+RESTARTABLE_ERROR_CODES = frozenset({"badResumptionToken"})
+
+#: The verbs whose answers one :class:`OaiPage` of a resumption chain carries.
+OAI_LIST_VERBS = frozenset({"ListRecords", "ListIdentifiers", "ListSets"})
 
 #: The 15 Dublin Core elements of an ``oai_dc`` payload, in schema order.
 #: Each element is optional and repeatable.
@@ -227,23 +239,45 @@ class OaiRecordResponse(BaseModel):
     model_config = {"extra": "allow"}
 
 
-class _OaiErrorInfo:
-    """Internal carrier for an OAI error code and message."""
+class OaiError(BaseModel):
+    """The ``error`` element of an OAI-PMH answer.
 
-    __slots__ = ("code", "message")
+    A page iterator reports this on :attr:`OaiPage.error` for the codes that
+    mean "no results"; every other code raises the mapped exception instead.
+    """
 
-    def __init__(self, code: str, message: str) -> None:
-        self.code = code
-        self.message = message
+    code: str
+    message: str = ""
 
 
-def _error(root: ElementTree.Element) -> _OaiErrorInfo | None:
-    """Return the ``error`` element of the answer, if any."""
+class OaiPage(BaseModel):
+    """One page of a ``ListRecords``, ``ListIdentifiers``, or ``ListSets`` chain.
+
+    ``records``, ``headers``, and ``sets`` carry the parsed items of the
+    page's verb; the other two item lists stay empty. ``raw_records`` holds
+    the serialized ``<record>`` elements of a ``ListRecords`` page when the
+    caller asked for them with ``include_raw=True``; a page that answers
+    with an ``error`` element has empty item lists and :attr:`error` set.
+    """
+
+    records: list[OaiRecord] = []
+    raw_records: list[str] = []
+    headers: list[OaiHeader] = []
+    sets: list[OaiSet] = []
+    error: OaiError | None = None
+    resumption_token: OaiResumptionToken | None = None
+    response_date: str | None = None
+
+
+def _error(root: ElementTree.Element) -> OaiError | None:
+    """Return the ``error`` element of the answer as an :class:`OaiError`."""
     element = root.find(f"{OAI_NAMESPACE}error")
     if element is None:
         return None
-    code = element.get("code") or ""
-    return _OaiErrorInfo(code=code, message=(element.text or "").strip())
+    return OaiError(
+        code=element.get("code") or "",
+        message=(element.text or "").strip(),
+    )
 
 
 def _container(root: ElementTree.Element, verb: str) -> ElementTree.Element:
@@ -252,6 +286,52 @@ def _container(root: ElementTree.Element, verb: str) -> ElementTree.Element:
     if element is None:
         raise APIError(f"The OAI-PMH answer carries no {verb} element.")
     return element
+
+
+def _list_page(
+    verb: str,
+    element: ElementTree.Element,
+    metadata_prefix: str,
+    *,
+    include_raw: bool = False,
+) -> OaiPage:
+    """Parse the per-verb container element of a ``List*`` answer into a page."""
+    if verb == "ListRecords":
+        records = [
+            _record(item, metadata_prefix)
+            for item in element.findall(f"{OAI_NAMESPACE}record")
+        ]
+        raw_records = (
+            [
+                ElementTree.tostring(item, encoding="unicode")
+                for item in element.findall(f"{OAI_NAMESPACE}record")
+            ]
+            if include_raw
+            else []
+        )
+        return OaiPage(
+            records=records,
+            raw_records=raw_records,
+            resumption_token=_resumption_token(element),
+        )
+    if verb == "ListIdentifiers":
+        return OaiPage(
+            headers=[
+                _header(item) for item in element.findall(f"{OAI_NAMESPACE}header")
+            ],
+            resumption_token=_resumption_token(element),
+        )
+    return OaiPage(
+        sets=[
+            OaiSet(
+                set_spec=_text(item, "setSpec"),
+                set_name=_text(item, "setName"),
+                set_description=_raw(item, "setDescription"),
+            )
+            for item in element.findall(f"{OAI_NAMESPACE}set")
+        ],
+        resumption_token=_resumption_token(element),
+    )
 
 
 def _wrap(wrapped, root: ElementTree.Element):
@@ -349,17 +429,21 @@ def _int(value: str | None) -> int | None:
 
 
 __all__ = [
+    "CONFIGURATION_ERROR_CODES",
     "DC_ELEMENTS",
     "EMPTY_ERROR_CODES",
     "NOT_FOUND_ERROR_CODES",
+    "OAI_LIST_VERBS",
     "OAI_NAMESPACE",
     "OaiDublinCore",
+    "OaiError",
     "OaiFormats",
     "OaiHeader",
     "OaiIdentify",
     "OaiIdentifyResponse",
     "OaiIdentifiers",
     "OaiMetadataFormat",
+    "OaiPage",
     "OaiRecord",
     "OaiRecordResponse",
     "OaiRecords",
@@ -367,4 +451,5 @@ __all__ = [
     "OaiResumptionToken",
     "OaiSet",
     "OaiSets",
+    "RESTARTABLE_ERROR_CODES",
 ]
