@@ -1,11 +1,11 @@
-# Virtual workspace root: the package lives in packages/bibliofabric, this project is not built or published.
+# Virtual workspace root: the packages live in packages/, this project is not built or published.
 
 [tool.uv]
 package = false
 default-groups = ["dev", "docs"]
 
 [tool.uv.workspace]
-members = ["packages/bibliofabric"]
+members = ["packages/bibliofabric", "packages/bibliocanon"]
 
 [dependency-groups]
 dev = [
@@ -59,7 +59,7 @@ max-returns = 10
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
-known-first-party = ["bibliofabric"]  # explicit: scripts/unasync.py renders twins in a scratch tree where ruff cannot detect the package
+known-first-party = ["bibliofabric", "bibliocanon"]  # explicit: scripts/unasync.py renders twins in a scratch tree where ruff cannot detect the package
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
@@ -71,6 +71,7 @@ pythonpath = ["."]
 testpaths = [
     "tests",
     "packages/bibliofabric/tests",
+    "packages/bibliocanon/tests",
 ]
 python_files = "test_*.py"
 python_functions = "test_*"
