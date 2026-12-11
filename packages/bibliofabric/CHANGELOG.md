@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.16.0] - 2026-12-11
 
 ### Added
 
@@ -24,8 +24,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Late entries for earlier releases: openlibrary and lobidgnd id
   validation raise `ConfigurationError` (previously a bare `ValueError`).
 
+- OAI-PMH: `OaiPmhResource.iterate_pages(verb, ...)` walks one
+  `ListRecords`, `ListIdentifiers`, or `ListSets` chain and yields
+  `OaiPage` objects with the parsed items, the serialized `<record>`
+  elements (`include_raw=True`), the resumption token with `cursor` and
+  `complete_list_size`, and `response_date`. It resumes from a saved token.
+  `noRecordsMatch` and `noSetHierarchy` end the walk with one page whose
+  `error` holds an `OaiError` (#22).
+- New exceptions `OaiRequestError` (carries `.code` and `.oai_message`) and
+  its subclass `BadResumptionTokenError`, which marks a harvest that you can
+  restart from the first page.
+- `QueryDialect.window_cap` for APIs that cap `offset + page_size` rather
+  than the start offset. Crossref (10000) and DOAJ (1000) use it.
+- JCT: `agreements.fetch()` returns the bytes and the rows of the
+  agreement index, and `AgreementIndex` is exported (#23).
+- `BaseApiClient.add_response_listener(listener)` calls a function with
+  every HTTP response of a client instance, retries and error responses
+  included, before status errors raise. A caller can keep the raw bodies
+  behind parsed models without subclassing the client.
+- OpenAlex: `WorkIds.arxiv` holds the arXiv id that OpenAlex merged into a
+  work, typically the preprint of a version of record.
+- Crossref: the pool of the last request is the public `last_pool`
+  property.
+- The package root exports the OAI-PMH harvester:
+  `bibliofabric.OaiPmhResource` and its sync twin
+  `bibliofabric.OaiPmhSyncResource`.
+
 ### Changed
 
+- **Breaking:** OAI-PMH error codes other than `idDoesNotExist`,
+  `badArgument`, `badVerb`, and `cannotDisseminateFormat` raise
+  `OaiRequestError` instead of `ConfigurationError`; `badResumptionToken`
+  raises `BadResumptionTokenError`.
+- **Breaking:** `resolve_settings` raises `ConfigurationError` for an
+  override keyword that names no settings field instead of dropping it.
+- **Breaking:** relative request paths always join the client's base URL;
+  an injected `http_client` with its own `base_url` no longer diverts them.
+- **Breaking:** Lobid-GND `download_jsonl()` needs `query=` or
+  `all_records=True`, so a missing query no longer streams the whole GND
+  corpus.
+- `iterate()` and `collect()` stop at a dialect's offset or window cap and
+  log a `WARNING` naming the cap and the records served; an explicit
+  `search(page=...)` past the cap still raises `ConfigurationError`. This
+  replaces the per-client raises in Crossref, ROR, and DOAJ.
+- Page-mode `iterate()` stops with a `WARNING` when a page repeats the
+  previous page's records.
+- OpenAIRE and UKRI GtR filter models accept unknown fields
+  (`extra="allow"`) and send them to the API.
+- `normalize_doi` strips a `#fragment` or `?query` from bare DOIs too.
+- `normalize_doi` accepts a resolver URL without its scheme
+  (`doi.org/10.1234/abc`) and drops sentence punctuation (`.`, `,`, `;`,
+  an unbalanced `)`) from the end of a value that is otherwise a DOI.
+- OpenAlex `PublisherIds` declares `grid`.
+- `bibliofabric-monitor` moved out of this repository.
 - Response listeners run after the quota headers are observed and, on a
   streamed response with status 400 or above, after the error body is
   read. A listener exception propagates as itself and never triggers a
@@ -83,63 +134,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `iterate()`/`collect()` stop logs report the records served after
   `on_error="skip"`, not the raw count. Wikidata `batch_get`-style
   `on_error` validation reuses the core check.
-
-- OAI-PMH: `OaiPmhResource.iterate_pages(verb, ...)` walks one
-  `ListRecords`, `ListIdentifiers`, or `ListSets` chain and yields
-  `OaiPage` objects with the parsed items, the serialized `<record>`
-  elements (`include_raw=True`), the resumption token with `cursor` and
-  `complete_list_size`, and `response_date`. It resumes from a saved token.
-  `noRecordsMatch` and `noSetHierarchy` end the walk with one page whose
-  `error` holds an `OaiError` (#22).
-- New exceptions `OaiRequestError` (carries `.code` and `.oai_message`) and
-  its subclass `BadResumptionTokenError`, which marks a harvest that you can
-  restart from the first page.
-- `QueryDialect.window_cap` for APIs that cap `offset + page_size` rather
-  than the start offset. Crossref (10000) and DOAJ (1000) use it.
-- JCT: `agreements.fetch()` returns the bytes and the rows of the
-  agreement index, and `AgreementIndex` is exported (#23).
-- `BaseApiClient.add_response_listener(listener)` calls a function with
-  every HTTP response of a client instance, retries and error responses
-  included, before status errors raise. A caller can keep the raw bodies
-  behind parsed models without subclassing the client.
-- OpenAlex: `WorkIds.arxiv` holds the arXiv id that OpenAlex merged into a
-  work, typically the preprint of a version of record.
-- Crossref: the pool of the last request is the public `last_pool`
-  property.
-- The package root exports the OAI-PMH harvester:
-  `bibliofabric.OaiPmhResource` and its sync twin
-  `bibliofabric.OaiPmhSyncResource`.
-
-### Changed
-
-- **Breaking:** OAI-PMH error codes other than `idDoesNotExist`,
-  `badArgument`, `badVerb`, and `cannotDisseminateFormat` raise
-  `OaiRequestError` instead of `ConfigurationError`; `badResumptionToken`
-  raises `BadResumptionTokenError`.
-- **Breaking:** `resolve_settings` raises `ConfigurationError` for an
-  override keyword that names no settings field instead of dropping it.
-- **Breaking:** relative request paths always join the client's base URL;
-  an injected `http_client` with its own `base_url` no longer diverts them.
-- **Breaking:** Lobid-GND `download_jsonl()` needs `query=` or
-  `all_records=True`, so a missing query no longer streams the whole GND
-  corpus.
-- `iterate()` and `collect()` stop at a dialect's offset or window cap and
-  log a `WARNING` naming the cap and the records served; an explicit
-  `search(page=...)` past the cap still raises `ConfigurationError`. This
-  replaces the per-client raises in Crossref, ROR, and DOAJ.
-- Page-mode `iterate()` stops with a `WARNING` when a page repeats the
-  previous page's records.
-- OpenAIRE and UKRI GtR filter models accept unknown fields
-  (`extra="allow"`) and send them to the API.
-- `normalize_doi` strips a `#fragment` or `?query` from bare DOIs too.
-- `normalize_doi` accepts a resolver URL without its scheme
-  (`doi.org/10.1234/abc`) and drops sentence punctuation (`.`, `,`, `;`,
-  an unbalanced `)`) from the end of a value that is otherwise a DOI.
-- OpenAlex `PublisherIds` declares `grid`.
-- `bibliofabric-monitor` moved out of this repository.
-
-### Fixed
-
 - `decode_xml` parses the raw bytes when the body names its own encoding,
   so a wrong charset header no longer corrupts the text.
 - Identifiers.org no longer loops forever on an unpaged answer of 1000 or
@@ -153,6 +147,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   past the first page.
 - Download chunk writes run in a worker thread in the async client.
 - Docs state that `Retry-After` is honored above `max_retry_wait`.
+
+### Removed
+
+- bibliocanon and the local dashboard moved to their own repository,
+  [utsmok/bibliocanon](https://github.com/utsmok/bibliocanon). This
+  repository now holds the `bibliofabric` package only.
 
 ## [0.15.0] - 2026-12-09
 
