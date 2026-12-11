@@ -5,6 +5,67 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- OAI-PMH: `OaiPmhResource.iterate_pages(verb, ...)` walks one
+  `ListRecords`, `ListIdentifiers`, or `ListSets` chain and yields
+  `OaiPage` objects with the parsed items, the serialized `<record>`
+  elements (`include_raw=True`), the resumption token with `cursor` and
+  `complete_list_size`, and `response_date`. It resumes from a saved token.
+  `noRecordsMatch` and `noSetHierarchy` end the walk with one page whose
+  `error` holds an `OaiError` (#22).
+- New exceptions `OaiRequestError` (carries `.code` and `.oai_message`) and
+  its subclass `BadResumptionTokenError`, which marks a harvest that you can
+  restart from the first page.
+- `QueryDialect.window_cap` for APIs that cap `offset + page_size` rather
+  than the start offset. Crossref (10000) and DOAJ (1000) use it.
+- JCT: `agreements.fetch()` returns the bytes and the rows of the
+  agreement index, and `AgreementIndex` is exported (#23).
+- Crossref: the pool of the last request is the public `last_pool`
+  property.
+
+### Changed
+
+- **Breaking:** OAI-PMH error codes other than `idDoesNotExist`,
+  `badArgument`, `badVerb`, and `cannotDisseminateFormat` raise
+  `OaiRequestError` instead of `ConfigurationError`; `badResumptionToken`
+  raises `BadResumptionTokenError`.
+- **Breaking:** `resolve_settings` raises `ConfigurationError` for an
+  override keyword that names no settings field instead of dropping it.
+- **Breaking:** relative request paths always join the client's base URL;
+  an injected `http_client` with its own `base_url` no longer diverts them.
+- **Breaking:** Lobid-GND `download_jsonl()` needs `query=` or
+  `all_records=True`, so a missing query no longer streams the whole GND
+  corpus.
+- `iterate()` and `collect()` stop at a dialect's offset or window cap and
+  log a `WARNING` naming the cap and the records served; an explicit
+  `search(page=...)` past the cap still raises `ConfigurationError`. This
+  replaces the per-client raises in Crossref, ROR, and DOAJ.
+- Page-mode `iterate()` stops with a `WARNING` when a page repeats the
+  previous page's records.
+- OpenAIRE and UKRI GtR filter models accept unknown fields
+  (`extra="allow"`) and send them to the API.
+- `normalize_doi` strips a `#fragment` or `?query` from bare DOIs too.
+- `bibliofabric-monitor` moved out of this repository.
+
+### Fixed
+
+- `decode_xml` parses the raw bytes when the body names its own encoding,
+  so a wrong charset header no longer corrupts the text.
+- Identifiers.org no longer loops forever on an unpaged answer of 1000 or
+  more records.
+- Europe PMC `Article.hit_count` reads `hitCount`; DataCite scoped `dois()`
+  helpers keep the caller's `params=`; NASA ADS sends bare `A TO B` ranges
+  as `[A TO B]`; Wikidata sends boolean parameters as `yes` and `no`.
+- Mirabel, re3data, dblp, Figshare, and Software Heritage raise on
+  wrong-shaped bodies instead of returning empty results.
+- HAL blank ids raise `ConfigurationError`, and instance lookups find ids
+  past the first page.
+- Download chunk writes run in a worker thread in the async client.
+- Docs state that `Retry-After` is honored above `max_retry_wait`.
+
 ## [0.15.0] - 2026-12-09
 
 ### Added
