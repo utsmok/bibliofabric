@@ -46,6 +46,14 @@ Other rewrites the generator applies automatically: `async`/`await` removed,
 `httpx.Client`, `AsyncRetrying` -> `Retrying`, and `_async` -> `_sync` in
 module paths.
 
+One rewrite needs a rule of its own. An `async for` loop whose body is
+exactly one `yield <target>` statement and whose iterable is a call to
+`self._emit(...)` collapses to `yield from self._emit(...)` in the twin,
+because `yield from` has no async spelling. The generator binds the rewrite
+to each loop individually through the AST: a loop with any other body is
+copied over as a plain `for` loop and can never swallow a later loop that
+does yield. `tests/test_unasync_script.py` covers the two-loop case.
+
 ## 3. Naming rule
 
 The generator processes the package in units: the core (the modules directly

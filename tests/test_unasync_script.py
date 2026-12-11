@@ -359,3 +359,64 @@ def test_runs_from_another_working_directory(tmp_path: Path) -> None:
     result = _run_script(root, "--check", cwd=elsewhere)
     assert result.returncode == 0, result.stderr
     assert "checked 6 sync files for 3 units" in result.stdout
+
+
+TWO_EMIT_LOOPS_SOURCE = '''"""Two loops over ``self._emit``; only the yielding one collapses."""
+
+
+async def kept_lines(self):
+    kept = []
+    async for entity in self._emit(self._page()):
+        kept.append(entity)
+    return kept
+
+
+async def streamed_lines(self):
+    async for item in self._emit(
+        self._stream(),
+        10,
+    ):
+        yield item
+'''
+
+
+def test_emit_collapse_is_exact_across_two_loops(tmp_path: Path) -> None:
+    """A loop without a ``yield`` body must survive a later loop that yields."""
+    root = _fake_repo(tmp_path)
+    source = (
+        root
+        / "packages"
+        / "bibliofabric"
+        / "src"
+        / "bibliofabric"
+        / "alpha"
+        / "_async"
+        / "streams.py"
+    )
+    _write(source, TWO_EMIT_LOOPS_SOURCE)
+
+    unasync = _script_module()
+    assert unasync.run(root) == 0
+
+    twin = (
+        root
+        / "packages"
+        / "bibliofabric"
+        / "src"
+        / "bibliofabric"
+        / "alpha"
+        / "_sync"
+        / "streams.py"
+    ).read_text(encoding="utf-8")
+    # The first loop has no ``yield`` body: it stays a plain loop, verbatim,
+    # and must not swallow the second loop.
+    assert (
+        "for entity in self._emit(self._page()):\n        kept.append(entity)\n" in twin
+    )
+    assert "yield from self._emit(self._page())" not in twin
+    assert "kept.append(entity)" in twin
+    assert "yield entity" not in twin
+    # The second loop yields: it collapses, including a multi-line call,
+    # whose original shape ruff format keeps.
+    assert "yield from self._emit(\n        self._stream(),\n        10,\n    )" in twin
+    assert "def streamed_lines(self):" in twin

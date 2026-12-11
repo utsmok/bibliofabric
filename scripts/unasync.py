@@ -42,7 +42,6 @@ from __future__ import annotations
 import argparse
 import ast
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -237,24 +236,67 @@ def sync_path(rel: Path) -> Path:
     return Path(*(GENERATED_SUFFIX if part == "_async" else part for part in rel.parts))
 
 
+def is_emit_yield_loop(node: ast.AST) -> bool:
+    """True for a ``for`` loop over ``self._emit(...)`` whose body is exactly
+    one ``yield <target>`` statement.
+    """
+    if not (
+        isinstance(node, ast.For)
+        and not node.orelse
+        and len(node.body) == 1
+        and isinstance(node.body[0], ast.Expr)
+        and isinstance(node.iter, ast.Call)
+        and isinstance(node.iter.func, ast.Attribute)
+        and node.iter.func.attr == "_emit"
+        and isinstance(node.target, ast.Name)
+    ):
+        return False
+    value = node.body[0].value
+    return (
+        isinstance(value, ast.Yield)
+        and isinstance(value.value, ast.Name)
+        and value.value.id == node.target.id
+    )
+
+
+def collapse_emit_loops(text: str) -> str:
+    """Rewrite every single-yield ``for`` loop over ``self._emit(...)``
+    to ``yield from``.
+
+    Each rewrite binds to one ``for`` statement found in the AST, so a loop
+    with any other body is left alone and can never swallow a later loop
+    that does yield.
+    """
+    lines = text.splitlines(keepends=True)
+    edits: list[tuple[int, int, str]] = []
+    for node in ast.walk(ast.parse(text)):
+        if not isinstance(node, ast.For) or not is_emit_yield_loop(node):
+            continue
+        call = ast.get_source_segment(text, node.iter) or ast.unparse(node.iter)
+        end = node.body[0].end_lineno or node.body[0].lineno
+        edits.append(
+            (
+                node.lineno,
+                end,
+                f"{' ' * node.col_offset}yield from {call}\n",
+            )
+        )
+    for start, end, replacement in sorted(edits, reverse=True):
+        lines[start - 1 : end] = [replacement]
+    return "".join(lines)
+
+
 def unasync_file(path: Path) -> None:
     """Run unasync over one staged file and collapse the yield loop it creates.
 
     unasync turns ``async for entity in ...: yield entity`` into a plain
     ``for`` loop that yields; the sync twin must use ``yield from`` instead,
-    which has no async spelling. The loop bodies this script produces are
-    exactly one ``yield entity`` statement, so a targeted regex rewrite is
-    safe.
+    which has no async spelling. The collapse matches each loop exactly
+    through the AST; see ``collapse_emit_loops``.
     """
     text = path.read_text(encoding="utf-8")
     text = text.replace("bibliofabric.concurrency", "bibliofabric._sync.concurrency")
-    text = re.sub(
-        r"for entity in (self\._emit\(.*?\)):\n(\s+)yield entity\n",
-        r"yield from \1\n",
-        text,
-        flags=re.DOTALL,
-    )
-    path.write_text(text, encoding="utf-8")
+    path.write_text(collapse_emit_loops(text), encoding="utf-8")
 
 
 def stage(
