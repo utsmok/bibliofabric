@@ -37,11 +37,12 @@ async def test_entries_send_item_type_and_paging(client, httpx_mock):
     assert params["search_after"] == "57"
 
 
-async def test_entries_default_limit_stays_out_of_the_request(client, httpx_mock):
+async def test_entries_send_the_effective_default_limit(client, httpx_mock):
+    """The offset window is checked against the limit the route serves."""
     httpx_mock.add_response(content=PAGE_ONE.encode())
     await client.object_ids.entries("repository")
     params = httpx_mock.get_requests()[-1].url.params
-    assert "limit" not in params
+    assert params["limit"] == "5000"
     assert params["item-type"] == "repository"
 
 

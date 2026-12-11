@@ -1,5 +1,7 @@
 """Outgoing request shape: paths, params, filter syntax, paging, guards."""
 
+import logging
+
 import httpx
 import pytest
 
@@ -287,18 +289,26 @@ async def test_iterate_forwards_query_options(client, httpx_mock):
     }
 
 
-async def test_iterate_raises_at_page_500_instead_of_truncating(client, httpx_mock):
-    """One query reaches at most 10,000 records; the API has no page 501."""
-    page = envelope(
-        [organization(f"{index:08x}") for index in range(20)],
-        number_of_results=600_000,
-    )
-    httpx_mock.add_response(json=page, is_reusable=True)
-    with pytest.raises(ConfigurationError, match="max_offset"):
-        [record async for record in client.organizations.iterate(query="hospital")]
+async def test_iterate_stops_cleanly_at_the_offset_cap(client, httpx_mock, caplog):
+    """One query serves at most 10,000 records; the walk stops with a warning."""
+    for page_number in range(1, 501):
+        page = envelope(
+            [organization(f"{page_number:04x}{index:04x}") for index in range(20)],
+            number_of_results=600_000,
+        )
+        httpx_mock.add_response(json=page)
+    with caplog.at_level(logging.WARNING):
+        records = [
+            record async for record in client.organizations.iterate(query="hospital")
+        ]
+    assert len(records) == 10_000
     requests = httpx_mock.get_requests()
     assert len(requests) == 500
     assert requests[-1].url.params["page"] == "500"
+    assert any(
+        record.levelno == logging.WARNING and "offset cap" in record.getMessage()
+        for record in caplog.records
+    )
 
 
 async def test_collect_and_first_forward_query_options(client, httpx_mock):

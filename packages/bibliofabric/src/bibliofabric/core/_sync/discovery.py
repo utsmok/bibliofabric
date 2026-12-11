@@ -53,7 +53,7 @@ class DiscoverySyncResource(SyncResource[DiscoveryResult]):
         }
         if year is not None:
             body["year"] = year
-        response = self._client.request("POST", self.path, json=body)
+        response = self._client.request("POST", self.path, json=body, retry=True)
         return validate_model(
             DiscoveryResult,
             self._client._parse_body(response),
@@ -112,7 +112,7 @@ class RecommendationsSyncResource(SyncResource[Output]):
             body["data_provider_id"] = data_provider_id
         if limit is not None:
             body["limit"] = limit
-        response = self._client.request("POST", self.path, json=body)
+        response = self._client.request("POST", self.path, json=body, retry=True)
         return validate_model(
             Output,
             self._client._parse_body(response),

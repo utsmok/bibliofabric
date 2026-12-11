@@ -27,7 +27,7 @@ OsfPreprintsClient / OsfPreprintsSyncClient   # _async/client.py -> _sync/client
 | `models/preprint.py` | `OsfPreprint` (helpers `provider_id`, `primary_file_id`, `node_id`, `html_url`), `OsfCitation` (keeps the clashing `type` attribute as `citation_type`), `OsfStyledCitation`, `OsfContributor` (`user_id`), `OsfIdentifier`, `OsfInstitution`, `OsfLicenseRecord`, `OsfSubjectRef`, `OsfReviewAction`. |
 | `models/provider.py` | `OsfPreprintProvider`, `OsfLicense`, `OsfCitationStyle`, `OsfSubject` (`parent_id`), `OsfTaxonomy`, `OsfModerator`, `OsfSubscription`, `OsfWithdrawRequest`, `OsfFooterLink`, `OsfTaxonomyRef`. |
 | `models/file.py` | `OsfFile` validates both file shapes: the root folders of `/preprints/{id}/files/` and the full records of `/preprints/{id}/files/osfstorage/`. |
-| `_async/resources.py` | `OsfResource` keeps trailing slashes on item paths (the slash-less path answers a 301) and rejects sorts outside `_sort_options` (OSF silently ignores unknown sorts). |
+| `_async/resources.py` | `OsfResourceBase` keeps trailing slashes on item paths (the slash-less path answers a 301) and rejects sorts outside `_sort_options` (OSF silently ignores unknown sorts). |
 | `_async/preprints.py` | `PreprintsResource` with the sub-resource methods; each walks its route to a full list with private per-model scoped classes (`_PreprintFiles`, `_PreprintContributors`, and so on; the per-model classes keep the list-adapter cache correct). `citation()` and `styled_citation()` read a single record and validate it with `validate_model`. |
 | `_async/providers.py` | `ProvidersResource` with per-provider sub-resources; `preprints(id, filters)` returns a `Page[OsfPreprint]` from `_ProviderPreprints`. |
 

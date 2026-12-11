@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from bibliofabric import ConfigurationError
-from bibliofabric.core import JournalStats, Work
+from bibliofabric.core import CoreClient, CoreSettings, JournalStats, Work
 
 from ..conftest import load_fixture
 
@@ -221,3 +221,32 @@ async def test_blank_ids_rejected_and_quoted_in_subroutes(client, httpx_mock):
     assert last_request(httpx_mock).url.raw_path.endswith(
         b"/journals/issn%3A1234%2F5678/stats"
     )
+
+
+async def test_discovery_and_recommendations_retry_their_read_only_posts(httpx_mock):
+    """The read-only POST routes retry like GET, unlike a default POST."""
+    retrying_settings = CoreSettings(
+        _env_file=None,
+        api_key="test-key",
+        connect_timeout=None,
+        follow_redirects=False,
+        max_requests_per_second=1_000_000.0,
+        max_concurrency=5,
+        max_retries=1,
+        max_retry_wait=0.0,
+        timeout=5.0,
+        user_agent=None,
+        mailto=None,
+    )
+    async with CoreClient(settings=retrying_settings) as retry_client:
+        httpx_mock.add_response(method="POST", status_code=503)
+        httpx_mock.add_response(method="POST", json={"fullTextLink": "https://x/a"})
+        result = await retry_client.discovery.find(doi="10.1234/abc")
+        assert result.full_text_link == "https://x/a"
+        assert len(httpx_mock.get_requests(method="POST")) == 2
+
+        httpx_mock.add_response(method="POST", status_code=503)
+        httpx_mock.add_response(method="POST", json={"id": 1})
+        output = await retry_client.recommendations.find(text="topic")
+        assert output.id == 1
+        assert len(httpx_mock.get_requests(method="POST")) == 4

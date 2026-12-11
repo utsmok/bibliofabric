@@ -7,9 +7,11 @@ routes answer bare JSON arrays without totals, and filter values must keep
 their native JSON types in the POST body.
 """
 
+import logging
 from collections.abc import Mapping, Sequence
 from typing import Any, ClassVar, override
 
+import httpx
 from pydantic import BaseModel
 
 from bibliofabric import (
@@ -23,6 +25,42 @@ from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
 from ..dialect import FIGSHARE_DIALECT
+
+logger = logging.getLogger(__name__)
+
+
+def validate_records[E: BaseModel](
+    records: Sequence[Any],
+    model: type[E],
+    *,
+    on_error: OnError,
+    failures: list[ValidationError] | None,
+    request: httpx.Request | None,
+    response: httpx.Response | None,
+) -> list[E]:
+    """Validate ``records`` into ``model`` under an ``on_error`` policy.
+
+    A record of foreign shape (a non-object entry of a bare array) fails
+    like any other validation failure: it raises under ``on_error="raise"``
+    and is skipped into ``failures`` with a warning under ``"skip"``.
+    """
+    _check_on_error(on_error)
+    entities: list[E] = []
+    for record in records:
+        try:
+            entities.append(
+                validate_model(model, record, request=request, response=response)
+            )
+        except ValidationError as error:
+            if on_error == "skip":
+                if failures is not None:
+                    failures.append(error)
+                logger.warning(
+                    "Skipping record that failed %s validation.", model.__name__
+                )
+                continue
+            raise
+    return entities
 
 
 class FigshareResource[E: BaseModel](Resource[E]):
@@ -117,22 +155,22 @@ class FigshareResource[E: BaseModel](Resource[E]):
         response = await self._client.request("GET", path, params=query_params)
         body = self._client._parse_body(response)
         request = attached_request(response)
-        records = (
-            [entry for entry in body if isinstance(entry, dict)]
-            if isinstance(body, list)
-            else []
+        if not isinstance(body, list):
+            raise ValidationError(
+                f"{path} answered {type(body).__name__} instead of a JSON array.",
+                raw=body,
+                error=ValueError("expected a JSON array"),
+                request=request,
+                response=response,
+            )
+        results = validate_records(
+            body,
+            model,
+            on_error=on_error,
+            failures=failures,
+            request=request,
+            response=response,
         )
-        results: list[R] = []
-        for record in records:
-            try:
-                results.append(
-                    validate_model(model, record, request=request, response=response)
-                )
-            except ValidationError as error:
-                if on_error == "raise":
-                    raise
-                if failures is not None:
-                    failures.append(error)
         effective_page = page if page is not None else self.dialect.page_start
         return Page(
             results=results,

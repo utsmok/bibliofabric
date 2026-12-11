@@ -96,15 +96,18 @@ class ObjectIdsSyncResource:
     ) -> list[ObjectIdEntry]:
         """Fetch one page of id entries.
 
-        ``limit`` defaults to the 5000 rows the API serves per page.
-        ``search_after`` takes the id of the last row of the previous page.
+        ``limit`` defaults to the 5000 rows the API serves per page, and the
+        effective value is always sent, so the offset window is checked
+        against the limit the route actually uses. ``search_after`` takes
+        the id of the last row of the previous page.
         """
         _check_item_type(item_type)
         effective_limit = _check_limit(limit)
         _check_offset(offset, effective_limit)
-        query_params: dict[str, Any] = {"item-type": item_type}
-        if limit is not None:
-            query_params["limit"] = limit
+        query_params: dict[str, Any] = {
+            "item-type": item_type,
+            "limit": effective_limit,
+        }
         if offset is not None:
             query_params["offset"] = offset
         if search_after is not None:

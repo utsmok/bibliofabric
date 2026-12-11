@@ -26,7 +26,9 @@ the documentation bounds the window as `offset * limit < 10000`; deeper
 pages continue through the `search_after` token of the response body. The
 client raises `ConfigurationError` before sending when a requested page
 would cross the window, and `iterate()` walks `search_after` instead. The
-same window applies to `/object_ids`, whose `limit` reaches 5000.
+same window applies to `/object_ids`, whose `limit` reaches 5000. The
+client always sends the effective `limit` (your value or the 5000 default)
+so the request uses the same limit the window check assumed.
 
 `next_search_after` is the literal string to send back as `search_after`;
 the docs show it as `"[]"` when the result set is exhausted, and the

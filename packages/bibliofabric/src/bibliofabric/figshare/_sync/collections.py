@@ -3,6 +3,7 @@
 
 from collections.abc import Mapping
 from typing import Any, override
+from urllib.parse import quote
 
 from pydantic import BaseModel
 
@@ -100,7 +101,8 @@ class CollectionsSyncResource(FigshareSyncResource[FigshareCollection]):
     def version(self, id: str | int, version: int) -> FigshareCollection:
         """Fetch one published version of a collection as a full record."""
         response = self._client.request(
-            "GET", f"{self._item_path(id)}/versions/{version}"
+            "GET",
+            f"{self._item_path(id)}/versions/{quote(str(version), safe='')}",
         )
         return self._validate_one(self.model, response)
 

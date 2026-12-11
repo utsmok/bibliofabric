@@ -21,10 +21,10 @@ from ..models import (
     OsfTaxonomy,
     OsfWithdrawRequest,
 )
-from .resources import OsfSyncResource, _require_id
+from .resources import SyncOsfResourceBase, _require_id
 
 
-class _ProviderPreprints(OsfSyncResource[OsfPreprint]):
+class _ProviderPreprints(SyncOsfResourceBase[OsfPreprint]):
     """The preprint list of one provider; same filters and sorts as
     ``/preprints/``."""
 
@@ -33,56 +33,56 @@ class _ProviderPreprints(OsfSyncResource[OsfPreprint]):
     _sort_options = PREPRINT_SORT_OPTIONS
 
 
-class _ProviderCitationStyles(OsfSyncResource[OsfCitationStyle]):
+class _ProviderCitationStyles(SyncOsfResourceBase[OsfCitationStyle]):
     """The citation styles of one provider."""
 
     model = OsfCitationStyle
     batch_size = 0
 
 
-class _ProviderLicenses(OsfSyncResource[OsfLicense]):
+class _ProviderLicenses(SyncOsfResourceBase[OsfLicense]):
     """The licenses one provider accepts."""
 
     model = OsfLicense
     batch_size = 0
 
 
-class _ProviderSubjects(OsfSyncResource[OsfSubject]):
+class _ProviderSubjects(SyncOsfResourceBase[OsfSubject]):
     """The subject records of one provider."""
 
     model = OsfSubject
     batch_size = 0
 
 
-class _ProviderTaxonomies(OsfSyncResource[OsfTaxonomy]):
+class _ProviderTaxonomies(SyncOsfResourceBase[OsfTaxonomy]):
     """The bepress taxonomy entries of one provider."""
 
     model = OsfTaxonomy
     batch_size = 0
 
 
-class _ProviderModerators(OsfSyncResource[OsfModerator]):
+class _ProviderModerators(SyncOsfResourceBase[OsfModerator]):
     """The moderators of one provider; reads need a personal token."""
 
     model = OsfModerator
     batch_size = 0
 
 
-class _ProviderSubscriptions(OsfSyncResource[OsfSubscription]):
+class _ProviderSubscriptions(SyncOsfResourceBase[OsfSubscription]):
     """The notification subscriptions of one provider; reads need a token."""
 
     model = OsfSubscription
     batch_size = 0
 
 
-class _ProviderWithdrawRequests(OsfSyncResource[OsfWithdrawRequest]):
+class _ProviderWithdrawRequests(SyncOsfResourceBase[OsfWithdrawRequest]):
     """The withdrawal requests of one provider; reads need a token."""
 
     model = OsfWithdrawRequest
     batch_size = 0
 
 
-class ProvidersSyncResource(OsfSyncResource[OsfPreprintProvider]):
+class ProvidersSyncResource(SyncOsfResourceBase[OsfPreprintProvider]):
     """Client for the ``/providers/preprints/`` endpoints.
 
     The list route serves all providers on one page (1000 records per page

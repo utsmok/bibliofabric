@@ -17,7 +17,7 @@ from bibliofabric import (
     unsupported_operation,
     validate_model,
 )
-from bibliofabric._async.resources import _walk_pages
+from bibliofabric._async.resources import _check_on_error, _walk_pages
 from bibliofabric.decode import decode_xml
 from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
 from bibliofabric.ids import normalize_viaf
@@ -34,26 +34,13 @@ from ..dialect import (
 from ..models import ViafBriefCluster, ViafCluster, ViafExplain
 from ..sru import parse_explain, parse_search_response
 
-#: Supported ``on_error`` policies.
-_VALID_ON_ERROR = frozenset({"raise", "skip"})
-
 
 def _identity[E](record: E) -> E:
     """Pass a record through; the walk's per-record hook."""
     return record
 
 
-def _check_on_error(on_error: OnError) -> None:
-    """Raise unless ``on_error`` is a supported policy."""
-    if on_error not in _VALID_ON_ERROR:
-        raise ConfigurationError(
-            f"on_error must be 'raise' or 'skip', got {on_error!r}."
-        )
-
-
-def _reject(
-    *, filters: object, select: object, cursor_used: bool, page_used: bool
-) -> None:
+def _reject(*, filters: object, select: object) -> None:
     """Reject the parameter combinations the SRU route does not take."""
     if filters is not None:
         raise ConfigurationError(
@@ -242,12 +229,7 @@ class ViafResource[E: BaseModel](Resource[E]):
         ``sort`` accepts only ``"holdingscount"``. ``page.meta`` carries the
         echoed request and the SRU record positions.
         """
-        _reject(
-            filters=filters,
-            select=select,
-            cursor_used=cursor is not None,
-            page_used=page is not None,
-        )
+        _reject(filters=filters, select=select)
         _check_on_error(on_error)
         size = self.default_page_size if page_size is None else page_size
         start = _start_from(cursor=cursor, page=page, page_size=size)
@@ -295,12 +277,7 @@ class ViafResource[E: BaseModel](Resource[E]):
         page is one request, paced by the client settings. ``limit=0``
         yields nothing without a request.
         """
-        _reject(
-            filters=filters,
-            select=select,
-            cursor_used=cursor is not None,
-            page_used=False,
-        )
+        _reject(filters=filters, select=select)
         _check_on_error(on_error)
         if limit is not None and limit < 0:
             raise ConfigurationError(f"limit must not be negative, got {limit}.")
@@ -437,9 +414,18 @@ class ViafResource[E: BaseModel](Resource[E]):
         query: str | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> int:
-        """Return ``numberOfRecords`` of the query (one 1-record request)."""
+        """Return ``numberOfRecords`` of the query (one 1-record request).
+
+        An answer without ``numberOfRecords`` raises ``APIError`` instead of
+        reporting a count of zero.
+        """
         page = await self.search(filters, query=query, page_size=1, params=params)
-        return page.total or 0
+        if page.total is None:
+            raise APIError(
+                "VIAF answered the search without a numberOfRecords field; "
+                "the count is unknown."
+            )
+        return page.total
 
 
 class ClustersResource(ViafResource[ViafCluster]):

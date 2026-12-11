@@ -7,7 +7,7 @@ from typing import Any, ClassVar, override
 from pydantic import BaseModel
 
 from bibliofabric import OnError, SyncResource
-from bibliofabric.exceptions import ValidationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page, QueryDialect
 
 from ..filters import DocumentFilters, fq_clauses, serialize_document_filters
@@ -87,9 +87,16 @@ class HalSyncResource[E: BaseModel](SyncResource[E]):
         Values are quoted because HAL ids carry dashes (``hal-03923934``,
         ``164005-0``) and DOIs carry slashes, which an unquoted OR group
         misparses. ``field`` is a model attribute name; it serializes under
-        its Solr alias.
+        its Solr alias. An unknown name raises ``ConfigurationError``
+        instead of a bare ``KeyError``.
         """
         field = self.batch_field if field == "id" else field
+        if field not in self.model.model_fields:
+            raise ConfigurationError(
+                f"{type(self).__name__} cannot key a batch by {field!r}: "
+                f"{self.model.__name__} declares "
+                f"{sorted(self.model.model_fields)}."
+            )
         alias = self.model.model_fields[field].alias or field
         quoted = " OR ".join(f'"{value}"' for value in values)
         return {"q": f"{alias}:({quoted})"}

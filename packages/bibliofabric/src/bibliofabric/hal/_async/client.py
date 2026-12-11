@@ -72,16 +72,31 @@ class HalClient(BaseApiClient):
         """The ``/search/`` document index."""
         return DocumentsResource(self)
 
+    def _documents_in(self, kind: str, code: str) -> DocumentsResource:
+        """Return the document index of one portal or collection.
+
+        The code is lowercase for a portal (``tel``, ``hal``) and carries an
+        uppercase letter for a collection (``FRANCE-GRILLES``); upstream
+        reads that case after ``/search/`` to pick the index.
+        """
+        cleaned = code.strip()
+        if not cleaned:
+            raise ConfigurationError(f"{kind} code must not be blank.")
+        if kind == "portal" and cleaned != cleaned.lower():
+            raise ConfigurationError(f"portal codes are lowercase, got {code!r}.")
+        if kind == "collection" and cleaned == cleaned.lower():
+            raise ConfigurationError(
+                f"collection codes carry an uppercase letter, got {code!r}."
+            )
+        return DocumentsResource(self, path=f"search/{quote(cleaned, safe='')}")
+
     def in_portal(self, code: str) -> DocumentsResource:
         """Return the document index of one portal instance.
 
         The code is lowercase (``tel``, ``hal``); the case after
         ``/search/`` decides between portal and collection upstream.
         """
-        cleaned = code.strip()
-        if not cleaned:
-            raise ConfigurationError("portal code must not be blank.")
-        return DocumentsResource(self, path=f"search/{quote(cleaned, safe='')}")
+        return self._documents_in("portal", code)
 
     def in_collection(self, code: str) -> DocumentsResource:
         """Return the document index of one collection.
@@ -89,10 +104,7 @@ class HalClient(BaseApiClient):
         The code is uppercase (``FRANCE-GRILLES``); the case after
         ``/search/`` decides between portal and collection upstream.
         """
-        cleaned = code.strip()
-        if not cleaned:
-            raise ConfigurationError("collection code must not be blank.")
-        return DocumentsResource(self, path=f"search/{quote(cleaned, safe='')}")
+        return self._documents_in("collection", code)
 
     @cached_property
     def structures(self) -> StructuresResource:

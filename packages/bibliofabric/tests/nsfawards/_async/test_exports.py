@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from bibliofabric import APIError
+from bibliofabric import NotFoundError
 from bibliofabric.nsfawards import iter_export_awards
 
 from ..conftest import load_fixture, load_zip
@@ -38,7 +38,7 @@ async def test_download_streams_the_presigned_url(client, httpx_mock, tmp_path):
 
 async def test_download_unknown_name_raises(client, httpx_mock, tmp_path):
     httpx_mock.add_response(json=LIST)
-    with pytest.raises(APIError, match="not in the listing"):
+    with pytest.raises(NotFoundError, match="not in the listing"):
         await client.exports.download("2050.zip", tmp_path / "2050.zip")
 
 

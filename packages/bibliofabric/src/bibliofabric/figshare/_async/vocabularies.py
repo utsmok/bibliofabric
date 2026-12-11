@@ -19,7 +19,6 @@ from bibliofabric import (
     OnError,
     attached_request,
     unsupported_operation,
-    validate_model,
 )
 from bibliofabric._async.resources import _check_on_error
 from bibliofabric.exceptions import ConfigurationError, ValidationError
@@ -32,7 +31,7 @@ from ..models import (
     FigshareItemType,
     FigshareLicense,
 )
-from .resources import FigshareResource
+from .resources import FigshareResource, validate_records
 
 
 class _UnpagedResource[E: BaseModel](FigshareResource[E]):
@@ -77,22 +76,14 @@ class _UnpagedResource[E: BaseModel](FigshareResource[E]):
                 request=request,
                 response=response,
             )
-        results: list[E] = []
-        for entry in body:
-            if not isinstance(entry, dict):
-                continue
-            try:
-                results.append(
-                    validate_model(
-                        self.model, entry, request=request, response=response
-                    )
-                )
-            except ValidationError as error:
-                if on_error == "raise":
-                    raise
-                if failures is not None:
-                    failures.append(error)
-        return results
+        return validate_records(
+            body,
+            self.model,
+            on_error=on_error,
+            failures=failures,
+            request=request,
+            response=response,
+        )
 
 
 class CategoriesResource(_UnpagedResource):
@@ -209,22 +200,14 @@ class InstitutionsResource(FigshareResource[FigshareArticle]):
                 request=request,
                 response=response,
             )
-        results: list[FigshareArticle] = []
-        for entry in body:
-            if not isinstance(entry, dict):
-                continue
-            try:
-                results.append(
-                    validate_model(
-                        self.model, entry, request=request, response=response
-                    )
-                )
-            except ValidationError as error:
-                if on_error == "raise":
-                    raise
-                if failures is not None:
-                    failures.append(error)
-        return results
+        return validate_records(
+            body,
+            self.model,
+            on_error=on_error,
+            failures=failures,
+            request=request,
+            response=response,
+        )
 
 
 __all__ = [

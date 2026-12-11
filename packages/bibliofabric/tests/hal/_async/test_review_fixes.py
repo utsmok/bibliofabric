@@ -48,3 +48,25 @@ async def test_in_portal_and_collection_validation(client):
         client.in_collection("")
     assert client.in_portal("a/b").path == "search/a%2Fb"
     assert client.in_collection("A/B").path == "search/A%2FB"
+
+
+async def test_portal_and_collection_codes_follow_the_case_convention(client):
+    with pytest.raises(ConfigurationError, match="lowercase"):
+        client.in_portal("TEL")
+    with pytest.raises(ConfigurationError, match="uppercase"):
+        client.in_collection("france-grilles")
+    assert client.in_portal("tel").path == "search/tel"
+    assert client.in_collection("FRANCE-GRILLES").path == "search/FRANCE-GRILLES"
+
+
+async def test_blank_docids_raise_configuration_error(client):
+    with pytest.raises(ConfigurationError):
+        await client.structures.get("  ")
+    with pytest.raises(ConfigurationError):
+        await client.structures.exists("")
+
+
+async def test_unknown_batch_field_raises_configuration_error(httpx_mock, client):
+    with pytest.raises(ConfigurationError, match="cannot key a batch"):
+        await client.structures.batch_get(["121353"], field="docidd")
+    assert httpx_mock.get_requests() == []

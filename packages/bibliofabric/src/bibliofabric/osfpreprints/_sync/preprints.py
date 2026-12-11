@@ -17,52 +17,52 @@ from ..models import (
     OsfStyledCitation,
     OsfSubject,
 )
-from .resources import OsfSyncResource, _require_id
+from .resources import SyncOsfResourceBase, _require_id
 
 
-class _PreprintFiles(OsfSyncResource[OsfFile]):
+class _PreprintFiles(SyncOsfResourceBase[OsfFile]):
     """The storage root folders of one preprint."""
 
     model = OsfFile
     batch_size = 0
 
 
-class _PreprintContributors(OsfSyncResource[OsfContributor]):
+class _PreprintContributors(SyncOsfResourceBase[OsfContributor]):
     """The contributor entries of one preprint."""
 
     model = OsfContributor
     batch_size = 0
 
 
-class _PreprintIdentifiers(OsfSyncResource[OsfIdentifier]):
+class _PreprintIdentifiers(SyncOsfResourceBase[OsfIdentifier]):
     """The identifier records of one preprint."""
 
     model = OsfIdentifier
     batch_size = 0
 
 
-class _PreprintSubjects(OsfSyncResource[OsfSubject]):
+class _PreprintSubjects(SyncOsfResourceBase[OsfSubject]):
     """The subject records of one preprint."""
 
     model = OsfSubject
     batch_size = 0
 
 
-class _PreprintInstitutions(OsfSyncResource[OsfInstitution]):
+class _PreprintInstitutions(SyncOsfResourceBase[OsfInstitution]):
     """The affiliated institutions of one preprint."""
 
     model = OsfInstitution
     batch_size = 0
 
 
-class _PreprintReviewActions(OsfSyncResource[OsfReviewAction]):
+class _PreprintReviewActions(SyncOsfResourceBase[OsfReviewAction]):
     """The review actions of one preprint; reads need a personal token."""
 
     model = OsfReviewAction
     batch_size = 0
 
 
-class PreprintsSyncResource(OsfSyncResource[OsfPreprint]):
+class PreprintsSyncResource(SyncOsfResourceBase[OsfPreprint]):
     """Client for the ``/preprints/`` endpoint.
 
     ``search()``, ``iterate()``, ``count()``, and ``get()`` cover the list

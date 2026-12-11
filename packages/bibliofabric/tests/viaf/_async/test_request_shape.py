@@ -1,8 +1,10 @@
 """Outgoing request shape, paging, lookups, and guards."""
 
+from typing import cast
+
 import pytest
 
-from bibliofabric import ConfigurationError, NotFoundError
+from bibliofabric import APIError, ConfigurationError, NotFoundError, OnError
 
 from ..conftest import load_fixture
 
@@ -10,6 +12,12 @@ CLUSTER = load_fixture("cluster.xml")
 SRU_FULL = load_fixture("sru_full.xml")
 SRU_BRIEF = load_fixture("sru_brief.xml")
 SRU_EMPTY = load_fixture("sru_empty.xml")
+SRU_NO_TOTAL = (
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/">'
+    "<version>1.1</version><records/>"
+    "</searchRetrieveResponse>"
+)
 EXPLAIN = load_fixture("explain.xml")
 AUTOSUGGEST = load_fixture("autosuggest.json")
 
@@ -161,3 +169,19 @@ async def test_suggest_null_result_is_an_empty_list(client, httpx_mock):
 async def test_suggest_rejects_an_empty_query(client):
     with pytest.raises(ConfigurationError, match="non-empty"):
         await client.suggest.clusters("  ")
+
+
+async def test_count_raises_when_the_answer_carries_no_total(client, httpx_mock):
+    httpx_mock.add_response(text=SRU_NO_TOTAL)
+    with pytest.raises(APIError, match="numberOfRecords"):
+        await client.clusters.count(query=QUERY)
+
+
+async def test_search_rejects_filters_select_and_bad_on_error(client):
+    with pytest.raises(ConfigurationError, match="filters"):
+        await client.clusters.search(filters={"x": 1}, query=QUERY)
+    with pytest.raises(ConfigurationError, match="select"):
+        await client.brief_clusters.iterate(query=QUERY, select=["x"])
+    on_error = cast(OnError, "maybe")
+    with pytest.raises(ConfigurationError, match="on_error"):
+        await client.clusters.search(query=QUERY, on_error=on_error)

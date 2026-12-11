@@ -19,7 +19,7 @@ from bibliofabric.exceptions import ConfigurationError
 from ..dialect import OSF_DIALECT
 
 
-class OsfSyncResource[E: BaseModel](SyncResource[E]):
+class SyncOsfResourceBase[E: BaseModel](SyncResource[E]):
     """Base client for OSF resources: trailing-slash paths and sort guard."""
 
     dialect = OSF_DIALECT
@@ -79,4 +79,4 @@ def _require_id(owner: str, id: str) -> str:
     return normalized
 
 
-__all__ = ["OsfSyncResource"]
+__all__ = ["SyncOsfResourceBase"]

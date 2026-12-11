@@ -8,7 +8,12 @@ download URL per file; the download itself streams from S3.
 
 from pathlib import Path
 
-from bibliofabric import APIError, BaseApiSyncClient, attached_request, validate_model
+from bibliofabric import (
+    BaseApiSyncClient,
+    NotFoundError,
+    attached_request,
+    validate_model,
+)
 
 from ..models import S3FileList
 
@@ -56,7 +61,7 @@ class ExportsSyncResource:
         )
         if download_url is None:
             names = ", ".join(item.file_name or "?" for item in files.files)
-            raise APIError(
+            raise NotFoundError(
                 f"Export file {file_name!r} is not in the listing. Known files: {names}."
             )
         return self._client.download(download_url, dest)

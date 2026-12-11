@@ -17,7 +17,6 @@ from bibliofabric import (
     OnError,
     attached_request,
     unsupported_operation,
-    validate_model,
 )
 from bibliofabric.exceptions import ValidationError
 from bibliofabric.paging import Page
@@ -31,7 +30,7 @@ from ..models import (
     FigshareEmbargo,
     FigshareFile,
 )
-from .resources import FigshareResource
+from .resources import FigshareResource, validate_records
 
 
 class ArticlesResource(FigshareResource[FigshareArticle]):
@@ -211,11 +210,14 @@ class ArticlesResource(FigshareResource[FigshareArticle]):
                 request=request,
                 response=response,
             )
-        return [
-            validate_model(FigshareFile, entry, request=request, response=response)
-            for entry in body
-            if isinstance(entry, dict)
-        ]
+        return validate_records(
+            body,
+            FigshareFile,
+            on_error="raise",
+            failures=None,
+            request=request,
+            response=response,
+        )
 
 
 __all__ = ["ArticlesResource"]

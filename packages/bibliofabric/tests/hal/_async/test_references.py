@@ -111,6 +111,8 @@ async def test_instances_get_by_id(httpx_mock, client):
 
 async def test_instances_get_miss_raises_not_found(httpx_mock, client):
     httpx_mock.add_response(json=search_envelope([instance_record()], num_found=199))
+    # The walk fetches the next offset page before it gives up.
+    httpx_mock.add_response(json=search_envelope([], num_found=199))
     with pytest.raises(NotFoundError):
         await client.instances.get("999")
 
@@ -119,6 +121,7 @@ async def test_instances_exists_reads_the_table(httpx_mock, client):
     httpx_mock.add_response(json=search_envelope([instance_record()], num_found=199))
     assert await client.instances.exists("9") is True
     httpx_mock.add_response(json=search_envelope([instance_record()], num_found=199))
+    httpx_mock.add_response(json=search_envelope([], num_found=199))
     assert await client.instances.exists("999") is False
 
 

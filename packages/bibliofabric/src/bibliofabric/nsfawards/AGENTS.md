@@ -40,6 +40,12 @@ silent `rpp` clamp at 3000 versus the documented cap of 25, the
 the one-id `id` filter, and missing ids answering an empty search envelope
 instead of 404.
 
+## Conventions
+
+- Base URL `https://api.nsf.gov/services` (the v1 award routes and the v2
+  lookup and export-listing routes). No authentication; the export zips
+  stream from the presigned S3 URLs of the listing.
+
 ## Testing
 
 - Offline tests mock HTTP with pytest-httpx in `tests/nsfawards/_async/`;

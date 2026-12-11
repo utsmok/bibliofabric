@@ -1,7 +1,9 @@
 """Constructor behavior of ``OsfPreprintsClient``: headers, auth, base URL."""
 
 import pytest
+from pydantic import BaseModel
 
+import bibliofabric.osfpreprints as osf_pkg
 from bibliofabric.osfpreprints import OsfPreprintsClient, OsfPreprintsSettings
 
 from ..conftest import load_fixture
@@ -105,3 +107,10 @@ async def test_item_paths_keep_the_trailing_slash(
     async with OsfPreprintsClient(settings=settings) as client:
         await path_call(client)
     assert httpx_mock.get_requests()[0].url.path == expected_path
+
+
+def test_public_osf_resource_export_is_the_envelope_model():
+    """The public ``OsfResource`` is the JSON:API model, not the base class."""
+    assert issubclass(osf_pkg.OsfResource, BaseModel)
+    assert osf_pkg.OsfResource.__module__ == "bibliofabric.osfpreprints.models.common"
+    assert not hasattr(osf_pkg, "OsfResourceBase")

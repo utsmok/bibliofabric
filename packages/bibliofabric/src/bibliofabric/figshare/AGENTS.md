@@ -36,6 +36,7 @@ FigshareClient / FigshareSyncClient      # _async/client.py -> _sync/client.py
 
 ## Conventions
 
+- Base URL `https://api.figshare.com/v2/`.
 - Public reads need no credentials. The optional `api_token` settings
   field (`FIGSHARE_API_TOKEN`, or the `api_token=` constructor argument)
   sends `Authorization: token <PAT>` via `HeaderAuth`. Write routes

@@ -57,16 +57,6 @@ PROVIDERS_DIALECT = replace(
 per page (the whole list) instead of the usual 100."""
 
 
-def dialect_with(page_size: int) -> QueryDialect:
-    """Return ``OSF_DIALECT`` with another page-size behavior.
-
-    Provider sub-routes such as ``taxonomies`` default to 10 records per
-    page but accept up to ``OSF_MAX_PAGE_SIZE``, so scoped listing helpers
-    walk them at the maximum page size.
-    """
-    return replace(OSF_DIALECT, default_page_size=page_size)
-
-
 __all__ = [
     "OSF_DIALECT",
     "OSF_MAX_PAGE_SIZE",
@@ -74,5 +64,4 @@ __all__ = [
     "PREPRINT_SORT_OPTIONS",
     "PROVIDERS_DIALECT",
     "PROVIDERS_MAX_PAGE_SIZE",
-    "dialect_with",
 ]

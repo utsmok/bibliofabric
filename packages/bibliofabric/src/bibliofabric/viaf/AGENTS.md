@@ -40,6 +40,12 @@ cursor and trims the final page to the caller's `limit`.
 - Full dumps are gated behind an OCLC download agreement; no open bulk
   endpoint.
 
+## Conventions
+
+- Base URL `https://viaf.org/viaf`. No authentication; `Accept:
+  application/xml` on every request, because content negotiation is the
+  only way in.
+
 ## Testing
 
 - Fixtures in `tests/viaf/fixtures` are real answers trimmed by
