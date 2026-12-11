@@ -117,10 +117,20 @@ class LinksResource:
         return sets
 
     async def _get(self, ids: Sequence[str], extra: dict[str, Any]) -> httpx.Response:
-        """Send one GET against ``elink.fcgi``."""
+        """Send one GET against ``elink.fcgi``.
+
+        Raises :class:`ConfigurationError` before a request leaves the
+        process when ``ids`` is empty or carries only blank strings.
+        """
+        uids = [str(uid).strip() for uid in ids]
+        if not uids or not all(uids):
+            raise ConfigurationError(
+                "ids must contain at least one non-empty uid; elink.fcgi "
+                "answers nothing useful for an empty id list."
+            )
         settings = self._client._pubmed_settings
         wire = {
-            "id": ",".join(ids),
+            "id": ",".join(uids),
             "retmode": "json",
             **common_params(settings),
             **{key: value for key, value in extra.items() if value is not None},

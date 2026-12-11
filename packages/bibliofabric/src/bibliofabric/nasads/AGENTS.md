@@ -39,6 +39,7 @@ NasAdsClient / NasAdsSyncClient
 
 ## Conventions
 
+- Base URL `https://api.adsabs.harvard.edu/v1`. Token auth on every route.
 - Every route needs a token (`Authorization: Bearer`, `StaticTokenAuth`).
   The constructor raises `ConfigurationError` when none is set; get one at
   https://ui.adsabs.harvard.edu/user/settings/token and set
@@ -54,7 +55,8 @@ NasAdsClient / NasAdsSyncClient
 - The search API is Solr. `sort` takes `"date:desc"`, `"date desc"`, or a
   bare `"date"` (sent as `date asc`); a sequence joins with `", "`. Each
   filter criterion becomes one `fq` entry; a list becomes
-  `field:(a OR b)`.
+  `field:(a OR b)`, and a bare `A TO B` range goes on the wire as
+  `[A TO B]`.
 - `iterate()` pages by `cursorMark` and stops when the answer repeats the
   sent cursor. Cursor paging needs a stable `sort`, which the caller must
   pass.

@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric import NotFoundError
+from bibliofabric import ConfigurationError, NotFoundError
 
 from ..conftest import load_fixture
 
@@ -35,6 +35,14 @@ async def test_related_link_name_restriction(httpx_mock, client):
     await client.links.related(["29141180"], db_to="pmc", link_name="pubmed_pmc")
 
     assert httpx_mock.get_requests()[0].url.params["linkname"] == "pubmed_pmc"
+
+
+async def test_links_reject_empty_ids(httpx_mock, client):
+    with pytest.raises(ConfigurationError, match="non-empty uid"):
+        await client.links.related([])
+    with pytest.raises(ConfigurationError, match="non-empty uid"):
+        await client.links.provider_links(["", "  "])
+    assert httpx_mock.get_requests() == []
 
 
 async def test_provider_links_parses_objurls(httpx_mock, client):

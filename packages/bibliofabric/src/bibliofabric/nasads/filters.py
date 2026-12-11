@@ -17,8 +17,9 @@ class RecordFilters(BaseModel):
     """Filter criteria for the records search.
 
     Values follow the Solr query syntax of the ``q`` parameter: a ``year``
-    range reads ``"2012 TO 2013"``, a citation floor ``">100"``, and a
-    phrase needs its quotes, as in ``'Spergel, D.'``.
+    range reads ``"2012 TO 2013"`` and goes on the wire bracketed, as
+    ``year:[2012 TO 2013]``; a citation floor reads ``">100"``; a phrase
+    needs its quotes, as in ``'Spergel, D.'``.
     """
 
     model_config = _SharedConfig

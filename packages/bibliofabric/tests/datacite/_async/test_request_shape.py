@@ -226,6 +226,21 @@ async def test_dois_helpers_accept_filters_next_to_the_id(client, httpx_mock):
     assert dict(providers_request.url.params)["prefix"] == "10.5438"
 
 
+async def test_scoped_dois_keep_caller_params_and_join_sequence_filters(
+    client, httpx_mock
+):
+    httpx_mock.add_response(json=PAGE)
+    await client.clients.dois(
+        "cern.zenodo",
+        filters={"prefix": ["10.5438", "10.1234"]},
+        params={"sample": 7},
+    )
+    params = last_params(httpx_mock)
+    assert params["client-id"] == "cern.zenodo"
+    assert params["prefix"] == "10.5438,10.1234"
+    assert params["sample"] == "7"
+
+
 async def test_dois_helpers_reject_a_blank_id(client, httpx_mock):
     with pytest.raises(ConfigurationError, match="non-empty id"):
         await client.clients.dois("   ")

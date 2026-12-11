@@ -6,8 +6,9 @@ bibliofabric.issn is an async + generated-sync Python client for the ISSN Portal
 
 Async I/O modules under `_async/` are the single source of truth;
 `scripts/unasync.py` generates the `_sync/` twins
-(`IssnSyncClient`, `RecordsSyncClient`, `IssnLSyncClient`, `SearchSyncClient`,
-`LtwaSyncClient`):
+(`IssnSyncClient`, `RecordsSyncResource`, `IssnLSyncResource`,
+`LtwaSyncResource`; `_RecordsNodeView` and `_PortalSearchView` stay
+private and keep their names):
 
 ```
 IssnClient / IssnSyncClient   # _async/client.py -> _sync/client.py

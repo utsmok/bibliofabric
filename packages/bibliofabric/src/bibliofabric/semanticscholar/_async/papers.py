@@ -430,11 +430,13 @@ class PapersResource(SemanticScholarResource[Paper]):
         select: Sequence[str] | None = None,
         page_size: int | None = None,
         offset: int | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> Page[Reference]:
         """Fetch one page of the papers ``id`` cites.
 
         Each record carries the cited paper plus the citation contexts of
         the source paper, which ``page.meta["citingPaperInfo"]`` describes.
+        ``params`` adds query parameters the method does not name.
         """
         return await fetch_list_page(
             self._client,
@@ -443,6 +445,7 @@ class PapersResource(SemanticScholarResource[Paper]):
             select=select,
             page_size=page_size,
             offset=offset,
+            extra_params=params,
         )
 
     async def authors(
@@ -452,8 +455,12 @@ class PapersResource(SemanticScholarResource[Paper]):
         select: Sequence[str] | None = None,
         page_size: int | None = None,
         offset: int | None = None,
+        params: Mapping[str, Any] | None = None,
     ) -> Page[Author]:
-        """Fetch one page of the authors of ``id``."""
+        """Fetch one page of the authors of ``id``.
+
+        ``params`` adds query parameters the method does not name.
+        """
         return await fetch_list_page(
             self._client,
             f"paper/{id_path(self._normalize_id(id))}/authors",
@@ -461,6 +468,7 @@ class PapersResource(SemanticScholarResource[Paper]):
             select=select,
             page_size=page_size,
             offset=offset,
+            extra_params=params,
         )
 
     async def autocomplete(self, query: str) -> list[AutocompletePaper]:

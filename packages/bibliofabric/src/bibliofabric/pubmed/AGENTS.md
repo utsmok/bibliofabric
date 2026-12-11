@@ -19,6 +19,12 @@ E-utilities (PubMed).
 | `dialect.py` | `EUTILS_BASE_URL`, page size constants, `PUBMED_ESEARCH_DIALECT` (offset paging, `count_page_size=0`). |
 | `config.py` | `PubmedSettings` (`PUBMED_` prefix: `api_key`, `tool`, `email` on top of the base fields), `common_params()`. |
 
+## Conventions
+
+- Base URL `https://eutils.ncbi.nlm.nih.gov/entrez/eutils`. Auth: an
+  optional NCBI API key rides every request as the `api_key` query
+  parameter, next to `tool` and `email`.
+
 ## Upstream facts
 
 - Five read routes are wrapped: `esearch.fcgi`, `esummary.fcgi`,

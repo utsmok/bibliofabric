@@ -62,7 +62,19 @@ async def test_filters_become_repeatable_fq_entries(client, httpx_mock):
 async def test_mapping_filters_reach_fq(client, httpx_mock):
     httpx_mock.add_response(json=SEARCH)
     await client.records.search(query="star", filters={"year": "2012 TO 2013"})
-    assert last_params(httpx_mock)["fq"] == ["year:2012 TO 2013"]
+    assert last_params(httpx_mock)["fq"] == ["year:[2012 TO 2013]"]
+
+
+async def test_fq_leaves_bracketed_ranges_and_phrases_alone(client, httpx_mock):
+    httpx_mock.add_response(json=SEARCH)
+    await client.records.search(
+        query="star",
+        filters={"year": "[2012 TO 2013]", "first_author": "'Spergel, D.'"},
+    )
+    assert last_params(httpx_mock)["fq"] == [
+        "year:[2012 TO 2013]",
+        "first_author:'Spergel, D.'",
+    ]
 
 
 async def test_page_size_is_capped_at_rows_max(client, httpx_mock):

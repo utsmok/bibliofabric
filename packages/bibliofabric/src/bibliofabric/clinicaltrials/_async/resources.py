@@ -48,6 +48,17 @@ class StudiesResource(Resource[Study]):
     model = Study
     dialect = CTG_DIALECT
     batch_size = MAX_PAGE_SIZE
+    #: Bytes of pipe-joined ``filter.ids`` one batch request may carry.
+    _batch_query_cap = 6_000
+
+    @override
+    def _batch_chunk_cap(self) -> int:
+        """Cap one chunk so ``filter.ids`` stays well under an 8 KB URL.
+
+        NCT ids are 11 characters plus one pipe each, so 500 ids join to
+        a query of about 6 KB.
+        """
+        return max(1, self._batch_query_cap // (len("NCT00000000") + 1))
 
     @override
     def _normalize_id(self, value: str) -> str:

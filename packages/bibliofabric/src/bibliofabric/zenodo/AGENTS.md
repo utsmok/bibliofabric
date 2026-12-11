@@ -36,6 +36,8 @@ ZenodoClient / ZenodoSyncClient        # _async/client.py -> _sync/client.py
 
 ## Conventions
 
+- Base URL `https://zenodo.org/api`. The OAI-PMH endpoint lives at
+  `https://zenodo.org/oai2d`.
 - Reads need no credentials. The optional `api_token` settings field
   (`ZENODO_API_TOKEN`, or the `api_token=` constructor argument) sends
   `Authorization: Bearer` via

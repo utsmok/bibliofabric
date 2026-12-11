@@ -167,9 +167,9 @@ class ClientsResource(DataCiteResource[DataCiteClientRecord]):
         friends). ``filters`` adds more criteria; the id decides the
         ``client-id`` criterion.
         """
-        params = _scoped_dois_filters(self, "client-id", id, filters)
+        scoped = _scoped_dois_filters(self, "client-id", id, filters)
         return await DoisResource(self._client).search(
-            params,
+            scoped,
             query=query,
             sort=sort,
             select=select,
@@ -230,9 +230,9 @@ class ProvidersResource(DataCiteResource[DataCiteProvider]):
         ``filters`` adds more criteria; the id decides the ``provider-id``
         criterion.
         """
-        params = _scoped_dois_filters(self, "provider-id", id, filters)
+        scoped = _scoped_dois_filters(self, "provider-id", id, filters)
         return await DoisResource(self._client).search(
-            params,
+            scoped,
             query=query,
             sort=sort,
             select=select,
@@ -288,9 +288,9 @@ class RepositoriesResource(DataCiteResource[DataCiteRepository]):
         ``filters`` adds more criteria; the id decides the ``client-id``
         criterion.
         """
-        params = _scoped_dois_filters(self, "client-id", id, filters)
+        scoped = _scoped_dois_filters(self, "client-id", id, filters)
         return await DoisResource(self._client).search(
-            params,
+            scoped,
             query=query,
             sort=sort,
             select=select,
@@ -349,9 +349,9 @@ class PrefixesResource(DataCiteResource[DataCitePrefix]):
         ``filters`` adds more criteria; the id decides the ``prefix``
         criterion.
         """
-        params = _scoped_dois_filters(self, "prefix", id, filters)
+        scoped = _scoped_dois_filters(self, "prefix", id, filters)
         return await DoisResource(self._client).search(
-            params,
+            scoped,
             query=query,
             sort=sort,
             select=select,

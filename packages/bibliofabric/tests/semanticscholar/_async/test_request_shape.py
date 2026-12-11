@@ -14,6 +14,7 @@ from bibliofabric import (
     ValidationError,
 )
 from bibliofabric.semanticscholar import (
+    PaperMatch,
     PaperSearchFilters,
     SemanticScholarClient,
     SemanticScholarSettings,
@@ -633,6 +634,27 @@ async def test_recommendations_for_paper_and_for_list(client, httpx_mock):
     assert listed
 
 
+async def test_recommendations_normalize_site_url_ids(client, httpx_mock):
+    httpx_mock.add_response(json=REC)
+    papers = await client.recommendations.for_paper(
+        "https://www.semanticscholar.org/paper/a-slug/abc123"
+    )
+    assert last_request(httpx_mock).url.path == (
+        "/recommendations/v1/papers/forpaper/abc123"
+    )
+    assert papers
+
+    httpx_mock.add_response(json=load_fixture("rec_forlist.json"))
+    await client.recommendations.for_list(
+        ["https://semanticscholar.org/paper/another/def456"],
+        ["ARXIV:2106.15928"],
+    )
+    assert json.loads(last_request(httpx_mock).read()) == {
+        "positivePaperIds": ["def456"],
+        "negativePaperIds": ["ARXIV:2106.15928"],
+    }
+
+
 async def test_recommendations_for_list_rejects_empty_lists(client):
     with pytest.raises(ConfigurationError, match="positive or negative"):
         await client.recommendations.for_list([])
@@ -710,7 +732,7 @@ async def test_snippets_and_patents(client, httpx_mock):
     )
     request = last_request(httpx_mock)
     assert request.url.raw_path.split(b"?")[0] == (
-        b"/graph/v1/patent/outbound-citations/CorpusId:4314121"
+        b"/graph/v1/patent/outbound-citations/CorpusId%3A4314121"
     )
     assert dict(request.url.params) == {
         "fields": "title",
@@ -738,6 +760,16 @@ async def test_patent_outbound_citations_meta_keeps_the_offset_state(
     assert page.total == 9
     assert page.next_cursor == "5"
     assert page.meta["offset"] == 0
+
+
+async def test_patent_outbound_citations_unwraps_a_site_url(client, httpx_mock):
+    httpx_mock.add_response(json=list_envelope([{"ucid": "US1"}], total=1))
+    await client.patents.outbound_citations(
+        "https://www.semanticscholar.org/paper/a-slug/abc123"
+    )
+    assert last_request(httpx_mock).url.raw_path.split(b"?")[0] == (
+        b"/graph/v1/patent/outbound-citations/abc123"
+    )
 
 
 async def test_base_url_override_points_elsewhere(httpx_mock, settings):
@@ -851,6 +883,27 @@ async def test_citations_pass_extra_params(client, httpx_mock):
         params={"publicationDateOrYear": "2020:2021"},
     )
     assert last_params(httpx_mock)["publicationDateOrYear"] == "2020:2021"
+
+
+async def test_references_and_authors_pass_extra_params(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("references.json"))
+    await client.papers.references(
+        "DOI:10.1038/nature12373",
+        select=["title"],
+        params={"publicationDateOrYear": "2020:2021"},
+    )
+    assert last_params(httpx_mock)["publicationDateOrYear"] == "2020:2021"
+
+    httpx_mock.add_response(json=load_fixture("paper_authors.json"))
+    await client.papers.authors(
+        "DOI:10.1038/nature12373", select=["name"], params={"foo": "bar"}
+    )
+    assert last_params(httpx_mock)["foo"] == "bar"
+
+
+def test_search_match_validates_match_score():
+    with pytest.raises(ValidationError, match="matchScore"):
+        PaperMatch.from_record({"paperId": "abc123", "matchScore": "high"})
 
 
 async def test_search_match_passes_filters(client, httpx_mock):

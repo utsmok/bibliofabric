@@ -9,9 +9,8 @@ import httpx
 from bibliofabric import BaseApiClient
 from bibliofabric.auth import NoAuth, QueryParameterAuth
 from bibliofabric.config import resolve_settings
-from bibliofabric.exceptions import ConfigurationError
 
-from ..config import PubmedSettings
+from ..config import PubmedSettings, pubmed_settings_of
 from ..dialect import EUTILS_BASE_URL
 from ..unwrapper import PubmedUnwrapper
 from .info import InfoResource
@@ -80,13 +79,7 @@ class PubmedClient(BaseApiClient):
     @property
     def _pubmed_settings(self) -> PubmedSettings:
         """The settings of this client, typed for the resource modules."""
-        settings = self._settings
-        if not isinstance(settings, PubmedSettings):
-            raise ConfigurationError(
-                "PubMed resources need PubmedSettings; build the client "
-                "through PubmedClient."
-            )
-        return settings
+        return pubmed_settings_of(self)
 
     @property
     @override

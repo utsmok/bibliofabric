@@ -11,7 +11,7 @@ from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import SEMANTICSCHOLAR_RECOMMENDATIONS_BASE_URL
 from ..models import Paper
-from .resources import id_path
+from .resources import id_path, strip_site_url
 
 
 class RecommendationsSyncResource:
@@ -44,9 +44,9 @@ class RecommendationsSyncResource:
         """Return papers related to ``id`` (``GET /papers/forpaper/{id}``).
 
         ``id`` takes the same forms as a paper get (``DOI:``,
-        ``ARXIV:``, a bare S2 id, and so on). ``params`` adds query
-        parameters the method does not name, such as ``from``
-        (``recent``, the default, or ``all-cs``).
+        ``ARXIV:``, a bare S2 id, a semanticscholar.org paper URL, and so
+        on). ``params`` adds query parameters the method does not name,
+        such as ``from`` (``recent``, the default, or ``all-cs``).
         """
         query_params: dict[str, Any] = dict(params or {})
         if select:
@@ -55,7 +55,7 @@ class RecommendationsSyncResource:
             query_params["limit"] = page_size
         response = self._client.request(
             "GET",
-            f"{self._base_url}/papers/forpaper/{id_path(id)}",
+            f"{self._base_url}/papers/forpaper/{id_path(strip_site_url(id))}",
             params=query_params or None,
         )
         body = self._client._parse_body(response)
@@ -73,7 +73,8 @@ class RecommendationsSyncResource:
 
         ``positive_paper_ids`` steers toward these papers;
         ``negative_paper_ids`` steers away. Both take the same id forms
-        as a paper get. The POST is read-only and is sent with retries.
+        as a paper get, semanticscholar.org paper URLs included. The POST
+        is read-only and is sent with retries.
         """
         if not positive_paper_ids and not negative_paper_ids:
             raise ConfigurationError(
@@ -89,8 +90,12 @@ class RecommendationsSyncResource:
             f"{self._base_url}/papers/",
             params=params or None,
             json={
-                "positivePaperIds": list(positive_paper_ids),
-                "negativePaperIds": list(negative_paper_ids),
+                "positivePaperIds": [
+                    strip_site_url(paper_id) for paper_id in positive_paper_ids
+                ],
+                "negativePaperIds": [
+                    strip_site_url(paper_id) for paper_id in negative_paper_ids
+                ],
             },
             retry=True,
         )

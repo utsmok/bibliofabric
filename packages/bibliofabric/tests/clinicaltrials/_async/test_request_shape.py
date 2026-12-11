@@ -142,6 +142,27 @@ async def test_batch_get_sends_pipe_joined_filter_ids(client, httpx_mock):
     assert sorted(result) == ["NCT00841061", "NCT04000165"]
 
 
+async def test_batch_get_chunks_past_the_8k_query_cap(client, httpx_mock):
+    """600 ids split so every ``filter.ids`` query stays far below 8 KB."""
+    ids = [f"NCT{i + 1:08d}" for i in range(600)]
+    for start in range(0, 600, 500):
+        chunk = ids[start : start + 500]
+        httpx_mock.add_response(json=envelope([study(nct_id) for nct_id in chunk]))
+    result = await client.studies.batch_get(ids)
+    assert sorted(result) == ids
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 2
+    for request in requests:
+        joined = dict(request.url.params)["filter.ids"]
+        assert len(joined) < 6_000
+    first_ids = dict(requests[0].url.params)["filter.ids"].split("|")
+    second_ids = dict(requests[1].url.params)["filter.ids"].split("|")
+    assert len(first_ids) == 500
+    assert len(second_ids) == 100
+    assert first_ids[0] == "NCT00000001"
+    assert second_ids[-1] == "NCT00000600"
+
+
 async def test_metadata_requests_route(client, httpx_mock):
     nodes = load_fixture("metadata.json")
     httpx_mock.add_response(json=nodes)

@@ -5,6 +5,7 @@ The search API speaks Solr: ``sort`` is one ``<field> <asc|desc>`` string
 each a ``field:value`` query with the same syntax as ``q``.
 """
 
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any, override
 
@@ -65,11 +66,25 @@ def _fq_entries(filters: BaseModel | Mapping[str, Any] | None) -> list[str]:
     return entries
 
 
+_BARE_RANGE = re.compile(r"^(\S+)\s+TO\s+(\S+)$")
+
+
 def _fq_value(value: Any) -> str:
-    """Stringify one filter value for use inside an ``fq`` query."""
+    """Stringify one filter value for use inside an ``fq`` query.
+
+    A bare ``A TO B`` range becomes ``[A TO B]``: Solr rejects the bare
+    form. A value that already carries brackets, braces, or quotes passes
+    through unchanged.
+    """
     if isinstance(value, bool):
         return str(value).lower()
-    return str(value)
+    text = str(value)
+    if text.startswith(("[", "{", "'", '"')):
+        return text
+    match = _BARE_RANGE.match(text.strip())
+    if match:
+        return f"[{match.group(1)} TO {match.group(2)}]"
+    return text
 
 
 class NasAdsResource[E: BaseModel](Resource[E]):

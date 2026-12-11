@@ -11,7 +11,7 @@ from bibliofabric.paging import Page
 
 from ..dialect import SEMANTICSCHOLAR_DIALECT
 from ..models import Patent
-from .resources import SemanticScholarResource, fetch_list_page
+from .resources import SemanticScholarResource, fetch_list_page, id_path
 
 
 class PatentsResource(SemanticScholarResource[Patent]):
@@ -95,7 +95,7 @@ class PatentsResource(SemanticScholarResource[Patent]):
             )
         return await fetch_list_page(
             self._client,
-            f"patent/outbound-citations/{normalized}",
+            f"patent/outbound-citations/{id_path(normalized)}",
             Patent,
             select=select,
             page_size=page_size,

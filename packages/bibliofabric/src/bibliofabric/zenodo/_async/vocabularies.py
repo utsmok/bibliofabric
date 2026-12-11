@@ -1,6 +1,6 @@
 """Client for the Zenodo vocabularies endpoints."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import AsyncIterator, Callable, Mapping
 from typing import Any
 from urllib.parse import quote
 
@@ -85,7 +85,7 @@ class VocabulariesResource:
         failures: list[ValidationError] | None = None,
         on_page: Callable[[int, str | None], Any] | None = None,
         params: Mapping[str, Any] | None = None,
-    ) -> Any:
+    ) -> AsyncIterator[ZenodoVocabulary]:
         """Iterate over every entry of vocabulary ``name``.
 
         ``limit`` stops early; a negative ``limit`` raises

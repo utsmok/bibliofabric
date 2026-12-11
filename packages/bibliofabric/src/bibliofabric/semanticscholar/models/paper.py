@@ -9,13 +9,21 @@ from datetime import date
 from typing import Any
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    ValidationError as PydanticValidationError,
+)
 
-from bibliofabric import SafeList, SafeStr, validate_model
+from bibliofabric import SafeList, SafeStr, ValidationError, validate_model
 
 from .author import Author
 
 _MODEL_CONFIG = ConfigDict(extra="allow", populate_by_name=True)
+
+_MATCH_SCORE = TypeAdapter(float)
 
 
 class ExternalIds(BaseModel):
@@ -233,9 +241,22 @@ class PaperMatch(BaseModel):
         fails to validate.
         """
         fields = {key: value for key, value in record.items() if key != "matchScore"}
+        score = record.get("matchScore")
+        if score is not None:
+            try:
+                score = _MATCH_SCORE.validate_python(score)
+            except PydanticValidationError as error:
+                raise ValidationError(
+                    f"Failed to validate PaperMatch.matchScore: {error}",
+                    raw=record,
+                    error=error,
+                    model_name="PaperMatch",
+                    request=request,
+                    response=response,
+                ) from error
         return cls(
             paper=validate_model(Paper, fields, request=request, response=response),
-            match_score=record.get("matchScore"),
+            match_score=score,
         )
 
 

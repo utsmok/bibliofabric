@@ -69,7 +69,7 @@ was built without a token.
   the search sort grammar.
 - The `csl` and `custom` formats exist only as POST routes with extra
   required body fields; the other 18 formats also have GET routes for one
-  bibcode. `rss` additionally takes a second path segment for its link
+  bibcode. `rss` also takes a second path segment for its link
   variant, which the client does not expose.
 
 ## Metrics

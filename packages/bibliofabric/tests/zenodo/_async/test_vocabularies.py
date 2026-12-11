@@ -1,8 +1,11 @@
 """Outgoing request shape and parsing for the vocabularies client."""
 
+from typing import Any, get_type_hints
+
 import pytest
 
 from bibliofabric import APIError, ConfigurationError
+from bibliofabric.zenodo._async.vocabularies import VocabulariesResource
 
 from ..conftest import (
     VOCAB_NAME,
@@ -33,6 +36,11 @@ async def test_iterate_follows_pages_until_total(client, httpx_mock):
         entry async for entry in client.vocabularies.iterate(VOCAB_NAME, page_size=1)
     ]
     assert [entry.id for entry in entries] == ["publication", "dataset"]
+
+
+def test_iterate_is_annotated_as_an_iterator():
+    """The annotation names the yielded record type, not ``Any``."""
+    assert get_type_hints(VocabulariesResource.iterate)["return"] is not Any
 
 
 async def test_get_returns_validated_entry(client, httpx_mock):
