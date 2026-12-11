@@ -36,8 +36,8 @@ listeners run, so `response.content` holds the bytes as received for
 non-streamed responses and for streamed errors. A listener exception
 propagates as itself and never triggers a retry of the upstream request.
 `client.remove_response_listener(listener)` detaches a listener, and
-`aclose()` clears the listener list. `bibliocanon` uses listeners to store
-raw payloads.
+`aclose()` clears the listener list. A caller can use a listener to keep
+the raw payloads behind parsed models.
 
 The `_default_headers` property, a `Mapping[str, str]` that defaults to `{}`,
 adds headers to every `request()` and `stream()` call. Subclasses override

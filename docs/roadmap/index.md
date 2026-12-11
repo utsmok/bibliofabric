@@ -278,7 +278,8 @@ directory ships through `bibliofabric.openpolicyfinder`. See
 ### Phase 3: canonical entity fusion MVP
 
 Build the fusion library (`bibliocanon`) above `bibliofabric` and the Wave 1
-clients:
+clients. bibliocanon and its dashboard live in their own repository,
+`utsmok/bibliocanon`, which holds their design notes. The original plan:
 
 - Ten first-class canonical Pydantic models (`Work`, `Person`, `Organization`,
   `Venue`, `Publisher`, `Funder`, `Grant`, `Dataset`, `Software`, `Concept`).
@@ -342,8 +343,6 @@ API; keep them as periodic local tables.
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.
-- [Canonical entity fusion architecture](canonical-fusion.md): end-to-end
-  architecture blueprint for the canonical entity fusion library.
 - [Building a client on `bibliofabric`](../bibliofabric/writing-a-client.md):
   practical guide to writing, testing, and shipping a new client in this
   repository.

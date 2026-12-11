@@ -60,7 +60,7 @@ Every pull request must pass the same gates CI runs:
 uv run python scripts/unasync.py --check
 uv run ruff check
 uv run ruff format --check
-uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples packages/bibliocanon tests scripts/unasync.py conftest.py
+uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py conftest.py
 uv run pytest
 uv run mkdocs build --strict
 ```

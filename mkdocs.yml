@@ -30,7 +30,6 @@ plugins:
         python:
           paths:
             - packages/bibliofabric/src
-            - packages/bibliocanon/src
           options:
             filters:
               - "!^_"
@@ -353,10 +352,6 @@ nav:
       - Identifiers: bibliofabric/ids.md
       - Types: bibliofabric/types.md
       - Building a client: bibliofabric/writing-a-client.md
-  - Fusion (bibliocanon):
-      - Overview: bibliocanon/index.md
-      - Design: bibliocanon/design.md
-      - API reference: bibliocanon/reference.md
   - Roadmap and architecture:
       - Overview: roadmap/index.md
       - Works, data and OA APIs: roadmap/api-landscape-works.md
@@ -364,7 +359,6 @@ nav:
       - Wave 1 client specs and core enablers: roadmap/wave-1-clients.md
       - Client roster: roadmap/wave-1-libraries.md
       - Deferred work: roadmap/deferred.md
-      - Canonical entity fusion: roadmap/canonical-fusion.md
   - Migrating: migration.md
   - Contributing:
       - Contributing guide: contributing.md
