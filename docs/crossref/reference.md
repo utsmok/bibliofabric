@@ -78,6 +78,11 @@ twins.
       heading_level: 3
       show_source: false
 
+::: bibliofabric.crossref.RetractionWatchResource
+    options:
+      heading_level: 3
+      show_source: false
+
 ## Filters
 
 ::: bibliofabric.crossref.WorksFilters
@@ -107,6 +112,11 @@ twins.
       heading_level: 3
       show_source: false
 
+::: bibliofabric.crossref.RetractionWatchRecord
+    options:
+      heading_level: 3
+      show_source: false
+
 The remaining models (`Agency`, `Journal`, `Funder`, `Member`, `Prefix`,
 `License`, `LicenseRef`, `FunderRef`, `Contributor`, `UpdateTo`,
 `WorkAgency`, `CrossrefDate`, `CrossrefType`, `IssnType`,
@@ -125,3 +135,18 @@ through the resource and model fields above.
         - CrossrefUnpagedDialect
         - serialize_filters
         - split_sort
+
+::: bibliofabric.crossref.parse_retraction_watch
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.crossref.iter_retraction_watch_rows
+    options:
+      heading_level: 3
+      show_source: false
+
+::: bibliofabric.crossref.group_retractions_by_doi
+    options:
+      heading_level: 3
+      show_source: false

@@ -38,6 +38,16 @@ async with CrossrefClient() as client:
 
 To read a file you already have, use the pure parser `parse_retraction_watch(path)`, which needs no client and reads the file block by block. `iter_retraction_watch_rows(data)` accepts CSV text, bytes, or pieces of text, and `RetractionWatchCsvReader` feeds incrementally. All three raise `ValidationError` when the header is missing or the column layout changed upstream.
 
+To ask "which notices exist for this paper?", group the records once with `group_retractions_by_doi(records)`. It returns a dict keyed by the original paper's DOI; a paper with several notices maps to them in file order, and the rows without an original DOI land under the `None` key, so nothing drops.
+
+```python
+from bibliofabric.crossref import CrossrefClient, group_retractions_by_doi
+
+async with CrossrefClient() as client:
+    records = [record async for record in client.retraction_watch.iter_rows()]
+notices_by_doi = group_retractions_by_doi(records)
+```
+
 ## Fields
 
 Each CSV column maps to one model field. Columns that hold semicolon-separated lists (`Subject`, `Institution`, `Author`, `URLS`, `ArticleType`) arrive as lists, and `Reason` arrives as the list `reasons`.

@@ -7,6 +7,7 @@ from bibliofabric.crossref import (
     RETRACTION_WATCH_CSV_URL,
     RETRACTION_WATCH_LABS_URL,
     RetractionWatchCsvReader,
+    group_retractions_by_doi,
     iter_retraction_watch_rows,
     parse_retraction_watch,
 )
@@ -218,6 +219,26 @@ async def test_resolver_prefixed_and_uppercase_dois_normalize():
     (record,) = list(iter_retraction_watch_rows(csv_text))
     assert record.retraction_doi == "10.1002/abc.123"
     assert record.original_paper_doi == "10.1002/def.456"
+
+
+async def test_group_by_original_doi_buckets_the_sample():
+    records = list(iter_retraction_watch_rows(sample_csv()))
+    grouped = group_retractions_by_doi(records)
+    assert grouped["10.1016/j.earlhumdev.2020.104996"][0].record_id == "27315"
+    assert grouped[None], "the rows without an original DOI stay under None"
+    assert sum(len(bucket) for bucket in grouped.values()) == len(records)
+
+
+async def test_group_merges_case_variants_of_one_doi_in_order():
+    csv_text = (
+        tiny_header()
+        + tiny_row(**{"Record ID": "1", "OriginalPaperDOI": "10.1002/abc.123"})
+        + tiny_row(**{"Record ID": "2", "OriginalPaperDOI": "10.1002/ABC.123"})
+        + tiny_row(**{"Record ID": "3"})
+    )
+    grouped = group_retractions_by_doi(iter_retraction_watch_rows(csv_text))
+    assert [r.record_id for r in grouped["10.1002/abc.123"]] == ["1", "2"]
+    assert [r.record_id for r in grouped[None]] == ["3"]
 
 
 async def test_records_reassemble_across_chunk_boundaries():
