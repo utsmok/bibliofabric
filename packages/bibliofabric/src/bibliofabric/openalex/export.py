@@ -8,7 +8,9 @@ organization; the abstract is rebuilt from the inverted index.
 """
 
 from bibliofabric.export.record import ExportAuthor, ExportRecord, WorkType, as_record
+from bibliofabric.export.venue import ExportVenue, as_venue
 
+from .models.source import Source
 from .models.work import Authorship, Work
 
 _TYPES: dict[str, WorkType] = {
@@ -118,4 +120,16 @@ def _(work: Work) -> ExportRecord:
         ),
         source="openalex",
         source_id=_bare_id(work.id),
+    )
+
+
+@as_venue.register
+def _(source: Source) -> ExportVenue:
+    """Map an OpenAlex source to an :class:`ExportVenue`."""
+    return ExportVenue(
+        title=source.display_name or "Unknown",
+        issn_l=source.issn_l,
+        issns=tuple(source.issn),
+        publisher=source.host_organization_name,
+        url=source.homepage_url,
     )

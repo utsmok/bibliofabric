@@ -34,8 +34,9 @@ rows = to_bibliometrix(works)  # one dict per work; feed to pandas.DataFrame
 
 The same calls accept `ExportRecord` objects built by hand, so you can
 export works from a client that has no adapter yet. A client registers
-its adapter in its own `export` module; the OpenAlex, Crossref, DataCite,
-and DOI clients ship adapters.
+its adapter in its own `export` module; thirty-two clients ship one,
+including OpenAlex, Crossref, DataCite, DOI, Europe PMC, PubMed, arXiv,
+and Zenodo.
 
 Citation keys in BibTeX are the first author's family name, the year, and
 the first title word, with `a`, `b`, ... suffixes on collisions. The same
@@ -119,3 +120,33 @@ produces: upper case values, multi-valued fields joined with `;`, and a
 | url, issns, isbns, pmid, arxiv id, date, license, funders, ORCIDs | dropped |
 | type | `DT`, the type string upper cased, as openalexR does |
 | first author, year, venue | `SR` and `SR_FULL`, with `-a`, `-b`, ... suffixes on collisions |
+
+## Exporting journals
+
+A shortlist of journals exports with the venue writers. `ExportVenue`
+carries the title, the ISSN-L, the ISSNs, the publisher, and the homepage
+URL. The OpenAlex export module registers an `as_venue` adapter for the
+`Source` model, the Crossref export module one for `Journal`; hand-built
+`ExportVenue` objects work the same way:
+
+```python
+from bibliofabric.export import as_venue, venue_to_bibtex, venue_to_ris
+from bibliofabric.openalex import Source
+
+venues = [as_venue(source) for source in sources]
+venue_to_bibtex(venues)  # @periodical entries
+venue_to_ris(venues)  # TY  - JOUR records
+```
+
+BibTeX writes each venue as `@periodical`, the entry type for a
+periodical as its own work. JabRef and biblatex import it, and readers
+without a `@periodical` rule keep the fields. The citation key is the
+first title word, with `a`, `b`, ... suffixes on collisions. RIS writes a
+`TY  - JOUR` record whose journal name appears in `TI`, `JO`, and
+`JFULL`, one `SN` per ISSN with the ISSN-L first, and `PB` and `UR` for
+the publisher and homepage URL. LF line endings, as for works.
+
+Both writers keep every `ExportVenue` field. The lossy part is the
+source's remaining fields, which no venue layout carries: OpenAlex
+metrics, OA and topic flags, and alternate titles; Crossref coverage
+counts and ISSN types.

@@ -304,7 +304,8 @@ Two pieces of that plan moved into `bibliofabric` in December 2026, because
 they read the output of a single client and need no fusion. The core
 package `bibliofabric.export` writes BibTeX, RIS, Web of Science tagged
 plaintext, and the bibliometrix data frame layout from the work models of
-any client, which covers bibliometrix and Biblioshiny, VOSviewer, pybibx,
+any client, and writes journals as BibTeX and RIS for shortlists. That
+covers bibliometrix and Biblioshiny, VOSviewer, pybibx,
 litstudy, and Zotero. The writers are lossy, and the
 [export page](../bibliofabric/export.md) lists what each format drops.
 The Retraction Watch CSV loader ships in `bibliofabric.crossref`. The
