@@ -22,7 +22,7 @@ totals, cursors) surfaces through :meth:`CrossrefUnwrapper.meta`.
 from typing import Any
 
 from bibliofabric.exceptions import APIError
-from bibliofabric.unwrap import ResponseUnwrapper
+from bibliofabric.unwrap import ResponseUnwrapper, require_list
 
 
 def _envelope_int(
@@ -60,8 +60,14 @@ class CrossrefUnwrapper(ResponseUnwrapper):
         return message if isinstance(message, dict) else {}
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Extract the list of results from ``message.items``."""
-        return self._message(body).get("items", [])
+        """Extract the list of results from ``message.items``.
+
+        A Crossref work-list answer always carries ``message.items``, even
+        when it is empty; a body without the key is a malformed answer and
+        raises :class:`APIError` instead of reading as an empty page.
+        """
+        message = self._message(body) if isinstance(body, dict) else {}
+        return require_list(message, "Crossref", "items")
 
     def item(self, body: Any) -> dict[str, Any]:
         """Extract a single item; Crossref GET ``/{route}/{id}`` returns it in ``message``."""

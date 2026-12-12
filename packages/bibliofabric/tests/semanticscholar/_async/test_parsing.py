@@ -2,6 +2,7 @@
 
 import pytest
 
+from bibliofabric.exceptions import APIError
 from bibliofabric.semanticscholar import (
     Author,
     Citation,
@@ -226,13 +227,20 @@ def test_paper_match_from_record_splits_match_score():
         ({"data": [{"paperId": "a"}], "next": 1, "offset": 0}, 1),
         ({"matches": [{"id": "a"}]}, 1),
         ({"recommendedPapers": [{"paperId": "a"}]}, 1),
-        ({"paperId": "a"}, 0),
-        ([{"paperId": "a"}], 0),
+        ({"data": []}, 0),
     ],
 )
 def test_unwrapper_results_shapes(body, expected):
     unwrapper = SemanticScholarUnwrapper()
     assert len(unwrapper.results(body)) == expected
+
+
+def test_unwrapper_results_raise_for_foreign_bodies():
+    unwrapper = SemanticScholarUnwrapper()
+    with pytest.raises(APIError):
+        unwrapper.results({"paperId": "a"})
+    with pytest.raises(APIError):
+        unwrapper.results([{"paperId": "a"}])
 
 
 def test_unwrapper_next_cursor_reads_next_and_token():

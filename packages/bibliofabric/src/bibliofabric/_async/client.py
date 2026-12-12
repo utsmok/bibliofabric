@@ -17,6 +17,7 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import Any, ClassVar, Self
 from uuid import uuid4
+from weakref import WeakValueDictionary
 
 import httpx
 import tenacity
@@ -206,6 +207,57 @@ async def _write_body(response: httpx.Response, target: Path) -> None:
             await run_in_thread(handle.write, chunk)
 
 
+#: Process-wide pacing state shared by clients built with
+#: ``shared_pacing`` and the same source, credential, and pacing settings.
+#: Values are weak, so the shared state dies with the last client of its key.
+_SHARED_LIMITERS: WeakValueDictionary[tuple[str, str, str, str], Limiter] = (
+    WeakValueDictionary()
+)
+
+
+def _pacing_identity(auth: Any) -> str:
+    """Return the credential identity that keys shared pacing state.
+
+    Strategies expose ``credential_id()``; a custom strategy without it
+    falls back to its class name, so two instances never share by accident.
+    """
+    method = getattr(auth, "credential_id", None)
+    if callable(method):
+        return str(method())
+    return f"{type(auth).__module__}.{type(auth).__qualname__}"
+
+
+def _shared_limiter_key(
+    cls_name: str,
+    base_url: str,
+    auth: Any,
+    settings: BaseApiSettings,
+    rate_limits: dict[str, float | None],
+    window_limits: dict[str, tuple[int, float]],
+) -> tuple[str, str, str, str]:
+    """Return the registry key of a client's shared pacing state.
+
+    Two clients share state only when this key is equal, so a different
+    credential or different pacing settings never merge.
+    """
+    pace = (
+        settings.max_requests_per_second,
+        settings.max_concurrency,
+        settings.max_requests_per_window,
+        settings.window_seconds,
+        settings.quota_exceeded,
+        settings.max_quota_wait,
+        tuple(sorted(rate_limits.items())),
+        tuple(sorted(window_limits.items())),
+    )
+    return (
+        cls_name,
+        base_url,
+        _pacing_identity(auth),
+        repr(pace),
+    )
+
+
 class BaseApiClient:
     """Generic HTTP client; subclass per API with base_url and unwrapper."""
 
@@ -253,13 +305,35 @@ class BaseApiClient:
                 settings.max_requests_per_window,
                 settings.window_seconds,
             )
-        self._limiter = Limiter(
-            rate_limits,
-            settings.max_concurrency,
-            window_limits,
-            quota_policy=settings.quota_exceeded,
-            max_quota_wait=settings.max_quota_wait,
-        )
+        if settings.shared_pacing:
+            key = _shared_limiter_key(
+                type(self).__qualname__,
+                self._base_url,
+                self._auth,
+                settings,
+                rate_limits,
+                window_limits,
+            )
+            shared = _SHARED_LIMITERS.get(key)
+            if shared is not None:
+                self._limiter = shared
+            else:
+                self._limiter = Limiter(
+                    rate_limits,
+                    settings.max_concurrency,
+                    window_limits,
+                    quota_policy=settings.quota_exceeded,
+                    max_quota_wait=settings.max_quota_wait,
+                )
+                _SHARED_LIMITERS[key] = self._limiter
+        else:
+            self._limiter = Limiter(
+                rate_limits,
+                settings.max_concurrency,
+                window_limits,
+                quota_policy=settings.quota_exceeded,
+                max_quota_wait=settings.max_quota_wait,
+            )
         self._response_listeners: list[Callable[[httpx.Response], None]] = []
         self._cache: ResponseCache | None = cache
         self._owns_cache = False
@@ -714,6 +788,14 @@ class BaseApiClient:
             # can inspect the payload the status mapping is about to use.
             await response.aread()
         self._notify_listeners(response)
+        if (
+            response.status_code
+            in (HTTPStatus.TOO_MANY_REQUESTS, HTTPStatus.SERVICE_UNAVAILABLE)
+            and (delay := _retry_after_seconds(response)) is not None
+        ):
+            # Latch a class-wide cooldown so concurrent tasks of this client
+            # wait out the same Retry-After instead of hitting the upstream.
+            self._limiter.defer(self._rate_class(request), delay)
         if (
             response.status_code == HTTPStatus.UNAUTHORIZED
             and refresh_auth

@@ -47,19 +47,30 @@ def _raise_notifications(body: Any) -> None:
 
 
 def _award_records(body: Any) -> list[dict[str, Any]]:
-    """Return the award records of the body, in order."""
+    """Return the award records of the body, in order.
+
+    An NSF search answer always carries ``response.award``, even when it
+    is empty; a ``response`` object without the key is a malformed answer
+    and raises :class:`APIError` instead of reading as an empty page.
+    """
     _raise_notifications(body)
     if not isinstance(body, dict):
-        return []
+        raise APIError(f"Expected an NSF object body, got {type(body).__name__}.")
     response = body.get("response")
     if not isinstance(response, dict):
-        return []
+        raise APIError(
+            "Expected an NSF envelope with a response object, got "
+            f"{type(response).__name__} in response."
+        )
     records = response.get("award")
     if isinstance(records, dict):
         return [records]
-    if isinstance(records, list):
-        return [record for record in records if isinstance(record, dict)]
-    return []
+    if not isinstance(records, list):
+        raise APIError(
+            "Expected an NSF envelope with a response.award list, got "
+            f"{type(records).__name__} in response.award."
+        )
+    return records
 
 
 class NsfAwardsUnwrapper:

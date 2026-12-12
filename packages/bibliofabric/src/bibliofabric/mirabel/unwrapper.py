@@ -7,15 +7,24 @@ metadata, and no cursor.
 
 from typing import Any
 
+from bibliofabric.unwrap import require_list
+
 
 class MirabelUnwrapper:
     """Extracts records from bare Mir@bel JSON bodies."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the records of a list answer, in order."""
-        if not isinstance(body, list):
-            return []
-        return [item for item in body if isinstance(item, dict)]
+        """Return the records of a list answer, in order.
+
+        A Mir@bel list answer is a JSON array, or an object with a
+        ``data`` array beside pagination; anything else is a malformed
+        answer and raises :class:`APIError` instead of reading as an empty
+        page. Records are returned as they arrived, so a malformed record
+        reaches validation instead of vanishing.
+        """
+        if isinstance(body, dict):
+            return require_list(body, "Mir@bel", "data")
+        return require_list(body, "Mir@bel")
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the record itself; Mir@bel detail answers are unwrapped."""

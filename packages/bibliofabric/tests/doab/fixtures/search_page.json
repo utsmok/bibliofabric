@@ -1,0 +1,86 @@
+[
+ {
+  "uuid": "11111111-2222-3333-4444-555555555555",
+  "name": "A World of Nourishment",
+  "handle": "20.500.12854/62823",
+  "type": "item",
+  "expand": [
+   "metadata",
+   "bitstreams",
+   "parentCollection"
+  ],
+  "lastModified": "2026-01-01T00:00:00.000+0000",
+  "link": "/rest/items/11111111-2222-3333-4444-555555555555",
+  "metadata": [
+   {
+    "key": "dc.title",
+    "value": "A World of Nourishment",
+    "language": null
+   },
+   {
+    "key": "dc.contributor.author",
+    "value": "Cinzia Pieruccini",
+    "language": null
+   },
+   {
+    "key": "dc.contributor.author",
+    "value": "Paola M. Rossi",
+    "language": null
+   },
+   {
+    "key": "dc.type",
+    "value": "book",
+    "language": null
+   },
+   {
+    "key": "dc.date.issued",
+    "value": "2016",
+    "language": null
+   },
+   {
+    "key": "dc.identifier.uri",
+    "value": "https://directory.doabooks.org/handle/20.500.12854/62823",
+    "language": null
+   },
+   {
+    "key": "dc.language",
+    "value": "eng",
+    "language": null
+   },
+   {
+    "key": "dc.description.abstract",
+    "value": "Today as in the past, perhaps no other great culture of humankind is so markedly characterised by traditions in the field of nutrition as that of South Asia. In India food has serv [...]",
+    "language": null
+   },
+   {
+    "key": "dc.relation.ispartofseries",
+    "value": "Consonanze",
+    "language": null
+   },
+   {
+    "key": "oapen.relation.isbn",
+    "value": "9788867055432",
+    "language": null
+   },
+   {
+    "key": "oapen.pages",
+    "value": "352",
+    "language": null
+   },
+   {
+    "key": "linkedItemsMetadata.oapen.relation.isPublishedBy.publisher.name",
+    "value": "Ledizioni",
+    "language": null
+   }
+  ],
+  "bitstreams": [
+   {
+    "uuid": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+    "name": "00014477-3436-4c5b-a474-86652c86f110.tsv",
+    "mimeType": "application/octet-stream",
+    "sizeBytes": 361,
+    "retrieveLink": "/rest/bitstreams/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/retrieve"
+   }
+  ]
+ }
+]

@@ -72,7 +72,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Forty-seven clients ship in the package:
+Fifty-six clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -123,6 +123,15 @@ Forty-seven clients ship in the package:
 |`openlibrary`|`OpenLibrary`|`OPENLIBRARY_`|Open Library|
 |`openapc`|`Openapc`|`OPENAPC_`|OpenAPC release archive on Zenodo|
 |`jct`|`Jct`|`JCT_`|JCT (cOAlition S) transformative agreements|
+|`opentextbooklibrary`|`OpenTextbookLibrary`|`OPENTEXTBOOKLIBRARY_`|Open Textbook Library|
+|`icite`|`ICite`|`ICITE_`|NIH iCite|
+|`doab`|`Doab`|`DOAB_`|DOAB REST search and OAI-PMH|
+|`oapen`|`Oapen`|`OAPEN_`|OAPEN Library REST search and OAI-PMH|
+|`openstax`|`OpenStax`|`OPENSTAX_`|OpenStax CMS book catalog|
+|`pubtator`|`Pubtator`|`PUBTATOR_`|NCBI PubTator 3 text-mined annotations|
+|`nssd`|`Nssd`|`NSSD_`|NSSD, National Social Sciences Database (ncpssd.cn)|
+|`yiigle`|`Yiigle`|`YIIGLE_`|Yiigle, Chinese Medical Journals (yiigle.com)|
+|`wanfang`|`Wanfang`|`WANFANG_`|Wanfang Data open API|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

@@ -1,0 +1,28 @@
+"""Helpers shared by the export writers."""
+
+from .record import ExportAuthor
+
+
+def author_name(author: ExportAuthor) -> str:
+    """Return ``Family, Given`` when the source splits the name, else the name."""
+    if author.family:
+        given = f", {author.given}" if author.given else ""
+        return f"{author.family}{given}"
+    return author.name
+
+
+def initials(given: str | None) -> str:
+    """Return the initials of a given name: ``John A.`` becomes ``J. A.``."""
+    if not given:
+        return ""
+    return " ".join(f"{part[0]}." for part in given.split() if part)
+
+
+def split_pages(pages: str | None) -> tuple[str | None, str | None]:
+    """Split a page range on the first ``-``; ``54-58`` becomes ``54, 58``."""
+    if not pages:
+        return None, None
+    first, separator, last = pages.strip().partition("-")
+    if not separator:
+        return first.strip() or None, None
+    return first.strip() or None, last.strip() or None

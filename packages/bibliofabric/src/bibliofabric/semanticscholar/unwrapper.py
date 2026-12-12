@@ -10,6 +10,8 @@ a recommendations list) answer the record itself or a named list, so
 
 from typing import Any
 
+from bibliofabric.unwrap import require_any_list
+
 
 class SemanticScholarUnwrapper:
     """Extracts results, totals, and metadata from Semantic Scholar JSON."""
@@ -17,16 +19,21 @@ class SemanticScholarUnwrapper:
     def results(self, body: Any) -> list[dict[str, Any]]:
         """Return the ``data`` records (or ``matches``), in order.
 
-        A body without either key (a single record, a plain release-id
-        list) yields no results; those routes read the body directly.
+        A Semantic Scholar list answer carries ``data`` (searches,
+        citations, references, author papers), ``matches``
+        (autocomplete), or ``recommendedPapers`` (recommendations), even
+        when the list is empty. A body with none of the three keys is a
+        malformed answer and raises :class:`APIError` instead of reading
+        as an empty page. Single-record bodies never reach this method:
+        those routes read the body directly.
         """
-        if not isinstance(body, dict):
-            return []
-        for key in ("data", "matches", "recommendedPapers"):
-            items = body.get(key)
-            if isinstance(items, list):
-                return [item for item in items if isinstance(item, dict)]
-        return []
+        return require_any_list(
+            body,
+            "Semantic Scholar",
+            ("data",),
+            ("matches",),
+            ("recommendedPapers",),
+        )
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the record itself; single-entity routes are unwrapped."""

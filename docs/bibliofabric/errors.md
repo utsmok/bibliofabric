@@ -105,6 +105,26 @@ Three settings throttle the client: `max_requests_per_second` sets the
 pacing slot and sleeps before acquiring a concurrency slot, so waiting callers
 of one class never starve another class.
 
+## Malformed pages
+
+A page whose envelope key is missing or not a list (for example a body
+without `results`, `data`, `hits.hits`, or `member`) is a malformed or
+throttled answer, not an empty page. The unwrappers raise `APIError` for
+such a body instead of reading it as zero records, so `search()`,
+`iterate()`, and `batch_get()` fail loudly rather than silently stopping.
+An HTML body, truncated JSON, or any other unparseable answer raises
+`APIError` the same way. Two shapes still read as empty because upstream
+sends them for legitimate empty results: OAI-PMH feeds without entries,
+and JSON:API routes that answer a single object in `data` instead of a
+list (for example an OSF preprint storage root).
+
+When an answer carries `Retry-After`, the client also defers that rate
+class for the stated cooldown after a 429 or 503, so requests for the
+same class wait instead of burning retries. Set
+`settings.shared_pacing = True` when several clients of the same source
+live in one process; they then share one pacing state per source,
+credential, and pacing settings, and one shared cooldown.
+
 ## Configuration and validation failures
 
 Passing unsupported search parameters (`query`, `select`, `sort`, `cursor`, or

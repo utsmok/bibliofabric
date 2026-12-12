@@ -13,6 +13,9 @@ twin; both client variants import the same classes.
 
 from typing import Any
 
+from bibliofabric.exceptions import APIError
+from bibliofabric.unwrap import require_any_list
+
 #: The collection key of each bulk envelope.
 V3_COLLECTION_KEYS = ("awardList", "personList", "organisationList", "outcomeList")
 
@@ -43,24 +46,28 @@ class GtrV3Unwrapper:
     """
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the records of the entity list the body carries, in order."""
+        """Return the records of the entity list the body carries, in order.
+
+        A GtR-3 list answer always carries one entity list, even when it
+        is empty; a body with none of the entity lists (after the
+        beyond-the-end page check) is a malformed answer and raises
+        :class:`APIError` instead of reading as an empty page.
+        """
         if not isinstance(body, dict):
-            return []
+            raise APIError(f"Expected a GtR-3 object body, got {type(body).__name__}.")
         paging = body.get("paging")
         if isinstance(paging, dict):
             page = _int_or_none(paging.get("page"))
             total_pages = _int_or_none(paging.get("totalPages"))
             if page is not None and total_pages is not None and page > total_pages:
                 return []
-        for key in V3_COLLECTION_KEYS:
-            entries = body.get(key)
-            if isinstance(entries, list):
-                return [
-                    self._entry_record(entry)
-                    for entry in entries
-                    if isinstance(entry, dict)
-                ]
-        return []
+        entries = require_any_list(
+            body, "Gateway to Research v3", *[(key,) for key in V3_COLLECTION_KEYS]
+        )
+        return [
+            self._entry_record(entry) if isinstance(entry, dict) else entry
+            for entry in entries
+        ]
 
     def _entry_record(self, entry: dict[str, Any]) -> dict[str, Any]:
         """Merge one award list entry with its wrapped record, or pass through."""

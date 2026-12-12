@@ -1,5 +1,6 @@
 """bibliofabric.openalex: Python interface for the OpenAlex API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.authors import AuthorsResource
 from ._async.awards import AwardsResource
 from ._async.client import OpenAlexClient

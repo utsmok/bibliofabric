@@ -12,6 +12,9 @@ both client variants import the same classes.
 
 from typing import Any
 
+from bibliofabric.exceptions import APIError
+from bibliofabric.unwrap import require_any_list
+
 #: The collection key of each bulk envelope, and the key order the merged
 #: outcomes stream groups by (upstream orders the stream alphabetically by
 #: type name).
@@ -55,14 +58,16 @@ class GtrUnwrapper:
     """
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the records of the collection key the body carries, in order."""
-        if not isinstance(body, dict):
-            return []
-        for key in COLLECTION_KEYS:
-            records = body.get(key)
-            if isinstance(records, list):
-                return [record for record in records if isinstance(record, dict)]
-        return []
+        """Return the records of the collection key the body carries, in order.
+
+        A GtR list answer always carries its collection key, even when it
+        is empty; a body with none of the collection keys is a malformed
+        answer and raises :class:`APIError` instead of reading as an empty
+        page.
+        """
+        return require_any_list(
+            body, "Gateway to Research", *[(key,) for key in COLLECTION_KEYS]
+        )
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the record of a single-entity route (no wrapper key)."""
@@ -95,14 +100,27 @@ class GtrOutcomesUnwrapper:
     """
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the records of every outcome type list, in upstream order."""
+        """Return the records of every outcome type list, in upstream order.
+
+        An outcomes answer carries one list per outcome type present; the
+        lists concatenate in the upstream type order. A body with none of
+        the outcome type lists is a malformed answer and raises
+        :class:`APIError` instead of reading as an empty page.
+        """
         if not isinstance(body, dict):
-            return []
-        records: list[dict[str, Any]] = []
+            raise APIError(
+                f"Expected a GtR outcomes object body, got {type(body).__name__}."
+            )
+        records: list[Any] = []
         for key in OUTCOME_TYPE_KEYS:
             entries = body.get(key)
             if isinstance(entries, list):
-                records.extend(record for record in entries if isinstance(record, dict))
+                records.extend(entries)
+        if not records and not any(key in body for key in OUTCOME_TYPE_KEYS):
+            raise APIError(
+                "Expected a GtR outcomes answer with an outcome type list, "
+                f"got an object with keys {sorted(body)}."
+            )
         return records
 
     def item(self, body: Any) -> dict[str, Any]:

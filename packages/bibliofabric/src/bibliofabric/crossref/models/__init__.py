@@ -15,6 +15,7 @@ from .base import (
 )
 from .datacitation import DataCitation, DataCitationEnd
 from .entities import CrossrefType, Funder, Journal, License, Member, Prefix
+from .retraction_watch import RetractionWatchRecord
 from .work import Work
 
 __all__ = [
@@ -33,6 +34,7 @@ __all__ = [
     "LicenseRef",
     "Member",
     "Prefix",
+    "RetractionWatchRecord",
     "SafeInt",
     "SafeList",
     "SafeStr",

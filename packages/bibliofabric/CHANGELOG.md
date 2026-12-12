@@ -7,6 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Export writers in the new core package `bibliofabric.export`:
+  `to_bibtex`, `to_ris`, `to_wos` (Web of Science tagged plaintext), and
+  `to_bibliometrix` (rows in the column layout of openalexR's
+  `oa2bibliometrix()`). They read `ExportRecord`, a source-neutral record,
+  and convert any client's work model through the `as_record` dispatch.
+  The writers are lossy; the new export page lists what each format drops.
+- `as_record` adapters (`bibliofabric.<client>.export`) for the work models
+  of openalex, crossref, datacite, doi, zenodo, semanticscholar, europepmc,
+  pubmed, arxiv, rxiv, dblp, hal, inspirehep, core, openaire, nasads, base,
+  osfpreprints, figshare, dryad, dataverse, openlibrary, and opencitations,
+  and for the new book and biomedical clients below.
+- `bibliofabric.references`: `check_references` resolves references (a
+  DOI, title metadata, or a raw citation string) against Crossref,
+  OpenAlex, and the DOI proxy. Each result carries a status (`verified`,
+  `mismatch`, `not_found`, or `error`), the disagreeing fields with their
+  severity, and a `major` or `minor` label. A throttled or failed lookup
+  reports `error`, never `not_found`. `checked_bibtex` builds a BibTeX
+  entry from Crossref metadata and lists what OpenAlex disputes. Both have
+  sync twins (`check_references_sync`, `checked_bibtex_sync`).
+- Retraction Watch CSV loader on `CrossrefClient` as
+  `client.retraction_watch`: `download()` streams the daily export from the
+  `crossref/retraction-watch-data` GitLab repository to a path, and
+  `iter_rows()` yields typed `RetractionWatchRecord` rows with reasons,
+  retraction nature, normalized DOIs, and the paywall flag. The pure
+  readers `parse_retraction_watch()` and `iter_retraction_watch_rows()`
+  parse a landed copy.
+- New clients: `bibliofabric.opentextbooklibrary` (Open Textbook Library),
+  `bibliofabric.icite` (NIH iCite citation metrics by PMID),
+  `bibliofabric.doab` and `bibliofabric.oapen` (DOAB and the OAPEN Library,
+  REST search and OAI-PMH, with shared DSpace parsing in the core module
+  `bibliofabric.dspace`), `bibliofabric.openstax` (the OpenStax book
+  catalog), `bibliofabric.pubtator` (NCBI PubTator 3 annotations,
+  search, entity autocomplete, and relations; no key needed),
+  `bibliofabric.nssd` (NSSD, the National Social Sciences Database),
+  `bibliofabric.yiigle` (Chinese Medical Association journals), and
+  `bibliofabric.wanfang` (the Wanfang Data open API; needs
+  `WANFANG_API_KEY`, and no live check ran because no key was available).
+- `BaseApiSettings.shared_pacing` (off by default). When it is on, clients
+  of one source with the same credential and pace settings share request
+  spacing and `Retry-After` cooldowns within the process.
+- `ZenodoRecordMetadata.language`, and a test fixture from Zenodo record
+  24562933 (a CC BY publication with en dashes in its file names).
+
+### Changed
+
+- A page whose envelope key is missing or is not a list now raises
+  `APIError` instead of reading as an empty page, in the core unwrappers
+  and in twenty client unwrappers. Records in a list that are not objects
+  now reach validation instead of being dropped, so `on_error="skip"`
+  counts them as failures. A live empty search on each affected client
+  still returns an empty page. A `Retry-After` on a 429 now also defers
+  the other requests of the same rate class.
+
 ## [0.18.0] - 2026-12-11
 
 ### Added

@@ -55,22 +55,29 @@ class RxivUnwrapper:
     """Extracts records, totals, and metadata from bioRxiv envelopes."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the records of ``collection`` or of the statistics key."""
-        if not isinstance(body, dict):
-            return []
-        records = body.get("collection")
+        """Return the records of ``collection`` or of the statistics key.
+
+        An ``rxiv`` list answer always carries ``collection`` or a
+        ``*_statistics`` list, even when it is empty; a body with neither
+        is a malformed answer and raises :class:`APIError` instead of
+        reading as an empty page.
+        """
+        records = body.get("collection") if isinstance(body, dict) else None
         if records is None:
             records = next(
                 (
                     value
-                    for key, value in body.items()
+                    for key, value in (body.items() if isinstance(body, dict) else ())
                     if key.endswith(_STATISTICS_SUFFIX)
                 ),
                 None,
             )
         if not isinstance(records, list):
-            return []
-        return [record for record in records if isinstance(record, dict)]
+            raise APIError(
+                "Expected an rxiv answer with a collection or statistics "
+                f"list, got {type(body).__name__}."
+            )
+        return records
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the first record, or an empty dict."""

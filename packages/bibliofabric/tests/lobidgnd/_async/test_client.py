@@ -17,7 +17,7 @@ async def test_mailto_reaches_the_user_agent(httpx_mock, settings):
 
 async def test_json_accept_header_on_every_route(httpx_mock, settings):
     httpx_mock.add_response(json={})
-    httpx_mock.add_response(json={})
+    httpx_mock.add_response(json={"member": []})
 
     async with LobidGndClient(settings=settings) as client:
         await client.reconcile.manifest()

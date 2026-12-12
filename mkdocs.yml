@@ -63,6 +63,8 @@ nav:
       - Errors, retries, and rate limits: guide/errors.md
       - Results and models: guide/results.md
       - Use several clients together: guide/combine.md
+      - Check references: bibliofabric/references.md
+      - Export works to other tools: bibliofabric/export.md
       - Example scripts: guide/examples.md
   - Clients:
       - OpenAlex:
@@ -101,6 +103,7 @@ nav:
           - Prefixes: crossref/usage/prefixes.md
           - Licenses: crossref/usage/licenses.md
           - Data citations (beta): crossref/usage/data-citations.md
+          - Retraction Watch data: crossref/retraction-watch.md
           - Upstream quirks: crossref/upstream-quirks.md
           - API reference: crossref/reference.md
       - ROR:
@@ -338,6 +341,41 @@ nav:
           - Quick start: jct/index.md
           - Upstream quirks: jct/upstream-quirks.md
           - API reference: jct/reference.md
+      - Open Textbook Library:
+          - Quick start: opentextbooklibrary/index.md
+          - Upstream quirks: opentextbooklibrary/upstream-quirks.md
+          - API reference: opentextbooklibrary/reference.md
+      - iCite:
+          - Quick start: icite/index.md
+          - Publications: icite/pubs.md
+          - Upstream quirks: icite/upstream-quirks.md
+          - API reference: icite/reference.md
+      - DOAB:
+          - Quick start: doab/index.md
+          - API reference: doab/reference.md
+      - OAPEN Library:
+          - Quick start: oapen/index.md
+          - API reference: oapen/reference.md
+      - OpenStax:
+          - Quick start: openstax/index.md
+          - Upstream quirks: openstax/upstream-quirks.md
+          - API reference: openstax/reference.md
+      - PubTator 3:
+          - Quick start: pubtator/index.md
+          - Upstream quirks: pubtator/upstream-quirks.md
+          - API reference: pubtator/reference.md
+      - NSSD:
+          - Quick start: nssd/index.md
+          - Upstream quirks: nssd/upstream-quirks.md
+          - API reference: nssd/reference.md
+      - Yiigle:
+          - Quick start: yiigle/index.md
+          - Upstream quirks: yiigle/upstream-quirks.md
+          - API reference: yiigle/reference.md
+      - Wanfang:
+          - Quick start: wanfang/index.md
+          - Upstream quirks: wanfang/upstream-quirks.md
+          - API reference: wanfang/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

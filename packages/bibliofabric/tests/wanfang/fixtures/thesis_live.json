@@ -1,0 +1,24 @@
+{
+ "resourceType": "Thesis",
+ "Thesis": {
+  "Id": "Y4059419",
+  "Type": "Thesis",
+  "Title": [
+   "数字乡村建设研究"
+  ],
+  "Creator": [
+   "王五",
+   "wang wu"
+  ],
+  "PublishYear": 2023,
+  "OriginalOrganization": [
+   "武汉大学"
+  ],
+  "Degree": [
+   "硕士"
+  ],
+  "CitedCount": 3,
+  "Page": "65"
+ },
+ "fields": {}
+}

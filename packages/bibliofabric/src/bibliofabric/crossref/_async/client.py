@@ -17,6 +17,7 @@ from .journals import JournalsResource
 from .licenses import LicensesResource
 from .members import MembersResource
 from .prefixes import PrefixesResource
+from .retraction_watch import RetractionWatchResource
 from .types import TypesResource
 from .works import WorksResource
 
@@ -161,6 +162,11 @@ class CrossrefClient(BaseApiClient):
     def licenses(self) -> LicensesResource:
         """The ``/licenses`` resource (list/iterate only)."""
         return LicensesResource(self)
+
+    @cached_property
+    def retraction_watch(self) -> RetractionWatchResource:
+        """The Retraction Watch CSV export (download, iterate parsed rows)."""
+        return RetractionWatchResource(self)
 
     @cached_property
     def data_citations(self) -> DataCitationsResource:

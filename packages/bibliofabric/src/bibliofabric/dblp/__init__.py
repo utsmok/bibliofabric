@@ -1,5 +1,6 @@
 """bibliofabric.dblp: Python interface for the DBLP search API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import DblpClient
 from ._async.resources import (
     AuthorsResource,

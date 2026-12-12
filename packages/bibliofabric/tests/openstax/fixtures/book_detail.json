@@ -1,0 +1,466 @@
+{
+ "id": 873,
+ "meta": {
+  "slug": "additive-manufacturing-essentials",
+  "seo_title": "Additive Manufacturing Essentials | Free Textbook | OpenStax",
+  "search_description": "Free, peer-reviewed introduction to additive manufacturing (3D printing) covering AM processes, design for AM, materials, quality, and business applications. For engineering, manufacturing, and workforce education courses. Always free for students and instructors.",
+  "type": "books.Book",
+  "detail_url": "https://openstax.org/apps/cms/api/v2/pages/873/",
+  "html_url": "https://openstax.org/details/books/additive-manufacturing-essentials",
+  "show_in_menus": false,
+  "first_published_at": "2025-02-18T15:26:43.439000-06:00",
+  "alias_of": null,
+  "parent": {
+   "id": 30,
+   "meta": {
+    "type": "books.BookIndex",
+    "detail_url": "https://openstax.org/apps/cms/api/v2/pages/30/",
+    "html_url": "https://openstax.org/subjects/"
+   },
+   "title": "Books"
+  },
+  "locale": "en"
+ },
+ "title": "Additive Manufacturing Essentials",
+ "created": "2025-02-18T13:54:23.044000-06:00",
+ "updated": null,
+ "book_state": "live",
+ "cnx_id": "851baf99-d993-44bf-8b4d-5b0cadfe2445",
+ "book_uuid": "851baf99-d993-44bf-8b4d-5b0cadfe2445",
+ "polish_site_link": null,
+ "salesforce_abbreviation": "Additive Manufacturing Essentials",
+ "salesforce_name": "Additive Manufacturing Essentials",
+ "salesforce_book_id": null,
+ "book_subjects": [
+  {
+   "id": 393,
+   "meta": {
+    "type": "books.BookSubjects"
+   },
+   "subject_name": "Science",
+   "subject_page_content": "Simple to use, simple to adopt. Our science textbooks are designed to meet the standard scope and sequence requirements of their respective courses – and are 100% free online. Complete with free resources for educators (like LMS course shells, lecture slides, instructor answer keys, and more), all OpenStax textbooks are fully customizable. Explore our texts below and adopt any and all parts useful to your course.",
+   "subject_search_description": "Science"
+  },
+  {
+   "id": 394,
+   "meta": {
+    "type": "books.BookSubjects"
+   },
+   "subject_name": "Business",
+   "subject_page_content": "Simple to use, simple to adopt. Our business textbooks are designed to meet the standard scope and sequence requirements of their respective courses – and are 100% free online. Complete with free resources for educators (like LMS course shells, lecture slides, instructor answer keys, and more), all OpenStax textbooks are fully customizable. Explore our texts below and adopt any and all parts useful to your course.",
+   "subject_search_description": "Business"
+  }
+ ],
+ "book_categories": [
+  {
+   "id": 212,
+   "meta": {
+    "type": "books.BookCategories"
+   },
+   "subject_name": "Business",
+   "subject_category": "Business Technologies"
+  },
+  {
+   "id": 213,
+   "meta": {
+    "type": "books.BookCategories"
+   },
+   "subject_name": "Science",
+   "subject_category": "Additive Manufacturing Essentials"
+  }
+ ],
+ "k12book_subjects": [],
+ "is_ap": false,
+ "remediation_status": "fixed",
+ "description": "<p data-block-key=\"0lgy4\"><i>Additive Manufacturing Essentials</i> is an introduction to the core principles, technologies, and methods in the field of additive manufacturing. Rooted in industry practice and innovation, the material presents examples and approaches from an array of companies, equipment producers, and software developers. The book is designed to support readers from an array of fields and areas of study, including engineering, science, management, operations, entrepreneurship, and education. With a focus on understanding and selecting the best AM methods for diverse processes and organizations, <i>Additive Manufacturing Essentials</i> provides a working knowledge of the concepts and key applications of this critically important domain.</p>",
+ "content_warning_text": null,
+ "require_login_message_text": null,
+ "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/additive_manufacturing_web_card.svg",
+ "cover_alt": null,
+ "title_image_url": "https://assets.openstax.org/oscms-prodcms/media/documents/additive_manufacturing_tite_card_nhtHlig.svg",
+ "title_image_alt": null,
+ "cover_color": "blue",
+ "book_cover_text_color": "white",
+ "reverse_gradient": false,
+ "book_student_resources": [
+  {
+   "id": 1478,
+   "meta": {
+    "type": "books.BookStudentResources"
+   },
+   "resource_heading": "Student Getting Started Guide",
+   "resource_description": "<p data-block-key=\"ku2u8\">Congratulations! You've got a free textbook. Download this guide to learn how to use it.<br/></p>",
+   "resource_unlocked": true,
+   "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon_2.png",
+   "link_external": "",
+   "link_page": null,
+   "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/student_getting_started_guide_3XA7W8Y.pdf",
+   "link_document_title": "Student Getting Started Guide 2020",
+   "link_text": "Download",
+   "coming_soon_text": null,
+   "updated": null,
+   "remediation_status": "",
+   "print_link": null,
+   "display_on_k12": false,
+   "resource_category": "getting started guide",
+   "hidden": false
+  },
+  {
+   "id": 1479,
+   "meta": {
+    "type": "books.BookStudentResources"
+   },
+   "resource_heading": "Reading and Notetaking Guide",
+   "resource_description": "<p data-block-key=\"8gs86\">Adapted from OpenStax <i>College Success</i>, this guide discusses effective reading approaches, study tips, and notetaking strategies for students.</p>",
+   "resource_unlocked": true,
+   "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon_2.png",
+   "link_external": "",
+   "link_page": null,
+   "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/OpenStax.Effective.Reading.and.Notetaking.Guide_E7WFZSP.pdf",
+   "link_document_title": "Reading and Notetaking Guide",
+   "link_text": "Download",
+   "coming_soon_text": null,
+   "updated": null,
+   "remediation_status": "",
+   "print_link": null,
+   "display_on_k12": false,
+   "resource_category": "study skills guide",
+   "hidden": false
+  }
+ ],
+ "book_faculty_resources": [
+  {
+   "id": 4129,
+   "meta": {
+    "type": "books.BookFacultyResources"
+   },
+   "resource_heading": "Instructor Getting Started Guide",
+   "resource_description": "<p data-block-key=\"yoxee\">Download our helpful guide to all things OpenStax.<br/></p>",
+   "resource_unlocked": true,
+   "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+   "link_external": "",
+   "link_page": null,
+   "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/OpenStax.Instructor.Getting.Started.Guide.pdf",
+   "link_document_title": "OpenStax Instructor Getting Started Guide 2023",
+   "link_text": "Download",
+   "coming_soon_text": null,
+   "video_reference_number": null,
+   "remediation_status": "",
+   "updated": null,
+   "featured": false,
+   "k12": false,
+   "display_on_k12": false,
+   "print_link": null,
+   "resource_category": "getting started guide",
+   "hidden": false
+  },
+  {
+   "id": 4130,
+   "meta": {
+    "type": "books.BookFacultyResources"
+   },
+   "resource_heading": "Diversity and Representation Development Guidelines",
+   "resource_description": "<p data-block-key=\"fvo6u\">These guidelines support OpenStax efforts to ensure diverse representation in the development and improvement of our materials. These guidelines can be used to develop and improve all open educational resources.</p>",
+   "resource_unlocked": true,
+   "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+   "link_external": "",
+   "link_page": null,
+   "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/OpenStax_Diversity_Equity_Inclusion_Development_Guidelines_2022.pdf",
+   "link_document_title": "OpenStax_Diversity_Equity_Inclusion_Development_Guidelines_2022",
+   "link_text": "Download",
+   "coming_soon_text": null,
+   "video_reference_number": null,
+   "remediation_status": "",
+   "updated": null,
+   "featured": false,
+   "k12": false,
+   "display_on_k12": false,
+   "print_link": null,
+   "resource_category": "dei guide",
+   "hidden": false
+  },
+  {
+   "id": 4144,
+   "meta": {
+    "type": "books.BookFacultyResources"
+   },
+   "resource_heading": "Document Files",
+   "resource_description": "<p data-block-key=\"cjwlg\">OpenStax provides DOCX files for each section of this textbook so instructors can more easily adapt and modify the content for their courses. For more robust customization support, OpenStax Technology Partners such as Cognella Custom, ExpertTA, Great River Learning, Kendall Hunt, and LAD Custom Publishing offer content customization options. To learn more, visit our <a href=\"https://openstax.org/partners\">Technology Partners</a> page and use the “Type” menu to filter for “Content customization.” These DOCX files may not be updated as frequently as the textbooks on the <a href=\"https://openstax.org/\">OpenStax website</a>, which remains the best and most accessible way for students to access our books. Once a file is downloaded, it won't automatically receive future updates.</p>",
+   "resource_unlocked": false,
+   "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+   "link_external": "",
+   "link_page": null,
+   "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/openstax-additive-manufacturing-essentials-docx.zip",
+   "link_document_title": "Additive Manufacturing Essentials Book Customization",
+   "link_text": "Download",
+   "coming_soon_text": null,
+   "video_reference_number": null,
+   "remediation_status": "",
+   "updated": null,
+   "featured": false,
+   "k12": false,
+   "display_on_k12": false,
+   "print_link": null,
+   "resource_category": "course files",
+   "hidden": false
+  },
+  {
+   "id": 4162,
+   "meta": {
+    "type": "books.BookFacultyResources"
+   },
+   "resource_heading": "Course Cartridge",
+   "resource_description": "<p data-block-key=\"omwhm\">This course cartridge will support integrating your OpenStax books and resources into common learning management systems. Download this course file and read the attached help article to import this resource into your LMS.</p><ul><li data-block-key=\"ds6s7\"><a href=\"https://help.openstax.org/s/article/Downloading-a-Canvas-Cartridge-imscc-file-from-openstax-org\">Instructions for importing the Canvas Cartridge</a></li><li data-block-key=\"diqp0\"><a href=\"https://help.openstax.org/s/article/Downloading-the-Blackboard-Ultra-Course-Package\">Instructions for using the package with Blackboard Ultra</a></li><li data-block-key=\"4fufh\"><a href=\"https://help.openstax.org/s/article/Downloading-the-Blackboard-Learn-Course-Package\">Instructions for using the package with Blackboard Learn</a></li><li data-block-key=\"dbult\"><a href=\"https://help.openstax.org/s/article/How-to-import-the-D2L-Course-Cartridge\">Instructions for importing the D2L Cartridge</a></li></ul>",
+   "resource_unlocked": false,
+   "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+   "link_external": "",
+   "link_page": null,
+   "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/additive-manufacturing-essentials-export.imscc",
+   "link_document_title": "Additive Manufacturing Essentials Course Cartridge",
+   "link_text": "Download",
+   "coming_soon_text": null,
+   "video_reference_number": null,
+   "remediation_status": "fixed",
+   "updated": null,
+   "featured": true,
+   "k12": false,
+   "display_on_k12": false,
+   "print_link": null,
+   "resource_category": "cartridge",
+   "hidden": false
+  },
+  {
+   "id": 4498,
+   "meta": {
+    "type": "books.BookFacultyResources"
+   },
+   "resource_heading": "PowerPoint Slides",
+   "resource_description": "<p data-block-key=\"c9ta8\">Let us make lectures a little easier for you. We’ve got PowerPoint slides with all the images from the book, organized by chapter.<br/></p>",
+   "resource_unlocked": false,
+   "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+   "link_external": "",
+   "link_page": null,
+   "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Additive_Manufacturing_Essentials_-_PPTs.zip",
+   "link_document_title": "Additive Manufacturing Essentials - PPTs",
+   "link_text": "Download",
+   "coming_soon_text": null,
+   "video_reference_number": null,
+   "remediation_status": "",
+   "updated": null,
+   "featured": false,
+   "k12": false,
+   "display_on_k12": false,
+   "print_link": null,
+   "resource_category": "instructional slides",
+   "hidden": false
+  }
+ ],
+ "publish_date": "2025-03-05",
+ "authors": [
+  {
+   "type": "author",
+   "value": {
+    "name": "John E. Barnes",
+    "university": "The Barnes Global Advisors",
+    "country": "",
+    "senior_author": true,
+    "display_at_top": true
+   },
+   "id": "2cdfbaaa-afdc-4f4f-8ba2-ed91f9b07cc5"
+  },
+  {
+   "type": "author",
+   "value": {
+    "name": "Timothy E. Simpson, Ph.D.",
+    "university": "Pennsylvania State University and The Barnes Global Advisors",
+    "country": "",
+    "senior_author": true,
+    "display_at_top": false
+   },
+   "id": "f93f2118-84e9-4d13-99c2-408f0f20b7f7"
+  },
+  {
+   "type": "author",
+   "value": {
+    "name": "Kirk Rogers, Ph.D.",
+    "university": "The Barnes Global Advisors",
+    "country": "",
+    "senior_author": false,
+    "display_at_top": false
+   },
+   "id": "dd26dced-f9c0-40bd-a5cb-440ac7bab232"
+  },
+  {
+   "type": "author",
+   "value": {
+    "name": "Laura Ely",
+    "university": "The Barnes Global Advisors",
+    "country": "",
+    "senior_author": false,
+    "display_at_top": false
+   },
+   "id": "6014d279-10c6-4707-b0f0-06950980dd48"
+  },
+  {
+   "type": "author",
+   "value": {
+    "name": "Kevin Slattery, D.Sc.",
+    "university": "The Barnes Global Advisors",
+    "country": "",
+    "senior_author": false,
+    "display_at_top": false
+   },
+   "id": "543373db-27aa-4f4e-a8f0-d33840966852"
+  },
+  {
+   "type": "author",
+   "value": {
+    "name": "Jennifer Coyne",
+    "university": "The Barnes Global Advisors",
+    "country": "",
+    "senior_author": false,
+    "display_at_top": false
+   },
+   "id": "f21c0c24-3c77-4d73-95a8-d69ec7ab1ac5"
+  },
+  {
+   "type": "author",
+   "value": {
+    "name": "Chelsea Cummings",
+    "university": "The Barnes Global Advisors",
+    "country": "",
+    "senior_author": false,
+    "display_at_top": false
+   },
+   "id": "ee55e020-b121-42aa-b896-b2ad328f69de"
+  },
+  {
+   "type": "author",
+   "value": {
+    "name": "Michael Hickner, Ph.D.",
+    "university": "Michigan State University and The Barnes Global Advisors",
+    "country": "",
+    "senior_author": false,
+    "display_at_top": false
+   },
+   "id": "d49fabab-86ff-47f8-9f5f-2e216d1d1bd2"
+  },
+  {
+   "type": "author",
+   "value": {
+    "name": "David Dietrich",
+    "university": "PADT, inc.",
+    "country": "",
+    "senior_author": false,
+    "display_at_top": false
+   },
+   "id": "c58de095-a11d-4873-a7af-ad6bbdaa3429"
+  }
+ ],
+ "print_isbn_13": "978-1-975076-55-9",
+ "print_softcover_isbn_13": "978-1-711494-07-4",
+ "digital_isbn_13": "978-1-961584-65-5",
+ "assignable_isbn_13": null,
+ "license_text": "",
+ "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike License",
+ "license_version": "4.0",
+ "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+ "pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Additive_Manufacturing_Essentials_-_WEB.pdf",
+ "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Additive_Manufacturing_Essentials_-_WEB.pdf",
+ "free_stuff_instructor": [
+  {
+   "type": "content",
+   "value": {
+    "id": 1,
+    "heading": "<b>Academic freedom.</b> No catch.",
+    "content": "<p>Access free resources integrated with your book. <a href=\"https://accounts.openstax.org/signup\">Sign up</a> for an account to access locked content.</p>",
+    "content_logged_in": null,
+    "button_text": null,
+    "button_url": null
+   },
+   "id": "9f006cbd-b00a-4c9a-9ce6-929eaba578b5"
+  }
+ ],
+ "free_stuff_student": [
+  {
+   "type": "content",
+   "value": {
+    "id": 2,
+    "heading": "<b>Academic success.</b> You've got this.",
+    "content": "<p>And we've got resources that will help you ace your course.</p> <a",
+    "content_logged_in": null,
+    "button_text": null,
+    "button_url": null
+   },
+   "id": "5caf18e3-f356-4323-8a8b-955c7fe8db4e"
+  }
+ ],
+ "community_resource_heading": "OER Commons Hub Resources",
+ "community_resource_logo_url": "https://assets.openstax.org/oscms-prodcms/media/documents/OERC_logo.jpeg",
+ "community_resource_url": "https://oercommons.org/groups/openstax-additive-manufacturing-essentials/15312/?__hub_id=27",
+ "community_resource_cta": "Visit the Hub",
+ "community_resource_blurb": "Members of the OpenStax community can join the Hub to share resources they've created to use with our book. Find resources and submit your own!",
+ "community_resource_feature_text": "",
+ "webinar_content": [
+  {
+   "type": "content",
+   "value": {
+    "id": 3,
+    "heading": "Find a webinar",
+    "content": "Learn more by attending one of our free webinars featuring OpenStax authors, staff, and partners.",
+    "content_logged_in": "",
+    "button_text": null,
+    "button_url": "https://openstax.org/webinars"
+   },
+   "id": "c1fafb0e-0162-4159-8d56-5d95517430f3"
+  },
+  {
+   "type": "link",
+   "value": "http://openstax.org/webinars",
+   "id": "72967730-33b0-4830-98b4-0e8c17eda871"
+  }
+ ],
+ "promote_snippet": [],
+ "webview_link": "",
+ "webview_rex_link": "https://openstax.org/books/additive-manufacturing-essentials/pages/1-introduction",
+ "rex_callout_title": "Recommended",
+ "rex_callout_blurb": "<b>New</b> Highlight and add notes — it’s 100% free!",
+ "bookshare_link": "",
+ "amazon_coming_soon": false,
+ "amazon_link": "https://he.kendallhunt.com/product/openstax-additive-manufacturing-essentials?utm_source=openstax&utm_medium=website&utm_campaign=book-page",
+ "audiobook_link": "",
+ "bookstore_coming_soon": false,
+ "bookstore_content": [
+  {
+   "type": "link",
+   "value": "",
+   "id": "f4ce0db9-117a-4359-8008-98cd440792eb"
+  }
+ ],
+ "errata_content": "All OpenStax textbooks undergo a rigorous review process. However, like any professional-grade textbook, errors sometimes occur. The good part is, since our books are web-based, we can make updates periodically. If you have a correction to suggest, submit it here. We review your suggestion and make necessary changes.",
+ "assignable_book": false,
+ "partner_list_label": "Technology Partners",
+ "partner_page_link_text": "See more!",
+ "customization_form_heading": "Customization Form",
+ "customization_form_subheading": "Please select the modules (up to 10), that you want to customize with Google Docs.",
+ "customization_form_disclaimer": "<p data-block-key=\"zkdax\"><b>Disclaimer</b></p><p data-block-key=\"vcmjf\">The following features and functionality are not available to teachers and students using Google Docs customized content:</p><ul><li data-block-key=\"9qnbx\"><b>Errata updates</b>. OpenStax webview is updated at least twice yearly. Customized Google Docs will not receive these content updates.</li><li data-block-key=\"kwlwp\"><b>Access to study tools</b>. OpenStax webview has in-book search, highlighting, study guides, and more available for free. This functionality will not be available in Google Docs versions.</li><li data-block-key=\"xhzfe\"><b>Formatting.</b> Print books and webview have a specific design and structure format developed for those platforms. These functionalities are not available in the Google Docs versions.</li></ul>",
+ "customization_form_next_steps": "<p data-block-key=\"ad6km\"><b>Next Steps</b></p><ol><li data-block-key=\"8eh5b\">Within two business days, you will receive an email for each module that you have requested access to customize.</li><li data-block-key=\"ljhz9\">The link provided in the email will be your own copy of the Google Doc that OpenStax generated for you.</li><li data-block-key=\"h97dr\">Once you have accessessed the document you can make the changes you desire and share with your students. We recommend using the \"Publish to the Web\" functionality under the file menu for sharing with students.</li></ol>",
+ "videos": [],
+ "translations": [],
+ "promote_image": {
+  "id": 2467,
+  "meta": {
+   "width": 1500,
+   "height": 1000,
+   "type": "wagtailimages.Image",
+   "detail_url": "https://openstax.org/apps/cms/api/v2/images/2467/",
+   "download_url": "https://assets.openstax.org/oscms-prodcms/media/original_images/ch1opener.jpg"
+  },
+  "title": "am-promote"
+ },
+ "last_updated_pdf": null,
+ "featured_resources_header": "Resources for taking your course online",
+ "support_statement": "With philanthropic support, this book is used in <span id='adoption_number'></span> classrooms, saving students <span id='savings'></span> dollars this school year. <a href='/impact'>Learn more about our impact</a> and how you can help.",
+ "adoptions": null,
+ "savings": null
+}

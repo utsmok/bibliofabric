@@ -137,3 +137,28 @@ def test_error_bodies_are_plain_json(name):
 def test_record_requires_the_id():
     with pytest.raises(PydanticValidationError):
         ZenodoRecord.model_validate({})
+
+
+def test_publication_record_parses():
+    # Record 24562933: a CC BY publication with a PDF and a DOCX whose file
+    # names carry en dashes, and no related identifiers.
+    record = ZenodoRecord.model_validate(load_fixture("record_publication.json"))
+    assert record.id == 24562933
+    assert record.concept_id == "24562932"
+    metadata = record.metadata
+    assert metadata is not None
+    assert (
+        metadata.title
+        == "Open Education, Connected. The ENOEL Strategic Plan 2027–2030"
+    )
+    assert metadata.resource_type is not None
+    assert metadata.resource_type.type == "publication"
+    assert metadata.license is not None
+    assert metadata.license.id == "cc-by-4.0"
+    assert metadata.language == "eng"
+    assert metadata.related_identifiers == []
+    assert [community.id for community in metadata.communities] == ["sparceurope"]
+    assert [file.key for file in record.files] == [
+        "ENOEL Strategic Plan 2027–2030.pdf",
+        "ENOEL Strategic Plan 2027–2030.docx",
+    ]

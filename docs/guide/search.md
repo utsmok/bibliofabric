@@ -212,6 +212,15 @@ typed filters instead.
 | `openlibrary` | `client.works.search(...)`, `client.authors.search(...)`, `client.subjects.search(...)` | `query=` keyword |
 | `openapc` | No free-text search | `client.files` and `client.releases` list the Zenodo records of one concept |
 | `jct` | No free-text search | `client.agreements` and `client.sheets` fetch the journal classifications |
+| `opentextbooklibrary` | `client.textbooks.search(...)` | `query=` keyword |
+| `icite` | No free-text search | `client.pubs` fetches publications by PMID, one at a time or in batches |
+| `doab` | `client.works.search(...)`, `client.works.by_handle(...)` | `query=` keyword, DSpace Solr syntax |
+| `oapen` | `client.works.search(...)`, `client.works.by_handle(...)` | `query=` keyword, DSpace Solr syntax |
+| `openstax` | `client.books.search(...)` | `query=` keyword |
+| `pubtator` | `client.documents.search(...)` | `query=` keyword |
+| `nssd` | `client.works.search(...)` | `query=` keyword, which the client codes into NSSD search fields |
+| `yiigle` | `client.works.search(...)`, plus `client.works.facets(query)` | `query=` keyword |
+| `wanfang` | `client.works.search(...)` | `query=` keyword, required, Wanfang PQ syntax |
 
 A resource not listed for search, such as `crossref.types` or
 `orcid.person`, raises `ConfigurationError` when you pass a query, as shown

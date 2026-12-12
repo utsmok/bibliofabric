@@ -1,5 +1,6 @@
 """bibliofabric.figshare: Python interface for the Figshare REST API v2."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.articles import ArticlesResource
 from ._async.client import FigshareClient
 from ._async.collections import CollectionsResource

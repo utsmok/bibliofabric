@@ -127,8 +127,8 @@ to report a model gap.
 
 ## Harvest an OAI-PMH repository
 
-Clients that mount an OAI-PMH harvester (arXiv and Zenodo expose it as
-`client.oai`) map the OAI `error` element of an answer onto the same
+Clients that mount an OAI-PMH harvester (arXiv, Zenodo, DOAB, and OAPEN
+expose it as `client.oai`) map the OAI `error` element of an answer onto the same
 hierarchy: `idDoesNotExist` raises `NotFoundError`, a wrong argument
 raises `ConfigurationError`, and a rejected resumption token raises
 `BadResumptionTokenError`, which tells you to restart the harvest from
@@ -192,6 +192,15 @@ its API tolerates:
 | [Open Library](../openlibrary/upstream-quirks.md) | 1 | 1 |
 | [OpenAPC](../openapc/upstream-quirks.md) | 2 | 5 |
 | [JCT](../jct/upstream-quirks.md) | 1 | 2 |
+| [Open Textbook Library](../opentextbooklibrary/upstream-quirks.md) | 2 | 4 |
+| [iCite](../icite/upstream-quirks.md) | 2 | 3 |
+| DOAB | no pace cap | 10 |
+| OAPEN Library | no pace cap | 10 |
+| [OpenStax](../openstax/upstream-quirks.md) | 2 | 2 |
+| [PubTator 3](../pubtator/upstream-quirks.md) | 3 | 2 |
+| [NSSD](../nssd/upstream-quirks.md) | 1 | 2 |
+| [Yiigle](../yiigle/upstream-quirks.md) | 1 | 2 |
+| Wanfang | no pace cap | 10 |
 
 The numbers are the defaults in each settings class, and a constructor
 argument or an environment variable overrides them. Open Policy Finder sets

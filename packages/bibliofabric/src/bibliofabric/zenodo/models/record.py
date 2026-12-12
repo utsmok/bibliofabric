@@ -122,6 +122,7 @@ class ZenodoRecordMetadata(BaseModel):
     creators: SafeList[ZenodoCreator] = []
     contributors: SafeList[ZenodoContributor] = []
     keywords: SafeList[str] = []
+    language: str | None = None
     license: ZenodoLicense | None = None
     dates: SafeList[ZenodoDate] = []
     communities: SafeList[ZenodoCommunityRef] = []

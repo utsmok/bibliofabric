@@ -1,0 +1,106 @@
+{
+ "data": {
+  "id": 4,
+  "title": "Accounting in the Finance World",
+  "edition_statement": null,
+  "volume": null,
+  "copyright_year": 2016,
+  "isbn10": null,
+  "isbn13": "9781946135100",
+  "license": "Attribution-NonCommercial-ShareAlike",
+  "language": "eng",
+  "accessibility_statement": null,
+  "accessibility_features": [
+   "unknown"
+  ],
+  "description": "This book is intended for an undergraduate or MBA level Financial Accounting course. It covers the standard topics in a standard sequence, utilizing the Socratic method of asking and answering questions.",
+  "contributors": [],
+  "subjects": [
+   {
+    "id": 18,
+    "name": "Accounting",
+    "parent_subject_id": 2,
+    "call_number": "HF5625",
+    "visible_textbooks_count": 18,
+    "url": "https://open.umn.edu/opentextbooks/subjects/accounting"
+   },
+   {
+    "id": 2,
+    "name": "Business",
+    "parent_subject_id": null,
+    "call_number": "HF5001",
+    "visible_textbooks_count": 144,
+    "url": "https://open.umn.edu/opentextbooks/subjects/business"
+   }
+  ],
+  "publishers": [
+   {
+    "id": 188,
+    "url": "https://www.lib.umn.edu/publishing",
+    "year": null,
+    "created_at": "2018-09-07T12:22:37.000-05:00",
+    "updated_at": "2018-09-07T12:22:37.000-05:00",
+    "name": "University of Minnesota Libraries Publishing"
+   }
+  ],
+  "formats": [
+   {
+    "id": 355,
+    "type": "Online",
+    "url": "https://biz.libretexts.org/Bookshelves/Accounting/Accounting_in_the_Finance_World",
+    "price": {
+     "cents": 0,
+     "currency_iso": "USD"
+    },
+    "isbn": null
+   },
+   {
+    "id": 1645,
+    "type": "PDF",
+    "url": "https://biz.libretexts.org/Bookshelves/Accounting/Accounting_in_the_Finance_World",
+    "price": {
+     "cents": 0,
+     "currency_iso": "USD"
+    },
+    "isbn": null
+   }
+  ],
+  "rating": "4",
+  "textbook_reviews_count": 7,
+  "reviews": [
+   {
+    "id": 164,
+    "first_name": "Bill",
+    "last_name": "Joyce",
+    "position": "Assistant Professor",
+    "institution_name": "Bemidji State University",
+    "comprehensiveness_rating": 1,
+    "comprehensiveness_review": "The table of contents is very different than two standard textbooks I am currently using or used recently.  It is diffic",
+    "accuracy_rating": 3,
+    "accuracy_review": "While what is presented seems accurate, there seems to be a definite lack of substance.  Each topic needs to be develope",
+    "relevance_rating": 2,
+    "relevance_review": "The international financial reporting standards need to be included either in a separate chapter or preferably incorpora",
+    "clarity_rating": 1,
+    "clarity_review": "While the text is clearly written, it fails to address topics in depth .\r\n",
+    "consistency_rating": 5,
+    "consistency_review": "The text is consistent and provides excellent \"take-away\" emphasizes.",
+    "modularity_rating": 2,
+    "modularity_review": "The modules are fine, but they need to be identified much more clearly. ",
+    "organization_rating": 1,
+    "organization_review": "The text does flow in a logical manner, but it is difficult to get the \"big picture\" from the way the text and individua",
+    "interface_rating": 2,
+    "interface_review": "The online quizzes provide and excellent way for students to monitor their learning.  However, the number of these quizz",
+    "grammatical_rating": 5,
+    "grammatical_review": "No errors were noted, but this is not my strong point.",
+    "cultural_rating": 1,
+    "cultural_review": "The text seems to be written at a level much higher than the principles level.  Students likely would have a difficult u",
+    "overall_rating": 5,
+    "overall_review": "By far, the weakest aspect of this text is the lack ancillary materials.  My department relies heavily on the online gra",
+    "created_at": "2015-06-10T19:00:00.000-05:00",
+    "updated_at": "2015-06-10T19:00:00.000-05:00"
+   }
+  ],
+  "url": "https://open.umn.edu/opentextbooks/textbooks/financial-accounting",
+  "updated_at": "2026-05-18T02:10:00.000-05:00"
+ }
+}

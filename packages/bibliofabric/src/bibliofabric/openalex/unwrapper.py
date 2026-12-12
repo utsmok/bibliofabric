@@ -7,15 +7,20 @@ instead of ``results``.
 
 from typing import Any
 
+from bibliofabric.unwrap import require_list
+
 
 class OpenAlexUnwrapper:
     """Extracts results, totals, cursors, and metadata from OpenAlex JSON."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the list of result records in a list/search response."""
-        if not isinstance(body, dict):
-            return []
-        return body.get("results") or []
+        """Return the list of result records in a list/search response.
+
+        An OpenAlex list answer always carries ``results``, even when it is
+        empty; a body without the key is a malformed or truncated answer
+        and raises :class:`APIError` instead of reading as an empty page.
+        """
+        return require_list(body, "OpenAlex", "results")
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the record itself; OpenAlex single routes are unwrapped."""

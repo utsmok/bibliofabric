@@ -1,0 +1,73 @@
+{
+ "_id": "22897185",
+ "pmid": 22897185,
+ "title": "Peer supporters for cardiac patients with diabetes: a randomized controlled trial.",
+ "doi": "10.1111/j.1466-7657.2012.00998.x",
+ "authors": [
+  {
+   "lastName": "Wu",
+   "fullName": "Wu, C-J Jo",
+   "firstName": "C-J Jo"
+  },
+  {
+   "lastName": "Chang",
+   "fullName": "Chang, A M",
+   "firstName": "A M"
+  },
+  {
+   "lastName": "Courtney",
+   "fullName": "Courtney, M",
+   "firstName": "M"
+  },
+  {
+   "lastName": "Kostner",
+   "fullName": "Kostner, K",
+   "firstName": "K"
+  }
+ ],
+ "animal": 0.0,
+ "human": 1.0,
+ "apt": 0.75,
+ "citedByClinicalArticle": true,
+ "citedByPmidsByYear": [
+  {
+   "34032572": 2021
+  },
+  {
+   "24258250": 2014
+  },
+  {
+   "28895972": 2018
+  }
+ ],
+ "year": 2012,
+ "journal": "Int Nurs Rev",
+ "is_research_article": true,
+ "citation_count": 29,
+ "field_citation_rate": 3.2075659042604947,
+ "expected_citations_per_year": 1.46045217774387,
+ "citations_per_year": 2.0714285714285716,
+ "relative_citation_ratio": 1.4183474152700761,
+ "nih_percentile": 62.2,
+ "molecular_cellular": 0.0,
+ "x_coord": 0.0,
+ "y_coord": 1.0,
+ "is_clinical": true,
+ "cited_by_clin": [
+  24258250,
+  28153000,
+  32416718
+ ],
+ "cited_by": [
+  34032572,
+  24258250,
+  28895972
+ ],
+ "references": [
+  19382860,
+  21481274,
+  15191260
+ ],
+ "provisional": false,
+ "_extra_unknown_key": "kept"
+}

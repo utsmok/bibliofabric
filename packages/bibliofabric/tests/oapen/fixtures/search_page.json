@@ -1,0 +1,136 @@
+[
+ {
+  "uuid": "11111111-2222-3333-4444-555555555555",
+  "name": "Chapter Didattica immersiva nell\u2019Ingegneria Agraria. Un caso d\u2019uso nel Laboratorio di Agricoltura Digitale e di Alta Tecnologia",
+  "handle": "20.500.12657/60401",
+  "type": "item",
+  "expand": [
+   "metadata",
+   "bitstreams",
+   "parentCollection"
+  ],
+  "lastModified": "2026-01-01T00:00:00.000+0000",
+  "link": "/rest/items/11111111-2222-3333-4444-555555555555",
+  "metadata": [
+   {
+    "key": "dc.title",
+    "value": "Chapter Didattica immersiva nell\u2019Ingegneria Agraria. Un caso d\u2019uso nel Laboratorio di Agricoltura Digitale e di Alta Tecnologia",
+    "language": null
+   },
+   {
+    "key": "dc.contributor.author",
+    "value": "vieri, marco",
+    "language": null
+   },
+   {
+    "key": "dc.contributor.author",
+    "value": "SARRI, Daniele",
+    "language": null
+   },
+   {
+    "key": "dc.contributor.author",
+    "value": "Luglio, Sofia Matilde",
+    "language": null
+   },
+   {
+    "key": "dc.contributor.author",
+    "value": "Perna, Carolina",
+    "language": null
+   },
+   {
+    "key": "dc.type",
+    "value": "chapter",
+    "language": null
+   },
+   {
+    "key": "dc.date.issued",
+    "value": "2022",
+    "language": null
+   },
+   {
+    "key": "dc.identifier.uri",
+    "value": "https://library.oapen.org/handle/20.500.12657/60401",
+    "language": null
+   },
+   {
+    "key": "dc.language",
+    "value": "ita",
+    "language": null
+   },
+   {
+    "key": "dc.relation.ispartofseries",
+    "value": "Studi e saggi",
+    "language": null
+   },
+   {
+    "key": "dc.subject.other",
+    "value": "smart farming",
+    "language": null
+   },
+   {
+    "key": "dc.subject.other",
+    "value": "robot",
+    "language": null
+   },
+   {
+    "key": "dc.subject.other",
+    "value": "immersive teaching lab",
+    "language": null
+   },
+   {
+    "key": "dc.subject.other",
+    "value": "Agrobot",
+    "language": null
+   },
+   {
+    "key": "dc.subject.other",
+    "value": "360viewer",
+    "language": null
+   },
+   {
+    "key": "dc.subject.classification",
+    "value": "thema EDItEUR::J Society and Social Sciences::JN Education",
+    "language": null
+   },
+   {
+    "key": "oapen.identifier.doi",
+    "value": "10.36253/978-88-5518-646-9.13",
+    "language": null
+   },
+   {
+    "key": "oapen.relation.isbn",
+    "value": "9788855186469",
+    "language": null
+   },
+   {
+    "key": "oapen.pages",
+    "value": "6",
+    "language": null
+   },
+   {
+    "key": "oapen.place.publication",
+    "value": "Florence",
+    "language": null
+   },
+   {
+    "key": "linkedItemsMetadata.oapen.relation.isPublishedBy.publisher.name",
+    "value": "Firenze University Press",
+    "language": null
+   },
+   {
+    "key": "linkedItemsMetadata.oapen.relation.isPartOfBook.dc.title",
+    "value": "Il video a 360\u00b0 nella didattica universitaria",
+    "language": null
+   }
+  ],
+  "bitstreams": [
+   {
+    "uuid": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+    "name": "10_36253_978-88-5518-646-9_13.pdf.jpg",
+    "mimeType": "image/jpeg",
+    "sizeBytes": 5748,
+    "retrieveLink": "/rest/bitstreams/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/retrieve"
+   }
+  ]
+ }
+]

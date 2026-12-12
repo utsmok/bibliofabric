@@ -1,5 +1,6 @@
 """bibliofabric.nasads: Python interface for the NASA ADS Developer API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import NasAdsClient
 from ._async.exports import (
     EXPORT_FORMATS,

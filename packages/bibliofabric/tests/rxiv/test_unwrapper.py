@@ -62,8 +62,10 @@ def test_results_reads_collection_or_the_statistics_key():
     assert RxivUnwrapper().results({"collection": [{"doi": "10.1"}]}) == [
         {"doi": "10.1"}
     ]
-    assert RxivUnwrapper().results({"collection": None}) == []
-    assert RxivUnwrapper().results("not a dict") == []
+    with pytest.raises(APIError):
+        RxivUnwrapper().results({"collection": None})
+    with pytest.raises(APIError):
+        RxivUnwrapper().results("not a dict")
 
 
 def test_item_returns_the_first_record():

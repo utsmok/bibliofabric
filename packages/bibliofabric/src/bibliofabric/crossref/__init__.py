@@ -1,5 +1,6 @@
 """bibliofabric.crossref: Python interface for the Crossref REST API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import CrossrefClient
 from ._async.datacitations import DataCitationsResource
 from ._async.funders import FundersResource, FunderWorksResource
@@ -7,6 +8,7 @@ from ._async.journals import JournalsResource
 from ._async.licenses import LicensesResource
 from ._async.members import MembersResource
 from ._async.prefixes import PrefixesResource
+from ._async.retraction_watch import RetractionWatchResource
 from ._async.types import TypesResource
 from ._async.works import WorksResource
 from ._sync.client import CrossrefSyncClient
@@ -16,6 +18,7 @@ from ._sync.journals import JournalsSyncResource
 from ._sync.licenses import LicensesSyncResource
 from ._sync.members import MembersSyncResource
 from ._sync.prefixes import PrefixesSyncResource
+from ._sync.retraction_watch import RetractionWatchSyncResource
 from ._sync.types import TypesSyncResource
 from ._sync.works import WorksSyncResource
 from .config import CrossrefSettings
@@ -35,9 +38,18 @@ from .models import (
     LicenseRef,
     Member,
     Prefix,
+    RetractionWatchRecord,
     UpdateTo,
     Work,
     WorkAgency,
+)
+from .retraction_watch import (
+    REQUIRED_COLUMNS,
+    RETRACTION_WATCH_CSV_URL,
+    RETRACTION_WATCH_LABS_URL,
+    RetractionWatchCsvReader,
+    iter_retraction_watch_rows,
+    parse_retraction_watch,
 )
 
 __all__ = [
@@ -64,6 +76,12 @@ __all__ = [
     "MembersResource",
     "Prefix",
     "PrefixesResource",
+    "RETRACTION_WATCH_CSV_URL",
+    "RETRACTION_WATCH_LABS_URL",
+    "REQUIRED_COLUMNS",
+    "RetractionWatchCsvReader",
+    "RetractionWatchRecord",
+    "RetractionWatchResource",
     "CrossrefClient",
     "CrossrefSettings",
     "CrossrefSyncClient",
@@ -74,6 +92,7 @@ __all__ = [
     "LicensesSyncResource",
     "MembersSyncResource",
     "PrefixesSyncResource",
+    "RetractionWatchSyncResource",
     "TypesSyncResource",
     "WorksSyncResource",
     "TypesResource",
@@ -82,4 +101,6 @@ __all__ = [
     "WorkAgency",
     "WorksFilters",
     "WorksResource",
+    "iter_retraction_watch_rows",
+    "parse_retraction_watch",
 ]

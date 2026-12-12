@@ -1,0 +1,20 @@
+[
+ {
+  "type": "associate",
+  "source": "@DISEASE_Cystic_Fibrosis",
+  "target": "@GENE_CFTR",
+  "publications": 6242
+ },
+ {
+  "type": "inhibit",
+  "source": "@DISEASE_Cystic_Fibrosis",
+  "target": "@GENE_CFTR",
+  "publications": 76
+ },
+ {
+  "type": "stimulate",
+  "source": "@DISEASE_Cystic_Fibrosis",
+  "target": "@GENE_CFTR",
+  "publications": 2
+ }
+]

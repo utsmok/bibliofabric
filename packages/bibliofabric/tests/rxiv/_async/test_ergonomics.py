@@ -97,7 +97,10 @@ async def test_published_by_doi_accepts_a_content_url(client, httpx_mock):
 
 async def test_published_by_doi_unknown_doi_raises_not_found(client, httpx_mock):
     httpx_mock.add_response(
-        json={"messages": [{"status": "DOI 10.1101/lm.054101.125 not recognizable"}]}
+        json={
+            "messages": [{"status": "DOI 10.1101/lm.054101.125 not recognizable"}],
+            "collection": [],
+        }
     )
     with pytest.raises(NotFoundError):
         await client.published.by_doi("10.1101/lm.054101.125")

@@ -1,5 +1,6 @@
 """bibliofabric.osfpreprints: Python interface for the OSF Preprints API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import OsfPreprintsClient
 from ._async.preprints import PreprintsResource
 from ._async.providers import ProvidersResource

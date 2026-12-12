@@ -8,7 +8,8 @@ and has no sync twin; both client variants import the same class.
 
 from typing import Any
 
-from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.exceptions import APIError, ConfigurationError
+from bibliofabric.unwrap import require_list
 
 
 def _esearch_result(body: Any) -> dict[str, Any]:
@@ -43,7 +44,9 @@ class PubmedUnwrapper:
         esearch ids arrive as plain strings and map to one-key records so
         they validate into :class:`bibliofabric.pubmed.Uid`. esummary records
         are keyed by uid inside ``result`` and are returned in the order of
-        the ``uids`` list.
+        the ``uids`` list. A JSON object with neither an ``esearchresult``
+        nor a ``result`` member is a malformed answer and raises
+        :class:`APIError` instead of reading as an empty page.
         """
         search = _esearch_result(body)
         if search:
@@ -51,20 +54,21 @@ class PubmedUnwrapper:
                 raise ConfigurationError(
                     f"E-utilities esearch failed: {search['ERROR']}"
                 )
-            ids = search.get("idlist")
-            if isinstance(ids, list):
-                return [{"uid": str(uid)} for uid in ids]
+            ids = require_list(search, "PubMed esearch", "idlist")
+            return [{"uid": str(uid)} for uid in ids]
         summary = _summary_result(body)
         if summary:
-            uids = summary.get("uids")
-            if isinstance(uids, list):
-                records = []
-                for uid in uids:
-                    record = summary.get(str(uid))
-                    if isinstance(record, dict):
-                        records.append(record)
-                return records
-        return []
+            uids = require_list(summary, "PubMed esummary", "uids")
+            records = []
+            for uid in uids:
+                record = summary.get(str(uid))
+                if isinstance(record, dict):
+                    records.append(record)
+            return records
+        raise APIError(
+            "Expected an E-utilities envelope with an esearchresult or a "
+            f"result member, got {type(body).__name__}."
+        )
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the single esummary record, or ``{}`` when there is none."""

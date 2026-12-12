@@ -1,5 +1,6 @@
 """bibliofabric.inspirehep: Python interface for the INSPIRE-HEP API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.authors import AuthorsResource
 from ._async.client import InspireHepClient
 from ._async.collections import (

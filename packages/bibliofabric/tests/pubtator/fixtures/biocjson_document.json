@@ -1,0 +1,346 @@
+{
+ "PubTator3": [
+  {
+   "_id": "22685658|None",
+   "id": "22685658",
+   "infons": {},
+   "passages": [
+    {
+     "infons": {
+      "journal": "Int J Proteomics. 2012;2012:921901. doi: 10.1155/2012/921901. Epub 2012 May 22.",
+      "year": "2012",
+      "article-id_pmc": "PMC3364583",
+      "type": "title",
+      "authors": "Nishimura T, Kato H, Ikeda N, Kihara M, Nomura M, Kato Y, Marko-Varga G"
+     },
+     "offset": 0,
+     "text": "Cancer Phenotype Diagnosis and Drug Efficacy within Japanese Health Care.",
+     "sentences": [],
+     "annotations": [
+      {
+       "id": "1",
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "valid": true,
+        "normalized": [
+         "D009369"
+        ],
+        "database": "ncbi_mesh",
+        "normalized_id": "D009369",
+        "biotype": "disease",
+        "name": "Neoplasms",
+        "accession": "@DISEASE_Neoplasms"
+       },
+       "text": "Cancer",
+       "locations": [
+        {
+         "offset": 0,
+         "length": 6
+        }
+       ]
+      }
+     ],
+     "relations": []
+    },
+    {
+     "infons": {
+      "type": "abstract"
+     },
+     "offset": 74,
+     "text": "An overview on targeted personalized medicine is given describing the developments in Japan of lung cancer patients. These new targeted therapies with novel personalized medicine drugs require new imp",
+     "sentences": [],
+     "annotations": [
+      {
+       "id": "10",
+       "infons": {
+        "identifier": "MESH:D008175",
+        "type": "Disease",
+        "valid": true,
+        "normalized": [
+         "D008175"
+        ],
+        "database": "ncbi_mesh",
+        "normalized_id": "D008175",
+        "biotype": "disease",
+        "name": "Lung Neoplasms",
+        "accession": "@DISEASE_Lung_Neoplasms"
+       },
+       "text": "lung cancer",
+       "locations": [
+        {
+         "offset": 169,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "id": "11",
+       "infons": {
+        "identifier": "9606",
+        "type": "Species",
+        "valid": true,
+        "normalized": [
+         9606
+        ],
+        "database": "ncbi_taxonomy",
+        "normalized_id": 9606,
+        "biotype": "species",
+        "name": "9606",
+        "accession": null
+       },
+       "text": "patients",
+       "locations": [
+        {
+         "offset": 181,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "id": "12",
+       "infons": {
+        "identifier": "MESH:D000077156",
+        "type": "Chemical",
+        "valid": true,
+        "normalized": [
+         "D000077156"
+        ],
+        "database": "ncbi_mesh",
+        "normalized_id": "D000077156",
+        "biotype": "chemical",
+        "name": "Gefitinib",
+        "accession": "@CHEMICAL_Gefitinib"
+       },
+       "text": "Gefitinib",
+       "locations": [
+        {
+         "offset": 368,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "id": "13",
+       "infons": {
+        "identifier": "MESH:D000069347",
+        "type": "Chemical",
+        "valid": true,
+        "normalized": [
+         "D000069347"
+        ],
+        "database": "ncbi_mesh",
+        "normalized_id": "D000069347",
+        "biotype": "chemical",
+        "name": "Erlotinib Hydrochloride",
+        "accession": "@CHEMICAL_Erlotinib_Hydrochloride"
+       },
+       "text": "Erlotinib",
+       "locations": [
+        {
+         "offset": 392,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "id": "14",
+       "infons": {
+        "identifier": "MESH:D008175",
+        "type": "Disease",
+        "valid": true,
+        "normalized": [
+         "D008175"
+        ],
+        "database": "ncbi_mesh",
+        "normalized_id": "D008175",
+        "biotype": "disease",
+        "name": "Lung Neoplasms",
+        "accession": "@DISEASE_Lung_Neoplasms"
+       },
+       "text": "lung cancer",
+       "locations": [
+        {
+         "offset": 436,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "id": "15",
+       "infons": {
+        "identifier": "9606",
+        "type": "Species",
+        "valid": true,
+        "normalized": [
+         9606
+        ],
+        "database": "ncbi_taxonomy",
+        "normalized_id": 9606,
+        "biotype": "species",
+        "name": "9606",
+        "accession": null
+       },
+       "text": "patients",
+       "locations": [
+        {
+         "offset": 448,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "id": "16",
+       "infons": {
+        "identifier": "MESH:D008175",
+        "type": "Disease",
+        "valid": true,
+        "normalized": [
+         "D008175"
+        ],
+        "database": "ncbi_mesh",
+        "normalized_id": "D008175",
+        "biotype": "disease",
+        "name": "Lung Neoplasms",
+        "accession": "@DISEASE_Lung_Neoplasms"
+       },
+       "text": "Lung cancer",
+       "locations": [
+        {
+         "offset": 472,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "id": "17",
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "valid": true,
+        "normalized": [
+         "D009369"
+        ],
+        "database": "ncbi_mesh",
+        "normalized_id": "D009369",
+        "biotype": "disease",
+        "name": "Neoplasms",
+        "accession": "@DISEASE_Neoplasms"
+       },
+       "text": "cancer",
+       "locations": [
+        {
+         "offset": 520,
+         "length": 6
+        }
+       ]
+      }
+     ],
+     "relations": []
+    }
+   ],
+   "relations": [
+    {
+     "id": "R1",
+     "infons": {
+      "score": "0.9988",
+      "role1": {
+       "identifier": "MESH:D000077156",
+       "type": "Chemical",
+       "valid": true,
+       "normalized": [
+        "D000077156"
+       ],
+       "database": "ncbi_mesh",
+       "normalized_id": "D000077156",
+       "biotype": "chemical",
+       "name": "Gefitinib",
+       "accession": "@CHEMICAL_Gefitinib"
+      },
+      "role2": {
+       "identifier": "MESH:D008175",
+       "type": "Disease",
+       "valid": true,
+       "normalized": [
+        "D008175"
+       ],
+       "database": "ncbi_mesh",
+       "normalized_id": "D008175",
+       "biotype": "disease",
+       "name": "Lung Neoplasms",
+       "accession": "@DISEASE_Lung_Neoplasms"
+      },
+      "type": "Negative_Correlation"
+     },
+     "nodes": [
+      {
+       "refid": "0",
+       "role": "3,5"
+      }
+     ]
+    },
+    {
+     "id": "R2",
+     "infons": {
+      "score": "0.9988",
+      "role1": {
+       "identifier": "MESH:D000069347",
+       "type": "Chemical",
+       "valid": true,
+       "normalized": [
+        "D000069347"
+       ],
+       "database": "ncbi_mesh",
+       "normalized_id": "D000069347",
+       "biotype": "chemical",
+       "name": "Erlotinib Hydrochloride",
+       "accession": "@CHEMICAL_Erlotinib_Hydrochloride"
+      },
+      "role2": {
+       "identifier": "MESH:D008175",
+       "type": "Disease",
+       "valid": true,
+       "normalized": [
+        "D008175"
+       ],
+       "database": "ncbi_mesh",
+       "normalized_id": "D008175",
+       "biotype": "disease",
+       "name": "Lung Neoplasms",
+       "accession": "@DISEASE_Lung_Neoplasms"
+      },
+      "type": "Negative_Correlation"
+     },
+     "nodes": [
+      {
+       "refid": "1",
+       "role": "4,5"
+      }
+     ]
+    }
+   ],
+   "pmid": 22685658,
+   "pmcid": null,
+   "meta": {},
+   "date": "2012-01-01T00:00:00Z",
+   "journal": "Int J Proteomics",
+   "authors": [
+    "Nishimura T",
+    "Kato H",
+    "Ikeda N",
+    "Kihara M",
+    "Nomura M",
+    "Kato Y",
+    "Marko-Varga G"
+   ],
+   "relations_display": [
+    {
+     "name": "treat|@CHEMICAL_Gefitinib|@DISEASE_Lung_Neoplasms"
+    },
+    {
+     "name": "treat|@CHEMICAL_Erlotinib_Hydrochloride|@DISEASE_Lung_Neoplasms"
+    }
+   ]
+  }
+ ]
+}

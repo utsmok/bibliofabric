@@ -123,6 +123,18 @@ class BaseApiSettings(BaseSettings):
     """
     max_quota_wait: float = Field(default=3600.0, gt=0)
     """Upper bound in seconds for waiting out a quota reset (``> 0``)."""
+    shared_pacing: bool = False
+    """Whether clients of the same source share one pacing state in this process.
+
+    ``False`` (the default) keeps the previous behavior: every client
+    instance paces itself, so two clients of one source can send up to
+    twice the upstream allowance. ``True`` makes the client reuse the
+    pacing, window, quota, and cooldown state of any other client built
+    with the same client class, base URL, credential, and pacing settings
+    (rate limits, windows, concurrency, and quota policy). Sharing applies
+    per process and, for async clients, per event loop: building shared
+    clients on two loops raises :class:`ConfigurationError`.
+    """
     cache_enabled: bool = False
     """Whether successful ``GET`` responses are served from an HTTP cache.
 

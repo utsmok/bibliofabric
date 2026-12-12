@@ -48,7 +48,7 @@ async def test_token_allows_the_documented_page_size(httpx_mock):
 
 
 async def test_no_token_sends_no_authorization_header(settings, httpx_mock):
-    httpx_mock.add_response(json=record())
+    httpx_mock.add_response(json={"hits": {"hits": [record()], "total": 1}})
     async with ZenodoClient(settings=settings) as client:
         assert client.records.dialect.max_page_size == 25
         await client.records.search(query="ror", page_size=100)

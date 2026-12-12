@@ -1,5 +1,6 @@
 """bibliofabric.base: Python interface for the BASE HTTP interface."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import BaseClient
 from ._async.documents import DocumentsResource
 from ._async.repositories import RepositoriesResource

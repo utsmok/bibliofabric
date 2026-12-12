@@ -1,5 +1,6 @@
 """bibliofabric.europepmc: Python interface for the Europe PMC REST web services."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.annotations import AnnotationsResource
 from ._async.articles import ArticlesResource, split_article_id
 from ._async.client import EuropePmcClient

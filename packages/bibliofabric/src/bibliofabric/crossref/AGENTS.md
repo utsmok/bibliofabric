@@ -30,7 +30,9 @@ CrossrefClient (_async/client.py, extends bibliofabric.BaseApiClient)
      ├─ MembersResource      /members  (CrossrefOffsetDialect; + works)
      ├─ TypesResource        /types    (CrossrefUnpagedDialect: single unpaged fetch for count/iterate; + works)
      ├─ PrefixesResource     /prefixes (no list route; search/count/iterate/batch_get raise ConfigurationError)
-     └─ LicensesResource     /licenses (CrossrefOffsetDialect; list/iterate only; get/exists/batch_get raise ConfigurationError)
+     ├─ LicensesResource     /licenses (CrossrefOffsetDialect; list/iterate only; get/exists/batch_get raise ConfigurationError)
+     └─ RetractionWatchResource  Retraction Watch CSV on gitlab.com (download, iter_rows; pure parsers in
+          retraction_watch.py; parsed by RetractionWatchCsvReader, model RetractionWatchRecord)
 ```
 
 | Layer | File(s) | Role |

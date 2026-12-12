@@ -1,0 +1,26 @@
+[
+ {
+  "_id": "@CHEMICAL_remdesivir",
+  "biotype": "chemical",
+  "db_id": "C000606551",
+  "db": "ncbi_mesh",
+  "name": "remdesivir",
+  "match": "Matched on name <m>remdesivir</m>"
+ },
+ {
+  "_id": "@CHEMICAL_GS_441524_triphosphate",
+  "biotype": "chemical",
+  "db_id": "C000706175",
+  "db": "ncbi_mesh",
+  "name": "GS-441524 triphosphate",
+  "match": "Matched on synonyms <m>remdesivir triphosphate</m>"
+ },
+ {
+  "_id": "@CHEMICAL_GS_441524_monophosphate",
+  "biotype": "chemical",
+  "db_id": "C000718587",
+  "db": "ncbi_mesh",
+  "name": "GS-441524 monophosphate",
+  "match": "Matched on synonyms <m>remdesivir monophosphate</m>"
+ }
+]

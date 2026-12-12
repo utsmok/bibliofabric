@@ -1,5 +1,6 @@
 """bibliofabric.openlibrary: Python interface for the Open Library read API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import OpenLibraryClient
 from ._async.covers import CoversResource
 from ._async.resources import (

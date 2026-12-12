@@ -35,10 +35,10 @@ print(client.settings.timeout)
 The settings live on the client as `client.settings`. Most client
 constructors also take `mailto=`, and a client with credentials takes each
 credential field as a keyword, such as `api_key=` on `OpenAlexClient` or
-`access_token=` on `OrcidClient`. The exceptions are Software Heritage, CORE,
-and PubMed, whose constructors take no `mailto=`. A keyword overrides the
-settings object and the environment. There are no constructor keywords for
-the other tunables; pass a settings object for those.
+`access_token=` on `OrcidClient`. The exceptions are Software Heritage,
+CORE, PubMed, and PubTator, whose constructors take no `mailto=`. A keyword
+overrides the settings object and the environment. There are no constructor
+keywords for the other tunables; pass a settings object for those.
 
 ## Fields every client shares
 
@@ -126,6 +126,15 @@ need the key.
 | `bibliofabric.openlibrary` | `OpenLibraryClient` | `OpenLibrarySyncClient` | `OpenLibrarySettings` | `OPENLIBRARY_` | None |
 | `bibliofabric.openapc` | `OpenapcClient` | `OpenapcSyncClient` | `OpenapcSettings` | `OPENAPC_` | Optional `OPENAPC_API_TOKEN` |
 | `bibliofabric.jct` | `JctClient` | `JctSyncClient` | `JctSettings` | `JCT_` | None |
+| `bibliofabric.opentextbooklibrary` | `OpenTextbookLibraryClient` | `OpenTextbookLibrarySyncClient` | `OpenTextbookLibrarySettings` | `OPENTEXTBOOKLIBRARY_` | None |
+| `bibliofabric.icite` | `ICiteClient` | `ICiteSyncClient` | `ICiteSettings` | `ICITE_` | None |
+| `bibliofabric.doab` | `DoabClient` | `DoabSyncClient` | `DoabSettings` | `DOAB_` | Optional `DOAB_APIKEY` |
+| `bibliofabric.oapen` | `OapenClient` | `OapenSyncClient` | `OapenSettings` | `OAPEN_` | None |
+| `bibliofabric.openstax` | `OpenStaxClient` | `OpenStaxSyncClient` | `OpenStaxSettings` | `OPENSTAX_` | None |
+| `bibliofabric.pubtator` | `PubtatorClient` | `PubtatorSyncClient` | `PubtatorSettings` | `PUBTATOR_` | None |
+| `bibliofabric.nssd` | `NssdClient` | `NssdSyncClient` | `NssdSettings` | `NSSD_` | None |
+| `bibliofabric.yiigle` | `YiigleClient` | `YiigleSyncClient` | `YiigleSettings` | `YIIGLE_` | None |
+| `bibliofabric.wanfang` | `WanfangClient` | `WanfangSyncClient` | `WanfangSettings` | `WANFANG_` | Required `WANFANG_API_KEY` |
 
 Optional credentials raise no error when left unset; what a key changes for
 one API, such as Semantic Scholar's, is described on that client's page.

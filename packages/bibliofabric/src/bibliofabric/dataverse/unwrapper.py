@@ -26,12 +26,18 @@ class DataverseUnwrapper:
 
         The search route keeps its records in ``data.items``; the list
         routes answer ``data`` as a bare JSON array, which on some routes
-        (collection facets, for example) carries plain strings.
+        (collection facets, for example) carries plain strings. A body
+        whose ``data`` is neither the object with ``items`` nor the bare
+        array is a malformed answer and raises :class:`APIError` instead
+        of reading as an empty page.
         """
         data = self._data(body)
         records = data.get("items") if isinstance(data, dict) else data
         if not isinstance(records, list):
-            return []
+            raise APIError(
+                "Expected a Dataverse search envelope with a data list or "
+                f"a data.items list, got {type(data).__name__} in data."
+            )
         return records
 
     def item(self, body: Any) -> dict[str, Any]:

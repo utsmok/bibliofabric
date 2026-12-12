@@ -71,9 +71,25 @@ SECTION_DIRS = {
     "Open Library": "openlibrary",
     "OpenAPC": "openapc",
     "JCT": "jct",
+    "Open Textbook Library": "opentextbooklibrary",
+    "iCite": "icite",
+    "DOAB": "doab",
+    "OAPEN Library": "oapen",
+    "OpenStax": "openstax",
+    "PubTator 3": "pubtator",
+    "NSSD": "nssd",
+    "Yiigle": "yiigle",
+    "Wanfang": "wanfang",
 }
 
-CLIENT_COUNT = 47
+# Sections of the examples index whose directories are not client modules:
+# heading -> directory. Kept apart from SECTION_DIRS so that MODULES (the
+# client list the keyword checks walk) stays clients only.
+NON_CLIENT_SECTION_DIRS = {
+    "Reference checking": "references",
+}
+
+CLIENT_COUNT = 56
 _MODULE_ROW = re.compile(
     r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z0-9]+)`"
 )
@@ -119,7 +135,7 @@ def test_examples_index_matches_scripts() -> None:
         f"{path.parent.name}/{path.name}" for path in EXAMPLES_ROOT.glob("*/*.py")
     }
     listed: set[str] = set()
-    for heading, directory in SECTION_DIRS.items():
+    for heading, directory in {**SECTION_DIRS, **NON_CLIENT_SECTION_DIRS}.items():
         scripts = _listed_scripts(_section(heading, index))
         actual = {path.name for path in (EXAMPLES_ROOT / directory).glob("*.py")}
         assert scripts == actual, (

@@ -9,6 +9,70 @@ item, the total count, the next cursor, and the remaining envelope metadata.
 from typing import Any, Protocol
 from urllib.parse import parse_qs, urlsplit
 
+from .exceptions import APIError
+
+
+def _type_of(body: Any) -> str:
+    """Return the type name of a body, for error messages."""
+    return type(body).__name__
+
+
+def require_list(body: Any, source: str, *path: str) -> list[Any]:
+    """Return the list at ``*path`` of a dict body, or raise :class:`APIError`.
+
+    Use it in a ``results`` unwrapper when the upstream always carries the
+    key, even on an empty result: a page whose envelope key is missing or
+    not a list is a malformed or throttled answer, and reading it as an
+    empty list would silently shrink the search to zero records. The
+    resource client's unwrap context attaches the request and response of
+    the call to the raised error.
+    """
+    node = body
+    if not path:
+        if not isinstance(node, list):
+            raise APIError(
+                f"Expected a JSON array from {source}, got {_type_of(body)}."
+            )
+        return node
+    for depth, key in enumerate(path):
+        value = node.get(key) if isinstance(node, dict) else None
+        wanted = list if depth == len(path) - 1 else dict
+        if not isinstance(value, wanted):
+            keys = ".".join(path)
+            raise APIError(
+                f"Expected a search envelope with a {keys} list from "
+                f"{source}, got {_type_of(body)}."
+            )
+        node = value
+    return node
+
+
+def require_any_list(body: Any, source: str, *paths: tuple[str, ...]) -> list[Any]:
+    """Return the first of ``*paths`` that resolves to a list in ``body``.
+
+    For APIs whose routes answer with one known envelope out of several: a
+    body that matches none of them raises :class:`APIError` instead of
+    reading as an empty page. An empty list under a matching key returns
+    normally, so legitimate empty results stay empty.
+    """
+    for path in paths:
+        node = body
+        matched = True
+        for depth, key in enumerate(path):
+            value = node.get(key) if isinstance(node, dict) else None
+            wanted = list if depth == len(path) - 1 else dict
+            if not isinstance(value, wanted):
+                matched = False
+                break
+            node = value
+        if matched:
+            return node
+    names = " or ".join(".".join(path) for path in paths)
+    raise APIError(
+        f"Expected a search envelope with a {names} list from {source}, "
+        f"got {_type_of(body)}."
+    )
+
 
 class ResponseUnwrapper(Protocol):
     """Extracts results, totals, cursors, and metadata from an API response."""
@@ -55,11 +119,20 @@ class JsonApiUnwrapper:
         return body.get("data") if isinstance(body, dict) else None
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the ``data`` members that are objects, in order."""
-        data = self._data(body)
-        if not isinstance(data, list):
+        """Return the ``data`` members that are objects, in order.
+
+        A JSON:API collection always carries ``data``, even when it is
+        empty, so a body without a ``data`` list is a malformed answer and
+        raises :class:`APIError` instead of reading as an empty page. Some
+        JSON:API routes answer a single object in ``data`` instead of a
+        list; such an answer holds no list records and reads as ``[]``.
+        The members are returned as they arrived, so a malformed member
+        reaches validation instead of vanishing.
+        """
+        data = body.get("data") if isinstance(body, dict) else None
+        if isinstance(data, dict):
             return []
-        return [item for item in data if isinstance(item, dict)]
+        return require_list(body, "the JSON:API API", "data")
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the single ``data`` object, or ``{}`` when it is not one."""
@@ -100,8 +173,9 @@ class NullUnwrapper:
     """Unwrapper for APIs whose JSON body is already the record or record list.
 
     Use it when a client reads responses directly and ships no envelope logic:
-    ``item`` returns the body, ``results`` returns the body when it is a list
-    of objects (else ``[]``), and ``total``, ``next_cursor``, and ``meta``
+    ``item`` returns the body, ``results`` returns the body's object members
+    when it is a list (a non-list body is a malformed answer and raises
+    :class:`APIError`), and ``total``, ``next_cursor``, and ``meta``
     report nothing. ``BaseApiClient`` defaults to it, so clients without an
     envelope pass no ``unwrapper=`` at all.
     """
@@ -111,10 +185,10 @@ class NullUnwrapper:
         return body if isinstance(body, dict) else {}
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the body's object members when it is a list, else ``[]``."""
-        if isinstance(body, list):
-            return [item for item in body if isinstance(item, dict)]
-        return []
+        """Return the body's object members; a non-list body raises :class:`APIError`."""
+        if not isinstance(body, list):
+            raise APIError(f"Expected a JSON array of records, got {_type_of(body)}.")
+        return [item for item in body if isinstance(item, dict)]
 
     def total(self, body: Any) -> int | None:
         """Return ``None``; a flat body carries no total."""
@@ -129,4 +203,10 @@ class NullUnwrapper:
         return {}
 
 
-__all__ = ["JsonApiUnwrapper", "NullUnwrapper", "ResponseUnwrapper"]
+__all__ = [
+    "JsonApiUnwrapper",
+    "NullUnwrapper",
+    "ResponseUnwrapper",
+    "require_any_list",
+    "require_list",
+]

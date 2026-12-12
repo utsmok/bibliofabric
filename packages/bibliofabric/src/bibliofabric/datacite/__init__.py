@@ -1,5 +1,6 @@
 """bibliofabric.datacite: Python interface for the DataCite REST API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import DataCiteClient
 from ._async.dois import ActivitiesResource, DoisResource
 from ._async.events import EventsResource

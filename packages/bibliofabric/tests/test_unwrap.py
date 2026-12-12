@@ -1,5 +1,8 @@
 """JSON:API envelope reading."""
 
+import pytest
+
+from bibliofabric.exceptions import APIError
 from bibliofabric.unwrap import JsonApiUnwrapper
 
 
@@ -17,7 +20,10 @@ def test_json_api_unwrapper_reads_records_total_cursor_and_meta():
         },
         "included": [],
     }
-    assert [record["id"] for record in unwrapper.results(body)] == ["10.1234/a"]
+    assert unwrapper.results(body) == [
+        {"id": "10.1234/a", "type": "dois", "attributes": {"doi": "10.1234/a"}},
+        "not a record",
+    ]
     assert unwrapper.total(body) == 143
     assert unwrapper.next_cursor(body) == "25"
     assert unwrapper.meta(body) == {
@@ -63,7 +69,8 @@ def test_json_api_unwrapper_single_item_and_malformed_bodies():
     assert unwrapper.item({"data": item}) == item
     assert unwrapper.item({"data": []}) == {}
     assert unwrapper.item({"errors": [{"status": "404"}]}) == {}
-    assert unwrapper.results([]) == []
+    with pytest.raises(APIError):
+        unwrapper.results([])
     assert unwrapper.results({"data": {"id": "x"}}) == []
     assert unwrapper.total({"meta": {"total": "7"}}) is None
     assert unwrapper.total({"meta": {}}) is None

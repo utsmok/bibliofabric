@@ -1,0 +1,139 @@
+{
+  "created": "2026-11-26T21:28:51.086152+00:00",
+  "modified": "2026-11-26T21:28:51.657423+00:00",
+  "id": 24562933,
+  "conceptrecid": "24562932",
+  "doi": "10.5281/zenodo.24562933",
+  "conceptdoi": "10.5281/zenodo.24562932",
+  "doi_url": "https://doi.org/10.5281/zenodo.24562933",
+  "metadata": {
+    "title": "Open Education, Connected. The ENOEL Strategic Plan 2027–2030",
+    "doi": "10.5281/zenodo.24562933",
+    "publication_date": "2026-11-26",
+    "description": "<p>This is the ENOEL Strategic Plan 2027&ndash;2030 for Open Education advocacy and action by SPARC Europe&rsquo;s <a href=\"https://sparceurope.org/what-we-do/open-education/enoel/\">European Network of Open Education Librarians</a> (ENOEL).</p>\n<p>ENOEL members co-created the Strategic Plan starting",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "European Network of Open Education Librarians",
+        "affiliation": "SPARC Europe"
+      }
+    ],
+    "keywords": [
+      "open education",
+      "ENOEL",
+      "European Network of Open Education Librarians",
+      "OER",
+      "OEP",
+      "Open Educational Resources",
+      "Open Educational Practices"
+    ],
+    "language": "eng",
+    "resource_type": {
+      "title": "Publication",
+      "type": "publication"
+    },
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "communities": [
+      {
+        "id": "sparceurope"
+      }
+    ],
+    "relations": {
+      "version": [
+        {
+          "index": 0,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "24562932"
+          }
+        }
+      ]
+    }
+  },
+  "title": "Open Education, Connected. The ENOEL Strategic Plan 2027–2030",
+  "links": {
+    "self": "https://zenodo.org/api/records/24562933",
+    "self_html": "https://zenodo.org/records/24562933",
+    "preview_html": "https://zenodo.org/records/24562933?preview=1",
+    "doi": "https://doi.org/10.5281/zenodo.24562933",
+    "self_doi": "https://doi.org/10.5281/zenodo.24562933",
+    "self_doi_html": "https://zenodo.org/doi/10.5281/zenodo.24562933",
+    "reserve_doi": "https://zenodo.org/api/records/24562933/draft/pids/doi",
+    "parent": "https://zenodo.org/api/records/24562932",
+    "parent_html": "https://zenodo.org/records/24562932",
+    "parent_doi": "https://doi.org/10.5281/zenodo.24562932",
+    "parent_doi_html": "https://zenodo.org/doi/10.5281/zenodo.24562932",
+    "self_iiif_manifest": "https://zenodo.org/api/iiif/record:24562933/manifest",
+    "self_iiif_sequence": "https://zenodo.org/api/iiif/record:24562933/sequence/default",
+    "files": "https://zenodo.org/api/records/24562933/files",
+    "media_files": "https://zenodo.org/api/records/24562933/media-files",
+    "thumbnails": {
+      "10": "https://zenodo.org/api/iiif/record:24562933:ENOEL%20Strategic%20Plan%202027%E2%80%932030.pdf/full/%5E10,/0/default.jpg",
+      "50": "https://zenodo.org/api/iiif/record:24562933:ENOEL%20Strategic%20Plan%202027%E2%80%932030.pdf/full/%5E50,/0/default.jpg",
+      "100": "https://zenodo.org/api/iiif/record:24562933:ENOEL%20Strategic%20Plan%202027%E2%80%932030.pdf/full/%5E100,/0/default.jpg",
+      "250": "https://zenodo.org/api/iiif/record:24562933:ENOEL%20Strategic%20Plan%202027%E2%80%932030.pdf/full/%5E250,/0/default.jpg",
+      "750": "https://zenodo.org/api/iiif/record:24562933:ENOEL%20Strategic%20Plan%202027%E2%80%932030.pdf/full/%5E750,/0/default.jpg",
+      "1200": "https://zenodo.org/api/iiif/record:24562933:ENOEL%20Strategic%20Plan%202027%E2%80%932030.pdf/full/%5E1200,/0/default.jpg"
+    },
+    "latest": "https://zenodo.org/api/records/24562933/versions/latest",
+    "latest_html": "https://zenodo.org/records/24562933/latest",
+    "versions": "https://zenodo.org/api/records/24562933/versions",
+    "draft": "https://zenodo.org/api/records/24562933/draft",
+    "access_links": "https://zenodo.org/api/records/24562933/access/links",
+    "access_grants": "https://zenodo.org/api/records/24562933/access/grants",
+    "access_users": "https://zenodo.org/api/records/24562933/access/users",
+    "access_request": "https://zenodo.org/api/records/24562933/access/request",
+    "access": "https://zenodo.org/api/records/24562933/access",
+    "communities": "https://zenodo.org/api/records/24562933/communities",
+    "communities-suggestions": "https://zenodo.org/api/records/24562933/communities-suggestions",
+    "request_deletion": "https://zenodo.org/api/records/24562933/request-deletion",
+    "file_modification": "https://zenodo.org/api/records/24562933/file-modification",
+    "quota_increase": "https://zenodo.org/api/records/24562933/quota-increase",
+    "requests": "https://zenodo.org/api/records/24562933/requests"
+  },
+  "updated": "2026-11-26T21:28:51.657423+00:00",
+  "recid": "24562933",
+  "revision": 4,
+  "files": [
+    {
+      "id": "7c45535a-1596-440e-8322-331c210c3a34",
+      "key": "ENOEL Strategic Plan 2027–2030.pdf",
+      "size": 523794,
+      "checksum": "md5:424aa4e2931f9ddc72c3c4d236c0f385",
+      "links": {
+        "self": "https://zenodo.org/api/records/24562933/files/ENOEL%20Strategic%20Plan%202027%E2%80%932030.pdf/content"
+      }
+    },
+    {
+      "id": "b38a8c66-97a8-46f0-8804-9b951bb0aa81",
+      "key": "ENOEL Strategic Plan 2027–2030.docx",
+      "size": 737555,
+      "checksum": "md5:b4fc3f7d169543da5d1ff12da9557866",
+      "links": {
+        "self": "https://zenodo.org/api/records/24562933/files/ENOEL%20Strategic%20Plan%202027%E2%80%932030.docx/content"
+      }
+    }
+  ],
+  "swh": {},
+  "owners": [
+    {
+      "id": "92821"
+    }
+  ],
+  "status": "published",
+  "stats": {
+    "downloads": 55,
+    "unique_downloads": 50,
+    "views": 88,
+    "unique_views": 85,
+    "version_downloads": 55,
+    "version_unique_downloads": 50,
+    "version_unique_views": 85,
+    "version_views": 88
+  },
+  "state": "done",
+  "submitted": true
+}

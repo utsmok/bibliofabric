@@ -8,6 +8,8 @@ cursor, so ``next_cursor`` is always ``None``.
 
 from typing import Any
 
+from bibliofabric.unwrap import require_list
+
 _META_RESPONSE_KEYS = ("start", "maxScore")
 
 
@@ -15,12 +17,13 @@ class BaseUnwrapper:
     """Extracts records, totals, and metadata from a parsed search response."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the ``<doc>`` records of the ``result`` element, in order."""
-        response = body.get("response") if isinstance(body, dict) else None
-        docs = response.get("docs") if isinstance(response, dict) else None
-        if not isinstance(docs, list):
-            return []
-        return [record for record in docs if isinstance(record, dict)]
+        """Return the ``<doc>`` records of the ``result`` element, in order.
+
+        A parsed BASE answer always carries ``response.docs``, even when it
+        is empty; a body without the key is a malformed parse and raises
+        :class:`APIError` instead of reading as an empty page.
+        """
+        return require_list(body, "BASE", "response", "docs")
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the first record, or an empty dict for an empty result."""

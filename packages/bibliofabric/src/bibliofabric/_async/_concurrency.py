@@ -13,7 +13,7 @@ import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any, Literal
 
-from ..exceptions import QuotaExhaustedError
+from ..exceptions import ConfigurationError, QuotaExhaustedError
 
 sleep = asyncio.sleep
 """Pacing sleep; the sync twin replaces it with ``time.sleep``."""
@@ -94,6 +94,8 @@ class Limiter:
         self._window_count: dict[str, int] = {}
         self._window_start: dict[str, float] = {}
         self._quota_ready: dict[str, float | None] = {}
+        self._cooldown: dict[str, float] = {}
+        self._loop: asyncio.AbstractEventLoop | None = None
 
     def _effective(self, _rate_class: str) -> str:
         """Return the declared class backing ``_rate_class``.
@@ -181,9 +183,51 @@ class Limiter:
             return 0.0
         return start + span - now
 
-    async def acquire(self, _rate_class: str = "default") -> None:
-        """Wait out quota and window holds and the class's next pacing slot, then claim a concurrency slot."""
+    def defer(self, _rate_class: str, seconds: float) -> None:
+        """Hold the class back for ``seconds`` (a Retry-After cooldown).
+
+        Shared across every concurrent caller of the class: after one task
+        reads a Retry-After, the others wait out the same deadline instead
+        of hitting the upstream too. The deadline is wall-clock relative to
+        now; a later call keeps the farthest deadline.
+        """
         effective = self._effective(_rate_class)
+        if seconds <= 0:
+            return
+        deadline = _now() + seconds
+        current = self._cooldown.get(effective)
+        if current is None or deadline > current:
+            self._cooldown[effective] = deadline
+
+    def _cooldown_wait(self, effective: str) -> float:
+        """Seconds left in the class's cooldown; clears it once passed."""
+        deadline = self._cooldown.get(effective)
+        if deadline is None:
+            return 0.0
+        wait = deadline - _now()
+        if wait <= 0:
+            del self._cooldown[effective]
+            return 0.0
+        return wait
+
+    async def acquire(self, _rate_class: str = "default") -> None:
+        """Wait out quota, cooldown, and window holds and the class's next pacing slot, then claim a concurrency slot."""
+        effective = self._effective(_rate_class)
+        loop = asyncio.get_running_loop()
+        if self._loop is None:
+            self._loop = loop
+        elif self._loop is not loop:
+            raise ConfigurationError(
+                "This Limiter is shared by clients on more than one event "
+                "loop; its asyncio primitives cannot serve two loops. "
+                "Construct and use every client that shares pacing on one "
+                "loop."
+            )
+        while True:
+            wait = self._cooldown_wait(effective)
+            if wait <= 0:
+                break
+            await sleep(wait)
         while True:
             delay = self._quota_delay(effective)
             if delay <= 0:

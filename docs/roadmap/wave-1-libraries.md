@@ -4,11 +4,14 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships forty-seven clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other forty-four were built in
-Wave 1 (eleven clients) and Wave 2 (thirty-three clients) and ship for the first
-time. Each client covers every public read endpoint of its upstream API and
-models every field the API returns. Write endpoints are out of scope for all
+`bibliofabric` ships fifty-six clients, one subpackage per source. The first
+three were separate packages until 0.9.0; the other fifty-three were built in
+Wave 1 (eleven clients), Wave 2 (thirty-three clients), a follow-up wave of
+six (Open Textbook Library, iCite, DOAB, OAPEN Library, OpenStax, and
+PubTator 3), and three Chinese regional sources (NSSD, Yiigle, and Wanfang),
+and ship for the first time. Each client covers every public read
+endpoint of its upstream API and models every field the API returns.
+Write endpoints are out of scope for all
 of them, and the [deferred list](deferred.md) records what else each one
 leaves out.
 
@@ -63,6 +66,15 @@ leaves out.
 | Open Library | `bibliofabric.openlibrary` | Work, edition, author, and subject records, the works, authors, and subjects search index, ISBN lookups, subject pages, and cover URL builders with downloads | [Developer documentation](https://openlibrary.org/developers/api) |
 | OpenAPC | `bibliofabric.openapc` | The release list of the Zenodo record family, the newest or a pinned release, release archive downloads, and the five harvest CSVs (APC, TA, contracts, additional costs, BPC) as bytes or rows | [Zenodo REST API](https://developers.zenodo.org/) |
 | JCT | `bibliofabric.jct` | The Journal Checker Tool's CC0 transformative agreements: the index of current agreements with their relationship groups, and the per-agreement journal and institution sheets, with the documented JSON compliance routes left unwrapped | [Transformative Agreements public data](https://journalcheckertool.org/transformative-agreements/) |
+| Open Textbook Library | `bibliofabric.opentextbooklibrary` | Openly licensed textbook search, textbook records with instructor reviews and formats, the subject directory, per-title MARC records, and an export adapter | [Open Textbook Library](https://open.umn.edu/opentextbooks) |
+| iCite | `bibliofabric.icite` | PubMed biomedicine records with citation metrics (RCR, APT, NIH percentile), citing and cited PMIDs, batch fetches by PMID | [iCite API](https://icite.od.nih.gov/api) |
+| DOAB | `bibliofabric.doab` | OA books and chapters: REST search, reads by handle, and OAI-PMH harvesting | [DOAB](https://directory.doabooks.org/) |
+| OAPEN Library | `bibliofabric.oapen` | OA books and chapters (also Big Ten Open Books): REST search, reads by handle, and OAI-PMH harvesting | [OAPEN Library](https://library.oapen.org/) |
+| OpenStax | `bibliofabric.openstax` | The public CMS book catalog of openstax.org: search with filters and field selection, records by id and slug, about 130 textbooks | [OpenStax](https://openstax.org/) |
+| PubTator 3 | `bibliofabric.pubtator` | NCBI text-mined entity annotations by PMID (BioC JSON, plaintext, and BioC XML exports), publication search over the annotated corpus, entity autocomplete, and typed entity relations | [PubTator 3 API](https://www.ncbi.nlm.nih.gov/research/pubtator3-api) |
+| NSSD | `bibliofabric.nssd` | Chinese social sciences and humanities articles: keyless POST search with field-coded search expressions, abstracts, keywords, and subject terms | [NSSD](https://www.ncpssd.cn/) |
+| Yiigle | `bibliofabric.yiigle` | Chinese Medical Association journals: faceted search, article metadata, DOIs, and citation counts; full text needs a subscription | [Yiigle](https://www.yiigle.com/) |
+| Wanfang | `bibliofabric.wanfang` | Wanfang Data journal articles, theses, and conference papers: mandatory PQ search, document details, citation counts, and funding, with the id batch in `Id:(a OR b)` groups of 50 | [Wanfang Data open platform](https://ai.wfdata.com/) |
 
 ## Naming
 
@@ -124,3 +136,12 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [Open Library](../openlibrary/index.md): [upstream quirks](../openlibrary/upstream-quirks.md), [API reference](../openlibrary/reference.md)
 - [OpenAPC](../openapc/index.md): [upstream quirks](../openapc/upstream-quirks.md), [API reference](../openapc/reference.md)
 - [JCT](../jct/index.md): [upstream quirks](../jct/upstream-quirks.md), [API reference](../jct/reference.md)
+- [Open Textbook Library](../opentextbooklibrary/index.md): [upstream quirks](../opentextbooklibrary/upstream-quirks.md), [API reference](../opentextbooklibrary/reference.md)
+- [iCite](../icite/index.md): [publications](../icite/pubs.md), [upstream quirks](../icite/upstream-quirks.md), [API reference](../icite/reference.md)
+- [DOAB](../doab/index.md): [API reference](../doab/reference.md)
+- [OAPEN Library](../oapen/index.md): [API reference](../oapen/reference.md)
+- [OpenStax](../openstax/index.md): [upstream quirks](../openstax/upstream-quirks.md), [API reference](../openstax/reference.md)
+- [PubTator 3](../pubtator/index.md): [upstream quirks](../pubtator/upstream-quirks.md), [API reference](../pubtator/reference.md)
+- [NSSD](../nssd/index.md): [upstream quirks](../nssd/upstream-quirks.md), [API reference](../nssd/reference.md)
+- [Yiigle](../yiigle/index.md): [upstream quirks](../yiigle/upstream-quirks.md), [API reference](../yiigle/reference.md)
+- [Wanfang](../wanfang/index.md): [upstream quirks](../wanfang/upstream-quirks.md), [API reference](../wanfang/reference.md)

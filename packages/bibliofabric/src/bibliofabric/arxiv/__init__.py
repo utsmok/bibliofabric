@@ -1,5 +1,6 @@
 """bibliofabric.arxiv: Python interface for the arXiv API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import ArxivClient
 from ._async.query import QueryResource
 from ._sync.client import ArxivSyncClient

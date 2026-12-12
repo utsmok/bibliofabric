@@ -12,6 +12,8 @@ both client variants import the same class.
 
 from typing import Any
 
+from bibliofabric.unwrap import require_any_list
+
 _LIST_KEYS: tuple[tuple[str, str], ...] = (
     ("resultList", "result"),
     ("referenceList", "reference"),
@@ -24,16 +26,14 @@ class EuropePmcUnwrapper:
     """Extracts results, totals, cursors, and metadata from Europe PMC JSON."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the records of the list wrapper the body carries, in order."""
-        if not isinstance(body, dict):
-            return []
-        for outer, inner in _LIST_KEYS:
-            wrapper = body.get(outer)
-            if isinstance(wrapper, dict):
-                records = wrapper.get(inner)
-                if isinstance(records, list):
-                    return [record for record in records if isinstance(record, dict)]
-        return []
+        """Return the records of the list wrapper the body carries, in order.
+
+        Every Europe PMC list answer carries one of the known list
+        wrappers, even when it is empty; a body that carries none is a
+        malformed answer and raises :class:`APIError` instead of reading
+        as an empty page.
+        """
+        return require_any_list(body, "Europe PMC", *_LIST_KEYS)
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the record of a single-entity route.

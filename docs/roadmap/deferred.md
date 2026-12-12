@@ -57,6 +57,17 @@ built too. The rest stays open.
 |---|---|---|
 | Typed models for OAI-PMH metadata schemas other than `oai_dc` and `oai_cerif_openaire` | The metadata element depends on the prefix. `oai_dc` ships typed as `OaiRecord.dublin_core`, and `oai_cerif_openaire` ships typed as `OaiRecord.cerif` (the five CERIF entity models; other entity types answer `None`). The remaining prefixes stay raw XML in `OaiRecord.metadata`. | A caller that needs a typed model for another prefix. |
 
+## Gated sources
+
+These sources have no client because access depends on an approval that
+the project cannot get for every user.
+
+| Source | Why it is deferred | Unblocked by |
+|---|---|---|
+| Keepers Registry (`keepers.issn.org`) | There is no public API: `/api` answers 404, and the ISSN Centre sells API access. The DOAJ `preservation` object, the Portico holdings workbook (`https://api.portico.org/holdings/e-journals.xlsx`), and the `recordKeepers` variable of ISSN Portal record pages carry preservation status for free. | A public Keepers API. |
+| Lens.org scholarly and patent API | Access needs a Lens member plan or an approved trial. | A user who brings an approved token and asks for a client. |
+| Dimensions DSL API | Access needs an institutional licence or an approved free scientometric research grant. | A user who brings an approved key and asks for a client. |
+
 ## OpenAlex (`bibliofabric.openalex`)
 
 The client covers the eleven read surfaces of the API: works, authors,
@@ -68,6 +79,7 @@ locations, and links.
 | Typed filter fields beyond the common set | The filter models carry the fields callers need most; `extra="allow"` passes every other filter upstream unchanged, so a new or renamed filter still works. | A request for typed fields on one filter. |
 | The deprecated and paid filter fields | OpenAlex deprecates them or reserves them for the paid tier; raw `params=` passes them for a caller that holds the access. | A caller that holds paid access and names the field. |
 | By-id calls on links (`get()`, `exists()`, `batch_get()`, `group_by()`, `iterate_group_by()`, `sample()`) | A link record carries no id, so the by-id calls have nothing to address; `search()` and `iterate()` read the route and require an `origin` or `target` filter. | Nothing; the route serves no id field. |
+| `resolve_references` (match confidence for up to 25 citations) | It exists only as a tool on the official MCP server at `https://mcp.openalex.org/mcp`, which needs OAuth; `https://api.openalex.org/resolve_references` answers 404. `bibliofabric.references.check_references` covers the same job with REST search. | A public REST route for it. |
 
 ## OpenAIRE (`bibliofabric.openaire`)
 
@@ -525,3 +537,108 @@ so there is no `iterate()`.
 | The documented JSON compliance routes (`/calculate`, `/ta`, `/tj/{issn}`, `/funder_language/{funder}`) | They answer per-query compliance checks, not the agreement data the client wraps. | A caller that needs them, then a third resource. |
 | The `ta_search` route | Undocumented upstream, and it answers agreement stubs for one ISSN or ROR, so it cannot enumerate the index. | Upstream documenting the route. |
 | Parsing and normalization of the CSV cells | Cells stay verbatim strings, so cleaning cannot drift with a library release; callers parse dates, strip values, and normalize ISSNs. | A typed-model request from a second consumer. |
+
+## Open Textbook Library (`bibliofabric.opentextbooklibrary`)
+
+The client covers the JSON catalog: textbook search, textbook records with
+their reviews and formats, the subject directory, and per-title MARC records.
+The catalog grew during the live sweep and answers 200 empty past its last
+page, so a long `iterate()` run stops on its own.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The CSV, RSS, and Atom serializations of the catalog | Alternate serializations of the JSON routes the client already covers. | A caller that needs them. |
+| MARCXML | The library serves MARC only as plain text at `/textbooks/{id}.marc`; a MARCXML request answers 406. | Upstream serving MARCXML. |
+| `subjects.get()`, `subjects.count()`, and `subjects.batch_get()` | `/subjects/{id}.json` answers the subject's textbooks, not a subject record; the client exposes it as `client.textbooks.by_subject(id)`. | Nothing; the route is covered where its data is. |
+
+## iCite (`bibliofabric.icite`)
+
+`bibliofabric.icite` fetches publications by PMID only, and the coverage is
+biomedicine (PubMed). The API has no search, paging, sorting, or field
+selection, and the current deployment ignores the parameters that request
+them.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Search, paging, sorting, and field selection | The API has none; `fields`, `exclude_fields`, and `format=xml` answer byte-identical responses, so the client does not send them. | Upstream implementing the parameters. |
+| A legacy-versus-current record switch | The `legacy_vs_current` parameter answers the same bytes; only `format=csv` changes the answer. | A live difference between the two views. |
+| The parameterless first-1000-records answer | `GET /pubs` without `pmids` dumps the first 1000 records (also for any unknown path); the client keeps PMID-based access because the dump has no ordering contract. | Upstream documenting that route. |
+| ORCID ids on records | iCite publishes none. | Upstream adding the field. |
+
+## DOAB (`bibliofabric.doab`)
+
+The client reads the DSpace REST search and the OAI-PMH endpoint. DOAB gates
+the REST API by source address; OAI-PMH answers from any network, and the
+`xoai` prefix carries the DOIs and `dc.type` that `oai_dc` drops.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| A live check of the `/rest/search` envelope and the `apikey` parameter | The REST gate answers `403` from this network, so the envelope (a JSON array of items) follows the documented schema; re-verify before production use. | One live call from an address the gate allows. |
+| `works.count()` | The search response reports no total. | Upstream reporting one. |
+
+## OAPEN Library (`bibliofabric.oapen`)
+
+The client reads the same DSpace search and OAI-PMH surfaces as DOAB (through
+the shared `bibliofabric.dspace` module); OAPEN documents no API key.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| A live check of the `/rest/search` envelope | Same address gate as DOAB; the envelope follows the documented schema. | One live call from an address the gate allows. |
+| `works.count()` | The search response reports no total. | Upstream reporting one. |
+
+## OpenStax (`bibliofabric.openstax`)
+
+The client wraps the public CMS book catalog of openstax.org, about 130
+textbooks. Validation failures answer HTTP 200 with a `message` body and no
+`items` key, which the unwrapper turns into `APIError`.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The exercises API (`exercises.openstax.org`) | Needs OAuth; it is a separate surface from the public catalog. | A request that brings credentials. |
+| A subject listing or subject-filtered search | Subjects are embedded fields on each book, not a CMS page type. | Upstream adding a subject page type. |
+| `books.batch_get()` | The API has no batch route (`?id=1,2,3` answers nothing). | Upstream adding one. |
+
+## PubTator 3 (`bibliofabric.pubtator`)
+
+The client wraps the five read routes of the NCBI PubTator 3 API. The API
+needs no key and asks callers to stay at 3 requests per second.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The `concepts` filter of the export route | Upstream ignores it (answers still carry other biotypes, bogus values are accepted), so the client does not send it; filter parsed annotations by `infons.type`. | An upstream fix. |
+| POST variant of the export route for very long id lists | Only relevant above 100 ids per request; the client chunks GETs at 100 ids, which keeps retries. | Nothing. |
+| The NCBI FTP annotation dump (`ftp.ncbi.nlm.nih.gov/pub/lu/PubTator3/`) | A full-corpus file distribution, not an API route; a dump loader is a separate piece of work. | A request for whole-corpus harvesting. |
+| Typed facet models for the search route | The upstream facet field set is undocumented; facets stay raw on `Page.meta`. | Documented facet fields. |
+| The old PubTator API on `CBBresearch` hosts | Superseded by PubTator 3 with a different contract. | Nothing. |
+
+## NSSD (`bibliofabric.nssd`)
+
+The client covers the keyless POST search of the National Social Sciences
+Database, with queries coded into the NSSD search fields, and the article
+records with their landing URLs. The portal's terms forbid systematic bulk
+downloading, which the default pace of 1 request per second respects.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Sort support | An unknown sort value answers zero rows instead of an error, so the client sends no sort and results keep the server order. | Upstream documenting the sort keys. |
+
+## Yiigle (`bibliofabric.yiigle`)
+
+The client covers the open search of the Chinese Medical Association journal
+platform: faceted search and article metadata with DOIs and citation counts.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Full-text access | Full text sits behind a subscription on the site, and the client reads the open metadata only. | A subscription and an upstream full-text route. |
+
+## Wanfang (`bibliofabric.wanfang`)
+
+The client covers the Wanfang Data open API: mandatory PQ search across the
+journal, thesis, and conference collections, and document details. The
+paging window is 5,000 records, and the client raises `ConfigurationError`
+past it.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The `/vectorsearch/query` route | Semantic vector search, outside the PQ search the client wraps. | A request for it. |
+| A live check of the batch filter and header casing | The client never ran with a real key; the `Id:(a OR b)` batch syntax and the `X-App-Key` header casing follow the documented API. | One live call with a subscribed `WANFANG_API_KEY`. |

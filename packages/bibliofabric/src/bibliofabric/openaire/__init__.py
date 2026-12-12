@@ -1,5 +1,6 @@
 """bibliofabric.openaire: Python interface for the OpenAIRE Graph and Scholexplorer APIs."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import OpenAireClient
 from ._async.resources import (
     DataSourcesResource,

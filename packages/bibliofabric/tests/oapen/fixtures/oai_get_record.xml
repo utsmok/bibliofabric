@@ -1,0 +1,277 @@
+<ns0:OAI-PMH xmlns:ns0="http://www.openarchives.org/OAI/2.0/" xmlns:ns2="http://www.lyncode.com/xoai" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd"><ns0:responseDate>2026-12-12T21:55:50Z</ns0:responseDate><ns0:request verb="GetRecord" identifier="oai:library.oapen.org:20.500.12657/60401" metadataPrefix="xoai">https://library.oapen.org/oai/request</ns0:request><ns0:GetRecord><ns0:record><ns0:header><ns0:identifier>oai:library.oapen.org:20.500.12657/60401</ns0:identifier><ns0:datestamp>2026-11-01T16:26:51Z</ns0:datestamp><ns0:setSpec>com_20.500.12657_10</ns0:setSpec><ns0:setSpec>col_20.500.12657_11</ns0:setSpec></ns0:header><ns0:metadata><ns2:metadata xsi:schemaLocation="http://www.lyncode.com/xoai http://www.lyncode.com/xsd/xoai.xsd">
+<ns2:element name="dc">
+<ns2:element name="contributor">
+<ns2:element name="author">
+<ns2:element name="none">
+<ns2:field name="value">vieri, marco</ns2:field>
+<ns2:field name="authority">db6fc119-b48e-4899-947f-7a20fdae2e5a</ns2:field>
+<ns2:field name="confidence">600</ns2:field>
+<ns2:field name="value">SARRI, Daniele</ns2:field>
+<ns2:field name="authority">80adf2fd-cfff-411a-8e5a-b17532c4f00c</ns2:field>
+<ns2:field name="confidence">600</ns2:field>
+<ns2:field name="value">Luglio, Sofia Matilde</ns2:field>
+<ns2:field name="authority">f526f52e-8b27-4853-acfa-31cba7be1615</ns2:field>
+<ns2:field name="confidence">600</ns2:field>
+<ns2:field name="value">Perna, Carolina</ns2:field>
+<ns2:field name="authority">16afd17a-a5a4-47f5-a5da-80ba861777b9</ns2:field>
+<ns2:field name="confidence">600</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="date">
+<ns2:element name="accessioned">
+<ns2:element name="none">
+<ns2:field name="value">2022-12-22T16:07:01Z</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="available">
+<ns2:element name="none">
+<ns2:field name="value">2022-12-22T16:07:01Z</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="issued">
+<ns2:element name="none">
+<ns2:field name="value">2022</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="identifier">
+<ns2:element name="none">
+<ns2:field name="value">ONIX_20221222_9788855186469_63</ns2:field>
+</ns2:element>
+<ns2:element name="issn">
+<ns2:element name="none">
+<ns2:field name="value">2704-5919</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="uri">
+<ns2:element name="none">
+<ns2:field name="value">https://library.oapen.org/handle/20.500.12657/60401</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="language">
+<ns2:element name="none">
+<ns2:field name="originalValue">Italian</ns2:field>
+<ns2:field name="value">ita</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="relation">
+<ns2:element name="ispartofseries">
+<ns2:element name="none">
+<ns2:field name="value">Studi e saggi</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="subject">
+<ns2:element name="classification">
+<ns2:element name="en_US">
+<ns2:field name="value">thema EDItEUR::J Society and Social Sciences::JN Education</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="other">
+<ns2:element name="none">
+<ns2:field name="value">smart farming</ns2:field>
+<ns2:field name="value">robot</ns2:field>
+<ns2:field name="value">immersive teaching lab</ns2:field>
+<ns2:field name="value">Agrobot</ns2:field>
+<ns2:field name="value">360viewer</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="title">
+<ns2:element name="none">
+<ns2:field name="value">Chapter Didattica immersiva nell’Ingegneria Agraria. Un caso d’uso nel Laboratorio di Agricoltura Digitale e di Alta Tecnologia</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="type">
+<ns2:element name="none">
+<ns2:field name="value">chapter</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="oapen">
+<ns2:element name="abstract">
+<ns2:element name="otherlanguage">
+<ns2:element name="none">
+<ns2:field name="value">The chapter describes experiences of 360° videos use by the Agrismart Lab Group of the University of Florence. The Agrismart Lab Group focuses on the technological transfer of info [...]</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="identifier">
+<ns2:element name="doi">
+<ns2:element name="none">
+<ns2:field name="value">10.36253/978-88-5518-646-9.13</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="relation">
+<ns2:element name="isPublishedBy">
+<ns2:element name="none">
+<ns2:field name="value">bf65d21a-78e5-4ba2-983a-dbfa90962870</ns2:field>
+<ns2:field name="authority">bf65d21a-78e5-4ba2-983a-dbfa90962870</ns2:field>
+<ns2:field name="confidence">600</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="isPartOfBook">
+<ns2:element name="none">
+<ns2:field name="value">b27a03c4-15bb-4a8c-ab3a-5c6b5d71d3d5</ns2:field>
+<ns2:field name="authority">b27a03c4-15bb-4a8c-ab3a-5c6b5d71d3d5</ns2:field>
+<ns2:field name="confidence">600</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="isbn">
+<ns2:element name="none">
+<ns2:field name="value">9788855186469</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="series">
+<ns2:element name="number">
+<ns2:element name="none">
+<ns2:field name="value">241</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="pages">
+<ns2:element name="none">
+<ns2:field name="value">6</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="place">
+<ns2:element name="publication">
+<ns2:element name="none">
+<ns2:field name="value">Florence</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="bundles">
+<ns2:element name="bundle">
+<ns2:field name="name">ORIGINAL</ns2:field>
+<ns2:element name="bitstreams">
+<ns2:element name="bitstream">
+<ns2:field name="name">10_36253_978-88-5518-646-9_13.pdf</ns2:field>
+<ns2:field name="originalName">10_36253_978-88-5518-646-9_13.pdf</ns2:field>
+<ns2:field name="format">application/pdf</ns2:field>
+<ns2:field name="size">376225</ns2:field>
+<ns2:field name="url">https://library.oapen.org/bitstream/20.500.12657/60401/1/10_36253_978-88-5518-646-9_13.pdf</ns2:field>
+<ns2:field name="checksum">1bd68915ee8f759e13d4ccca854c5f06</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">1</ns2:field>
+<ns2:field name="dctitle">10_36253_978-88-5518-646-9_13.pdf</ns2:field>
+<ns2:field name="oapenrelationisbn">9788855186469</ns2:field>
+<ns2:field name="dcidentifierurlwebshop">https://books.fupress.com/doi/capitoli/978-88-5518-646-9_13</ns2:field>
+<ns2:field name="rightsuri">https://creativecommons.org/licenses/by/4.0/</ns2:field>
+<ns2:field name="rights">CC-BY</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="bundle">
+<ns2:field name="name">EXPORT</ns2:field>
+<ns2:element name="bitstreams">
+<ns2:element name="bitstream">
+<ns2:field name="name">00016448-a77a-4faf-bb25-a61e9ca5fc3c.marc.xml</ns2:field>
+<ns2:field name="format">application/octet-stream</ns2:field>
+<ns2:field name="size">6540</ns2:field>
+<ns2:field name="url">https://library.oapen.org/bitstream/20.500.12657/60401/8/00016448-a77a-4faf-bb25-a61e9ca5fc3c.marc.xml</ns2:field>
+<ns2:field name="checksum">a28f2dc664a95f18bc78cc4f9eb6c038</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">8</ns2:field>
+<ns2:field name="dctitle">00016448-a77a-4faf-bb25-a61e9ca5fc3c.marc.xml</ns2:field>
+</ns2:element>
+<ns2:element name="bitstream">
+<ns2:field name="name">00016448-a77a-4faf-bb25-a61e9ca5fc3c.onix_3.0.xml</ns2:field>
+<ns2:field name="format">application/octet-stream</ns2:field>
+<ns2:field name="size">7313</ns2:field>
+<ns2:field name="url">https://library.oapen.org/bitstream/20.500.12657/60401/9/00016448-a77a-4faf-bb25-a61e9ca5fc3c.onix_3.0.xml</ns2:field>
+<ns2:field name="checksum">d9f3937ac6bde1d6e1c044169397e292</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">9</ns2:field>
+<ns2:field name="dctitle">00016448-a77a-4faf-bb25-a61e9ca5fc3c.onix_3.0.xml</ns2:field>
+</ns2:element>
+<ns2:element name="bitstream">
+<ns2:field name="name">00016448-a77a-4faf-bb25-a61e9ca5fc3c.ris</ns2:field>
+<ns2:field name="format">application/octet-stream</ns2:field>
+<ns2:field name="size">1535</ns2:field>
+<ns2:field name="url">https://library.oapen.org/bitstream/20.500.12657/60401/10/00016448-a77a-4faf-bb25-a61e9ca5fc3c.ris</ns2:field>
+<ns2:field name="checksum">bd119c672bbf3b847585098525a143ad</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">10</ns2:field>
+<ns2:field name="dctitle">00016448-a77a-4faf-bb25-a61e9ca5fc3c.ris</ns2:field>
+</ns2:element>
+<ns2:element name="bitstream">
+<ns2:field name="name">00016448-a77a-4faf-bb25-a61e9ca5fc3c.tsv</ns2:field>
+<ns2:field name="format">application/octet-stream</ns2:field>
+<ns2:field name="size">518</ns2:field>
+<ns2:field name="url">https://library.oapen.org/bitstream/20.500.12657/60401/11/00016448-a77a-4faf-bb25-a61e9ca5fc3c.tsv</ns2:field>
+<ns2:field name="checksum">a02642336e0fd1b56a56696b40023f7e</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">11</ns2:field>
+<ns2:field name="dctitle">00016448-a77a-4faf-bb25-a61e9ca5fc3c.tsv</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="bundle">
+<ns2:field name="name">TEXT</ns2:field>
+<ns2:element name="bitstreams">
+<ns2:element name="bitstream">
+<ns2:field name="name">10_36253_978-88-5518-646-9_13.pdf.txt</ns2:field>
+<ns2:field name="originalName">10_36253_978-88-5518-646-9_13.pdf.txt</ns2:field>
+<ns2:field name="description">Extracted text</ns2:field>
+<ns2:field name="format">text/plain</ns2:field>
+<ns2:field name="size">13569</ns2:field>
+<ns2:field name="url">https://library.oapen.org/bitstream/20.500.12657/60401/6/10_36253_978-88-5518-646-9_13.pdf.txt</ns2:field>
+<ns2:field name="checksum">d9f5a3acc6a109374f4bf14c0cffa53a</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">6</ns2:field>
+<ns2:field name="dctitle">10_36253_978-88-5518-646-9_13.pdf.txt</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="bundle">
+<ns2:field name="name">THUMBNAIL</ns2:field>
+<ns2:element name="bitstreams">
+<ns2:element name="bitstream">
+<ns2:field name="name">10_36253_978-88-5518-646-9_13.pdf.jpg</ns2:field>
+<ns2:field name="originalName">10_36253_978-88-5518-646-9_13.pdf.jpg</ns2:field>
+<ns2:field name="description">Generated Thumbnail</ns2:field>
+<ns2:field name="format">image/jpeg</ns2:field>
+<ns2:field name="size">5748</ns2:field>
+<ns2:field name="url">https://library.oapen.org/bitstream/20.500.12657/60401/7/10_36253_978-88-5518-646-9_13.pdf.jpg</ns2:field>
+<ns2:field name="checksum">46a2fee484f568d1c8c7d0243e119d5c</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">7</ns2:field>
+<ns2:field name="dctitle">10_36253_978-88-5518-646-9_13.pdf.jpg</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="others">
+<ns2:field name="uuid">00016448-a77a-4faf-bb25-a61e9ca5fc3c</ns2:field>
+<ns2:field name="handle">20.500.12657/60401</ns2:field>
+<ns2:field name="identifier">oai:library.oapen.org:20.500.12657/60401</ns2:field>
+<ns2:field name="lastModifyDate">2026-11-01 16:26:51.822</ns2:field>
+</ns2:element>
+<ns2:element name="repository">
+<ns2:field name="name">OAPEN Library</ns2:field>
+<ns2:field name="mail">info@oapen.org</ns2:field>
+</ns2:element>
+<ns2:element name="linkedItemsMetadata">
+<ns2:element name="oapen.relation.isPartOfBook">
+<ns2:field name="uuid">b27a03c4-15bb-4a8c-ab3a-5c6b5d71d3d5</ns2:field>
+<ns2:field name="handle">20.500.12657/60444</ns2:field>
+<ns2:element name="dc.title">
+<ns2:field name="value">Il video a 360° nella didattica universitaria</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="oapen.relation.isPublishedBy">
+<ns2:field name="uuid">bf65d21a-78e5-4ba2-983a-dbfa90962870</ns2:field>
+<ns2:field name="handle">20.500.12657/29646</ns2:field>
+<ns2:element name="publisher.name">
+<ns2:field name="value">Firenze University Press</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="fieldsWithParentData" />
+</ns2:metadata></ns0:metadata></ns0:record></ns0:GetRecord></ns0:OAI-PMH>

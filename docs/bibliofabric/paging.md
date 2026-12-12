@@ -77,6 +77,12 @@ values keep their spelling either way.
 | `page` | The requested page number |
 | `meta` | The raw envelope minus the results (facets, group-by) |
 
+A page whose envelope key is missing or not a list raises `APIError`
+instead of reading as an empty page, and `iterate()` stops with that
+error rather than ending silently; see
+[Errors, retries, and limits](errors.md). An empty list in a present
+envelope key is a legitimate last page and ends the walk normally.
+
 ## Parsing Link headers
 
 `parse_link_header(value)` reads an RFC 5988 `Link` header into a dict that

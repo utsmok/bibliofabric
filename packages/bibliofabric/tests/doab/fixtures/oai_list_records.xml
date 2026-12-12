@@ -1,0 +1,184 @@
+<ns0:OAI-PMH xmlns:ns0="http://www.openarchives.org/OAI/2.0/" xmlns:ns2="http://www.lyncode.com/xoai" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd"><ns0:responseDate>2026-12-12T21:46:43Z</ns0:responseDate><ns0:request verb="ListRecords" metadataPrefix="xoai">https://directory.doabooks.org/oai/request</ns0:request><ns0:ListRecords><ns0:record><ns0:header><ns0:identifier>oai:directory.doabooks.org:20.500.12854/62823</ns0:identifier><ns0:datestamp>2022-01-31T19:40:09Z</ns0:datestamp><ns0:setSpec>com_20.500.12854_5</ns0:setSpec><ns0:setSpec>col_20.500.12854_6</ns0:setSpec></ns0:header><ns0:metadata><ns2:metadata xsi:schemaLocation="http://www.lyncode.com/xoai http://www.lyncode.com/xsd/xoai.xsd">
+<ns2:element name="dc">
+<ns2:element name="contributor">
+<ns2:element name="author">
+<ns2:element name="*">
+<ns2:field name="value">Cinzia Pieruccini</ns2:field>
+<ns2:field name="authority">8e2d579e-509c-4438-839c-f71c3ee55108</ns2:field>
+<ns2:field name="confidence">300</ns2:field>
+<ns2:field name="value">Paola M. Rossi</ns2:field>
+<ns2:field name="authority">dac9ca35-76c7-4173-a247-70e9769d3372</ns2:field>
+<ns2:field name="confidence">300</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="date">
+<ns2:element name="accessioned">
+<ns2:element name="none">
+<ns2:field name="value">2021-02-12T08:48:14Z</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="available">
+<ns2:element name="none">
+<ns2:field name="value">2021-02-12T08:48:14Z</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="issued">
+<ns2:element name="*">
+<ns2:field name="value">2016</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="submitted">
+<ns2:element name="*">
+<ns2:field name="value">2018-06-21 16:52:03</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="identifier">
+<ns2:element name="*">
+<ns2:field name="value">27052</ns2:field>
+</ns2:element>
+<ns2:element name="uri">
+<ns2:element name="none">
+<ns2:field name="value">https://directory.doabooks.org/handle/20.500.12854/62823</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="description">
+<ns2:element name="abstract">
+<ns2:element name="*">
+<ns2:field name="value">Today as in the past, perhaps no other great culture of humankind is so markedly characterised by traditions in the field of nutrition as that of South Asia. In India food has serv [...]</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="language">
+<ns2:element name="*">
+<ns2:field name="value">eng</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="relation">
+<ns2:element name="ispartofseries">
+<ns2:element name="*">
+<ns2:field name="value">Consonanze</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="subject">
+<ns2:element name="*">
+<ns2:field name="value">PK1-9601</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="title">
+<ns2:element name="*">
+<ns2:field name="value">A World of Nourishment</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="type">
+<ns2:element name="none">
+<ns2:field name="value">book</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="oapen">
+<ns2:element name="relation">
+<ns2:element name="isPublishedBy">
+<ns2:element name="*">
+<ns2:field name="value">cb2a1db5-5754-4ab6-bb64-d635458e30c5</ns2:field>
+<ns2:field name="authority">cb2a1db5-5754-4ab6-bb64-d635458e30c5</ns2:field>
+<ns2:field name="confidence">600</ns2:field>
+</ns2:element>
+</ns2:element>
+<ns2:element name="isbn">
+<ns2:element name="*">
+<ns2:field name="value">9788867055432</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="pages">
+<ns2:element name="*">
+<ns2:field name="value">352</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="bundles">
+<ns2:element name="bundle">
+<ns2:field name="name">THUMBNAIL</ns2:field>
+<ns2:element name="bitstreams">
+<ns2:element name="bitstream">
+<ns2:field name="name">Pieruccini_cover_rotomail.jpg</ns2:field>
+<ns2:field name="originalName">Pieruccini_cover_rotomail.jpg</ns2:field>
+<ns2:field name="format">image/jpeg</ns2:field>
+<ns2:field name="size">274114</ns2:field>
+<ns2:field name="url">https://directory.doabooks.org/bitstream/20.500.12854/62823/1/Pieruccini_cover_rotomail.jpg</ns2:field>
+<ns2:field name="checksum">143f1a3122034fd5a8ac95a12f07782f</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">1</ns2:field>
+<ns2:field name="oapenidentifierdownloadUrl">http://www.ledizioni.it/stag/wp-content/uploads/2018/06/World_Nour_web1.pdf</ns2:field>
+<ns2:field name="dcidentifierurlwebshop">http://www.ledizioni.it/prodotto/c-pieruccini-p-rossi-a-cura-di-a-world-of-nourishment/</ns2:field>
+<ns2:field name="rightsuri">https://creativecommons.org/licenses/by-nc-sa/4.0/</ns2:field>
+<ns2:field name="rights">CC-BY-NC-SA</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="bundle">
+<ns2:field name="name">EXPORT</ns2:field>
+<ns2:element name="bitstreams">
+<ns2:element name="bitstream">
+<ns2:field name="name">00014477-3436-4c5b-a474-86652c86f110.marc.xml</ns2:field>
+<ns2:field name="format">application/octet-stream</ns2:field>
+<ns2:field name="size">4682</ns2:field>
+<ns2:field name="url">https://directory.doabooks.org/bitstream/20.500.12854/62823/2/00014477-3436-4c5b-a474-86652c86f110.marc.xml</ns2:field>
+<ns2:field name="checksum">8a0d11f4d3a7940482b9c717dc5489ae</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">2</ns2:field>
+</ns2:element>
+<ns2:element name="bitstream">
+<ns2:field name="name">00014477-3436-4c5b-a474-86652c86f110.onix_3.0.xml</ns2:field>
+<ns2:field name="format">application/octet-stream</ns2:field>
+<ns2:field name="size">5156</ns2:field>
+<ns2:field name="url">https://directory.doabooks.org/bitstream/20.500.12854/62823/3/00014477-3436-4c5b-a474-86652c86f110.onix_3.0.xml</ns2:field>
+<ns2:field name="checksum">f392c828b1d6ecf53ff3305d70154ce2</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">3</ns2:field>
+</ns2:element>
+<ns2:element name="bitstream">
+<ns2:field name="name">00014477-3436-4c5b-a474-86652c86f110.ris</ns2:field>
+<ns2:field name="format">application/octet-stream</ns2:field>
+<ns2:field name="size">1144</ns2:field>
+<ns2:field name="url">https://directory.doabooks.org/bitstream/20.500.12854/62823/4/00014477-3436-4c5b-a474-86652c86f110.ris</ns2:field>
+<ns2:field name="checksum">90f3cd979f2f28ea1f3dabc6b38706e3</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">4</ns2:field>
+</ns2:element>
+<ns2:element name="bitstream">
+<ns2:field name="name">00014477-3436-4c5b-a474-86652c86f110.tsv</ns2:field>
+<ns2:field name="format">application/octet-stream</ns2:field>
+<ns2:field name="size">361</ns2:field>
+<ns2:field name="url">https://directory.doabooks.org/bitstream/20.500.12854/62823/-1/00014477-3436-4c5b-a474-86652c86f110.tsv</ns2:field>
+<ns2:field name="checksum">9d8f8bc789b0aae33126a05c3a09c861</ns2:field>
+<ns2:field name="checksumAlgorithm">MD5</ns2:field>
+<ns2:field name="sid">-1</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+<ns2:element name="others">
+<ns2:field name="uuid">00014477-3436-4c5b-a474-86652c86f110</ns2:field>
+<ns2:field name="handle">20.500.12854/62823</ns2:field>
+<ns2:field name="identifier">oai:directory.doabooks.org:20.500.12854/62823</ns2:field>
+<ns2:field name="lastModifyDate">2022-01-31 19:40:09.189</ns2:field>
+</ns2:element>
+<ns2:element name="repository">
+<ns2:field name="name">DOAB PROD Instance</ns2:field>
+<ns2:field name="mail">info@oapen.org</ns2:field>
+</ns2:element>
+<ns2:element name="linkedItemsMetadata">
+<ns2:element name="oapen.relation.isPublishedBy">
+<ns2:field name="uuid">cb2a1db5-5754-4ab6-bb64-d635458e30c5</ns2:field>
+<ns2:field name="handle">20.500.12854/25373</ns2:field>
+<ns2:element name="publisher.name">
+<ns2:field name="value">Ledizioni</ns2:field>
+</ns2:element>
+</ns2:element>
+</ns2:element>
+</ns2:metadata></ns0:metadata></ns0:record><ns0:record><ns0:header status="deleted"><ns0:identifier>oai:directory.doabooks.org:20.500.12854/141887</ns0:identifier><ns0:datestamp>2025-03-07T11:23:36Z</ns0:datestamp><ns0:setSpec>com_20.500.12854_7</ns0:setSpec><ns0:setSpec>col_20.500.12854_8</ns0:setSpec></ns0:header></ns0:record></ns0:ListRecords></ns0:OAI-PMH>

@@ -4,7 +4,7 @@ title: bibliofabric
 
 # bibliofabric
 
-`bibliofabric` is one Python package with forty-seven clients for scholarly
+`bibliofabric` is one Python package with fifty-six clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -80,6 +80,15 @@ that holds it, and the client's quick start says what the key changes.
 | [Open Library](openlibrary/index.md) | `bibliofabric.openlibrary` | works, editions, authors, and subjects with search, ISBN lookups, subject pages, and cover URLs and downloads | none, `OPENLIBRARY_MAILTO` for the faster tier |
 | [OpenAPC](openapc/index.md) | `bibliofabric.openapc` | versioned release archive on Zenodo: release list, pins, downloads, and the five harvest CSVs | none |
 | [JCT](jct/index.md) | `bibliofabric.jct` | the Journal Checker Tool's CC0 transformative agreements: the agreement index and the per-agreement journal and institution sheets, with verbatim typed rows and raw bytes for landing | none |
+| [Open Textbook Library](opentextbooklibrary/index.md) | `bibliofabric.opentextbooklibrary` | openly licensed textbooks with instructor reviews, subjects, filters, and per-title MARC records | none |
+| [iCite](icite/index.md) | `bibliofabric.icite` | PubMed biomedicine records with citation metrics (Relative Citation Ratio, APT, NIH percentile, citing and cited PMIDs) | none |
+| [DOAB](doab/index.md) | `bibliofabric.doab` | OA books and chapters: REST search, reads by handle, and OAI-PMH harvesting | none, `DOAB_APIKEY` for callers the REST gate allows |
+| [OAPEN Library](oapen/index.md) | `bibliofabric.oapen` | OA books and chapters (also Big Ten Open Books): REST search, reads by handle, and OAI-PMH harvesting | none |
+| [OpenStax](openstax/index.md) | `bibliofabric.openstax` | the public CMS book catalog: about 130 open textbooks with search, filters, field selection, and records by id and slug | none |
+| [PubTator 3](pubtator/index.md) | `bibliofabric.pubtator` | NCBI text-mined entity annotations by PMID with BioC JSON, PubTator-plaintext, and BioC XML exports, publication search over the annotated corpus, entity autocomplete, and typed entity relations | none |
+| [NSSD](nssd/index.md) | `bibliofabric.nssd` | Chinese social sciences and humanities articles with coded search expressions, abstracts, keywords, and subject terms | none |
+| [Yiigle](yiigle/index.md) | `bibliofabric.yiigle` | Chinese Medical Association journals: search with facets, article metadata, DOIs, and citation counts | none, subscription for full text |
+| [Wanfang](wanfang/index.md) | `bibliofabric.wanfang` | Wanfang Data journal articles, theses, and conference papers: PQ search, document details, citation counts, and funding | key required, `WANFANG_API_KEY` |
 
 ## What every client does the same way
 

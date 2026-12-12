@@ -1,0 +1,63 @@
+{
+ "id": "https://openalex.org/W2159974629",
+ "doi": "https://doi.org/10.1038/nature12373",
+ "title": "Nanometre-scale thermometry in a living cell",
+ "publication_year": 2013,
+ "type": "article",
+ "authorships": [
+  {
+   "raw_author_name": "G. Kucsko",
+   "author": {
+    "display_name": "Georg Kucsko"
+   }
+  },
+  {
+   "raw_author_name": "P. C. Maurer",
+   "author": {
+    "display_name": "Peter C. Maurer"
+   }
+  },
+  {
+   "raw_author_name": "N. Y. Yao",
+   "author": {
+    "display_name": "Norman Y. Yao"
+   }
+  },
+  {
+   "raw_author_name": "M. Kubo",
+   "author": {
+    "display_name": "M. Kubo"
+   }
+  },
+  {
+   "raw_author_name": "H. J. Noh",
+   "author": {
+    "display_name": "H. J. Noh"
+   }
+  },
+  {
+   "raw_author_name": "P. K. Lo",
+   "author": {
+    "display_name": "Pik Kwan Lo"
+   }
+  },
+  {
+   "raw_author_name": "H. Park",
+   "author": {
+    "display_name": "Hongkun Park"
+   }
+  },
+  {
+   "raw_author_name": "M. D. Lukin",
+   "author": {
+    "display_name": "Mikhail D. Lukin"
+   }
+  }
+ ],
+ "primary_location": {
+  "source": {
+   "id": "https://openalex.org/S137773608",
+   "display_name": "Nature"
+  }
+ }
+}

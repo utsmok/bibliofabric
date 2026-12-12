@@ -1,0 +1,86 @@
+{
+ "data": [
+  {
+   "id": 2,
+   "name": "Business",
+   "call_number": "HF5001",
+   "textbooks_count": 144,
+   "child_subjects": [
+    {
+     "id": 18,
+     "name": "Accounting",
+     "call_number": "HF5625",
+     "textbooks_count": 18,
+     "child_subjects": [],
+     "url": "https://open.umn.edu/opentextbooks/subjects/18"
+    },
+    {
+     "id": 19,
+     "name": "Finance",
+     "call_number": "HG173",
+     "textbooks_count": 25,
+     "child_subjects": [],
+     "url": "https://open.umn.edu/opentextbooks/subjects/19"
+    },
+    {
+     "id": 20,
+     "name": "Human Resources",
+     "call_number": "HF5549",
+     "textbooks_count": 13,
+     "child_subjects": [],
+     "url": "https://open.umn.edu/opentextbooks/subjects/20"
+    },
+    {
+     "id": 21,
+     "name": "Management",
+     "call_number": "HD30.4",
+     "textbooks_count": 60,
+     "child_subjects": [],
+     "url": "https://open.umn.edu/opentextbooks/subjects/21"
+    },
+    {
+     "id": 22,
+     "name": "Marketing",
+     "call_number": "HF5415",
+     "textbooks_count": 22,
+     "child_subjects": [],
+     "url": "https://open.umn.edu/opentextbooks/subjects/22"
+    }
+   ],
+   "url": "https://open.umn.edu/opentextbooks/subjects/2"
+  },
+  {
+   "id": 3,
+   "name": "Computer Science",
+   "call_number": "QA76",
+   "textbooks_count": 137,
+   "child_subjects": [
+    {
+     "id": 61,
+     "name": "Databases",
+     "call_number": null,
+     "textbooks_count": 6,
+     "child_subjects": [],
+     "url": "https://open.umn.edu/opentextbooks/subjects/61"
+    },
+    {
+     "id": 23,
+     "name": "Information Systems",
+     "call_number": "QA76",
+     "textbooks_count": 27,
+     "child_subjects": [],
+     "url": "https://open.umn.edu/opentextbooks/subjects/23"
+    },
+    {
+     "id": 59,
+     "name": "Programming Languages",
+     "call_number": "QA76",
+     "textbooks_count": 26,
+     "child_subjects": [],
+     "url": "https://open.umn.edu/opentextbooks/subjects/59"
+    }
+   ],
+   "url": "https://open.umn.edu/opentextbooks/subjects/3"
+  }
+ ]
+}

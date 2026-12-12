@@ -1,5 +1,6 @@
 """bibliofabric.dataverse: Python interface for the Dataverse APIs."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.access import AccessResource
 from ._async.client import DataverseClient
 from ._async.datasets import DatasetsResource

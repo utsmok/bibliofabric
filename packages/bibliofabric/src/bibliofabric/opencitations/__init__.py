@@ -8,6 +8,7 @@ from bibliofabric.sparql import (
     SparqlResults,
 )
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import OpenCitationsClient
 from ._async.resources import IndexResource, MetaResource
 from ._sync.client import OpenCitationsSyncClient

@@ -1,5 +1,6 @@
 """bibliofabric.core: Python interface for the CORE API v3."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import CoreClient
 from ._async.data_providers import DataProvidersResource
 from ._async.discovery import DiscoveryResource, RecommendationsResource

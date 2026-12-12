@@ -1,0 +1,559 @@
+{
+ "results": [
+  {
+   "_id": "34285915",
+   "pmid": 34285915,
+   "pmcid": "PMC8275379",
+   "title": "The Potential Benefits of Nanotechnology in Treating Alzheimer's Disease",
+   "journal": "Biomed Res Int",
+   "authors": [
+    "Ling TS",
+    "Chandrasegaran S",
+    "Xuan LZ",
+    "Suan TL",
+    "Elaine E",
+    "Nathan DV",
+    "Chai YH",
+    "Gunasekaran B",
+    "Salvamani S"
+   ],
+   "date": "2021-07-04T00:00:00Z",
+   "doi": "10.1155/2021/5550938",
+   "meta_date_publication": "2021",
+   "meta_volume": "2021",
+   "meta_issue": "",
+   "meta_pages": "5550938",
+   "score": 241.49701,
+   "text_hl": "The Potential Benefits of Nanotechnology in Treating @DISEASE_Alzheimer_Disease @DISEASE_MESH:D000544 @@@<m>Alzheimer's</m> Disease@@@",
+   "citations": {
+    "NLM": "Ling TS, Chandrasegaran S, Xuan LZ, Suan TL, Elaine E, Nathan DV, Chai YH, Gunasekaran B, Salvamani S. The Potential Benefits of Nanotechnology in Treating Alzheimer's Disease Biomed Res Int. 2021;2021():5550938. PMID: 34285915",
+    "BibTeX": "@article{34285915, title={The Potential Benefits of Nanotechnology in Treating Alzheimer's Disease}, author={Ling TS and Chandrasegaran S and Xuan LZ and Suan TL and Elaine E and Nathan DV and Chai YH and Gunasekaran B and Salvamani S}, journal={Biomed Res Int}, volume={2021}, pages={5550938}}"
+   }
+  },
+  {
+   "_id": "34992508",
+   "pmid": 34992508,
+   "pmcid": "PMC8695010",
+   "title": "miR-590-3 and SP1 Promote Neuronal Apoptosis in Patients with Alzheimer's Disease via AMPK Signaling Pathway",
+   "journal": "Contrast Media Mol Imaging",
+   "authors": [
+    "Cao Y",
+    "Tan X",
+    "Lu Q",
+    "Huang K",
+    "Tang X",
+    "He Z"
+   ],
+   "date": "2021-12-15T00:00:00Z",
+   "doi": "10.1155/2021/6010362",
+   "meta_date_publication": "2021",
+   "meta_volume": "2021",
+   "meta_issue": "",
+   "meta_pages": "6010362",
+   "score": 241.30013,
+   "text_hl": "Related Gene Expression Profile of @DISEASE_Alzheimer_Disease @DISEASE_MESH:D000544 @@@<m>Alzheimer's</m> Disease@@@",
+   "citations": {
+    "NLM": "Cao Y, Tan X, Lu Q, Huang K, Tang X, He Z. miR-590-3 and SP1 Promote Neuronal Apoptosis in Patients with Alzheimer's Disease via AMPK Signaling Pathway Contrast Media Mol Imaging. 2021;2021():6010362. PMID: 34992508",
+    "BibTeX": "@article{34992508, title={miR-590-3 and SP1 Promote Neuronal Apoptosis in Patients with Alzheimer's Disease via AMPK Signaling Pathway}, author={Cao Y and Tan X and Lu Q and Huang K and Tang X and He Z}, journal={Contrast Media Mol Imaging}, volume={2021}, pages={6010362}}"
+   }
+  }
+ ],
+ "facets": {
+  "facet_queries": {},
+  "facet_fields": {
+   "journal": [
+    {
+     "name": "J Alzheimers Dis",
+     "type": "int",
+     "value": 10440
+    },
+    {
+     "name": "Int J Mol Sci",
+     "type": "int",
+     "value": 10250
+    },
+    {
+     "name": "PLoS One",
+     "type": "int",
+     "value": 10092
+    }
+   ],
+   "type": [
+    {
+     "name": "Journal Article",
+     "type": "int",
+     "value": 410957
+    },
+    {
+     "name": "Review",
+     "type": "int",
+     "value": 95054
+    },
+    {
+     "name": "Editorial",
+     "type": "int",
+     "value": 5274
+    },
+    {
+     "name": "Randomized Controlled Trial",
+     "type": "int",
+     "value": 4868
+    },
+    {
+     "name": "Comment",
+     "type": "int",
+     "value": 3717
+    }
+   ],
+   "year": [
+    {
+     "name": "2022",
+     "type": "int",
+     "value": 40492
+    },
+    {
+     "name": "2023",
+     "type": "int",
+     "value": 39754
+    },
+    {
+     "name": "2021",
+     "type": "int",
+     "value": 34617
+    },
+    {
+     "name": "2025",
+     "type": "int",
+     "value": 33609
+    },
+    {
+     "name": "2024",
+     "type": "int",
+     "value": 32523
+    },
+    {
+     "name": "2020",
+     "type": "int",
+     "value": 27442
+    },
+    {
+     "name": "2019",
+     "type": "int",
+     "value": 21304
+    },
+    {
+     "name": "2018",
+     "type": "int",
+     "value": 18542
+    },
+    {
+     "name": "2026",
+     "type": "int",
+     "value": 18033
+    },
+    {
+     "name": "2017",
+     "type": "int",
+     "value": 16674
+    },
+    {
+     "name": "2016",
+     "type": "int",
+     "value": 14705
+    },
+    {
+     "name": "2015",
+     "type": "int",
+     "value": 13621
+    },
+    {
+     "name": "2014",
+     "type": "int",
+     "value": 12502
+    },
+    {
+     "name": "2013",
+     "type": "int",
+     "value": 11437
+    },
+    {
+     "name": "2012",
+     "type": "int",
+     "value": 10227
+    },
+    {
+     "name": "2011",
+     "type": "int",
+     "value": 8249
+    },
+    {
+     "name": "2010",
+     "type": "int",
+     "value": 7331
+    },
+    {
+     "name": "2009",
+     "type": "int",
+     "value": 6069
+    },
+    {
+     "name": "2008",
+     "type": "int",
+     "value": 5316
+    },
+    {
+     "name": "2007",
+     "type": "int",
+     "value": 4671
+    },
+    {
+     "name": "2006",
+     "type": "int",
+     "value": 4543
+    },
+    {
+     "name": "2005",
+     "type": "int",
+     "value": 4099
+    },
+    {
+     "name": "2004",
+     "type": "int",
+     "value": 3794
+    },
+    {
+     "name": "2003",
+     "type": "int",
+     "value": 3336
+    },
+    {
+     "name": "2002",
+     "type": "int",
+     "value": 3225
+    },
+    {
+     "name": "2001",
+     "type": "int",
+     "value": 2929
+    },
+    {
+     "name": "2000",
+     "type": "int",
+     "value": 2911
+    },
+    {
+     "name": "1998",
+     "type": "int",
+     "value": 2611
+    },
+    {
+     "name": "1999",
+     "type": "int",
+     "value": 2597
+    },
+    {
+     "name": "1997",
+     "type": "int",
+     "value": 2462
+    },
+    {
+     "name": "1996",
+     "type": "int",
+     "value": 2223
+    },
+    {
+     "name": "1995",
+     "type": "int",
+     "value": 1939
+    },
+    {
+     "name": "1994",
+     "type": "int",
+     "value": 1905
+    },
+    {
+     "name": "1993",
+     "type": "int",
+     "value": 1510
+    },
+    {
+     "name": "1992",
+     "type": "int",
+     "value": 1400
+    },
+    {
+     "name": "1991",
+     "type": "int",
+     "value": 1320
+    },
+    {
+     "name": "1990",
+     "type": "int",
+     "value": 1200
+    },
+    {
+     "name": "1989",
+     "type": "int",
+     "value": 1199
+    },
+    {
+     "name": "1988",
+     "type": "int",
+     "value": 876
+    },
+    {
+     "name": "1987",
+     "type": "int",
+     "value": 727
+    },
+    {
+     "name": "1986",
+     "type": "int",
+     "value": 669
+    },
+    {
+     "name": "1985",
+     "type": "int",
+     "value": 475
+    },
+    {
+     "name": "1984",
+     "type": "int",
+     "value": 322
+    },
+    {
+     "name": "1983",
+     "type": "int",
+     "value": 260
+    },
+    {
+     "name": "1982",
+     "type": "int",
+     "value": 191
+    },
+    {
+     "name": "1981",
+     "type": "int",
+     "value": 114
+    },
+    {
+     "name": "1980",
+     "type": "int",
+     "value": 76
+    },
+    {
+     "name": "1979",
+     "type": "int",
+     "value": 72
+    },
+    {
+     "name": "1976",
+     "type": "int",
+     "value": 45
+    },
+    {
+     "name": "1978",
+     "type": "int",
+     "value": 41
+    },
+    {
+     "name": "1977",
+     "type": "int",
+     "value": 37
+    },
+    {
+     "name": "1975",
+     "type": "int",
+     "value": 30
+    },
+    {
+     "name": "1971",
+     "type": "int",
+     "value": 19
+    },
+    {
+     "name": "1973",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "2027",
+     "type": "int",
+     "value": 15
+    },
+    {
+     "name": "1970",
+     "type": "int",
+     "value": 14
+    },
+    {
+     "name": "1965",
+     "type": "int",
+     "value": 13
+    },
+    {
+     "name": "1968",
+     "type": "int",
+     "value": 13
+    },
+    {
+     "name": "1972",
+     "type": "int",
+     "value": 13
+    },
+    {
+     "name": "1963",
+     "type": "int",
+     "value": 11
+    },
+    {
+     "name": "1974",
+     "type": "int",
+     "value": 10
+    },
+    {
+     "name": "1966",
+     "type": "int",
+     "value": 9
+    },
+    {
+     "name": "1954",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "1960",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "1964",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "1958",
+     "type": "int",
+     "value": 7
+    },
+    {
+     "name": "1953",
+     "type": "int",
+     "value": 6
+    },
+    {
+     "name": "1955",
+     "type": "int",
+     "value": 6
+    },
+    {
+     "name": "1967",
+     "type": "int",
+     "value": 6
+    },
+    {
+     "name": "1969",
+     "type": "int",
+     "value": 6
+    },
+    {
+     "name": "1949",
+     "type": "int",
+     "value": 5
+    },
+    {
+     "name": "1956",
+     "type": "int",
+     "value": 5
+    },
+    {
+     "name": "1962",
+     "type": "int",
+     "value": 5
+    },
+    {
+     "name": "1959",
+     "type": "int",
+     "value": 4
+    },
+    {
+     "name": "1961",
+     "type": "int",
+     "value": 4
+    },
+    {
+     "name": "1946",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "1947",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "1948",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "1950",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "1951",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "1952",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "1957",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "1939",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "1913",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "1936",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "1940",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "1941",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "1944",
+     "type": "int",
+     "value": 1
+    }
+   ]
+  },
+  "facet_ranges": {},
+  "facet_intervals": {},
+  "facet_heatmaps": {}
+ },
+ "page_size": 10,
+ "current": 1,
+ "count": 426495,
+ "total_pages": 42650
+}

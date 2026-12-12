@@ -1,5 +1,6 @@
 """bibliofabric.rxiv: Python interface for the bioRxiv and medRxiv API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import RxivClient
 from ._async.routes import (
     DetailsResource,

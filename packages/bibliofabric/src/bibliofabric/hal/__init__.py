@@ -1,5 +1,6 @@
 """bibliofabric.hal: Python interface for the HAL search and referential API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import HalClient
 from ._async.doctypes import DocumentTypesResource
 from ._async.documents import DocumentsResource, document_query

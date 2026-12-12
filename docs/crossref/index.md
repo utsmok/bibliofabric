@@ -97,6 +97,7 @@ The output is the same as the async script's.
 | `client.prefixes` | `Prefix` | `get`, `exists` only; `search`, `count`, `iterate` raise `ConfigurationError` | `works(prefix)` |
 | `client.licenses` | `License` | `search`, `iterate`, `collect`, `first`, `count`; `get`, `exists` raise `ConfigurationError` | none |
 | `client.data_citations` | `DataCitation` (beta) | `search`, `iterate`, `collect`, `first`, `count` | 0-based page numbers; see [data citations](usage/data-citations.md) |
+| `client.retraction_watch` | `RetractionWatchRecord` | `download`, `iter_rows` | Retraction Watch CSV; see [retraction watch data](retraction-watch.md) |
 
 `batch_get` works on `client.works` and on the scoped works resources such
 as `client.journals.works(issn)`. Crossref has no `id` filter on the other
@@ -116,6 +117,7 @@ Runnable scripts live in
 ## Next
 
 - [Works](usage/works.md): search, filters, paging, batch lookup, retractions, facets, scoped routes.
+- [Retraction Watch data](retraction-watch.md): the daily CSV with retraction reasons and notice natures.
 - [Errors, retries, rate limits](upstream-quirks.md#exceptions).
 - [Crossref quirks](upstream-quirks.md): live API behavior the client defends against.
 - [API reference](reference.md).

@@ -4,10 +4,10 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the forty-seven clients built in
-Wave 1 and Wave 2 ship together as subpackages named after their sources; the
-wave clients merged into the distribution in 0.9.0. This roadmap keeps the
-wave names as history.
+`bibliofabric` is one distribution. The core and the fifty-six clients built in
+Wave 1, Wave 2, and the follow-up batches ship together as subpackages named
+after their sources; the wave clients merged into the distribution in 0.9.0.
+This roadmap keeps the wave names as history.
 
 The `bibliofabric` monorepo is designed as a three-layer open scholarly
 infrastructure stack:
@@ -31,6 +31,10 @@ Layer 2: Modular Single-Source Client Libraries
                   CORE, RAiD, NSF Award Search, Mir@bel, MeSH, Lobid-GND,
                   Identifiers.org, HK-dir, Signposting, JUFO, PubMed,
                   re3data, VIAF, NASA ADS, BASE, Open Library, OpenAPC, JCT
+         Follow-up (built, six clients): Open Textbook Library, iCite,
+                  DOAB, OAPEN Library, OpenStax, PubTator 3
+         Chinese regional sources (built, three clients): NSSD, Yiigle,
+                  Wanfang Data
                               ▲
 Layer 1: bibliofabric Core Framework
          Async + generated sync HTTP, auth, retries, throttling, paging,
@@ -38,8 +42,10 @@ Layer 1: bibliofabric Core Framework
 ```
 
 Each single-source library stays lean, typed, and faithful to its upstream API
-schema. Cross-source entity deduplication, conflict resolution, and citation
-export live strictly in the canonical fusion layer above them.
+schema. Cross-source entity deduplication and conflict resolution live in the
+canonical fusion layer above them. Export to the bibliographic exchange
+formats is the exception: the core writes BibTeX, RIS, Web of Science
+tagged plaintext, and bibliometrix rows from any client's work models.
 
 ## 2025 to 2026 academic API ecosystem shifts
 
@@ -294,6 +300,17 @@ clients. bibliocanon and its dashboard live in their own repository,
 This repository ships no fusion code. bibliocanon is developed in its own
 repository and PyPI publishes it as `bibliocanon` 0.1.0.
 
+Two pieces of that plan moved into `bibliofabric` in December 2026, because
+they read the output of a single client and need no fusion. The core
+package `bibliofabric.export` writes BibTeX, RIS, Web of Science tagged
+plaintext, and the bibliometrix data frame layout from the work models of
+any client, which covers bibliometrix and Biblioshiny, VOSviewer, pybibx,
+litstudy, and Zotero. The writers are lossy, and the
+[export page](../bibliofabric/export.md) lists what each format drops.
+The Retraction Watch CSV loader ships in `bibliofabric.crossref`. The
+other exporters (CSL-JSON, Schema.org JSON-LD, Croissant, Parquet) and the
+remaining snapshot loaders stay with bibliocanon.
+
 ### Later optional waves
 
 Four dump loaders wait for a later optional wave: the OpenCitations database
@@ -339,7 +356,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the forty-seven clients with their
+- [Client roster](wave-1-libraries.md): the fifty-six clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.

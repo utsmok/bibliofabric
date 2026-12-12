@@ -20,9 +20,13 @@ def test_results_reads_hits_hits():
 
 
 def test_results_of_shapes_without_hits_is_empty():
-    assert ZenodoUnwrapper().results({"message": "no"}) == []
-    assert ZenodoUnwrapper().results({"hits": {"hits": "no"}}) == []
-    assert ZenodoUnwrapper().results(None) == []
+    assert ZenodoUnwrapper().results({"hits": {"hits": []}}) == []
+    with pytest.raises(APIError):
+        ZenodoUnwrapper().results({"message": "no"})
+    with pytest.raises(APIError):
+        ZenodoUnwrapper().results({"hits": {"hits": "no"}})
+    with pytest.raises(APIError):
+        ZenodoUnwrapper().results(None)
 
 
 def test_item_returns_the_record_itself():

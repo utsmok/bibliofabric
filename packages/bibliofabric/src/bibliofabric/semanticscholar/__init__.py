@@ -1,5 +1,6 @@
 """bibliofabric.semanticscholar: Python interface for the Semantic Scholar APIs."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.authors import AuthorsResource
 from ._async.client import SemanticScholarClient
 from ._async.datasets import DatasetsResource

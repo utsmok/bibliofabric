@@ -9,6 +9,7 @@ with an async client (``async_authenticate``) and a sync client
 
 import asyncio
 import base64
+import hashlib
 import logging
 import math
 import threading
@@ -72,11 +73,21 @@ class AuthStrategy(Protocol):
         ...
 
 
+def _credential_hash(*material: str | None) -> str:
+    """Hash credential material into a short identity string."""
+    joined = ":".join(part or "" for part in material)
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()[:16]
+
+
 class NoAuth:
     """Strategy for APIs that need no authentication."""
 
     redacted_query_params: frozenset[str] = frozenset()
     redacted_headers: frozenset[str] = frozenset()
+
+    def credential_id(self) -> str:
+        """Return the anonymous identity every ``NoAuth`` shares."""
+        return "anonymous"
 
     async def async_authenticate(self, request: httpx.Request) -> None:
         """Do nothing."""
@@ -101,6 +112,10 @@ class StaticTokenAuth:
         if not token:
             raise ConfigurationError("StaticTokenAuth requires a non-empty 'token'.")
         self._token = token
+
+    def credential_id(self) -> str:
+        """Return an identity derived from the bearer token."""
+        return _credential_hash("bearer", self._token)
 
     async def async_authenticate(self, request: httpx.Request) -> None:
         request.headers["Authorization"] = f"Bearer {self._token}"
@@ -129,6 +144,10 @@ class BasicAuth:
         encoded = base64.b64encode(f"{username}:{password}".encode()).decode("ascii")
         self._header_value = f"Basic {encoded}"
 
+    def credential_id(self) -> str:
+        """Return an identity derived from the username and password."""
+        return _credential_hash("basic", self._header_value)
+
     async def async_authenticate(self, request: httpx.Request) -> None:
         request.headers["Authorization"] = self._header_value
 
@@ -156,6 +175,10 @@ class QueryParameterAuth:
         self._key_value = key_value
         self.redacted_query_params: frozenset[str] = frozenset({key_name})
 
+    def credential_id(self) -> str:
+        """Return an identity derived from the query-parameter credential."""
+        return _credential_hash("query", self._key_name, self._key_value)
+
     async def async_authenticate(self, request: httpx.Request) -> None:
         request.url = request.url.copy_merge_params({self._key_name: self._key_value})
 
@@ -182,6 +205,10 @@ class HeaderAuth:
         self._name = name
         self._value = value
         self.redacted_headers: frozenset[str] = frozenset({name.lower()})
+
+    def credential_id(self) -> str:
+        """Return an identity derived from the header credential."""
+        return _credential_hash("header", self._name, self._value)
 
     async def async_authenticate(self, request: httpx.Request) -> None:
         request.headers[self._name] = self._value
@@ -466,6 +493,16 @@ class ClientCredentialsAuth(_OAuth2TokenAuth):
         self._scope = scope
         self._token_auth_method = token_auth_method
 
+    def credential_id(self) -> str:
+        """Return an identity derived from the client credentials."""
+        return _credential_hash(
+            "client_credentials",
+            self._token_url,
+            self._client_id,
+            self._client_secret,
+            self._scope,
+        )
+
     def _token_request_payload(self) -> tuple[httpx.Auth | None, dict[str, str]]:
         data: dict[str, str] = {"grant_type": "client_credentials"}
         if self._scope:
@@ -530,6 +567,17 @@ class RefreshTokenAuth(_OAuth2TokenAuth):
         self._client_id = client_id
         self._client_secret = client_secret
         self._scope = scope
+
+    def credential_id(self) -> str:
+        """Return an identity derived from the refresh-token grant."""
+        return _credential_hash(
+            "refresh_token",
+            self._token_url,
+            self._refresh_token,
+            self._client_id,
+            self._client_secret,
+            self._scope,
+        )
 
     def _token_request_payload(self) -> tuple[httpx.Auth | None, dict[str, str]]:
         data: dict[str, str] = {

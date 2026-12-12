@@ -18,8 +18,9 @@ def test_results_reads_bare_list_answers():
     assert [record["id"] for record in DataverseUnwrapper().results(body)] == [1, 2]
 
 
-def test_results_returns_empty_for_missing_data():
-    assert DataverseUnwrapper().results({"status": "OK"}) == []
+def test_results_raises_for_missing_data():
+    with pytest.raises(APIError):
+        DataverseUnwrapper().results({"status": "OK"})
 
 
 def test_item_returns_the_data_member():

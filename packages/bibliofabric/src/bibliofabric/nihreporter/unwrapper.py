@@ -9,18 +9,20 @@ paging runs through ``offset`` and ``limit`` only.
 
 from typing import Any
 
+from bibliofabric.unwrap import require_list
+
 
 class NihReporterUnwrapper:
     """Read records, totals, and metadata out of a RePORTER search body."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the records of the ``results`` array, in order."""
-        if not isinstance(body, dict):
-            return []
-        results = body.get("results")
-        if not isinstance(results, list):
-            return []
-        return [item for item in results if isinstance(item, dict)]
+        """Return the records of the ``results`` array, in order.
+
+        A RePORTER search answer always carries ``results``, even when it
+        is empty; a body without the key is a malformed answer and raises
+        :class:`APIError` instead of reading as an empty page.
+        """
+        return require_list(body, "NIH RePORTER", "results")
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the first record of the ``results`` array, or ``{}``.

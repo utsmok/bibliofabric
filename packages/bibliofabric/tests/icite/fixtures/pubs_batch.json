@@ -1,0 +1,178 @@
+{
+ "data": [
+  {
+   "_id": "22897185",
+   "pmid": 22897185,
+   "title": "Peer supporters for cardiac patients with diabetes: a randomized controlled trial.",
+   "doi": "10.1111/j.1466-7657.2012.00998.x",
+   "authors": [
+    {
+     "lastName": "Wu",
+     "fullName": "Wu, C-J Jo",
+     "firstName": "C-J Jo"
+    },
+    {
+     "lastName": "Chang",
+     "fullName": "Chang, A M",
+     "firstName": "A M"
+    },
+    {
+     "lastName": "Courtney",
+     "fullName": "Courtney, M",
+     "firstName": "M"
+    },
+    {
+     "lastName": "Kostner",
+     "fullName": "Kostner, K",
+     "firstName": "K"
+    }
+   ],
+   "animal": 0.0,
+   "human": 1.0,
+   "apt": 0.75,
+   "citedByClinicalArticle": true,
+   "citedByPmidsByYear": [
+    {
+     "34032572": 2021
+    },
+    {
+     "24258250": 2014
+    },
+    {
+     "28895972": 2018
+    }
+   ],
+   "year": 2012,
+   "journal": "Int Nurs Rev",
+   "is_research_article": true,
+   "citation_count": 29,
+   "field_citation_rate": 3.2075659042604947,
+   "expected_citations_per_year": 1.46045217774387,
+   "citations_per_year": 2.0714285714285716,
+   "relative_citation_ratio": 1.4183474152700761,
+   "nih_percentile": 62.2,
+   "molecular_cellular": 0.0,
+   "x_coord": 0.0,
+   "y_coord": 1.0,
+   "is_clinical": true,
+   "cited_by_clin": [
+    24258250,
+    28153000,
+    32416718
+   ],
+   "cited_by": [
+    34032572,
+    24258250,
+    28895972
+   ],
+   "references": [
+    19382860,
+    21481274,
+    15191260
+   ],
+   "provisional": false,
+   "_extra_unknown_key": "kept"
+  },
+  {
+   "_id": "40000092",
+   "pmid": 40000092,
+   "title": "Correction: Intra-arterial alteplase for acute ischaemic stroke after mechanical thrombectomy (PEARL): rationale and design of a multicentre, prospective, open-label, blinded-endpoint, randomised controlled trial.",
+   "doi": "10.1136/bmjopen-2024-091059corr1",
+   "animal": 0.0,
+   "human": 0.0,
+   "apt": 0.05,
+   "citedByClinicalArticle": false,
+   "citedByPmidsByYear": null,
+   "year": 2025,
+   "journal": "BMJ Open",
+   "is_research_article": false,
+   "citation_count": 0,
+   "field_citation_rate": 2.285497534454419,
+   "expected_citations_per_year": 1.026567644052934,
+   "citations_per_year": 0.0,
+   "relative_citation_ratio": 0.0,
+   "nih_percentile": 0.0,
+   "molecular_cellular": 0.0,
+   "x_coord": 0.0,
+   "y_coord": -0.75,
+   "is_clinical": false,
+   "cited_by_clin": null,
+   "cited_by": null,
+   "references": [],
+   "provisional": true
+  },
+  {
+   "_id": "40000023",
+   "pmid": 40000023,
+   "title": "The PNH French Working Group Experience: Building a Strong Network of Cytometrists.",
+   "doi": "10.1111/ijlh.14449",
+   "authors": [
+    {
+     "lastName": "Wagner-Ballon",
+     "fullName": "Wagner-Ballon, Orianne",
+     "firstName": "Orianne"
+    },
+    {
+     "lastName": "Le Garff-Tavernier",
+     "fullName": "Le Garff-Tavernier, Magali",
+     "firstName": "Magali"
+    },
+    {
+     "lastName": "Lestestu",
+     "fullName": "Lestestu, R\u00e9mi",
+     "firstName": "R\u00e9mi"
+    },
+    {
+     "lastName": "Drenou",
+     "fullName": "Drenou, Bernard",
+     "firstName": "Bernard"
+    },
+    {
+     "lastName": "Debliquis",
+     "fullName": "Debliquis, Agathe",
+     "firstName": "Agathe"
+    },
+    {
+     "fullName": "PNH French Working Group \u00abCytHem\u2010HPN\u00bb"
+    }
+   ],
+   "animal": 0.0,
+   "human": 0.5,
+   "apt": 0.05,
+   "citedByClinicalArticle": true,
+   "citedByPmidsByYear": [
+    {
+     "42675626": 2026
+    },
+    {
+     "42400241": 2026
+    }
+   ],
+   "year": 2026,
+   "journal": "Int J Lab Hematol",
+   "is_research_article": false,
+   "citation_count": 2,
+   "field_citation_rate": 7.457937024387934,
+   "expected_citations_per_year": null,
+   "citations_per_year": 2.0,
+   "relative_citation_ratio": null,
+   "nih_percentile": null,
+   "molecular_cellular": 0.5,
+   "x_coord": -0.4330127018922193,
+   "y_coord": 0.25,
+   "is_clinical": false,
+   "cited_by_clin": [
+    42400241
+   ],
+   "cited_by": [
+    42675626,
+    42400241
+   ],
+   "references": [
+    37654088,
+    29236353
+   ],
+   "provisional": false
+  }
+ ]
+}

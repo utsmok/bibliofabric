@@ -1,5 +1,6 @@
 """Typed Python client for the NCBI E-utilities (PubMed)."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import PubmedClient
 from ._async.info import InfoResource
 from ._async.links import LinksResource

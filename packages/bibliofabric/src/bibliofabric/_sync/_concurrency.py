@@ -90,6 +90,8 @@ class Limiter:
         self._window_start: dict[str, float] = {}
         self._quota_gate = threading.Lock()
         self._quota_ready: dict[str, float | None] = {}
+        self._cooldown_gate = threading.Lock()
+        self._cooldown: dict[str, float] = {}
 
     def _effective(self, _rate_class: str) -> str:
         """Return the declared class backing ``_rate_class``; undeclared names fall back to ``"default"``."""
@@ -174,9 +176,43 @@ class Limiter:
             return 0.0
         return start + span - now
 
-    def acquire(self, rate_class: str = "default") -> None:
-        """Wait out quota and window holds and the class's next pacing slot, then claim a concurrency slot."""
+    def defer(self, rate_class: str, seconds: float) -> None:
+        """Hold the class back for ``seconds`` (a Retry-After cooldown).
+
+        Shared across every concurrent caller of the class: after one call
+        reads a Retry-After, the others wait out the same deadline instead
+        of hitting the upstream too. The deadline is wall-clock relative to
+        now; a later call keeps the farthest deadline.
+        """
         effective = self._effective(rate_class)
+        if seconds <= 0:
+            return
+        deadline = _now() + seconds
+        with self._cooldown_gate:
+            current = self._cooldown.get(effective)
+            if current is None or deadline > current:
+                self._cooldown[effective] = deadline
+
+    def _cooldown_wait(self, effective: str) -> float:
+        """Seconds left in the class's cooldown; clears it once passed."""
+        with self._cooldown_gate:
+            deadline = self._cooldown.get(effective)
+            if deadline is None:
+                return 0.0
+            wait = deadline - _now()
+            if wait <= 0:
+                del self._cooldown[effective]
+                return 0.0
+        return wait
+
+    def acquire(self, rate_class: str = "default") -> None:
+        """Wait out quota, cooldown, and window holds and the class's next pacing slot, then claim a concurrency slot."""
+        effective = self._effective(rate_class)
+        while True:
+            wait = self._cooldown_wait(effective)
+            if wait <= 0:
+                break
+            sleep(wait)
         while True:
             with self._quota_gate:
                 delay = self._quota_delay(effective)

@@ -1,5 +1,6 @@
 """bibliofabric.zenodo: Python interface for the Zenodo REST API."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import ZenodoClient
 from ._async.communities import CommunitiesResource
 from ._async.records import RecordsResource

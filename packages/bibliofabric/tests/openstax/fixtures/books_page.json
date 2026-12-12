@@ -1,0 +1,878 @@
+{
+ "meta": {
+  "total_count": 130
+ },
+ "items": [
+  {
+   "id": 873,
+   "meta": {
+    "slug": "additive-manufacturing-essentials",
+    "seo_title": "Additive Manufacturing Essentials | Free Textbook | OpenStax",
+    "search_description": "Free, peer-reviewed introduction to additive manufacturing (3D printing) covering AM processes, design for AM, materials, quality, and business applications. For engineering, manufacturing, and workforce education courses. Always free for students and instructors.",
+    "type": "books.Book",
+    "detail_url": "https://openstax.org/apps/cms/api/v2/pages/873/",
+    "html_url": "https://openstax.org/details/books/additive-manufacturing-essentials",
+    "show_in_menus": false,
+    "first_published_at": "2025-02-18T15:26:43.439000-06:00",
+    "alias_of": null,
+    "parent": {
+     "id": 30,
+     "meta": {
+      "type": "books.BookIndex",
+      "detail_url": "https://openstax.org/apps/cms/api/v2/pages/30/",
+      "html_url": "https://openstax.org/subjects/"
+     },
+     "title": "Books"
+    },
+    "locale": "en"
+   },
+   "title": "Additive Manufacturing Essentials",
+   "created": "2025-02-18T13:54:23.044000-06:00",
+   "updated": null,
+   "book_state": "live",
+   "cnx_id": "851baf99-d993-44bf-8b4d-5b0cadfe2445",
+   "book_uuid": "851baf99-d993-44bf-8b4d-5b0cadfe2445",
+   "polish_site_link": null,
+   "salesforce_abbreviation": "Additive Manufacturing Essentials",
+   "salesforce_name": "Additive Manufacturing Essentials",
+   "salesforce_book_id": null,
+   "book_subjects": [
+    {
+     "id": 393,
+     "meta": {
+      "type": "books.BookSubjects"
+     },
+     "subject_name": "Science",
+     "subject_page_content": "Simple to use, simple to adopt. Our science textbooks are designed to meet the standard scope and sequence requirements of their respective courses – and are 100% free online. Complete with free resources for educators (like LMS course shells, lecture slides, instructor answer keys, and more), all OpenStax textbooks are fully customizable. Explore our texts below and adopt any and all parts useful to your course.",
+     "subject_search_description": "Science"
+    },
+    {
+     "id": 394,
+     "meta": {
+      "type": "books.BookSubjects"
+     },
+     "subject_name": "Business",
+     "subject_page_content": "Simple to use, simple to adopt. Our business textbooks are designed to meet the standard scope and sequence requirements of their respective courses – and are 100% free online. Complete with free resources for educators (like LMS course shells, lecture slides, instructor answer keys, and more), all OpenStax textbooks are fully customizable. Explore our texts below and adopt any and all parts useful to your course.",
+     "subject_search_description": "Business"
+    }
+   ],
+   "book_categories": [
+    {
+     "id": 212,
+     "meta": {
+      "type": "books.BookCategories"
+     },
+     "subject_name": "Business",
+     "subject_category": "Business Technologies"
+    },
+    {
+     "id": 213,
+     "meta": {
+      "type": "books.BookCategories"
+     },
+     "subject_name": "Science",
+     "subject_category": "Additive Manufacturing Essentials"
+    }
+   ],
+   "k12book_subjects": [],
+   "is_ap": false,
+   "remediation_status": "fixed",
+   "description": "<p data-block-key=\"0lgy4\"><i>Additive Manufacturing Essentials</i> is an introduction to the core principles, technologies, and methods in the field of additive manufacturing. Rooted in industry practice and innovation, the material presents examples and approaches from an array of companies, equipment producers, and software developers. The book is designed to support readers from an array of fields and areas of study, including engineering, science, management, operations, entrepreneurship, and education. With a focus on understanding and selecting the best AM methods for diverse processes and organizations, <i>Additive Manufacturing Essentials</i> provides a working knowledge of the concepts and key applications of this critically important domain.</p>",
+   "content_warning_text": null,
+   "require_login_message_text": null,
+   "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/additive_manufacturing_web_card.svg",
+   "cover_alt": null,
+   "title_image_url": "https://assets.openstax.org/oscms-prodcms/media/documents/additive_manufacturing_tite_card_nhtHlig.svg",
+   "title_image_alt": null,
+   "cover_color": "blue",
+   "book_cover_text_color": "white",
+   "reverse_gradient": false,
+   "book_student_resources": [
+    {
+     "id": 1478,
+     "meta": {
+      "type": "books.BookStudentResources"
+     },
+     "resource_heading": "Student Getting Started Guide",
+     "resource_description": "<p data-block-key=\"ku2u8\">Congratulations! You've got a free textbook. Download this guide to learn how to use it.<br/></p>",
+     "resource_unlocked": true,
+     "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon_2.png",
+     "link_external": "",
+     "link_page": null,
+     "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/student_getting_started_guide_3XA7W8Y.pdf",
+     "link_document_title": "Student Getting Started Guide 2020",
+     "link_text": "Download",
+     "coming_soon_text": null,
+     "updated": null,
+     "remediation_status": "",
+     "print_link": null,
+     "display_on_k12": false,
+     "resource_category": "getting started guide",
+     "hidden": false
+    },
+    {
+     "id": 1479,
+     "meta": {
+      "type": "books.BookStudentResources"
+     },
+     "resource_heading": "Reading and Notetaking Guide",
+     "resource_description": "<p data-block-key=\"8gs86\">Adapted from OpenStax <i>College Success</i>, this guide discusses effective reading approaches, study tips, and notetaking strategies for students.</p>",
+     "resource_unlocked": true,
+     "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon_2.png",
+     "link_external": "",
+     "link_page": null,
+     "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/OpenStax.Effective.Reading.and.Notetaking.Guide_E7WFZSP.pdf",
+     "link_document_title": "Reading and Notetaking Guide",
+     "link_text": "Download",
+     "coming_soon_text": null,
+     "updated": null,
+     "remediation_status": "",
+     "print_link": null,
+     "display_on_k12": false,
+     "resource_category": "study skills guide",
+     "hidden": false
+    }
+   ],
+   "book_faculty_resources": [
+    {
+     "id": 4129,
+     "meta": {
+      "type": "books.BookFacultyResources"
+     },
+     "resource_heading": "Instructor Getting Started Guide",
+     "resource_description": "<p data-block-key=\"yoxee\">Download our helpful guide to all things OpenStax.<br/></p>",
+     "resource_unlocked": true,
+     "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+     "link_external": "",
+     "link_page": null,
+     "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/OpenStax.Instructor.Getting.Started.Guide.pdf",
+     "link_document_title": "OpenStax Instructor Getting Started Guide 2023",
+     "link_text": "Download",
+     "coming_soon_text": null,
+     "video_reference_number": null,
+     "remediation_status": "",
+     "updated": null,
+     "featured": false,
+     "k12": false,
+     "display_on_k12": false,
+     "print_link": null,
+     "resource_category": "getting started guide",
+     "hidden": false
+    },
+    {
+     "id": 4130,
+     "meta": {
+      "type": "books.BookFacultyResources"
+     },
+     "resource_heading": "Diversity and Representation Development Guidelines",
+     "resource_description": "<p data-block-key=\"fvo6u\">These guidelines support OpenStax efforts to ensure diverse representation in the development and improvement of our materials. These guidelines can be used to develop and improve all open educational resources.</p>",
+     "resource_unlocked": true,
+     "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+     "link_external": "",
+     "link_page": null,
+     "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/OpenStax_Diversity_Equity_Inclusion_Development_Guidelines_2022.pdf",
+     "link_document_title": "OpenStax_Diversity_Equity_Inclusion_Development_Guidelines_2022",
+     "link_text": "Download",
+     "coming_soon_text": null,
+     "video_reference_number": null,
+     "remediation_status": "",
+     "updated": null,
+     "featured": false,
+     "k12": false,
+     "display_on_k12": false,
+     "print_link": null,
+     "resource_category": "dei guide",
+     "hidden": false
+    },
+    {
+     "id": 4144,
+     "meta": {
+      "type": "books.BookFacultyResources"
+     },
+     "resource_heading": "Document Files",
+     "resource_description": "<p data-block-key=\"cjwlg\">OpenStax provides DOCX files for each section of this textbook so instructors can more easily adapt and modify the content for their courses. For more robust customization support, OpenStax Technology Partners such as Cognella Custom, ExpertTA, Great River Learning, Kendall Hunt, and LAD Custom Publishing offer content customization options. To learn more, visit our <a href=\"https://openstax.org/partners\">Technology Partners</a> page and use the “Type” menu to filter for “Content customization.” These DOCX files may not be updated as frequently as the textbooks on the <a href=\"https://openstax.org/\">OpenStax website</a>, which remains the best and most accessible way for students to access our books. Once a file is downloaded, it won't automatically receive future updates.</p>",
+     "resource_unlocked": false,
+     "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+     "link_external": "",
+     "link_page": null,
+     "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/openstax-additive-manufacturing-essentials-docx.zip",
+     "link_document_title": "Additive Manufacturing Essentials Book Customization",
+     "link_text": "Download",
+     "coming_soon_text": null,
+     "video_reference_number": null,
+     "remediation_status": "",
+     "updated": null,
+     "featured": false,
+     "k12": false,
+     "display_on_k12": false,
+     "print_link": null,
+     "resource_category": "course files",
+     "hidden": false
+    },
+    {
+     "id": 4162,
+     "meta": {
+      "type": "books.BookFacultyResources"
+     },
+     "resource_heading": "Course Cartridge",
+     "resource_description": "<p data-block-key=\"omwhm\">This course cartridge will support integrating your OpenStax books and resources into common learning management systems. Download this course file and read the attached help article to import this resource into your LMS.</p><ul><li data-block-key=\"ds6s7\"><a href=\"https://help.openstax.org/s/article/Downloading-a-Canvas-Cartridge-imscc-file-from-openstax-org\">Instructions for importing the Canvas Cartridge</a></li><li data-block-key=\"diqp0\"><a href=\"https://help.openstax.org/s/article/Downloading-the-Blackboard-Ultra-Course-Package\">Instructions for using the package with Blackboard Ultra</a></li><li data-block-key=\"4fufh\"><a href=\"https://help.openstax.org/s/article/Downloading-the-Blackboard-Learn-Course-Package\">Instructions for using the package with Blackboard Learn</a></li><li data-block-key=\"dbult\"><a href=\"https://help.openstax.org/s/article/How-to-import-the-D2L-Course-Cartridge\">Instructions for importing the D2L Cartridge</a></li></ul>",
+     "resource_unlocked": false,
+     "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+     "link_external": "",
+     "link_page": null,
+     "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/additive-manufacturing-essentials-export.imscc",
+     "link_document_title": "Additive Manufacturing Essentials Course Cartridge",
+     "link_text": "Download",
+     "coming_soon_text": null,
+     "video_reference_number": null,
+     "remediation_status": "fixed",
+     "updated": null,
+     "featured": true,
+     "k12": false,
+     "display_on_k12": false,
+     "print_link": null,
+     "resource_category": "cartridge",
+     "hidden": false
+    },
+    {
+     "id": 4498,
+     "meta": {
+      "type": "books.BookFacultyResources"
+     },
+     "resource_heading": "PowerPoint Slides",
+     "resource_description": "<p data-block-key=\"c9ta8\">Let us make lectures a little easier for you. We’ve got PowerPoint slides with all the images from the book, organized by chapter.<br/></p>",
+     "resource_unlocked": false,
+     "resource_icon": "https://assets.openstax.org/oscms-prodcms/media/original_images/resource_icon.jpg",
+     "link_external": "",
+     "link_page": null,
+     "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Additive_Manufacturing_Essentials_-_PPTs.zip",
+     "link_document_title": "Additive Manufacturing Essentials - PPTs",
+     "link_text": "Download",
+     "coming_soon_text": null,
+     "video_reference_number": null,
+     "remediation_status": "",
+     "updated": null,
+     "featured": false,
+     "k12": false,
+     "display_on_k12": false,
+     "print_link": null,
+     "resource_category": "instructional slides",
+     "hidden": false
+    }
+   ],
+   "publish_date": "2025-03-05",
+   "authors": [
+    {
+     "type": "author",
+     "value": {
+      "name": "John E. Barnes",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": true
+     },
+     "id": "2cdfbaaa-afdc-4f4f-8ba2-ed91f9b07cc5"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Timothy E. Simpson, Ph.D.",
+      "university": "Pennsylvania State University and The Barnes Global Advisors",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": false
+     },
+     "id": "f93f2118-84e9-4d13-99c2-408f0f20b7f7"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Kirk Rogers, Ph.D.",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "dd26dced-f9c0-40bd-a5cb-440ac7bab232"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Laura Ely",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "6014d279-10c6-4707-b0f0-06950980dd48"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Kevin Slattery, D.Sc.",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "543373db-27aa-4f4e-a8f0-d33840966852"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Jennifer Coyne",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "f21c0c24-3c77-4d73-95a8-d69ec7ab1ac5"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Chelsea Cummings",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "ee55e020-b121-42aa-b896-b2ad328f69de"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Michael Hickner, Ph.D.",
+      "university": "Michigan State University and The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "d49fabab-86ff-47f8-9f5f-2e216d1d1bd2"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "David Dietrich",
+      "university": "PADT, inc.",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "c58de095-a11d-4873-a7af-ad6bbdaa3429"
+    }
+   ],
+   "print_isbn_13": "978-1-975076-55-9",
+   "print_softcover_isbn_13": "978-1-711494-07-4",
+   "digital_isbn_13": "978-1-961584-65-5",
+   "assignable_isbn_13": null,
+   "license_text": "",
+   "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike License",
+   "license_version": "4.0",
+   "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Additive_Manufacturing_Essentials_-_WEB.pdf",
+   "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Additive_Manufacturing_Essentials_-_WEB.pdf",
+   "free_stuff_instructor": [
+    {
+     "type": "content",
+     "value": {
+      "id": 1,
+      "heading": "<b>Academic freedom.</b> No catch.",
+      "content": "<p>Access free resources integrated with your book. <a href=\"https://accounts.openstax.org/signup\">Sign up</a> for an account to access locked content.</p>",
+      "content_logged_in": null,
+      "button_text": null,
+      "button_url": null
+     },
+     "id": "9f006cbd-b00a-4c9a-9ce6-929eaba578b5"
+    }
+   ],
+   "free_stuff_student": [
+    {
+     "type": "content",
+     "value": {
+      "id": 2,
+      "heading": "<b>Academic success.</b> You've got this.",
+      "content": "<p>And we've got resources that will help you ace your course.</p> <a",
+      "content_logged_in": null,
+      "button_text": null,
+      "button_url": null
+     },
+     "id": "5caf18e3-f356-4323-8a8b-955c7fe8db4e"
+    }
+   ],
+   "community_resource_heading": "OER Commons Hub Resources",
+   "community_resource_logo_url": "https://assets.openstax.org/oscms-prodcms/media/documents/OERC_logo.jpeg",
+   "community_resource_url": "https://oercommons.org/groups/openstax-additive-manufacturing-essentials/15312/?__hub_id=27",
+   "community_resource_cta": "Visit the Hub",
+   "community_resource_blurb": "Members of the OpenStax community can join the Hub to share resources they've created to use with our book. Find resources and submit your own!",
+   "community_resource_feature_text": "",
+   "webinar_content": [
+    {
+     "type": "content",
+     "value": {
+      "id": 3,
+      "heading": "Find a webinar",
+      "content": "Learn more by attending one of our free webinars featuring OpenStax authors, staff, and partners.",
+      "content_logged_in": "",
+      "button_text": null,
+      "button_url": "https://openstax.org/webinars"
+     },
+     "id": "c1fafb0e-0162-4159-8d56-5d95517430f3"
+    },
+    {
+     "type": "link",
+     "value": "http://openstax.org/webinars",
+     "id": "72967730-33b0-4830-98b4-0e8c17eda871"
+    }
+   ],
+   "promote_snippet": [],
+   "webview_link": "",
+   "webview_rex_link": "https://openstax.org/books/additive-manufacturing-essentials/pages/1-introduction",
+   "rex_callout_title": "Recommended",
+   "rex_callout_blurb": "<b>New</b> Highlight and add notes — it’s 100% free!",
+   "bookshare_link": "",
+   "amazon_coming_soon": false,
+   "amazon_link": "https://he.kendallhunt.com/product/openstax-additive-manufacturing-essentials?utm_source=openstax&utm_medium=website&utm_campaign=book-page",
+   "audiobook_link": "",
+   "bookstore_coming_soon": false,
+   "bookstore_content": [
+    {
+     "type": "link",
+     "value": "",
+     "id": "f4ce0db9-117a-4359-8008-98cd440792eb"
+    }
+   ],
+   "errata_content": "All OpenStax textbooks undergo a rigorous review process. However, like any professional-grade textbook, errors sometimes occur. The good part is, since our books are web-based, we can make updates periodically. If you have a correction to suggest, submit it here. We review your suggestion and make necessary changes.",
+   "assignable_book": false,
+   "partner_list_label": "Technology Partners",
+   "partner_page_link_text": "See more!",
+   "customization_form_heading": "Customization Form",
+   "customization_form_subheading": "Please select the modules (up to 10), that you want to customize with Google Docs.",
+   "customization_form_disclaimer": "<p data-block-key=\"zkdax\"><b>Disclaimer</b></p><p data-block-key=\"vcmjf\">The following features and functionality are not available to teachers and students using Google Docs customized content:</p><ul><li data-block-key=\"9qnbx\"><b>Errata updates</b>. OpenStax webview is updated at least twice yearly. Customized Google Docs will not receive these content updates.</li><li data-block-key=\"kwlwp\"><b>Access to study tools</b>. OpenStax webview has in-book search, highlighting, study guides, and more available for free. This functionality will not be available in Google Docs versions.</li><li data-block-key=\"xhzfe\"><b>Formatting.</b> Print books and webview have a specific design and structure format developed for those platforms. These functionalities are not available in the Google Docs versions.</li></ul>",
+   "customization_form_next_steps": "<p data-block-key=\"ad6km\"><b>Next Steps</b></p><ol><li data-block-key=\"8eh5b\">Within two business days, you will receive an email for each module that you have requested access to customize.</li><li data-block-key=\"ljhz9\">The link provided in the email will be your own copy of the Google Doc that OpenStax generated for you.</li><li data-block-key=\"h97dr\">Once you have accessessed the document you can make the changes you desire and share with your students. We recommend using the \"Publish to the Web\" functionality under the file menu for sharing with students.</li></ol>",
+   "videos": [],
+   "translations": [],
+   "promote_image": {
+    "id": 2467,
+    "meta": {
+     "width": 1500,
+     "height": 1000,
+     "type": "wagtailimages.Image",
+     "detail_url": "https://openstax.org/apps/cms/api/v2/images/2467/",
+     "download_url": "https://assets.openstax.org/oscms-prodcms/media/original_images/ch1opener.jpg"
+    },
+    "title": "am-promote"
+   },
+   "last_updated_pdf": null,
+   "featured_resources_header": "Resources for taking your course online",
+   "support_statement": "With philanthropic support, this book is used in <span id='adoption_number'></span> classrooms, saving students <span id='savings'></span> dollars this school year. <a href='/impact'>Learn more about our impact</a> and how you can help.",
+   "adoptions": null,
+   "savings": null
+  },
+  {
+   "id": 578,
+   "meta": {
+    "slug": "cálculo-volumen-1",
+    "seo_title": "Descarga gratis del libro Cálculo volumen 1.",
+    "search_description": "Estudie cálculo en línea de manera gratuita: descargue el volumen 1 del libro de texto universitario Cálculo de OpenStax y aproveche nuestros recursos que ponemos a su disposición.",
+    "type": "books.Book",
+    "detail_url": "https://openstax.org/apps/cms/api/v2/pages/578/",
+    "html_url": "https://openstax.org/details/books/cálculo-volumen-1",
+    "show_in_menus": false,
+    "first_published_at": "2022-02-28T13:39:36.855000-06:00",
+    "alias_of": null,
+    "locale": "es"
+   },
+   "title": "Cálculo volumen 1",
+   "created": "2022-03-02T09:40:21.972000-06:00",
+   "updated": null,
+   "book_state": "live",
+   "cnx_id": "8635f0be-e734-4cd1-a10e-8063e5b863b6",
+   "book_uuid": "8635f0be-e734-4cd1-a10e-8063e5b863b6",
+   "polish_site_link": null,
+   "salesforce_abbreviation": "Calculus Volume 1 [Spanish]",
+   "salesforce_name": "Cálculo 1",
+   "salesforce_book_id": null,
+   "book_subjects": [
+    {
+     "id": 270,
+     "meta": {
+      "type": "books.BookSubjects"
+     },
+     "subject_name": "Matemáticas",
+     "subject_page_content": "",
+     "subject_search_description": null
+    }
+   ],
+   "book_categories": [
+    {
+     "id": 137,
+     "meta": {
+      "type": "books.BookCategories"
+     },
+     "subject_name": "Matemáticas",
+     "subject_category": "Cálculo"
+    }
+   ],
+   "k12book_subjects": [],
+   "is_ap": false,
+   "remediation_status": "",
+   "description": "<p data-block-key=\"7bx1n\"><i>Cálculo</i> está diseñado para el curso típico de cálculo general de dos o tres semestres, e incorpora características innovadoras que refuerzan el aprendizaje. El libro guía a los estudiantes a través de los conceptos básicos del cálculo y los ayuda a comprender cómo se aplican a sus vidas y al mundo que los rodea. Debido a la naturaleza integral del material, ofrecemos el libro en tres volúmenes para mayor flexibilidad y eficiencia. El volumen 1 abarca las funciones, los límites, las derivadas y la integración.<br/></p><p data-block-key=\"ekdpg\">Tenga en cuenta que este título se publica bajo una licencia Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0), lo que significa que puede usarlo y adaptarlo libremente, pero no con fines comerciales. Los cambios que realice deberán compartirse con esta licencia.</p><p data-block-key=\"3p1pi\"></p><p data-block-key=\"cau7v\">Si se encuentra con una pantalla blanca mientras intenta acceder a su libro de texto de Openstax, nuestros desarrolladores sugieren que cierre todas las pestañas abiertas de <a href=\"http://openstax.org/\">Openstax.org</a> e intente recargar el libro.</p>",
+   "content_warning_text": null,
+   "require_login_message_text": null,
+   "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/calculo_volumen_1_cover_card_JYKrbmA.svg",
+   "cover_alt": null,
+   "title_image_url": "https://assets.openstax.org/oscms-prodcms/media/documents/calculo_volumen_1_title_jQ9y85n.svg",
+   "title_image_alt": null,
+   "cover_color": "yellow",
+   "book_cover_text_color": "dark_blue",
+   "reverse_gradient": false,
+   "book_student_resources": [],
+   "book_faculty_resources": [
+    {
+     "id": 3645,
+     "meta": {
+      "type": "books.BookFacultyResources"
+     },
+     "resource_heading": "Manual de soluciones para el instructor",
+     "resource_description": "<p data-block-key=\"bf6ct\">El <i>Manual de soluciones para el instructor</i> contiene las respuestas dirigidas al instructor para los problemas y ejercicios del libro de texto. Dado que muchos instructores utilizan estas preguntas en las tareas calificadas, le pedimos que no publique estas preguntas ni las respuestas en ningún sitio web abierto al público.</p>",
+     "resource_unlocked": false,
+     "resource_icon": null,
+     "link_external": "",
+     "link_page": null,
+     "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Manual_de_soluciones_para_el_instructor_Volumen_1.zip",
+     "link_document_title": "Manual de soluciones para el instructor Volumen 1",
+     "link_text": "Descargar",
+     "coming_soon_text": null,
+     "video_reference_number": null,
+     "remediation_status": "",
+     "updated": null,
+     "featured": false,
+     "k12": false,
+     "display_on_k12": false,
+     "print_link": null,
+     "resource_category": "answer guide",
+     "hidden": false
+    },
+    {
+     "id": 3755,
+     "meta": {
+      "type": "books.BookFacultyResources"
+     },
+     "resource_heading": "Personalización del libro",
+     "resource_description": "<p data-block-key=\"hbjoy\">OpenStax genera archivos .docx para cada sección de este libro de texto con el fin de ofrecer una manera fácil para los instructores que necesitan personalizar el contenido de OpenStax. Los archivos .docx se convierten automáticamente y pueden contener algunos errores de conversión. Estos archivos se facilitan a los instructores como un recurso útil, pero el sitio web de OpenStax es el método preferido por los estudiantes para acceder a nuestros libros. Una vez descargados estos archivos, dejarán de recibir actualizaciones de contenido por parte de OpenStax. Los archivos .docx se pueden usar en Microsoft Word, LibreOffice y OpenOffice, o los instructores los pueden cargar en Google Docs para usarlos allí, si así lo desean.</p>",
+     "resource_unlocked": false,
+     "resource_icon": null,
+     "link_external": "",
+     "link_page": null,
+     "link_document_url": "https://assets.openstax.org/oscms-prodcms/media/documents/calculo-volumen-1_Docx-Personalizacion_del_libro_Pevw7bH.zip",
+     "link_document_title": "cálculo-volumen-1_Docx-Personalización del libro",
+     "link_text": "Descargar",
+     "coming_soon_text": null,
+     "video_reference_number": null,
+     "remediation_status": "",
+     "updated": null,
+     "featured": false,
+     "k12": false,
+     "display_on_k12": false,
+     "print_link": null,
+     "resource_category": "docx files",
+     "hidden": false
+    }
+   ],
+   "publish_date": "2022-03-24",
+   "authors": [
+    {
+     "type": "author",
+     "value": {
+      "name": "Gilbert Strang",
+      "university": "Massachusetts Institute of Technology",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": true
+     },
+     "id": "9246e231-7e4b-441f-b65c-f5a7da98b1a7"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Edwin “Jed” Herman",
+      "university": "University of Wisconsin-Stevens Point",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": true
+     },
+     "id": "1c06e2ee-bc42-4ce1-a814-736c61c8964a"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Joseph Lakey",
+      "university": "New Mexico State University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "209407b4-f52f-4534-b36b-82bef18ace4b"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Elaine A. Terry",
+      "university": "Saint Joseph’s University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "56e67f20-5092-4e75-8ac3-7b9e35dabe5d"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Alfred K. Mulzet",
+      "university": "Florida State College at Jacksonville",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "fa4faaf5-8eac-4a9a-96a1-6df7c16b5962"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Sheri J. Boyd",
+      "university": "Rollins College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "b1d45845-1cb0-4627-b205-bbea12fdb93c"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Joyati Debnath",
+      "university": "Winona State University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "2744dee3-4a46-4429-a81b-2ff35298bdf9"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Michelle Merriweather",
+      "university": "Bronxville High School",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "6b7159c7-0950-4b24-841b-ad172447c238"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "David Smith",
+      "university": "University of the Virgin Islands",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "0e1a4b84-bc62-492f-8272-64d1fdb50b01"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Nicoleta Virginia Bila",
+      "university": "Fayetteville State University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "77f03fc6-969d-4775-8044-6bec96fb4327"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Valeree Falduto",
+      "university": "Palm Beach State College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "3ef56c59-6f75-4b46-85dc-a01f2d2c6241"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Kirsten R. Messer",
+      "university": "Colorado State University-Pueblo",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "5090a481-d4cc-403b-aa0d-568c36ab50e7"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "William Radulovich",
+      "university": "Formerly at Florida State College at Jacksonville",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "1dd71723-eea5-4171-b952-9169da18740e"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Erica M. Rutter",
+      "university": "Arizona State University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "7fcfcf03-8c22-40ef-8e5b-8fb0b8d91659"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "David Torain",
+      "university": "Hampton University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "95029daa-f99d-48cc-86ca-b91c2a7c4f0a"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Catherine Abbott",
+      "university": "Keuka College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "ae53ebdf-c7d1-4fd1-9472-f4da11ee4c84"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Julie Levandosky",
+      "university": "Framingham State University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "2c01dc98-c658-4c28-b87a-2e4ec4e01741"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "David McCune",
+      "university": "William Jewell College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "d400ad54-6cd4-4a1d-be82-7cd876b836fa"
+    }
+   ],
+   "print_isbn_13": "978-1-711494-92-0",
+   "print_softcover_isbn_13": null,
+   "digital_isbn_13": "978-1-951693-51-0",
+   "assignable_isbn_13": null,
+   "license_text": "CC BY NC SA",
+   "license_name": null,
+   "license_version": null,
+   "license_url": null,
+   "pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Calculo_volumen_1_-_WEB_vGHB4xK.pdf",
+   "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Calculo_volumen_1_-_WEB_vGHB4xK.pdf",
+   "free_stuff_instructor": [
+    {
+     "type": "content",
+     "value": {
+      "id": 15,
+      "heading": "<b> Libertad académica. </b> Sin trampa.",
+      "content": "<p> Acceda a recursos gratuitos integrados con su libro. <a href=\"https://accounts.openstax.org/signup\"> Regístrese </a> para obtener una cuenta para acceder al contenido bloqueado. </p>",
+      "content_logged_in": "Recursos gratuitos para instructores verificados como tú.",
+      "button_text": null,
+      "button_url": null
+     },
+     "id": "4a691cf5-dbb8-4ae8-8a82-fab66d59d481"
+    }
+   ],
+   "free_stuff_student": [
+    {
+     "type": "content",
+     "value": {
+      "id": 14,
+      "heading": "<b> Éxito académico. </b> Tienes esto.",
+      "content": "<p> Y tenemos recursos que lo ayudarán a dominar su curso. </p> <a",
+      "content_logged_in": "",
+      "button_text": null,
+      "button_url": null
+     },
+     "id": "bdc0d239-c0af-42be-bab1-7ec94ccc799e"
+    }
+   ],
+   "community_resource_heading": null,
+   "community_resource_logo_url": null,
+   "community_resource_url": "",
+   "community_resource_cta": null,
+   "community_resource_blurb": "",
+   "community_resource_feature_text": "",
+   "webinar_content": [],
+   "promote_snippet": [],
+   "webview_link": "https://cnx.org/contents/8635f0be-e734-4cd1-a10e-8063e5b863b6",
+   "webview_rex_link": "https://openstax.org/books/c%C3%A1lculo-volumen-1/pages/1-introduccion",
+   "rex_callout_title": "Recomendado",
+   "rex_callout_blurb": "<b> Nuevo </b> Resalta y agrega notas: ¡es 100% gratis!",
+   "bookshare_link": "",
+   "amazon_coming_soon": false,
+   "amazon_link": "https://he.kendallhunt.com/product/openstax-calculo-vol-1-softcover?utm_source=openstax&utm_medium=website&utm_campaign=book-page",
+   "audiobook_link": "",
+   "bookstore_coming_soon": false,
+   "bookstore_content": [],
+   "assignable_book": false,
+   "partner_list_label": "Technology partners",
+   "partner_page_link_text": "See more!",
+   "customization_form_heading": "Customization Form",
+   "customization_form_subheading": "Please select the modules (up to 10), that you want to customize with Google Docs.",
+   "customization_form_disclaimer": "<p data-block-key=\"ku9df\"><b>Disclaimer</b></p><p data-block-key=\"zgibl\">The following features and functionality are not available to teachers and students using Google Docs customized content:</p><ul><li data-block-key=\"9jg9y\"><b>Errata updates</b>. OpenStax webview is updated at least twice yearly. Customized Google Docs will not receive these content updates.</li><li data-block-key=\"3adf1\"><b>Access to study tools</b>. OpenStax webview has in-book search, highlighting, study guides, and more available for free. This functionality will not be available in Google Docs versions.</li><li data-block-key=\"2id1v\"><b>Formatting.</b> Print books and webview have a specific design and structure format developed for those platforms. These functionalities are not available in the Google Docs versions.</li></ul>",
+   "customization_form_next_steps": "<p data-block-key=\"hqrix\"><b>Next Steps</b></p><ol><li data-block-key=\"4gfoj\">Within two business days, you will receive an email for each module that you have requested access to customize.</li><li data-block-key=\"quzag\">The link provided in the email will be your own copy of the Google Doc that OpenStax generated for you.</li><li data-block-key=\"nq5x2\">Once you have accessessed the document you can make the changes you desire and share with your students. We recommend using the \"Publish to the Web\" functionality under the file menu for sharing with students.</li></ol>",
+   "videos": [],
+   "translations": [
+    {
+     "type": "translation",
+     "value": [
+      {
+       "locale": "en",
+       "slug": "calculus-volume-1"
+      }
+     ],
+     "id": "2216a6ab-6f38-4b03-a7ed-985b2bfc1250"
+    }
+   ],
+   "promote_image": {
+    "id": 1413,
+    "meta": {
+     "width": 975,
+     "height": 731,
+     "type": "wagtailimages.Image",
+     "detail_url": "https://openstax.org/apps/cms/api/v2/images/1413/",
+     "download_url": "https://assets.openstax.org/oscms-prodcms/media/original_images/1_4zq7lvM.jpg"
+    },
+    "title": "1"
+   },
+   "last_updated_pdf": null,
+   "featured_resources_header": null,
+   "support_statement": "With philanthropic support, this book is used in <span id='adoption_number'></span> classrooms, saving students <span id='savings'></span> dollars this school year. <a href='/impact'>Learn more about our impact</a> and how you can help.",
+   "adoptions": null,
+   "savings": 2301
+  }
+ ]
+}

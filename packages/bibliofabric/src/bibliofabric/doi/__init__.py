@@ -1,5 +1,6 @@
 """bibliofabric.doi: Python interface for the DOI System proxy at doi.org."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import DoiClient
 from ._sync.client import DoiSyncClient
 from .config import DoiSettings

@@ -17,6 +17,7 @@ twin; both client variants import the same class.
 from typing import Any
 
 from bibliofabric.exceptions import APIError
+from bibliofabric.unwrap import require_list
 
 
 def _error_message(body: dict[str, Any]) -> str | None:
@@ -45,11 +46,13 @@ class HalUnwrapper:
         return {}
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the documents of ``response.docs``, in order."""
-        records = self._response(body).get("docs")
-        if isinstance(records, list):
-            return [record for record in records if isinstance(record, dict)]
-        return []
+        """Return the documents of ``response.docs``, in order.
+
+        A HAL search answer always carries ``response.docs``, even when it
+        is empty; a body without the key is a malformed answer and raises
+        :class:`APIError` instead of reading as an empty page.
+        """
+        return require_list(self._response(body), "HAL", "docs")
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the first document of the response, or ``{}`` when empty."""

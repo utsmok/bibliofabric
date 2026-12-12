@@ -18,6 +18,7 @@ from typing import Any
 import httpx
 
 from bibliofabric.exceptions import APIError, NotFoundError, RateLimitError
+from bibliofabric.unwrap import require_list
 
 
 class WikidataUnwrapper:
@@ -52,12 +53,18 @@ class WikidataUnwrapper:
         request: httpx.Request | None = None,
         response: httpx.Response | None = None,
     ) -> list[dict[str, Any]]:
-        """Return the ``search`` records of a ``wbsearchentities`` response."""
+        """Return the ``search`` records of a ``wbsearchentities`` response.
+
+        A ``wbsearchentities`` answer always carries ``search``, even when
+        it is empty; a body with ``searchinfo`` but no ``search`` list is
+        a malformed answer and raises :class:`APIError`. Bodies of the
+        other Action API verbs (``entities``, ``claims``) carry no
+        ``searchinfo``, read no results here, and return ``[]``.
+        """
         self._raise_errors(body, request=request, response=response)
-        results = body.get("search") if isinstance(body, dict) else None
-        if not isinstance(results, list):
-            return []
-        return [item for item in results if isinstance(item, dict)]
+        if isinstance(body, dict) and "searchinfo" in body:
+            return require_list(body, "Wikidata", "search")
+        return []
 
     def item(
         self,

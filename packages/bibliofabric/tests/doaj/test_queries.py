@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric import ConfigurationError
+from bibliofabric import APIError, ConfigurationError
 from bibliofabric.doaj import doi_query, issn_query
 from bibliofabric.doaj.unwrapper import DoajUnwrapper
 
@@ -70,9 +70,14 @@ def test_unwrapper_reads_results_total_and_meta():
 
 def test_unwrapper_handles_missing_and_broken_envelopes():
     unwrapper = DoajUnwrapper()
-    assert unwrapper.results({}) == []
-    assert unwrapper.results([]) == []
-    assert unwrapper.results({"results": ["not-a-dict", {"id": "a"}]}) == [{"id": "a"}]
+    with pytest.raises(APIError):
+        unwrapper.results({})
+    with pytest.raises(APIError):
+        unwrapper.results([])
+    assert unwrapper.results({"results": ["not-a-dict", {"id": "a"}]}) == [
+        "not-a-dict",
+        {"id": "a"},
+    ]
     assert unwrapper.total({}) is None
     assert unwrapper.item({"id": "a"}) == {"id": "a"}
     assert unwrapper.next_cursor(envelope([])) is None

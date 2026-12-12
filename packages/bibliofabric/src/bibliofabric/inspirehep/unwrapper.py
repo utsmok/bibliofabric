@@ -8,18 +8,20 @@ pages by page number only, so ``next_cursor`` is always ``None``.
 from typing import Any
 
 from bibliofabric.exceptions import APIError
+from bibliofabric.unwrap import require_list
 
 
 class InspireHepUnwrapper:
     """Extracts results, totals, and metadata from INSPIRE JSON."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the ``hits.hits`` records that are objects, in order."""
-        hits = body.get("hits") if isinstance(body, dict) else None
-        records = hits.get("hits") if isinstance(hits, dict) else None
-        if not isinstance(records, list):
-            return []
-        return [record for record in records if isinstance(record, dict)]
+        """Return the ``hits.hits`` records that are objects, in order.
+
+        An INSPIRE search answer always carries ``hits.hits``, even when
+        it is empty; a body without the key is a malformed answer and
+        raises :class:`APIError` instead of reading as an empty page.
+        """
+        return require_list(body, "INSPIRE-HEP", "hits", "hits")
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the record itself; INSPIRE single routes are unwrapped.

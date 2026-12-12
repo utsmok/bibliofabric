@@ -15,6 +15,7 @@ from bibliofabric import BaseApiClient, Resource
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.ids import normalize_doi
 from bibliofabric.paging import QueryDialect
+from bibliofabric.unwrap import require_list
 
 BASE_URL = "https://fake.test/api"
 
@@ -29,7 +30,7 @@ class FakeUnwrapper:
     """Unwraps the fake flat envelope; single-item bodies are the record itself."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        return body.get("results", [])
+        return require_list(body, "the fake API", "results")
 
     def item(self, body: Any) -> dict[str, Any]:
         return body

@@ -9,17 +9,20 @@ top-level ``highlighting`` object keyed by the internal record id.
 
 from typing import Any
 
+from bibliofabric.unwrap import require_list
+
 
 class NasAdsUnwrapper:
     """Read records, totals, cursors, and metadata out of a Solr envelope."""
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the records of the ``response.docs`` array, in order."""
-        response = self._response(body)
-        docs = response.get("docs")
-        if not isinstance(docs, list):
-            return []
-        return [item for item in docs if isinstance(item, dict)]
+        """Return the records of the ``response.docs`` array, in order.
+
+        A NASA ADS search answer always carries ``response.docs``, even
+        when it is empty; a body without the key is a malformed answer and
+        raises :class:`APIError` instead of reading as an empty page.
+        """
+        return require_list(body, "NASA ADS", "response", "docs")
 
     def item(self, body: Any) -> dict[str, Any]:
         """Return the first record of the ``response.docs`` array, or ``{}``.

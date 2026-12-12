@@ -394,3 +394,75 @@ this page.
 | Script | What it prints | Credentials |
 |---|---|---|
 | `agreements.py` | The index rows with their relationship groups, and one agreement sheet with its journal and institution counts; `--sheet ESAC_ID` pins the agreement, `--land DIR` lands index and sheet before parsing | None |
+
+## Open Textbook Library
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A filtered textbook search, one textbook record with its reviews and formats, the subject directory, and a MARC record | None |
+| `sync_quickstart.py` | The same calls through the sync client | None |
+
+## iCite
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | One publication with its citation metrics, and a batch fetch by PMID | None |
+| `sync_quickstart.py` | The same lookups with `ICiteSyncClient` | None |
+
+## DOAB
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A book search, one book by handle, and the same calls through the sync client; the REST gate answers 403 from datacenter addresses | None |
+| `oaipmh.py` | A bounded OAI-PMH harvest with the `xoai` prefix and `DoabWork.from_oai()` conversion | None |
+
+## OAPEN Library
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A book search, one book by handle, and the same calls through the sync client; the REST gate answers 403 from datacenter addresses | None |
+| `oaipmh.py` | A bounded OAI-PMH harvest with the `xoai` prefix and `OapenWork.from_oai()` conversion | None |
+
+## OpenStax
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A book search with filters and field selection, one book by id, a slug lookup, and an exported record | None |
+| `sync_quickstart.py` | The same calls through the sync client | None |
+
+## PubTator 3
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A publication search, BioC annotations for one PMID, entity autocomplete, and typed relations | None |
+
+## NSSD
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A coded search page, a count, a bounded iteration, and one record's landing page and authors | None |
+| `sync_quickstart.py` | The same calls through the sync client | None |
+
+## Yiigle
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The search words the client sends, a search page, the document-type facets, and one article's landing page and DOI | None |
+| `sync_quickstart.py` | The same calls through the sync client | None |
+
+## Wanfang
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A PQ search page with its five most-cited records, a count, and one document's details | `WANFANG_API_KEY` |
+| `sync_quickstart.py` | The same calls through the sync client | `WANFANG_API_KEY` |
+
+## Reference checking
+
+The reference checker drives three clients at once, so its script lives in
+its own directory. The details are in the
+[reference checking](../bibliofabric/references.md) guide.
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The status and label of three references (a citation string, a bare DOI, and one with a wrong year), and a BibTeX entry with its disputes | None |

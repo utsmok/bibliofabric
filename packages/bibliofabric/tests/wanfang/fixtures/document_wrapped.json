@@ -1,0 +1,107 @@
+{
+ "resource_type": "Periodical",
+ "fields": {
+  "Id": {
+   "stringValue": "dbch202004054"
+  },
+  "Type": {
+   "stringValue": "Periodical"
+  },
+  "Title": {
+   "listValue": {
+    "values": [
+     {
+      "stringValue": "数字治理与乡村治理的融合路径"
+     }
+    ]
+   }
+  },
+  "Creator": {
+   "listValue": {
+    "values": [
+     {
+      "stringValue": "张三"
+     },
+     {
+      "stringValue": "zhang san"
+     },
+     {
+      "stringValue": "李四"
+     },
+     {
+      "stringValue": "li si"
+     }
+    ]
+   }
+  },
+  "Abstract": {
+   "stringValue": "本文研究数字治理。 investments in rural digital governance."
+  },
+  "Keywords": {
+   "listValue": {
+    "values": [
+     {
+      "stringValue": "数字治理"
+     },
+     {
+      "stringValue": "乡村治理"
+     }
+    ]
+   }
+  },
+  "PublishYear": {
+   "numberValue": 2022
+  },
+  "PeriodicalTitle": {
+   "stringValue": "情报杂志"
+  },
+  "MeetingTitle": {
+   "stringValue": null
+  },
+  "OriginalOrganization": {
+   "stringValue": null
+  },
+  "Degree": {
+   "stringValue": null
+  },
+  "DOI": {
+   "stringValue": "10.3969/j.issn.1002-1965.2022.04.009"
+  },
+  "ISSN": {
+   "stringValue": "1002-1965"
+  },
+  "Volum": {
+   "stringValue": "40"
+  },
+  "Issue": {
+   "stringValue": "04"
+  },
+  "Page": {
+   "stringValue": "18-25"
+  },
+  "CitedCount": {
+   "numberValue": 37
+  },
+  "CorePeriodical": {
+   "listValue": {
+    "values": [
+     {
+      "stringValue": "CSSCI"
+     }
+    ]
+   }
+  },
+  "Language": {
+   "stringValue": "chi"
+  },
+  "IsOA": {
+   "boolValue": true
+  },
+  "Fund": {
+   "stringValue": "国家社会科学基金(20BTQ033)"
+  },
+  "PublishDate": {
+   "stringValue": "2022-04-10"
+  }
+ }
+}

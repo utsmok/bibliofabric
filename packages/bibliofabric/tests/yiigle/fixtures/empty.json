@@ -1,0 +1,11 @@
+{
+ "code": 200,
+ "message": "操作成功",
+ "data": {
+  "result": {
+   "searchTotal": 0,
+   "infos": [],
+   "aggregations": {}
+  }
+ }
+}

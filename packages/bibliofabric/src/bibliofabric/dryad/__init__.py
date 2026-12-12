@@ -1,5 +1,6 @@
 """bibliofabric.dryad: Python interface for the Dryad API v2."""
 
+from . import export as _export  # registers as_record adapters
 from ._async.client import DryadClient
 from ._async.datasets import DatasetsResource
 from ._async.files import FilesResource
