@@ -86,6 +86,42 @@ class PapersResource(SemanticScholarResource[Paper]):
         return normalize_paper_id(strip_site_url(value))
 
     @override
+    def _record_keys(self, entity: Paper, field: str) -> list[str]:
+        """Key a paper by every requestable id its ``externalIds`` carry.
+
+        ``/paper/batch`` accepts ``DOI:``, ``PMID:``, ``PMCID:``, ``ARXIV:``,
+        ``CorpusId:``, and ``MAG:`` ids, but answers records whose only
+        always-present key is ``paperId``, so keying by ``paper_id`` alone
+        dropped every record the caller addressed by another id form (issue
+        #28). DOIs match case-insensitively, so both spellings are yielded.
+        """
+        if field not in ("id", self.id_field):
+            return super()._record_keys(entity, field)
+        keys: list[str] = []
+        if entity.paper_id is not None:
+            keys.append(self._normalize_id(str(entity.paper_id)))
+        external = entity.external_ids
+        if external is not None:
+            if external.doi:
+                keys.append(f"DOI:{external.doi}")
+                keys.append(f"DOI:{external.doi.lower()}")
+            if external.pubmed:
+                keys.append(f"PMID:{external.pubmed}")
+            if external.pubmed_central:
+                keys.append(f"PMCID:{external.pubmed_central}")
+            if external.arxiv:
+                keys.append(f"ARXIV:{external.arxiv}")
+            if external.corpus_id is not None:
+                keys.append(f"CorpusId:{external.corpus_id}")
+            if external.mag:
+                keys.append(f"MAG:{external.mag}")
+        if not keys:
+            # Keep the base's contract: a record that carries no value for
+            # the batch field is a subclass bug, not a data condition.
+            super()._record_keys(entity, self.id_field)
+        return keys
+
+    @override
     def _search_path(self, query: str | None) -> str:
         """Return ``paper/search``; the query always travels on the search route."""
         return "paper/search"

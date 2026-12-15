@@ -437,6 +437,46 @@ async def test_first_rejects_a_cursor(client):
         await client.papers.first(query="x", cursor="TOK")
 
 
+async def test_batch_get_keys_by_every_external_id_form(client, httpx_mock):
+    """A DOI-keyed batch keys each record under the ids it was asked for.
+
+    Recorded live answer (2026-12-15) for a ``/paper/batch`` call keyed by
+    DOIs and an arXiv id; the records carry ``paperId`` only, which the
+    pre-#28 keying discarded wholesale.
+    """
+    records = load_fixture("paper_batch_by_doi.json")
+    httpx_mock.add_response(json=records)
+    results = await client.papers.batch_get(
+        [
+            "DOI:10.1038/nature12373",
+            "DOI:10.1145/3292500.3330919",
+            "ARXIV:2101.00111",
+        ]
+    )
+    assert set(results) == {
+        "DOI:10.1038/nature12373",
+        "DOI:10.1145/3292500.3330919",
+        "ARXIV:2101.00111",
+    }
+    assert results["DOI:10.1038/nature12373"].external_ids.pubmed == "23903748"
+
+
+async def test_batch_get_matches_dois_case_insensitively(client, httpx_mock):
+    httpx_mock.add_response(
+        json=[paper("p1", externalIds={"DOI": "10.1038/Nature12373"})]
+    )
+    results = await client.papers.batch_get(["DOI:10.1038/nature12373"])
+    assert set(results) == {"DOI:10.1038/nature12373"}
+
+
+async def test_batch_get_keys_by_corpus_id_and_mag(client, httpx_mock):
+    httpx_mock.add_response(
+        json=[paper("p1", externalIds={"CorpusId": 4314121, "MAG": "2159974629"})]
+    )
+    results = await client.papers.batch_get(["CorpusId:4314121", "MAG:2159974629"])
+    assert set(results) == {"CorpusId:4314121", "MAG:2159974629"}
+
+
 async def test_batch_get_posts_ids_and_drops_nulls(client, httpx_mock):
     httpx_mock.add_response(json=[paper("ARXIV:2106.15928"), None, None])
     results = await client.papers.batch_get(
