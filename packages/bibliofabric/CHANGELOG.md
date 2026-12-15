@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.1] - 2026-12-15
+
+### Fixed
+
+- The response cache no longer breaks on compressed responses. It stores
+  the decoded body, but it kept the `Content-Encoding`, `Content-Length`,
+  and `Transfer-Encoding` headers, so a replayed gzip response failed
+  with `httpx.DecodingError`. The cache now drops those headers when it
+  stores a response and when it replays one, so entries written by 0.19.0
+  replay correctly too.
+
 ## [0.19.0] - 2026-12-15
 
 ### Added
