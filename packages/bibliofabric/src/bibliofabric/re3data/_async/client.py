@@ -8,6 +8,7 @@ from xml.etree import ElementTree
 import httpx
 
 from bibliofabric import BaseApiClient, decode_xml
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import APIError
 
@@ -34,6 +35,7 @@ class Re3dataClient(BaseApiClient):
         *,
         base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
         mailto: str | None = None,
     ) -> None:
         """Build the client.
@@ -43,6 +45,8 @@ class Re3dataClient(BaseApiClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
             mailto: Contact address for the ``User-Agent``; overrides the
                 ``mailto`` value of ``settings``.
         """
@@ -52,6 +56,7 @@ class Re3dataClient(BaseApiClient):
             settings=resolved,
             unwrapper=Re3dataUnwrapper(),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

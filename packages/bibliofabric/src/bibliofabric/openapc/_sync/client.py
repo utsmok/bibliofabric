@@ -7,6 +7,7 @@ from typing import Self
 
 import httpx
 
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.zenodo import ZenodoSyncClient
 
@@ -36,6 +37,7 @@ class OpenapcSyncClient:
         zenodo: ZenodoSyncClient | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
         mailto: str | None = None,
     ) -> None:
         """Build the client.
@@ -51,6 +53,9 @@ class OpenapcSyncClient:
                 the built Zenodo client (caller retains ownership and is
                 responsible for closing it); ignored with an injected
                 ``zenodo`` client.
+            cache: Optional ``ResponseCache`` for the built Zenodo client (a
+                passed cache stays caller-owned); ignored with an injected
+                ``zenodo`` client.
             mailto: Contact address for the ``User-Agent``; overrides the
                 ``mailto`` value of ``settings``.
         """
@@ -63,6 +68,7 @@ class OpenapcSyncClient:
                 self._settings,
                 base_url=base_url,
                 http_client=http_client,
+                cache=cache,
                 mailto=mailto,
             )
         )

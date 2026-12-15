@@ -8,6 +8,7 @@ import httpx
 
 from bibliofabric import BaseApiClient
 from bibliofabric.auth import NoAuth, QueryParameterAuth
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import PubmedSettings, pubmed_settings_of
@@ -42,6 +43,7 @@ class PubmedClient(BaseApiClient):
         *,
         base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
         api_key: str | None = None,
         tool: str | None = None,
         email: str | None = None,
@@ -53,6 +55,8 @@ class PubmedClient(BaseApiClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
             api_key: NCBI API key; overrides ``PUBMED_API_KEY``.
             tool: Value of the ``tool`` contact parameter; overrides
                 ``PUBMED_TOOL``.
@@ -73,6 +77,7 @@ class PubmedClient(BaseApiClient):
             unwrapper=PubmedUnwrapper(),
             auth=(QueryParameterAuth("api_key", key) if key else NoAuth()),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

@@ -70,6 +70,8 @@ PLUMBING_METHODS: frozenset[str] = frozenset(
         "close",
         "add_response_listener",
         "remove_response_listener",
+        "add_cache_hit_listener",
+        "remove_cache_hit_listener",
         "__enter__",
         "__exit__",
     }
@@ -336,6 +338,7 @@ class BaseApiSyncClient:
                 max_quota_wait=settings.max_quota_wait,
             )
         self._response_listeners: list[Callable[[httpx.Response], None]] = []
+        self._cache_hit_listeners: list[Callable[[httpx.Request], None]] = []
         self._cache: ResponseCache | None = cache
         self._owns_cache = False
         if self._cache is None and settings.cache_enabled:
@@ -512,6 +515,51 @@ class BaseApiSyncClient:
         Raises ``ValueError`` when the listener is not registered.
         """
         self._response_listeners.remove(listener)
+
+    def add_cache_hit_listener(self, listener: Callable[[httpx.Request], None]) -> None:
+        """Call ``listener`` once per request answered from a fresh cache entry.
+
+        The listener receives the request the client would have sent, with
+        its URL and headers sanitized the same way the logs redact them, so
+        a query-parameter API key or an ``Authorization`` header never
+        reaches the listener. Nothing is sent for such a request; the hook
+        exists to observe cache hits (for example to count them or to keep
+        hit metrics without wrapping the cache). A stale entry that gets
+        revalidated does send a request, and its real response reaches
+        :meth:`add_response_listener` listeners instead. Remove a listener
+        with :meth:`remove_cache_hit_listener`; closing the client with
+        :meth:`aclose` clears the list.
+        """
+        self._cache_hit_listeners.append(listener)
+
+    def remove_cache_hit_listener(
+        self, listener: Callable[[httpx.Request], None]
+    ) -> None:
+        """Remove a listener added with :meth:`add_cache_hit_listener`.
+
+        Raises ``ValueError`` when the listener is not registered.
+        """
+        self._cache_hit_listeners.remove(listener)
+
+    def _notify_cache_hit_listeners(self, request: httpx.Request) -> None:
+        """Call every cache-hit listener with a sanitized request copy.
+
+        The copy is built only when a listener is registered. A listener
+        failure is wrapped in ``_ListenerFailure`` like a response-listener
+        failure, so the retry policy never treats it as a transport fault.
+        """
+        if not self._cache_hit_listeners:
+            return
+        sanitized = httpx.Request(
+            request.method,
+            self._sanitize_url(str(request.url)),
+            headers=self._sanitize_headers(request.headers),
+        )
+        for listener in tuple(self._cache_hit_listeners):
+            try:
+                listener(sanitized)
+            except BaseException as exc:
+                raise _ListenerFailure(exc) from exc
 
     def _notify_listeners(self, response: httpx.Response) -> None:
         """Call every response listener, isolating a listener failure.
@@ -1048,6 +1096,7 @@ class BaseApiSyncClient:
                     logger.debug(
                         "Cache hit (fresh) for %s", self._sanitize_url(entry.url)
                     )
+                    self._notify_cache_hit_listeners(request)
                     return self._response_from_cache(entry, request)
                 if entry.etag is not None or entry.last_modified is not None:
                     revalidate = entry
@@ -1278,11 +1327,11 @@ class BaseApiSyncClient:
     def close(self) -> None:
         """Close the HTTP client when owned, and the auth strategy's resources.
 
-        Also drops every response listener: a closed client sends nothing,
-        so registered listeners have nothing left to observe and holding
-        them would leak their closures. A cache the client built itself
-        from ``cache_enabled`` is closed too; a cache instance passed to
-        the constructor stays owned by the caller.
+        Also drops every response and cache-hit listener: a closed client
+        sends nothing, so registered listeners have nothing left to observe
+        and holding them would leak their closures. A cache the client built
+        itself from ``cache_enabled`` is closed too; a cache instance passed
+        to the constructor stays owned by the caller.
         """
         try:
             if self._should_close_client and not self._http_client.is_closed:
@@ -1290,6 +1339,7 @@ class BaseApiSyncClient:
         finally:
             self._auth.close()
             self._response_listeners.clear()
+            self._cache_hit_listeners.clear()
             if self._owns_cache and isinstance(self._cache, SqliteCache):
                 self._cache.close()
                 self._cache = None

@@ -118,6 +118,16 @@ the cached body is still current, a `200` when it changed. The caller
 receives the cached `200` in the `304` case, while the listener saw the
 `304`. The `add_response_listener` docstring documents the same behavior.
 
+To observe fresh cache hits themselves, call
+`client.add_cache_hit_listener(listener)`. The listener receives one
+sanitized `httpx.Request` copy per fresh hit: the request the client would
+have sent, with credential query parameters and headers redacted the same
+way the debug logs redact them. Revalidations and cache misses send nothing
+to these listeners; the response listeners above cover those. A listener
+exception propagates as itself and never triggers a retry.
+`client.remove_cache_hit_listener(listener)` detaches a listener, and
+`aclose()` clears the listener list.
+
 ## What is not cached
 
 - Non-`GET` methods, including read-only `POST` batch APIs.

@@ -8,6 +8,7 @@ import httpx
 
 from bibliofabric import BaseApiClient
 from bibliofabric._async.oai import OaiPmhResource
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import ArxivSettings
@@ -34,11 +35,13 @@ class _ArxivOaiClient(BaseApiClient):
         *,
         limiter: object | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         super().__init__(
             base_url=ARXIV_OAI_BASE_URL,
             settings=resolve_settings(settings, ArxivSettings),
             http_client=http_client,
+            cache=cache,
         )
         if limiter is not None:
             self._limiter = limiter
@@ -62,6 +65,7 @@ class ArxivClient(BaseApiClient):
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -72,6 +76,8 @@ class ArxivClient(BaseApiClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, ArxivSettings, mailto=mailto)
         self._own_settings = resolved
@@ -80,6 +86,7 @@ class ArxivClient(BaseApiClient):
             settings=resolved,
             unwrapper=ArxivUnwrapper(),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 
@@ -100,7 +107,9 @@ class ArxivClient(BaseApiClient):
     @cached_property
     def _oai_client(self) -> _ArxivOaiClient:
         """The second-host OAI-PMH client, sharing settings and limiter."""
-        return _ArxivOaiClient(settings=self._own_settings, limiter=self._limiter)
+        return _ArxivOaiClient(
+            settings=self._own_settings, limiter=self._limiter, cache=self._cache
+        )
 
     @cached_property
     def oai(self) -> OaiPmhResource:

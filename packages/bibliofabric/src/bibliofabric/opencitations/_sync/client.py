@@ -7,6 +7,7 @@ from functools import cached_property
 import httpx
 
 from bibliofabric import BaseApiSyncClient
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import OpenCitationsSettings
@@ -37,6 +38,7 @@ class OpenCitationsSyncClient(BaseApiSyncClient):
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -47,12 +49,15 @@ class OpenCitationsSyncClient(BaseApiSyncClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, OpenCitationsSettings, mailto=mailto)
         super().__init__(
             base_url=base_url or OPENCITATIONS_API_BASE_URL,
             settings=resolved,
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

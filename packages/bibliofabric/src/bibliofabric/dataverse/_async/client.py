@@ -7,6 +7,7 @@ import httpx
 
 from bibliofabric import BaseApiClient
 from bibliofabric.auth import HeaderAuth, NoAuth
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import DataverseSettings
@@ -49,6 +50,7 @@ class DataverseClient(BaseApiClient):
         base_url: str | None = None,
         mailto: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -65,6 +67,8 @@ class DataverseClient(BaseApiClient):
             http_client: Optional pre-configured ``httpx.AsyncClient``
                 (caller retains ownership and is responsible for closing
                 it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(
             settings, DataverseSettings, base_url=base_url, mailto=mailto
@@ -81,6 +85,7 @@ class DataverseClient(BaseApiClient):
             unwrapper=DataverseUnwrapper(),
             auth=HeaderAuth(DATAVERSE_KEY_HEADER, key) if key else NoAuth(),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

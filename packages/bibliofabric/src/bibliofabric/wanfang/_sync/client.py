@@ -8,6 +8,7 @@ import httpx
 
 from bibliofabric import BaseApiSyncClient, HeaderAuth
 from bibliofabric.auth import AuthStrategy
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import WanfangSettings
@@ -49,6 +50,7 @@ class WanfangSyncClient(BaseApiSyncClient):
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -63,6 +65,8 @@ class WanfangSyncClient(BaseApiSyncClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(
             settings, WanfangSettings, api_key=api_key, mailto=mailto
@@ -80,6 +84,7 @@ class WanfangSyncClient(BaseApiSyncClient):
             unwrapper=WanfangUnwrapper(),
             auth=auth_strategy or HeaderAuth("X-App-Key", raw),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

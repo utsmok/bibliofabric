@@ -8,6 +8,7 @@ from typing import override
 import httpx
 
 from bibliofabric import BaseApiSyncClient
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import OpenLibrarySettings
@@ -44,6 +45,7 @@ class OpenLibrarySyncClient(BaseApiSyncClient):
         base_url: str | None = None,
         covers_base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -55,6 +57,8 @@ class OpenLibrarySyncClient(BaseApiSyncClient):
             covers_base_url: Covers service base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, OpenLibrarySettings, mailto=mailto)
         super().__init__(
@@ -62,6 +66,7 @@ class OpenLibrarySyncClient(BaseApiSyncClient):
             settings=resolved,
             unwrapper=OpenLibraryUnwrapper(),
             http_client=http_client,
+            cache=cache,
         )
         self._covers_base_url = covers_base_url or COVERS_BASE_URL
         logger.debug("%s initialized.", type(self).__name__)

@@ -8,6 +8,7 @@ from typing import Any, override
 import httpx
 
 from bibliofabric import BaseApiClient
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.filters import serialize_filter_params
@@ -53,6 +54,7 @@ class GleifClient(BaseApiClient):
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -63,6 +65,8 @@ class GleifClient(BaseApiClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, GleifSettings, mailto=mailto)
         super().__init__(
@@ -70,6 +74,7 @@ class GleifClient(BaseApiClient):
             settings=resolved,
             unwrapper=GleifUnwrapper(),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

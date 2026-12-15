@@ -9,6 +9,7 @@ from pydantic import SecretStr
 
 from bibliofabric import BaseApiSyncClient
 from bibliofabric.auth import HeaderAuth, NoAuth
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import OpenPolicyFinderSettings
@@ -48,6 +49,7 @@ class OpenPolicyFinderSyncClient(BaseApiSyncClient):
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -60,6 +62,8 @@ class OpenPolicyFinderSyncClient(BaseApiSyncClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, OpenPolicyFinderSettings, mailto=mailto)
         raw_key = resolved.api_key if api_key is None else api_key
@@ -74,6 +78,7 @@ class OpenPolicyFinderSyncClient(BaseApiSyncClient):
             unwrapper=OpenPolicyFinderUnwrapper(),
             auth=HeaderAuth("x-api-key", key) if key else NoAuth(),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

@@ -7,6 +7,7 @@ from functools import cached_property
 import httpx
 
 from bibliofabric import BaseApiSyncClient
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import IssnSettings
@@ -34,6 +35,7 @@ class IssnSyncClient(BaseApiSyncClient):
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -44,6 +46,8 @@ class IssnSyncClient(BaseApiSyncClient):
             base_url: Base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, IssnSettings, mailto=mailto)
         super().__init__(
@@ -51,6 +55,7 @@ class IssnSyncClient(BaseApiSyncClient):
             settings=resolved,
             unwrapper=IssnUnwrapper(),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

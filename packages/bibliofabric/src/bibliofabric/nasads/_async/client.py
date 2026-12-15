@@ -13,6 +13,7 @@ from pydantic import SecretStr
 
 from bibliofabric import BaseApiClient
 from bibliofabric.auth import AuthStrategy, StaticTokenAuth
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import ConfigurationError
 
@@ -84,6 +85,7 @@ class NasAdsClient(BaseApiClient):
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -96,6 +98,8 @@ class NasAdsClient(BaseApiClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, NasAdsSettings, mailto=mailto)
         super().__init__(
@@ -104,6 +108,7 @@ class NasAdsClient(BaseApiClient):
             unwrapper=NasAdsUnwrapper(),
             auth=_resolve_auth(resolved, token, auth_strategy),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

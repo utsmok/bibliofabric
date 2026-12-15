@@ -13,6 +13,7 @@ from pydantic import SecretStr
 
 from bibliofabric import BaseApiClient
 from bibliofabric.auth import AuthStrategy, NoAuth, StaticTokenAuth
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import CORE_API_BASE_URL, CoreSettings
@@ -52,6 +53,7 @@ class CoreClient(BaseApiClient):
         base_url: str | None = None,
         auth_strategy: AuthStrategy | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -64,6 +66,8 @@ class CoreClient(BaseApiClient):
                 ``api_key``.
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, CoreSettings, api_key=api_key)
         super().__init__(
@@ -72,6 +76,7 @@ class CoreClient(BaseApiClient):
             unwrapper=CoreUnwrapper(),
             auth=auth_strategy or _resolve_auth(resolved.api_key),
             http_client=http_client,
+            cache=cache,
         )
         self._dialect = CORE_DIALECT
         logger.debug("%s initialized.", type(self).__name__)

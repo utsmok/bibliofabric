@@ -15,6 +15,7 @@ from bibliofabric.auth import (
     NoAuth,
     RefreshTokenAuth,
 )
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import ConfigurationError
 
@@ -101,14 +102,16 @@ class OpenAireSyncClient(BaseApiSyncClient):
         client_secret: str | None = None,
         refresh_token: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client from settings, resolving credentials immediately.
 
         ``settings`` defaults to a fresh :class:`OpenAireSettings`, which
         reads ``OPENAIRE_*`` environment variables and ``.env``. Keyword
         overrides (``base_url``, ``scholix_base_url``, ``mailto``,
-        ``client_id``, ``client_secret``, ``refresh_token``) take precedence
-        over ``settings``. Pass ``auth_strategy`` for a custom auth strategy.
+        ``client_id``, ``client_secret``, ``refresh_token``, ``cache``) take
+        precedence over ``settings``. Pass ``auth_strategy`` for a custom
+        auth strategy.
         """
         resolved = resolve_settings(
             settings,
@@ -127,6 +130,7 @@ class OpenAireSyncClient(BaseApiSyncClient):
             unwrapper=OpenAireUnwrapper(),
             auth=strategy,
             http_client=http_client,
+            cache=cache,
         )
         self._scholix_api = BaseApiSyncClient(
             base_url=resolved.scholix_base_url,
@@ -137,6 +141,7 @@ class OpenAireSyncClient(BaseApiSyncClient):
             ),
             unwrapper=ScholixUnwrapper(),
             auth=strategy,
+            cache=cache,
         )
         auth_label = (
             "anonymous" if isinstance(strategy, NoAuth) else type(strategy).__name__

@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 
 from bibliofabric import BaseApiSyncClient
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import ViafSettings
@@ -35,6 +36,7 @@ class ViafSyncClient(BaseApiSyncClient):
         *,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
         mailto: str | None = None,
     ) -> None:
         """Build the client.
@@ -44,6 +46,8 @@ class ViafSyncClient(BaseApiSyncClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
             mailto: Contact address appended to the ``User-Agent``; an
                 explicit value overrides the settings ``mailto``.
         """
@@ -53,6 +57,7 @@ class ViafSyncClient(BaseApiSyncClient):
             settings=resolved,
             unwrapper=_NullUnwrapper(),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

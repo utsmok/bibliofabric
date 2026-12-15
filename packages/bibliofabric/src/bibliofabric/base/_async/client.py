@@ -7,6 +7,7 @@ import httpx
 
 from bibliofabric import BaseApiClient, NoAuth, QueryParameterAuth, decode_xml
 from bibliofabric.auth import AuthStrategy
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import BaseSettings
@@ -36,6 +37,7 @@ class BaseClient(BaseApiClient):
         *,
         base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
         api_key: str | None = None,
         mailto: str | None = None,
         auth_strategy: AuthStrategy | None = None,
@@ -47,6 +49,8 @@ class BaseClient(BaseApiClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
             api_key: The ``apikey`` parameter value; an explicit value wins
                 over the settings ``api_key``.
             mailto: Contact address appended to the ``User-Agent``; an
@@ -71,6 +75,7 @@ class BaseClient(BaseApiClient):
             unwrapper=BaseUnwrapper(),
             auth=auth,
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

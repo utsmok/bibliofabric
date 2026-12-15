@@ -7,6 +7,7 @@ from functools import cached_property
 import httpx
 
 from bibliofabric import BaseApiSyncClient
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import OpenTextbookLibrarySettings
@@ -35,6 +36,7 @@ class OpenTextbookLibrarySyncClient(BaseApiSyncClient):
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -45,6 +47,8 @@ class OpenTextbookLibrarySyncClient(BaseApiSyncClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(
             settings, OpenTextbookLibrarySettings, mailto=mailto
@@ -54,6 +58,7 @@ class OpenTextbookLibrarySyncClient(BaseApiSyncClient):
             settings=resolved,
             unwrapper=OtlUnwrapper(),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

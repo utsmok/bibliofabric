@@ -333,6 +333,70 @@ async def test_listeners_skip_fresh_hits_and_see_the_304(
     assert _recorded_status_codes(seen) == [200, 304]
 
 
+async def test_cache_hit_listener_sees_a_sanitized_request(
+    httpx_mock, make_client, clock
+):
+    """A fresh hit calls the listener once, with credentials redacted."""
+    httpx_mock.add_response(url=f"{BASE_URL}/works?api_key=sekrit", json={"n": 1})
+    seen: list[httpx.Request] = []
+    client = make_client(settings=FakeSettings(cache_enabled=True))
+    client.add_cache_hit_listener(seen.append)
+    try:
+        credential_params = {"api_key": "sekrit"}
+        credential_headers = {"Authorization": "Bearer tok"}
+        await client.request(
+            "GET", "works", params=credential_params, headers=credential_headers
+        )
+        assert seen == []
+        await client.request(
+            "GET", "works", params=credential_params, headers=credential_headers
+        )
+    finally:
+        await client.aclose()
+    assert len(seen) == 1
+    request = seen[0]
+    assert str(request.url) == f"{BASE_URL}/works?api_key=***"
+    assert request.headers["authorization"] == "***"
+
+
+async def test_cache_hit_listener_skips_revalidation(httpx_mock, make_client, clock):
+    """A revalidated stale entry sends a request, so no cache-hit hook runs."""
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works", json={"n": 1}, headers={"ETag": '"v1"'}
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/works", status_code=304)
+    seen: list[httpx.Request] = []
+    client = make_client(settings=FakeSettings(cache_enabled=True, cache_ttl=600))
+    client.add_cache_hit_listener(seen.append)
+    try:
+        await client.request("GET", "works")
+        clock.advance(601)
+        await client.request("GET", "works")
+    finally:
+        await client.aclose()
+    assert seen == []
+
+
+async def test_remove_cache_hit_listener_and_aclose_clears(
+    httpx_mock, make_client, clock
+):
+    httpx_mock.add_response(url=f"{BASE_URL}/works", json={"n": 1})
+    seen: list[httpx.Request] = []
+    client = make_client(settings=FakeSettings(cache_enabled=True))
+    client.add_cache_hit_listener(seen.append)
+    client.remove_cache_hit_listener(seen.append)
+    with pytest.raises(ValueError):
+        client.remove_cache_hit_listener(seen.append)
+    client.add_cache_hit_listener(seen.append)
+    try:
+        await client.request("GET", "works")
+        await client.request("GET", "works")
+    finally:
+        await client.aclose()
+    assert len(seen) == 1
+    assert not client._cache_hit_listeners
+
+
 async def test_sqlite_cache_persists_rows_with_wal_and_mode_0600(
     httpx_mock, make_client, clock, tmp_path
 ):

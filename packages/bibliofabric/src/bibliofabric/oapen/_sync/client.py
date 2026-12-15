@@ -9,6 +9,7 @@ import httpx
 from bibliofabric import BaseApiSyncClient
 from bibliofabric._sync.oai import OaiPmhSyncResource
 from bibliofabric.auth import NoAuth
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.dspace import DspaceUnwrapper
 
@@ -43,6 +44,7 @@ class OapenSyncClient(BaseApiSyncClient):
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -53,6 +55,8 @@ class OapenSyncClient(BaseApiSyncClient):
             base_url: API base URL override (testing).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, OapenSettings, mailto=mailto)
         super().__init__(
@@ -61,6 +65,7 @@ class OapenSyncClient(BaseApiSyncClient):
             unwrapper=DspaceUnwrapper(),
             auth=NoAuth(),
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized.", type(self).__name__)
 

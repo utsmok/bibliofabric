@@ -7,6 +7,7 @@ import httpx
 
 from bibliofabric import BaseApiClient
 from bibliofabric.auth import AuthStrategy, HeaderAuth, NoAuth, QueryParameterAuth
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import CrossrefSettings
@@ -64,6 +65,7 @@ class CrossrefClient(BaseApiClient):
         base_url: str | None = None,
         auth_strategy: AuthStrategy | None = None,
         http_client: httpx.AsyncClient | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -78,6 +80,8 @@ class CrossrefClient(BaseApiClient):
                 ``mailto`` and ``plus_token``.
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, CrossrefSettings)
         override = {
@@ -104,6 +108,7 @@ class CrossrefClient(BaseApiClient):
             unwrapper=CrossrefUnwrapper(),
             auth=auth,
             http_client=http_client,
+            cache=cache,
         )
         self._pool: str | None = None
         self._rate_headers: dict[str, str] = {}

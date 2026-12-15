@@ -8,6 +8,7 @@ import httpx
 from pydantic import SecretStr
 
 from bibliofabric import BaseApiSyncClient, HeaderAuth
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
 from ..config import SemanticScholarSettings
@@ -58,6 +59,7 @@ class SemanticScholarSyncClient(BaseApiSyncClient):
         datasets_base_url: str | None = None,
         recommendations_base_url: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -74,6 +76,8 @@ class SemanticScholarSyncClient(BaseApiSyncClient):
                 (testing); defaults to ``/recommendations/v1`` on the API host.
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         effective_settings = resolve_settings(
             settings,
@@ -87,6 +91,7 @@ class SemanticScholarSyncClient(BaseApiSyncClient):
             unwrapper=SemanticScholarUnwrapper(),
             auth=_api_key_auth(effective_settings),
             http_client=http_client,
+            cache=cache,
         )
         self._datasets_base_url = datasets_base_url
         self._recommendations_base_url = recommendations_base_url
