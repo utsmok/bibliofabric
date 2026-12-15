@@ -9,7 +9,7 @@ redaction in debug logs. It never parses models.
 import logging
 import math
 import time
-from collections.abc import AsyncGenerator, Callable, Collection, Mapping
+from collections.abc import AsyncGenerator, Callable, Collection, Iterable, Mapping
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -88,6 +88,19 @@ class _ListenerFailure(BaseException):
     def __init__(self, exc: BaseException) -> None:
         super().__init__(exc)
         self.exc = exc
+
+
+#: Headers that describe the bytes on the wire, not the decoded body a cache stores.
+_WIRE_HEADERS = frozenset({"content-encoding", "content-length", "transfer-encoding"})
+
+
+def _without_wire_headers(
+    headers: Iterable[tuple[str, str]],
+) -> tuple[tuple[str, str], ...]:
+    """Drop the wire-encoding headers from a stored or replayed response."""
+    return tuple(
+        (name, value) for name, value in headers if name.lower() not in _WIRE_HEADERS
+    )
 
 
 def _same_origin(url: httpx.URL, other: httpx.URL) -> bool:
@@ -583,10 +596,15 @@ class BaseApiClient:
     def _response_from_cache(
         self, entry: CacheEntry, request: httpx.Request
     ) -> httpx.Response:
-        """Rebuild the stored response; the caller sees the cached ``200`` again."""
+        """Rebuild the stored response; the caller sees the cached ``200`` again.
+
+        The body is stored decoded, so the wire-encoding headers are dropped:
+        a kept ``Content-Encoding: gzip`` makes httpx decode the body twice.
+        Entries written before 0.19.1 still carry those headers.
+        """
         return httpx.Response(
             entry.status,
-            headers=httpx.Headers(list(entry.headers)),
+            headers=httpx.Headers(_without_wire_headers(entry.headers)),
             content=entry.body,
             request=request,
         )
@@ -599,7 +617,7 @@ class BaseApiClient:
         return CacheEntry(
             url=self._sanitize_url(str(request.url)),
             status=response.status_code,
-            headers=tuple(response.headers.items()),
+            headers=_without_wire_headers(tuple(response.headers.items())),
             body=response.content,
             etag=response.headers.get("ETag"),
             last_modified=response.headers.get("Last-Modified"),

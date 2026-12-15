@@ -1,5 +1,6 @@
 """Behavior of the opt-in HTTP response cache in ``BaseApiClient``."""
 
+import gzip
 import sqlite3
 import stat
 import zlib
@@ -56,6 +57,24 @@ async def test_cache_fresh_hit_sends_no_second_request(httpx_mock, make_client, 
     assert first.json() == {"n": 1}
     assert second.json() == {"n": 1}
     assert second.status_code == 200
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_gzipped_response_replays_from_the_cache(httpx_mock, make_client, clock):
+    body = b'{"n": 1}'
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        stream=httpx.ByteStream(gzip.compress(body)),
+        headers={"Content-Encoding": "gzip", "Content-Type": "application/json"},
+    )
+    client = make_client(settings=FakeSettings(cache_enabled=True))
+    try:
+        await client.request("GET", "works")
+        second = await client.request("GET", "works")
+    finally:
+        await client.aclose()
+    assert second.json() == {"n": 1}
+    assert "content-encoding" not in second.headers
     assert len(httpx_mock.get_requests()) == 1
 
 
