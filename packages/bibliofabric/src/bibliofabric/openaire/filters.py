@@ -314,11 +314,13 @@ class LinksFilters(BaseModel):
     """Query parameters for the Graph ``/v3/research-products/links`` route.
 
     This route takes individual parameters (not the V4 filter expression), so
-    each attribute maps to one query parameter. Unknown extra keys pass
-    through as query parameters under the name they were given.
+    each attribute maps to one query parameter. Keys validate strictly: a
+    name the route does not know raises a pydantic error (plain dicts are
+    coerced through the model, so both spellings of a known key work and an
+    unknown key fails fast instead of traveling as an ignored parameter).
     """
 
-    model_config = ConfigDict(extra="allow", populate_by_name=True)
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     source_pid: str | None = Field(
         default=None,

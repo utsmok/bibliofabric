@@ -4,9 +4,11 @@ select, paging parameters, count, and facets."""
 from datetime import date
 
 import pytest
+from pydantic import ValidationError as PydanticValidationError
 
 from bibliofabric import APIError, ConfigurationError
 from bibliofabric.openaire import (
+    LinksFilters,
     OpenAireClient,
     ProjectsFilters,
     ResearchProductsFilters,
@@ -202,6 +204,29 @@ async def test_links_dict_filter_strips_none(httpx_mock, client):
     params = params_of(httpx_mock.get_request())
     assert params["sourcePid"] == "10.1234/x"
     assert "targetPid" not in params
+
+
+async def test_links_dict_filter_coerces_snake_case_names(httpx_mock, client):
+    httpx_mock.add_response(**json_response(load("links_page.json")))
+    await client.research_products.relations(
+        {"source_pid": "10.1234/x", "target_pid": None}
+    )
+    params = params_of(httpx_mock.get_request())
+    assert params["sourcePid"] == "10.1234/x"
+    assert "source_pid" not in params
+    assert "target_pid" not in params
+
+
+async def test_links_dict_filter_rejects_unknown_keys(client):
+    with pytest.raises(ConfigurationError, match="bogus"):
+        await client.research_products.relations({"bogus": "10.1234/x"})
+    with pytest.raises(ConfigurationError, match="bogus"):
+        client.research_products.iterate_relations({"bogus": "10.1234/x"})
+
+
+async def test_links_typed_filter_rejects_unknown_keys():
+    with pytest.raises(PydanticValidationError, match="bogus"):
+        LinksFilters.model_validate({"bogus": "10.1234/x"})
 
 
 async def test_facets_sends_facet_parameter(httpx_mock, client):

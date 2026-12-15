@@ -34,7 +34,7 @@ for relation in page.results:
   cites | Nanoscale thermal probing
 ```
 
-Pages are 0-indexed and page sizes cap at 99. A size of 100 or more silently returns 10 results (see [upstream quirks](../upstream-quirks.md)). Filter fields are `source_pid`, `target_pid`, `source_publisher`, `target_publisher`, `source_type`, `target_type` (`publication`, `dataset`, `software`, `other`), `relation`, `from_date`, and `to_date` (the wire names keep the camelCase and `from`/`to` spellings).
+Pages are 0-indexed and page sizes cap at 99. A size of 100 or more silently returns 10 results (see [upstream quirks](../upstream-quirks.md)). Filter fields are `source_pid`, `target_pid`, `source_publisher`, `target_publisher`, `source_type`, `target_type` (`publication`, `dataset`, `software`, `other`), `relation`, `from_date`, and `to_date` (the wire names keep the camelCase and `from`/`to` spellings). A plain dict works in place of the model and accepts either spelling of a field — `relations({"source_pid": "..."})` and `relations({"sourcePid": "..."})` are equivalent; an unknown key raises `ConfigurationError`.
 
 `iterate_relations()` walks every matching relation at 99 per page and stops on an empty page or at the reported total:
 

@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any, ClassVar
 from urllib.parse import quote
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError as PydanticValidationError
 
 from bibliofabric import (
     BaseApiSyncClient,
@@ -54,6 +54,40 @@ _ORCID_PATTERN = re.compile(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]")
 def _orcid_shaped(value: str) -> bool:
     """Whether ``value`` looks like an ORCID iD in any usual spelling."""
     return bool(_ORCID_PATTERN.fullmatch(normalize_orcid(value)))
+
+
+def _coerce_links_filters(
+    filters: LinksFilters | Mapping[str, Any] | None,
+) -> LinksFilters | None:
+    """Validate a plain mapping into :class:`LinksFilters`.
+
+    The model accepts its snake_case field names and their camelCase wire
+    spellings (``populate_by_name``), so a caller may use either; an unknown
+    key raises :class:`ConfigurationError` naming it, instead of traveling
+    to the API as a parameter the route ignores.
+    """
+    if filters is None or isinstance(filters, LinksFilters):
+        return filters
+    try:
+        return LinksFilters.model_validate(filters)
+    except PydanticValidationError as exc:
+        unknown = sorted(
+            {
+                str(error["loc"][0])
+                for error in exc.errors()
+                if error["type"] == "extra_forbidden"
+            }
+        )
+        if not unknown:
+            raise
+        valid = sorted(
+            spec.alias or name for name, spec in LinksFilters.model_fields.items()
+        )
+        raise ConfigurationError(
+            f"Unknown relations() filter key(s) {unknown}; the links route "
+            f"accepts {valid} (camelCase wire names or their snake_case "
+            f"field names)."
+        ) from exc
 
 
 def _sort_wire_field(field: str) -> str:
@@ -491,8 +525,15 @@ class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
         page: int | None = None,
         page_size: int | None = None,
     ) -> Page[Relation]:
-        """Fetch one page of relations from the Graph links route."""
-        return self._links.search(filters, page=page, page_size=page_size)
+        """Fetch one page of relations from the Graph links route.
+
+        Plain-dict filters validate into :class:`LinksFilters`, so a key
+        works in either its snake_case field name or its camelCase wire
+        spelling; an unknown key raises :class:`ConfigurationError`.
+        """
+        return self._links.search(
+            _coerce_links_filters(filters), page=page, page_size=page_size
+        )
 
     def iterate_relations(
         self,
@@ -506,11 +547,12 @@ class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
     ) -> Iterator[Relation]:
         """Iterate over all relations matching ``filters``, 99 per page.
 
-        See :class:`LinksResource` for the missing-sort hazard of this
+        Dict filters coerce like :meth:`relations`. See
+        :class:`LinksResource` for the missing-sort hazard of this
         page-based route.
         """
         return self._links.iterate(
-            filters,
+            _coerce_links_filters(filters),
             page_size=page_size,
             limit=limit,
             on_error=on_error,
