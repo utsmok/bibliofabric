@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.19.0] - 2026-12-15
 
 ### Added
 
@@ -61,6 +61,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   counts them as failures. A live empty search on each affected client
   still returns an empty page. A `Retry-After` on a 429 now also defers
   the other requests of the same rate class.
+- Every client constructor takes a keyword-only
+  `cache: ResponseCache | None = None` (next to `http_client`). A cache
+  passed by the caller stays caller-owned: the client neither closes nor
+  clears it. `None` keeps the settings-driven default behavior.
+- Cache-hit listeners: `client.add_cache_hit_listener(fn)` calls `fn` with
+  a sanitized `httpx.Request` copy (query values replaced with `***`,
+  credentials headers stripped) once per fresh cache hit; revalidation
+  requests do not notify. `remove_cache_hit_listener` detaches one, and
+  `aclose()` clears them. Registered in `PLUMBING_METHODS`, available on
+  every client.
+- `OpenAlexClient.text(title, abstract=None) -> TextAboutness`: the
+  aboutness route (`GET /text`) with typed keywords, primary topic,
+  topics, and concepts with their scores.
+- `OpenAlexWorksResource.reference_lines(work_id) -> list[ReferenceLine]`:
+  the printed-reference lines of a work (`raw_reference_string`, `raw_doi`,
+  `work_id`) from `GET /works/{id}/references`.
+- New client `bibliofabric.ols` (EBI Ontology Lookup Service 4, keyless):
+  `search(q, *, ontology=None, exact=False, rows=None)` and
+  `select(q, *, ontology=None, rows=None)` over the Solr routes, and
+  `terms.get(ontology, iri)` for single terms with synonyms. Term IRIs
+  are percent-encoded twice because the Tomcat front end decodes the path
+  once. `OlsTerm` carries `iri`, `label`, `ontology_name`, `obo_id`,
+  `short_form`, `description`, and `synonyms`, with `extra="allow"`.
+
+### Fixed
+
+- OpenAIRE: DOI lookups through `get()` and `batch_get_by_doi()` send
+  `filter=pids.value:...` again; Graph v4 dropped the `ids.*` filter
+  family and answered 400 Unknown filter field. Filter-model fields that
+  left the live `?filter=help` lists were renamed to their new wire names
+  (#26).
+- OpenAIRE: plain dict filters in `relations()` and `iterate_relations()`
+  validate into `LinksFilters`, so the snake_case spelling of a field
+  reaches the API as the parameter the route expects, and unknown keys
+  raise an error naming the valid ones (#27).
+- Semantic Scholar: `batch_get` keys records by every requestable id form
+  (`DOI:`, `PMID:`, `PMCID:`, `ARXIV:`, `CorpusId:`) found in
+  `externalIds`, not by `paper_id` alone; DOIs match case-insensitively
+  (#28).
 
 ## [0.18.0] - 2026-12-11
 
