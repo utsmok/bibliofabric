@@ -2,6 +2,7 @@
 
 from bibliofabric import SafeList, SafeStr
 
+from .aboutness import TextAboutness, TextAboutnessMeta
 from .author import Author
 from .award import (
     Award,
@@ -83,7 +84,7 @@ from .query import (
 )
 from .source import Source
 from .topic import Topic
-from .work import Authorship, ContentUrls, StudyDesign, Work, WorkAward
+from .work import Authorship, ContentUrls, ReferenceLine, StudyDesign, Work, WorkAward
 
 __all__ = [
     # Base
@@ -101,6 +102,9 @@ __all__ = [
     "PerSecondLimits",
     "RateLimitInfo",
     "RateLimitStatus",
+    "ReferenceLine",
+    "TextAboutness",
+    "TextAboutnessMeta",
     # Common nested
     "APCData",
     "APCEntry",

@@ -21,12 +21,13 @@ from bibliofabric.auth import (
     QueryParameterAuth,
     StaticTokenAuth,
 )
+from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import AuthError, ConfigurationError
 
 from ..config import AuthScheme, OpenAlexSettings
 from ..dialect import AUTOCOMPLETE_ENTITY_TYPES, OPENALEX_API_BASE_URL
-from ..models import AutocompleteResult, RateLimitStatus
+from ..models import AutocompleteResult, RateLimitStatus, TextAboutness
 from ..unwrapper import OpenAlexUnwrapper
 from .authors import AuthorsSyncResource
 from .awards import AwardsSyncResource
@@ -76,6 +77,7 @@ class OpenAlexSyncClient(BaseApiSyncClient):
         auth_scheme: AuthScheme | None = None,
         mailto: str | None = None,
         http_client: httpx.Client | None = None,
+        cache: ResponseCache | None = None,
     ) -> None:
         """Build the client.
 
@@ -93,6 +95,8 @@ class OpenAlexSyncClient(BaseApiSyncClient):
                 the settings value.
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
+            cache: Optional ``ResponseCache``; a passed cache stays caller-owned
+                (the client closes only caches it built itself).
         """
         resolved_settings = resolve_settings(settings, OpenAlexSettings, mailto=mailto)
         raw_key = resolved_settings.api_key if api_key is None else api_key
@@ -114,6 +118,7 @@ class OpenAlexSyncClient(BaseApiSyncClient):
             unwrapper=OpenAlexUnwrapper(),
             auth=auth,
             http_client=http_client,
+            cache=cache,
         )
         logger.debug("%s initialized (keyless=%s).", type(self).__name__, keyless)
         self._keyless = keyless
@@ -252,6 +257,27 @@ class OpenAlexSyncClient(BaseApiSyncClient):
             )
             for row in rows or []
         ]
+
+    def text(self, title: str, abstract: str | None = None) -> TextAboutness:
+        """Tag free text with OpenAlex aboutness (``GET /text``).
+
+        ``title`` is required, ``abstract`` optional; together they must
+        span 20 to 2000 characters. The answer carries the keywords,
+        topics (with ``primary_topic`` first), and scores the classifier
+        assigns; scores are confidences from 0 to 1. Each call costs one
+        aboutness credit ($0.01) on the account of the API key in use.
+        """
+        params: dict[str, str] = {"title": title}
+        if abstract is not None:
+            params["abstract"] = abstract
+        response = self.request("GET", "text", params=params)
+        body = self._parse_body(response)
+        return validate_model(
+            TextAboutness,
+            body,
+            request=response.request,
+            response=response,
+        )
 
     def rate_limit(self) -> RateLimitStatus:
         """Return the key's remaining daily budget and per-second caps.

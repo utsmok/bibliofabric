@@ -6,12 +6,12 @@ from typing import Any, Literal, TypedDict, Unpack, override
 
 from pydantic import BaseModel
 
-from bibliofabric import OnError
+from bibliofabric import OnError, validate_model
 from bibliofabric.exceptions import ConfigurationError, ValidationError
 from bibliofabric.paging import Page
 
-from ..models import Work
-from .dialect import OpenAlexSyncResource, _dump_filters
+from ..models import ReferenceLine, Work
+from .dialect import OpenAlexSyncResource, _dump_filters, _response_request
 
 VALID_CORPUS_VALUES = ("core", "expansion", "all")
 SEARCH_SCOPES = (
@@ -282,3 +282,19 @@ class WorksSyncResource(OpenAlexSyncResource[Work]):
             return []
         results = self.batch_get(targets, field="id")
         return [results[target] for target in targets if target in results]
+
+    def reference_lines(self, work_id: str) -> list[ReferenceLine]:
+        """Return the printed reference lines of a work's bibliography.
+
+        Each line carries ``raw_reference_string`` plus ``raw_doi`` and
+        ``work_id`` when the line resolved to a DOI or an OpenAlex work.
+        Unlike :meth:`referenced`, unresolved lines stay in the list.
+        """
+        response = self._client.request("GET", f"{self._item_path(work_id)}/references")
+        body = self._client._parse_body(response)
+        raw_lines = body.get("references") if isinstance(body, dict) else None
+        req = _response_request(response)
+        return [
+            validate_model(ReferenceLine, line, request=req, response=response)
+            for line in raw_lines or []
+        ]

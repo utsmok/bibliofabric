@@ -41,6 +41,20 @@ class ContentUrls(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class ReferenceLine(BaseModel):
+    """One printed reference line of a work's bibliography.
+
+    ``raw_doi`` and ``work_id`` stay ``None`` when the line could not be
+    resolved to a DOI or an OpenAlex work id.
+    """
+
+    raw_reference_string: str | None = None
+    raw_doi: str | None = None
+    work_id: str | None = None
+
+    model_config = ConfigDict(extra="allow")
+
+
 class StudyDesign(BaseEntity):
     """A controlled study-design classification on a work."""
 
