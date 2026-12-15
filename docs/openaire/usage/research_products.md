@@ -59,7 +59,7 @@ filters = ResearchProductsFilters(
 page = await client.research_products.search(filters, page_size=5)
 ```
 
-Python names are the wire names lower-snake-cased: dots and camelCase humps become underscores, so `funding_funder_shortname` sends `funding.funder.shortname` and `authors_pid_id_orcid` sends `authors.pid.id.orcid` (the one exception is `default_search`, because `default` is a Python keyword). Plain dictionaries work the same way and carry the wire names themselves, so `search({"type": "dataset", "language.label": "!ger"})` is equivalent. The [filter models](../reference.md#filters) list every field.
+Python names are the wire names lower-snake-cased: dots and camelCase humps become underscores, so `funding_funder_shortname` sends `funding.funder.shortname` and `authors_pid_id_orcid` sends `authors.pid.id.orcid` (the one exception is `default_search`, because `default` is a Python keyword). Plain dictionaries work the same way and carry the wire names themselves, so `search({"type": "dataset", "language": "!ger"})` is equivalent. The [filter models](../reference.md#filters) list every field.
 
 ## Page through every match
 
@@ -93,7 +93,7 @@ print(
 doi_dedup___::f1fa2076e55135dec9460db8704912d7 | Nanometre-scale thermometry in a living cell | 2013-07-31 | publication
 ```
 
-A DOI-shaped id (bare or a `https://doi.org/` URL) resolves through the `ids.doi` filter; an internal id (`doi_dedup___::...`) reads the V3 by-id route with its colons unencoded. A DOI without a record raises `NotFoundError`.
+A DOI-shaped id (bare or a `https://doi.org/` URL) resolves through the `pids.value` filter (the API dropped its predecessor `ids.doi` in December 2026); an internal id (`doi_dedup___::...`) reads the V3 by-id route with its colons unencoded. A DOI without a record raises `NotFoundError`.
 
 ## Fetch many products
 
@@ -157,13 +157,13 @@ MetaboLights: Metabolomics data repository and the metabolomics workbench query
 facets = await client.research_products.facets("type")
 print(facets)
 
-facets = await client.research_products.facets("type", "language.label", page_size=1)
-print(facets["language.label"])
+facets = await client.research_products.facets("type", "accessRight", page_size=1)
+print(facets["accessRight"])
 ```
 
 ```text
-{'publication': 241655444, 'dataset': 112207257, 'other': 43423268, 'software': 1327506}
-{'English': 176378981, 'Undetermined': 163771136, 'Japanese': 13058961}
+{'publication': 242651354, 'dataset': 113107114, 'other': 43503526, 'software': 1390814}
+{'unspecified': 187972772, 'Open Access': 149651374, 'Closed Access': 58567233}
 ```
 
 Facet totals come from a different aggregation path than a plain search, so treat them as a distribution (see [upstream quirks](../upstream-quirks.md)). Only some fields are facetable; an unknown name answers HTTP 400.

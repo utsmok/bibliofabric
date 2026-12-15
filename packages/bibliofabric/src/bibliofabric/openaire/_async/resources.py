@@ -392,7 +392,7 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
     """V4 research products endpoint: search, iterate, count, facets.
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
-    Batch lookups use OR expressions over ``id`` and ``ids.doi``.
+    Batch lookups use OR expressions over ``id`` and ``pids.value``.
     """
 
     path = "v4/research-products"
@@ -420,18 +420,20 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
         select: Sequence[str] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> ResearchProduct:
-        """Accept DOI-shaped ids by resolving them through ``ids.doi``.
+        """Accept DOI-shaped ids by resolving them through ``pids.value``.
 
         V4 has no by-id route and V3 takes internal OpenAIRE ids only, which
         cannot be derived from a DOI locally. A DOI-shaped id (bare or a
-        resolver URL) therefore resolves through the ``ids.doi`` filter;
-        internal ids keep the V3 by-id route. Raises :class:`NotFoundError`
-        when no product matches.
+        resolver URL) therefore resolves through the ``pids.value`` filter,
+        the field the live ``?filter=help`` list documents for pids (its
+        predecessor ``ids.doi`` left the API on 2026-12); internal ids keep
+        the V3 by-id route. Raises :class:`NotFoundError` when no product
+        matches.
         """
         text = str(id).strip()
         if is_doi(text):
             record = await self.first(
-                {"ids.doi": normalize_doi(text)}, select=select, params=params
+                {"pids.value": normalize_doi(text)}, select=select, params=params
             )
             if record is None:
                 raise NotFoundError(
@@ -441,7 +443,7 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
         return await super().get(id, select=select, params=params)
 
     def _record_keys(self, entity: ResearchProduct, field: str) -> list[str]:
-        if field == "ids.doi":
+        if field == "pids.value":
             # Deduplicated records carry several DOIs; batch_get keeps the requested one.
             return [normalize_doi(doi) for doi in entity.all_dois]
         return super()._record_keys(entity, field)
@@ -456,11 +458,14 @@ class ResearchProductsResource(GraphResource[ResearchProduct]):
         """Fetch research products for many DOIs in bounded, concurrent chunks.
 
         Keys are bare, lowercased DOIs; missing DOIs are absent from the
-        result. The request goes out as ``filter=ids.doi:a|b|c``.
+        result. The request goes out as ``filter=pids.value:a|b|c``.
         """
         normalized = list(dict.fromkeys(normalize_doi(doi) for doi in dois))
         return await self.batch_get(
-            normalized, field="ids.doi", batch_size=batch_size, concurrency=concurrency
+            normalized,
+            field="pids.value",
+            batch_size=batch_size,
+            concurrency=concurrency,
         )
 
     async def by_orcid(self, orcid: str, *, limit: int = 100) -> list[ResearchProduct]:

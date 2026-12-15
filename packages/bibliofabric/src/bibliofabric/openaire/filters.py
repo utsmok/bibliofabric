@@ -4,15 +4,16 @@ links route, and the Scholexplorer API.
 The five entity filter models describe the V4 single ``filter=`` expression:
 each attribute becomes one ``field:value`` entry (comma is AND, ``|`` is OR
 within a field, ``!`` negates, and ``>``/``<`` compare). Dotted or camelCase
-V4 field names are expressed through pydantic aliases (``ids_doi`` sends
-``ids.doi``). Python names are the wire names lower-snake-cased: dots and
+V4 field names are expressed through pydantic aliases (``pids_value`` sends
+``pids.value``). Python names are the wire names lower-snake-cased: dots and
 camelCase humps become underscores, so ``funding.funder.shortname`` is
 ``funding_funder_shortname``. The one exception is ``default_search`` (wire
 name ``default``), because ``default`` is a Python keyword.
 
 The wire names come from the API's own ``<endpoint>?filter=help`` lists. The
-API renamed its filter (and sort) fields on 2026-12-09 and answers 400
-``Unknown filter field`` for the old snake_case names;
+API renamed those fields on 2026-12-09 and again in mid-December 2026 (the
+``ids.*`` family became ``pids.value``), and answers 400 ``Unknown filter
+field`` for the old names;
 ``packages/bibliofabric/examples/openaire/check_filters.py`` re-checks the
 models against the live lists. The ``LinksFilters`` and ``ScholixFilters``
 models instead map one attribute to one query parameter, as those routes
@@ -122,12 +123,7 @@ class ResearchProductsFilters(GraphFilters):
     """
 
     id: StrFilter | None = None
-    ids_doi: StrFilter | None = Field(default=None, alias="ids.doi")
-    ids_pmid: StrFilter | None = Field(default=None, alias="ids.pmid")
-    ids_pmcid: StrFilter | None = Field(default=None, alias="ids.pmcid")
-    ids_arxiv: StrFilter | None = Field(default=None, alias="ids.arxiv")
-    ids_handle: StrFilter | None = Field(default=None, alias="ids.handle")
-    original_ids: StrFilter | None = Field(default=None, alias="originalIds")
+    original_id: StrFilter | None = Field(default=None, alias="originalId")
     pids_value: StrFilter | None = Field(default=None, alias="pids.value")
     type: V4_ENTITY_TYPES | str | Sequence[str] | None = None
     instances_type: StrFilter | None = Field(default=None, alias="instances.type")
@@ -154,9 +150,6 @@ class ResearchProductsFilters(GraphFilters):
     authors_pid_id_orcid: StrFilter | None = Field(
         default=None, alias="authors.pid.id.orcid"
     )
-    organizations_pids_value: StrFilter | None = Field(
-        default=None, alias="organizations.pids.value"
-    )
     countries_code: StrFilter | None = Field(default=None, alias="countries.code")
     country_continent: StrFilter | None = Field(default=None, alias="countryContinent")
     is_global_south: bool | None = Field(default=None, alias="isGlobalSouth")
@@ -169,9 +162,8 @@ class ResearchProductsFilters(GraphFilters):
     has_abstract: bool | None = Field(default=None, alias="hasAbstract")
     has_grant: bool | None = Field(default=None, alias="hasGrant")
     has_licence: bool | None = Field(default=None, alias="hasLicence")
-    best_access_right_label: StrFilter | None = Field(
-        default=None, alias="bestAccessRight.label"
-    )
+    access_right: StrFilter | None = Field(default=None, alias="accessRight")
+    access_right_id: StrFilter | None = Field(default=None, alias="accessRightId")
     open_access_color: StrFilter | None = Field(default=None, alias="openAccessColor")
     is_green: bool | None = Field(default=None, alias="isGreen")
     is_peer_reviewed: bool | None = Field(default=None, alias="isPeerReviewed")
@@ -207,7 +199,8 @@ class ResearchProductsFilters(GraphFilters):
     funding_stream_id: StrFilter | None = Field(default=None, alias="fundingStreamId")
     organizations_id: StrFilter | None = Field(default=None, alias="organizations.id")
     communities_code: StrFilter | None = Field(default=None, alias="communities.code")
-    language_label: StrFilter | None = Field(default=None, alias="language.label")
+    language: StrFilter | None = None
+    language_id: StrFilter | None = Field(default=None, alias="languageId")
 
 
 class ProjectsFilters(GraphFilters):
@@ -258,7 +251,7 @@ class OrganizationsFilters(GraphFilters):
     """V4 filters for ``/v4/organizations``."""
 
     id: StrFilter | None = None
-    pid: StrFilter | None = None
+    pids_value: StrFilter | None = Field(default=None, alias="pids.value")
     legal_name: str | None = Field(default=None, alias="legalName")
     legal_short_name: str | None = Field(default=None, alias="legalShortName")
     default_search: str | None = Field(default=None, alias="default")
@@ -275,7 +268,7 @@ class DataSourcesFilters(GraphFilters):
     """V4 filters for ``/v4/datasources``."""
 
     id: StrFilter | None = None
-    pid: StrFilter | None = None
+    pids_value: StrFilter | None = Field(default=None, alias="pids.value")
     official_name: str | None = Field(default=None, alias="officialName")
     english_name: str | None = Field(default=None, alias="englishName")
     default_search: str | None = Field(default=None, alias="default")

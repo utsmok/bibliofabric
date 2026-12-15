@@ -12,7 +12,7 @@ def main() -> None:
     with OpenAireSyncClient() as client:
         # get() accepts internal OpenAIRE ids like 'doi_dedup___::<hash>'
         # and, for convenience, DOIs (bare or resolver URLs), which resolve
-        # through the ids.doi filter.
+        # through the pids.value filter.
         record = client.research_products.get("https://doi.org/10.1038/nature12373")
         print(record.main_title, record.doi)
 

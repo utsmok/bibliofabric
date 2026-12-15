@@ -73,8 +73,9 @@ The `facets` parameter of a V4 search rejects unknown or non-aggregatable
 fields with HTTP 400 ("Field 'x' is not facetable"; since the 2026-12-09
 rename, an old name answers "Unknown field in 'facets'"). The aggregatable
 names are in the `<endpoint>?filter=help` answer under `facets`: for research
-products `type` answers while `language` (the pre-rename name; now
-`language.label`) answers 400. A rejected field fails the whole request.
+products `type` and `accessRight` answer while a dropped name (for example
+`language.label`, removed in the December 2026 rename) answers 400. A
+rejected field fails the whole request.
 
 ## The 2026-12-09 filter and sort rename
 
@@ -88,6 +89,20 @@ camelCase (`start_date` became `startDate`). The valid names are listed at
 `packages/bibliofabric/examples/openaire/check_filters.py` compares the
 client's filter and sort models with those lists. The bibliofabric filter
 models carry the new names and derive their Python names from them.
+
+## The mid-December 2026 `ids.*` rename
+
+In mid-December 2026 the API renamed more research-product filter fields
+(each verified against the live `?filter=help` list on 2026-12-15):
+`ids.doi`, `ids.pmid`, `ids.pmcid`, `ids.arxiv`, and `ids.handle` became the
+single `pids.value`; `originalIds` became `originalId`;
+`bestAccessRight.label` became `accessRight` (plus a new `accessRightId`);
+`language.label` became `language` (plus `languageId`); and
+`organizations.pids.value` was dropped. On organizations and datasources
+`pid` became `pids.value`. Every old name answers HTTP 400 `Unknown filter
+field`; `filter=pid:<doi>` still matches on research products but is not in
+the help list, so the client sends `pids.value`. The recorded lists behind
+`tests/openaire/fixtures/filter_help_live.json` pin this state.
 
 ## The `funder` filter needs care on both entities
 

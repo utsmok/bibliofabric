@@ -15,7 +15,7 @@ src/bibliofabric/openaire/
                         # resources as cached properties, mailto on v4/ routes via _default_params
     resources.py        # GraphResource, entity resources, LinksResource, ScholixResource
                         # ResearchProductsResource.get and PersonsResource.get accept
-                        # DOI- and ORCID-shaped ids, resolving through ids.doi /
+                        # DOI- and ORCID-shaped ids, resolving through pids.value /
                         # originalId filters and raising NotFoundError on no match;
                         # batch_get_by_doi/batch_get_by_orcid take any Sequence[str];
                         # sparse fetches are batch_get(ids, select=[...]);

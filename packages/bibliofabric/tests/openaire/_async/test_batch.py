@@ -42,7 +42,7 @@ async def test_batch_get_by_doi_normalizes_keys(httpx_mock, client):
         ["10.1234/ABC", "https://doi.org/10.1234/abc"]
     )
     params = params_of(httpx_mock.get_request())
-    assert params["filter"] == "ids.doi:10.1234/abc"
+    assert params["filter"] == "pids.value:10.1234/abc"
     assert list(fetched) == ["10.1234/abc"]
 
 
@@ -102,5 +102,5 @@ async def test_batch_get_by_doi_accepts_tuple(httpx_mock, client):
     httpx_mock.add_response(**json_response(_page_of([record])))
     fetched = await client.research_products.batch_get_by_doi(("10.1234/abc",))
     params = params_of(httpx_mock.get_request())
-    assert params["filter"] == "ids.doi:10.1234/abc"
+    assert params["filter"] == "pids.value:10.1234/abc"
     assert list(fetched) == ["10.1234/abc"]

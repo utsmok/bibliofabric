@@ -19,7 +19,7 @@ async def test_filter_expression_from_model(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("rp_page.json")))
     await client.research_products.search(
         ResearchProductsFilters(
-            ids_doi="10.1234/abc",
+            pids_value="10.1234/abc",
             type="publication",
             subjects_subject_value=["chemistry", "biology"],
             is_green=True,
@@ -32,7 +32,7 @@ async def test_filter_expression_from_model(httpx_mock, client):
     assert request.url.path == "/v4/research-products"
     parts = set(params_of(request)["filter"].split(","))
     assert parts == {
-        "ids.doi:10.1234/abc",
+        "pids.value:10.1234/abc",
         "type:publication",
         "subjects.subject.value:chemistry|biology",
         "isGreen:true",
@@ -44,9 +44,9 @@ async def test_filter_expression_from_model(httpx_mock, client):
 
 async def test_filter_expression_from_dict(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("rp_page.json")))
-    await client.research_products.search({"type": "dataset", "language.label": "!ger"})
+    await client.research_products.search({"type": "dataset", "language": "!ger"})
     parts = set(params_of(httpx_mock.get_request())["filter"].split(","))
-    assert parts == {"type:dataset", "language.label:!ger"}
+    assert parts == {"type:dataset", "language:!ger"}
 
 
 async def test_query_sort_select_and_paging_params(httpx_mock, client):
@@ -148,9 +148,11 @@ async def test_unknown_filter_keys_pass_through(httpx_mock, client):
 async def test_filter_or_limit_enforced_client_side(httpx_mock, client):
     too_many = [f"10.1/{i}" for i in range(51)]
     with pytest.raises(ConfigurationError, match="at most 50"):
-        await client.research_products.search(ResearchProductsFilters(ids_doi=too_many))
+        await client.research_products.search(
+            ResearchProductsFilters(pids_value=too_many)
+        )
     with pytest.raises(ConfigurationError, match="at most 50"):
-        await client.research_products.search({"ids.doi": "|".join(too_many)})
+        await client.research_products.search({"pids.value": "|".join(too_many)})
     assert httpx_mock.get_requests() == []
 
 

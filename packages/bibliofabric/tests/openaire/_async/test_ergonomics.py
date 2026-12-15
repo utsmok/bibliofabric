@@ -98,11 +98,11 @@ async def test_item_path_accepts_int_and_rejects_empty(client):
         client.research_products._item_path("   ")
 
 
-async def test_product_get_resolves_doi_through_ids_filter(httpx_mock, client):
+async def test_product_get_resolves_doi_through_pids_filter(httpx_mock, client):
     httpx_mock.add_response(**json_response(load("rp_page.json")))
     record = await client.research_products.get("https://doi.org/10.1038/Nature12373")
     params = params_of(httpx_mock.get_request())
-    assert params["filter"] == "ids.doi:10.1038/nature12373"
+    assert params["filter"] == "pids.value:10.1038/nature12373"
     assert params["page_size"] == "1"
     assert record.id
 
