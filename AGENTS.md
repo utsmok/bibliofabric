@@ -72,7 +72,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Fifty-six clients ship in the package:
+Fifty-seven clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -125,6 +125,7 @@ Fifty-six clients ship in the package:
 |`jct`|`Jct`|`JCT_`|JCT (cOAlition S) transformative agreements|
 |`opentextbooklibrary`|`OpenTextbookLibrary`|`OPENTEXTBOOKLIBRARY_`|Open Textbook Library|
 |`icite`|`ICite`|`ICITE_`|NIH iCite|
+|`ols`|`Ols`|`OLS_`|EBI Ontology Lookup Service 4|
 |`doab`|`Doab`|`DOAB_`|DOAB REST search and OAI-PMH|
 |`oapen`|`Oapen`|`OAPEN_`|OAPEN Library REST search and OAI-PMH|
 |`openstax`|`OpenStax`|`OPENSTAX_`|OpenStax CMS book catalog|

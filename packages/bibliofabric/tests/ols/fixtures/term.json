@@ -1,0 +1,59 @@
+{
+  "iri" : "http://www.ebi.ac.uk/efo/EFO_1001503",
+  "lang" : "en",
+  "description" : [ "acanthosis nigricans (AN) in type 2 diabetes mellitus (T2DM)" ],
+  "synonyms" : [ "Diabetes Mellitus, Insulin-Resistant, with Acanthosis Nigricans, Type A", "IRAN, Type A", "Insulin Receptor Defect with Insulin-Resistant Diabetes Mellitus and Acanthosis Nigricans", "Insulin-resistant diabetes mellitus AND acanthosis nigricans", "Type 2 diabetes mellitus with acanthosis nigricans (disorder)", "Type 2 diabetes mellitus with acanthosis nigricans", "insulin-resistant diabetes mellitus and acanthosis nigricans", "type 2 diabetes mellitus with acanthosis nigricans" ],
+  "annotation" : {
+    "database_cross_reference" : [ "MESH:C562710", "SNOMEDCT:9859006" ],
+    "term editor" : [ "Sirarat Sarntivijai" ]
+  },
+  "label" : "type II diabetes mellitus with acanthosis nigricans",
+  "ontology_name" : "efo",
+  "ontology_prefix" : "EFO",
+  "ontology_iri" : "http://www.ebi.ac.uk/efo/efo.owl",
+  "is_obsolete" : false,
+  "term_replaced_by" : null,
+  "is_defining_ontology" : true,
+  "has_children" : false,
+  "is_root" : false,
+  "short_form" : "EFO_1001503",
+  "obo_id" : "EFO:1001503",
+  "in_subset" : null,
+  "obo_definition_citation" : null,
+  "obo_xref" : [ {
+    "database" : "MESH",
+    "id" : "C562710",
+    "description" : null,
+    "url" : "http://id.nlm.nih.gov/mesh/C562710"
+  }, {
+    "database" : "SNOMEDCT",
+    "id" : "9859006",
+    "description" : null,
+    "url" : "http://purl.bioontology.org/ontology/SNOMEDCT/9859006"
+  } ],
+  "obo_synonym" : null,
+  "is_preferred_root" : false,
+  "_links" : {
+    "self" : {
+      "href" : "http://www.ebi.ac.uk/ols4/api/ontologies/efo/terms/http%253A%252F%252Fwww.ebi.ac.uk%252Fefo%252FEFO_1001503?lang=en"
+    },
+    "parents" : {
+      "href" : "http://www.ebi.ac.uk/ols4/api/ontologies/efo/terms/http%253A%252F%252Fwww.ebi.ac.uk%252Fefo%252FEFO_1001503/parents"
+    },
+    "ancestors" : {
+      "href" : "http://www.ebi.ac.uk/ols4/api/ontologies/efo/terms/http%253A%252F%252Fwww.ebi.ac.uk%252Fefo%252FEFO_1001503/ancestors"
+    },
+    "hierarchicalParents" : {
+      "href" : "http://www.ebi.ac.uk/ols4/api/ontologies/efo/terms/http%253A%252F%252Fwww.ebi.ac.uk%252Fefo%252FEFO_1001503/hierarchicalParents"
+    },
+    "hierarchicalAncestors" : {
+      "href" : "http://www.ebi.ac.uk/ols4/api/ontologies/efo/terms/http%253A%252F%252Fwww.ebi.ac.uk%252Fefo%252FEFO_1001503/hierarchicalAncestors"
+    },
+    "jstree" : {
+      "href" : "http://www.ebi.ac.uk/ols4/api/ontologies/efo/terms/http%253A%252F%252Fwww.ebi.ac.uk%252Fefo%252FEFO_1001503/jstree"
+    },
+    "graph" : {
+      "href" : "http://www.ebi.ac.uk/ols4/api/ontologies/efo/terms/http%253A%252F%252Fwww.ebi.ac.uk%252Fefo%252FEFO_1001503/graph"
+    }
+  }
+}

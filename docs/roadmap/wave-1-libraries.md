@@ -4,12 +4,13 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships fifty-six clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other fifty-three were built in
+`bibliofabric` ships fifty-seven clients, one subpackage per source. The first
+three were separate packages until 0.9.0; the other fifty-four were built in
 Wave 1 (eleven clients), Wave 2 (thirty-three clients), a follow-up wave of
 six (Open Textbook Library, iCite, DOAB, OAPEN Library, OpenStax, and
-PubTator 3), and three Chinese regional sources (NSSD, Yiigle, and Wanfang),
-and ship for the first time. Each client covers every public read
+PubTator 3), three Chinese regional sources (NSSD, Yiigle, and Wanfang),
+and one ontology service (OLS), and ship for the first time. Each client
+covers every public read
 endpoint of its upstream API and models every field the API returns.
 Write endpoints are out of scope for all
 of them, and the [deferred list](deferred.md) records what else each one
@@ -68,6 +69,7 @@ leaves out.
 | JCT | `bibliofabric.jct` | The Journal Checker Tool's CC0 transformative agreements: the index of current agreements with their relationship groups, and the per-agreement journal and institution sheets, with the documented JSON compliance routes left unwrapped | [Transformative Agreements public data](https://journalcheckertool.org/transformative-agreements/) |
 | Open Textbook Library | `bibliofabric.opentextbooklibrary` | Openly licensed textbook search, textbook records with instructor reviews and formats, the subject directory, per-title MARC records, and an export adapter | [Open Textbook Library](https://open.umn.edu/opentextbooks) |
 | iCite | `bibliofabric.icite` | PubMed biomedicine records with citation metrics (RCR, APT, NIH percentile), citing and cited PMIDs, batch fetches by PMID | [iCite API](https://icite.od.nih.gov/api) |
+| OLS | `bibliofabric.ols` | EBI Ontology Lookup Service 4 term search, autocomplete select, and single-term reads with synonyms | [OLS4](https://www.ebi.ac.uk/ols4/help) |
 | DOAB | `bibliofabric.doab` | OA books and chapters: REST search, reads by handle, and OAI-PMH harvesting | [DOAB](https://directory.doabooks.org/) |
 | OAPEN Library | `bibliofabric.oapen` | OA books and chapters (also Big Ten Open Books): REST search, reads by handle, and OAI-PMH harvesting | [OAPEN Library](https://library.oapen.org/) |
 | OpenStax | `bibliofabric.openstax` | The public CMS book catalog of openstax.org: search with filters and field selection, records by id and slug, about 130 textbooks | [OpenStax](https://openstax.org/) |
@@ -138,6 +140,7 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [JCT](../jct/index.md): [upstream quirks](../jct/upstream-quirks.md), [API reference](../jct/reference.md)
 - [Open Textbook Library](../opentextbooklibrary/index.md): [upstream quirks](../opentextbooklibrary/upstream-quirks.md), [API reference](../opentextbooklibrary/reference.md)
 - [iCite](../icite/index.md): [publications](../icite/pubs.md), [upstream quirks](../icite/upstream-quirks.md), [API reference](../icite/reference.md)
+- [OLS](../ols/index.md): [upstream quirks](../ols/upstream-quirks.md), [API reference](../ols/reference.md)
 - [DOAB](../doab/index.md): [API reference](../doab/reference.md)
 - [OAPEN Library](../oapen/index.md): [API reference](../oapen/reference.md)
 - [OpenStax](../openstax/index.md): [upstream quirks](../openstax/upstream-quirks.md), [API reference](../openstax/reference.md)

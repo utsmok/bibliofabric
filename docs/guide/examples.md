@@ -409,6 +409,13 @@ this page.
 | `quickstart.py` | One publication with its citation metrics, and a batch fetch by PMID | None |
 | `sync_quickstart.py` | The same lookups with `ICiteSyncClient` | None |
 
+## OLS
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A term search with the ontology filter, a select autocomplete query, and one term read by IRI with its synonyms | None |
+| `sync_quickstart.py` | The same lookups with `OlsSyncClient` | None |
+
 ## DOAB
 
 | Script | What it prints | Credentials |

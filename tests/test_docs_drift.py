@@ -73,6 +73,7 @@ SECTION_DIRS = {
     "JCT": "jct",
     "Open Textbook Library": "opentextbooklibrary",
     "iCite": "icite",
+    "OLS": "ols",
     "DOAB": "doab",
     "OAPEN Library": "oapen",
     "OpenStax": "openstax",
@@ -89,7 +90,7 @@ NON_CLIENT_SECTION_DIRS = {
     "Reference checking": "references",
 }
 
-CLIENT_COUNT = 56
+CLIENT_COUNT = 57
 _MODULE_ROW = re.compile(
     r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z0-9]+)`"
 )

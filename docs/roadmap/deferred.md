@@ -642,3 +642,16 @@ past it.
 |---|---|---|
 | The `/vectorsearch/query` route | Semantic vector search, outside the PQ search the client wraps. | A request for it. |
 | A live check of the batch filter and header casing | The client never ran with a real key; the `Id:(a OR b)` batch syntax and the `X-App-Key` header casing follow the documented API. | One live call with a subscribed `WANFANG_API_KEY`. |
+
+## OLS (`bibliofabric.ols`)
+
+The client covers the three term routes bibliofabric callers need from the
+EBI Ontology Lookup Service 4: Solr search, Solr select (autocomplete), and
+single-term reads with synonyms.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Ontology-level routes (`/api/ontologies`, individuals, properties, parents, children, ancestors) | Hierarchy walks are a separate concern; the client covers term discovery and reads. | A caller that needs ontology metadata or hierarchy traversal. |
+| `start`-based paging for search and select | One call answers up to `rows` hits; deep Solr paging has no use in the current callers. | A caller that needs paged term exports. |
+| The `/api/terms?iri=` shortcut route | The per-ontology path form covers the same records and is the form the OLS4 UI itself uses. | Nothing. |
+| `is_obsolete` filtering | Search answers carry no such flag; retired classes stay in the results. | Upstream exposing an obsolete flag on docs. |

@@ -350,6 +350,10 @@ nav:
           - Publications: icite/pubs.md
           - Upstream quirks: icite/upstream-quirks.md
           - API reference: icite/reference.md
+      - OLS:
+          - Quick start: ols/index.md
+          - Upstream quirks: ols/upstream-quirks.md
+          - API reference: ols/reference.md
       - DOAB:
           - Quick start: doab/index.md
           - API reference: doab/reference.md

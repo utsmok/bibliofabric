@@ -1,6 +1,6 @@
 # bibliofabric
 
-`bibliofabric` is one Python package with fifty-six clients for scholarly
+`bibliofabric` is one Python package with fifty-seven clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -81,6 +81,7 @@ that holds it, and the client's quick start says what the key changes.
 | [JCT](https://utsmok.github.io/bibliofabric/jct/) | `bibliofabric.jct` | the Journal Checker Tool's CC0 transformative agreements: the agreement index and the per-agreement journal and institution sheets, with verbatim typed rows and raw bytes for landing | none |
 | [Open Textbook Library](https://utsmok.github.io/bibliofabric/opentextbooklibrary/) | `bibliofabric.opentextbooklibrary` | openly licensed textbooks with instructor reviews, subjects, filters, and per-title MARC records | none |
 | [iCite](https://utsmok.github.io/bibliofabric/icite/) | `bibliofabric.icite` | PubMed biomedicine records with citation metrics (Relative Citation Ratio, APT, NIH percentile, citing and cited PMIDs) | none |
+| [OLS](https://utsmok.github.io/bibliofabric/ols/) | `bibliofabric.ols` | EBI Ontology Lookup Service 4 term search, autocomplete select, and single-term reads with synonyms across 200+ life-science ontologies | none |
 | [DOAB](https://utsmok.github.io/bibliofabric/doab/) | `bibliofabric.doab` | OA books and chapters: REST search, reads by handle, and OAI-PMH harvesting | none, `DOAB_APIKEY` for callers the REST gate allows |
 | [OAPEN Library](https://utsmok.github.io/bibliofabric/oapen/) | `bibliofabric.oapen` | OA books and chapters (also Big Ten Open Books): REST search, reads by handle, and OAI-PMH harvesting | none |
 | [OpenStax](https://utsmok.github.io/bibliofabric/openstax/) | `bibliofabric.openstax` | the public CMS book catalog: about 130 open textbooks with search, filters, field selection, and records by id and slug | none |
