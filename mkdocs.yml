@@ -1,5 +1,11 @@
 site_name: bibliofabric
 site_url: https://utsmok.github.io/bibliofabric/
+
+# Generated per-API monitor pages are linked from monitor/index.md; they are
+# rebuilt from the monitor-data branch at deploy time and not committed.
+not_in_nav: |
+  monitor/api/*
+
 repo_url: https://github.com/utsmok/bibliofabric/
 repo_name: utsmok/bibliofabric
 site_author: S. Mok
@@ -402,6 +408,10 @@ nav:
       - Wave 1 client specs and core enablers: roadmap/wave-1-clients.md
       - Client roster: roadmap/wave-1-libraries.md
       - Deferred work: roadmap/deferred.md
+  - Contract monitor:
+      - Latest run: monitor/index.md
+      - Glossary: monitor/glossary.md
+      - Open coverage: monitor/open-coverage.md
   - Migrating: migration.md
   - Contributing:
       - Contributing guide: contributing.md

@@ -18,6 +18,8 @@ import inspect
 import re
 from pathlib import Path
 
+from bibliofabric_monitor.registry import discover
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DOCS_ROOT = REPO_ROOT / "docs"
 EXAMPLES_ROOT = REPO_ROOT / "packages" / "bibliofabric" / "examples"
@@ -355,3 +357,33 @@ def test_core_and_guide_doc_keywords_exist() -> None:
     assert not problems, "documented calls do not match the client:\n" + "\n".join(
         problems
     )
+
+
+# Probe citations in quirk docs: the convention the report generator links
+# against (bibliofabric_monitor.report.PROBE_CITATION_PATTERN, kept in sync
+# by these two constants).
+_PROBE_CITATION = re.compile(
+    r"probe(?:\s+id)?\s*[:=]\s*`?([a-z0-9]+\.[a-z0-9]+(?:-[a-z0-9]+)*)`?",
+    re.IGNORECASE,
+)
+
+
+def _monitor_probe_ids() -> set[str]:
+    """Every targeted probe id in the monitor registry."""
+    return {probe.probe_id for spec in discover().values() for probe in spec.targeted}
+
+
+def test_cited_monitor_probe_ids_exist() -> None:
+    """Every probe id cited by a quirk docs page exists in the registry."""
+    probe_ids = _monitor_probe_ids()
+    cited = [
+        (page, match.group(1))
+        for page in sorted(DOCS_ROOT.glob("*/upstream-quirks.md"))
+        for match in _PROBE_CITATION.finditer(page.read_text(encoding="utf-8"))
+    ]
+    unknown = [
+        f"{page.relative_to(REPO_ROOT)} cites unknown probe id {probe_id}"
+        for page, probe_id in cited
+        if probe_id not in probe_ids
+    ]
+    assert unknown == []

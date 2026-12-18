@@ -1,6 +1,9 @@
 # Generated docs site
 /site/
 
+# Monitor report pages: regenerated from the monitor-data branch at deploy time
+/docs/monitor/api/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
