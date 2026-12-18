@@ -41,11 +41,19 @@ To read a file you already have, use the pure parser `parse_retraction_watch(pat
 To ask "which notices exist for this paper?", group the records once with `group_retractions_by_doi(records)`. It returns a dict keyed by the original paper's DOI; a paper with several notices maps to them in file order, and the rows without an original DOI land under the `None` key, so nothing drops.
 
 ```python
+import asyncio
+
 from bibliofabric.crossref import CrossrefClient, group_retractions_by_doi
 
-async with CrossrefClient() as client:
-    records = [record async for record in client.retraction_watch.iter_rows()]
-notices_by_doi = group_retractions_by_doi(records)
+
+async def main() -> None:
+    async with CrossrefClient() as client:
+        records = [record async for record in client.retraction_watch.iter_rows()]
+    notices_by_doi = group_retractions_by_doi(records)
+    print(len(notices_by_doi))
+
+
+asyncio.run(main())
 ```
 
 ## Fields
