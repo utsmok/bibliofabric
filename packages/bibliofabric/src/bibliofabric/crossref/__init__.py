@@ -48,6 +48,7 @@ from .retraction_watch import (
     RETRACTION_WATCH_CSV_URL,
     RETRACTION_WATCH_LABS_URL,
     RetractionWatchCsvReader,
+    group_retractions_by_doi,
     iter_retraction_watch_rows,
     parse_retraction_watch,
 )
@@ -101,6 +102,7 @@ __all__ = [
     "WorkAgency",
     "WorksFilters",
     "WorksResource",
+    "group_retractions_by_doi",
     "iter_retraction_watch_rows",
     "parse_retraction_watch",
 ]

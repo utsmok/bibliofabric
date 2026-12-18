@@ -27,6 +27,7 @@ __all__ = [
     "RETRACTION_WATCH_LABS_URL",
     "REQUIRED_COLUMNS",
     "RetractionWatchCsvReader",
+    "group_retractions_by_doi",
     "iter_retraction_watch_rows",
     "parse_retraction_watch",
 ]
@@ -344,6 +345,31 @@ def parse_retraction_watch(path: Path | str) -> Iterator[RetractionWatchRecord]:
     copy first.
     """
     return _iter_file(Path(path))
+
+
+def group_retractions_by_doi(
+    records: Iterable[RetractionWatchRecord],
+) -> dict[str | None, list[RetractionWatchRecord]]:
+    """Group records by the original paper's DOI.
+
+    Every record lands under its ``original_paper_doi``, so one pass over
+    the file answers "which notices exist for this DOI?". A paper with
+    several notices maps to them in input order, which is the CSV's own
+    order. The few rows that carry no original DOI land under ``None``,
+    so nothing drops.
+
+    Args:
+        records: Records from :func:`iter_retraction_watch_rows`,
+            :func:`parse_retraction_watch`, or ``client.retraction_watch``.
+
+    Returns:
+        One list of records per original DOI, plus a ``None`` key for the
+        rows without one.
+    """
+    grouped: dict[str | None, list[RetractionWatchRecord]] = {}
+    for record in records:
+        grouped.setdefault(record.original_paper_doi, []).append(record)
+    return grouped
 
 
 def _iter_file(path: Path) -> Iterator[RetractionWatchRecord]:
