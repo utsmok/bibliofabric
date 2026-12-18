@@ -1,0 +1,10 @@
+{
+  "runs": [
+    {
+      "run_id": "nightly-20261218T232235Z",
+      "started_utc": "2026-12-18T23:22:38+00:00",
+      "bibliofabric_version": "0.21.0",
+      "bibliofabric_git_sha": "42b0a4b58715292af2968b0812f47fc4bd7a3cdc"
+    }
+  ]
+}
