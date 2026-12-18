@@ -5,7 +5,7 @@ dictionary, and :class:`SqliteCache` keeps them in one SQLite database file,
 so entries survive process restarts and are shared by concurrent processes.
 Both implement the same small protocol (``get``, ``put``,
 ``evict``) and store the body of a successful ``GET`` under a key derived
-from the request method and its credential-free URL.
+from the request method, its credential-free URL, and any ``Accept`` override.
 
 The cache is disabled unless a caller turns it on (a ``cache`` argument or
 the ``cache_enabled`` setting). Nothing in this module contacts the network.
@@ -43,17 +43,24 @@ def epoch_now() -> float:
     return time.time()
 
 
-def cache_key(method: str, url: str) -> str:
-    """Return the cache key for a request method and its credential-free URL.
+def cache_key(method: str, url: str, media_type: str | None = None) -> str:
+    """Return the cache key for a request method, its credential-free URL, and media type.
 
     The caller passes the sanitized URL (see
     :func:`bibliofabric.utils.sanitize_url`), so credentials in query
     parameters can reach neither the key nor the stored record. The key is a
-    SHA-256 digest of ``"<METHOD> <url>"``: two callers that use different
-    API keys for the same request share one entry, which is intentional.
+    SHA-256 digest of ``"<METHOD> <url>"``, or of
+    ``"<METHOD> <url> <media_type>"`` when the caller passes the ``Accept``
+    value of a content-negotiated request, so two negotiated representations
+    of one URL get their own entries. Requests without an ``Accept`` override
+    keep the two-part key, so caches written before media-type support stay
+    valid. Two callers that use different API keys for the same request share
+    one entry, which is intentional.
     """
-    material = f"{method.upper()} {url}".encode()
-    return sha256(material).hexdigest()
+    material = f"{method.upper()} {url}"
+    if media_type:
+        material = f"{material} {media_type}"
+    return sha256(material.encode()).hexdigest()
 
 
 def is_no_store(cache_control: str | None) -> bool:

@@ -122,6 +122,22 @@ def _redirect_method(method: str, status_code: int) -> str:
     return method
 
 
+def _accept_override(headers: Mapping[str, str] | None) -> str | None:
+    """Return the ``Accept`` value of the per-call headers, if any.
+
+    Only a per-call override enters the cache key: it can change the
+    representation a URL answers with (content negotiation). Client-wide
+    defaults in ``_default_headers`` apply to every request of one client,
+    so they cannot split one URL between two bodies and stay out of the
+    key. Auth headers never enter the key.
+    """
+    if headers:
+        for name, value in headers.items():
+            if name.lower() == "accept":
+                return value
+    return None
+
+
 def _retry_after_seconds(response: httpx.Response) -> float | None:
     """Return the Retry-After delay in seconds, or ``None`` when absent or unparseable."""
     header = response.headers.get("Retry-After")
@@ -589,9 +605,11 @@ class BaseApiClient:
             except BaseException as exc:
                 raise _ListenerFailure(exc) from exc
 
-    def _cache_key_for(self, method: str, request: httpx.Request) -> str:
-        """Cache key for one request: the method plus its credential-free URL."""
-        return cache_key(method, self._sanitize_url(str(request.url)))
+    def _cache_key_for(
+        self, method: str, request: httpx.Request, media_type: str | None = None
+    ) -> str:
+        """Cache key for one request: method, credential-free URL, and media type."""
+        return cache_key(method, self._sanitize_url(str(request.url)), media_type)
 
     def _response_from_cache(
         self, entry: CacheEntry, request: httpx.Request
@@ -1106,7 +1124,9 @@ class BaseApiClient:
         cache_key_value: str | None = None
         revalidate: CacheEntry | None = None
         if self._cache is not None and method.upper() == "GET":
-            cache_key_value = self._cache_key_for(method, request)
+            cache_key_value = self._cache_key_for(
+                method, request, _accept_override(headers)
+            )
             entry = self._cache.get(cache_key_value)
             if entry is not None:
                 if entry.expires_at > cache_module.epoch_now():

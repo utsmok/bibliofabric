@@ -4,6 +4,7 @@ import gzip
 import sqlite3
 import stat
 import zlib
+from hashlib import sha256
 
 import httpx
 import pytest
@@ -525,3 +526,52 @@ def test_memory_cache_get_put_and_evict():
     cache.evict(key)
     assert cache.get(key) is None
     cache.evict(key)  # no entry, no error
+
+
+def test_cache_key_without_media_type_keeps_the_old_material():
+    digest = sha256(b"GET https://example.test/works").hexdigest()
+    assert cache_key("GET", "https://example.test/works") == digest
+
+
+async def test_accept_override_gives_each_media_type_its_own_entry(
+    httpx_mock, make_client, clock
+):
+    """Two negotiated requests for one URL with different Accept values
+    must not share a cache entry (the DOI content-negotiation collision)."""
+    httpx_mock.add_response(url=f"{BASE_URL}/doi/10.1/abc", json={"kind": "csl"})
+    httpx_mock.add_response(url=f"{BASE_URL}/doi/10.1/abc", text="@article{a}")
+    client = make_client(settings=FakeSettings(cache_enabled=True, cache_ttl=600))
+    try:
+        csl = await client.request(
+            "GET",
+            "doi/10.1/abc",
+            headers={"Accept": "application/vnd.citationstyles.csl+json"},
+        )
+        bibtex = await client.request(
+            "GET", "doi/10.1/abc", headers={"Accept": "application/x-bibtex"}
+        )
+    finally:
+        await client.aclose()
+    assert csl.json() == {"kind": "csl"}
+    assert bibtex.text == "@article{a}"
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_same_accept_override_shares_one_entry(httpx_mock, make_client, clock):
+    httpx_mock.add_response(url=f"{BASE_URL}/doi/10.1/abc", json={"kind": "csl"})
+    client = make_client(settings=FakeSettings(cache_enabled=True, cache_ttl=600))
+    try:
+        await client.request(
+            "GET",
+            "doi/10.1/abc",
+            headers={"Accept": "application/vnd.citationstyles.csl+json"},
+        )
+        second = await client.request(
+            "GET",
+            "doi/10.1/abc",
+            headers={"Accept": "application/vnd.citationstyles.csl+json"},
+        )
+    finally:
+        await client.aclose()
+    assert second.json() == {"kind": "csl"}
+    assert len(httpx_mock.get_requests()) == 1

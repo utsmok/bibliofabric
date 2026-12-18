@@ -63,10 +63,19 @@ are never cached.
 
 ## Cache keys
 
-The key is a SHA-256 digest of the method and the full URL with its query
-parameters, after credential redaction (the same redaction the client uses
-in logs). An API key in a query parameter is replaced with `***` before the
-key is computed, so the key and the stored URL never carry a credential.
+The key is a SHA-256 digest of the method, the full URL with its query
+parameters, and the `Accept` value when the caller overrides that header
+per request. Credential redaction applies first (the same redaction the
+client uses in logs): an API key in a query parameter is replaced with `***`
+before the key is computed, so the key and the stored URL never carry a
+credential, and auth headers never enter the key.
+
+The `Accept` term separates content-negotiated responses of one URL, such
+as two DOI metadata formats. Requests without a per-call `Accept` override
+keep the two-part key, so caches written before the media-type term stay
+valid. A client-wide default `Accept` (for example ORCID's
+`application/vnd.orcid+json`) applies to every request of that client and
+stays out of the key.
 
 Two callers that use different API keys for the same request therefore
 share one entry. The cache does not split entries per credential identity;
