@@ -5,6 +5,40 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-18
+
+### Added
+
+- Venue export writers: `venue_to_bibtex` writes `@periodical` entries and
+  `venue_to_ris` writes `TY  - JOUR` records from `ExportVenue`. The
+  OpenAlex `Source` and Crossref `Journal` models convert through the new
+  `as_venue` dispatch, and `venue_issns` lists the ISSN-L first.
+- `group_retractions_by_doi` groups Retraction Watch records by the
+  original paper's DOI, in file order; rows without a DOI land under
+  `None`.
+- `WikidataClient(sparql_base_url=...)` sends SPARQL queries to another
+  host. Pass `SPARQL_SCHOLARLY_BASE_URL` from `bibliofabric.wikidata.dialect`
+  to reach `query-scholarly.wikidata.org`, which holds the scholarly
+  articles since the May 2025 graph split.
+- OpenAIRE `ResearchProductsFilters` accepts `ror_id` (wire name `rorId`).
+
+### Fixed
+
+- The HTTP cache key now includes a per-call `Accept` header, so two
+  content-negotiated requests for one URL (as the DOI client makes) no
+  longer share a cache entry. Requests without a per-call `Accept` keep
+  their old keys, so existing caches stay valid.
+- The SPARQL resource built its endpoint from a fixed host and ignored the
+  query client's base URL.
+
+### Changed
+
+- `NullUnwrapper.results` keeps list members that are not objects instead
+  of dropping them, so model validation or `on_error` sees a malformed
+  record rather than a silently shorter page.
+- The `OpenAlexSettings` docstring now states what `mailto` does since
+  OpenAlex removed the polite pool.
+
 ## [0.19.1] - 2026-12-15
 
 ### Fixed
