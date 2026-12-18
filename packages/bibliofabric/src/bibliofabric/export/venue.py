@@ -104,12 +104,11 @@ def venue_to_bibtex(venues: Iterable[object]) -> str:
 
 
 def _venue_lines(venue: ExportVenue) -> list[str]:
-    lines = [
-        "TY  - JOUR",
-        f"TI  - {venue.title}",
-        f"JO  - {venue.title}",
-        f"JFULL  - {venue.title}",
-    ]
+    lines = ["TY  - JOUR"]
+    if venue.title:
+        lines.extend(
+            (f"TI  - {venue.title}", f"JO  - {venue.title}", f"JFULL  - {venue.title}")
+        )
     lines.extend(f"SN  - {issn}" for issn in venue_issns(venue))
     if venue.publisher:
         lines.append(f"PB  - {venue.publisher}")

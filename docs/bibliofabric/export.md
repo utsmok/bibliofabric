@@ -133,6 +133,7 @@ URL. The OpenAlex export module registers an `as_venue` adapter for the
 from bibliofabric.export import as_venue, venue_to_bibtex, venue_to_ris
 from bibliofabric.openalex import Source
 
+sources: list[Source] = []  # Source objects from an OpenAlex sources query
 venues = [as_venue(source) for source in sources]
 venue_to_bibtex(venues)  # @periodical entries
 venue_to_ris(venues)  # TY  - JOUR records

@@ -131,7 +131,7 @@ def _(journal: Journal) -> ExportVenue:
     Crossref lists no ISSN-L and no homepage URL, so both stay ``None``.
     """
     return ExportVenue(
-        title=journal.title[0] if journal.title else "Unknown",
+        title=journal.primary_title or "Unknown",
         issns=tuple(journal.issn),
         publisher=journal.publisher,
     )
