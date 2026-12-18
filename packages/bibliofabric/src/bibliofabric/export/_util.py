@@ -26,3 +26,16 @@ def split_pages(pages: str | None) -> tuple[str | None, str | None]:
     if not separator:
         return first.strip() or None, None
     return first.strip() or None, last.strip() or None
+
+
+def dedupe_key(key: str, used: set[str]) -> str:
+    """Return ``key``, or ``key`` with an ``a``, ``b``, ... suffix when taken."""
+    if key not in used:
+        used.add(key)
+        return key
+    suffix = 0
+    while f"{key}{chr(ord('a') + suffix)}" in used:
+        suffix += 1
+    unique = f"{key}{chr(ord('a') + suffix)}"
+    used.add(unique)
+    return unique

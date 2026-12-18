@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from bibliofabric.crossref import Work  # importing the client registers its adapter
-from bibliofabric.export import as_record
+from bibliofabric.crossref import Journal, Work  # importing registers the adapters
+from bibliofabric.export import as_record, as_venue
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "work_get.json"
 PAYLOAD = json.loads(FIXTURE.read_text())["message"]
@@ -48,3 +48,17 @@ def test_references_keep_only_entries_with_a_doi() -> None:
 def test_missing_fields_stay_none() -> None:
     assert RECORD.abstract is None
     assert RECORD.isbns == ()
+
+
+def test_journal_maps_to_a_venue_record() -> None:
+    journal = Journal(
+        title=["Journal of Librarianship"],
+        issn=["0022-2240", "1758-6418"],
+        publisher="Facet Publishing",
+    )
+    venue = as_venue(journal)
+    assert venue.title == "Journal of Librarianship"
+    assert venue.issn_l is None
+    assert venue.issns == ("0022-2240", "1758-6418")
+    assert venue.publisher == "Facet Publishing"
+    assert venue.url is None

@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from bibliofabric.export import as_record
-from bibliofabric.openalex import Work  # importing the client registers its adapter
+from bibliofabric.export import as_record, as_venue
+from bibliofabric.openalex import Source, Work  # importing registers the adapters
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "work.json"
 RECORD = as_record(Work.model_validate(json.loads(FIXTURE.read_text())))
@@ -50,3 +50,19 @@ def test_keywords_language_license_and_funders() -> None:
     assert "open access" in RECORD.keywords
     assert RECORD.language == "en"
     assert RECORD.license is None or "cc-by" in str(RECORD.license)
+
+
+def test_source_maps_to_a_venue_record() -> None:
+    source = Source(
+        display_name="PeerJ",
+        issn=["2167-8359"],
+        issn_l="2167-8359",
+        host_organization_name="PeerJ Media",
+        homepage_url="https://peerj.com",
+    )
+    venue = as_venue(source)
+    assert venue.title == "PeerJ"
+    assert venue.issn_l == "2167-8359"
+    assert venue.issns == ("2167-8359",)
+    assert venue.publisher == "PeerJ Media"
+    assert venue.url == "https://peerj.com"

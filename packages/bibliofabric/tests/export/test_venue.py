@@ -1,0 +1,101 @@
+"""Venue writers: @periodical entries, RIS records, ISSN order, and keys."""
+
+from dataclasses import replace
+
+import pytest
+
+from bibliofabric.export import (
+    ExportVenue,
+    as_record,
+    as_venue,
+    venue_issns,
+    venue_to_bibtex,
+    venue_to_ris,
+)
+
+VENUE = ExportVenue(
+    title="Nature",
+    issn_l="0028-0836",
+    issns=("0028-0836", "1476-4687"),
+    publisher="Springer Nature",
+    url="https://www.nature.com/nature/",
+)
+
+FULL_ENTRY = """@periodical{nature,
+  title = {Nature},
+  publisher = {Springer Nature},
+  issn = {0028-0836 1476-4687},
+  url = {https://www.nature.com/nature/},
+}
+"""
+
+FULL_RECORD = """TY  - JOUR
+TI  - Nature
+JO  - Nature
+JFULL  - Nature
+SN  - 0028-0836
+SN  - 1476-4687
+PB  - Springer Nature
+UR  - https://www.nature.com/nature/
+ER  -
+"""
+
+
+def test_bibtex_full_entry_field_mapping() -> None:
+    assert venue_to_bibtex([VENUE]) == FULL_ENTRY
+
+
+def test_ris_full_record_field_mapping() -> None:
+    assert venue_to_ris([VENUE]) == FULL_RECORD
+
+
+def test_issn_l_comes_first_and_duplicates_drop() -> None:
+    assert venue_issns(VENUE) == ("0028-0836", "1476-4687")
+    assert venue_issns(replace(VENUE, issn_l=None)) == ("0028-0836", "1476-4687")
+    assert venue_issns(replace(VENUE, issn_l="1476-4687")) == ("1476-4687", "0028-0836")
+
+
+def test_minimal_venue_writes_title_only_lines() -> None:
+    assert (
+        venue_to_bibtex([ExportVenue(title="Neuron")])
+        == "@periodical{neuron,\n  title = {Neuron},\n}\n"
+    )
+    assert (
+        venue_to_ris([ExportVenue(title="Neuron")])
+        == "TY  - JOUR\nTI  - Neuron\nJO  - Neuron\nJFULL  - Neuron\nER  -\n"
+    )
+
+
+def test_escapes_tex_special_characters() -> None:
+    entry = venue_to_bibtex([ExportVenue(title="Planning & Zoning 50% (C&D)")])
+    assert "title = {Planning \\& Zoning 50\\% (C\\&D)}," in entry
+
+
+def test_keeps_non_ascii_titles_verbatim() -> None:
+    entry = venue_to_bibtex([ExportVenue(title="Zeitschrift für Bibliothekswesen")])
+    assert "title = {Zeitschrift für Bibliothekswesen}," in entry
+    assert "@periodical{zeitschrift," in entry
+
+
+def test_colliding_keys_get_letter_suffixes() -> None:
+    source = venue_to_bibtex(
+        [
+            ExportVenue(title="Nature"),
+            ExportVenue(title="Na:ture"),
+            ExportVenue(title="Nature Methods"),
+        ]
+    )
+    assert "@periodical{nature," in source
+    assert "@periodical{naturea," in source
+    assert "@periodical{natureb," in source
+
+
+def test_as_venue_identity_and_unknown_type() -> None:
+    assert as_venue(VENUE) is VENUE
+    with pytest.raises(TypeError, match="no venue adapter"):
+        as_venue(object())
+
+
+def test_work_writers_reject_venues() -> None:
+    with pytest.raises(TypeError, match="no export adapter"):
+        as_record(VENUE)

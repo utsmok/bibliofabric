@@ -10,7 +10,7 @@ BibTeX counterpart (dataset, software) becomes ``@misc``.
 
 from collections.abc import Iterable
 
-from ._util import author_name
+from ._util import author_name, dedupe_key
 from .record import ExportRecord, as_record
 
 _ENTRY_TYPES: dict[str, str] = {
@@ -70,15 +70,7 @@ def citation_key(record: ExportRecord, used: set[str]) -> str:
     family = (author.family or author.name or "").strip() if author else ""
     family = "".join(char for char in family if char.isalpha()) or "anon"
     key = f"{family.lower()}{record.year or 'nd'}{_first_title_word(record.title)}"
-    if key not in used:
-        used.add(key)
-        return key
-    suffix = 0
-    while f"{key}{chr(ord('a') + suffix)}" in used:
-        suffix += 1
-    key = f"{key}{chr(ord('a') + suffix)}"
-    used.add(key)
-    return key
+    return dedupe_key(key, used)
 
 
 def _entry(record: ExportRecord, used: set[str]) -> str:

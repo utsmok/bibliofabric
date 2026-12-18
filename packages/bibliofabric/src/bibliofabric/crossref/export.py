@@ -9,8 +9,10 @@ import re
 
 from bibliofabric.export._util import split_pages
 from bibliofabric.export.record import ExportAuthor, ExportRecord, WorkType, as_record
+from bibliofabric.export.venue import ExportVenue, as_venue
 
 from .models.base import Contributor, CrossrefDate
+from .models.entities import Journal
 from .models.work import Work
 
 _TYPES: dict[str, WorkType] = {
@@ -119,4 +121,17 @@ def _(work: Work) -> ExportRecord:
         funders=tuple(funder.name for funder in work.funder if funder.name),
         source="crossref",
         source_id=_doi(work.doi),
+    )
+
+
+@as_venue.register
+def _(journal: Journal) -> ExportVenue:
+    """Map a Crossref journal to an :class:`ExportVenue`.
+
+    Crossref lists no ISSN-L and no homepage URL, so both stay ``None``.
+    """
+    return ExportVenue(
+        title=journal.primary_title or "Unknown",
+        issns=tuple(journal.issn),
+        publisher=journal.publisher,
     )
