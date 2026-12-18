@@ -173,8 +173,9 @@ class NullUnwrapper:
     """Unwrapper for APIs whose JSON body is already the record or record list.
 
     Use it when a client reads responses directly and ships no envelope logic:
-    ``item`` returns the body, ``results`` returns the body's object members
-    when it is a list (a non-list body is a malformed answer and raises
+    ``item`` returns the body, ``results`` returns the body's members when it
+    is a list, kept as they arrived so a malformed record reaches validation
+    instead of vanishing (a non-list body is a malformed answer and raises
     :class:`APIError`), and ``total``, ``next_cursor``, and ``meta``
     report nothing. ``BaseApiClient`` defaults to it, so clients without an
     envelope pass no ``unwrapper=`` at all.
@@ -185,10 +186,14 @@ class NullUnwrapper:
         return body if isinstance(body, dict) else {}
 
     def results(self, body: Any) -> list[dict[str, Any]]:
-        """Return the body's object members; a non-list body raises :class:`APIError`."""
+        """Return the body's members as they arrived; a non-list body raises :class:`APIError`.
+
+        Non-dict members are kept so model validation or ``on_error`` sees
+        the malformed record, matching the JSON:API unwrappers' principle.
+        """
         if not isinstance(body, list):
             raise APIError(f"Expected a JSON array of records, got {_type_of(body)}.")
-        return [item for item in body if isinstance(item, dict)]
+        return list(body)
 
     def total(self, body: Any) -> int | None:
         """Return ``None``; a flat body carries no total."""
