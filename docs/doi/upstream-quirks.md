@@ -91,6 +91,13 @@ header it sent, without parameters, and raises `APIError` on a mismatch,
 such as the publisher HTML page a DOI without a metadata server redirects
 to.
 
+`text/x-bibliography` takes a `style` parameter
+(`Accept: text/x-bibliography; style=apa`), and `citation()` sends it. A
+style name the agency's citation service does not know answers 406 with the
+service's message; Crossref says `Style [vancouver] does not exist` for that
+name (observed 2026-12), and the error reaches the caller as an `APIError`
+with the message attached.
+
 Crossref BibTeX answers start with a leading space (` @article{...}`); the
 DataCite BibTeX answer for 10.5281/zenodo.1238808 starts without one.
 bibliofabric.doi returns the text unchanged; strip

@@ -9,6 +9,7 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiSyncClient, attached_request, validate_model
+from bibliofabric._sync.concurrency import run_bounded
 from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
@@ -21,7 +22,14 @@ from ..dialect import (
     ra_chunks,
     strip_doi_form,
 )
-from ..media_types import CSL_JSON, DATACITE_JSON, SCHEMAORG_JSONLD
+from ..media_types import (
+    BIBLIOGRAPHY,
+    BIBTEX,
+    CSL_JSON,
+    DATACITE_JSON,
+    RIS,
+    SCHEMAORG_JSONLD,
+)
 from ..models import (
     AgencyAnswer,
     CslItem,
@@ -36,6 +44,13 @@ logger = logging.getLogger(__name__)
 
 #: The query string that asks the proxy for its redirect listing.
 _SHOWURLS_QUERY = "action=showurls"
+
+#: Media type per named citation format; any other ``format`` value is a
+#: CSL style name sent on ``text/x-bibliography``.
+_CITATION_MEDIA_TYPES = {"bibtex": BIBTEX, "ris": RIS}
+
+#: The format value that returns the parsed CSL JSON item.
+_CSL_JSON_FORMAT = "csl-json"
 
 
 class DoiSyncClient(BaseApiSyncClient):
@@ -338,6 +353,72 @@ class DoiSyncClient(BaseApiSyncClient):
         behavior.
         """
         return self._json_content(doi, SCHEMAORG_JSONLD, SchemaOrgThing)
+
+    def citation(self, doi: str, format: str = "apa") -> str | CslItem:
+        """Return a formatted citation for one DOI.
+
+        Sends ``GET https://doi.org/{doi}`` with the ``Accept`` header of
+        the format and follows the resolver's redirect, like the other
+        negotiation methods; see :meth:`text` for the error behavior.
+
+        ``format`` takes ``"apa"`` (the default), ``"bibtex"``,
+        ``"ris"``, ``"csl-json"``, or any other CSL style name
+        (``"chicago-author-date"``, ``"vancouver"``, ...), which travels
+        as ``Accept: text/x-bibliography; style=<name>``. The text
+        formats return the agency's answer as ``str``;
+        ``"csl-json"`` returns the parsed
+        :class:`~bibliofabric.doi.models.CslItem`. The format value is
+        matched case-insensitively for the four named formats and passed
+        through as given for a style name.
+
+        An unknown DOI answers HTTP 404 and raises
+        :class:`bibliofabric.exceptions.NotFoundError`; a format the
+        DOI's registration agency does not serve answers HTTP 406 and
+        raises :class:`bibliofabric.exceptions.APIError`; an agency with
+        no metadata for the DOI answers HTTP 204 and raises
+        :class:`bibliofabric.exceptions.NotFoundError`. A blank
+        ``format`` raises
+        :class:`bibliofabric.exceptions.ConfigurationError`.
+        """
+        requested = format.strip()
+        if not requested:
+            raise ConfigurationError("format must be a non-empty string.")
+        name = requested.lower()
+        if name == _CSL_JSON_FORMAT:
+            return self.csl(doi)
+        media_type = _CITATION_MEDIA_TYPES.get(
+            name, f"{BIBLIOGRAPHY}; style={requested}"
+        )
+        return self.text(doi, media_type)
+
+    def citations(
+        self,
+        dois: str | Sequence[str],
+        format: str = "apa",
+        *,
+        concurrency: int | None = None,
+    ) -> list[str | CslItem]:
+        """Return formatted citations for many DOIs, in request order.
+
+        Sends one negotiation request per DOI with at most ``concurrency``
+        tasks in flight; ``None`` keeps the client's configured
+        ``max_concurrency``. Accepts one DOI or a sequence, each in any
+        form :func:`~bibliofabric.doi.dialect.normalize_doi` reads. The
+        first failure raises and cancels the remaining requests.
+        """
+        names = [dois] if isinstance(dois, str) else list(dois)
+        if not names:
+            raise ConfigurationError("citations() needs at least one DOI.")
+        if concurrency is not None and concurrency <= 0:
+            raise ConfigurationError(
+                f"concurrency must be positive, got {concurrency}."
+            )
+        bound = self.settings.max_concurrency if concurrency is None else concurrency
+
+        def cite(doi: str) -> str | CslItem:
+            return self.citation(doi, format)
+
+        return run_bounded(cite, names, bound)
 
     def _json_content[E: BaseModel](
         self, doi: str, media_type: str, model: type[E]

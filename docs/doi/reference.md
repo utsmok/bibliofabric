@@ -20,6 +20,8 @@ Generated from the source with mkdocstrings. Everything below imports from
         - csl
         - datacite
         - schema_org
+        - citation
+        - citations
         - raw
 
 Every member above also exists on `DoiSyncClient`, the synchronous twin;

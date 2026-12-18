@@ -81,6 +81,45 @@ Passing a JSON media type to `text()` raises `ConfigurationError`, because
 those parse into typed models; use `csl()`, `datacite()`, or `schema_org()`
 for them.
 
+## Get a formatted citation
+
+```python
+citation = await client.citation("10.1038/nature12373")
+print(citation)
+```
+
+```text
+Kucsko, G., Maurer, P. C., Yao, N. Y., Kubo, M., Noh, H. J., Lo, P. K., Park, H., & Lukin, M. D. (2013). Nanometre-scale thermometry in a living cell. Nature, 500(7460), 54–58. https://doi.org/10.1038/nature12373
+```
+
+`client.citation(doi, format)` asks the agency for a ready-made citation,
+so no rendering code runs in your project. `format` takes `"apa"` (the
+default), `"bibtex"`, `"ris"`, `"csl-json"`, or any other CSL style name,
+which travels as `Accept: text/x-bibliography; style=<name>`:
+
+```python
+apa = await client.citation("10.1038/nature12373", "apa")
+bibtex = await client.citation("10.1038/nature12373", "bibtex")
+ris = await client.citation("10.1038/nature12373", "ris")
+item = await client.citation("10.1038/nature12373", "csl-json")
+```
+
+The three text formats return the agency's answer as `str`. `"csl-json"`
+returns the parsed `CslItem`, the same model `csl()` returns. A style name
+the agency's citation service does not know raises `APIError` with its
+HTTP 406 (see [upstream quirks](upstream-quirks.md#content-negotiation)).
+
+For many DOIs, `client.citations(dois, format)` sends one request per DOI
+and returns the citations in request order. The tasks in flight stay under
+the client's `max_concurrency`, or the `concurrency` argument, and the
+first failure raises and cancels the rest:
+
+```python
+citations = await client.citations(
+    ["10.1038/nature12373", "10.5281/zenodo.1238808"], "bibtex"
+)
+```
+
 ## The media type catalog
 
 Import the strings from `bibliofabric.doi.media_types` instead of typing
