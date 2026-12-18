@@ -25,6 +25,14 @@ ACTION_API_BASE_URL = "https://www.wikidata.org"
 SPARQL_BASE_URL = "https://query.wikidata.org"
 """Base URL of the SPARQL query service host."""
 
+SPARQL_SCHOLARLY_BASE_URL = "https://query-scholarly.wikidata.org"
+"""Base URL of the scholarly SPARQL endpoint host.
+
+The 2025-05-09 WDQS graph split moved the scholarly articles corpus to
+``query-scholarly.wikidata.org``; pass this constant as the client's
+``sparql_base_url`` to send SPARQL queries there.
+"""
+
 SPARQL_PATH = "sparql"
 """Path of the SPARQL endpoint on ``query.wikidata.org``."""
 
@@ -62,5 +70,6 @@ __all__ = [
     "REST_PREFIX",
     "SPARQL_BASE_URL",
     "SPARQL_PATH",
+    "SPARQL_SCHOLARLY_BASE_URL",
     "WIKIDATA_DIALECT",
 ]

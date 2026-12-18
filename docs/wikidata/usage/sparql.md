@@ -85,6 +85,22 @@ http://www.wikidata.org/entity/Q378619
 
 Setting `max_requests_per_second` without also setting `rate_limits` clears the per-class map, so the uniform pace applies to the SPARQL host too. Pass `rate_limits={"sparql": 0.5}` to keep the separate SPARQL pace.
 
+## Query the scholarly endpoint
+
+The 2025-05-09 WDQS graph split moved the scholarly articles corpus to its own endpoint at `https://query-scholarly.wikidata.org/sparql`. Build the client with `sparql_base_url` to point `client.sparql` there; settings, rate limits, and the other resources stay unchanged.
+
+```python
+from bibliofabric.wikidata import WikidataClient
+from bibliofabric.wikidata.dialect import SPARQL_SCHOLARLY_BASE_URL
+
+client = WikidataClient(sparql_base_url=SPARQL_SCHOLARLY_BASE_URL)
+result = await client.sparql.query(
+    "SELECT ?work WHERE { ?work wdt:P31 wd:Q13442814 . } LIMIT 3"
+)
+```
+
+A request to the scholarly endpoint still runs in the `sparql` rate class of the shared limiter, so both hosts together keep the pace the settings describe.
+
 ## Errors
 
 Malformed or overlong queries answer with HTTP 400 and a plain-text Java stack trace; the framework raises `APIError` with that text attached as the body. Under load the service answers HTTP 429, which maps to `RateLimitError` with the `Retry-After` honored. The service cancels queries that run longer than its timeout, and it asks readers to run one query at a time, which the `sparql` rate class does by default.

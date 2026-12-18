@@ -6,13 +6,11 @@ from typing import TYPE_CHECKING
 from bibliofabric._sync.sparql import run_sparql, send_sparql
 from bibliofabric.exceptions import ConfigurationError
 
-from ..dialect import SPARQL_BASE_URL, SPARQL_PATH
+from ..dialect import SPARQL_PATH
 from ..models import SparqlResult
 
 if TYPE_CHECKING:
     from .client import _WikidataQueryClient
-
-_SPARQL_ENDPOINT = f"{SPARQL_BASE_URL}/{SPARQL_PATH}"
 
 _ACCEPT_FORMATS = {
     "json": "application/sparql-results+json",
@@ -39,8 +37,14 @@ class SparqlSyncResource:
     """
 
     def __init__(self, query_client: "_WikidataQueryClient") -> None:
-        """Build the resource client on the second-host query client."""
+        """Build the resource client on the second-host query client.
+
+        The endpoint follows the query client's base URL, so the
+        ``sparql_base_url`` constructor argument selects the host
+        (``SPARQL_SCHOLARLY_BASE_URL`` for the scholarly endpoint).
+        """
         self._client = query_client
+        self._endpoint = f"{query_client.base_url}/{SPARQL_PATH}"
 
     def query(
         self,
@@ -55,7 +59,7 @@ class SparqlSyncResource:
         """
         return run_sparql(
             self._client,
-            _SPARQL_ENDPOINT,
+            self._endpoint,
             query,
             timeout=timeout,
             extra_params={"format": "json"},
@@ -75,7 +79,7 @@ class SparqlSyncResource:
         """
         return run_sparql(
             self._client,
-            _SPARQL_ENDPOINT,
+            self._endpoint,
             query,
             method="POST",
             timeout=timeout,
@@ -106,7 +110,7 @@ class SparqlSyncResource:
             )
         response = send_sparql(
             self._client,
-            _SPARQL_ENDPOINT,
+            self._endpoint,
             query,
             accept=accept,
             timeout=timeout,

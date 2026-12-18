@@ -41,6 +41,7 @@ class _WikidataQueryClient(BaseApiSyncClient):
         self,
         settings: WikidataSettings | None = None,
         *,
+        base_url: str | None = None,
         limiter: object | None = None,
         http_client: httpx.Client | None = None,
         cache: ResponseCache | None = None,
@@ -49,6 +50,9 @@ class _WikidataQueryClient(BaseApiSyncClient):
 
         Args:
             settings: Settings instance; ``None`` loads from the environment.
+            base_url: SPARQL host override; ``None`` uses
+                ``SPARQL_BASE_URL`` (``query.wikidata.org``). Pass
+                ``SPARQL_SCHOLARLY_BASE_URL`` for the scholarly endpoint.
             limiter: The main client's limiter to share (internal wiring;
                 ``None`` builds one from ``settings``).
             http_client: Optional pre-configured ``httpx.AsyncClient`` (the
@@ -56,7 +60,7 @@ class _WikidataQueryClient(BaseApiSyncClient):
             cache: Optional ``ResponseCache``; a passed cache stays caller-owned.
         """
         super().__init__(
-            base_url=SPARQL_BASE_URL,
+            base_url=base_url or SPARQL_BASE_URL,
             settings=resolve_settings(settings, WikidataSettings),
             unwrapper=WikidataUnwrapper(),
             http_client=http_client,
@@ -85,7 +89,10 @@ class WikidataSyncClient(BaseApiSyncClient):
     from the settings. ``www.wikidata.org`` serves both the Action API
     (``w/api.php``) and the Wikibase REST API (``w/rest.php/wikibase/v1``),
     so one client covers them. SPARQL lives on ``query.wikidata.org`` and is
-    reached through ``client.sparql``.
+    reached through ``client.sparql``; pass ``sparql_base_url`` to send
+    queries to the scholarly endpoint (``query-scholarly.wikidata.org``)
+    instead, which serves the scholarly articles corpus since the
+    2025-05-09 WDQS graph split.
     """
 
     def __init__(
@@ -93,6 +100,7 @@ class WikidataSyncClient(BaseApiSyncClient):
         settings: WikidataSettings | None = None,
         *,
         base_url: str | None = None,
+        sparql_base_url: str | None = None,
         http_client: httpx.Client | None = None,
         cache: ResponseCache | None = None,
         mailto: str | None = None,
@@ -102,6 +110,9 @@ class WikidataSyncClient(BaseApiSyncClient):
         Args:
             settings: Settings instance; ``None`` loads from the environment.
             base_url: API base URL override (testing).
+            sparql_base_url: SPARQL host override; ``None`` uses
+                ``SPARQL_BASE_URL`` (``query.wikidata.org``). Pass
+                ``SPARQL_SCHOLARLY_BASE_URL`` for the scholarly endpoint.
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
             cache: Optional ``ResponseCache``; a passed cache stays caller-owned
@@ -111,6 +122,7 @@ class WikidataSyncClient(BaseApiSyncClient):
         """
         resolved = resolve_settings(settings, WikidataSettings, mailto=mailto)
         self._own_settings = resolved
+        self._sparql_base_url = sparql_base_url
         super().__init__(
             base_url=base_url or ACTION_API_BASE_URL,
             settings=resolved,
@@ -130,13 +142,15 @@ class WikidataSyncClient(BaseApiSyncClient):
         """The second-host SPARQL client, sharing settings and limiter."""
         return _WikidataQueryClient(
             settings=self._own_settings,
+            base_url=self._sparql_base_url,
             limiter=self._limiter,
             cache=self._cache,
         )
 
     @cached_property
     def sparql(self) -> SparqlSyncResource:
-        """The SPARQL query service on ``query.wikidata.org``."""
+        """The SPARQL query service; aim it at the scholarly endpoint with
+        the ``sparql_base_url`` constructor argument."""
         return SparqlSyncResource(self._query_client)
 
     @cached_property
