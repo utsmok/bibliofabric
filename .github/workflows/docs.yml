@@ -1,0 +1,51 @@
+name: Docs
+
+# Called by ci.yml after the tests pass on main, and by monitor.yml after a
+# run is published; push events do not trigger it directly.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: gh-pages-deploy
+      cancel-in-progress: false
+    timeout-minutes: 20
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install & setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --locked --all-packages --all-groups
+
+      - name: Generate the monitor report from the data branch
+        run: |
+          if git ls-remote --exit-code origin monitor-data >/dev/null 2>&1; then
+            git fetch --depth 1 origin monitor-data
+            git worktree add --detach /tmp/monitor-data FETCH_HEAD
+            uv run bibliofabric-monitor report \
+              --runs-dir /tmp/monitor-data/runs --out docs/monitor
+          else
+            echo "no monitor-data branch yet; deploying with the stub report"
+          fi
+
+      - name: Build & deploy docs
+        run: uv run mkdocs gh-deploy --force --strict

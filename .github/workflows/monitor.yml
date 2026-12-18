@@ -1,0 +1,261 @@
+name: Monitor
+
+on:
+  schedule:
+    # Nightly, deliberately off the hour.
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      run_id: ${{ steps.run.outputs.run_id }}
+      run_dir: ${{ steps.run.outputs.run_dir }}
+      artifact_uploaded: ${{ steps.published.outputs.artifact_uploaded }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install & setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --locked --all-packages --all-groups
+
+      - name: Fetch the previous run from the data branch
+        id: prev
+        run: |
+          if git ls-remote --exit-code origin monitor-data >/dev/null 2>&1; then
+            git fetch --depth 1 origin monitor-data
+            git worktree add --detach /tmp/monitor-data FETCH_HEAD
+            prev="$(find /tmp/monitor-data/runs -mindepth 1 -maxdepth 1 -type d -name 'nightly-*' | sort | tail -n 1)"
+            echo "prev_dir=$prev" >> "$GITHUB_OUTPUT"
+          else
+            echo "prev_dir=" >> "$GITHUB_OUTPUT"
+            echo "no monitor-data branch yet; this run becomes the baseline"
+          fi
+
+      - name: Run the monitor suite
+        id: run
+        env:
+          # Credentials reach only this step and the guard step, never the
+          # third-party setup actions. The monitor's credential loader merges
+          # matching env vars over the .env file. An absent secret excludes
+          # the affected APIs with a reason, never a failure. Keep this list
+          # in sync with the names the specs read (packages/bibliofabric-monitor
+          # README, "Install and run"), and with the guard step below.
+          MONITOR_MAILTO: ${{ secrets.MONITOR_MAILTO }}
+          CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+          DBLP_COOKIE: ${{ secrets.DBLP_COOKIE }}
+          BASE_API_KEY: ${{ secrets.BASE_API_KEY }}
+          CORE_API_KEY: ${{ secrets.CORE_API_KEY }}
+          CROSSREF_PLUS_TOKEN: ${{ secrets.CROSSREF_PLUS_TOKEN }}
+          DATAVERSE_API_KEY: ${{ secrets.DATAVERSE_API_KEY }}
+          DOAB_APIKEY: ${{ secrets.DOAB_APIKEY }}
+          DRYAD_CLIENT_ID: ${{ secrets.DRYAD_CLIENT_ID }}
+          DRYAD_CLIENT_SECRET: ${{ secrets.DRYAD_CLIENT_SECRET }}
+          FIGSHARE_API_TOKEN: ${{ secrets.FIGSHARE_API_TOKEN }}
+          MIRABEL_PARTNER_KEY: ${{ secrets.MIRABEL_PARTNER_KEY }}
+          NASADS_API_TOKEN: ${{ secrets.NASADS_API_TOKEN }}
+          OPENAIRE_CLIENT_ID: ${{ secrets.OPENAIRE_CLIENT_ID }}
+          OPENAIRE_CLIENT_SECRET: ${{ secrets.OPENAIRE_CLIENT_SECRET }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          OPENAPC_API_TOKEN: ${{ secrets.OPENAPC_API_TOKEN }}
+          OPENPOLICYFINDER_API_KEY: ${{ secrets.OPENPOLICYFINDER_API_KEY }}
+          ORCID_ACCESS_TOKEN: ${{ secrets.ORCID_ACCESS_TOKEN }}
+          ORCID_CLIENT_ID: ${{ secrets.ORCID_CLIENT_ID }}
+          ORCID_CLIENT_SECRET: ${{ secrets.ORCID_CLIENT_SECRET }}
+          OSFPREPRINTS_API_KEY: ${{ secrets.OSFPREPRINTS_API_KEY }}
+          PUBMED_API_KEY: ${{ secrets.PUBMED_API_KEY }}
+          SEMANTICSCHOLAR_API_KEY: ${{ secrets.SEMANTICSCHOLAR_API_KEY }}
+          WANFANG_API_KEY: ${{ secrets.WANFANG_API_KEY }}
+          ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
+        run: |
+          set -o pipefail
+          RUN_ID="nightly-$(date -u +%Y%m%dT%H%M%SZ)"
+          RUN_DIR="$PWD/monitor-run/$RUN_ID"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "run_dir=$RUN_DIR" >> "$GITHUB_OUTPUT"
+          mkdir -p monitor-run
+          uv run bibliofabric-monitor run --suite all --apis all \
+            --run-id "$RUN_ID" --out "$RUN_DIR" 2>&1 \
+            | tee "monitor-run/$RUN_ID.console.log"
+          mv "monitor-run/$RUN_ID.console.log" "$RUN_DIR/console.log"
+
+      - name: Compare against the previous run
+        if: steps.prev.outputs.prev_dir != ''
+        run: |
+          uv run bibliofabric-monitor compare \
+            "${{ steps.prev.outputs.prev_dir }}" \
+            "${{ steps.run.outputs.run_dir }}" \
+            --out "${{ steps.run.outputs.run_dir }}/compare"
+
+      - name: Check the gate rule
+        id: gate
+        run: |
+          # The release gate rule: fail on a worse client outcome between
+          # runs (targeted client_worse, battery client_changed), or on
+          # any untyped client error. INCONCLUSIVE verdicts carry
+          # client_worse null and never fail the gate. Keep in sync with
+          # the identical checks in scripts/monitor_gate.sh.
+          RUN_DIR="${{ steps.run.outputs.run_dir }}"
+          regressions="$(jq -r '
+            .targeted[]
+            | select(.client_worse == true)
+            | "REGRESSION targeted \(.api) \(.probe_id): \(.verdict) (\(.reason))"
+          ' "$RUN_DIR/compare/compare.json" 2>/dev/null || true)"
+          battery_client="$(jq -r '
+            .client_changed[]
+            | select(.worse == true)
+            | "REGRESSION battery \(.api) \(.probe): client \(.a.client_outcome) -> \(.b.client_outcome)"
+          ' "$RUN_DIR/compare/compare.json" 2>/dev/null || true)"
+          untyped="$(jq -r '
+            select(.client_outcome == "client_error_untyped")
+            | "REGRESSION \(.kind) \(.api) \(.probe): untyped client error"
+          ' "$RUN_DIR/results.jsonl")"
+          if [ -n "$regressions$battery_client$untyped" ]; then
+            echo "gate_failed=true" >> "$GITHUB_OUTPUT"
+            printf '%s\n%s\n%s\n' "$regressions" "$battery_client" "$untyped"
+          else
+            echo "gate_failed=false" >> "$GITHUB_OUTPUT"
+            echo "monitor: no bibliofabric-attributable regression"
+          fi
+
+      - name: Secret guard (fail closed)
+        env:
+          # The guard scans the run for every value below.
+          MONITOR_MAILTO: ${{ secrets.MONITOR_MAILTO }}
+          CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+          DBLP_COOKIE: ${{ secrets.DBLP_COOKIE }}
+          BASE_API_KEY: ${{ secrets.BASE_API_KEY }}
+          CORE_API_KEY: ${{ secrets.CORE_API_KEY }}
+          CROSSREF_PLUS_TOKEN: ${{ secrets.CROSSREF_PLUS_TOKEN }}
+          DATAVERSE_API_KEY: ${{ secrets.DATAVERSE_API_KEY }}
+          DOAB_APIKEY: ${{ secrets.DOAB_APIKEY }}
+          DRYAD_CLIENT_ID: ${{ secrets.DRYAD_CLIENT_ID }}
+          DRYAD_CLIENT_SECRET: ${{ secrets.DRYAD_CLIENT_SECRET }}
+          FIGSHARE_API_TOKEN: ${{ secrets.FIGSHARE_API_TOKEN }}
+          MIRABEL_PARTNER_KEY: ${{ secrets.MIRABEL_PARTNER_KEY }}
+          NASADS_API_TOKEN: ${{ secrets.NASADS_API_TOKEN }}
+          OPENAIRE_CLIENT_ID: ${{ secrets.OPENAIRE_CLIENT_ID }}
+          OPENAIRE_CLIENT_SECRET: ${{ secrets.OPENAIRE_CLIENT_SECRET }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          OPENAPC_API_TOKEN: ${{ secrets.OPENAPC_API_TOKEN }}
+          OPENPOLICYFINDER_API_KEY: ${{ secrets.OPENPOLICYFINDER_API_KEY }}
+          ORCID_ACCESS_TOKEN: ${{ secrets.ORCID_ACCESS_TOKEN }}
+          ORCID_CLIENT_ID: ${{ secrets.ORCID_CLIENT_ID }}
+          ORCID_CLIENT_SECRET: ${{ secrets.ORCID_CLIENT_SECRET }}
+          OSFPREPRINTS_API_KEY: ${{ secrets.OSFPREPRINTS_API_KEY }}
+          PUBMED_API_KEY: ${{ secrets.PUBMED_API_KEY }}
+          SEMANTICSCHOLAR_API_KEY: ${{ secrets.SEMANTICSCHOLAR_API_KEY }}
+          WANFANG_API_KEY: ${{ secrets.WANFANG_API_KEY }}
+          ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
+        run: |
+          # Runs before anything is uploaded or pushed. On any hit the run
+          # directory is deleted and the job fails without publishing.
+          RUN_DIR="${{ steps.run.outputs.run_dir }}"
+          if ! uv run bibliofabric-monitor guard --run-dir "$RUN_DIR"; then
+            echo "secret guard found a credential in the run; deleting it"
+            rm -rf "$RUN_DIR"
+            exit 1
+          fi
+
+      - name: Upload the run directory
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: monitor-run-${{ steps.run.outputs.run_id }}
+          path: monitor-run/${{ steps.run.outputs.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Mark the run as publishable
+        id: published
+        run: echo "artifact_uploaded=true" >> "$GITHUB_OUTPUT"
+
+      - name: Fail on the gate rule
+        if: steps.gate.outputs.gate_failed == 'true'
+        run: |
+          echo "::error::monitor gate: bibliofabric-attributable regression (see the run job log above)"
+          exit 1
+
+  publish-data:
+    needs: run
+    if: ${{ !cancelled() && needs.run.outputs.artifact_uploaded == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      published: ${{ steps.push.outputs.published }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download the run directory
+        uses: actions/download-artifact@v4
+        with:
+          name: monitor-run-${{ needs.run.outputs.run_id }}
+          path: incoming
+
+      - name: Push the run to the monitor-data branch
+        id: push
+        run: |
+          set -euo pipefail
+          RUN_ID="${{ needs.run.outputs.run_id }}"
+          git config user.name "monitor-bot"
+          git config user.email "monitor-bot@users.noreply.github.com"
+          if git ls-remote --exit-code origin monitor-data >/dev/null 2>&1; then
+            git fetch --depth 1 origin monitor-data
+            git checkout -B monitor-data FETCH_HEAD
+          else
+            git checkout --orphan monitor-data
+            git rm -rf --ignore-unmatch .
+          fi
+          mkdir -p runs/raw
+          cp -a "incoming" "runs/$RUN_ID"
+          # Move the run's raw bodies into the shared pool; names are
+          # already sha256 hashes, so identical bodies collide harmlessly.
+          mv "runs/$RUN_ID/raw/"*.gz runs/raw/ 2>/dev/null || true
+          rm -rf "runs/$RUN_ID/raw"
+          new="$(jq -c '{
+            run_id: .run_id,
+            started_utc: .started_utc,
+            bibliofabric_version: .bibliofabric_version,
+            bibliofabric_git_sha: .bibliofabric_git_sha
+          }' "runs/$RUN_ID/run.json")"
+          if [ -f index.json ]; then
+            jq --argjson new "$new" \
+              '.runs = (((.runs // []) + [$new]) | sort_by(.started_utc))' \
+              index.json > index.json.tmp
+          else
+            jq -n --argjson new "$new" '{runs: [$new]}' > index.json.tmp
+          fi
+          mv index.json.tmp index.json
+          git add runs index.json
+          git commit -m "monitor run $RUN_ID"
+          git push origin monitor-data
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+  deploy-docs:
+    needs: publish-data
+    if: ${{ !cancelled() && needs.publish-data.outputs.published == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/docs.yml

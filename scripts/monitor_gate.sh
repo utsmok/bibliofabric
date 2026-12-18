@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Release gate for bibliofabric, driven by the contract monitor in
-# /home/dockeruser/oa-paper/monitor.
+# Release gate for bibliofabric, driven by the in-repo contract monitor at
+# packages/bibliofabric-monitor.
 #
 # What it does:
 #   1. Runs the monitor once (`run --suite all --apis all`) against the live
-#      APIs, with bibliofabric loaded from this checkout through
-#      `uv run --project <monitor> --frozen --with-editable <checkout>`.
-#      The monitor sends each probe with bare httpx and repeats it through
-#      bibliofabric, then classifies both outcomes. The oa-paper lockfile is
-#      never updated (`--frozen`) and no oa-paper file is edited.
+#      APIs, with bibliofabric resolved from this checkout through the
+#      workspace (`uv run --directory <checkout> --frozen --package
+#      bibliofabric-monitor`). The monitor sends each probe with bare httpx
+#      and repeats it through bibliofabric, then classifies both outcomes.
+#      The root lockfile is never updated (`--frozen`) and no file is
+#      edited.
 #   2. Compares the new run with the previous stored run (the baseline).
 #      Runs live in $GATE_OUT_DIR (default
 #      ~/.local/share/bibliofabric-monitor/runs) as gate-<UTC timestamp>
@@ -24,24 +25,32 @@
 #     CLIENT_RAISED dropped to CLIENT_ERROR_UNTYPED. This covers client
 #     errors where bare HTTP succeeded (WORKAROUND_HARM) and typed errors
 #     that turned into crashes.
+#   * Any battery row whose client outcome moved across the good/bad
+#     sets with worse true (compare.json client_changed): the raw
+#     outcome stayed the same but the client degraded.
 #   * Any result row in the new run with client_outcome
 #     client_error_untyped: the monitor classifies a non-bibliofabric
 #     exception as a library bug, whether the bare request succeeded or not.
-# Not regressions: battery_changes (upstream behavior changes where the
-# client mirrors the API), NEW_CONTRACT_BREAK without a worse client
-# outcome (a new upstream defect the client still handles), and
-# INCONCLUSIVE or SKIPPED verdicts. They are printed, not fatal.
+# Not regressions: battery_changes with kind recovered_from_inconclusive
+# (a transport failure recovering is not drift), other battery_changes
+# (upstream behavior changes where the client mirrors the API),
+# NEW_CONTRACT_BREAK without a worse client outcome (a new upstream
+# defect the client still handles), and INCONCLUSIVE or SKIPPED
+# verdicts (their client_worse is null). They are printed, not fatal.
+# The nightly GitHub Actions workflow (`.github/workflows/monitor.yml`)
+# applies the same rule; keep the two jq checks in sync.
 #
 # If the monitor is not installed (CI, another machine), the script prints a
 # skip message and exits 0, so CI gates do not break.
 #
 # Environment:
-#   MONITOR_DIR        monitor project directory
-#                      (default /home/dockeruser/oa-paper/monitor)
+#   MONITOR_DIR        monitor package directory
+#                      (default <checkout>/packages/bibliofabric-monitor)
 #   GATE_OUT_DIR       directory for stored runs
 #                      (default ~/.local/share/bibliofabric-monitor/runs)
 #   GATE_ENV_FILE      .env with API credentials passed to the monitor as
-#                      --env (default /home/dockeruser/oa-paper/.env)
+#                      --env (default <checkout>/.env; environment variables
+#                      with credential names work even without the file)
 #   GATE_REQUIRE_MAIN  set to 1 to skip unless HEAD is main; the nightly
 #                      timer sets this so it never gates a feature branch
 #
@@ -51,9 +60,9 @@ set -euo pipefail
 
 CHECKOUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKG="$CHECKOUT/packages/bibliofabric"
-MONITOR_DIR="${MONITOR_DIR:-/home/dockeruser/oa-paper/monitor}"
+MONITOR_DIR="${MONITOR_DIR:-$CHECKOUT/packages/bibliofabric-monitor}"
 OUT_DIR="${GATE_OUT_DIR:-$HOME/.local/share/bibliofabric-monitor/runs}"
-ENV_FILE="${GATE_ENV_FILE:-/home/dockeruser/oa-paper/.env}"
+ENV_FILE="${GATE_ENV_FILE:-$CHECKOUT/.env}"
 
 skip() {
 	echo "monitor-gate: skip: $*"
@@ -67,7 +76,7 @@ die() {
 
 command -v uv >/dev/null 2>&1 || skip "uv is not installed"
 command -v jq >/dev/null 2>&1 || die "jq is required"
-[[ -f "$MONITOR_DIR/pyproject.toml" ]] || skip "monitor not found at $MONITOR_DIR"
+[[ -d "$MONITOR_DIR" ]] || skip "monitor not found at $MONITOR_DIR"
 [[ -d "$PKG" ]] || die "bibliofabric package not found at $PKG"
 
 if [[ "${GATE_REQUIRE_MAIN:-0}" == "1" ]]; then
@@ -83,10 +92,19 @@ baseline="$(find "$OUT_DIR" -mindepth 1 -maxdepth 1 -type d -name 'gate-*' -prin
 env_args=()
 [[ -f "$ENV_FILE" ]] && env_args+=(--env "$ENV_FILE")
 
-run_monitor() {
-	uv run --project "$MONITOR_DIR" --frozen --with-editable "$PKG" \
-		bibliofabric-monitor "$@"
-}
+if [[ -n "${MONITOR_DIR:-}" && "$MONITOR_DIR" != "$CHECKOUT/packages/bibliofabric-monitor" ]]; then
+	# External monitor checkout: run its own project, with the release
+	# checkout injected over the PyPI pin.
+	run_monitor() {
+		uv run --project "$MONITOR_DIR" --frozen --with-editable "$PKG" \
+			bibliofabric-monitor "$@"
+	}
+else
+	run_monitor() {
+		uv run --directory "$CHECKOUT" --frozen \
+			--package bibliofabric-monitor bibliofabric-monitor "$@"
+	}
+fi
 
 echo "monitor-gate: running suite all against $CHECKOUT as $run_id"
 run_monitor run --suite all --apis all --run-id "$run_id" --out "$run_dir" \
@@ -109,6 +127,12 @@ regressions="$(jq -r '
 	| "REGRESSION targeted \(.api) \(.probe_id): \(.verdict) (\(.reason)); client \(.a.client_outcome) -> \(.b.client_outcome)"
 ' "$compare_dir/compare.json")"
 
+battery_client="$(jq -r '
+	.client_changed[]
+	| select(.worse == true)
+	| "REGRESSION battery \(.api) \(.probe): client \(.a.client_outcome) -> \(.b.client_outcome)"
+' "$compare_dir/compare.json")"
+
 untyped="$(jq -r '
 	select(.client_outcome == "client_error_untyped")
 	| "REGRESSION \(.kind) \(.api) \(.probe): untyped client error"
@@ -118,6 +142,11 @@ fail=0
 if [[ -n "$regressions" ]]; then
 	echo "monitor-gate: client outcome got worse (bibliofabric regression):"
 	echo "$regressions"
+	fail=1
+fi
+if [[ -n "$battery_client" ]]; then
+	echo "monitor-gate: battery client outcome got worse (bibliofabric regression):"
+	echo "$battery_client"
 	fail=1
 fi
 if [[ -n "$untyped" ]]; then
@@ -131,6 +160,6 @@ if [[ "$fail" == "1" ]]; then
 	exit 1
 fi
 
-battery_changes="$(jq '.battery_changes | length' "$compare_dir/compare.json")"
+battery_changes="$(jq '[.battery_changes[] | select(.kind != "recovered_from_inconclusive")] | length' "$compare_dir/compare.json")"
 echo
 echo "monitor-gate: no bibliofabric-attributable regression; $battery_changes upstream battery change(s); comparison at $compare_dir"
