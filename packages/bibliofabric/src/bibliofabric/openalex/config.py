@@ -36,10 +36,14 @@ class OpenAlexSettings(BaseApiSettings):
     ``user_agent`` and ``mailto`` from :class:`bibliofabric.config.BaseApiSettings`
     and sets OpenAlex defaults (10 req/s, concurrency 5, semantic search 1 req/s).
 
-    The polite pool no longer exists: since February 2026 OpenAlex ignores
-    ``mailto`` and meters unkeyed traffic at $0.10/day per IP. A free API key
-    raises the budget to $1/day and is required for cursor paging beyond the
-    first page. Get one at https://openalex.org/settings/api.
+    The polite pool is gone: since February 2026 ``mailto`` raises no limits
+    (https://help.openalex.org/api/deprecations/). Without a key, a request
+    that names a real address in ``mailto`` counts against its network's
+    keyless $0.10/day budget and a $1/day budget shared by every network
+    that sends the same address, and answers ``429`` once either is spent;
+    in this client ``mailto`` therefore only enriches the ``User-Agent``.
+    A free API key (https://openalex.org/settings/api-key) carries its own
+    $1/day budget and is required for cursor paging past the first page.
     """
 
     model_config = SettingsConfigDict(

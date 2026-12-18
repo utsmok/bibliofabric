@@ -4,7 +4,7 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the fifty-six clients built in
+`bibliofabric` is one distribution. The core and the fifty-seven clients built in
 Wave 1, Wave 2, and the follow-up batches ship together as subpackages named
 after their sources; the wave clients merged into the distribution in 0.9.0.
 This roadmap keeps the wave names as history.
@@ -71,8 +71,10 @@ for the legacy `10.13039/...` to ROR crosswalks.
 
 The ROR API and schema v1 were sunset in late 2025. ROR v2
 (`api.ror.org/v2/organizations`, with v2.1 adding continents, domains,
-timestamps, and a simplified `single_search` affiliation matching) is
-required and now serves as the canonical registry for both organizations and
+timestamps, and the affiliation matcher: `?affiliation=` returns up to ten
+candidates scored 0 to 1 and sets `chosen: true` on the one it recommends
+as the default match, on none when the best score is too low) is required
+and now serves as the canonical registry for both organizations and
 funders.
 
 Open Policy Finder (Jisc) replaced the legacy Sherpa RoMEO and Juliet
@@ -298,7 +300,7 @@ clients. bibliocanon and its dashboard live in their own repository,
   Schema.org JSON-LD, MLCommons Croissant, RIS, Parquet).
 
 This repository ships no fusion code. bibliocanon is developed in its own
-repository and PyPI publishes it as `bibliocanon` 0.1.0.
+repository and PyPI publishes it as `bibliocanon` 0.3.1.
 
 Two pieces of that plan moved into `bibliofabric` in December 2026, because
 they read the output of a single client and need no fusion. The core
@@ -356,7 +358,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the fifty-six clients with their
+- [Client roster](wave-1-libraries.md): the fifty-seven clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.
