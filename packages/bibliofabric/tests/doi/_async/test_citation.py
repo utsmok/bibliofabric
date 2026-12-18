@@ -1,5 +1,7 @@
 """Formatted citations: ``citation()`` and the batch ``citations()``."""
 
+import re
+
 import pytest
 
 from bibliofabric import APIError, ConfigurationError, NotFoundError
@@ -107,13 +109,18 @@ async def test_no_metadata_raises_not_found(client, httpx_mock):
 
 
 async def test_citations_preserve_the_request_order(client, httpx_mock):
-    for answer in ANSWERS.values():
-        httpx_mock.add_response(text=answer, headers={"content-type": BIBTEX})
+    # Match by URL: the sync twin fetches in threads, so requests may go out of order.
+    for doi, answer in ANSWERS.items():
+        httpx_mock.add_response(
+            url=re.compile(rf".*/{re.escape(doi)}$"),
+            text=answer,
+            headers={"content-type": BIBTEX},
+        )
     citations = await client.citations(list(ANSWERS), "bibtex")
-    assert list(ANSWERS) == [
+    assert sorted(ANSWERS) == sorted(
         r.url.path.removeprefix("/") for r in httpx_mock.get_requests()
-    ]
-    assert citations == [ANSWERS[doi] for doi in ANSWERS]
+    )
+    assert citations == list(ANSWERS.values())
 
 
 async def test_citations_accept_one_doi_string(client, httpx_mock):
