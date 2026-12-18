@@ -79,3 +79,14 @@ async def test_doi_get_sends_a_recorded_filter_field(httpx_mock, client) -> None
     httpx_mock.add_response(**json_response(load("rp_page.json")))
     await client.research_products.batch_get_by_doi(["10.1038/nature12373"])
     assert params_of(httpx_mock.get_requests()[1])["filter"].startswith("pids.value:")
+
+
+def test_ror_id_serializes_to_the_wire_name() -> None:
+    """``rorId`` joined the live research-products help in December 2026.
+
+    The organizations and projects help lists carry no ROR filter, so only
+    the research-products model grows one.
+    """
+    assert "rorId" in HELP["research-products"]["filter_fields"]
+    filters = ResearchProductsFilters(ror_id="https://ror.org/02nrvwj76")
+    assert filters.to_expression() == "rorId:https://ror.org/02nrvwj76"

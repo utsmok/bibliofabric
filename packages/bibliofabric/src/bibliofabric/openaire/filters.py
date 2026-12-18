@@ -198,6 +198,7 @@ class ResearchProductsFilters(GraphFilters):
     )
     funding_stream_id: StrFilter | None = Field(default=None, alias="fundingStreamId")
     organizations_id: StrFilter | None = Field(default=None, alias="organizations.id")
+    ror_id: StrFilter | None = Field(default=None, alias="rorId")
     communities_code: StrFilter | None = Field(default=None, alias="communities.code")
     language: StrFilter | None = None
     language_id: StrFilter | None = Field(default=None, alias="languageId")
