@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-19
+
 ### Fixed
 
 - `venue_to_ris` wrote the full journal name under `JFULL`, which is not a
