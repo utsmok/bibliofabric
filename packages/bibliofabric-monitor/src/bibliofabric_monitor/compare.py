@@ -162,21 +162,30 @@ def _battery_client_changes(
     """Battery rows whose client outcome moved across the good/bad sets.
 
     A raw outcome can stay identical while the client outcome degrades;
-    without this section such a regression never reaches the gate.
+    without this section such a regression never reaches the gate. When
+    either raw leg is inconclusive (a transport failure or a 429 after
+    retry), ``worse`` is None: the client met the same failure, and the
+    change says nothing about the library.
     """
     changes: list[dict[str, Any]] = []
     index_a = _index(results_a, "battery")
     index_b = _index(results_b, "battery")
     for key in sorted(set(index_a) & set(index_b)):
-        client_a = index_a[key].get("client_outcome")
-        client_b = index_b[key].get("client_outcome")
+        row_a = index_a[key]
+        row_b = index_b[key]
+        client_a = row_a.get("client_outcome")
+        client_b = row_b.get("client_outcome")
         if client_a == client_b:
             continue
+        inconclusive = "inconclusive" in (
+            row_a.get("raw_outcome"),
+            row_b.get("raw_outcome"),
+        )
         changes.append(
             {
                 "api": key[0],
                 "probe": key[1],
-                "worse": _client_worse(client_a, client_b),
+                "worse": None if inconclusive else _client_worse(client_a, client_b),
                 "a": {"client_outcome": client_a},
                 "b": {"client_outcome": client_b},
             }

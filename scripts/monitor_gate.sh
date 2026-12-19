@@ -31,7 +31,9 @@
 #   * Any result row in the new run with client_outcome
 #     client_error_untyped: the monitor classifies a non-bibliofabric
 #     exception as a library bug, whether the bare request succeeded or not.
-# Not regressions: battery_changes with kind recovered_from_inconclusive
+# Not regressions: client_changed rows with worse null (either raw leg
+# inconclusive, for example a 429 after retry), battery_changes with kind
+# recovered_from_inconclusive
 # (a transport failure recovering is not drift), other battery_changes
 # (upstream behavior changes where the client mirrors the API),
 # NEW_CONTRACT_BREAK without a worse client outcome (a new upstream

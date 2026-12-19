@@ -103,6 +103,21 @@ def test_recovered_from_inconclusive_is_kind_marked(tmp_path: Path) -> None:
     assert [c["kind"] for c in diff["client_changed"]] == []
 
 
+def test_battery_client_change_on_inconclusive_raw_is_not_worse(
+    tmp_path: Path,
+) -> None:
+    """A client raise on a rate-limited (inconclusive) row is not a regression."""
+    run_a = tmp_path / "a"
+    run_b = tmp_path / "b"
+    _write_run(run_a, [_row("x", "x.p", raw_outcome="inconclusive")])
+    _write_run(
+        run_b,
+        [_row("x", "x.p", raw_outcome="inconclusive", client_outcome="client_raised")],
+    )
+    diff = compare_runs(run_a, run_b)
+    assert [c["worse"] for c in diff["client_changed"]] == [None]
+
+
 def test_intermittent_probe_return_switch_is_not_a_regression(tmp_path: Path) -> None:
     """On an intermittent defect only a raise counts as a worse client."""
     run_a = tmp_path / "a"
