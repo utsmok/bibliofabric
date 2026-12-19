@@ -6,6 +6,8 @@
 ``/links``, and ``LocationRecord`` the row of ``/locations``.
 """
 
+from decimal import Decimal
+
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 from bibliofabric import SafeList, SafeStr
@@ -81,6 +83,80 @@ class RateLimitInfo(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
+    @property
+    def total_remaining_usd(self) -> float | None:
+        """Sum of available daily and prepaid USD balances, or ``None`` if neither is set."""
+        if self.daily_remaining_usd is None and self.prepaid_remaining_usd is None:
+            return None
+        return round(
+            (self.daily_remaining_usd or 0.0) + (self.prepaid_remaining_usd or 0.0),
+            10,
+        )
+
+    @property
+    def total_credits_remaining(self) -> int | None:
+        """Sum of available recurring and one-time credits, or ``None`` if neither is set."""
+        if self.credits_remaining is None and self.onetime_credits_remaining is None:
+            return None
+        return (self.credits_remaining or 0) + (self.onetime_credits_remaining or 0)
+
+    def remaining_calls(self, endpoint: str = "list") -> int | None:
+        """Estimate remaining calls for ``endpoint`` from credits or USD budget.
+
+        Returns ``None`` when budget/cost metadata is missing, the endpoint is
+        unknown, or its cost is zero (for example ``"singleton"``).
+        """
+        credits = self.total_credits_remaining
+        if credits is not None and self.credit_costs is not None:
+            credit_cost = self.credit_costs.get(endpoint)
+            if credit_cost is None:
+                return None
+            if credit_cost <= 0:
+                return None
+            return max(0, credits // credit_cost)
+
+        usd = self.total_remaining_usd
+        if usd is not None and self.endpoint_costs_usd is not None:
+            usd_cost = self.endpoint_costs_usd.get(endpoint)
+            if usd_cost is None:
+                return None
+            if usd_cost <= 0:
+                return None
+            return max(0, int(Decimal(str(usd)) // Decimal(str(usd_cost))))
+
+        return None
+
+    def can_afford(self, calls: int, endpoint: str = "list") -> bool | None:
+        """Return whether ``calls`` requests to ``endpoint`` fit in the budget.
+
+        Returns ``None`` when remaining capacity for ``endpoint`` cannot be
+        determined (for example unknown or zero-cost endpoints).
+        """
+        if calls < 0:
+            raise ValueError(f"calls must be non-negative, got {calls}.")
+        remaining = self.remaining_calls(endpoint)
+        if remaining is None:
+            return None
+        return remaining >= calls
+
+    def summary(self) -> str:
+        """Return a compact human-readable summary of remaining budget and limits."""
+        parts: list[str] = []
+        usd = self.total_remaining_usd
+        if usd is not None:
+            parts.append(f"${usd:.4f} USD remaining")
+        credits = self.total_credits_remaining
+        if credits is not None:
+            parts.append(f"{credits:,} credits remaining")
+        if self.resets_in_seconds is not None:
+            parts.append(f"resets in {self.resets_in_seconds}s")
+        if (
+            self.per_second_limits is not None
+            and self.per_second_limits.all_requests is not None
+        ):
+            parts.append(f"{self.per_second_limits.all_requests} req/s")
+        return "; ".join(parts) if parts else "no rate-limit data"
+
 
 class RateLimitStatus(BaseModel):
     """The body of ``GET /rate-limit`` (free, costs no credits).
@@ -93,6 +169,28 @@ class RateLimitStatus(BaseModel):
     rate_limit: RateLimitInfo | None = None
 
     model_config = ConfigDict(extra="ignore")
+
+    @property
+    def total_remaining_usd(self) -> float | None:
+        """Pass-through to :attr:`RateLimitInfo.total_remaining_usd`."""
+        return self.rate_limit.total_remaining_usd if self.rate_limit else None
+
+    @property
+    def total_credits_remaining(self) -> int | None:
+        """Pass-through to :attr:`RateLimitInfo.total_credits_remaining`."""
+        return self.rate_limit.total_credits_remaining if self.rate_limit else None
+
+    def remaining_calls(self, endpoint: str = "list") -> int | None:
+        """Pass-through to :meth:`RateLimitInfo.remaining_calls`."""
+        return self.rate_limit.remaining_calls(endpoint) if self.rate_limit else None
+
+    def can_afford(self, calls: int, endpoint: str = "list") -> bool | None:
+        """Pass-through to :meth:`RateLimitInfo.can_afford`."""
+        return self.rate_limit.can_afford(calls, endpoint) if self.rate_limit else None
+
+    def summary(self) -> str:
+        """Pass-through to :meth:`RateLimitInfo.summary`."""
+        return self.rate_limit.summary() if self.rate_limit else "no rate-limit data"
 
 
 class LocationRecordId(BaseModel):
