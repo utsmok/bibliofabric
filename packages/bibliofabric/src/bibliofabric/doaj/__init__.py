@@ -16,7 +16,7 @@ from .dialect import (
     DOAJ_MAX_PAGE_SIZE,
 )
 from .filters import doi_query, issn_query
-from .journal_csv import iter_journal_csv
+from .journal_csv import JournalCsvRow, iter_journal_csv, iter_journal_csv_rows
 from .models import Article, Journal
 
 __all__ = [
@@ -33,9 +33,11 @@ __all__ = [
     "DOAJ_JOURNAL_CSV_URL",
     "DOAJ_MAX_PAGE_SIZE",
     "Journal",
+    "JournalCsvRow",
     "JournalsResource",
     "JournalsSyncResource",
     "doi_query",
     "issn_query",
     "iter_journal_csv",
+    "iter_journal_csv_rows",
 ]
