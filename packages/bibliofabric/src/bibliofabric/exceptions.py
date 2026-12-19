@@ -221,6 +221,16 @@ class NotFoundError(APIError):
     """The API answered 404 Not Found."""
 
 
+class RetiredApiError(APIError):
+    """The API answered 410 Gone for a retired API version.
+
+    The whole API version is gone, not one record: every request to it
+    answers 410 with a pointer to its replacement. Clients subclass the
+    error mapping to raise this instead of a generic :class:`APIError` and
+    name the replacement surface in the message.
+    """
+
+
 class RateLimitError(APIError):
     """The API answered 429 Too Many Requests."""
 

@@ -509,6 +509,15 @@ class BaseApiClient:
         Override to inspect rate-limit headers, response timings, or telemetry.
         """
 
+    def _map_error(self, error: BibliofabricError) -> BibliofabricError:
+        """Hook invoked on every mapped status error before it raises.
+
+        Override to replace one mapped error with a more specific subclass,
+        for example a retired-API error for a status the API answers when
+        its version is gone. Return the error unchanged to keep it.
+        """
+        return error
+
     def add_response_listener(self, listener: Callable[[httpx.Response], None]) -> None:
         """Call ``listener`` with every HTTP response, before status errors raise.
 
@@ -892,9 +901,11 @@ class BaseApiClient:
             yield response, True
             return
         if response.status_code >= HTTPStatus.BAD_REQUEST:
-            raise _error_for_status(
-                response,
-                redacted_query_params=self._redacted_query_params,
+            raise self._map_error(
+                _error_for_status(
+                    response,
+                    redacted_query_params=self._redacted_query_params,
+                )
             )
         yield response, False
 

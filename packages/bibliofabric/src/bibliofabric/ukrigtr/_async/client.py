@@ -2,12 +2,19 @@
 
 import logging
 from functools import cached_property
+from http import HTTPStatus
 
 import httpx
 
 from bibliofabric import BaseApiClient
 from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
+from bibliofabric.exceptions import (
+    APIError,
+    BibliofabricError,
+    RetiredApiError,
+    attached_request,
+)
 
 from ..config import UkriGtrSettings
 from ..unwrapper import GtrUnwrapper
@@ -18,9 +25,15 @@ from .outcomes import OutcomesResource
 from .persons import PersonsResource
 from .projects import ProjectsResource
 from .resources import UKRIGTR_API_BASE_URL
-from .v3 import GtrV3
+from .v3 import UKRIGTR_V3_API_PATH, GtrV3
 
 logger = logging.getLogger(__name__)
+
+_RETIRED_GTR2_MESSAGE = (
+    "The Gateway to Research API (GTR-2) was retired in December 2026 and "
+    "every request to it answers 410 Gone; use client.v3 (the GTR-3 API, "
+    "https://gtr.ukri.org/api/v3) instead."
+)
 
 
 class UkriGtrClient(BaseApiClient):
@@ -68,6 +81,28 @@ class UkriGtrClient(BaseApiClient):
     def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: JSON GTR-2 schema version 7."""
         return {"Accept": "application/vnd.rcuk.gtr.json-v7"}
+
+    def _map_error(self, error: BibliofabricError) -> BibliofabricError:
+        """Map a 410 from a GTR-2 route to a retired-API error.
+
+        The GTR-2 API answers 410 on every route since its December 2026
+        retirement; without this hook it would surface as a generic
+        ``APIError``. A v3 request keeps the status it answered.
+        """
+        request = attached_request(error.response) or error.request
+        if (
+            isinstance(error, APIError)
+            and error.status_code == HTTPStatus.GONE
+            and request is not None
+            and not request.url.path.startswith(UKRIGTR_V3_API_PATH)
+        ):
+            return RetiredApiError(
+                _RETIRED_GTR2_MESSAGE,
+                body=error.body,
+                response=error.response,
+                redacted_query_params=self._redacted_query_params,
+            )
+        return error
 
     @cached_property
     def projects(self) -> ProjectsResource:
