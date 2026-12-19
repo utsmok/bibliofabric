@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The UKRI Gateway to Research GTR-2 API was retired by UKRI in December
+  2026: every request to `https://gtr.ukri.org/gtr/api/` answers HTTP 410.
+  `UkriGtrClient` now maps every 410 from a GTR-2 route to the new
+  `RetiredApiError` (exported from `bibliofabric`), whose message says the
+  API is retired and names `client.v3` (the GTR-3 API) as the replacement;
+  a v3 request keeps the status it answered. The GTR-2 resources remain on
+  the client; removal is a separate decision.
+- Documented the retirement in the ukrigtr docs, updated the GTR-3 quirk
+  notes from a 2026-12-18 live check (unknown query parameters are ignored
+  and answer the unfiltered list, an unknown facet value silently answers
+  an empty list, a page just past the capped `totalPages` answers a full
+  window of records again, `idtype=grantRef` award lookups are
+  case-sensitive), and switched the quick starts on the ukrigtr page to
+  `client.v3`.
+
 ## [0.21.0] - 2026-12-18
 
 ### Added

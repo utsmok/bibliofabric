@@ -5,6 +5,12 @@ Gateway to Research: the wrapped GTR-2 API (`https://gtr.ukri.org/gtr/api/`)
 and the newer GTR-3 service (`https://gtr.ukri.org/api/v3`) under
 `client.v3`.
 
+The GTR-2 API was retired by UKRI in December 2026 and answers 410 on every
+route. `_map_error` on the client maps every 410 from a non-v3 route to
+`RetiredApiError`, whose message names `client.v3`; v3 requests keep the
+status they answered. The GTR-2 resources below remain until their removal
+is decided; do not extend them.
+
 ## Architecture
 
 One generic framework layer (bibliofabric) plus a Gateway to Research

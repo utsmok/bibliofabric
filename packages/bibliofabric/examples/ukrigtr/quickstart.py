@@ -1,5 +1,9 @@
 """Search Gateway to Research projects and read one project's fund and people.
 
+The GTR-2 API this script reads was retired by UKRI in December 2026 and
+answers 410, so the run demonstrates `RetiredApiError`; the working surface
+is `client.v3` (see v3_quickstart.py).
+
 Run: uv run python packages/bibliofabric/examples/ukrigtr/quickstart.py
 """
 
