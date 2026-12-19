@@ -56,6 +56,8 @@ Only these responses are stored:
 - Non-streamed responses. `stream()` and `download()` never read or write
   the cache.
 - Responses whose `Cache-Control` header does not carry `no-store`.
+- Responses whose `Vary` header does not carry `*` or a sensitive credential
+  header (such as `Authorization`, `Cookie`, `X-API-Key`, or `Client-Id`).
 
 Errors are never cached: a `4xx` or `5xx` response raises as usual, and the
 next request goes to the server again. `POST` and other non-`GET` methods
@@ -82,10 +84,26 @@ share one entry. The cache does not split entries per credential identity;
 a payload that differs per key needs its own client or its own cache
 instance.
 
-## Freshness and revalidation
+## Freshness, `Vary`, and revalidation
 
-How long an entry stays fresh comes from the `cache_ttl` setting in
-seconds. Each client's settings class ships a default that fits how fast
+How long an entry stays fresh is determined from the response's HTTP freshness
+headers and bounded by the `cache_ttl` setting in seconds (RFC 9111):
+
+1. `Cache-Control: no-cache` stores the entry with `expires_at = stored_at`, so
+   every subsequent lookup revalidates when validators exist (or refetches when
+   they do not).
+2. A valid non-negative integer `Cache-Control: max-age=<N>` sets freshness to
+   `min(N, cache_ttl)` seconds. Invalid `max-age` values are ignored.
+3. When no valid `max-age` is present, an `Expires` header sets freshness to
+   `min(max(0, Expires - Date), cache_ttl)` seconds (falling back to
+   `stored_at` when `Date` is missing or invalid). Unparseable `Expires` values
+   such as `0` expire immediately.
+4. When no explicit lifetime is present and both valid `Date` and
+   `Last-Modified` headers exist with `Date > Last-Modified`, heuristic
+   freshness sets the lifetime to `min(0.1 * (Date - Last-Modified), cache_ttl)`.
+5. Otherwise, freshness defaults to `cache_ttl`.
+
+Each client's settings class ships a default `cache_ttl` that fits how fast
 the API's data changes:
 
 | Default | Clients |
@@ -103,20 +121,50 @@ Override the default through settings, a constructor keyword, or the
 environment, as with every settings field (`ROR_CACHE_TTL=86400`, for
 example, drops the ROR client to one day).
 
+`Vary` headers are matched case-insensitively on lookup:
+
+- `Vary: *` prevents storing and reusing the response.
+- Named `Vary` headers (for example `Accept-Language`) store the sorted
+  `(lower_name, request_value)` pairs from the request and require an exact
+  match on subsequent lookups; mismatches miss the cache instead of serving
+  the wrong variant.
+- `Accept-Encoding` is ignored because decoded bodies are stored without wire
+  compression.
+- If `Vary` names a sensitive credential header (such as `Authorization`,
+  `Cookie`, `X-API-Key`, or `Client-Id`, or any header declared redacted by
+  the client's auth strategy), the response is not stored so raw credential
+  values never enter the cache.
+
+Existing `SqliteCache` databases created before `Vary` support are migrated
+in place on open by adding the `vary` column with default `'[]'`.
+
 A fresh entry is returned without a request. The freshness window is fixed:
 it starts when the entry is stored and does not restart on reads, so an
-entry read many times still goes stale at `stored_at + cache_ttl`. When an
+entry read many times still goes stale at `expires_at`. When an
 entry is stale and the stored response carries an `ETag` or a
 `Last-Modified` header, the client revalidates: it sends the request again
 with `If-None-Match` or `If-Modified-Since`. A `304` answer refreshes the
-stored entry (adopting new validators when the server sent them, TTL
-restarting) and the caller receives the stored `200` response with the
-cached body. A `200` answer replaces the entry. A stale entry without
+stored entry (adopting updated validators, freshness headers, and `Vary` when
+the server sent them) and the caller receives the stored `200` response with
+the cached body. A `200` answer replaces the entry. A stale entry without
 either header is not revalidated: the client sends the request and stores
 the response when it is a storable `200`.
 
-A `304` that carries `Cache-Control: no-store` removes the entry; the
-caller still receives the cached body one last time.
+A `304` that carries `Cache-Control: no-store`, `Vary: *`, or a sensitive
+`Vary` header removes the entry; the caller still receives the cached body
+one last time.
+
+### Unimplemented RFC 9111 features
+
+The cache targets single-caller scholarly API clients rather than shared
+intermediary proxies, so these RFC 9111 rules are intentionally not
+implemented:
+
+- `s-maxage` and `private` directives (the cache is per client / per process).
+- `stale-while-revalidate` and `stale-if-error` extensions.
+- `Age` header accounting.
+- `Range` requests and `206 Partial Content` responses.
+- Cache invalidation on unsafe methods (`POST`, `PUT`, `DELETE`).
 
 ## Response listeners
 
@@ -143,6 +191,8 @@ exception propagates as itself and never triggers a retry.
 - Streamed reads (`stream()`, `download()`).
 - Any status other than `200`, including redirects and errors.
 - Responses sent with `Cache-Control: no-store`.
+- Responses sent with `Vary: *` or a `Vary` header naming a sensitive
+  credential header.
 
 ## API reference
 

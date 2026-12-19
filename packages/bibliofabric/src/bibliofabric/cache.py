@@ -17,10 +17,15 @@ import sqlite3
 import threading
 import time
 import zlib
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from pathlib import Path
 from typing import Protocol
+
+from .utils import _SENSITIVE_HEADER_MARKERS
 
 __all__ = [
     "CacheEntry",
@@ -28,9 +33,16 @@ __all__ = [
     "ResponseCache",
     "SqliteCache",
     "cache_key",
+    "compute_expires_at",
     "epoch_now",
+    "extract_vary",
+    "is_no_cache",
     "is_no_store",
+    "parse_vary",
+    "vary_matches",
 ]
+
+_SENSITIVE_VARY_MARKERS = (*_SENSITIVE_HEADER_MARKERS, "client-id")
 
 
 def epoch_now() -> float:
@@ -77,6 +89,175 @@ def is_no_store(cache_control: str | None) -> bool:
     )
 
 
+def is_no_cache(cache_control: str | None) -> bool:
+    """Whether a ``Cache-Control`` header value carries the ``no-cache`` directive.
+
+    Matches both bare ``no-cache`` and field-qualified ``no-cache="..."``
+    conservatively so callers revalidate before reusing the entry.
+    """
+    if cache_control is None:
+        return False
+    return any(
+        directive.split("=", 1)[0].strip().lower() == "no-cache"
+        for directive in cache_control.split(",")
+    )
+
+
+def _parse_max_age(cache_control: str | None) -> int | None:
+    """Return non-negative integer ``max-age`` seconds, or ``None`` if absent/invalid."""
+    if cache_control is None:
+        return None
+    for directive in cache_control.split(","):
+        name, sep, raw_value = directive.partition("=")
+        if name.strip().lower() != "max-age" or not sep:
+            continue
+        value = raw_value.strip()
+        if value.isascii() and value.isdigit():
+            return int(value)
+    return None
+
+
+def _parse_http_date(value: str | None) -> datetime | None:
+    """Parse an HTTP-date header into a UTC-aware ``datetime``, or ``None``."""
+    if value is None:
+        return None
+    try:
+        parsed = parsedate_to_datetime(value.strip())
+    except (TypeError, ValueError):
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
+
+
+def compute_expires_at(
+    *,
+    stored_at: float,
+    default_ttl: float,
+    cache_control: str | None = None,
+    expires: str | None = None,
+    date: str | None = None,
+    last_modified: str | None = None,
+) -> float:
+    """Compute ``expires_at`` (wall-clock seconds) per RFC 9111 freshness rules.
+
+    Precedence:
+
+    1. ``Cache-Control: no-cache`` returns ``stored_at`` (always revalidate).
+    2. Valid ``Cache-Control: max-age=<N>`` returns
+       ``stored_at + min(N, default_ttl)``.
+    3. ``Expires`` (when no valid ``max-age`` is present) returns
+       ``stored_at + min(max(0, Expires - Date), default_ttl)``, using
+       ``stored_at`` when ``Date`` is absent or invalid; unparseable
+       ``Expires`` values such as ``0`` expire immediately.
+    4. Heuristic freshness when valid ``Date`` and ``Last-Modified`` exist
+       with ``Date > Last-Modified`` returns
+       ``stored_at + min(0.1 * (Date - Last-Modified), default_ttl)``.
+    5. Otherwise returns ``stored_at + default_ttl``.
+    """
+    if is_no_cache(cache_control):
+        return stored_at
+    max_age = _parse_max_age(cache_control)
+    if max_age is not None:
+        return stored_at + min(float(max_age), default_ttl)
+    parsed_date = _parse_http_date(date)
+    if expires is not None:
+        parsed_expires = _parse_http_date(expires)
+        if parsed_expires is None:
+            return stored_at
+        base = (
+            parsed_date
+            if parsed_date is not None
+            else datetime.fromtimestamp(stored_at, tz=UTC)
+        )
+        lifetime = max(0.0, (parsed_expires - base).total_seconds())
+        return stored_at + min(lifetime, default_ttl)
+    parsed_last_modified = _parse_http_date(last_modified)
+    if (
+        parsed_date is not None
+        and parsed_last_modified is not None
+        and parsed_date > parsed_last_modified
+    ):
+        heuristic = 0.1 * (parsed_date - parsed_last_modified).total_seconds()
+        return stored_at + min(heuristic, default_ttl)
+    return stored_at + default_ttl
+
+
+def _is_sensitive_header(name: str, extra_sensitive: Collection[str] = ()) -> bool:
+    lowered = name.lower()
+    if lowered in {item.lower() for item in extra_sensitive if item}:
+        return True
+    return any(marker in lowered for marker in _SENSITIVE_VARY_MARKERS)
+
+
+def _header_value_map(
+    headers: Mapping[str, str] | Iterable[tuple[str, str]],
+) -> dict[str, str]:
+    grouped: dict[str, list[str]] = {}
+    if isinstance(headers, Mapping):
+        for raw_name, raw_value in headers.items():
+            grouped.setdefault(str(raw_name).lower(), []).append(str(raw_value).strip())
+    else:
+        for name, value in headers:
+            grouped.setdefault(name.lower(), []).append(value.strip())
+    return {name: ", ".join(values) for name, values in grouped.items()}
+
+
+def parse_vary(
+    vary_values: Iterable[str],
+    *,
+    sensitive_headers: Collection[str] = (),
+) -> tuple[str, ...] | None:
+    """Parse ``Vary`` headers into sorted unique lowercase header names.
+
+    Returns ``None`` when ``Vary: *`` or a sensitive credential header (such
+    as ``Authorization``, ``Cookie``, ``X-API-Key``, or ``Client-Id``) is
+    listed, marking the response uncacheable. ``Accept-Encoding`` is ignored
+    because bodies are stored decoded.
+    """
+    names: set[str] = set()
+    for raw_value in vary_values:
+        for token in raw_value.split(","):
+            name = token.strip().lower()
+            if not name or name == "accept-encoding":
+                continue
+            if name == "*" or _is_sensitive_header(name, sensitive_headers):
+                return None
+            names.add(name)
+    return tuple(sorted(names))
+
+
+def extract_vary(
+    vary_values: Iterable[str],
+    request_headers: Mapping[str, str] | Iterable[tuple[str, str]],
+    *,
+    sensitive_headers: Collection[str] = (),
+) -> tuple[tuple[str, str], ...] | None:
+    """Build sorted ``(lower_name, request_value)`` pairs for a ``Vary`` header.
+
+    Returns ``None`` when ``Vary: *`` or a sensitive header prevents caching.
+    Missing request headers are recorded as ``""``.
+    """
+    names = parse_vary(vary_values, sensitive_headers=sensitive_headers)
+    if names is None:
+        return None
+    if not names:
+        return ()
+    values = _header_value_map(request_headers)
+    return tuple((name, values.get(name, "")) for name in names)
+
+
+def vary_matches(
+    vary: tuple[tuple[str, str], ...],
+    request_headers: Mapping[str, str] | Iterable[tuple[str, str]],
+) -> bool:
+    """Whether incoming ``request_headers`` match every stored ``Vary`` pair."""
+    if not vary:
+        return True
+    values = _header_value_map(request_headers)
+    return all(values.get(name, "") == expected for name, expected in vary)
+
+
 @dataclass(frozen=True, slots=True)
 class CacheEntry:
     """One stored response: the final ``200`` body of a successful ``GET``.
@@ -97,6 +278,7 @@ class CacheEntry:
     last_modified: str | None
     stored_at: float
     expires_at: float
+    vary: tuple[tuple[str, str], ...] = ()
 
 
 class ResponseCache(Protocol):
@@ -157,12 +339,13 @@ CREATE TABLE IF NOT EXISTS responses (
     etag TEXT,
     last_modified TEXT,
     stored_at REAL NOT NULL,
-    expires_at REAL NOT NULL
+    expires_at REAL NOT NULL,
+    vary TEXT NOT NULL DEFAULT '[]'
 )
 """
 
 _SELECT_COLUMNS = (
-    "url, status, headers, body, etag, last_modified, stored_at, expires_at"
+    "url, status, headers, body, etag, last_modified, stored_at, expires_at, vary"
 )
 
 
@@ -195,6 +378,14 @@ class SqliteCache:
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA synchronous=NORMAL")
         self._conn.execute(_SCHEMA)
+        columns = {
+            row[1]
+            for row in self._conn.execute("PRAGMA table_info(responses)").fetchall()
+        }
+        if "vary" not in columns:
+            self._conn.execute(
+                "ALTER TABLE responses ADD COLUMN vary TEXT NOT NULL DEFAULT '[]'"
+            )
         self._conn.commit()
         self._lock = threading.Lock()
 
@@ -229,6 +420,7 @@ class SqliteCache:
             last_modified=row[5],
             stored_at=row[6],
             expires_at=row[7],
+            vary=tuple((name, value) for name, value in json.loads(row[8])),
         )
 
     def put(self, key: str, entry: CacheEntry) -> None:
@@ -236,8 +428,8 @@ class SqliteCache:
             self._conn.execute(
                 "INSERT OR REPLACE INTO responses"
                 " (key, url, status, headers, body, etag, last_modified,"
-                "  stored_at, expires_at)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "  stored_at, expires_at, vary)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     key,
                     entry.url,
@@ -248,6 +440,7 @@ class SqliteCache:
                     entry.last_modified,
                     entry.stored_at,
                     entry.expires_at,
+                    json.dumps([list(pair) for pair in entry.vary]),
                 ),
             )
             self._conn.commit()

@@ -33,7 +33,7 @@ from .auth import (
     TokenAuthMethod,
 )
 from .cache import CacheEntry, MemoryCache, ResponseCache, SqliteCache
-from .config import BaseApiSettings
+from .config import BaseApiSettings, disable_retries
 from .decode import decode_xml
 from .exceptions import (
     APIError,
@@ -147,6 +147,7 @@ __all__ = [
     "ValidationError",
     "attached_request",
     "decode_xml",
+    "disable_retries",
     "is_ark",
     "is_doi",
     "is_lei",

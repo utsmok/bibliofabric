@@ -6,6 +6,9 @@ env_file=".env", extra="ignore")``). Add API-specific fields on the subclass.
 """
 
 import math
+from collections.abc import Generator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from importlib.metadata import PackageNotFoundError, distribution
 from typing import Any, ClassVar, Literal, Self
 
@@ -13,6 +16,30 @@ from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .exceptions import ConfigurationError
+
+_RETRIES_ENABLED: ContextVar[bool] = ContextVar(
+    "bibliofabric_retries_enabled", default=True
+)
+
+
+def retries_enabled() -> bool:
+    """Return whether automatic HTTP retries are enabled in the current context."""
+    return _RETRIES_ENABLED.get()
+
+
+@contextmanager
+def disable_retries() -> Generator[None]:
+    """Disable automatic HTTP retries within the ``with`` block.
+
+    Scoped with a :class:`contextvars.ContextVar`, so it applies only to the
+    current thread or async task (and any child tasks it spawns) and restores
+    the previous state on exit.
+    """
+    token = _RETRIES_ENABLED.set(False)
+    try:
+        yield
+    finally:
+        _RETRIES_ENABLED.reset(token)
 
 
 def resolve_settings[S: BaseApiSettings](
@@ -76,7 +103,14 @@ class BaseApiSettings(BaseSettings):
     max_retry_wait: float = Field(default=60.0, ge=0)
     """Upper bound in seconds for the exponential backoff between retries.
 
-    A server-sent ``Retry-After`` is honored exactly, even above this bound.
+    A server-sent ``Retry-After`` is honored exactly, even above this bound,
+    unless :attr:`max_retry_timeout` bounds the total retry elapsed time.
+    """
+    max_retry_timeout: float | None = Field(default=None, gt=0)
+    """Optional total retry wall-clock budget in seconds (``> 0``).
+
+    When set, retries stop once elapsed time reaches this budget and any single
+    backoff or ``Retry-After`` wait is clamped to the remaining budget.
     """
     max_requests_per_second: float | None = Field(default=None, gt=0)
     """Requests per second of the ``"default"`` rate class."""
@@ -165,6 +199,7 @@ class BaseApiSettings(BaseSettings):
         "timeout",
         "connect_timeout",
         "max_retry_wait",
+        "max_retry_timeout",
         "max_requests_per_second",
         "window_seconds",
         "max_quota_wait",
@@ -283,4 +318,9 @@ class BaseApiSettings(BaseSettings):
         return f"{client}/{version}"
 
 
-__all__ = ["BaseApiSettings", "resolve_settings"]
+__all__ = [
+    "BaseApiSettings",
+    "disable_retries",
+    "resolve_settings",
+    "retries_enabled",
+]

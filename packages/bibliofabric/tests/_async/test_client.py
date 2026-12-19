@@ -25,6 +25,7 @@ from bibliofabric import (
     RefreshTokenAuth,
     TimeoutError,
     ValidationError,
+    disable_retries,
     validate_model,
 )
 from bibliofabric._async import _concurrency
@@ -1250,3 +1251,70 @@ async def test_aclose_clears_the_response_listeners(make_client):
     client.add_response_listener(lambda response: None)
     await client.aclose()
     assert not client._response_listeners
+
+
+async def test_max_retry_timeout_bounds_large_retry_after_and_stops(
+    httpx_mock, make_client
+):
+    for _ in range(2):
+        httpx_mock.add_response(
+            url=f"{BASE_URL}/slow",
+            status_code=429,
+            headers={"Retry-After": "300"},
+            json={},
+        )
+    client = make_client(
+        settings=FakeSettings(
+            max_retries=5,
+            max_retry_wait=60.0,
+            max_retry_timeout=0.15,
+        )
+    )
+    started = time.monotonic()
+    with pytest.raises(RateLimitError):
+        await client.request("GET", "slow")
+    elapsed = time.monotonic() - started
+    assert elapsed < 1.0
+    assert len(httpx_mock.get_requests()) == 2
+
+
+def test_retry_wait_clamps_to_max_retry_timeout():
+    request = httpx.Request("GET", f"{BASE_URL}/works")
+    response = httpx.Response(429, headers={"Retry-After": "300"}, request=request)
+    error = RateLimitError("limited", response=response)
+    wait = _RetryAfterWait(max_retry_wait=60.0, max_retry_timeout=5.0)
+    state = _retry_wait_state(error)
+    state.start_time = time.monotonic() - 3.5
+    delay = wait(state)
+    assert 0.0 <= delay <= 1.6
+
+
+async def test_disable_retries_context_manager(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/fail",
+        status_code=503,
+        headers={"Retry-After": "0"},
+        json={},
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/recover",
+        status_code=503,
+        headers={"Retry-After": "0"},
+        json={},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/recover", json={"ok": True})
+    client = make_client(settings=FakeSettings(max_retries=2))
+    with disable_retries(), pytest.raises(APIError):
+        await client.request("GET", "fail")
+    assert len(httpx_mock.get_requests()) == 1
+    # Outside the context manager, retries are restored.
+    response = await client.request("GET", "recover")
+    assert response.status_code == 200
+    assert len(httpx_mock.get_requests()) == 3
+
+
+def test_max_retry_timeout_validation():
+    with pytest.raises(ValueError):
+        FakeSettings(max_retry_timeout=0)
+    with pytest.raises(ValueError):
+        FakeSettings(max_retry_timeout=float("inf"))

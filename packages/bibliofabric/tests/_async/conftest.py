@@ -129,6 +129,7 @@ class FakeSettings(BaseApiSettings):
             "follow_redirects": False,
             "max_retries": 3,
             "max_retry_wait": 60.0,
+            "max_retry_timeout": None,
             "max_requests_per_second": None,
             "max_concurrency": 10,
             "rate_limits": {},

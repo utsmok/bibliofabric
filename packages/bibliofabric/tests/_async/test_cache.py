@@ -4,6 +4,8 @@ import gzip
 import sqlite3
 import stat
 import zlib
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 from hashlib import sha256
 
 import httpx
@@ -15,7 +17,11 @@ from bibliofabric.cache import (
     MemoryCache,
     SqliteCache,
     cache_key,
+    compute_expires_at,
+    extract_vary,
+    is_no_cache,
     is_no_store,
+    vary_matches,
 )
 
 from .conftest import BASE_URL, FakeSettings
@@ -575,3 +581,279 @@ async def test_same_accept_override_shares_one_entry(httpx_mock, make_client, cl
         await client.aclose()
     assert second.json() == {"kind": "csl"}
     assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_vary_star_never_stores(httpx_mock, make_client, clock):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json={"n": 1},
+        headers={"Vary": "*"},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/works", json={"n": 2})
+    client = make_client(settings=FakeSettings(cache_enabled=True, cache_ttl=600))
+    try:
+        first = await client.request("GET", "works")
+        second = await client.request("GET", "works")
+    finally:
+        await client.aclose()
+    assert first.json() == {"n": 1}
+    assert second.json() == {"n": 2}
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_vary_named_header_hits_on_match_and_misses_on_diff(
+    httpx_mock, make_client, clock
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json={"lang": "en"},
+        headers={"Vary": "Accept-Language"},
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json={"lang": "fr"},
+        headers={"Vary": "Accept-Language"},
+    )
+    client = make_client(settings=FakeSettings(cache_enabled=True, cache_ttl=600))
+    try:
+        first = await client.request("GET", "works", headers={"Accept-Language": "en"})
+        second = await client.request("GET", "works", headers={"Accept-Language": "en"})
+        third = await client.request("GET", "works", headers={"Accept-Language": "fr"})
+    finally:
+        await client.aclose()
+    assert first.json() == {"lang": "en"}
+    assert second.json() == {"lang": "en"}
+    assert third.json() == {"lang": "fr"}
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_vary_accept_encoding_is_ignored(httpx_mock, make_client, clock):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json={"n": 1},
+        headers={"Vary": "Accept-Encoding"},
+    )
+    client = make_client(settings=FakeSettings(cache_enabled=True, cache_ttl=600))
+    try:
+        await client.request("GET", "works", headers={"Accept-Encoding": "gzip"})
+        second = await client.request("GET", "works", headers={"Accept-Encoding": "br"})
+    finally:
+        await client.aclose()
+    assert second.json() == {"n": 1}
+    assert len(httpx_mock.get_requests()) == 1
+
+
+@pytest.mark.parametrize(
+    "header_name",
+    ["Authorization", "Cookie", "X-API-Key", "Client-Id"],
+)
+async def test_vary_sensitive_header_is_never_stored(
+    httpx_mock, make_client, clock, header_name
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json={"n": 1},
+        headers={"Vary": header_name},
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json={"n": 2},
+        headers={"Vary": header_name},
+    )
+    cache = MemoryCache()
+    client = make_client(settings=FakeSettings(cache_ttl=600), cache=cache)
+    try:
+        await client.request("GET", "works", headers={header_name: "super-secret"})
+        second = await client.request(
+            "GET", "works", headers={header_name: "super-secret"}
+        )
+    finally:
+        await client.aclose()
+    assert second.json() == {"n": 2}
+    assert cache.get(cache_key("GET", f"{BASE_URL}/works")) is None
+
+
+async def test_no_cache_stores_immediately_stale_and_revalidates(
+    httpx_mock, make_client, clock
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json={"n": 1},
+        headers={"Cache-Control": "no-cache, max-age=300", "ETag": '"v1"'},
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        status_code=304,
+        headers={"Cache-Control": "no-cache"},
+    )
+    client = make_client(settings=FakeSettings(cache_enabled=True, cache_ttl=600))
+    try:
+        first = await client.request("GET", "works")
+        second = await client.request("GET", "works")
+    finally:
+        await client.aclose()
+    assert first.json() == {"n": 1}
+    assert second.json() == {"n": 1}
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 2
+    assert requests[1].headers["If-None-Match"] == '"v1"'
+
+
+async def test_max_age_shortens_freshness_and_is_bounded_by_cache_ttl(
+    httpx_mock, make_client, clock
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/short",
+        json={"n": 1},
+        headers={"Cache-Control": "max-age=30"},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/short", json={"n": 2})
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/long",
+        json={"n": 1},
+        headers={"Cache-Control": "max-age=3600"},
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/long", json={"n": 2})
+    client = make_client(settings=FakeSettings(cache_enabled=True, cache_ttl=600))
+    try:
+        await client.request("GET", "short")
+        clock.advance(29)
+        assert (await client.request("GET", "short")).json() == {"n": 1}
+        clock.advance(2)
+        assert (await client.request("GET", "short")).json() == {"n": 2}
+
+        await client.request("GET", "long")
+        clock.advance(601)
+        assert (await client.request("GET", "long")).json() == {"n": 2}
+    finally:
+        await client.aclose()
+
+
+async def test_expires_header_and_heuristic_freshness(httpx_mock, make_client, clock):
+    base_dt = datetime(2026, 1, 1, 12, 0, 0, tzinfo=UTC)
+    expires_dt = base_dt + timedelta(seconds=120)
+    last_mod_dt = base_dt - timedelta(seconds=1000)
+
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/expires",
+        json={"v": 1},
+        headers={
+            "Date": format_datetime(base_dt, usegmt=True),
+            "Expires": format_datetime(expires_dt, usegmt=True),
+        },
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/expires", json={"v": 2})
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/heuristic",
+        json={"v": 1},
+        headers={
+            "Date": format_datetime(base_dt, usegmt=True),
+            "Last-Modified": format_datetime(last_mod_dt, usegmt=True),
+        },
+    )
+    httpx_mock.add_response(url=f"{BASE_URL}/heuristic", json={"v": 2})
+
+    client = make_client(settings=FakeSettings(cache_enabled=True, cache_ttl=600))
+    try:
+        await client.request("GET", "expires")
+        clock.advance(119)
+        assert (await client.request("GET", "expires")).json() == {"v": 1}
+        clock.advance(2)
+        assert (await client.request("GET", "expires")).json() == {"v": 2}
+
+        await client.request("GET", "heuristic")
+        clock.advance(99)  # 0.1 * 1000s = 100s
+        assert (await client.request("GET", "heuristic")).json() == {"v": 1}
+        clock.advance(2)
+        assert (await client.request("GET", "heuristic")).json() == {"v": 2}
+    finally:
+        await client.aclose()
+
+
+def test_compute_expires_at_edge_cases():
+    now = 1_000_000.0
+    assert (
+        compute_expires_at(stored_at=now, default_ttl=600, cache_control="max-age=-5")
+        == now + 600
+    )
+    assert (
+        compute_expires_at(stored_at=now, default_ttl=600, cache_control="max-age=abc")
+        == now + 600
+    )
+    assert compute_expires_at(stored_at=now, default_ttl=600, expires="0") == now
+    assert is_no_cache('no-cache="Set-Cookie"') is True
+    assert is_no_cache("max-age=60") is False
+    assert extract_vary(
+        ["Accept-Language, Accept-Encoding"], {"Accept-Language": "en"}
+    ) == (("accept-language", "en"),)
+    assert vary_matches((("accept-language", "en"),), {"accept-language": "en"}) is True
+    assert (
+        vary_matches((("accept-language", "en"),), {"accept-language": "de"}) is False
+    )
+
+
+def test_sqlite_cache_migrates_legacy_9_column_table(tmp_path):
+    path = tmp_path / "legacy.sqlite3"
+    conn = sqlite3.connect(path)
+    conn.execute(
+        """
+        CREATE TABLE responses (
+            key TEXT PRIMARY KEY,
+            url TEXT NOT NULL,
+            status INTEGER NOT NULL,
+            headers TEXT NOT NULL,
+            body BLOB NOT NULL,
+            etag TEXT,
+            last_modified TEXT,
+            stored_at REAL NOT NULL,
+            expires_at REAL NOT NULL
+        )
+        """
+    )
+    key = cache_key("GET", f"{BASE_URL}/legacy")
+    conn.execute(
+        "INSERT INTO responses"
+        " (key, url, status, headers, body, etag, last_modified, stored_at, expires_at)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            key,
+            f"{BASE_URL}/legacy",
+            200,
+            "[]",
+            zlib.compress(b'{"legacy":true}'),
+            '"v0"',
+            None,
+            100.0,
+            700.0,
+        ),
+    )
+    conn.commit()
+    conn.close()
+
+    cache = SqliteCache(path)
+    try:
+        legacy = cache.get(key)
+        assert legacy is not None
+        assert legacy.body == b'{"legacy":true}'
+        assert legacy.vary == ()
+
+        varied_key = cache_key("GET", f"{BASE_URL}/varied")
+        cache.put(
+            varied_key,
+            CacheEntry(
+                url=f"{BASE_URL}/varied",
+                status=200,
+                headers=(),
+                body=b"{}",
+                etag=None,
+                last_modified=None,
+                stored_at=100.0,
+                expires_at=700.0,
+                vary=(("accept-language", "en"),),
+            ),
+        )
+        loaded = cache.get(varied_key)
+        assert loaded is not None
+        assert loaded.vary == (("accept-language", "en"),)
+    finally:
+        cache.close()

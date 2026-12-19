@@ -22,7 +22,13 @@ from weakref import WeakValueDictionary
 import httpx
 import tenacity
 from pydantic import BaseModel
-from tenacity import AsyncRetrying, stop_after_attempt, wait_random_exponential
+from tenacity import (
+    AsyncRetrying,
+    stop_after_attempt,
+    stop_after_delay,
+    stop_any,
+    wait_random_exponential,
+)
 
 from .. import cache as cache_module
 from ..auth import AuthStrategy, NoAuth
@@ -32,9 +38,12 @@ from ..cache import (
     ResponseCache,
     SqliteCache,
     cache_key,
+    compute_expires_at,
+    extract_vary,
     is_no_store,
+    vary_matches,
 )
-from ..config import BaseApiSettings
+from ..config import BaseApiSettings, retries_enabled
 from ..exceptions import (
     APIError,
     AuthError,
@@ -210,21 +219,31 @@ class _RetryAfterWait(tenacity.wait.wait_base):
     """Retry-After when the server sent one, else jittered exponential backoff.
 
     The server-sent delay is honored exactly, even above ``max_retry_wait``.
-    Only the exponential backoff is capped at ``max_retry_wait``.
+    Only the exponential backoff is capped at ``max_retry_wait``. When
+    ``max_retry_timeout`` is set, a single wait cannot exceed the remaining
+    retry timeout budget.
     """
 
-    def __init__(self, max_retry_wait: float) -> None:
+    def __init__(
+        self, max_retry_wait: float, max_retry_timeout: float | None = None
+    ) -> None:
         self._backoff = wait_random_exponential(multiplier=1, max=max_retry_wait)
+        self._max_retry_timeout = max_retry_timeout
 
     def __call__(self, retry_state: tenacity.RetryCallState) -> float:
         outcome = retry_state.outcome
         exception = outcome.exception() if outcome is not None else None
         response = getattr(exception, "response", None)
+        delay: float | None = None
         if isinstance(response, httpx.Response):
             delay = _retry_after_seconds(response)
-            if delay is not None:
-                return delay
-        return self._backoff(retry_state)
+        if delay is None:
+            delay = self._backoff(retry_state)
+        if self._max_retry_timeout is not None:
+            elapsed = retry_state.seconds_since_start or 0.0
+            remaining = max(0.0, self._max_retry_timeout - elapsed)
+            delay = min(delay, remaining)
+        return delay
 
 
 async def _write_body(response: httpx.Response, target: Path) -> None:
@@ -638,34 +657,81 @@ class BaseApiClient:
 
     def _entry_from_response(
         self, request: httpx.Request, response: httpx.Response
-    ) -> CacheEntry:
-        """Build the entry stored for a successful non-streamed ``GET`` response."""
+    ) -> CacheEntry | None:
+        """Build the entry stored for a successful non-streamed ``GET`` response.
+
+        Returns ``None`` when ``Vary: *`` or a sensitive header listed in
+        ``Vary`` makes the response uncacheable.
+        """
+        vary = extract_vary(
+            response.headers.get_list("vary"),
+            request.headers,
+            sensitive_headers=self._redacted_headers,
+        )
+        if vary is None:
+            return None
         now = cache_module.epoch_now()
+        last_modified = response.headers.get("Last-Modified")
+        expires_at = compute_expires_at(
+            stored_at=now,
+            default_ttl=self._cache_ttl,
+            cache_control=response.headers.get("Cache-Control"),
+            expires=response.headers.get("Expires"),
+            date=response.headers.get("Date"),
+            last_modified=last_modified,
+        )
         return CacheEntry(
             url=self._sanitize_url(str(request.url)),
             status=response.status_code,
             headers=_without_wire_headers(tuple(response.headers.items())),
             body=response.content,
             etag=response.headers.get("ETag"),
-            last_modified=response.headers.get("Last-Modified"),
+            last_modified=last_modified,
             stored_at=now,
-            expires_at=now + self._cache_ttl,
+            expires_at=expires_at,
+            vary=vary,
         )
 
     def _cache_revalidated_entry(
-        self, stored: CacheEntry, response: httpx.Response
-    ) -> CacheEntry:
-        """Refresh a stale entry after a ``304``: keep the body, adopt new validators.
+        self, stored: CacheEntry, request: httpx.Request, response: httpx.Response
+    ) -> CacheEntry | None:
+        """Refresh a stale entry after a ``304``: keep the body, adopt new headers.
 
-        The ``304`` headers may carry a new ``ETag`` or ``Last-Modified``;
-        the stored headers keep their other values, and the freshness clock
-        and the TTL restart.
+        The ``304`` headers may carry a new ``ETag``, ``Last-Modified``,
+        ``Cache-Control``, ``Expires``, ``Date``, or ``Vary``; the stored
+        headers keep their other values, and freshness is recomputed. Returns
+        ``None`` when the ``304`` adds an uncacheable ``Vary`` (such as
+        ``Vary: *`` or a sensitive credential header).
         """
+        vary_headers = response.headers.get_list("vary")
+        if vary_headers:
+            vary = extract_vary(
+                vary_headers,
+                request.headers,
+                sensitive_headers=self._redacted_headers,
+            )
+            if vary is None:
+                return None
+        else:
+            vary = stored.vary
         now = cache_module.epoch_now()
+        updated_names = {
+            name.lower()
+            for name in (
+                "etag",
+                "last-modified",
+                "cache-control",
+                "expires",
+                "date",
+                "vary",
+            )
+            if name in response.headers
+        }
+        updated_names.update(("etag", "last-modified"))
         headers = [
             (name, value)
             for name, value in stored.headers
-            if name.lower() not in ("etag", "last-modified")
+            if name.lower() not in updated_names
         ]
         etag = response.headers.get("ETag", stored.etag)
         last_modified = response.headers.get("Last-Modified", stored.last_modified)
@@ -673,6 +739,19 @@ class BaseApiClient:
             headers.append(("ETag", etag))
         if last_modified is not None:
             headers.append(("Last-Modified", last_modified))
+        for header_name in ("Cache-Control", "Expires", "Date"):
+            header_val = response.headers.get(header_name)
+            if header_val is not None:
+                headers.append((header_name, header_val))
+        headers.extend(("Vary", vary_val) for vary_val in vary_headers)
+        expires_at = compute_expires_at(
+            stored_at=now,
+            default_ttl=self._cache_ttl,
+            cache_control=response.headers.get("Cache-Control"),
+            expires=response.headers.get("Expires"),
+            date=response.headers.get("Date"),
+            last_modified=last_modified,
+        )
         return CacheEntry(
             url=stored.url,
             status=stored.status,
@@ -681,7 +760,8 @@ class BaseApiClient:
             etag=etag,
             last_modified=last_modified,
             stored_at=now,
-            expires_at=now + self._cache_ttl,
+            expires_at=expires_at,
+            vary=vary,
         )
 
     def _cache_update(
@@ -695,9 +775,10 @@ class BaseApiClient:
 
         A ``304`` to a conditional request refreshes the stored entry and the
         caller receives the stored ``200`` response; a ``304`` that carries
-        ``Cache-Control: no-store`` evicts the entry instead. A ``200``
-        without ``no-store`` replaces the entry, so a response that changed
-        reaches both the caller and later cache reads.
+        ``Cache-Control: no-store`` or an uncacheable ``Vary`` evicts the entry
+        instead. A ``200`` without ``no-store`` (and without an uncacheable
+        ``Vary``) replaces the entry, so a response that changed reaches both
+        the caller and later cache reads.
         """
         cache = self._cache
         if cache is None:  # pragma: no cover - reached only when caching was on
@@ -706,12 +787,18 @@ class BaseApiClient:
             if is_no_store(response.headers.get("Cache-Control")):
                 cache.evict(key)
             else:
-                cache.put(key, self._cache_revalidated_entry(stored, response))
+                refreshed = self._cache_revalidated_entry(stored, request, response)
+                if refreshed is None:
+                    cache.evict(key)
+                else:
+                    cache.put(key, refreshed)
             return self._response_from_cache(stored, request)
         if response.status_code == HTTPStatus.OK and not is_no_store(
             response.headers.get("Cache-Control")
         ):
-            cache.put(key, self._entry_from_response(request, response))
+            entry = self._entry_from_response(request, response)
+            if entry is not None:
+                cache.put(key, entry)
         return response
 
     def _is_retryable(self, response: httpx.Response) -> bool:
@@ -728,7 +815,7 @@ class BaseApiClient:
         *,
         retry: bool | None = None,
     ) -> bool:
-        if retry is False:
+        if retry is False or not retries_enabled():
             return False
         outcome = retry_state.outcome
         if outcome is None or not outcome.failed:
@@ -888,6 +975,10 @@ class BaseApiClient:
         ):
             # Latch a class-wide cooldown so concurrent tasks of this client
             # wait out the same Retry-After instead of hitting the upstream.
+            # Bound the cooldown by max_retry_timeout so a configured retry
+            # budget cannot be defeated by limiter pacing on the next attempt.
+            if self._settings.max_retry_timeout is not None:
+                delay = min(delay, self._settings.max_retry_timeout)
             self._limiter.defer(self._rate_class(request), delay)
         if (
             response.status_code == HTTPStatus.UNAUTHORIZED
@@ -1139,7 +1230,7 @@ class BaseApiClient:
                 method, request, _accept_override(headers)
             )
             entry = self._cache.get(cache_key_value)
-            if entry is not None:
+            if entry is not None and vary_matches(entry.vary, request.headers):
                 if entry.expires_at > cache_module.epoch_now():
                     logger.debug(
                         "Cache hit (fresh) for %s", self._sanitize_url(entry.url)
@@ -1152,12 +1243,22 @@ class BaseApiClient:
                         request.headers["If-None-Match"] = entry.etag
                     if entry.last_modified is not None:
                         request.headers["If-Modified-Since"] = entry.last_modified
-        if retry is False:
+        if retry is False or not retries_enabled():
             response = await self._send_once(request, follow_redirects=follow_redirects)
         else:
+            stop: tenacity.stop.stop_base = stop_after_attempt(
+                self._settings.max_retries + 1
+            )
+            if self._settings.max_retry_timeout is not None:
+                stop = stop_any(
+                    stop, stop_after_delay(self._settings.max_retry_timeout)
+                )
             retrying = AsyncRetrying(
-                stop=stop_after_attempt(self._settings.max_retries + 1),
-                wait=_RetryAfterWait(max_retry_wait=self._settings.max_retry_wait),
+                stop=stop,
+                wait=_RetryAfterWait(
+                    max_retry_wait=self._settings.max_retry_wait,
+                    max_retry_timeout=self._settings.max_retry_timeout,
+                ),
                 retry=lambda state: self._should_retry(state, retry=retry),
                 reraise=True,
             )
