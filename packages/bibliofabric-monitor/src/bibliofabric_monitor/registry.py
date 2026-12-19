@@ -32,16 +32,20 @@ def excluded_apis(credentials: dict[str, str] | None = None) -> dict[str, str]:
     }
 
 
-def discover(only: list[str] | None = None) -> dict[str, ApiSpec]:
+def discover(
+    only: list[str] | None = None,
+    credentials: dict[str, str] | None = None,
+) -> dict[str, ApiSpec]:
     """Import spec modules and validate their exports.
 
-    A module is included when its name is not in the ``EXCLUDED`` set. It
-    must expose ``BATTERY: ApiBattery`` with a matching ``api`` name and
-    ``TARGETED: list[TargetedProbe]``; anything else is a setup error.
-    With ``only``, the registry imports just those modules, so a run of a
-    few APIs does not depend on every other spec module importing cleanly.
+    A module is included when its name is not excluded by missing
+    credentials. It must expose ``BATTERY: ApiBattery`` with a matching
+    ``api`` name and ``TARGETED: list[TargetedProbe]``; anything else is a
+    setup error. With ``only``, the registry imports just those modules, so
+    a run of a few APIs does not depend on every other spec module importing
+    cleanly.
     """
-    excluded = excluded_apis()
+    excluded = excluded_apis(credentials)
     specs: dict[str, ApiSpec] = {}
     package = importlib.import_module("bibliofabric_monitor.specs")
     for module_info in sorted(

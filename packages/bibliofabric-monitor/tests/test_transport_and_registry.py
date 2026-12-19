@@ -6,8 +6,11 @@ from pathlib import Path
 
 import httpx
 
+from bibliofabric.semanticscholar.config import SemanticScholarSettings
 from bibliofabric_monitor.registry import discover, excluded_apis
-from bibliofabric_monitor.spec import Req
+from bibliofabric_monitor.runner import Runner
+from bibliofabric_monitor.spec import ApiBattery, ErrorConvention, Req
+from bibliofabric_monitor.specs.semanticscholar import _auth, _client
 from bibliofabric_monitor.transport import RecordingClient, _retry_after_seconds
 
 
@@ -49,8 +52,101 @@ def test_registry_includes_the_reference_specs() -> None:
 
 def test_registry_excludes_the_uncredentialed_apis() -> None:
     excluded = excluded_apis()
-    assert set(excluded) == {"base", "core", "nasads", "openpolicyfinder"}
+    assert set(excluded) == {"base", "core", "dblp", "nasads", "openpolicyfinder"}
     assert all("credential" in reason for reason in excluded.values())
+
+
+def test_discover_includes_credentialed_api_when_credential_present() -> None:
+    assert "dblp" not in discover(only=["dblp"], credentials={})
+    dblp_specs = discover(only=["dblp"], credentials={"DBLP_COOKIE": "test-cookie"})
+    assert "dblp" in dblp_specs
+
+
+async def test_recording_client_enforces_max_requests_per_api(tmp_path: Path) -> None:
+    sent = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal sent
+        sent += 1
+        return httpx.Response(200, json={"ok": True})
+
+    rows: list[dict[str, object]] = []
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http_client:
+        client = RecordingClient(
+            api="test",
+            min_interval=0.0,
+            raw_dir=tmp_path,
+            sink=rows.append,
+            user_agent="test",
+            max_requests_per_api=2,
+            http_client=http_client,
+        )
+        first = await client.send("r1", Req(url="https://example.org/1"))
+        second = await client.send("r2", Req(url="https://example.org/2"))
+        third = await client.send("r3", Req(url="https://example.org/3"))
+    assert first.problem is None
+    assert second.problem is None
+    assert third.response is None
+    assert third.problem == "request_budget_exceeded_2_of_2"
+    assert sent == 2
+    assert rows[-1]["problem"] == "request_budget_exceeded_2_of_2"
+
+
+async def test_runner_caches_failed_baseline_per_run(tmp_path: Path) -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(404, json={"error": "not found"})
+
+    battery = ApiBattery(
+        api="stub",
+        error_convention=ErrorConvention.HTTP_STATUS,
+        count=lambda r: None,
+        ids=lambda r: [],
+        native_error=lambda r: None,
+        echoed_page_size=lambda r: None,
+        has_next_link=lambda r: False,
+        cases=[],
+    )
+    runner = Runner(
+        run_id="t",
+        suite="battery",
+        out_dir=tmp_path,
+        env_path=tmp_path / "absent.env",
+        api_names=["openalex"],
+    )
+    shared = Req(url="https://example.org/shared")
+    cache: dict = {}
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http_client:
+        client = RecordingClient(
+            api="stub",
+            min_interval=0.0,
+            raw_dir=tmp_path,
+            sink=lambda row: None,
+            user_agent="test",
+            http_client=http_client,
+        )
+        first = await runner._send_baseline(battery, "r1", shared, client, cache)
+        second = await runner._send_baseline(battery, "r2", shared, client, cache)
+    assert calls == 1
+    assert first == second
+
+
+def test_semanticscholar_auth_and_client_use_api_key_when_configured() -> None:
+    assert _auth({}) is None
+    keyed = _auth({"SEMANTICSCHOLAR_API_KEY": "s2-test-key"})
+    assert keyed is not None
+    assert keyed.headers == {"x-api-key": "s2-test-key"}
+
+    keyless_client = _client({})
+    assert isinstance(keyless_client.settings, SemanticScholarSettings)
+    assert keyless_client.settings.api_key is None
+    keyed_client = _client({"SEMANTICSCHOLAR_API_KEY": "s2-test-key"})
+    assert isinstance(keyed_client.settings, SemanticScholarSettings)
+    assert keyed_client.settings.api_key is not None
+    assert keyed_client.settings.api_key.get_secret_value() == "s2-test-key"
 
 
 async def test_recording_client_skips_raw_body_unless_license_allows(

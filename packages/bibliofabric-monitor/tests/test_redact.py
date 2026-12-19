@@ -59,6 +59,17 @@ def test_redact_url_keeps_plain_urls_intact() -> None:
     assert redact_url(url) == url
 
 
+def test_redact_url_preserves_brackets_and_raw_segments() -> None:
+    url = "https://api.example.org/items?page[size]=10&api_key=sekrit&filter=a:b#top"
+    assert (
+        redact_url(url)
+        == f"https://api.example.org/items?page[size]=10&api_key={REDACTED}&filter=a:b#top"
+    )
+    assert redact_url("https://api.example.org/items?api%5Fkey=sekrit&x=1") == (
+        f"https://api.example.org/items?api%5Fkey={REDACTED}&x=1"
+    )
+
+
 def test_redacted_marker_is_not_a_secret() -> None:
     assert REDACTED == "[REDACTED]"
 

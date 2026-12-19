@@ -1,17 +1,15 @@
 """The Semantic Scholar Academic Graph conformance battery and probes.
 
-The battery and probes run keyless. The API key configured in ``.env``
-answers HTTP 403 (inactive key) on every route as of 2026-12-06, so sending
-it would turn every request into a 403 that the classifier reads as a
-conformant rejection; the anonymous shared pool answers 200 often enough to
-measure the real contract. When a live key exists, restore header auth by
-returning ``AuthResult(headers={"x-api-key": key})`` here and pass the key
-to ``SemanticScholarSettings`` in ``_client``. Requests are paced to one
-per second, the guaranteed rate for the introductory key tier.
+Uses ``SEMANTICSCHOLAR_API_KEY`` from credentials when configured (sent in the
+``x-api-key`` header and passed to ``SemanticScholarSettings``), falling back
+to the shared anonymous pool when unset. Requests are paced to one per second,
+the guaranteed rate for the introductory key tier.
 """
 
 from collections.abc import Mapping
 from typing import Any
+
+from pydantic import SecretStr
 
 from bibliofabric.semanticscholar import SemanticScholarClient
 from bibliofabric.semanticscholar.config import SemanticScholarSettings
@@ -54,9 +52,10 @@ WALK_PAGE_LIMIT = 1000
 WALK_PAGE_CAP = SEARCH_WINDOW // WALK_PAGE_LIMIT + 2
 
 
-def _auth(credentials: Mapping[str, str]) -> AuthResult | None:  # noqa: ARG001
-    """Keyless; see the module docstring for the inactive-key decision."""
-    return None
+def _auth(credentials: Mapping[str, str]) -> AuthResult | None:
+    """Use ``SEMANTICSCHOLAR_API_KEY`` when configured; otherwise run keyless."""
+    key = credentials.get("SEMANTICSCHOLAR_API_KEY")
+    return AuthResult(headers={"x-api-key": key}) if key else None
 
 
 def _body(response: RecordedResponse) -> dict[str, Any]:
@@ -98,8 +97,14 @@ def _has_next_link(response: RecordedResponse) -> bool:
     return _body(response).get("next") is not None
 
 
-def _client(credentials: Mapping[str, str]) -> SemanticScholarClient:  # noqa: ARG001
-    return SemanticScholarClient(SemanticScholarSettings(api_key=None, _env_file=None))
+def _client(credentials: Mapping[str, str]) -> SemanticScholarClient:
+    key = credentials.get("SEMANTICSCHOLAR_API_KEY")
+    return SemanticScholarClient(
+        SemanticScholarSettings(
+            api_key=SecretStr(key) if key else None,
+            _env_file=None,
+        )
+    )
 
 
 async def _search_page(

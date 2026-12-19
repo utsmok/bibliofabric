@@ -11,7 +11,10 @@ from bibliofabric_monitor.guard import SecretLeakError, scan_directory
 from bibliofabric_monitor.registry import discover, excluded_apis
 from bibliofabric_monitor.report import DEFAULT_DATA_BASE_URL, build_report
 from bibliofabric_monitor.runner import Runner
-from bibliofabric_monitor.transport import load_credentials
+from bibliofabric_monitor.transport import (
+    DEFAULT_MAX_REQUESTS_PER_API,
+    load_credentials,
+)
 
 DEFAULT_CONCURRENCY = 6
 MAX_PRINTED_HITS = 20
@@ -28,8 +31,9 @@ def _default_env() -> Path:
 
 def cmd_list() -> int:
     """Print included and excluded APIs."""
-    specs = discover()
-    excluded = excluded_apis(load_credentials(_default_env()))
+    credentials = load_credentials(_default_env())
+    specs = discover(credentials=credentials)
+    excluded = excluded_apis(credentials)
     for name in sorted(specs):
         spec = specs[name]
         print(
@@ -56,6 +60,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             env_path=Path(args.env) if args.env else _default_env(),
             concurrency=args.concurrency,
             api_names=apis,
+            max_requests_per_api=args.max_requests_per_api,
         )
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
@@ -132,6 +137,12 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--out", required=True, help="run output directory")
     run.add_argument("--run-id", required=True)
     run.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY)
+    run.add_argument(
+        "--max-requests-per-api",
+        type=int,
+        default=DEFAULT_MAX_REQUESTS_PER_API,
+        help="per-API HTTP request budget cap",
+    )
     run.add_argument("--env", default=None, help="path to .env (default: repo root)")
 
     compare = sub.add_parser("compare", help="compare two run directories")

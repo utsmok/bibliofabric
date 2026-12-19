@@ -6,7 +6,7 @@ or mailto value reaches ``requests.jsonl``, logs, or excerpts.
 
 import re
 from collections.abc import Mapping
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 REDACTED = "[REDACTED]"
 
@@ -76,16 +76,24 @@ def redact_headers(headers: Mapping[str, str]) -> dict[str, str]:
 
 
 def redact_url(url: str) -> str:
-    """Return ``url`` with every credential query value replaced."""
+    """Return ``url`` with every credential query value replaced.
+
+    Splits the raw query on ``&`` so non-secret parameters (for example
+    ``page[size]=10``) keep their original encoding untouched.
+    """
     parts = urlsplit(url)
     if not parts.query:
         return url
-    pairs = [
-        (name, REDACTED if name.lower() in _PARAM_NAMES else value)
-        for name, value in parse_qsl(parts.query, keep_blank_values=True)
-    ]
+    segments: list[str] = []
+    for segment in parts.query.split("&"):
+        if "=" in segment:
+            name, _sep, _value = segment.partition("=")
+            if unquote(name).lower() in _PARAM_NAMES:
+                segments.append(f"{name}={REDACTED}")
+                continue
+        segments.append(segment)
     return urlunsplit(
-        (parts.scheme, parts.netloc, parts.path, urlencode(pairs), parts.fragment)
+        (parts.scheme, parts.netloc, parts.path, "&".join(segments), parts.fragment)
     )
 
 

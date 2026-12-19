@@ -41,6 +41,7 @@ from bibliofabric_monitor.spec import (
 )
 from bibliofabric_monitor.storage import MONITOR_VERSION, RunStore, new_run_metadata
 from bibliofabric_monitor.transport import (
+    DEFAULT_MAX_REQUESTS_PER_API,
     RecordingClient,
     TransportOutcome,
     load_credentials,
@@ -122,14 +123,19 @@ class Runner:
         env_path: Path,
         concurrency: int = 6,
         api_names: list[str] | None = None,
+        max_requests_per_api: int | None = DEFAULT_MAX_REQUESTS_PER_API,
     ) -> None:
         self.run_id = run_id
         self.suite = suite
         self.store = RunStore(out_dir)
         self.concurrency = concurrency
+        self.max_requests_per_api = max_requests_per_api
         self.credentials = load_credentials(env_path)
         subset = api_names is not None and api_names != ["all"]
-        specs = discover(only=api_names if subset else None)
+        specs = discover(
+            only=api_names if subset else None,
+            credentials=self.credentials,
+        )
         if subset:
             unknown = [name for name in api_names if name not in specs]
             if unknown:
@@ -194,11 +200,12 @@ class Runner:
             user_agent=user_agent(self.credentials.get("MONITOR_MAILTO")),
             license_allows_excerpt=battery.license_allows_excerpt,
             follow_redirects=battery.follow_redirects,
+            max_requests_per_api=self.max_requests_per_api,
         )
         context = ProbeContext(
             client=client, credentials=self.credentials, api=spec.name
         )
-        baseline_cache: dict[BaselineKey, Baseline] = {}
+        baseline_cache: dict[BaselineKey, tuple[Baseline, str | None]] = {}
         try:
             rows: list[dict[str, Any]] = []
             if self.suite in ("battery", "all"):
@@ -245,7 +252,7 @@ class Runner:
         case: BatteryCase,
         client: RecordingClient,
         auth: AuthResult | None,
-        baseline_cache: dict[BaselineKey, Baseline],
+        baseline_cache: dict[BaselineKey, tuple[Baseline, str | None]],
     ) -> _CaseExecution:
         """Send one case's baselines and probe request; classify later."""
         ref = f"{battery.api}.battery.{case.probe.value}"
@@ -346,23 +353,23 @@ class Runner:
         ref: str,
         request: Req,
         client: RecordingClient,
-        cache: dict[BaselineKey, Baseline],
+        cache: dict[BaselineKey, tuple[Baseline, str | None]],
     ) -> tuple[Baseline, str | None]:
-        """Send one named baseline, or reuse the identical earlier request."""
+        """Send one named baseline, or reuse the identical earlier result.
+
+        Both successful and failed baselines are cached for the run so a
+        failing baseline is not re-sent for every case that shares it.
+        """
         key = _baseline_key(request)
         if key in cache:
-            return cache[key], None
+            return cache[key]
         outcome = await client.send(ref, request)
         baseline = Baseline()
         if outcome.response is not None:
             baseline = _extract_baseline(battery, outcome.response)
-        if (
-            outcome.problem is None
-            and outcome.response is not None
-            and outcome.response.status_code < _CLIENT_ERROR_MIN
-        ):
-            cache[key] = baseline
-        return baseline, outcome.problem
+        result = (baseline, outcome.problem)
+        cache[key] = result
+        return result
 
 
 def _baseline_key(request: Req) -> BaselineKey:

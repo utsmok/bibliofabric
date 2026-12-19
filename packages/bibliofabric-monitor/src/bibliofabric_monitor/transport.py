@@ -181,6 +181,9 @@ def _retry_after_seconds(headers: dict[str, str]) -> float | None:
 #: Number of bare attempts per request: the first try plus one retry.
 MAX_ATTEMPTS = 2
 
+#: Default per-API HTTP request budget cap enforced by ``Runner``.
+DEFAULT_MAX_REQUESTS_PER_API = 100
+
 
 class RecordingClient:
     """An httpx-backed client that paces, records, and stores every request."""
@@ -196,14 +199,18 @@ class RecordingClient:
         license_allows_excerpt: bool = False,
         follow_redirects: bool = False,
         timeout: float = 60.0,
+        max_requests_per_api: int | None = None,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
+        if max_requests_per_api is not None and max_requests_per_api < 0:
+            raise ValueError("max_requests_per_api must be non-negative")
         self.api = api
         self._min_interval = min_interval
         self._raw_dir = raw_dir
         self._sink = sink
         self._user_agent = user_agent
         self._license_allows_excerpt = license_allows_excerpt
+        self._max_requests_per_api = max_requests_per_api
         self._http = (
             http_client
             if http_client is not None
@@ -233,6 +240,29 @@ class RecordingClient:
         problem: str | None = None
         response: RecordedResponse | None = None
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            if (
+                self._max_requests_per_api is not None
+                and self.sent_count >= self._max_requests_per_api
+            ):
+                budget_problem = (
+                    f"request_budget_exceeded_{self.sent_count}"
+                    f"_of_{self._max_requests_per_api}"
+                )
+                self._sink(
+                    self._row(
+                        ref,
+                        req,
+                        headers,
+                        attempt,
+                        None,
+                        {},
+                        None,
+                        None,
+                        0,
+                        problem=budget_problem,
+                    )
+                )
+                return TransportOutcome(problem=budget_problem)
             await self._pace()
             outcome = await self._attempt(ref, req, headers, attempt)
             if outcome.problem is not None:

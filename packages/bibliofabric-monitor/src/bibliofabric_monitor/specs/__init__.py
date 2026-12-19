@@ -12,6 +12,7 @@ with a reason, so a host without a key skips them instead of failing.
 REQUIRED_CREDENTIALS: dict[str, list[str]] = {
     "base": ["BASE_API_KEY"],
     "core": ["CORE_API_KEY"],
+    "dblp": ["DBLP_COOKIE"],
     "nasads": ["NASADS_API_TOKEN"],
     "openpolicyfinder": ["OPENPOLICYFINDER_API_KEY"],
 }

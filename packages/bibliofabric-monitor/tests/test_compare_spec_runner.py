@@ -90,7 +90,7 @@ def test_case_offset_supports_diverse_pagination_styles() -> None:
         assert case_offset(case) == expected
 
 
-async def test_send_baseline_keys_post_json_and_skips_caching_errors(
+async def test_send_baseline_keys_post_json_and_caches_errors(
     tmp_path: Path,
 ) -> None:
     calls = 0
@@ -119,7 +119,7 @@ async def test_send_baseline_keys_post_json_and_skips_caching_errors(
         has_next_link=lambda r: False,
         cases=[],
     )
-    cache: dict[Any, Baseline] = {}
+    cache: dict[Any, tuple[Baseline, str | None]] = {}
     transport = httpx.MockTransport(handler)
     async with httpx.AsyncClient(transport=transport) as http_client:
         client = RecordingClient(
@@ -140,13 +140,14 @@ async def test_send_baseline_keys_post_json_and_skips_caching_errors(
         )
         base_a2, _ = await runner._send_baseline(battery, "ref2", req_a, client, cache)
         base_b, _ = await runner._send_baseline(battery, "ref3", req_b, client, cache)
-        _, _ = await runner._send_baseline(battery, "ref4", req_err, client, cache)
-        _, _ = await runner._send_baseline(battery, "ref5", req_err, client, cache)
+        err_1 = await runner._send_baseline(battery, "ref4", req_err, client, cache)
+        err_2 = await runner._send_baseline(battery, "ref5", req_err, client, cache)
     assert err_a is None
     assert base_a.count == 10 and base_a2.count == 10
     assert base_b.count == 25
-    assert len(cache) == 2
-    assert calls == 4  # req_a cached (1), req_b distinct (1), req_err uncached (2)
+    assert err_1 == err_2
+    assert len(cache) == 3
+    assert calls == 3  # req_a cached (1), req_b distinct (1), req_err cached (1)
 
 
 async def test_targeted_repeat_preserves_partial_problem(tmp_path: Path) -> None:
