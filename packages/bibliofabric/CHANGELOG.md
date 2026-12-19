@@ -7,12 +7,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-19
+
+### Added
+
+- `RorSettings.client_id` (`ROR_CLIENT_ID`) and `RorClient(client_id=...)`
+  send a redacted `Client-Id` header to the ROR API host only (never to
+  Zenodo dump requests); passing `client_id=""` overrides the environment.
+- `doaj.JournalCsvRow` and `doaj.iter_journal_csv_rows(path)` parse DOAJ
+  journal CSV rows into typed Pydantic models including
+  `subscribe_to_open`, `mirror_journal`, `open_journals_collective`, and
+  `last_full_review_date` while keeping `iter_journal_csv` unchanged.
+- `RateLimitInfo` and `RateLimitStatus` gained `total_remaining_usd`,
+  `total_credits_remaining`, `remaining_calls(endpoint="list")`,
+  `can_afford(calls, endpoint="list")`, and `summary()` helpers.
+  `RateLimitInfo` and `PerSecondLimits` are now exported from
+  `bibliofabric.openalex`.
+- `BaseApiSettings.max_retry_timeout` caps total elapsed retry time
+  (including `Retry-After` waits and limiter cooldowns), and
+  `disable_retries()` (exported from `bibliofabric`) disables retries
+  inside a context via a `ContextVar`.
+- Added `tests/openstax/test_sync_in_event_loop.py` matching the sibling
+  client suites.
+
+### Changed
+
+- HTTP cache (`CacheEntry`, `MemoryCache`, `SqliteCache`, and client
+  cache handling) now implements RFC 9111 `Vary` matching (`Vary: *` and
+  sensitive headers are never cached; `Accept-Encoding` is ignored) and
+  freshness rules (`no-cache`, `max-age`, `Expires`, and
+  `0.1 * (Date - Last-Modified)` heuristic freshness capped by
+  `cache_ttl`). `SqliteCache` migrates legacy 9-column databases by
+  adding the `vary` column on open. `docs/bibliofabric/caching.md` lists
+  both implemented and unimplemented RFC 9111 directives.
+- `export.to_wos` now writes standard `VR 1.0` headers, groups all `AU`
+  lines (initials) before all `AF` lines (full names), and flattens
+  embedded newlines in single-line fields (`TI`, `SO`, `DE`, `ID`, `AB`,
+  `C1`, `CR`).
+- `bibliofabric-monitor` (workspace member) now passes `credentials` into
+  `discover()` so credentialed APIs run when secrets are configured,
+  caches failed baselines per run, enforces `max_requests_per_api` in
+  `RecordingClient`, preserves unencoded brackets in `redact_url`, and
+  reads `SEMANTICSCHOLAR_API_KEY` when set. `dblp` requires
+  `DBLP_COOKIE`.
+
 ### Fixed
 
 - `to_ris` and `venue_to_ris` wrote values verbatim, so a title or
   abstract containing a newline broke the one-tag-per-line layout. Both
   RIS writers now flatten line separators in free-text values to single
   spaces through one shared helper.
+- `export._util.dedupe_key` and `export.bibliometrix` now use bijective
+  base-26 suffixes (`a`..`z`, `aa`, `ab`, ...) instead of overflowing
+  past `z` into punctuation.
 
 ## [0.22.1] - 2026-12-19
 
@@ -50,6 +97,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `"apa"` or `"harvard-cite-them-right"`. `DoiClient.citations(dois)`
   fetches many in request order with bounded concurrency. An unknown
   style name raises `APIError` with the 406 answer.
+- Moved the `bibliofabric-monitor` API conformance monitor into the
+  workspace (`c6a1ef86`) and added the nightly monitor workflow and
+  release gate (`ecef7356`). (Note added retroactively in 2026-12.)
 
 ## [0.20.0] - 2026-12-18
 
