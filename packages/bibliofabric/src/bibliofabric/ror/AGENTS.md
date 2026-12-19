@@ -35,7 +35,7 @@ RorClient / RorSyncClient     # _async/client.py -> _sync/client.py
 - `query` and `query.advanced` cannot be combined.
 - Filters: one `filter=key:value` parameter; a list value repeats the key (OR); keys are joined with commas (AND).
 - Only active records answer a search unless `all_status=True`.
-- Rate limits: ROR documents 2,000 requests per 5 minutes with a `Client-Id` header and 50 per 5 minutes without one, but enforces neither while client id registration is paused; bibliofabric.ror sends no `Client-Id` header. The anonymous Zenodo search accepts 30 requests per minute and 25 records per page.
+- Rate limits: ROR documents 2,000 requests per 5 minutes with a `Client-Id` header and 50 per 5 minutes without one, but enforces neither while client id registration is paused; when `ROR_CLIENT_ID` or `client_id` is configured, `bibliofabric.ror` sends `Client-Id` to the ROR API host only (never to Zenodo). The anonymous Zenodo search accepts 30 requests per minute and 25 records per page.
 - No sessions, no loguru: stdlib logging throughout.
 
 ## Development

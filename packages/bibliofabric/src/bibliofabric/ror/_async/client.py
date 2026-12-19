@@ -7,10 +7,11 @@ from typing import override
 import httpx
 
 from bibliofabric import BaseApiClient
+from bibliofabric.auth import NoAuth
 from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
-from ..config import RorSettings
+from ..config import RorSettings, _RorClientIdAuth
 from ..dialect import ROR_API_BASE_URL, ROR_HEARTBEAT_PATH, ROR_ZENODO_HOST
 from ..unwrapper import RorUnwrapper
 from .dumps import DumpsResource
@@ -22,16 +23,19 @@ logger = logging.getLogger(__name__)
 class RorClient(BaseApiClient):
     """Client for the ROR v2 API.
 
-    The API needs no credentials. The client sends ``Accept: application/json``
-    on every request; the API answers no other representation. ``mailto``
-    sets the contact address in the ``User-Agent``; an explicit argument
-    wins over the settings value.
+    The API needs no credentials. When ``client_id`` (or ``ROR_CLIENT_ID``) is
+    set, the client sends ``Client-Id`` to the ROR API host only; data dump
+    requests to ``zenodo.org`` never carry it. The client sends
+    ``Accept: application/json`` on every request; the API answers no other
+    representation. ``mailto`` sets the contact address in the ``User-Agent``;
+    an explicit argument wins over the settings value.
     """
 
     def __init__(
         self,
         settings: RorSettings | None = None,
         *,
+        client_id: str | None = None,
         mailto: str | None = None,
         base_url: str | None = None,
         http_client: httpx.AsyncClient | None = None,
@@ -41,6 +45,9 @@ class RorClient(BaseApiClient):
 
         Args:
             settings: Settings instance; ``None`` loads from the environment.
+            client_id: Optional ROR ``Client-Id`` header value; overrides the
+                settings value. Pass ``""`` to suppress the header even when
+                the settings carry one.
             mailto: Contact address; overrides the settings value and lands
                 in the ``User-Agent``.
             base_url: API base URL override (testing).
@@ -50,10 +57,13 @@ class RorClient(BaseApiClient):
                 (the client closes only caches it built itself).
         """
         resolved = resolve_settings(settings, RorSettings, mailto=mailto)
+        raw_client_id = resolved.client_id if client_id is None else client_id
+        token = (raw_client_id or "").strip() or None
         super().__init__(
             base_url=base_url or ROR_API_BASE_URL,
             settings=resolved,
             unwrapper=RorUnwrapper(),
+            auth=_RorClientIdAuth(token) if token else NoAuth(),
             http_client=http_client,
             cache=cache,
         )
