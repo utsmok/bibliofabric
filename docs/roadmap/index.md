@@ -300,7 +300,7 @@ clients. bibliocanon and its dashboard live in their own repository,
   Schema.org JSON-LD, MLCommons Croissant, RIS, Parquet).
 
 This repository ships no fusion code. bibliocanon is developed in its own
-repository and PyPI publishes it as `bibliocanon` 0.3.1.
+repository and published on PyPI as `bibliocanon`.
 
 Two pieces of that plan moved into `bibliofabric` in December 2026, because
 they read the output of a single client and need no fusion. The core
