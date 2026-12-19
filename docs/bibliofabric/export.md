@@ -91,7 +91,7 @@ repeat their two-letter tag on every line.
 
 | ExportRecord field | What happens to it |
 |---|---|
-| authors (name, family, given) | `AU` and `AF` with initials, ORCIDs dropped |
+| authors (name, family, given) | `AU` with initials followed by `AF` with full names, ORCIDs dropped |
 | affiliations | `C1`, one line per author and affiliation |
 | authors' ORCIDs | `OI` as bare ORCIDs, not the resolver URLs of real exports |
 | keywords | duplicated into `DE` and `ID`, because real exports split author keywords from Keywords Plus |

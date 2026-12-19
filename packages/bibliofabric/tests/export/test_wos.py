@@ -33,11 +33,11 @@ BASE = ExportRecord(
 
 EXPECTED_LINES = [
     "FN Clarivate Analytics Web of Science",
-    "VR 1.69",
+    "VR 1.0",
     "PT J",
     "AU Kucsko, G.",
-    "AF Kucsko, G.",
     "AU PeerJ Editor",
+    "AF Kucsko, Guido",
     "AF PeerJ Editor",
     "TI A study of open access",
     "SO PeerJ",
@@ -100,3 +100,35 @@ def test_two_records_frame_with_blank_line() -> None:
 
 def test_empty_input_renders_nothing() -> None:
     assert to_wos([]) == ""
+
+
+def test_single_line_fields_flatten_embedded_newlines() -> None:
+    record = replace(
+        BASE,
+        title="Line one\nLine two\r\nLine three",
+        venue="PeerJ\nOpen",
+        abstract="First sentence.\nSecond sentence.",
+        keywords=("open\naccess", "peer\r\nreview"),
+        authors=(
+            ExportAuthor(
+                name="Kucsko, Guido",
+                family="Kucsko",
+                given="Guido",
+                affiliations=("University\nof Graz",),
+            ),
+        ),
+        references=("Doe 2020\n10.1/example",),
+    )
+    lines = to_wos([record]).splitlines()
+    assert lines[0] == "FN Clarivate Analytics Web of Science"
+    assert lines[1] == "VR 1.0"
+    assert "TI Line one Line two Line three" in lines
+    assert "SO PeerJ Open" in lines
+    assert "AB First sentence. Second sentence." in lines
+    assert "DE open access; peer review" in lines
+    assert "ID open access; peer review" in lines
+    assert "C1 Kucsko, Guido; University of Graz.[Author]" in lines
+    assert "CR Doe 2020 10.1/example" in lines
+    assert lines[-2] == ""
+    assert lines[-1] == "EF"
+    assert lines[-3] == "ER"

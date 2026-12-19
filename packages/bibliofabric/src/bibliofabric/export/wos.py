@@ -15,10 +15,10 @@ are; both parsers keep unknown strings.
 
 from collections.abc import Iterable
 
-from ._util import author_name, initials
+from ._util import author_name, flatten_lines, initials
 from .record import ExportAuthor, ExportRecord, as_record
 
-_HEADER = ("FN Clarivate Analytics Web of Science", "VR 1.69")
+_HEADER = ("FN Clarivate Analytics Web of Science", "VR 1.0")
 
 # Publication-type code and document type per WorkType value. Software has
 # no WoS counterpart; "Software" is kept as a plain string, and "other"
@@ -67,26 +67,23 @@ def _wos_author(author: ExportAuthor) -> str:
 
 def _record_lines(record: ExportRecord) -> list[str]:
     lines = [f"PT {_PT.get(record.type, 'J')}"]
-    lines.extend(
-        f"{tag} {_wos_author(author)}"
-        for author in record.authors
-        for tag in ("AU", "AF")
-    )
+    lines.extend(f"AU {_wos_author(author)}" for author in record.authors)
+    lines.extend(f"AF {author_name(author)}" for author in record.authors)
     if record.title:
-        lines.append(f"TI {record.title}")
+        lines.append(f"TI {flatten_lines(record.title)}")
     if record.venue:
-        lines.append(f"SO {record.venue}")
+        lines.append(f"SO {flatten_lines(record.venue)}")
     if record.language:
         lines.append(f"LA {_LANGUAGE_NAMES.get(record.language, record.language)}")
     lines.append(f"DT {_DT.get(record.type, 'Article')}")
     if record.keywords:
-        joined = "; ".join(record.keywords)
+        joined = flatten_lines("; ".join(record.keywords))
         lines.append(f"DE {joined}")
         lines.append(f"ID {joined}")
     if record.abstract:
-        lines.append(f"AB {record.abstract}")
+        lines.append(f"AB {flatten_lines(record.abstract)}")
     lines.extend(
-        f"C1 {author_name(author)}; {affiliation}.[Author]"
+        f"C1 {flatten_lines(f'{author_name(author)}; {affiliation}.[Author]')}"
         for author in record.authors
         for affiliation in author.affiliations
     )
@@ -95,7 +92,7 @@ def _record_lines(record: ExportRecord) -> list[str]:
         for author in record.authors
         if author.orcid
     )
-    lines.extend(f"CR {reference}" for reference in record.references)
+    lines.extend(f"CR {flatten_lines(reference)}" for reference in record.references)
     if record.cited_by_count is not None:
         lines.append(f"TC {record.cited_by_count}")
     if record.year:
