@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it with these metadata."
+type: software
+title: "bibliofabric"
+abstract: "Typed async and sync clients for scholarly infrastructure APIs: OpenAlex, OpenAIRE, Crossref, ROR, Zenodo, DataCite, and more, on one shared core."
+authors:
+  - family-names: Mok
+    given-names: Samuel
+    email: s.mok@utwente.nl
+    affiliation: University of Twente
+repository-code: "https://github.com/utsmok/bibliofabric"
+license: MIT
