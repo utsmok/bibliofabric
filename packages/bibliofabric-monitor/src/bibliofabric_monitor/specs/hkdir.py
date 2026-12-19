@@ -265,9 +265,11 @@ BATTERY = ApiBattery(
             client_call=_p5_client,
             notes="Well-formed item id that is not registered, filtered on "
             "the id column of table 850; the client maps an empty answer to "
-            "NotFoundError. The 502 gateway outage prevented the live "
-            "existence check, so verify the id really is unregistered once "
-            "the endpoint recovers.",
+            "NotFoundError. Every stored run answers 400, which the "
+            "classifier records as a loud rejection of the missing id. The "
+            "502 gateway outage prevented the live existence check, so "
+            "verify the id really is unregistered once the endpoint "
+            "recovers.",
         ),
         BatteryCase(
             probe=Probe.P6,

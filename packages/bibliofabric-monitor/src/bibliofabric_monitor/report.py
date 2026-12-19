@@ -51,6 +51,7 @@ OUTCOME_LABELS = {
     "inconclusive": "Inconclusive",
     "conformant_native": "Native error body",
     "conformant_status": "Error status",
+    "documented_status": "Documented answer",
     "no_quota_signal": "No quota headers",
     "quota_signalled": "Quota headers",
     "not_applicable": "n.a.",
@@ -129,6 +130,14 @@ HTTP status codes.
 ### Clamp signalled
 
 The API cut the page size and said so in the answer.
+
+### Documented answer
+
+The probe answer carried the HTTP status the spec records as this
+API's stable known behavior, for example the 500 that lobidgnd answers
+for a missing id where other APIs answer 404. The row records the
+quirk instead of reading inconclusive every night; a different status
+shows up as an outcome change.
 
 ### Silent data loss
 

@@ -330,11 +330,13 @@ BATTERY = ApiBattery(
             request=Req(url=f"{RECORD_URL}/{MISSING_ID}.json"),
             client_call=_p5_client,
             expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+            expected_status=500,
             notes=MISSING_ID
             + " confirmed nonexistent live on 2026-12-06: the record route "
             "answers HTTP 500 with a Spring template error body "
-            "(lobidgnd-07), and the battery classifies 5xx as inconclusive "
-            "by design.",
+            "(lobidgnd-07), stable across every stored run, so the case "
+            "records 500 as the expected status and the classifier reports "
+            "the documented quirk instead of a nightly inconclusive.",
         ),
         BatteryCase(
             probe=Probe.P6,

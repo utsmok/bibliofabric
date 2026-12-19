@@ -26,6 +26,14 @@ HTTP status codes.
 
 The API cut the page size and said so in the answer.
 
+### Documented answer
+
+The probe answer carried the HTTP status the spec records as this
+API's stable known behavior, for example the 500 that lobidgnd answers
+for a missing id where other APIs answer 404. The row records the
+quirk instead of reading inconclusive every night; a different status
+shows up as an outcome change.
+
 ### Silent data loss
 
 The API cut or dropped data and said nothing. This is the worst bare

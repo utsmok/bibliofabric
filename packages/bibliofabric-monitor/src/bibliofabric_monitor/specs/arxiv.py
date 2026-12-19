@@ -248,7 +248,12 @@ BATTERY = ApiBattery(
             documented_max=DOCUMENTED_PER_PAGE_MAX,
             client_call=_p3_client,
             expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
-            notes="max_results=20000 is 10x the documented 2000 per slice; the answer can be large.",
+            expected_status=500,
+            notes="max_results=20000 is 10x the documented 2000 per slice; "
+            "the Atom API answers 500 after retry on the oversized slice "
+            "(stable in every stored run since 2026-12-11), so the case "
+            "records 500 as the expected status. A 200 answer would surface "
+            "as an outcome change and show the real clamp behavior.",
         ),
         BatteryCase(
             probe=Probe.P4,
@@ -273,7 +278,11 @@ BATTERY = ApiBattery(
             window=DOCUMENTED_WINDOW,
             client_call=_p4_client,
             expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
-            notes="Offset 30000 is the documented reach of one query.",
+            expected_status=500,
+            notes="Offset 30000 is the documented reach of one query. The "
+            "Atom API answers 500 after retry on the past-window page "
+            "(stable in every stored run since 2026-12-11), so the case "
+            "records 500 as the expected status.",
         ),
         BatteryCase(
             probe=Probe.P5,

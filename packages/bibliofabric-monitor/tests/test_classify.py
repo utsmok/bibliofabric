@@ -325,18 +325,40 @@ def test_auth_error_statuses_are_inconclusive() -> None:
         assert result.reason == f"transport_status_{status}"
 
 
-def test_p5_only_accepts_404_and_410_as_conformant_status() -> None:
-    assert (
-        classify_raw(record(Probe.P5, status_code=404)).outcome
-        is RawOutcome.CONFORMANT_STATUS
-    )
-    assert (
-        classify_raw(record(Probe.P5, status_code=410)).outcome
-        is RawOutcome.CONFORMANT_STATUS
-    )
-    bad = classify_raw(record(Probe.P5, status_code=400))
+def test_p5_accepts_loud_rejections_as_conformant_status() -> None:
+    for status in (400, 404, 410, 422):
+        result = classify_raw(record(Probe.P5, status_code=status))
+        assert result.outcome is RawOutcome.CONFORMANT_STATUS, status
+    bad = classify_raw(record(Probe.P5, status_code=409))
     assert bad.outcome is RawOutcome.INCONCLUSIVE
-    assert bad.reason == "p5_non_not_found_status_400"
+    assert bad.reason == "p5_non_not_found_status_409"
+
+
+def test_expected_status_records_the_documented_answer() -> None:
+    result = classify_raw(
+        record(
+            Probe.P5,
+            status_code=500,
+            transport_problem="status_500_after_retry",
+            expected_status=500,
+        )
+    )
+    assert result.outcome is RawOutcome.DOCUMENTED_STATUS
+    assert result.details == {"status_code": 500, "expected_status": 500}
+
+
+def test_unexpected_5xx_stays_inconclusive() -> None:
+    for expected in (None, 404):
+        result = classify_raw(
+            record(
+                Probe.P5,
+                status_code=500,
+                transport_problem="status_500_after_retry",
+                expected_status=expected,
+            )
+        )
+        assert result.outcome is RawOutcome.INCONCLUSIVE
+        assert result.reason == "status_500_after_retry"
 
 
 def test_p3_uses_returned_count_over_total_count() -> None:

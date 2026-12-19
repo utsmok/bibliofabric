@@ -11,7 +11,12 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
-from bibliofabric_monitor.spec import ClientOutcome, ErrorConvention, Probe
+from bibliofabric_monitor.spec import (
+    LOUD_REJECTION_STATUSES,
+    ClientOutcome,
+    ErrorConvention,
+    Probe,
+)
 
 __all__ = [
     "ClientOutcome",
@@ -36,7 +41,11 @@ OVERLAP_THRESHOLD = 0.5
 #: classifies as inconclusive.
 _RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
 _INCONCLUSIVE_CLIENT_STATUSES = frozenset({401, 403, 429})
-_P5_CONFORMANT_STATUSES = frozenset({404, 410})
+#: A P5 lookup of a missing id is answered out loud by 404 and 410, and
+#: also by the loud rejections some APIs use instead (hkdir and
+#: identifiersdotorg answer 400): the API said no, which is the
+#: protocol-correct signal.
+_P5_CONFORMANT_STATUSES = frozenset({404, 410}) | LOUD_REJECTION_STATUSES
 
 #: Lower-case fragments of the kept body head that identify an anti-bot
 #: challenge page. Anubis pages name Anubis only after the kept head, so
@@ -62,9 +71,13 @@ class RawOutcome(StrEnum):
     """Outcome vocabulary for one bare request.
 
     CONFORMANT_STATUS: the API signalled the problem with a 4xx status (for
-    P5, 404 or 410 in particular). CONFORMANT_NATIVE: a 2xx body carries a
+    P5, 404 or 410 in particular, plus the loud 400 and 422 rejections some
+    APIs answer a missing id with). CONFORMANT_NATIVE: a 2xx body carries a
     protocol-native error, for OAI-PMH, SRU, GraphQL, and SPARQL, or the
-    protocol's standard not-found answer for P5. HONORED: the request was
+    protocol's standard not-found answer for P5. DOCUMENTED_STATUS: the
+    answer carries the status the spec records as this API's stable known
+    behavior for the probe, so the quirk is recorded instead of a nightly
+    inconclusive. HONORED: the request was
     honored, for P3 a response with the requested size, for P4 new records,
     for P1 and P2 a count that differs from the baseline. BODY_SIGNALLED:
     an error inside a 200 body that is the provider's private signal, not
@@ -78,6 +91,7 @@ class RawOutcome(StrEnum):
 
     CONFORMANT_STATUS = "conformant_status"
     CONFORMANT_NATIVE = "conformant_native"
+    DOCUMENTED_STATUS = "documented_status"
     HONORED = "honored"
     BODY_SIGNALLED = "body_signalled"
     SIGNALLED_CLAMP = "signalled_clamp"
@@ -156,6 +170,7 @@ class RawRecord:
     requested_size: int | None = None
     documented_max: int | None = None
     window: int | None = None
+    expected_status: int | None = None
     offset: int | None = None
     unfiltered_count: int | None = None
     filtered_count: int | None = None
@@ -181,9 +196,10 @@ def classify_raw(record: RawRecord) -> Classification:
     """Classify one recorded response against the probe rules.
 
     The checks run in a fixed order: skip and not-applicable markers, then
-    transport problems, then P6, then transport-class statuses and status
-    and body errors, then the per-probe 2xx rules. Anything that fits no
-    rule is INCONCLUSIVE with a reason.
+    a match against the case's documented expected status, then transport
+    problems, then P6, then transport-class statuses and status and body
+    errors, then the per-probe 2xx rules. Anything that fits no rule is
+    INCONCLUSIVE with a reason.
     """
     early = _classify_early(record)
     if early is not None:
@@ -240,6 +256,21 @@ def _classify_early(record: RawRecord) -> Classification | None:
         return Classification(RawOutcome.SKIPPED, reason=record.skipped_reason)
     if record.na_reason is not None:
         return Classification(RawOutcome.NOT_APPLICABLE, reason=record.na_reason)
+    if (
+        record.expected_status is not None
+        and record.status_code == record.expected_status
+    ):
+        # The spec records this status as the API's stable answer (for
+        # example lobidgnd's documented 500 where 404 is the norm), so the
+        # after-retry transport problem is the quirk itself, not a failure
+        # to observe it. Any other 5xx stays inconclusive.
+        return Classification(
+            RawOutcome.DOCUMENTED_STATUS,
+            details={
+                "status_code": record.status_code,
+                "expected_status": record.expected_status,
+            },
+        )
     if record.transport_problem is not None:
         return Classification(RawOutcome.INCONCLUSIVE, reason=record.transport_problem)
     if record.probe is Probe.P6:

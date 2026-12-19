@@ -204,6 +204,12 @@ class BatteryCase:
     requested_size: int | None = None
     documented_max: int | None = None
     window: int | None = None
+    #: The HTTP status this API reliably answers for the probe request
+    #: when that status would otherwise classify as inconclusive (a 5xx
+    #: where another API answers 4xx, for example). The classifier records
+    #: the documented answer instead of a nightly inconclusive; any other
+    #: status still surfaces as a change.
+    expected_status: int | None = None
     na_reason: str | None = None
     client_call: ClientCallable | None = None
     expected_client_outcome: ClientOutcome | None = None

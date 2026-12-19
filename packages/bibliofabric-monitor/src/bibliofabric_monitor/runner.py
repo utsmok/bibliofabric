@@ -256,6 +256,7 @@ class Runner:
             requested_size=case.requested_size,
             documented_max=case.documented_max,
             window=case.window,
+            expected_status=case.expected_status,
         )
         merged_baselines: dict[str, Req] = {}
         baselines: dict[str, Baseline] = {}
@@ -467,6 +468,7 @@ def _record_from(
         requested_size=case.requested_size,
         documented_max=case.documented_max,
         window=case.window,
+        expected_status=case.expected_status,
         offset=case_offset(case),
         unfiltered_count=_baseline_count(baselines, "unfiltered"),
         filtered_count=_baseline_count(baselines, "filtered"),
