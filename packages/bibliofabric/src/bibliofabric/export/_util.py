@@ -33,14 +33,27 @@ def flatten_lines(value: str) -> str:
     return " ".join(value.splitlines())
 
 
+def _alpha_suffix(index: int) -> str:
+    """Return a bijective base-26 suffix: ``0 -> 'a'``, ``25 -> 'z'``, ``26 -> 'aa'``."""
+    chars: list[str] = []
+    n = index
+    while True:
+        n, remainder = divmod(n, 26)
+        chars.append(chr(ord("a") + remainder))
+        if n == 0:
+            break
+        n -= 1
+    return "".join(reversed(chars))
+
+
 def dedupe_key(key: str, used: set[str]) -> str:
-    """Return ``key``, or ``key`` with an ``a``, ``b``, ... suffix when taken."""
+    """Return ``key``, or ``key`` with ``a``, ``b``, ..., ``aa`` suffixes when taken."""
     if key not in used:
         used.add(key)
         return key
     suffix = 0
-    while f"{key}{chr(ord('a') + suffix)}" in used:
+    while f"{key}{_alpha_suffix(suffix)}" in used:
         suffix += 1
-    unique = f"{key}{chr(ord('a') + suffix)}"
+    unique = f"{key}{_alpha_suffix(suffix)}"
     used.add(unique)
     return unique

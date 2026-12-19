@@ -92,3 +92,23 @@ def test_minimal_record_gets_a_stable_key() -> None:
 
 def test_empty_input_renders_nothing() -> None:
     assert to_bibtex([]) == ""
+
+
+def test_more_than_27_colliding_keys_use_bijective_base26_suffixes() -> None:
+    records = [replace(BASE, doi=f"10.1/work-{i}", url=None) for i in range(54)]
+    output = to_bibtex(records)
+    keys = [
+        line.split("{", 1)[1].removesuffix(",")
+        for line in output.splitlines()
+        if line.startswith("@")
+    ]
+    assert len(keys) == 54
+    assert len(set(keys)) == 54
+    assert keys[0] == "kucsko2018a"
+    assert keys[1] == "kucsko2018aa"
+    assert keys[26] == "kucsko2018az"
+    assert keys[27] == "kucsko2018aaa"
+    assert keys[28] == "kucsko2018aab"
+    assert keys[52] == "kucsko2018aaz"
+    assert keys[53] == "kucsko2018aba"
+    assert all(key.islower() and key.isalnum() for key in keys)

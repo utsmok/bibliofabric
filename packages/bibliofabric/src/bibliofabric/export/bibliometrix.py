@@ -16,7 +16,7 @@ work type string, upper cased.
 
 from collections.abc import Iterable
 
-from ._util import author_name
+from ._util import _alpha_suffix, author_name
 from .record import ExportRecord, as_record
 
 
@@ -44,7 +44,7 @@ def _rows(records: list[ExportRecord]) -> list[dict[str, object]]:
         sr = sr_full
         suffix = 0
         while sr in sr_used:
-            sr = f"{sr_full}-{chr(ord('a') + suffix)}"
+            sr = f"{sr_full}-{_alpha_suffix(suffix)}"
             suffix += 1
         sr_used.add(sr)
         rows.append(

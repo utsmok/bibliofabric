@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from bibliofabric.export import to_bibliometrix
+from bibliofabric.export import ExportAuthor, ExportRecord, to_bibliometrix
 from bibliofabric.openalex import Work  # importing the client registers its adapter
 
 FIXTURE = Path(__file__).resolve().parents[1] / "openalex" / "fixtures" / "work.json"
@@ -63,3 +63,24 @@ def test_bibliographic_values() -> None:
 
 def test_empty_input_renders_no_rows() -> None:
     assert to_bibliometrix([]) == []
+
+
+def test_more_than_27_colliding_sr_values_use_bijective_base26_suffixes() -> None:
+    base = ExportRecord(
+        title="Same paper",
+        authors=(ExportAuthor(name="Doe, Jane", family="Doe", given="Jane"),),
+        year=2026,
+        venue="PeerJ",
+    )
+    rows = to_bibliometrix([base] * 54)
+    srs = [str(row["SR"]) for row in rows]
+    assert len(srs) == 54
+    assert len(set(srs)) == 54
+    prefix = "Doe, Jane, 2026, PeerJ"
+    assert srs[0] == prefix
+    assert srs[1] == f"{prefix}-a"
+    assert srs[26] == f"{prefix}-z"
+    assert srs[27] == f"{prefix}-aa"
+    assert srs[28] == f"{prefix}-ab"
+    assert srs[52] == f"{prefix}-az"
+    assert srs[53] == f"{prefix}-ba"

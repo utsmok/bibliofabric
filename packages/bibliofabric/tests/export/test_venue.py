@@ -108,3 +108,23 @@ def test_as_venue_identity_and_unknown_type() -> None:
 def test_work_writers_reject_venues() -> None:
     with pytest.raises(TypeError, match="no export adapter"):
         as_record(VENUE)
+
+
+def test_more_than_27_colliding_venue_keys_use_bijective_base26_suffixes() -> None:
+    venues = [ExportVenue(title=f"Nature {i}") for i in range(54)]
+    output = venue_to_bibtex(venues)
+    keys = [
+        line.split("{", 1)[1].removesuffix(",")
+        for line in output.splitlines()
+        if line.startswith("@")
+    ]
+    assert len(keys) == 54
+    assert len(set(keys)) == 54
+    assert keys[0] == "nature"
+    assert keys[1] == "naturea"
+    assert keys[26] == "naturez"
+    assert keys[27] == "natureaa"
+    assert keys[28] == "natureab"
+    assert keys[52] == "natureaz"
+    assert keys[53] == "natureba"
+    assert all(key.islower() and key.isalpha() for key in keys)
