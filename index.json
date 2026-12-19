@@ -5,6 +5,12 @@
       "started_utc": "2026-12-18T23:22:38+00:00",
       "bibliofabric_version": "0.21.0",
       "bibliofabric_git_sha": "42b0a4b58715292af2968b0812f47fc4bd7a3cdc"
+    },
+    {
+      "run_id": "nightly-20261219T003232Z",
+      "started_utc": "2026-12-19T00:32:36+00:00",
+      "bibliofabric_version": "0.22.0",
+      "bibliofabric_git_sha": "d66692e9f3ea3faae66cf9eb24d12947dcc32a2e"
     }
   ]
 }
