@@ -694,6 +694,7 @@ async def _run_targeted(probe: TargetedProbe, context: ProbeContext) -> dict[str
         ),
         "reproduced": reproduced,
         "repeats": max(1, probe.repeats),
+        "intermittent": probe.intermittent,
         "silent_kind": None,
         "reason": (
             "api_retired_410"

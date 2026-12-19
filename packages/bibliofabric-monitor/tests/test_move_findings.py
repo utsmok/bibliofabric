@@ -103,6 +103,41 @@ def test_recovered_from_inconclusive_is_kind_marked(tmp_path: Path) -> None:
     assert [c["kind"] for c in diff["client_changed"]] == []
 
 
+def test_intermittent_probe_return_switch_is_not_a_regression(tmp_path: Path) -> None:
+    """On an intermittent defect only a raise counts as a worse client."""
+    run_a = tmp_path / "a"
+    run_b = tmp_path / "b"
+    _write_run(
+        run_a,
+        [
+            _row("x", "x.flaky", kind="targeted", intermittent=True),
+            _row("x", "x.raises", kind="targeted", intermittent=True),
+        ],
+    )
+    _write_run(
+        run_b,
+        [
+            _row(
+                "x",
+                "x.flaky",
+                kind="targeted",
+                intermittent=True,
+                client_outcome="client_returned_silent",
+            ),
+            _row(
+                "x",
+                "x.raises",
+                kind="targeted",
+                intermittent=True,
+                client_outcome="client_raised",
+            ),
+        ],
+    )
+    verdicts = {e["probe_id"]: e for e in compare_runs(run_a, run_b)["targeted"]}
+    assert verdicts["x.flaky"]["client_worse"] is False
+    assert verdicts["x.raises"]["client_worse"] is True
+
+
 def test_retired_api_reads_as_retired_not_workaround_harm(tmp_path: Path) -> None:
     """An API whose every battery row is 410 reads as retired, not a verdict."""
     run_a = tmp_path / "a"

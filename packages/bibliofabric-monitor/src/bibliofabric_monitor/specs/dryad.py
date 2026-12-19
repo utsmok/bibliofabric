@@ -292,14 +292,16 @@ async def _reports_empty_raw(context: ProbeContext) -> Observation:
         )
     links = outcome.response.json().get("_links", {})
     reports = links.get("reports", [])
+    # Entries carry only an href; the report name is its last path segment.
     names = [
-        entry.get("name", "") if isinstance(entry, dict) else str(entry)
+        name
         for entry in reports
+        if isinstance(entry, dict)
+        and (name := entry.get("href", "").rstrip("/").rsplit("/", 1)[-1])
     ]
-    empty = len(names) == 0 or all(name == "" for name in names)
     return Observation(
-        reproduced=empty,
-        details={"count": len(names), "names": names[:8], "empty_names": empty},
+        reproduced=not names,
+        details={"count": len(names), "names": names[:8]},
     )
 
 
@@ -308,7 +310,10 @@ async def _reports_empty_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         names = await client.reports.names()
     return ClientObservation(
-        count=len(names), ids=[str(name) for name in names[:20]], note="reports.names()"
+        count=len(names),
+        ids=[str(name) for name in names[:20]],
+        note="reports.names()",
+        returned_silent=not names,
     )
 
 
@@ -456,6 +461,7 @@ TARGETED = [
         raw=_reports_empty_raw,
         client=_reports_empty_client,
         repeats=3,
+        intermittent=True,
     ),
     TargetedProbe(
         probe_id="dryad.unknown-param-ignored",

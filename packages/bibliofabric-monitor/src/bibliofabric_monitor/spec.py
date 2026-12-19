@@ -219,7 +219,11 @@ class TargetedProbe:
     ``data/coding/items.csv`` that this probe tests. ``raw`` runs the bare
     HTTP reproduction; ``client`` runs the equivalent bibliofabric call.
     ``repeats`` above 1 suits nondeterministic hosts; the runner reports a
-    mixed outcome as inconclusive.
+    mixed outcome as inconclusive. ``intermittent`` marks a defect the
+    upstream shows on some requests only, so the client call, a separate
+    request, can see a different answer than the raw probe; ``compare`` then
+    does not count a switch between a correct and a silent client return as
+    a regression.
     """
 
     probe_id: str
@@ -231,6 +235,7 @@ class TargetedProbe:
     expected_client_outcome: ClientOutcome | None = None
     client: ClientCallable | None = None
     repeats: int = 1
+    intermittent: bool = False
 
 
 def _parse_int(value: Any) -> int | None:

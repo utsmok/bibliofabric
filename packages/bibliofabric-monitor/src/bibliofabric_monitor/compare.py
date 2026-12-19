@@ -17,7 +17,9 @@ Targeted probes join across runs on their stable ``probe_id``. Verdicts:
 
 "Worse" client outcomes: CLIENT_RETURNED_CORRECT or CLIENT_GUARDED dropping
 to CLIENT_RETURNED_SILENT, CLIENT_RAISED, or CLIENT_ERROR_UNTYPED; and
-CLIENT_RAISED dropping to CLIENT_ERROR_UNTYPED.
+CLIENT_RAISED dropping to CLIENT_ERROR_UNTYPED. On a probe marked
+``intermittent``, a switch between CLIENT_RETURNED_CORRECT and
+CLIENT_RETURNED_SILENT is not worse.
 """
 
 import json
@@ -48,6 +50,14 @@ _BAD_CLIENT = frozenset(
         ClientOutcome.CLIENT_RETURNED_SILENT.value,
         ClientOutcome.CLIENT_RAISED.value,
         ClientOutcome.CLIENT_ERROR_UNTYPED.value,
+    }
+)
+#: Client outcomes of a call that returned; on an intermittent defect a
+#: switch between them follows the upstream answer, not the library.
+_RETURNED = frozenset(
+    {
+        ClientOutcome.CLIENT_RETURNED_CORRECT.value,
+        ClientOutcome.CLIENT_RETURNED_SILENT.value,
     }
 )
 
@@ -269,6 +279,13 @@ def _verdict(
     reproduced_a = raw_a == "reproduced"
     reproduced_b = raw_b == "reproduced"
     worse = _client_worse(client_a, client_b)
+    if (row_a.get("intermittent") or row_b.get("intermittent")) and {
+        client_a,
+        client_b,
+    } <= _RETURNED:
+        # The client call is its own request to a host that answers the
+        # defect on some requests only; the switch follows the host.
+        worse = False
     if raw_a == "inconclusive" or raw_b == "inconclusive":
         verdict, reason = VERDICT_INCONCLUSIVE, "a run is inconclusive"
         # An inconclusive leg says nothing about the client either.
