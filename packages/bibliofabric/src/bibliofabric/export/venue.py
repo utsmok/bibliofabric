@@ -107,7 +107,7 @@ def _venue_lines(venue: ExportVenue) -> list[str]:
     lines = ["TY  - JOUR"]
     if venue.title:
         lines.extend(
-            (f"TI  - {venue.title}", f"JO  - {venue.title}", f"JFULL  - {venue.title}")
+            (f"TI  - {venue.title}", f"JO  - {venue.title}", f"JF  - {venue.title}")
         )
     lines.extend(f"SN  - {issn}" for issn in venue_issns(venue))
     if venue.publisher:
@@ -124,7 +124,7 @@ def venue_to_ris(venues: Iterable[object]) -> str:
     Every input is converted with :func:`as_venue`, so the items can be
     client venue models or hand-built :class:`ExportVenue` objects. Each
     record is a ``TY  - JOUR`` block whose journal tags carry the title:
-    ``TI``, ``JO``, and ``JFULL``, because readers differ on which tag
+    ``TI``, ``JO``, and ``JF``, because readers differ on which tag
     holds the journal name. One ``SN`` line follows per ISSN, ISSN-L
     first; ``PB`` and ``UR`` carry the publisher and homepage URL. The
     file uses LF line endings, as :func:`bibliofabric.export.to_ris` does.

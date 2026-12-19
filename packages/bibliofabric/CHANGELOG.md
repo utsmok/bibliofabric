@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `venue_to_ris` wrote the full journal name under `JFULL`, which is not a
+  RIS tag. RIS tags have two characters; the record now uses `JF`.
+
 ## [0.22.0] - 2026-12-19
 
 ### Changed

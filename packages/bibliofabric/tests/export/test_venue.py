@@ -32,7 +32,7 @@ FULL_ENTRY = """@periodical{nature,
 FULL_RECORD = """TY  - JOUR
 TI  - Nature
 JO  - Nature
-JFULL  - Nature
+JF  - Nature
 SN  - 0028-0836
 SN  - 1476-4687
 PB  - Springer Nature
@@ -62,7 +62,7 @@ def test_minimal_venue_writes_title_only_lines() -> None:
     )
     assert (
         venue_to_ris([ExportVenue(title="Neuron")])
-        == "TY  - JOUR\nTI  - Neuron\nJO  - Neuron\nJFULL  - Neuron\nER  -\n"
+        == "TY  - JOUR\nTI  - Neuron\nJO  - Neuron\nJF  - Neuron\nER  -\n"
     )
 
 

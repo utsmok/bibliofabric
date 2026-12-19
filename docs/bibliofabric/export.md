@@ -144,7 +144,7 @@ periodical as its own work. JabRef and biblatex import it, and readers
 without a `@periodical` rule keep the fields. The citation key is the
 first title word, with `a`, `b`, ... suffixes on collisions. RIS writes a
 `TY  - JOUR` record whose journal name appears in `TI`, `JO`, and
-`JFULL`, one `SN` per ISSN with the ISSN-L first, and `PB` and `UR` for
+`JF`, one `SN` per ISSN with the ISSN-L first, and `PB` and `UR` for
 the publisher and homepage URL. LF line endings, as for works.
 
 Both writers keep every `ExportVenue` field. The lossy part is the
