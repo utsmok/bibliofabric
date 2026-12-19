@@ -89,3 +89,19 @@ def test_two_records_frame_with_blank_line() -> None:
 
 def test_empty_input_renders_nothing() -> None:
     assert to_ris([]) == ""
+
+
+def test_newlines_in_free_text_flatten_to_spaces() -> None:
+    record = replace(
+        BASE,
+        title="A study\r\nof open\naccess",
+        authors=(ExportAuthor(name="PeerJ\r\nEditor"),),
+        abstract="Line one.\u2028Line two.",
+        keywords=("open\raccess",),
+    )
+    output = to_ris([record])
+    assert "TI  - A study of open access\n" in output
+    assert "AU  - PeerJ Editor\n" in output
+    assert "AB  - Line one. Line two.\n" in output
+    assert "KW  - open access\n" in output
+    assert all(line[2:5] == "  -" for line in output.splitlines() if line)

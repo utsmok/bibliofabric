@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `to_ris` and `venue_to_ris` wrote values verbatim, so a title or
+  abstract containing a newline broke the one-tag-per-line layout. Both
+  RIS writers now flatten line separators in free-text values to single
+  spaces through one shared helper.
+
 ## [0.22.1] - 2026-12-19
 
 ### Fixed

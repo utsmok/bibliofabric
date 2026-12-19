@@ -13,7 +13,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import singledispatch
 
-from ._util import dedupe_key
+from ._util import dedupe_key, flatten_lines
 from .bibtex import _escape, _first_title_word
 
 
@@ -106,14 +106,13 @@ def venue_to_bibtex(venues: Iterable[object]) -> str:
 def _venue_lines(venue: ExportVenue) -> list[str]:
     lines = ["TY  - JOUR"]
     if venue.title:
-        lines.extend(
-            (f"TI  - {venue.title}", f"JO  - {venue.title}", f"JF  - {venue.title}")
-        )
+        title = flatten_lines(venue.title)
+        lines.extend((f"TI  - {title}", f"JO  - {title}", f"JF  - {title}"))
     lines.extend(f"SN  - {issn}" for issn in venue_issns(venue))
     if venue.publisher:
-        lines.append(f"PB  - {venue.publisher}")
+        lines.append(f"PB  - {flatten_lines(venue.publisher)}")
     if venue.url:
-        lines.append(f"UR  - {venue.url}")
+        lines.append(f"UR  - {flatten_lines(venue.url)}")
     lines.append("ER  -")
     return lines
 

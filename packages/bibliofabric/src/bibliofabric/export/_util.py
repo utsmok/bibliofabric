@@ -28,6 +28,11 @@ def split_pages(pages: str | None) -> tuple[str | None, str | None]:
     return first.strip() or None, last.strip() or None
 
 
+def flatten_lines(value: str) -> str:
+    """Replace every line separator with one space so a tag stays one line."""
+    return " ".join(value.splitlines())
+
+
 def dedupe_key(key: str, used: set[str]) -> str:
     """Return ``key``, or ``key`` with an ``a``, ``b``, ... suffix when taken."""
     if key not in used:

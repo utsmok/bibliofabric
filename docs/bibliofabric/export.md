@@ -67,6 +67,8 @@ license, references, cited-by count, funders, and the source identifiers.
 
 The writer emits LF line endings. Zotero and EndNote both read that
 variant; the old spec text asks for CRLF, which no current tool needs.
+Values that contain line breaks are flattened to single spaces, so
+every tag stays on one line.
 
 | ExportRecord field | What happens to it |
 |---|---|

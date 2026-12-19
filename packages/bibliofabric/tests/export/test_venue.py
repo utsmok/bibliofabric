@@ -49,6 +49,15 @@ def test_ris_full_record_field_mapping() -> None:
     assert venue_to_ris([VENUE]) == FULL_RECORD
 
 
+def test_ris_newlines_in_title_flatten_to_spaces() -> None:
+    record = venue_to_ris([ExportVenue(title="Journal\r\nof\nThings")])
+    assert (
+        "TY  - JOUR\nTI  - Journal of Things\nJO  - Journal of Things"
+        "\nJF  - Journal of Things\n"
+    ) in record
+    assert record.count("\n") == 5
+
+
 def test_issn_l_comes_first_and_duplicates_drop() -> None:
     assert venue_issns(VENUE) == ("0028-0836", "1476-4687")
     assert venue_issns(replace(VENUE, issn_l=None)) == ("0028-0836", "1476-4687")
