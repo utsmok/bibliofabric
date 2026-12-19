@@ -75,6 +75,7 @@ jobs:
           NASADS_API_TOKEN: ${{ secrets.NASADS_API_TOKEN }}
           OPENAIRE_CLIENT_ID: ${{ secrets.OPENAIRE_CLIENT_ID }}
           OPENAIRE_CLIENT_SECRET: ${{ secrets.OPENAIRE_CLIENT_SECRET }}
+          OPENAIRE_REFRESH_TOKEN: ${{ secrets.OPENAIRE_REFRESH_TOKEN }}
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           OPENAPC_API_TOKEN: ${{ secrets.OPENAPC_API_TOKEN }}
           OPENPOLICYFINDER_API_KEY: ${{ secrets.OPENPOLICYFINDER_API_KEY }}
@@ -83,6 +84,7 @@ jobs:
           ORCID_CLIENT_SECRET: ${{ secrets.ORCID_CLIENT_SECRET }}
           OSFPREPRINTS_API_KEY: ${{ secrets.OSFPREPRINTS_API_KEY }}
           PUBMED_API_KEY: ${{ secrets.PUBMED_API_KEY }}
+          PUBMED_EMAIL: ${{ secrets.PUBMED_EMAIL }}
           SEMANTICSCHOLAR_API_KEY: ${{ secrets.SEMANTICSCHOLAR_API_KEY }}
           WANFANG_API_KEY: ${{ secrets.WANFANG_API_KEY }}
           ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
@@ -155,6 +157,7 @@ jobs:
           NASADS_API_TOKEN: ${{ secrets.NASADS_API_TOKEN }}
           OPENAIRE_CLIENT_ID: ${{ secrets.OPENAIRE_CLIENT_ID }}
           OPENAIRE_CLIENT_SECRET: ${{ secrets.OPENAIRE_CLIENT_SECRET }}
+          OPENAIRE_REFRESH_TOKEN: ${{ secrets.OPENAIRE_REFRESH_TOKEN }}
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           OPENAPC_API_TOKEN: ${{ secrets.OPENAPC_API_TOKEN }}
           OPENPOLICYFINDER_API_KEY: ${{ secrets.OPENPOLICYFINDER_API_KEY }}
@@ -163,6 +166,7 @@ jobs:
           ORCID_CLIENT_SECRET: ${{ secrets.ORCID_CLIENT_SECRET }}
           OSFPREPRINTS_API_KEY: ${{ secrets.OSFPREPRINTS_API_KEY }}
           PUBMED_API_KEY: ${{ secrets.PUBMED_API_KEY }}
+          PUBMED_EMAIL: ${{ secrets.PUBMED_EMAIL }}
           SEMANTICSCHOLAR_API_KEY: ${{ secrets.SEMANTICSCHOLAR_API_KEY }}
           WANFANG_API_KEY: ${{ secrets.WANFANG_API_KEY }}
           ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
