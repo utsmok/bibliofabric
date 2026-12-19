@@ -139,7 +139,12 @@ async def _spires_example_raw(context: ProbeContext) -> Observation:
     spires_total = _total(spires)
     field_total = _total(field_path)
     return Observation(
-        reproduced=spires_total == 0 and (field_total or 0) > 0,
+        # An unreadable total says nothing about the defect.
+        reproduced=(
+            None
+            if spires_total is None or field_total is None
+            else spires_total == 0 and field_total > 0
+        ),
         details={
             "spires_status": spires.response.status_code,
             "spires_total": spires_total,

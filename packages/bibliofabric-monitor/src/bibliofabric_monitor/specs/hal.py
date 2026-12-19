@@ -281,7 +281,12 @@ async def _filemain_presence_raw(context: ProbeContext) -> Observation:
     filemain_found = _num_found(filemain)
     doi_found = _num_found(doi)
     return Observation(
-        reproduced=filemain_found == 0 and (doi_found or 0) > 0,
+        # An unreadable numFound says nothing about the defect.
+        reproduced=(
+            None
+            if filemain_found is None or doi_found is None
+            else filemain_found == 0 and doi_found > 0
+        ),
         details={
             "filemain_num_found": filemain_found,
             "doi_num_found": doi_found,
@@ -438,7 +443,11 @@ async def _versioned_uri_raw(context: ProbeContext) -> Observation:
     # is not queryable at all (a wildcard on its own stored value returns
     # numFound 0), so the probe compares the default query field, where
     # the versioned form misses and the unversioned form matches.
-    reproduced = versioned_found == 0 and (plain_found or 0) > 0
+    reproduced = (
+        None
+        if versioned_found is None or plain_found is None
+        else versioned_found == 0 and plain_found > 0
+    )
     return Observation(
         reproduced=reproduced,
         details={

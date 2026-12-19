@@ -20,6 +20,7 @@ from bibliofabric_monitor.spec import (
     case_offset,
 )
 from bibliofabric_monitor.specs.europepmc import _cursor_raw
+from bibliofabric_monitor.specs.lobidgnd import _bogus_filter_raw
 from bibliofabric_monitor.specs.nihreporter import _appl_ids_family_raw
 from bibliofabric_monitor.specs.openaire import _funder_filter_raw
 from bibliofabric_monitor.specs.semanticscholar import _citations_window_raw
@@ -250,3 +251,28 @@ async def test_repaired_targeted_probes_classify_deterministically(
     assert nih.reproduced is True
     assert s2.reproduced is True
     assert s2.details["reachable_edges"] == 10000
+
+
+async def test_count_probe_without_a_readable_total_is_inconclusive(
+    tmp_path: Path,
+) -> None:
+    """A 200 whose body carries no total says nothing about the defect."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html>maintenance</html>")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http_client:
+        ctx = ProbeContext(
+            client=RecordingClient(
+                api="lobidgnd",
+                min_interval=0.0,
+                raw_dir=tmp_path / "raw",
+                sink=lambda row: None,
+                user_agent="test",
+                http_client=http_client,
+            ),
+            credentials={},
+            api="lobidgnd",
+        )
+        observation = await _bogus_filter_raw(ctx)
+    assert observation.reproduced is None

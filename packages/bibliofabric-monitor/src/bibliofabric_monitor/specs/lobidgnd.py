@@ -210,7 +210,12 @@ async def _bogus_filter_raw(context: ProbeContext) -> Observation:
     bogus_total = _total(bogus)
     person_total = _total(person)
     return Observation(
-        reproduced=bogus_total == 0 and (person_total or 0) > 0,
+        # A 200 without a readable totalItems says nothing about the defect.
+        reproduced=(
+            None
+            if bogus_total is None or person_total is None
+            else bogus_total == 0 and person_total > 0
+        ),
         details={
             "bogus_status": bogus.response.status_code,
             "bogus_total": bogus_total,
