@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-19
+
 ### Changed
 
 - The UKRI Gateway to Research GTR-2 API was retired by UKRI in December
