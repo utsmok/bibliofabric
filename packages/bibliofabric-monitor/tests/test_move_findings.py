@@ -10,7 +10,7 @@ from pathlib import Path
 
 from bibliofabric_monitor.compare import (
     VERDICT_INCONCLUSIVE,
-    VERDICT_SKIPPED,
+    VERDICT_RETIRED,
     VERDICT_WORKAROUND_HARM,
     compare_runs,
     write_comparison,
@@ -103,8 +103,8 @@ def test_recovered_from_inconclusive_is_kind_marked(tmp_path: Path) -> None:
     assert [c["kind"] for c in diff["client_changed"]] == []
 
 
-def test_retired_api_reads_as_skipped_not_workaround_harm(tmp_path: Path) -> None:
-    """An API whose every battery row is 410 skips its targeted probes."""
+def test_retired_api_reads_as_retired_not_workaround_harm(tmp_path: Path) -> None:
+    """An API whose every battery row is 410 reads as retired, not a verdict."""
     run_a = tmp_path / "a"
     run_b = tmp_path / "b"
     gone = [
@@ -129,8 +129,8 @@ def test_retired_api_reads_as_skipped_not_workaround_harm(tmp_path: Path) -> Non
     )
     diff = compare_runs(run_a, run_b)
     entry = next(e for e in diff["targeted"] if e["probe_id"] == "ukrigtr.only-a")
-    assert entry["verdict"] == VERDICT_SKIPPED
-    assert entry["reason"] == "api retired (410)"
+    assert entry["verdict"] == VERDICT_RETIRED
+    assert entry["reason"] == "every battery request answered 410"
     assert entry["client_worse"] is None
 
 
@@ -180,3 +180,33 @@ def test_compare_payload_and_markdown_carry_no_local_paths(
     markdown = (tmp_path / "compare.md").read_text(encoding="utf-8")
     assert str(tmp_path) not in markdown
     assert "Client outcome changes" in markdown
+
+
+def test_retired_control_row_verdict_is_retired(tmp_path: Path) -> None:
+    """A targeted row whose control request answered 410 never reads as fixed."""
+    run_a = tmp_path / "a"
+    run_b = tmp_path / "b"
+    _write_run(
+        run_a,
+        [
+            _row(
+                "ukrigtr",
+                "ukrigtr.comma-facet",
+                kind="targeted",
+                raw_outcome="reproduced",
+            )
+        ],
+    )
+    _write_run(
+        run_b,
+        [
+            _row(
+                "ukrigtr", "ukrigtr.comma-facet", kind="targeted", raw_outcome="retired"
+            )
+        ],
+    )
+    diff = compare_runs(run_a, run_b)
+    entry = next(e for e in diff["targeted"] if e["probe_id"] == "ukrigtr.comma-facet")
+    assert entry["verdict"] == VERDICT_RETIRED
+    assert entry["reason"] == "api retired (410 control response)"
+    assert entry["client_worse"] is None

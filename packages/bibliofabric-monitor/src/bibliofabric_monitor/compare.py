@@ -33,6 +33,7 @@ VERDICT_UPSTREAM_FIXED = "UPSTREAM_FIXED"
 VERDICT_WORKAROUND_HARM = "WORKAROUND_HARM"
 VERDICT_MITIGATION_REGRESSION = "MITIGATION_REGRESSION"
 VERDICT_NEW_CONTRACT_BREAK = "NEW_CONTRACT_BREAK"
+VERDICT_RETIRED = "RETIRED"
 VERDICT_INCONCLUSIVE = "INCONCLUSIVE"
 VERDICT_SKIPPED = "SKIPPED"
 
@@ -176,6 +177,10 @@ def _battery_client_changes(
 #: A battery that answers all-410 means the API was retired upstream.
 RETIRED_STATUS = 410
 
+#: The targeted raw_outcome the runner writes when a probe's control
+#: request proved the API is gone.
+RETIRED_RAW_OUTCOME = "retired"
+
 
 def _retired_apis(results: list[dict[str, Any]]) -> set[str]:
     """APIs whose every battery row answered HTTP 410: the API is gone."""
@@ -233,12 +238,26 @@ def _verdict(
             "b": _side(row_b),
         }
     api = row_a.get("api")
+    retired_side = (
+        row_a.get("raw_outcome") == RETIRED_RAW_OUTCOME
+        or row_b.get("raw_outcome") == RETIRED_RAW_OUTCOME
+    )
     if retired_apis and api in retired_apis:
         return {
             "probe_id": probe_id,
             "api": api,
-            "verdict": VERDICT_SKIPPED,
-            "reason": "api retired (410)",
+            "verdict": VERDICT_RETIRED,
+            "reason": "every battery request answered 410",
+            "client_worse": None,
+            "a": _side(row_a),
+            "b": _side(row_b),
+        }
+    if retired_side:
+        return {
+            "probe_id": probe_id,
+            "api": api,
+            "verdict": VERDICT_RETIRED,
+            "reason": "api retired (410 control response)",
             "client_worse": None,
             "a": _side(row_a),
             "b": _side(row_b),

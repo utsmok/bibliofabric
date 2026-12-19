@@ -29,6 +29,7 @@ from bibliofabric_monitor.runner import (
     _CaseExecution,
     _record_from,
     _repair_missing_baselines,
+    _run_targeted,
     _with_auth,
 )
 from bibliofabric_monitor.spec import (
@@ -37,11 +38,12 @@ from bibliofabric_monitor.spec import (
     Probe,
     ProbeContext,
     Req,
+    TargetedProbe,
 )
 from bibliofabric_monitor.specs.lobidgnd import _deep_offset_raw
 from bibliofabric_monitor.specs.openlibrary import BATTERY as OPENLIBRARY_BATTERY
 from bibliofabric_monitor.specs.pubmed import _native_error
-from bibliofabric_monitor.specs.ukrigtr import _comma_facet_raw
+from bibliofabric_monitor.specs.ukrigtr import _comma_facet_client, _comma_facet_raw
 from bibliofabric_monitor.transport import RecordedResponse, RecordingClient
 
 _PUBMED_P4_BODY = (
@@ -746,3 +748,49 @@ def test_comma_facet_compares_against_the_repeated_form() -> None:
     undecided = asyncio.run(_comma_facet_raw(context(0, 0)))
     assert undecided.reproduced is None
     assert undecided.details["problem"] == "repeated_form_matches_nothing"
+
+
+def test_ukrigtr_410_control_response_marks_the_probe_retired() -> None:
+    """ukrigtr.comma-facet: a 410 control response retires the probe.
+
+    The retired API must not read as "defect no longer reproduces"; the
+    runner reports the row as retired and no verdict applies.
+    """
+
+    def context() -> ProbeContext:
+        def body(status: int) -> RecordedResponse:
+            envelope = {"paging": {"page": 1, "size": 100, "totalSize": 0}}
+            return _response(json.dumps(envelope).encode(), status=status)
+
+        return ProbeContext(
+            client=cast(
+                RecordingClient,
+                _StubClient(
+                    {
+                        "ukrigtr.comma-facet.raw.comma": body(410),
+                        "ukrigtr.comma-facet.raw.repeated": body(200),
+                    }
+                ),
+            ),
+            credentials={},
+            api="ukrigtr",
+        )
+
+    observed = asyncio.run(_comma_facet_raw(context()))
+    assert observed.retired is True
+    assert observed.reproduced is None
+    assert observed.details["status"] == 410
+
+    probe = TargetedProbe(
+        probe_id="ukrigtr.comma-facet",
+        api="ukrigtr",
+        description="comma-joined facet values read as one literal",
+        raw=_comma_facet_raw,
+        client=_comma_facet_client,
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
+    )
+    row = asyncio.run(_run_targeted(probe, context()))
+    assert row["raw_outcome"] == "retired"
+    assert row["reason"] == "api_retired_410"
+    assert row["reproduced"] is None
+    assert row["matched_expectations"] is None

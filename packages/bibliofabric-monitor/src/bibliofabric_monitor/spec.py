@@ -112,10 +112,17 @@ class AuthResult:
 
 @dataclass(frozen=True)
 class Observation:
-    """Raw-mode result of a targeted probe."""
+    """Raw-mode result of a targeted probe.
+
+    ``retired`` marks a probe whose control request proved the API itself
+    is gone (HTTP 410 or an unreachable endpoint): the defect verdict is
+    meaningless and the runner reports the row as retired instead of
+    not-reproduced.
+    """
 
     reproduced: bool | None
     details: dict[str, Any] = field(default_factory=dict)
+    retired: bool = False
 
 
 @dataclass(frozen=True)

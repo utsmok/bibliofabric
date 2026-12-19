@@ -35,7 +35,7 @@
 # (a transport failure recovering is not drift), other battery_changes
 # (upstream behavior changes where the client mirrors the API),
 # NEW_CONTRACT_BREAK without a worse client outcome (a new upstream
-# defect the client still handles), and INCONCLUSIVE or SKIPPED
+# defect the client still handles), and INCONCLUSIVE, RETIRED, or SKIPPED
 # verdicts (their client_worse is null). They are printed, not fatal.
 # The nightly GitHub Actions workflow (`.github/workflows/monitor.yml`)
 # applies the same rule; keep the two jq checks in sync.

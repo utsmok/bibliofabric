@@ -111,9 +111,9 @@ jobs:
         run: |
           # The release gate rule: fail on a worse client outcome between
           # runs (targeted client_worse, battery client_changed), or on
-          # any untyped client error. INCONCLUSIVE verdicts carry
-          # client_worse null and never fail the gate. Keep in sync with
-          # the identical checks in scripts/monitor_gate.sh.
+          # any untyped client error. INCONCLUSIVE and RETIRED verdicts
+          # carry client_worse null and never fail the gate. Keep in sync
+          # with the identical checks in scripts/monitor_gate.sh.
           RUN_DIR="${{ steps.run.outputs.run_dir }}"
           regressions="$(jq -r '
             .targeted[]

@@ -97,3 +97,11 @@ gate fails only when the client also got worse.
 
 The probe could not be compared: missing from one run, or the whole API
 retired (every battery row answered 410).
+
+### Retired
+
+The API that the probe targets is gone: a 410 with a retirement notice
+answered where the data used to be (every battery row for the probe's
+API, or the control request of a targeted probe). No verdict about the
+quirk or the client is possible; the report shows which probes this
+affects.

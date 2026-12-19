@@ -24,6 +24,7 @@ from bibliofabric_monitor.compare import (
     VERDICT_INCONCLUSIVE,
     VERDICT_MITIGATION_REGRESSION,
     VERDICT_NEW_CONTRACT_BREAK,
+    VERDICT_RETIRED,
     VERDICT_SKIPPED,
     VERDICT_UPSTREAM_FIXED,
     VERDICT_WORKAROUND_HARM,
@@ -42,6 +43,7 @@ DEFAULT_DATA_BASE_URL = "https://utsmok.github.io/bibliofabric/monitor-data"
 OUTCOME_LABELS = {
     "reproduced": "Reproduced",
     "not_reproduced": "Not reproduced",
+    "retired": "API retired",
     "honored": "Honored",
     "body_signalled": "Body error",
     "signalled_clamp": "Clamped",
@@ -67,6 +69,7 @@ VERDICT_LABELS = {
     VERDICT_UPSTREAM_FIXED: "Fixed upstream",
     VERDICT_NEW_CONTRACT_BREAK: "New contract break",
     VERDICT_WORKAROUND_HARM: "Workaround harmful",
+    VERDICT_RETIRED: "API retired",
     VERDICT_INCONCLUSIVE: "Inconclusive",
     VERDICT_SKIPPED: "Skipped",
 }
@@ -87,6 +90,7 @@ VERDICT_ORDER = [
     VERDICT_NEW_CONTRACT_BREAK,
     VERDICT_UPSTREAM_FIXED,
     VERDICT_CONFIRMED_QUIRK,
+    VERDICT_RETIRED,
     VERDICT_INCONCLUSIVE,
     VERDICT_SKIPPED,
 ]
@@ -193,10 +197,16 @@ bibliofabric regression and fails the release gate.
 The defect reproduces now and did not before. Upstream changed; the
 gate fails only when the client also got worse.
 
+### API retired
+
+The API itself is gone: a control request answered HTTP 410, or every
+bare battery request did. The defect verdict and the client expectations
+do not apply, and the comparison carries no regression. Migrate the
+probes to the API's replacement.
+
 ### Skipped
 
-The probe could not be compared: missing from one run, or the whole API
-retired (every battery row answered 410).
+The probe could not be compared: missing from one run.
 """
 
 

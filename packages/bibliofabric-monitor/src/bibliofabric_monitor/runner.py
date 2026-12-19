@@ -642,6 +642,11 @@ async def _run_targeted(probe: TargetedProbe, context: ProbeContext) -> dict[str
         reproduced = observations[0].reproduced if observations else None
         for index, obs in enumerate(observations):
             details[f"attempt_{index}"] = obs.details
+    retired = any(obs.retired for obs in observations)
+    if retired:
+        # The control request proved the API itself is gone: neither the
+        # defect verdict nor the client expectations apply.
+        reproduced = None
     observed_count = _observed_count(observations)
     silent_record = RawRecord(
         probe=Probe.P1,
@@ -663,7 +668,7 @@ async def _run_targeted(probe: TargetedProbe, context: ProbeContext) -> dict[str
     )
     client_leg = (
         None
-        if probe.expected_client_outcome is None
+        if probe.expected_client_outcome is None or retired
         else client_outcome == probe.expected_client_outcome
     )
     if raw_leg is not None and client_leg is not None:
@@ -679,14 +684,22 @@ async def _run_targeted(probe: TargetedProbe, context: ProbeContext) -> dict[str
         "kind": "targeted",
         "probe": probe.probe_id,
         "raw_outcome": (
-            "inconclusive"
-            if reproduced is None
-            else ("reproduced" if reproduced else "not_reproduced")
+            "retired"
+            if retired
+            else (
+                "inconclusive"
+                if reproduced is None
+                else ("reproduced" if reproduced else "not_reproduced")
+            )
         ),
         "reproduced": reproduced,
         "repeats": max(1, probe.repeats),
         "silent_kind": None,
-        "reason": None if reproduced is not None else "targeted_inconclusive",
+        "reason": (
+            "api_retired_410"
+            if retired
+            else (None if reproduced is not None else "targeted_inconclusive")
+        ),
         "details": {**details, **(client_details or {})},
         "client_outcome": client_outcome.value,
         "expected_upstream_defect": probe.expected_upstream_defect,

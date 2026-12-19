@@ -26,7 +26,9 @@ async def main() -> None:
         page = await client.v3.awards.search(query="graphene", page_size=20)
         print("awards mentioning graphene:", page.total)
         award = page.results[0]
-        print(award.project_title, f"({award.grant_ref_number}, {award.project_status})")
+        print(
+            award.project_title, f"({award.grant_ref_number}, {award.project_status})"
+        )
 
         # The award detail carries the funding value, abstract, and participants.
         detail = await client.v3.awards.get(award.id)
