@@ -40,9 +40,11 @@ jobs:
         run: |
           if git ls-remote --exit-code origin monitor-data >/dev/null 2>&1; then
             git fetch --depth 1 origin monitor-data
+            data_ref="$(git rev-parse FETCH_HEAD)"
             git worktree add --detach /tmp/monitor-data FETCH_HEAD
             uv run bibliofabric-monitor report \
-              --runs-dir /tmp/monitor-data/runs --out docs/monitor
+              --runs-dir /tmp/monitor-data/runs --out docs/monitor \
+              --data-ref "$data_ref"
           else
             echo "no monitor-data branch yet; deploying with the stub report"
           fi
