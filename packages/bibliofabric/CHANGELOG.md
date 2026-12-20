@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-20
+
 ### Added
 
 - Documented the features released in 0.23.0 to 0.25.0 that the docs did
@@ -23,6 +25,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   live API answers the GraphQL error `No record was found` for an unknown
   DOI or UUID; `_gql` maps it to `NotFoundError` instead of raising
   `APIError`, so a missing Thoth record is always a `NotFoundError`.
+
+### Changed
+
+- Contract monitor report: the overview opens with a list of the findings
+  that need action, followed by one table of results for each API sorted
+  by name. A glossary defines every label. The data links point at pinned
+  commits on GitHub, so they no longer return 404.
+- Contract monitor report: a defect known to come and go now reports
+  "Flips between runs" with its reproduction rate, instead of a new
+  contract break. Probes that stay inconclusive for 4 runs in a row
+  appear as one finding with a likely cause for each API.
+- The OpenAlex subwork probe and its upstream-quirks entry follow the
+  7 December 2026 rename of `parent_works.link_type:subwork`.
 
 ## [0.25.0] - 2026-12-20
 
