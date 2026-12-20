@@ -71,8 +71,11 @@ def _has_next_link(response: RecordedResponse) -> bool:
 
 
 def _client(credentials: Mapping[str, str]) -> ZenodoClient:
-    """Build a ZenodoClient from the host credentials (none are needed)."""
-    return ZenodoClient(ZenodoSettings(_env_file=None))
+    """Build a ZenodoClient forwarding ``ZENODO_API_TOKEN`` when present."""
+    return ZenodoClient(
+        ZenodoSettings(_env_file=None),
+        api_token=credentials.get("ZENODO_API_TOKEN") or None,
+    )
 
 
 async def _page_observation(

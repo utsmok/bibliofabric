@@ -91,7 +91,11 @@ def _has_next_link(response: RecordedResponse) -> bool:  # noqa: ARG001
 
 
 def _client(credentials: Mapping[str, str]) -> OpenAireClient:
-    return OpenAireClient(OpenAireSettings(_env_file=None))
+    return OpenAireClient(
+        OpenAireSettings(_env_file=None),
+        client_id=credentials.get("OPENAIRE_CLIENT_ID") or None,
+        client_secret=credentials.get("OPENAIRE_CLIENT_SECRET") or None,
+    )
 
 
 async def _products_page(

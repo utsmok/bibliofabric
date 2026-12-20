@@ -1,9 +1,6 @@
 name: Monitor
 
 on:
-  schedule:
-    # Nightly, deliberately off the hour.
-    - cron: "23 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -62,7 +59,6 @@ jobs:
           # README, "Install and run"), and with the guard step below.
           MONITOR_MAILTO: ${{ secrets.MONITOR_MAILTO }}
           CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
-          DBLP_COOKIE: ${{ secrets.DBLP_COOKIE }}
           BASE_API_KEY: ${{ secrets.BASE_API_KEY }}
           CORE_API_KEY: ${{ secrets.CORE_API_KEY }}
           CROSSREF_PLUS_TOKEN: ${{ secrets.CROSSREF_PLUS_TOKEN }}
@@ -144,7 +140,6 @@ jobs:
           # The guard scans the run for every value below.
           MONITOR_MAILTO: ${{ secrets.MONITOR_MAILTO }}
           CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
-          DBLP_COOKIE: ${{ secrets.DBLP_COOKIE }}
           BASE_API_KEY: ${{ secrets.BASE_API_KEY }}
           CORE_API_KEY: ${{ secrets.CORE_API_KEY }}
           CROSSREF_PLUS_TOKEN: ${{ secrets.CROSSREF_PLUS_TOKEN }}

@@ -52,14 +52,22 @@ def test_registry_includes_the_reference_specs() -> None:
 
 def test_registry_excludes_the_uncredentialed_apis() -> None:
     excluded = excluded_apis()
-    assert set(excluded) == {"base", "core", "dblp", "nasads", "openpolicyfinder"}
+    assert set(excluded) == {"base", "core", "nasads", "openpolicyfinder"}
     assert all("credential" in reason for reason in excluded.values())
 
 
 def test_discover_includes_credentialed_api_when_credential_present() -> None:
-    assert "dblp" not in discover(only=["dblp"], credentials={})
-    dblp_specs = discover(only=["dblp"], credentials={"DBLP_COOKIE": "test-cookie"})
-    assert "dblp" in dblp_specs
+    assert "dblp" in discover(only=["dblp"], credentials={})
+    assert "core" not in discover(only=["core"], credentials={})
+    core_specs = discover(only=["core"], credentials={"CORE_API_KEY": "test-key"})
+    assert "core" in core_specs
+    assert "nasads" in discover(
+        only=["nasads"], credentials={"NASADS_API_TOKEN": "test-token"}
+    )
+    assert "openpolicyfinder" in discover(
+        only=["openpolicyfinder"],
+        credentials={"OPENPOLICYFINDER_API_KEY": "test-key"},
+    )
 
 
 async def test_recording_client_enforces_max_requests_per_api(tmp_path: Path) -> None:

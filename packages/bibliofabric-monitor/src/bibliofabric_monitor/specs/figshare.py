@@ -83,8 +83,11 @@ def _has_next_link(response: RecordedResponse) -> bool:
 
 
 def _client(credentials: Mapping[str, str]) -> FigshareClient:
-    """Build a FigshareClient from the host credentials (none are needed)."""
-    return FigshareClient(FigshareSettings(_env_file=None))
+    """Build a FigshareClient forwarding ``FIGSHARE_API_TOKEN`` when present."""
+    return FigshareClient(
+        FigshareSettings(_env_file=None),
+        api_token=credentials.get("FIGSHARE_API_TOKEN") or None,
+    )
 
 
 async def _page_observation(

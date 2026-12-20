@@ -109,8 +109,11 @@ def _has_next_link(response: RecordedResponse) -> bool:
 
 
 def _client(credentials: Mapping[str, str]) -> OsfPreprintsClient:
-    """Build an OsfPreprintsClient from the host credentials (none needed)."""
-    return OsfPreprintsClient(OsfPreprintsSettings(_env_file=None))
+    """Build an OsfPreprintsClient forwarding ``OSFPREPRINTS_API_KEY`` when present."""
+    return OsfPreprintsClient(
+        OsfPreprintsSettings(_env_file=None),
+        api_key=credentials.get("OSFPREPRINTS_API_KEY") or None,
+    )
 
 
 async def _preprint_page(note: str, page: Page[OsfPreprint]) -> ClientObservation:

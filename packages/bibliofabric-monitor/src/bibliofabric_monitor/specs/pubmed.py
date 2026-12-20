@@ -40,9 +40,14 @@ ESEARCH_WINDOW = 10000
 _JSON_ERROR_MARK = re.compile(r"<ERROR>(.*?)</ERROR>", re.DOTALL)
 
 
-def _auth(credentials: Mapping[str, str]) -> AuthResult | None:  # noqa: ARG001
-    """No NCBI API key is configured; the documented keyless limit is 3/s."""
-    return None
+def _auth(credentials: Mapping[str, str]) -> AuthResult | None:
+    """Pass optional ``PUBMED_API_KEY`` and ``PUBMED_EMAIL`` query parameters."""
+    params: dict[str, str] = {}
+    if key := credentials.get("PUBMED_API_KEY"):
+        params["api_key"] = key
+    if email := credentials.get("PUBMED_EMAIL"):
+        params["email"] = email
+    return AuthResult(params=params) if params else None
 
 
 def _body(response: RecordedResponse) -> dict[str, Any]:
@@ -127,7 +132,11 @@ def _has_next_link(response: RecordedResponse) -> bool:  # noqa: ARG001
 
 
 def _client(credentials: Mapping[str, str]) -> PubmedClient:
-    return PubmedClient(PubmedSettings(_env_file=None))
+    return PubmedClient(
+        PubmedSettings(_env_file=None),
+        api_key=credentials.get("PUBMED_API_KEY") or None,
+        email=credentials.get("PUBMED_EMAIL") or None,
+    )
 
 
 async def _ids_page(

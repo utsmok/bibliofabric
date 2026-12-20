@@ -32,9 +32,10 @@ DOI_A = "doi:10.1038/nature12373"
 META_SEPARATOR = "__"
 
 
-def _auth(credentials: Mapping[str, str]) -> AuthResult | None:  # noqa: ARG001
-    """OpenCitations is open; the access token is optional and not configured."""
-    return None
+def _auth(credentials: Mapping[str, str]) -> AuthResult | None:
+    """Send optional ``OPENCITATIONS_ACCESS_TOKEN`` in the ``authorization`` header."""
+    token = credentials.get("OPENCITATIONS_ACCESS_TOKEN")
+    return AuthResult(headers={"authorization": token}) if token else None
 
 
 def _rows(response: RecordedResponse) -> list[Any]:
@@ -71,7 +72,11 @@ def _has_next_link(response: RecordedResponse) -> bool:  # noqa: ARG001
 
 
 def _client(credentials: Mapping[str, str]) -> OpenCitationsClient:
-    return OpenCitationsClient(OpenCitationsSettings(_env_file=None))
+    token = credentials.get("OPENCITATIONS_ACCESS_TOKEN")
+    return OpenCitationsClient(
+        OpenCitationsSettings(_env_file=None),
+        access_token=token or None,
+    )
 
 
 async def _citations_page(

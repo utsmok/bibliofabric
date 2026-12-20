@@ -78,8 +78,11 @@ def _has_next_link(response: RecordedResponse) -> bool:
 
 
 def _client(credentials: Mapping[str, str]) -> DataverseClient:
-    """Build a DataverseClient from the host credentials (none are needed)."""
-    return DataverseClient(DataverseSettings(_env_file=None))
+    """Build a DataverseClient forwarding ``DATAVERSE_API_KEY`` when present."""
+    return DataverseClient(
+        DataverseSettings(_env_file=None),
+        api_key=credentials.get("DATAVERSE_API_KEY") or None,
+    )
 
 
 async def _page_observation(note: str, page: Page[SearchResult]) -> ClientObservation:

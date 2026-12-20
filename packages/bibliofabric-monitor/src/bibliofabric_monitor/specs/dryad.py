@@ -114,8 +114,12 @@ def _has_next_link(response: RecordedResponse) -> bool:
 
 
 def _client(credentials: Mapping[str, str]) -> DryadClient:
-    """Build a DryadClient from the host credentials (none are needed)."""
-    return DryadClient(DryadSettings(_env_file=None))
+    """Build a DryadClient forwarding ``DRYAD_CLIENT_ID`` / ``DRYAD_CLIENT_SECRET``."""
+    return DryadClient(
+        DryadSettings(_env_file=None),
+        client_id=credentials.get("DRYAD_CLIENT_ID") or None,
+        client_secret=credentials.get("DRYAD_CLIENT_SECRET") or None,
+    )
 
 
 async def _page_observation(note: str, page: Page[DryadDataset]) -> ClientObservation:

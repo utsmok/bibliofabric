@@ -7,6 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `bibliofabric.zenodo`: added `DepositionsResource` (`client.depositions`)
+  supporting `list`, `get`, `create`, `update`, `delete`, `upload_file`
+  (bucket PUT), `new_version`, `edit`, `discard`, and `publish`, plus
+  `ZenodoDeposition` and `ZenodoDepositionFile` models. Added OAuth2
+  `client_credentials` authentication (`ZENODO_OAUTH_CLIENT_ID`,
+  `ZENODO_OAUTH_CLIENT_SECRET`, `ZENODO_OAUTH_SCOPE`, defaulting to
+  `deposit:write deposit:actions`). (BF-22)
+- `bibliofabric.jct`: added `JctClient.calculate(issn=..., funder=..., ror=...)`
+  (and `JctSyncClient.calculate`) querying `GET /calculate`, plus
+  `JctCalculation`, `JctCalculateRequest`, `JctRouteResult`, and
+  `JctLogEntry` models (`extra="allow"`). (BF-26)
+- `bibliofabric.opencitations`: added optional `access_token: SecretStr | None`
+  (`OPENCITATIONS_ACCESS_TOKEN`) to `OpenCitationsSettings` and
+  `OpenCitationsClient(access_token=...)`, sent in the redacted
+  `authorization` header. (BF-27)
+- `bibliofabric-monitor`: added specs for `core`, `nasads`, and
+  `openpolicyfinder` (keeping `base` excluded). Forwarded credentials from
+  `context.credentials` in existing specs for `pubmed`, `openaire`,
+  `dataverse`, `dryad`, `figshare`, `osfpreprints`, `zenodo`, and
+  `opencitations`. (BF-25, BF-27)
+
+### Changed
+
+- `bibliofabric.dblp`: migrated default base URL from `https://dblp.org` to
+  `https://api.dblp.org/v1/` and added `app=` identification defaulting to
+  `bibliofabric_<version>` (overridable via `DBLP_APP` or `app=`; pass
+  `""` to omit). Removed `DBLP_COOKIE` from `bibliofabric-monitor`
+  `REQUIRED_CREDENTIALS` and updated `specs/dblp.py`. (BF-24)
+- `bibliofabric-monitor`: removed the `schedule:` trigger from
+  `.github/workflows/monitor.yml` and extended `scripts/monitor_gate.sh` for
+  local nightly runs in a clean worktree of `origin/main` with fail-closed
+  secret guard, `origin/monitor-data` push, `docs.yml` dispatch, and a
+  pinned sanitized regression alert issue. (BF-21)
+
+### Fixed
+
+- `bibliofabric.core`: `Work.data_providers` and `Output.data_provider` now
+  accept `dict[str, Any]` entries alongside strings to match live CORE v3
+  responses. (BF-25)
+- `bibliofabric.openpolicyfinder`: added default `format=Json` query
+  parameter on `/retrieve` resources (fixing HTTP 400 responses on live
+  API calls), and updated `PublisherSummary.name`,
+  `PublisherPolicySummary.permitted_oa`, and `PublicationSummary.issns` to
+  accept the nested list/dict shapes returned by the live API. (BF-25)
+
+### Removed
+
+- `bibliofabric.ukrigtr`: deleted the retired GTR-2 resource modules
+  (`configs`, `funds`, `organisations`, `outcomes`, `persons`, `projects`,
+  `resources`), GTR-2 unwrapper/models, and their generated `_sync/` twins,
+  leaving `client.v3` as the sole UKRI surface (`UKRIGTR_API_BASE_URL` now
+  defaults to `https://gtr.ukri.org/api/v3`). (BF-19)
+
 ## [0.23.0] - 2026-12-19
 
 ### Added

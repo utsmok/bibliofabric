@@ -1,23 +1,18 @@
-"""The DBLP search API conformance battery and targeted probes.
+"""The DBLP API (v1) conformance battery and targeted probes.
 
-DBLP sits behind an Anubis challenge gate; requests without a valid session
-cookie receive HTTP 202 with an HTML challenge page. The monitor NEVER solves
-anti-bot or proof-of-work challenges automatically: optional ``DBLP_COOKIE``
-from credentials may be supplied manually, and otherwise unchallenged HTTP 202
-answers classify as ``INCONCLUSIVE``.
+Uses the dedicated ``https://api.dblp.org/v1/`` endpoint launched in December
+2026, which needs no cookies or anti-bot workarounds and accepts an optional
+``app=<name>_<version>`` identification parameter.
 """
 
-from collections.abc import Mapping
 from typing import Any
 
-import httpx
-
+from bibliofabric import __version__
 from bibliofabric.dblp import DblpClient
 from bibliofabric.dblp.config import DblpSettings
 from bibliofabric_monitor.spec import (
     LOUD_REJECTION_STATUSES,
     ApiBattery,
-    AuthResult,
     BatteryCase,
     ClientObservation,
     ErrorConvention,
@@ -29,7 +24,8 @@ from bibliofabric_monitor.spec import (
 )
 from bibliofabric_monitor.transport import RecordedResponse
 
-BASE_URL = "https://dblp.org/search/publ/api"
+BASE_URL = "https://api.dblp.org/v1/search/publ/api"
+APP_ID = f"bibliofabric_{__version__}"
 
 #: Ordinary-success status for descriptive checks.
 HTTP_OK = 200
@@ -37,17 +33,6 @@ HTTP_OK = 200
 #: The FAQ documents h=1000 as the page-size cap; the live API serves at
 #: most 100 hits per request. The probe asks for the documented maximum.
 DOCUMENTED_H_MAX = 1000
-
-
-def _auth(credentials: Mapping[str, str]) -> AuthResult | None:
-    """Send user-supplied ``DBLP_COOKIE`` when configured; otherwise anonymous."""
-    cookie = credentials.get("DBLP_COOKIE")
-    return AuthResult(headers={"cookie": cookie}) if cookie else None
-
-
-def _auth_headers(credentials: Mapping[str, str]) -> dict[str, str]:
-    auth = _auth(credentials)
-    return dict(auth.headers) if auth is not None else {}
 
 
 def _body(response: RecordedResponse) -> dict[str, Any]:
@@ -97,18 +82,12 @@ def _has_next_link(response: RecordedResponse) -> bool:  # noqa: ARG001
     return False
 
 
-def _warmed_client(credentials: Mapping[str, str]) -> DblpClient:
-    headers = _auth_headers(credentials)
-    http_client = (
-        httpx.AsyncClient(headers={"cookie": headers["cookie"]}) if headers else None
-    )
-    return DblpClient(DblpSettings(_env_file=None), http_client=http_client)
+def _warmed_client() -> DblpClient:
+    return DblpClient(DblpSettings(_env_file=None))
 
 
-async def _search_page(
-    context: ProbeContext, note: str, query: str, **kwargs: Any
-) -> ClientObservation:
-    async with _warmed_client(context.credentials) as client:
+async def _search_page(note: str, query: str, **kwargs: Any) -> ClientObservation:
+    async with _warmed_client() as client:
         page = await client.publications.search(query=query, **kwargs)
     return ClientObservation(
         count=page.total,
@@ -118,35 +97,32 @@ async def _search_page(
     )
 
 
-async def _p1_client(context: ProbeContext) -> ClientObservation:
+async def _p1_client(context: ProbeContext) -> ClientObservation:  # noqa: ARG001
     return await _search_page(
-        context,
         "publications.search(query='machine learning year:abcdefgh', page_size=100)",
         "machine learning year:abcdefgh",
         page_size=100,
     )
 
 
-async def _p2_client(context: ProbeContext) -> ClientObservation:
+async def _p2_client(context: ProbeContext) -> ClientObservation:  # noqa: ARG001
     return await _search_page(
-        context,
         "publications.search(query='machine learning yaer:2024', page_size=100)",
         "machine learning yaer:2024",
         page_size=100,
     )
 
 
-async def _p3_client(context: ProbeContext) -> ClientObservation:
+async def _p3_client(context: ProbeContext) -> ClientObservation:  # noqa: ARG001
     return await _search_page(
-        context,
         "publications.search(query='machine learning', page_size=1000)",
         "machine learning",
         page_size=1000,
     )
 
 
-async def _p5_client(context: ProbeContext) -> ClientObservation:
-    async with _warmed_client(context.credentials) as client:
+async def _p5_client(context: ProbeContext) -> ClientObservation:  # noqa: ARG001
+    async with _warmed_client() as client:
         record = await client.records.get("journals/zzzznonexistent-abc123")
     return ClientObservation(
         count=1, ids=[str(record.key)], note="records.get(missing key)"
@@ -161,7 +137,6 @@ BATTERY = ApiBattery(
     native_error=_native_error,
     echoed_page_size=_echoed_page_size,
     has_next_link=_has_next_link,
-    auth=_auth,
     min_interval=1.0,
     # dblp's stated reuse terms do not confirm body excerpts yet; keep
     # them out of published data until the license is confirmed.
@@ -175,12 +150,18 @@ BATTERY = ApiBattery(
                     "q": "machine learning year:abcdefgh",
                     "h": "100",
                     "format": "json",
+                    "app": APP_ID,
                 },
             ),
             baselines={
                 "unfiltered": Req(
                     url=BASE_URL,
-                    params={"q": "machine learning", "h": "100", "format": "json"},
+                    params={
+                        "q": "machine learning",
+                        "h": "100",
+                        "format": "json",
+                        "app": APP_ID,
+                    },
                 )
             },
             client_call=_p1_client,
@@ -195,12 +176,18 @@ BATTERY = ApiBattery(
                     "q": "machine learning yaer:2024",
                     "h": "100",
                     "format": "json",
+                    "app": APP_ID,
                 },
             ),
             baselines={
                 "unfiltered": Req(
                     url=BASE_URL,
-                    params={"q": "machine learning", "h": "100", "format": "json"},
+                    params={
+                        "q": "machine learning",
+                        "h": "100",
+                        "format": "json",
+                        "app": APP_ID,
+                    },
                 ),
                 "filtered": Req(
                     url=BASE_URL,
@@ -208,6 +195,7 @@ BATTERY = ApiBattery(
                         "q": "machine learning year:2024",
                         "h": "100",
                         "format": "json",
+                        "app": APP_ID,
                     },
                 ),
             },
@@ -219,7 +207,12 @@ BATTERY = ApiBattery(
             probe=Probe.P3,
             request=Req(
                 url=BASE_URL,
-                params={"q": "machine learning", "h": "1000", "format": "json"},
+                params={
+                    "q": "machine learning",
+                    "h": "1000",
+                    "format": "json",
+                    "app": APP_ID,
+                },
             ),
             requested_size=DOCUMENTED_H_MAX,
             documented_max=DOCUMENTED_H_MAX,
@@ -236,6 +229,7 @@ BATTERY = ApiBattery(
                     "h": "100",
                     "f": "60000",
                     "format": "json",
+                    "app": APP_ID,
                 },
             ),
             baselines={
@@ -246,6 +240,7 @@ BATTERY = ApiBattery(
                         "h": "100",
                         "f": "0",
                         "format": "json",
+                        "app": APP_ID,
                     },
                 )
             },
@@ -258,7 +253,10 @@ BATTERY = ApiBattery(
         ),
         BatteryCase(
             probe=Probe.P5,
-            request=Req(url="https://dblp.org/rec/journals/zzzznonexistent-abc123.xml"),
+            request=Req(
+                url="https://api.dblp.org/v1/rec/journals/zzzznonexistent-abc123.xml",
+                params={"app": APP_ID},
+            ),
             client_call=_p5_client,
             notes="Syntactically valid record key that does not exist; the record "
             "page answers 404 with an HTML error page.",
@@ -266,7 +264,8 @@ BATTERY = ApiBattery(
         BatteryCase(
             probe=Probe.P6,
             request=Req(
-                url=BASE_URL, params={"q": "quantum", "h": "1", "format": "json"}
+                url=BASE_URL,
+                params={"q": "quantum", "h": "1", "format": "json", "app": APP_ID},
             ),
             notes="Descriptive: which quota headers an ordinary 200 carries.",
         ),
@@ -275,20 +274,28 @@ BATTERY = ApiBattery(
 
 
 async def _unknown_param_raw(context: ProbeContext) -> Observation:
-    headers = _auth_headers(context.credentials)
     details: dict[str, Any] = {}
     counts: dict[str, int | None] = {}
     statuses: dict[str, int] = {}
     for label, params in (
-        ("plain", {"q": "machine learning", "h": "2", "format": "json"}),
+        (
+            "plain",
+            {"q": "machine learning", "h": "2", "format": "json", "app": APP_ID},
+        ),
         (
             "extra",
-            {"q": "machine learning", "h": "2", "format": "json", "zzzz": "bogus"},
+            {
+                "q": "machine learning",
+                "h": "2",
+                "format": "json",
+                "app": APP_ID,
+                "zzzz": "bogus",
+            },
         ),
     ):
         outcome = await context.client.send(
             f"dblp.unknown-param-ignored.raw.{label}",
-            Req(url=BASE_URL, params=params, headers=headers),
+            Req(url=BASE_URL, params=params),
         )
         if outcome.response is None:
             details["problem"] = outcome.problem or "transport_error"
