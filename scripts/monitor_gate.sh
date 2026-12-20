@@ -185,7 +185,8 @@ if [[ "${GATE_PUBLISH:-0}" == "1" ]]; then
 	fi
 	mv "$DATA_WT/index.json.tmp" "$DATA_WT/index.json"
 	git -C "$DATA_WT" add runs index.json
-	git -C "$DATA_WT" commit -m "monitor run $run_id" --quiet
+	# Data-only branch: the repository's pre-commit hooks have no config there.
+	git -C "$DATA_WT" commit --no-verify -m "monitor run $run_id" --quiet
 	git -C "$DATA_WT" push origin monitor-data --quiet
 
 	if command -v gh >/dev/null 2>&1; then
@@ -255,8 +256,9 @@ if hits:
 				gh issue edit "$existing_num" --repo "$GH_REPO" --body-file "$summary_file" >/dev/null
 				echo "monitor-gate: updated pinned issue #$existing_num in $GH_REPO"
 			else
-				gh issue create --repo "$GH_REPO" --title "$ISSUE_TITLE" --body-file "$summary_file" >/dev/null
-				echo "monitor-gate: opened pinned issue in $GH_REPO"
+				issue_url="$(gh issue create --repo "$GH_REPO" --title "$ISSUE_TITLE" --body-file "$summary_file")"
+				gh issue pin "$issue_url" >/dev/null || echo "monitor-gate: warning: could not pin $issue_url" >&2
+				echo "monitor-gate: opened pinned issue $issue_url"
 			fi
 		fi
 		rm -f "$summary_file"
