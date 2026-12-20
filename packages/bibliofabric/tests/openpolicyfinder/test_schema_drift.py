@@ -1,0 +1,56 @@
+"""Regression tests for live Open Policy Finder schema drift."""
+
+from bibliofabric.openpolicyfinder.models import (
+    Publication,
+    Publisher,
+    PublisherPolicy,
+)
+
+
+def test_publication_accepts_multilingual_publisher_name_list():
+    pub = Publication.model_validate(
+        {
+            "id": 10,
+            "publishers": [
+                {
+                    "relationship_type": "commercial_publisher",
+                    "publisher": {
+                        "id": 284,
+                        "name": [{"name": "Magnolia Press", "language": "en"}],
+                    },
+                }
+            ],
+        }
+    )
+    assert pub.publishers[0].publisher is not None
+    assert isinstance(pub.publishers[0].publisher.name, list)
+    assert pub.publishers[0].publisher.name[0].name == "Magnolia Press"
+
+
+def test_publisher_and_policy_accept_live_nested_shapes():
+    publisher = Publisher.model_validate(
+        {
+            "id": 1,
+            "policies": [{"id": 20, "permitted_oa": [{"id": 20}]}],
+            "publications": [
+                {
+                    "id": 30,
+                    "issns": [{"issn": "1941-6520", "type": "print"}],
+                }
+            ],
+        }
+    )
+    assert isinstance(publisher.policies[0].permitted_oa, list)
+    assert publisher.publications[0].issns[0].issn == "1941-6520"
+
+    policy = PublisherPolicy.model_validate(
+        {
+            "id": 2,
+            "publisher": {"id": 284, "name": [{"name": "Acme", "language": "en"}]},
+            "publications": [
+                {"id": 31, "issns": [{"issn": "2168-1007", "type": "electronic"}]}
+            ],
+        }
+    )
+    assert policy.publisher is not None
+    assert isinstance(policy.publisher.name, list)

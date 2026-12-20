@@ -50,7 +50,7 @@ class Work(_CoreModel):
     oai_ids: SafeList[str] = _list_field("oaiIds")
     source_fulltext_urls: SafeList[str] = _list_field("sourceFulltextUrls")
     outputs: SafeList[str] = _list_field("outputs")
-    data_providers: SafeList[str] = _list_field("dataProviders")
+    data_providers: SafeList[str | dict[str, Any]] = _list_field("dataProviders")
     identifiers: IdentifierList = _list_field("identifiers")
     links: LinkList = _list_field("links")
     journals: JournalSummaryList = _list_field("journals")
@@ -80,7 +80,7 @@ class Output(_CoreModel):
     full_text: str | None = _field("fullText")
     language: LanguageField | None = None
     publisher: str | dict[str, Any] | None = _field("publisher")
-    data_provider: SafeList[str] = _list_field("dataProvider")
+    data_provider: SafeList[str | dict[str, Any]] = _list_field("dataProvider")
     source_fulltext_urls: SafeList[str] = _list_field("sourceFulltextUrls")
     urls: SafeList[str] = _list_field("urls")
     tags: SafeList[str] = _list_field("tags")

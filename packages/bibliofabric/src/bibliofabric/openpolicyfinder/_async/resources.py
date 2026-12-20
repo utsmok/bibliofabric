@@ -50,7 +50,7 @@ class OpenPolicyFinderResource[E: BaseModel](Resource[E]):
     item_type: ClassVar[str]
 
     def _default_params(self) -> dict[str, str]:
-        return {"item-type": self.item_type}
+        return {"item-type": self.item_type, "format": "Json"}
 
     @override
     def _item_path(self, id: str | int) -> str:

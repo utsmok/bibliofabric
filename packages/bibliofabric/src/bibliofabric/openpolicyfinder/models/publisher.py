@@ -6,14 +6,21 @@ from pydantic import Field
 
 from bibliofabric import SafeList, SafeStr
 
-from .common import IdentifierEntry, NameEntry, SystemMetadata, UrlEntry, _Record
+from .common import (
+    IdentifierEntry,
+    IssnEntry,
+    NameEntry,
+    SystemMetadata,
+    UrlEntry,
+    _Record,
+)
 
 
 class PublisherSummary(_Record):
     """The flat publisher object nested in other records."""
 
     id: int | None = None
-    name: SafeStr | None = None
+    name: SafeStr | list[NameEntry] | None = None
     url: SafeStr | None = None
     country: SafeStr | None = None
     notes: SafeStr | None = None
@@ -41,7 +48,7 @@ class PolicySummary(_Record):
 class PublisherPolicySummary(PolicySummary):
     """The policy summary inside publisher records."""
 
-    permitted_oa: SafeStr | None = None
+    permitted_oa: SafeStr | list[dict[str, Any]] | None = None
 
 
 class PublicationSummary(_Record):
@@ -49,7 +56,7 @@ class PublicationSummary(_Record):
 
     id: int | None = None
     title: SafeStr | list[dict[str, Any]] | None = None
-    issns: SafeList[SafeStr] = []
+    issns: SafeList[SafeStr | IssnEntry] = []
     entity_type: SafeStr | None = Field(None, alias="type")
     uri: SafeStr | None = None
 

@@ -33,6 +33,7 @@ async def test_search_sends_item_type_limit_and_offset(client, httpx_mock):
     assert request.url.path == "/retrieve"
     assert query_of(httpx_mock) == {
         "item-type": "funder",
+        "format": "Json",
         "limit": "100",
         "offset": "0",
     }
