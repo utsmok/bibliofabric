@@ -1,0 +1,2394 @@
+{
+  "generated_utc": "2026-12-20T02:43:57+00:00",
+  "run_a": {
+    "run_id": "nightly-20261220T021006Z",
+    "started_utc": "2026-12-20T02:10:09+00:00",
+    "bibliofabric_version": "0.25.0",
+    "bibliofabric_git_sha": "ec9a76e6c906b59498e164d6f572466387d09fa7"
+  },
+  "run_b": {
+    "run_id": "nightly-20261220T023458Z",
+    "started_utc": "2026-12-20T02:35:01+00:00",
+    "bibliofabric_version": "0.25.0",
+    "bibliofabric_git_sha": "f2950d74de9025461f70f44706c6d0c0fe2ff16f"
+  },
+  "battery_changes": [],
+  "client_changed": [
+    {
+      "api": "semanticscholar",
+      "probe": "P2",
+      "worse": null,
+      "a": {
+        "client_outcome": "client_returned_correct"
+      },
+      "b": {
+        "client_outcome": "client_raised"
+      }
+    }
+  ],
+  "targeted": [
+    {
+      "probe_id": "arxiv.max-results-zero",
+      "api": "arxiv",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "clinicaltrials.csv-header-paging",
+      "api": "clinicaltrials",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "clinicaltrials.empty-page-token",
+      "api": "clinicaltrials",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "clinicaltrials.id-filter-ignored",
+      "api": "clinicaltrials",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "crossref.cursor-unstable-index-date",
+      "api": "crossref",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "crossref.doi-or-filter-zero",
+      "api": "crossref",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "crossref.funders-location-filter",
+      "api": "crossref",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "crossref.licenses-query-zero",
+      "api": "crossref",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "datacite.client-prefix-fields",
+      "api": "datacite",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "datacite.events-typo-date",
+      "api": "datacite",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_raised",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_raised",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "datacite.false-empty",
+      "api": "datacite",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "datacite.ignored-filter",
+      "api": "datacite",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "datacite.periodicals-in-repositories",
+      "api": "datacite",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "datacite.repeat-paging",
+      "api": "datacite",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "datacite.sparse-fieldsets",
+      "api": "datacite",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "datacite.totals-without-client",
+      "api": "datacite",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "dataverse.file-id-nesting",
+      "api": "dataverse",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "dblp.unknown-param-ignored",
+      "api": "dblp",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "doaj.license-spelling",
+      "api": "doaj",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "doaj.strange-query",
+      "api": "doaj",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "doi.ra-error-in-200",
+      "api": "doi",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "doi.ra-prefix-only",
+      "api": "doi",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "dryad.file-record-no-id-field",
+      "api": "dryad",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "dryad.page-zero-aliases-one",
+      "api": "dryad",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "dryad.reports-intermittent-empty",
+      "api": "dryad",
+      "verdict": "INTERMITTENT_FLIP",
+      "reason": "intermittent defect flipped between the runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "dryad.unknown-param-ignored",
+      "api": "dryad",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "europepmc.article-unknown-source",
+      "api": "europepmc",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "europepmc.bookxml-200-message",
+      "api": "europepmc",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "europepmc.cursor-repeat",
+      "api": "europepmc",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "europepmc.grant-field-zero",
+      "api": "europepmc",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "europepmc.grist-page-duplicates",
+      "api": "europepmc",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "europepmc.grist-pagesize-concat",
+      "api": "europepmc",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "figshare.unknown-param-ignored",
+      "api": "figshare",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "gleif.agent-zero-lei",
+      "api": "gleif",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "hal.cursor-requires-sort",
+      "api": "hal",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "hal.default-fl",
+      "api": "hal",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "hal.error-envelope-200",
+      "api": "hal",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "hal.filemain-presence-zero",
+      "api": "hal",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "hal.filemain-rename",
+      "api": "hal",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "hal.ref-instance-ignores-q",
+      "api": "hal",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "hal.rows-ignored",
+      "api": "hal",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "hal.unknown-fq-ignored",
+      "api": "hal",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "hal.versioned-uri-miss",
+      "api": "hal",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "hkdir.dynamic-columns",
+      "api": "hkdir",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_na",
+        "matched_expectations": null
+      },
+      "b": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_na",
+        "matched_expectations": null
+      }
+    },
+    {
+      "probe_id": "identifiersdotorg.curator-review",
+      "api": "identifiersdotorg",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "identifiersdotorg.negative-page",
+      "api": "identifiersdotorg",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "inspirehep.invalid-q-empty",
+      "api": "inspirehep",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "inspirehep.spires-example-zero",
+      "api": "inspirehep",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "inspirehep.unknown-param-ignored",
+      "api": "inspirehep",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "issn.bad-page-size",
+      "api": "issn",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "jufo.dump-route-keys",
+      "api": "jufo",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "jufo.ignored-param",
+      "api": "jufo",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "jufo.issn-spelling",
+      "api": "jufo",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "jufo.search-cap",
+      "api": "jufo",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "jufo.type-spellings",
+      "api": "jufo",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "lobidgnd.bogus-filter-empty",
+      "api": "lobidgnd",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "lobidgnd.deep-offset-wrap",
+      "api": "lobidgnd",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "mesh.construct-triple-cap",
+      "api": "mesh",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "mesh.empty-record-200",
+      "api": "mesh",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "mesh.intermittent-empty-200",
+      "api": "mesh",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "mesh.sparql-year-graphs",
+      "api": "mesh",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "mirabel.list-cap",
+      "api": "mirabel",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "nihreporter.appl-ids-family",
+      "api": "nihreporter",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "nihreporter.offset-wrap",
+      "api": "nihreporter",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "nihreporter.publications-search-ignored",
+      "api": "nihreporter",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "nihreporter.unknown-criteria",
+      "api": "nihreporter",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "nsfawards.capped-total",
+      "api": "nsfawards",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "nsfawards.error-envelope",
+      "api": "nsfawards",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "nsfawards.id-list",
+      "api": "nsfawards",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "nsfawards.index-drift",
+      "api": "nsfawards",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "nsfawards.org-names-q",
+      "api": "nsfawards",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "nsfawards.pgm-refs-empty",
+      "api": "nsfawards",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "nsfawards.window-boundary",
+      "api": "nsfawards",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "openaire.datasources-type-filter-zero",
+      "api": "openaire",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "openaire.graph-facet-mismatch",
+      "api": "openaire",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "openaire.graph-funder-filter-zero",
+      "api": "openaire",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "openaire.links-window-unpinned",
+      "api": "openaire",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "openaire.scholix-pid-literal",
+      "api": "openaire",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "openaire.scholix-v2-dates-ignored",
+      "api": "openaire",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "openaire.scholix-v3-dates-zero",
+      "api": "openaire",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "openaire.scholix-v3-linkprovider-ignored",
+      "api": "openaire",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "openalex.parent-works-subwork",
+      "api": "openalex",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "openalex.spec-stale-fields",
+      "api": "openalex",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "opencitations.index-multi-id-empty",
+      "api": "opencitations",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "opencitations.www-index-v2-wrong-service",
+      "api": "opencitations",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_na",
+        "matched_expectations": null
+      },
+      "b": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_na",
+        "matched_expectations": null
+      }
+    },
+    {
+      "probe_id": "openlibrary.search-ignores-unknown-param",
+      "api": "openlibrary",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "openlibrary.subject-always-200",
+      "api": "openlibrary",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "osfpreprints.citation-type-collision",
+      "api": "osfpreprints",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "osfpreprints.invalid-date-ignored",
+      "api": "osfpreprints",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "osfpreprints.provider-name-exact",
+      "api": "osfpreprints",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "osfpreprints.provider-route-attribute-gap",
+      "api": "osfpreprints",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "osfpreprints.q-ignored",
+      "api": "osfpreprints",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "osfpreprints.window-shift",
+      "api": "osfpreprints",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "pubmed.esearch-error-200",
+      "api": "pubmed",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "pubmed.esearch-window-cap",
+      "api": "pubmed",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "pubmed.esummary-unknown-uid",
+      "api": "pubmed",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "pubmed.post-json-ignored",
+      "api": "pubmed",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "raid.malformed-identifier-empty",
+      "api": "raid",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "raid.regeneration-repeat",
+      "api": "raid",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "raid.shared-service-point-id",
+      "api": "raid",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "raid.stale-embargo",
+      "api": "raid",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "re3data.comma-array-false-empty",
+      "api": "re3data",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "re3data.ignored-unknown-param",
+      "api": "re3data",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "re3data.intersecting-array-values",
+      "api": "re3data",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "re3data.legacy-ignored-params",
+      "api": "re3data",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "re3data.partial-detail-dates",
+      "api": "re3data",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "ror.errors-envelope",
+      "api": "ror",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "ror.id-type-clause-value",
+      "api": "ror",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "ror.isni-exact-case",
+      "api": "ror",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "ror.isni-keyword-miss",
+      "api": "ror",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "ror.page-cap",
+      "api": "ror",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "ror.paged-repeat",
+      "api": "ror",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "ror.parser-colon",
+      "api": "ror",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "ror.pipe-filter",
+      "api": "ror",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "rxiv.error-in-200",
+      "api": "rxiv",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "rxiv.parenthetical-doi",
+      "api": "rxiv",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "rxiv.published-sentinels",
+      "api": "rxiv",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "rxiv.version-suffixed-doi",
+      "api": "rxiv",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "semanticscholar.bulk-token-repeat",
+      "api": "semanticscholar",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": null
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "semanticscholar.citations-window-10000",
+      "api": "semanticscholar",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_na",
+        "matched_expectations": null
+      },
+      "b": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_na",
+        "matched_expectations": null
+      }
+    },
+    {
+      "probe_id": "signposting.html-signposting",
+      "api": "signposting",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "signposting.waf-head",
+      "api": "signposting",
+      "verdict": "INCONCLUSIVE",
+      "reason": "a run is inconclusive",
+      "client_worse": null,
+      "a": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "inconclusive",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "softwareheritage.snapshot-branch-pages",
+      "api": "softwareheritage",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "ukrigtr.comma-facet",
+      "api": "ukrigtr",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "ukrigtr.past-end-pages",
+      "api": "ukrigtr",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "ukrigtr.ukprn-lookup",
+      "api": "ukrigtr",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "ukrigtr.unknown-param",
+      "api": "ukrigtr",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "viaf.autosuggest-cap",
+      "api": "viaf",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "viaf.autosuggest-prefix",
+      "api": "viaf",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "viaf.empty-query-explain",
+      "api": "viaf",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_guarded",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "viaf.malformed-cql-silent",
+      "api": "viaf",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "viaf.quoted-vs-bare",
+      "api": "viaf",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "viaf.unknown-index-zero",
+      "api": "viaf",
+      "verdict": "INCONCLUSIVE",
+      "reason": "defect_reproduced_in_neither_run",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      },
+      "b": {
+        "raw_outcome": "not_reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": false
+      }
+    },
+    {
+      "probe_id": "wikidata.action-error-200",
+      "api": "wikidata",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "wikidata.ignored-narrowing-params",
+      "api": "wikidata",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_na",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "wikidata.q42-english-label",
+      "api": "wikidata",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "wikidata.unknown-id-two-channels",
+      "api": "wikidata",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_raised",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "zenodo.all-versions-collapse",
+      "api": "zenodo",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_silent",
+        "matched_expectations": true
+      }
+    },
+    {
+      "probe_id": "zenodo.vocabularies-funders-empty",
+      "api": "zenodo",
+      "verdict": "CONFIRMED_QUIRK",
+      "reason": "defect reproduced in both runs",
+      "client_worse": false,
+      "a": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      },
+      "b": {
+        "raw_outcome": "reproduced",
+        "client_outcome": "client_returned_correct",
+        "matched_expectations": true
+      }
+    }
+  ]
+}

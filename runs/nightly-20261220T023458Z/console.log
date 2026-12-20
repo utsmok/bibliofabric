@@ -1,0 +1,75 @@
+run nightly-20261220T023458Z written to /home/runner/work/bibliofabric/bibliofabric/monitor-run/nightly-20261220T023458Z
+{
+  "P1": {
+    "applicable": 37,
+    "inconclusive_rate": 0.027,
+    "outcomes": {
+      "body_signalled": 2,
+      "conformant_native": 1,
+      "conformant_status": 19,
+      "inconclusive": 1,
+      "silent": 14
+    },
+    "silent_rate": 0.3784
+  },
+  "P2": {
+    "applicable": 38,
+    "inconclusive_rate": 0.1316,
+    "outcomes": {
+      "body_signalled": 2,
+      "conformant_status": 9,
+      "inconclusive": 5,
+      "silent": 22
+    },
+    "silent_rate": 0.5789
+  },
+  "P3": {
+    "applicable": 33,
+    "inconclusive_rate": 0.0303,
+    "outcomes": {
+      "body_signalled": 1,
+      "conformant_native": 1,
+      "conformant_status": 10,
+      "documented_status": 1,
+      "honored": 6,
+      "inconclusive": 1,
+      "signalled_clamp": 9,
+      "silent": 4
+    },
+    "silent_rate": 0.1212
+  },
+  "P4": {
+    "applicable": 22,
+    "inconclusive_rate": 0.0455,
+    "outcomes": {
+      "body_signalled": 3,
+      "conformant_status": 7,
+      "documented_status": 1,
+      "honored": 6,
+      "inconclusive": 1,
+      "silent": 4
+    },
+    "silent_rate": 0.1818
+  },
+  "P5": {
+    "applicable": 41,
+    "inconclusive_rate": 0.0,
+    "outcomes": {
+      "body_signalled": 3,
+      "conformant_status": 29,
+      "documented_status": 1,
+      "silent": 8
+    },
+    "silent_rate": 0.1951
+  },
+  "P6": {
+    "applicable": 41,
+    "inconclusive_rate": 0.0732,
+    "outcomes": {
+      "inconclusive": 3,
+      "no_quota_signal": 29,
+      "quota_signalled": 9
+    },
+    "silent_rate": 0.0
+  }
+}
