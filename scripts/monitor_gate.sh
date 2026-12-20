@@ -160,7 +160,9 @@ if [[ "${GATE_PUBLISH:-0}" == "1" ]]; then
 		git -C "$DATA_WT" checkout --orphan monitor-data --quiet
 		git -C "$DATA_WT" rm -rf --ignore-unmatch . >/dev/null
 	else
-		git -C "$DATA_WT" checkout -B monitor-data FETCH_HEAD --quiet
+		# The worktree is detached at the fetched commit; FETCH_HEAD belongs to
+		# the main checkout and does not resolve here.
+		git -C "$DATA_WT" checkout -B monitor-data --quiet
 	fi
 	git -C "$DATA_WT" config user.name "monitor-bot"
 	git -C "$DATA_WT" config user.email "monitor-bot@users.noreply.github.com"
