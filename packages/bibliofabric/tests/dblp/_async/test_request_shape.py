@@ -2,6 +2,8 @@
 
 import pytest
 
+from bibliofabric import __version__
+from bibliofabric.dblp import DblpClient
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 
 from ..conftest import RECORD_XML, author_hit, envelope, publ_hit, venue_hit
@@ -26,11 +28,12 @@ def last_params(httpx_mock) -> dict[str, str]:
 async def test_search_sends_query_offset_and_json_format(client, httpx_mock):
     httpx_mock.add_response(json=PAGE)
     await client.publications.search(query="database")
-    assert last_path(httpx_mock) == "/search/publ/api"
+    assert last_path(httpx_mock) == "/v1/search/publ/api"
     params = last_params(httpx_mock)
     assert params["q"] == "database"
     assert params["format"] == "json"
     assert params["f"] == "0"
+    assert params["app"].startswith("bibliofabric_")
 
 
 async def test_search_forwards_offset_and_page_size(client, httpx_mock):
@@ -50,11 +53,11 @@ async def test_search_clamps_page_size_to_the_live_cap(client, httpx_mock):
 async def test_author_and_venue_routes(client, httpx_mock):
     httpx_mock.add_response(json=AUTHORS)
     await client.authors.search(query="weikum")
-    assert last_path(httpx_mock) == "/search/author/api"
+    assert last_path(httpx_mock) == "/v1/search/author/api"
     assert last_params(httpx_mock)["q"] == "weikum"
     httpx_mock.add_response(json=VENUES)
     await client.venues.search(query="sigmod")
-    assert last_path(httpx_mock) == "/search/venue/api"
+    assert last_path(httpx_mock) == "/v1/search/venue/api"
 
 
 async def test_count_reads_total_with_one_hit(client, httpx_mock):
@@ -123,7 +126,7 @@ async def test_records_get_builds_the_record_path(client, httpx_mock):
     record = await client.records.get("journals/biodb/JoshiMKJIS25")
     assert record.key == "journals/biodb/JoshiMKJIS25"
     assert record.pubtype == "article"
-    assert last_path(httpx_mock) == "/rec/journals/biodb/JoshiMKJIS25.xml"
+    assert last_path(httpx_mock) == "/v1/rec/journals/biodb/JoshiMKJIS25.xml"
 
 
 async def test_records_get_accepts_a_record_url(client, httpx_mock):
@@ -164,3 +167,20 @@ async def test_search_resources_have_no_record_route(client):
 async def test_records_resource_has_no_search(client):
     with pytest.raises(ConfigurationError, match="does not support"):
         await client.records.search(query="database")
+
+
+async def test_app_param_defaults_overrides_and_can_be_disabled(settings, httpx_mock):
+    httpx_mock.add_response(json=PAGE)
+    async with DblpClient(settings=settings) as default_client:
+        await default_client.publications.search(query="database")
+    assert last_params(httpx_mock)["app"] == f"bibliofabric_{__version__}"
+
+    httpx_mock.add_response(json=PAGE)
+    async with DblpClient(settings=settings, app="mytool_1.0") as custom_client:
+        await custom_client.publications.search(query="database")
+    assert last_params(httpx_mock)["app"] == "mytool_1.0"
+
+    httpx_mock.add_response(json=PAGE)
+    async with DblpClient(settings=settings, app="") as disabled_client:
+        await disabled_client.publications.search(query="database")
+    assert "app" not in last_params(httpx_mock)

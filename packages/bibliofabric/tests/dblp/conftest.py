@@ -10,7 +10,7 @@ import pytest
 
 from bibliofabric.dblp import DblpSettings
 
-BASE_URL = "https://dblp.org"
+BASE_URL = "https://api.dblp.org/v1/"
 
 #: A trimmed real record page (``/rec/journals/biodb/JoshiMKJIS25.xml``).
 RECORD_XML = """<?xml version="1.0" encoding="US-ASCII"?>

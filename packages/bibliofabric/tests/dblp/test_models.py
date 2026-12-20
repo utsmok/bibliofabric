@@ -129,6 +129,10 @@ def test_record_key_accepts_the_spellings():
     )
     assert record_key("https://dblp.org/rec/conf/sigmod/X24.xml") == "conf/sigmod/X24"
     assert record_key("https://dblp.org/rec/conf/sigmod/X24.html") == "conf/sigmod/X24"
+    assert (
+        record_key("https://api.dblp.org/v1/rec/journals/biodb/JoshiMKJIS25.xml")
+        == "journals/biodb/JoshiMKJIS25"
+    )
 
 
 def test_record_key_rejects_a_blank_key():

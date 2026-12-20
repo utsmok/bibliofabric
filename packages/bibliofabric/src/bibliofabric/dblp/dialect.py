@@ -9,8 +9,8 @@ from it).
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import QueryDialect
 
-#: Base URL of the DBLP search API.
-DBLP_API_BASE_URL = "https://dblp.org"
+#: Base URL of the dedicated DBLP API (v1, launched December 2026).
+DBLP_API_BASE_URL = "https://api.dblp.org/v1/"
 
 #: The FAQ names 1000 as the cap of the ``h`` parameter, but the live API
 #: serves at most this many hits per request; asking for more only pads the
@@ -50,14 +50,20 @@ def record_key(value: str) -> str:
     """Return the DBLP record key of a bare key or a ``dblp.org/rec/`` URL.
 
     Accepts ``journals/biodb/JoshiMKJIS25``,
-    ``https://dblp.org/rec/journals/biodb/JoshiMKJIS25``, and the same URL
-    with a ``.xml`` or ``.html`` suffix. A blank key raises
+    ``https://dblp.org/rec/journals/biodb/JoshiMKJIS25``,
+    ``https://api.dblp.org/v1/rec/journals/biodb/JoshiMKJIS25``, and the same
+    URLs with a ``.xml`` or ``.html`` suffix. A blank key raises
     :class:`bibliofabric.exceptions.ConfigurationError`.
     """
     key = value.strip().removesuffix(".xml").removesuffix(".html")
     if key.lower().startswith(("http://", "https://")):
         _, _, rest = key.partition("://")
-        key = rest.partition("/")[2].removeprefix("rec/").removesuffix(".html")
+        key = (
+            rest.partition("/")[2]
+            .removeprefix("v1/")
+            .removeprefix("rec/")
+            .removesuffix(".html")
+        )
     if not key:
         raise ConfigurationError("record key must not be empty.")
     return key
