@@ -380,6 +380,13 @@ def test_report_urls_match_the_allowlist(tmp_path: Path) -> None:
             r"(commit|blob|raw|tree)/(monitor-data|[0-9a-f]{40})(/[\w./-]*)?$"
         ),
     ]
+    index = (out / "index.md").read_text(encoding="utf-8")
+    # The baseline run has no comparison, so its row carries no compare.md link.
+    assert "[`nightly-20261218T030000Z`](" not in index
+    assert (
+        "[`nightly-20261219T030000Z`](https://github.com/utsmok/bibliofabric"
+        "/blob/monitor-data/runs/nightly-20261219T030000Z/compare/compare.md)" in index
+    )
     urls: list[str] = []
     for page in sorted(out.rglob("*.md")):
         text = page.read_text(encoding="utf-8")

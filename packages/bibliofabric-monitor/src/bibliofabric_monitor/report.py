@@ -937,7 +937,7 @@ def _history_section(
             if r.get("kind") == "targeted" and r.get("raw_outcome") == "reproduced"
         )
         run_cell = f"`{past.run_id}`"
-        if past.published:
+        if past.published and past.compare:
             run_cell = f"[`{past.run_id}`]({_data_url(data_repo, data_ref, f'runs/{past.run_id}/compare/compare.md', render=True)})"
         lines.append(
             f"| {started[:10]} {started[11:16]} | {run_cell} "
