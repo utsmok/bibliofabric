@@ -54,9 +54,11 @@ Commands:
   API's `min_interval`.
 - `compare RUN_A RUN_B [--out DIR]` joins two runs and writes
   `compare.json` and `compare.md`.
-- `report --runs-dir DIR --out docs/monitor` generates the browsable
-  Markdown report (overview, one page per API, glossary) from a run
-  store. Deployed with the docs on every nightly run.
+- `report --runs-dir DIR --out docs/monitor [--data-ref REF]` generates the
+  browsable Markdown report (overview, one page per API, glossary) from a
+  run store. Data links point at the `monitor-data` branch on GitHub;
+  pass `--data-ref` with a commit to pin them. Deployed with the docs on
+  every nightly run.
 - `guard --run-dir DIR` scans every file in a run directory, including
   decompressed gz bodies, for every credential value (and its
   URL-encoded and base64 variants) and for every contact address. The
@@ -80,6 +82,66 @@ Nightly runs are published to the orphan `monitor-data` branch:
 `runs/<run-id>/` holds the run directories, `runs/raw/` holds one
 shared body pool across runs, and `index.json` lists the runs. Raw
 bodies exist only for sources whose license allows excerpts (CC0).
+
+## Backlog
+
+Work on this list is not release-blocking. Pick from the top.
+
+### Probes to add
+
+One targeted probe each, no new credentials:
+
+- datacite: a junk DOI and an unresolvable prefix.
+- opencitations: an empty citation list for a well-formed DOI.
+- europepmc: an invalid external-id query shape.
+- openlibrary: an edition key with a trailing slash.
+- wikidata: a malformed entity id (P2 covers the size clamp).
+- dblp: a query with only stop words (zero hits).
+
+### Classifier gaps
+
+Places where the bare classifier returns something weaker than the
+contract deserves:
+
+- hkdir P6 answers 204 with no body; the count extractor cannot read
+  anything, so the row lands on the inconclusive side.
+- viaf P3 has documented_max 250 against a requested 10, so the clamp
+  path cannot fire; the row always reads honored.
+- dblp answers an anti-bot page with HTTP 202 and `text/html` (checked
+  2026-12-19), so every battery row reads transport errors, not the
+  gate. The `api.dblp.org` v1 endpoint needs a challenge-safe approach
+  before its battery means anything.
+- arxiv answers 500 on some burst patterns; every 5xx retry classifies
+  the row inconclusive, so the true rate is invisible.
+- crossref answers a deep-offset request with a cursor echo; the
+  next-link check can misread the echo as a clamp signal
+  (classify.py, the p4 next-link branch).
+- OAI_PMH resumption tokens and SRU startRecord use response-side
+  paging; the offset extractor covers only request-side offsets, so
+  those P4 rows read honored without checking.
+- A battery without its API key reads inconclusive across the board, for
+  example semanticscholar. The workflow forwards the secret names; the
+  repository needs the secrets set.
+
+### Alerts wanted
+
+The nightly gate fails only on the rules listed in the gate header.
+Worth adding as data lands:
+
+- a new contract break that repeats across two runs (NEW_CONTRACT_BREAK
+  is printed, not fatal, today).
+- a battery change repeated in the same direction twice.
+- an api_crash row or an API missing from a run (an API-wide crash
+  produces one api_crash row today; the gate does not see it).
+- an inconclusive jump: a probe inconclusive in the new run when it was
+  definite in the baseline.
+
+### Known recording gaps
+
+- The client leg records outcomes but not the requests the client sent,
+  so a silent client answer cannot be replayed from the run data.
+- Schema and help endpoints are not diffed; a new required field or a
+  renamed filter on an upstream API surfaces only as a client error.
 
 ## The battery: six uniform probes
 
