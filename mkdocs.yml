@@ -86,6 +86,7 @@ nav:
           - Awards: openalex/usage/awards.md
           - Locations: openalex/usage/locations.md
           - Links: openalex/usage/links.md
+          - OQL and OQO: openalex/usage/oql.md
           - Upstream quirks: openalex/upstream-quirks.md
           - API reference: openalex/reference.md
       - OpenAIRE:
@@ -124,6 +125,7 @@ nav:
           - Communities: zenodo/usage/communities.md
           - Vocabularies: zenodo/usage/vocabularies.md
           - OAI-PMH: zenodo/usage/oai.md
+          - Deposits: zenodo/usage/depositions.md
           - Upstream quirks: zenodo/upstream-quirks.md
           - API reference: zenodo/reference.md
       - DataCite:

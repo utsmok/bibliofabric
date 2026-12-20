@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Documented the features released in 0.23.0 to 0.25.0 that the docs did
+  not cover yet: OpenAlex OQL and OQO queries and translation, the
+  `has_content.pdf` filter, the rate-limit budget helpers, Zenodo
+  depositions and OAuth2 `client_credentials`, the JCT `/calculate` route,
+  typed DOAJ CSV rows, the DBLP `DBLP_APP` identifier, the ROR `Client-Id`
+  header, and the OpenCitations access token. The runnable examples ran
+  against the live APIs on 2026-12-20.
+
 ### Fixed
 
 - `bibliofabric.thoth`: a missing record now raises `NotFoundError`. The
