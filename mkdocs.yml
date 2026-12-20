@@ -422,6 +422,7 @@ nav:
       - Latest run: monitor/index.md
       - Glossary: monitor/glossary.md
       - Not covered: monitor/open-coverage.md
+      - Issue register: https://utsmok.github.io/metadata-issues/
   - Migrating: migration.md
   - Contributing:
       - Contributing guide: contributing.md

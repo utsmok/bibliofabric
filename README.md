@@ -115,6 +115,11 @@ the core library for anyone who builds a client for a source that isn't
 covered yet. If you come from `aireloom`, `aletheca`, or `stavrophora`, read
 the [migration guide](https://utsmok.github.io/bibliofabric/migration/).
 
+The [metadata issue register](https://utsmok.github.io/metadata-issues/)
+lists the problems in these APIs and their data in plain language, for
+readers who don't write code. The nightly contract monitor sets the status
+of each issue it covers.
+
 ## Contributing
 
 ```
