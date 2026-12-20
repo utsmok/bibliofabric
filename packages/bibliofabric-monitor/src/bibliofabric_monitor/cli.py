@@ -9,7 +9,11 @@ from pathlib import Path
 from bibliofabric_monitor.compare import write_comparison
 from bibliofabric_monitor.guard import SecretLeakError, scan_directory
 from bibliofabric_monitor.registry import discover, excluded_apis
-from bibliofabric_monitor.report import DEFAULT_DATA_BASE_URL, build_report
+from bibliofabric_monitor.report import (
+    DEFAULT_DATA_REF,
+    DEFAULT_DATA_REPO,
+    build_report,
+)
 from bibliofabric_monitor.runner import Runner
 from bibliofabric_monitor.transport import (
     DEFAULT_MAX_REQUESTS_PER_API,
@@ -94,7 +98,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     target = build_report(
         Path(args.runs_dir),
         Path(args.out),
-        raw_base_url=args.raw_base_url,
+        data_repo=args.data_repo,
+        data_ref=args.data_ref,
     )
     print(f"report written to {target}")
     return 0
@@ -156,9 +161,15 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--runs-dir", required=True, help="run store (runs/<id>/ dirs)")
     report.add_argument("--out", required=True, help="output directory (docs/monitor)")
     report.add_argument(
-        "--raw-base-url",
-        default=DEFAULT_DATA_BASE_URL,
-        help="base URL the raw body links point at",
+        "--data-repo",
+        default=DEFAULT_DATA_REPO,
+        help="GitHub owner/repo that hosts the monitor-data branch",
+    )
+    report.add_argument(
+        "--data-ref",
+        default=DEFAULT_DATA_REF,
+        help="branch name or commit the data links pin to; the docs deploy"
+        " passes the fetched monitor-data commit",
     )
 
     guard = sub.add_parser("guard", help="scan a run directory for secret values")

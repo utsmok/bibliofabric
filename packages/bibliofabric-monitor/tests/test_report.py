@@ -1,9 +1,20 @@
 """Tests for the Markdown report generator."""
 
 import json
+import re
+from datetime import UTC, datetime
 from pathlib import Path
 
-from bibliofabric_monitor.report import build_report, quirk_anchor
+from bibliofabric_monitor.report import (
+    CLIENT_OUTCOME_LABELS,
+    OUTCOME_LABELS,
+    STUCK_INCONCLUSIVE_RUNS,
+    VERDICT_LABELS,
+    VERDICT_TERMS,
+    _age_text,
+    build_report,
+    quirk_anchor,
+)
 
 
 def _write_run(
@@ -153,8 +164,9 @@ def test_build_report_writes_pages(tmp_path: Path) -> None:
     assert "gate-new" in index
     assert "Fixed upstream on [openalex `openalex.parent-works-subwork`]" in index
     assert "[openalex](api/openalex.md)" in index
-    assert "## What the battery probes test" in index
+    assert "## The battery probes" in index
     assert "## Downloads" in index
+    assert "Bad filter value (P1)" in index
     page = (out / "api" / "openalex.md").read_text(encoding="utf-8")
     assert "openalex.parent-works-subwork" in page
     assert "| Guarded |" in page
@@ -180,7 +192,7 @@ def test_status_sentence_reports_clean_run(tmp_path: Path) -> None:
     out = tmp_path / "docs" / "monitor"
     build_report(store / "runs", out)
     index = (out / "index.md").read_text(encoding="utf-8")
-    assert "**No bibliofabric regression in this run.**" in index
+    assert "Nothing needs action in this run." in index
 
 
 def test_excluded_apis_show_their_reason(tmp_path: Path) -> None:
@@ -202,7 +214,10 @@ def test_excluded_apis_show_their_reason(tmp_path: Path) -> None:
     out = tmp_path / "docs" / "monitor"
     build_report(store / "runs", out)
     index = (out / "index.md").read_text(encoding="utf-8")
-    assert "- core: no credential configured: CORE_API_KEY is missing" in index
+    assert (
+        "core is not in this run: no credential configured: CORE_API_KEY"
+        " is missing." in index
+    )
 
 
 def test_status_sentence_lists_findings(tmp_path: Path) -> None:
@@ -221,72 +236,191 @@ def test_status_sentence_lists_findings(tmp_path: Path) -> None:
     out = tmp_path / "docs" / "monitor"
     build_report(store / "runs", out)
     index = (out / "index.md").read_text(encoding="utf-8")
-    assert "**1 finding in this run.**" in index
+    assert "1 finding:" in index
     assert "Workaround harmful on [openalex `openalex.parent-works-subwork`]" in index
     assert "api/openalex.md#openalex.parent-works-subwork" in index
 
 
-def test_problems_sort_before_clean_apis(tmp_path: Path) -> None:
-    """An API with a problem row sorts before clean APIs, then by name."""
+def test_index_table_lists_apis_alphabetically_and_marks_silent(
+    tmp_path: Path,
+) -> None:
+    """One alphabetical table; silent loss is bold; no targeted probes reads n.a."""
     store = tmp_path / "store"
     docs = tmp_path / "docs"
     _write_run(
         store,
-        "gate-only-a",
-        started="2026-12-18T03:00:00+00:00",
-        outcome="inconclusive",
-        client_outcome="client_na",
+        "gate-only",
+        started="2026-12-18T04:00:00+00:00",
+        outcome="reproduced",
+        client_outcome="client_guarded",
         with_compare=True,
         verdict="CONFIRMED_QUIRK",
         sha=None,
-        api="arxiv",
-        probe="arxiv.clean-probe",
         battery=True,
     )
-    _write_run(
-        store,
-        "gate-only-b",
-        started="2026-12-18T04:00:00+00:00",
-        outcome="reproduced",
-        client_outcome="client_returned_correct",
-        with_compare=True,
-        verdict="WORKAROUND_HARM",
-        sha=None,
-        api="openalex",
-        probe="openalex.problem-probe",
-        battery=True,
-    )
-    # arxiv lives in the same latest run, with no problem verdict.
-    run_dir = store / "runs" / "gate-only-b"
+    # dblp sits in the same run with a silent battery row and no targeted rows.
+    run_dir = store / "runs" / "gate-only"
     rows = (run_dir / "results.jsonl").read_text(encoding="utf-8").rstrip("\n")
-    clean = {
-        "api": "arxiv",
-        "kind": "targeted",
-        "probe": "arxiv.clean-probe",
-        "raw_outcome": "reproduced",
-        "client_outcome": "client_guarded",
+    dblp_battery = {
+        "api": "dblp",
+        "kind": "battery",
+        "probe": "P1",
+        "raw_outcome": "silent",
+        "client_outcome": "client_returned_correct",
         "matched_expectations": True,
     }
     (run_dir / "results.jsonl").write_text(
-        rows + "\n" + json.dumps(clean) + "\n", encoding="utf-8"
+        rows + "\n" + json.dumps(dblp_battery) + "\n", encoding="utf-8"
     )
-    compare_path = run_dir / "compare" / "compare.json"
-    payload = json.loads(compare_path.read_text(encoding="utf-8"))
-    payload["targeted"].append(
-        {
-            "probe_id": "arxiv.clean-probe",
-            "api": "arxiv",
-            "verdict": "CONFIRMED_QUIRK",
-            "reason": "as documented",
-            "client_worse": False,
-        }
-    )
-    compare_path.write_text(json.dumps(payload), encoding="utf-8")
     out = docs / "monitor"
     build_report(store / "runs", out)
     index = (out / "index.md").read_text(encoding="utf-8")
     table = index.split("| API |", 1)[1].split("\n\n", 1)[0]
-    assert table.index("[openalex]") < table.index("[arxiv]")
+    assert table.index("[dblp]") < table.index("[openalex]")
+    dblp_row = next(line for line in table.splitlines() if "[dblp]" in line)
+    assert "**Silent data loss**" in dblp_row
+    assert "| n.a. |" in dblp_row
+    openalex_row = next(line for line in table.splitlines() if "[openalex]" in line)
+    assert "1 of 1" in openalex_row
+
+
+def test_defect_absent_verdict_has_its_own_label(tmp_path: Path) -> None:
+    """A defect that reproduced in neither run reads Defect absent."""
+    store = tmp_path / "store"
+    _write_run(
+        store,
+        "gate-only",
+        started="2026-12-18T03:00:00+00:00",
+        outcome="not_reproduced",
+        client_outcome="client_returned_correct",
+        with_compare=True,
+        verdict="INCONCLUSIVE",
+        sha=None,
+    )
+    run_json = store / "runs" / "gate-only" / "compare" / "compare.json"
+    payload = json.loads(run_json.read_text(encoding="utf-8"))
+    payload["targeted"][0]["reason"] = "defect_reproduced_in_neither_run"
+    run_json.write_text(json.dumps(payload), encoding="utf-8")
+    out = tmp_path / "docs" / "monitor"
+    build_report(store / "runs", out)
+    index = (out / "index.md").read_text(encoding="utf-8")
+    assert "[Defect absent](glossary.md#defect-absent)" in index
+    page = (out / "api" / "openalex.md").read_text(encoding="utf-8")
+    assert "Verdict versus previous run | Defect absent" in page
+    glossary = (out / "glossary.md").read_text(encoding="utf-8")
+    assert "### Defect absent" in glossary
+
+
+def test_every_printable_label_has_a_glossary_entry(tmp_path: Path) -> None:
+    """The tables, the legend and the glossary share one label set."""
+    store = tmp_path / "store"
+    _write_run(
+        store,
+        "gate-only",
+        started="2026-12-18T03:00:00+00:00",
+        outcome="reproduced",
+        client_outcome="client_guarded",
+        with_compare=True,
+        verdict="CONFIRMED_QUIRK",
+        sha=None,
+        battery=True,
+    )
+    out = tmp_path / "docs" / "monitor"
+    build_report(store / "runs", out)
+    glossary = (out / "glossary.md").read_text(encoding="utf-8")
+    labels = set(OUTCOME_LABELS.values())
+    labels |= set(CLIENT_OUTCOME_LABELS.values())
+    labels |= set(VERDICT_LABELS.values())
+    labels.add(VERDICT_TERMS["defect_absent"].label)
+    missing = sorted(label for label in labels if f"### {label}" not in glossary)
+    assert missing == []
+
+
+def test_report_urls_match_the_allowlist(tmp_path: Path) -> None:
+    """Every link the report emits points at the site, the docs, or GitHub."""
+    store = tmp_path / "store"
+    _write_run(
+        store,
+        "nightly-20261218T030000Z",
+        started="2026-12-18T03:00:00+00:00",
+        outcome="reproduced",
+        client_outcome="client_guarded",
+        with_compare=False,
+        sha=None,
+    )
+    _write_run(
+        store,
+        "nightly-20261219T030000Z",
+        started="2026-12-19T03:00:00+00:00",
+        outcome="reproduced",
+        client_outcome="client_guarded",
+        with_compare=True,
+        verdict="CONFIRMED_QUIRK",
+        sha="a" * 64,
+    )
+    pool = store / "runs" / "raw"
+    pool.mkdir(parents=True)
+    (pool / ("a" * 64 + ".gz")).write_bytes(b"gz")
+    docs = tmp_path / "docs"
+    quirks = docs / "openalex" / "upstream-quirks.md"
+    quirks.parent.mkdir(parents=True)
+    quirks.write_text(
+        "# OpenAlex quirks\n\n## Zero results for subwork filters\n\n"
+        "probe: openalex.parent-works-subwork\n",
+        encoding="utf-8",
+    )
+    out = docs / "monitor"
+    build_report(store / "runs", out)
+    allowed = [
+        re.compile(r"^api/[a-z0-9_]+\.md(#[A-Za-z0-9._-]+)?$"),
+        re.compile(r"^(\.\./)?(glossary|open-coverage)\.md(#[a-z0-9-]+)?$"),
+        re.compile(r"^\.\./\.\./[a-z0-9_]+/(upstream-quirks|index)\.md(#[a-z0-9-]+)?$"),
+        re.compile(
+            r"^https://github\.com/utsmok/bibliofabric/"
+            r"(commit|blob|raw|tree)/(monitor-data|[0-9a-f]{40})(/[\w./-]*)?$"
+        ),
+    ]
+    urls: list[str] = []
+    for page in sorted(out.rglob("*.md")):
+        text = page.read_text(encoding="utf-8")
+        assert "utsmok.github.io/bibliofabric/monitor-data" not in text
+        urls.extend(re.findall(r"\]\(([^)\s]+)\)", text))
+    assert urls, "the fixture must emit links"
+    unknown = [url for url in urls if not any(p.match(url) for p in allowed)]
+    assert unknown == []
+
+
+def test_age_text_rounds_to_human_units() -> None:
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
+    assert _age_text("2026-12-18T11:30:00+00:00", now) == "30 minutes ago"
+    assert _age_text("2026-12-18T09:00:00+00:00", now) == "3 hours ago"
+    assert _age_text("2026-12-15T12:00:00+00:00", now) == "3 days ago"
+    assert _age_text("not-a-date", now) == ""
+
+
+def test_stuck_inconclusive_probes_surface_after_enough_runs(
+    tmp_path: Path,
+) -> None:
+    """A probe inconclusive for STUCK_INCONCLUSIVE_RUNS runs needs attention."""
+    store = tmp_path / "store"
+    for i in range(STUCK_INCONCLUSIVE_RUNS):
+        _write_run(
+            store,
+            f"gate-{i}",
+            started=f"2026-12-1{i}T03:00:00+00:00",
+            outcome="inconclusive",
+            client_outcome="client_na",
+            with_compare=(i == STUCK_INCONCLUSIVE_RUNS - 1),
+            verdict="INCONCLUSIVE",
+            sha=None,
+            probe="arxiv.stuck-probe",
+            api="arxiv",
+        )
+    out = tmp_path / "docs" / "monitor"
+    build_report(store / "runs", out)
+    index = (out / "index.md").read_text(encoding="utf-8")
+    assert "1 probe of [arxiv](api/arxiv.md) has been inconclusive" in index
+    assert f"inconclusive for the last {STUCK_INCONCLUSIVE_RUNS} runs in a row" in index
 
 
 def test_display_names_come_from_mkdocs_nav(tmp_path: Path) -> None:
@@ -349,7 +483,7 @@ def test_quirk_anchor_and_body_link(tmp_path: Path) -> None:
         "(../../openalex/upstream-quirks.md#zero-results-for-subwork-filters)" in page
     )
     assert f"runs/raw/{'f' + '0' * 63}.gz" in page
-    assert "Earlier runs for this probe" in page
+    assert "Earlier runs for these probes" in page
 
 
 def test_quirk_anchor_missing_page_is_none(tmp_path: Path) -> None:
@@ -371,7 +505,7 @@ def test_inconclusive_is_neutral_not_failure(tmp_path: Path) -> None:
     out = tmp_path / "docs" / "monitor"
     build_report(store / "runs", out)
     index = (out / "index.md").read_text(encoding="utf-8")
-    assert "**No bibliofabric regression in this run.**" in index
+    assert "Nothing needs action in this run." in index
     section = (
         (out / "api" / "openalex.md")
         .read_text(encoding="utf-8")
