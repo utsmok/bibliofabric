@@ -1,5 +1,5 @@
 """bibliofabric.jct: Python interface for the cOAlition S Journal Checker
-Tool published transformative-agreement data."""
+Tool API and published transformative-agreement data."""
 
 from ._async.client import JctClient
 from ._async.resources import AgreementsResource, SheetsResource
@@ -12,6 +12,10 @@ from .models import (
     AgreementIndexEntry,
     AgreementSheet,
     AgreementSheetRow,
+    JctCalculateRequest,
+    JctCalculation,
+    JctLogEntry,
+    JctRouteResult,
 )
 from .sheet_csv import iter_index_rows, iter_sheet_rows
 
@@ -26,7 +30,11 @@ __all__ = [
     "iter_sheet_rows",
     "JCT_API_BASE_URL",
     "JCT_INDEX_URL",
+    "JctCalculateRequest",
+    "JctCalculation",
     "JctClient",
+    "JctLogEntry",
+    "JctRouteResult",
     "JctSettings",
     "JctSyncClient",
     "SheetsResource",

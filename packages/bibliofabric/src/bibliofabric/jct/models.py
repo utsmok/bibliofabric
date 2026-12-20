@@ -1,12 +1,14 @@
-"""Pydantic models for the JCT published data.
+"""Pydantic models for the JCT published data and ``/calculate`` API.
 
-Every field keeps the CSV cell as a verbatim string (empty cells stay
+The CSV models keep every cell as a verbatim string (empty cells stay
 ``""``), because journal-browser lands the sheet bytes and stores the
-row values before any normalization. Callers strip, parse dates and
-normalize ISSNs themselves.
+row values before any normalization. The ``/calculate`` models use
+``extra="allow"`` so callers can inspect or archive the full JSON payload.
 """
 
-from pydantic import BaseModel, Field
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class AgreementIndexEntry(BaseModel):
@@ -78,9 +80,60 @@ class AgreementIndex(BaseModel):
     rows: list[AgreementIndexEntry]
 
 
+class JctLogEntry(BaseModel):
+    """One structured rule evaluation log entry inside a route result."""
+
+    model_config = ConfigDict(extra="allow")
+
+    code: str = ""
+    parameters: dict[str, Any] = Field(default_factory=dict)
+
+
+class JctRouteResult(BaseModel):
+    """Compliance evaluation for one JCT route (``fully_oa``, ``ta``, ``self_archiving``, ``tj``)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    route: str = ""
+    compliant: str = ""
+    issn: list[str] = Field(default_factory=list)
+    ror: str | list[str] | None = None
+    funder: str | None = None
+    qualifications: list[dict[str, Any]] = Field(default_factory=list)
+    log: list[JctLogEntry] = Field(default_factory=list)
+
+
+class JctCalculateRequest(BaseModel):
+    """Echoed request metadata from ``/calculate``."""
+
+    model_config = ConfigDict(extra="allow")
+
+    started: int | None = None
+    ended: int | None = None
+    took: int | None = None
+    journal: list[dict[str, Any]] = Field(default_factory=list)
+    funder: list[dict[str, Any]] = Field(default_factory=list)
+    institution: list[dict[str, Any]] = Field(default_factory=list)
+    checks: list[str] = Field(default_factory=list)
+
+
+class JctCalculation(BaseModel):
+    """Response from ``GET https://api.journalcheckertool.org/calculate``."""
+
+    model_config = ConfigDict(extra="allow")
+
+    request: JctCalculateRequest | None = None
+    compliant: bool | None = None
+    results: list[JctRouteResult] = Field(default_factory=list)
+
+
 __all__ = [
     "AgreementIndex",
     "AgreementIndexEntry",
     "AgreementSheet",
     "AgreementSheetRow",
+    "JctCalculateRequest",
+    "JctCalculation",
+    "JctLogEntry",
+    "JctRouteResult",
 ]
