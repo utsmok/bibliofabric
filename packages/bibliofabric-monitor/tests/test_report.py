@@ -276,7 +276,7 @@ def test_index_table_lists_apis_alphabetically_and_marks_silent(
     table = index.split("| API |", 1)[1].split("\n\n", 1)[0]
     assert table.index("[dblp]") < table.index("[openalex]")
     dblp_row = next(line for line in table.splitlines() if "[dblp]" in line)
-    assert "**Silent data loss**" in dblp_row
+    assert "**Wrong answer, no error**" in dblp_row
     assert "| n.a. |" in dblp_row
     openalex_row = next(line for line in table.splitlines() if "[openalex]" in line)
     assert "1 of 1" in openalex_row

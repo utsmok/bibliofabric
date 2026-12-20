@@ -42,9 +42,9 @@ The API cut the page size and said so in the answer, through an echoed page size
 
 The probe answer carried the HTTP status that this API's spec records as stable known behavior, for example the 500 that lobidgnd answers for a missing id where other APIs answer 404. A different status shows up as an outcome change.
 
-### Silent data loss
+### Wrong answer, no error
 
-The API cut or dropped data without any signal in the answer, or the client returned fewer or wrong items than the API sent without saying so. The one bad outcome in both views: nothing in the answer marks it.
+The API answered with a result that differs from the request (fewer, extra, or other records, or missing values), and nothing in the answer says so.
 
 ### No quota headers
 
@@ -77,6 +77,10 @@ The client returned the data the API sent.
 ### Guarded
 
 The client raised a typed error before or instead of returning bad data.
+
+### Passed on unchanged
+
+The client returned the API's wrong answer without raising an error, so the defect reaches the calling code.
 
 ### Raised an error
 

@@ -107,11 +107,10 @@ OUTCOME_TERMS: dict[Any, Term] = {
         " different status shows up as an outcome change.",
     ),
     "silent": Term(
-        "Silent data loss",
-        "The API cut or dropped data without any signal in the answer, or"
-        " the client returned fewer or wrong items than the API sent without"
-        " saying so. The one bad outcome in both views: nothing in the"
-        " answer marks it.",
+        "Wrong answer, no error",
+        "The API answered with a result that differs from the request"
+        " (fewer, extra, or other records, or missing values), and nothing"
+        " in the answer says so.",
     ),
     "no_quota_signal": Term(
         "No quota headers", "The answer carried no quota headers. Descriptive only."
@@ -146,7 +145,11 @@ CLIENT_OUTCOME_TERMS: dict[str, Term] = {
         "Guarded",
         "The client raised a typed error before or instead of returning bad data.",
     ),
-    "client_returned_silent": Term("Silent data loss", ""),
+    "client_returned_silent": Term(
+        "Passed on unchanged",
+        "The client returned the API's wrong answer without raising an"
+        " error, so the defect reaches the calling code.",
+    ),
     "client_raised": Term(
         "Raised an error",
         "The client raised a typed error for an answer it could not use.",
@@ -829,9 +832,9 @@ def _index_page(
     lines += [
         "Each column is one bare battery request and the answer the API"
         " gave; the last column counts the documented quirks that"
-        " reproduced. **Silent data loss** is the one bare outcome that"
-        " hurts the client: the data is gone and nothing in the answer"
-        " marks it. Labels: [glossary](glossary.md).",
+        " reproduced. **Wrong answer, no error** is the one bare outcome"
+        " that hurts the client: the data is wrong and nothing in the"
+        " answer says so. Labels: [glossary](glossary.md).",
         "",
     ]
     header = (
