@@ -4,7 +4,7 @@ title: "Thoth"
 
 # Thoth
 
-`bibliofabric.thoth` is a Python client for the [Thoth Open Metadata](https://thoth.pub/) GraphQL API (`https://api.thoth.pub/graphql`), the open-metadata service for open-access books run by Thoth / Open Book Publishing. It searches works, books, and publishers, looks records up by DOI or Thoth UUID, and sends raw GraphQL queries. Every call returns typed Pydantic models, and the client ships as an async class plus a generated sync twin.
+`bibliofabric.thoth` is a Python client for the [Thoth Open Metadata](https://thoth.pub/) GraphQL API (`https://api.thoth.pub/graphql`), the open-metadata service for open-access books run by Open Book Publishing. It searches works, books, and publishers, looks records up by DOI or Thoth UUID, and sends raw GraphQL queries. Every call returns typed Pydantic models, and the client ships as an async class plus a generated sync twin.
 
 The API needs no credentials, and the client paces itself at two requests per second.
 
