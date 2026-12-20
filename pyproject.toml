@@ -63,7 +63,7 @@ known-first-party = ["bibliofabric", "bibliofabric_monitor"]  # explicit: script
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
-"packages/*/tests/**" = ["PLR2004"]  # literal HTTP statuses and counts are the point of the assertions
+"packages/*/tests/**" = ["PLR2004", "PLR0913"]  # literal counts are the point of assertions; run fixtures take many optional knobs
 
 [tool.pytest.ini_options]
 consider_namespace_packages = true

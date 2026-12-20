@@ -10,6 +10,8 @@ from pathlib import Path
 
 from bibliofabric_monitor.compare import (
     VERDICT_INCONCLUSIVE,
+    VERDICT_INTERMITTENT_FLIP,
+    VERDICT_NEW_CONTRACT_BREAK,
     VERDICT_RETIRED,
     VERDICT_WORKAROUND_HARM,
     compare_runs,
@@ -151,6 +153,38 @@ def test_intermittent_probe_return_switch_is_not_a_regression(tmp_path: Path) ->
     verdicts = {e["probe_id"]: e for e in compare_runs(run_a, run_b)["targeted"]}
     assert verdicts["x.flaky"]["client_worse"] is False
     assert verdicts["x.raises"]["client_worse"] is True
+
+
+def test_intermittent_defect_flip_is_not_a_contract_break(
+    tmp_path: Path,
+) -> None:
+    """A flipping intermittent defect reports the flip, not a new break."""
+    run_a = tmp_path / "a"
+    run_b = tmp_path / "b"
+    _write_run(
+        run_a,
+        [
+            _row(
+                "x",
+                "x.flaky",
+                kind="targeted",
+                intermittent=True,
+                raw_outcome="not_reproduced",
+            ),
+            _row("x", "x.stable", kind="targeted", raw_outcome="not_reproduced"),
+        ],
+    )
+    _write_run(
+        run_b,
+        [
+            _row("x", "x.flaky", kind="targeted", intermittent=True),
+            _row("x", "x.stable", kind="targeted"),
+        ],
+    )
+    verdicts = {e["probe_id"]: e for e in compare_runs(run_a, run_b)["targeted"]}
+    assert verdicts["x.flaky"]["verdict"] == VERDICT_INTERMITTENT_FLIP
+    # Without the intermittent mark the same flip is a contract break.
+    assert verdicts["x.stable"]["verdict"] == VERDICT_NEW_CONTRACT_BREAK
 
 
 def test_retired_api_reads_as_retired_not_workaround_harm(tmp_path: Path) -> None:

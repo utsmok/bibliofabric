@@ -19,7 +19,9 @@ Targeted probes join across runs on their stable ``probe_id``. Verdicts:
 to CLIENT_RETURNED_SILENT, CLIENT_RAISED, or CLIENT_ERROR_UNTYPED; and
 CLIENT_RAISED dropping to CLIENT_ERROR_UNTYPED. On a probe marked
 ``intermittent``, a switch between CLIENT_RETURNED_CORRECT and
-CLIENT_RETURNED_SILENT is not worse.
+CLIENT_RETURNED_SILENT is not worse, and a switch between reproduced and
+not reproduced is a flip the host is expected to make, not a verdict on
+the client.
 """
 
 import json
@@ -35,6 +37,7 @@ VERDICT_UPSTREAM_FIXED = "UPSTREAM_FIXED"
 VERDICT_WORKAROUND_HARM = "WORKAROUND_HARM"
 VERDICT_MITIGATION_REGRESSION = "MITIGATION_REGRESSION"
 VERDICT_NEW_CONTRACT_BREAK = "NEW_CONTRACT_BREAK"
+VERDICT_INTERMITTENT_FLIP = "INTERMITTENT_FLIP"
 VERDICT_RETIRED = "RETIRED"
 VERDICT_INCONCLUSIVE = "INCONCLUSIVE"
 VERDICT_SKIPPED = "SKIPPED"
@@ -301,6 +304,15 @@ def _verdict(
         worse = None
     elif not reproduced_a and not reproduced_b:
         verdict, reason = VERDICT_INCONCLUSIVE, "defect_reproduced_in_neither_run"
+    elif (
+        row_a.get("intermittent") or row_b.get("intermittent")
+    ) and reproduced_a != reproduced_b:
+        # The probe is marked intermittent, so the defect is expected to
+        # flip with the host; the switch is not an upstream change.
+        verdict, reason = (
+            VERDICT_INTERMITTENT_FLIP,
+            "intermittent defect flipped between the runs",
+        )
     elif reproduced_a and reproduced_b:
         if worse:
             verdict, reason = (

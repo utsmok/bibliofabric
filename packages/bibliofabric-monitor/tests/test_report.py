@@ -2,7 +2,6 @@
 
 import json
 import re
-from datetime import UTC, datetime
 from pathlib import Path
 
 from bibliofabric_monitor.report import (
@@ -11,7 +10,6 @@ from bibliofabric_monitor.report import (
     STUCK_INCONCLUSIVE_RUNS,
     VERDICT_LABELS,
     VERDICT_TERMS,
-    _age_text,
     build_report,
     quirk_anchor,
 )
@@ -31,6 +29,7 @@ def _write_run(
     probe: str = "openalex.parent-works-subwork",
     battery: bool = False,
     with_request: bool = True,
+    intermittent: bool = False,
 ) -> None:
     run_dir = store / "runs" / run_id
     run_dir.mkdir(parents=True)
@@ -53,6 +52,7 @@ def _write_run(
             "probe": probe,
             "raw_outcome": outcome,
             "reproduced": outcome == "reproduced",
+            "intermittent": intermittent,
             "client_outcome": client_outcome,
             "expected_client_outcome": "client_guarded",
             "matched_expectations": True,
@@ -397,15 +397,7 @@ def test_report_urls_match_the_allowlist(tmp_path: Path) -> None:
     assert unknown == []
 
 
-def test_age_text_rounds_to_human_units() -> None:
-    now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
-    assert _age_text("2026-12-18T11:30:00+00:00", now) == "30 minutes ago"
-    assert _age_text("2026-12-18T09:00:00+00:00", now) == "3 hours ago"
-    assert _age_text("2026-12-15T12:00:00+00:00", now) == "3 days ago"
-    assert _age_text("not-a-date", now) == ""
-
-
-def test_stuck_inconclusive_probes_surface_after_enough_runs(
+def test_stuck_inconclusive_probes_surface_as_one_grouped_finding(
     tmp_path: Path,
 ) -> None:
     """A probe inconclusive for STUCK_INCONCLUSIVE_RUNS runs needs attention."""
@@ -426,8 +418,69 @@ def test_stuck_inconclusive_probes_surface_after_enough_runs(
     out = tmp_path / "docs" / "monitor"
     build_report(store / "runs", out)
     index = (out / "index.md").read_text(encoding="utf-8")
-    assert "1 probe of [arxiv](api/arxiv.md) has been inconclusive" in index
-    assert f"inconclusive for the last {STUCK_INCONCLUSIVE_RUNS} runs in a row" in index
+    assert (
+        f"- 1 probe on 1 API has been inconclusive for the last"
+        f" {STUCK_INCONCLUSIVE_RUNS} runs in a row. Likely causes:" in index
+    )
+    assert "| [arxiv](api/arxiv.md) | 1 | - |" in index
+
+
+def test_stuck_inconclusive_table_names_a_known_cause(tmp_path: Path) -> None:
+    """A stuck probe with a documented cause gets that cause in the table."""
+    store = tmp_path / "store"
+    for i in range(STUCK_INCONCLUSIVE_RUNS):
+        _write_run(
+            store,
+            f"gate-{i}",
+            started=f"2026-12-1{i}T03:00:00+00:00",
+            outcome="inconclusive",
+            client_outcome="client_na",
+            with_compare=(i == STUCK_INCONCLUSIVE_RUNS - 1),
+            verdict="INCONCLUSIVE",
+            sha=None,
+            probe="hkdir.dynamic-columns",
+            api="hkdir",
+        )
+    out = tmp_path / "docs" / "monitor"
+    build_report(store / "runs", out)
+    index = (out / "index.md").read_text(encoding="utf-8")
+    assert (
+        "| [hkdir](api/hkdir.md) | 1 | answers 204 with no body,"
+        " so the count has nothing to read |" in index
+    )
+
+
+def test_intermittent_flip_is_not_a_contract_break(tmp_path: Path) -> None:
+    """A flipping intermittent defect reports a flip, never a new break."""
+    store = tmp_path / "store"
+    _write_run(
+        store,
+        "flip-old",
+        started="2026-12-18T03:00:00+00:00",
+        outcome="not_reproduced",
+        client_outcome="client_returned_correct",
+        with_compare=False,
+        sha=None,
+        intermittent=True,
+    )
+    _write_run(
+        store,
+        "flip-new",
+        started="2026-12-19T03:00:00+00:00",
+        outcome="reproduced",
+        client_outcome="client_returned_correct",
+        with_compare=True,
+        verdict="INTERMITTENT_FLIP",
+        sha=None,
+        intermittent=True,
+    )
+    out = tmp_path / "docs" / "monitor"
+    build_report(store / "runs", out)
+    index = (out / "index.md").read_text(encoding="utf-8")
+    assert "New contract break" not in index
+    api_page = (out / "api" / "openalex.md").read_text(encoding="utf-8")
+    assert "| Flips between runs |" in api_page
+    assert "| Reproduced in | 1 of the last 2 runs |" in api_page
 
 
 def test_display_names_come_from_mkdocs_nav(tmp_path: Path) -> None:

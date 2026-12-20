@@ -18,7 +18,6 @@ import shlex
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -26,6 +25,7 @@ from urllib.parse import urlencode
 from bibliofabric_monitor.compare import (
     VERDICT_CONFIRMED_QUIRK,
     VERDICT_INCONCLUSIVE,
+    VERDICT_INTERMITTENT_FLIP,
     VERDICT_MITIGATION_REGRESSION,
     VERDICT_NEW_CONTRACT_BREAK,
     VERDICT_RETIRED,
@@ -185,6 +185,13 @@ VERDICT_TERMS: dict[str, Term] = {
         "The documented defect reproduced in both runs. Normal for a"
         " documented quirk; the client is expected to guard it.",
     ),
+    VERDICT_INTERMITTENT_FLIP: Term(
+        "Flips between runs",
+        "The probe is marked intermittent: the defect is expected to appear"
+        " on some upstream answers and not others, so a switch between"
+        " reproduced and absent is not a change. The API page reports how"
+        " often the defect reproduced.",
+    ),
     VERDICT_RETIRED: Term("API retired", ""),
     VERDICT_INCONCLUSIVE: Term("Inconclusive", ""),
     VERDICT_SKIPPED: Term("Skipped", ""),
@@ -218,6 +225,7 @@ VERDICT_ORDER = [
     VERDICT_NEW_CONTRACT_BREAK,
     VERDICT_UPSTREAM_FIXED,
     VERDICT_CONFIRMED_QUIRK,
+    VERDICT_INTERMITTENT_FLIP,
     VERDICT_RETIRED,
     VERDICT_INCONCLUSIVE,
     VERDICT_SKIPPED,
@@ -228,6 +236,27 @@ _PROBLEM_VERDICTS = {
     VERDICT_WORKAROUND_HARM,
     VERDICT_MITIGATION_REGRESSION,
     VERDICT_NEW_CONTRACT_BREAK,
+}
+
+#: How many recent runs the reproduced rate on an intermittent probe covers.
+_REPRODUCED_WINDOW = 8
+
+#: Likely causes for probes that stay inconclusive, from the package
+#: README's "Classifier gaps" list. Keep the two lists in step.
+_STUCK_CAUSES: dict[str, str] = {
+    "arxiv.max-results-zero": (
+        "answers a burst of server errors, so the retries end inconclusive"
+    ),
+    "dblp.unknown-param-ignored": "answers an anti-bot page instead of the API",
+    "hkdir.dynamic-columns": (
+        "answers 204 with no body, so the count has nothing to read"
+    ),
+    "semanticscholar.bulk-token-repeat": (
+        "runs without an API key, so the probes cannot get clean answers"
+    ),
+    "semanticscholar.citations-window-10000": (
+        "runs without an API key, so the probes cannot get clean answers"
+    ),
 }
 
 
@@ -606,20 +635,20 @@ def _api_problems(run: RunData, api: str) -> list[str]:
     return problems
 
 
-def _age_text(started_utc: str, now: datetime) -> str:
-    """The run age as "3 hours ago", or "" when the stamp is unreadable."""
-    try:
-        started = datetime.fromisoformat(started_utc)
-    except ValueError:
-        return ""
-    if started.tzinfo is None:
-        started = started.replace(tzinfo=UTC)
-    seconds = max(0, int((now - started).total_seconds()))
-    if seconds < 90 * 60:
-        return f"{max(1, round(seconds / 60))} minutes ago"
-    if seconds < 36 * 3600:
-        return f"{round(seconds / 3600)} hours ago"
-    return f"{round(seconds / 86400)} days ago"
+def _stuck_cause(
+    row_by_probe: Mapping[tuple[str, str], dict[str, Any]],
+    api: str,
+    probe: str,
+) -> str:
+    """A plain-words cause for a stuck inconclusive probe, or "-"."""
+    known = _STUCK_CAUSES.get(probe)
+    if known:
+        return known
+    row = row_by_probe.get((api, probe)) or {}
+    details = row.get("details") or {}
+    if details.get("exception") == "TimeoutError":
+        return "the probe times out"
+    return "-"
 
 
 def _stuck_inconclusive(
@@ -709,18 +738,28 @@ def _findings(
             f" {_label((change.get('a') or {}).get('client_outcome'))} became"
             f" {_label((change.get('b') or {}).get('client_outcome'))}."
         )
-    for api, probes in _stuck_inconclusive(run, history):
-        name = display_names.get(api, api)
-        count = len(probes)
-        probe_word = "probe" if count == 1 else "probes"
-        streak = max(s for _, s in probes)
-        probes_text = ", ".join(sorted(p for p, _ in probes))
-        verb = "has been" if count == 1 else "have been"
+    stuck = _stuck_inconclusive(run, history)
+    if stuck:
+        total = sum(len(probes) for _, probes in stuck)
+        streak = max(s for _, probes in stuck for _, s in probes)
+        api_word = "API" if len(stuck) == 1 else "APIs"
+        probe_word = "probe" if total == 1 else "probes"
+        verb = "has" if total == 1 else "have"
+        row_by_probe = {
+            (str(r.get("api")), str(r.get("probe"))): r
+            for r in run.results
+            if r.get("kind") == "targeted"
+        }
+        table = ["| API | Probes | Likely cause |", "|---|---|---|"]
+        for api, probes in stuck:
+            name = display_names.get(api, api)
+            causes = {_stuck_cause(row_by_probe, api, probe) for probe, _ in probes}
+            cause = " and ".join(sorted(c for c in causes if c != "-"))
+            table.append(f"| [{name}](api/{api}.md) | {len(probes)} | {cause or '-'} |")
         findings.append(
-            f"{count} {probe_word} of [{name}](api/{api}.md) {verb}"
-            f" inconclusive for the last {streak} runs in a row"
-            f" ({probes_text}); the probe, the classifier, or a missing"
-            " credential needs a look."
+            f"- {total} {probe_word} on {len(stuck)} {api_word} {verb} been"
+            f" inconclusive for the last {streak} runs in a row. Likely"
+            " causes:\n\n" + "\n".join(table)
         )
     excluded = run.meta.get("excluded") or []
     if isinstance(excluded, Mapping):
@@ -745,12 +784,10 @@ def _index_page(
     lines = ["---", "hide:", "  - toc", "---", "", "# Contract monitor report", ""]
     started = str(meta["started_utc"])
     ended = meta.get("ended_utc")
-    age = _age_text(started, datetime.now(UTC))
     finished = f", finished {str(ended)[:16].replace('T', ' ')} UTC" if ended else ""
-    age_text = f" ({age})" if age else ""
     lines += [
         f"Latest run `{run.run_id}`, started {started[:16].replace('T', ' ')}"
-        f" UTC{finished}{age_text}."
+        f" UTC{finished}."
         "",
         f"bibliofabric {meta.get('bibliofabric_version')} at commit"
         f" {_commit_link(meta)}, monitor {meta.get('monitor_version')}."
@@ -765,7 +802,13 @@ def _index_page(
     lines += ["## Needs attention", ""]
     if findings:
         lines += [f"{len(findings)} finding{'' if len(findings) == 1 else 's'}:", ""]
-        lines += [f"- {finding}" for finding in findings]
+        for finding in findings:
+            # A finding with newlines is a block (the stuck-probes table)
+            # and goes out verbatim; a one-line finding becomes a bullet.
+            if "\n" in finding:
+                lines += finding.splitlines()
+            else:
+                lines.append(f"- {finding}")
     else:
         lines += [
             "Nothing needs action in this run. Inconclusive cells in the"
@@ -1023,6 +1066,25 @@ def _expected_defect(spec: ApiSpec | None, probe_id: str | None) -> str | None:
     return None
 
 
+def _reproduced_rate(history: list[RunData], api: str, probe_id: str) -> str:
+    """How often an intermittent defect reproduced, over recent runs."""
+    definite = [
+        row
+        for past in reversed(history)
+        for row in past.results
+        if (
+            row.get("api") == api
+            and row.get("probe") == probe_id
+            and row.get("kind") == "targeted"
+            and row.get("raw_outcome") in ("reproduced", "not_reproduced")
+        )
+    ][:_REPRODUCED_WINDOW]
+    reproduced = sum(1 for row in definite if row.get("raw_outcome") == "reproduced")
+    if len(definite) <= 1:
+        return f"{reproduced} of {len(definite)} run"
+    return f"{reproduced} of the last {len(definite)} runs"
+
+
 def _api_page(
     run: RunData,
     api: str,
@@ -1127,6 +1189,8 @@ def _api_page(
             ),
             ("Verdict versus previous run", verdict_cell),
         ]
+        if row.get("intermittent"):
+            facts.append(("Reproduced in", _reproduced_rate(history, api, probe_id)))
         if quirk_link:
             facts.append(("Documented quirk", quirk_link))
         lines += ["| | |", "|---|---|"]
