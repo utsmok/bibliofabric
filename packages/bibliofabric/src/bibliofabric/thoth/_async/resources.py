@@ -128,7 +128,12 @@ class _BaseWorksResource:
         return int(value) if isinstance(value, int) else 0
 
     async def get_by_doi(self, doi: str) -> ThothWork:
-        """Fetch one work/book by DOI; raises ``NotFoundError`` when missing."""
+        """Fetch one work/book by DOI.
+
+        The live API reports a missing DOI as a GraphQL error, which
+        raises ``APIError``; a null answer without errors raises
+        ``NotFoundError``.
+        """
         canonical = _normalize_doi(doi)
         if not canonical:
             raise ConfigurationError("doi must be a non-empty string.")
