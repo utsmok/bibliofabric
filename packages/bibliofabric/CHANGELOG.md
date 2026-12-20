@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Documented the `bibliofabric.thoth` and `bibliofabric.oaforward` clients
+  (quick start, upstream quirks, and API reference pages) and added both to
+  the client tables, the roadmap roster, and the site navigation. Both
+  pages' examples ran against the live APIs on 2026-12-20.
+
 ## [0.25.0] - 2026-12-20
 
 ### Added
@@ -14,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `bibliofabric.oaforward`: added client for the public OA Forward Registry
   of Open Publishing Agreements CSV (`OaForwardClient` /
   `OaForwardSyncClient`, `OaForwardAgreement`, `OaForwardRegistry`,
-  `iter_registry_rows`). OA Switchboard is intentionally skipped. (BF-13)
+  `iter_registry_rows`). The client does not cover the OA Switchboard
+  registry. (BF-13)
 - `bibliofabric.thoth`: added GraphQL client for Thoth Open Metadata
   (`ThothClient` / `ThothSyncClient`, `works`, `books`, `publishers`, and
   raw `graphql()`), with typed models for works, imprints, publishers,
@@ -93,9 +101,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   journal CSV rows into typed Pydantic models including
   `subscribe_to_open`, `mirror_journal`, `open_journals_collective`, and
   `last_full_review_date` while keeping `iter_journal_csv` unchanged.
-- `RateLimitInfo` and `RateLimitStatus` gained `total_remaining_usd`,
-  `total_credits_remaining`, `remaining_calls(endpoint="list")`,
-  `can_afford(calls, endpoint="list")`, and `summary()` helpers.
+- Added `total_remaining_usd`, `total_credits_remaining`,
+  `remaining_calls(endpoint="list")`, `can_afford(calls, endpoint="list")`,
+  and `summary()` to `RateLimitInfo` and `RateLimitStatus`.
   `RateLimitInfo` and `PerSecondLimits` are now exported from
   `bibliofabric.openalex`.
 - `BaseApiSettings.max_retry_timeout` caps total elapsed retry time

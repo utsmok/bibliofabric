@@ -75,7 +75,7 @@ returns the 302.
 `Location` header and no body, for both metadata and landing-page requests.
 
 The full format matrix comes from one DOI of each
-agency. The table of the DOI Foundation page differs for RIS, which mEDRA
+agency. The DOI Foundation table differs for RIS, which mEDRA
 serves, and for RDF XML and Turtle, which DataCite does not serve.
 bibliofabric.doi follows these answers in `AGENCY_SUPPORT`.
 

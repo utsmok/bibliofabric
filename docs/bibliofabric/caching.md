@@ -86,8 +86,8 @@ instance.
 
 ## Freshness, `Vary`, and revalidation
 
-How long an entry stays fresh is determined from the response's HTTP freshness
-headers and bounded by the `cache_ttl` setting in seconds (RFC 9111):
+The response's HTTP freshness headers decide how long an entry stays fresh,
+and the `cache_ttl` setting in seconds caps that lifetime (RFC 9111):
 
 1. `Cache-Control: no-cache` stores the entry with `expires_at = stored_at`, so
    every subsequent lookup revalidates when validators exist (or refetches when
@@ -138,7 +138,7 @@ example, drops the ROR client to one day).
 Existing `SqliteCache` databases created before `Vary` support are migrated
 in place on open by adding the `vary` column with default `'[]'`.
 
-A fresh entry is returned without a request. The freshness window is fixed:
+A fresh entry is served without a request. The freshness window is fixed:
 it starts when the entry is stored and does not restart on reads, so an
 entry read many times still goes stale at `expires_at`. When an
 entry is stale and the stored response carries an `ETag` or a
