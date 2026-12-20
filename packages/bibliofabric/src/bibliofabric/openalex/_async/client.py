@@ -5,10 +5,12 @@ keyless-401 explanation, the daily-budget 429 veto, and the quota header
 gate. ``scripts/unasync.py`` generates the sync twin ``OpenAlexSyncClient``
 from this module."""
 
+import json as json_module
 import logging
 from collections.abc import Mapping
 from functools import cached_property
 from typing import Any, ClassVar
+from urllib.parse import quote
 
 import httpx
 from pydantic import BaseModel
@@ -291,6 +293,86 @@ class OpenAlexClient(BaseApiClient):
             request=response.request,
             response=response,
         )
+
+    async def query_oql(
+        self,
+        oql: str,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Execute an OpenAlex Query Language (OQL) query via ``POST /``.
+
+        Args:
+            oql: Plain-English OQL statement (e.g. ``"get works from 2020"``).
+            page: Optional 1-based page number.
+            page_size: Optional ``per_page`` limit.
+            params: Additional query parameters.
+
+        Returns:
+            Raw JSON response object containing ``meta``, ``results``, and
+            ``group_by`` (``meta.x_query`` carries all three query forms).
+        """
+        cleaned = oql.strip()
+        if not cleaned:
+            raise ConfigurationError("oql must be a non-empty query string.")
+        query_params: dict[str, Any] = dict(params or {})
+        if page is not None:
+            query_params["page"] = page
+        if page_size is not None:
+            query_params["per_page"] = page_size
+        response = await self.request(
+            "POST",
+            "/",
+            params=query_params or None,
+            json={"oql": cleaned},
+        )
+        body = self._parse_body(response)
+        return body if isinstance(body, dict) else {"raw": body}
+
+    async def query_oqo(
+        self,
+        oqo: Mapping[str, Any],
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Execute an OpenAlex Query Object (OQO) query via ``POST /``."""
+        if not oqo:
+            raise ConfigurationError("oqo must be a non-empty mapping.")
+        query_params: dict[str, Any] = dict(params or {})
+        if page is not None:
+            query_params["page"] = page
+        if page_size is not None:
+            query_params["per_page"] = page_size
+        response = await self.request(
+            "POST",
+            "/",
+            params=query_params or None,
+            json={"oqo": dict(oqo)},
+        )
+        body = self._parse_body(response)
+        return body if isinstance(body, dict) else {"raw": body}
+
+    async def translate_oql(self, oql: str) -> dict[str, Any]:
+        """Validate and translate an OQL query via ``GET /query/oql/{query}``."""
+        cleaned = oql.strip()
+        if not cleaned:
+            raise ConfigurationError("oql must be a non-empty query string.")
+        response = await self.request("GET", f"/query/oql/{quote(cleaned, safe='')}")
+        body = self._parse_body(response)
+        return body if isinstance(body, dict) else {"raw": body}
+
+    async def translate_oqo(self, oqo: Mapping[str, Any]) -> dict[str, Any]:
+        """Validate and translate an OQO query via ``GET /query/oqo/{json}``."""
+        if not oqo:
+            raise ConfigurationError("oqo must be a non-empty mapping.")
+        encoded = quote(json_module.dumps(dict(oqo), separators=(",", ":")), safe="")
+        response = await self.request("GET", f"/query/oqo/{encoded}")
+        body = self._parse_body(response)
+        return body if isinstance(body, dict) else {"raw": body}
 
     # --- entity resources -----------------------------------------------
 

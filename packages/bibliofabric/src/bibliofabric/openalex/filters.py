@@ -99,6 +99,8 @@ class WorksFilters(BaseModel):
     has_orcid: bool | None = None
     has_abstract: bool | None = None
     has_fulltext: bool | None = None
+    has_content_pdf: bool | None = Field(None, alias="has_content.pdf")
+    has_content_grobid_xml: bool | None = Field(None, alias="has_content.grobid_xml")
     has_references: bool | None = None
     has_oa_accepted_or_published_version: bool | None = Field(
         None, alias="has_oa_accepted_or_published_version"

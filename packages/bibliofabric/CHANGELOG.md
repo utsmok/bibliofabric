@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `bibliofabric.oaforward`: added client for the public OA Forward Registry
+  of Open Publishing Agreements CSV (`OaForwardClient` /
+  `OaForwardSyncClient`, `OaForwardAgreement`, `OaForwardRegistry`,
+  `iter_registry_rows`). OA Switchboard is intentionally skipped. (BF-13)
+- `bibliofabric.thoth`: added GraphQL client for Thoth Open Metadata
+  (`ThothClient` / `ThothSyncClient`, `works`, `books`, `publishers`, and
+  raw `graphql()`), with typed models for works, imprints, publishers,
+  publications, and contributions. (OSNL-10)
+- `bibliofabric.openalex`: added `query_oql()`, `query_oqo()`,
+  `translate_oql()`, and `translate_oqo()` methods on `OpenAlexClient`
+  (plus sync twins) and typed `has_content_pdf` (`has_content.pdf`) and
+  `has_content_grobid_xml` (`has_content.grobid_xml`) filters on
+  `WorksFilters`. (BF-23)
+
 ## [0.24.0] - 2026-12-20
 
 ### Added
