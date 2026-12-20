@@ -79,7 +79,7 @@ The output is the same as the async script. When to use which client is covered 
 | `client.communities` | `ZenodoCommunity` | `get`, `search`, `iterate`, `collect`, `first`, `count`; `batch_get` is disabled | `records()` searches the records of one community, `subcommunities()` lists its children |
 | `client.vocabularies` | `ZenodoVocabulary` | `search(name)`, `iterate(name)`, `collect(name)`, `first(name)`, `count(name)`, `get(name, id)` | the four large vocabularies route to their top-level paths automatically |
 | `client.oai` | OAI-PMH answer models | None of the common methods | `identify()`, `list_metadata_formats()`, `list_sets()`, `list_identifiers()`, `list_records()`, `get_record()`, `iterate_records()`, `iterate_identifiers()` |
-| `client.depositions` | `ZenodoDeposition` | None of the common methods | `list()`, `get()`, `create()`, `update()`, `upload_file()`, `delete()`, `edit()`, `discard()`, `new_version()`, `publish()`; every route needs a token or OAuth2 credentials |
+| `client.depositions` | `ZenodoDeposition` | None of the common methods | `list()`, `get()`, `create()`, `update()`, `upload_file()`, `delete_file()`, `delete()`, `edit()`, `discard()`, `new_version()`, `publish()`; every route needs a token or OAuth2 credentials |
 
 `search()`, `iterate()`, `collect()`, `first()`, and `count()` on records and community records accept `all_versions=True` and the query helpers from `bibliofabric.zenodo.filters`. Paging is page-based, with a cap of 10,000 results per search; the details are in [paging](../guide/paging.md) and [search](../guide/search.md).
 

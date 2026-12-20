@@ -110,6 +110,17 @@ class DepositionsSyncResource:
         """Delete an unpublished draft deposition."""
         self._client.request("DELETE", self._deposition_path(deposition_id))
 
+    def delete_file(self, deposition_id: str | int, file_id: str) -> None:
+        """Delete one file from a draft deposition.
+
+        A new version draft starts with the previous version's files; delete
+        the ones the new version drops before publishing it.
+        """
+        self._client.request(
+            "DELETE",
+            f"{self._deposition_path(deposition_id)}/files/{quote(file_id, safe='')}",
+        )
+
     def upload_file(
         self,
         deposition_id: str | int,

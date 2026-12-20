@@ -115,6 +115,17 @@ class DepositionsResource:
         """Delete an unpublished draft deposition."""
         await self._client.request("DELETE", self._deposition_path(deposition_id))
 
+    async def delete_file(self, deposition_id: str | int, file_id: str) -> None:
+        """Delete one file from a draft deposition.
+
+        A new version draft starts with the previous version's files; delete
+        the ones the new version drops before publishing it.
+        """
+        await self._client.request(
+            "DELETE",
+            f"{self._deposition_path(deposition_id)}/files/{quote(file_id, safe='')}",
+        )
+
     async def upload_file(
         self,
         deposition_id: str | int,

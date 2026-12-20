@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-20
+
+### Added
+
+- `bibliofabric.zenodo`: `depositions.delete_file(deposition_id, file_id)`
+  deletes one file from a draft. A new version draft starts with the files
+  of the previous version, so a monthly upload uses it to drop the files
+  the new version no longer has.
+
 ## [0.25.1] - 2026-12-20
 
 ### Added

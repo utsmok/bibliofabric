@@ -115,6 +115,15 @@ async def test_new_version_follows_latest_draft(httpx_mock, settings):
     assert reqs[1].url.path == "/api/deposit/depositions/12346"
 
 
+async def test_delete_file_targets_the_draft_file(httpx_mock, settings):
+    httpx_mock.add_response(method="DELETE", status_code=204)
+    async with ZenodoClient(settings=settings, api_token="tok") as client:
+        await client.depositions.delete_file(12346, "f1e2-d3")
+    req = httpx_mock.get_requests()[0]
+    assert req.method == "DELETE"
+    assert req.url.path == "/api/deposit/depositions/12346/files/f1e2-d3"
+
+
 async def test_new_version_errors_when_latest_draft_missing(httpx_mock, settings):
     httpx_mock.add_response(method="POST", json={**DRAFT, "links": {}})
     async with ZenodoClient(settings=settings, api_token="tok") as client:

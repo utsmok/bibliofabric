@@ -39,6 +39,7 @@ When both a token and OAuth credentials are present, the client prefers the toke
 | `create(metadata=...)` | creates a draft, optionally with an initial metadata block |
 | `update(deposition_id, metadata)` | replaces the metadata block of a draft |
 | `upload_file(deposition_id, file, filename=, bucket_url=)` | uploads one file into the draft's bucket |
+| `delete_file(deposition_id, file_id)` | deletes one file from a draft |
 | `delete(deposition_id)` | deletes an unpublished draft |
 | `edit(deposition_id)` / `discard(deposition_id)` | unlocks a published deposition for metadata edits, or throws the edits away |
 | `new_version(deposition_id)` | opens a new-version draft from a published deposition |
@@ -77,7 +78,7 @@ file = await client.depositions.upload_file(dep_id, Path("/data/notes.csv"))
 file = await client.depositions.upload_file(dep_id, b"col\n1\n", filename="notes.csv")
 ```
 
-Zenodo versions a record by deposing again, not by editing in place. `new_version()` opens a draft that starts as a copy of the published record; upload or delete files on it, then publish it. By default the method follows Zenodo's `links.latest_draft` redirect and returns the new draft, so its `id` and `links.bucket` are ready to use; pass `follow_latest_draft=False` to keep the parent deposition answer. `edit()` and `discard()` change metadata of a published deposition without a new version: `edit()` unlocks it, `update()` replaces the metadata block, and `publish()` locks it again.
+Zenodo versions a record by publishing a new version, not by editing in place. `new_version()` opens a draft that starts with the files of the published record; upload the new files, remove the old ones with `delete_file()`, then publish the draft. By default the method follows Zenodo's `links.latest_draft` redirect and returns the new draft, so its `id` and `links.bucket` are ready to use; pass `follow_latest_draft=False` to keep the parent deposition answer. `edit()` and `discard()` change metadata of a published deposition without a new version: `edit()` unlocks it, `update()` replaces the metadata block, and `publish()` locks it again.
 
 ## Where to go next
 
