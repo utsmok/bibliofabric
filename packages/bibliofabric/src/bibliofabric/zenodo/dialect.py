@@ -10,6 +10,9 @@ from bibliofabric.paging import QueryDialect
 #: Base URL of the Zenodo REST API.
 ZENODO_API_BASE_URL = "https://zenodo.org/api"
 
+#: Path of the Zenodo OAuth2 token endpoint on the repository origin.
+ZENODO_OAUTH_TOKEN_PATH = "/oauth/token"
+
 #: OAI-PMH endpoint path below the repository host. ``ZenodoClient.oai``
 #: joins it onto the origin of the client's ``base_url``, so the default
 #: REST base ``https://zenodo.org/api`` yields ``https://zenodo.org/oai2d``
@@ -148,6 +151,7 @@ __all__ = [
     "ZENODO_OAI_BASE_URL",
     "ZENODO_OAI_ERROR_STATUS",
     "ZENODO_OAI_PATH",
+    "ZENODO_OAUTH_TOKEN_PATH",
     "ZENODO_SEARCH_RATE_CLASS",
     "ZENODO_SEARCH_REQUESTS_PER_SECOND",
     "dialect_for",

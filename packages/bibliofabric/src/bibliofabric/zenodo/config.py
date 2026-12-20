@@ -4,7 +4,7 @@ Loaded from environment variables prefixed with ``ZENODO_`` and a
 ``.env`` file in the working directory.
 """
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
@@ -15,6 +15,9 @@ from .dialect import ZENODO_SEARCH_RATE_CLASS, ZENODO_SEARCH_REQUESTS_PER_SECOND
 #: without a token (about 2.2 per second). The default stays below it.
 DEFAULT_MAX_REQUESTS_PER_SECOND = 2.0
 DEFAULT_MAX_CONCURRENCY = 5
+
+#: Default OAuth2 scope for unattended ``client_credentials`` depositions.
+DEFAULT_OAUTH_SCOPE = "deposit:write deposit:actions"
 
 
 def _default_rate_limits() -> dict[str, float | None]:
@@ -33,6 +36,11 @@ class ZenodoSettings(BaseApiSettings):
     routes, which allow 30 requests per minute without a token. Public
     reads need no credentials. Zenodo rejects requests without a
     ``User-Agent`` header; the client always sends one.
+
+    Authentication supports either a personal ``api_token``
+    (``ZENODO_API_TOKEN``) or confidential OAuth2 ``client_credentials``
+    (``ZENODO_OAUTH_CLIENT_ID`` + ``ZENODO_OAUTH_CLIENT_SECRET`` + optional
+    ``ZENODO_OAUTH_SCOPE``).
     """
 
     model_config = SettingsConfigDict(
@@ -48,11 +56,23 @@ class ZenodoSettings(BaseApiSettings):
     max_concurrency: int = Field(default=DEFAULT_MAX_CONCURRENCY, gt=0)
     rate_limits: dict[str, float | None] = Field(default_factory=_default_rate_limits)
     api_token: str | None = Field(default=None, repr=False)
-    """Optional Zenodo access token.
+    """Optional Zenodo personal access token (``ZENODO_API_TOKEN``)."""
 
-    Sent as ``Authorization: Bearer``; lifts the page size cap from 25 to
-    the documented 100 and grants access to private record reads. Public
-    reads work without it.
-    """
+    oauth_client_id: str | None = Field(default=None, repr=False)
+    """Optional Zenodo OAuth2 client id (``ZENODO_OAUTH_CLIENT_ID``)."""
+
+    oauth_client_secret: SecretStr | None = Field(default=None, repr=False)
+    """Optional Zenodo OAuth2 client secret (``ZENODO_OAUTH_CLIENT_SECRET``)."""
+
+    oauth_scope: str | None = Field(default=DEFAULT_OAUTH_SCOPE)
+    """OAuth2 scope requested for ``client_credentials`` (``ZENODO_OAUTH_SCOPE``)."""
 
     uniform_pace_clears_rate_limits = True
+
+
+__all__ = [
+    "DEFAULT_MAX_CONCURRENCY",
+    "DEFAULT_MAX_REQUESTS_PER_SECOND",
+    "DEFAULT_OAUTH_SCOPE",
+    "ZenodoSettings",
+]

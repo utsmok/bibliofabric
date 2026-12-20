@@ -10,6 +10,7 @@ from .community import (
     ZenodoCommunityType,
     ZenodoDeletionStatus,
 )
+from .deposition import ZenodoDeposition, ZenodoDepositionFile
 from .record import (
     ZenodoCommunityRef,
     ZenodoContributor,
@@ -41,6 +42,8 @@ __all__ = [
     "ZenodoCreator",
     "ZenodoDate",
     "ZenodoDeletionStatus",
+    "ZenodoDeposition",
+    "ZenodoDepositionFile",
     "ZenodoFile",
     "ZenodoFileEntry",
     "ZenodoFiles",
