@@ -1,6 +1,7 @@
 """Constructor shortcuts of ``OpenCitationsClient``."""
 
 import pytest
+from pydantic import SecretStr
 
 from bibliofabric.opencitations import OpenCitationsClient, OpenCitationsSettings
 
@@ -65,3 +66,29 @@ async def test_mailto_shortcut_overrides_the_settings_value(httpx_mock):
 async def test_no_mailto_keeps_the_user_agent_plain(kwargs):
     async with OpenCitationsClient(settings=settings(), **kwargs) as client:
         assert "mailto:" not in client.settings.effective_user_agent()
+
+
+async def test_access_token_sends_redacted_authorization_header(httpx_mock):
+    httpx_mock.add_response(json=count_rows(0))
+    async with OpenCitationsClient(
+        settings=settings(access_token=SecretStr("tok-from-settings"))
+    ) as client:
+        await client.index.citation_count("doi:10.1108/jd-12-2013-0166")
+        assert "authorization" in client._redacted_headers
+    assert httpx_mock.get_requests()[0].headers["authorization"] == "tok-from-settings"
+
+    httpx_mock.add_response(json=count_rows(0))
+    async with OpenCitationsClient(
+        settings=settings(access_token=SecretStr("tok-from-settings")),
+        access_token="tok-override",
+    ) as client:
+        await client.index.citation_count("doi:10.1108/jd-12-2013-0166")
+    assert httpx_mock.get_requests()[1].headers["authorization"] == "tok-override"
+
+    httpx_mock.add_response(json=count_rows(0))
+    async with OpenCitationsClient(
+        settings=settings(access_token=SecretStr("tok-from-settings")),
+        access_token="",
+    ) as client:
+        await client.index.citation_count("doi:10.1108/jd-12-2013-0166")
+    assert "authorization" not in httpx_mock.get_requests()[2].headers
