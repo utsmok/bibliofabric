@@ -15,7 +15,7 @@ For an unknown DOI or an unknown Thoth UUID, the API answers HTTP 200 with `"dat
   "locations": [{"line": 1, "column": 21}], "path": ["workByDoi"]}]}
 ```
 
-The client raises `APIError` for that answer, with the error list in the message. The typed lookup methods also handle the null field without errors (they raise `NotFoundError` there), but no live case produced it, so code that catches `NotFoundError` for a missing Thoth record will not run against the live API.
+The client maps that error to `NotFoundError`, the same exception a null field without errors raises, so a missing Thoth record is always a `NotFoundError`. Other GraphQL errors, such as syntax errors in a raw `graphql()` call, still raise `APIError`.
 
 ## Many works carry no DOI
 

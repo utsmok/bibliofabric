@@ -7,12 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### Fixed
 
-- Documented the `bibliofabric.thoth` and `bibliofabric.oaforward` clients
-  (quick start, upstream quirks, and API reference pages) and added both to
-  the client tables, the roadmap roster, and the site navigation. Both
-  pages' examples ran against the live APIs on 2026-12-20.
+- `bibliofabric.thoth`: a missing record now raises `NotFoundError`. The
+  live API answers the GraphQL error `No record was found` for an unknown
+  DOI or UUID; `_gql` maps it to `NotFoundError` instead of raising
+  `APIError`, so a missing Thoth record is always a `NotFoundError`.
 
 ## [0.25.0] - 2026-12-20
 

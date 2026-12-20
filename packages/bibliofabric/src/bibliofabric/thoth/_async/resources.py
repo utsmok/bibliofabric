@@ -58,6 +58,17 @@ async def _gql(
         )
     errors = body.get("errors")
     if errors:
+        for error in errors:
+            message = (
+                str(error.get("message", "")) if isinstance(error, dict) else str(error)
+            )
+            if "no record was found" in message.lower():
+                raise NotFoundError(
+                    f"Thoth record not found: {message}",
+                    body=body,
+                    request=response.request,
+                    response=response,
+                )
         raise APIError(
             f"Thoth GraphQL error: {errors}",
             body=body,
@@ -130,9 +141,10 @@ class _BaseWorksResource:
     async def get_by_doi(self, doi: str) -> ThothWork:
         """Fetch one work/book by DOI.
 
-        The live API reports a missing DOI as a GraphQL error, which
-        raises ``APIError``; a null answer without errors raises
-        ``NotFoundError``.
+        A missing DOI raises ``NotFoundError``: the live API answers the
+        GraphQL error ``No record was found`` for an unknown DOI, and the
+        client maps it to ``NotFoundError``; a null answer without errors
+        does the same.
         """
         canonical = _normalize_doi(doi)
         if not canonical:

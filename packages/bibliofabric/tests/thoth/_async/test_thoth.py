@@ -69,6 +69,26 @@ async def test_get_by_doi_normalizes_and_raises_not_found(httpx_mock):
     )
 
 
+async def test_missing_record_graphql_error_raises_not_found(httpx_mock):
+    error_body = {
+        "data": None,
+        "errors": [
+            {
+                "message": "No record was found for the given ID.",
+                "locations": [{"line": 1, "column": 21}],
+                "path": ["workByDoi"],
+            }
+        ],
+    }
+    httpx_mock.add_response(method="POST", json=error_body)
+    httpx_mock.add_response(method="POST", json=error_body)
+    async with ThothClient(settings=_settings()) as client:
+        with pytest.raises(NotFoundError):
+            await client.works.get_by_doi("10.9999/missing")
+        with pytest.raises(NotFoundError):
+            await client.works.get("00000000-0000-0000-0000-000000000000")
+
+
 async def test_publishers_and_graphql_errors(httpx_mock):
     httpx_mock.add_response(
         method="POST", json={"data": {"publishers": [SAMPLE_PUBLISHER]}}
