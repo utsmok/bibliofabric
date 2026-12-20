@@ -127,7 +127,17 @@ from bibliofabric.doaj import iter_journal_csv_rows
 rows = 0
 for row in iter_journal_csv_rows("/tmp/doaj_journals.csv"):
     if row.subscribe_to_open:
-        print(row.title, "|", row.issn, "|", row.eissn, "|", row.license, "|", row.last_full_review_date)
+        print(
+            row.title,
+            "|",
+            row.issn,
+            "|",
+            row.eissn,
+            "|",
+            row.license,
+            "|",
+            row.last_full_review_date,
+        )
         break
 ```
 

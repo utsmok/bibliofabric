@@ -51,7 +51,10 @@ print(list(translation["oql_render_v2"]))
 `query_oqo()` runs the JSON object, either one you wrote or one the server produced. A statement's OQO lives at `meta.x_query.oqo` of its answer, and running it returns the same corpus:
 
 ```python
-oqo = {"get_rows": "works", "filter_rows": [{"column_id": "publication_year", "value": 2020}]}
+oqo = {
+    "get_rows": "works",
+    "filter_rows": [{"column_id": "publication_year", "value": 2020}],
+}
 answer = await client.query_oqo(oqo, page_size=2)
 print(answer["meta"]["count"], len(answer["results"]))
 ```
