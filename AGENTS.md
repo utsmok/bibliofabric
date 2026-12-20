@@ -72,7 +72,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Fifty-seven clients ship in the package:
+Fifty-nine clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -133,6 +133,8 @@ Fifty-seven clients ship in the package:
 |`nssd`|`Nssd`|`NSSD_`|NSSD, National Social Sciences Database (ncpssd.cn)|
 |`yiigle`|`Yiigle`|`YIIGLE_`|Yiigle, Chinese Medical Journals (yiigle.com)|
 |`wanfang`|`Wanfang`|`WANFANG_`|Wanfang Data open API|
+|`oaforward`|`OaForward`|`OAFORWARD_`|OA Forward Registry of Open Publishing Agreements|
+|`thoth`|`Thoth`|`THOTH_`|Thoth Open Metadata|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.

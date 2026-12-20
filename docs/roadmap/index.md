@@ -4,7 +4,7 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the fifty-seven clients built in
+`bibliofabric` is one distribution. The core and the fifty-nine clients built in
 Wave 1, Wave 2, and the follow-up batches ship together as subpackages named
 after their sources; the wave clients merged into the distribution in 0.9.0.
 This roadmap keeps the wave names as history.
@@ -31,8 +31,9 @@ Layer 2: Modular Single-Source Client Libraries
                   CORE, RAiD, NSF Award Search, Mir@bel, MeSH, Lobid-GND,
                   Identifiers.org, HK-dir, Signposting, JUFO, PubMed,
                   re3data, VIAF, NASA ADS, BASE, Open Library, OpenAPC, JCT
-         Follow-up (built, six clients): Open Textbook Library, iCite,
-                  DOAB, OAPEN Library, OpenStax, PubTator 3
+         Follow-up (built, eight clients): Open Textbook Library, iCite,
+                  DOAB, OAPEN Library, OpenStax, PubTator 3,
+                  Thoth, OA Forward Registry
          Chinese regional sources (built, three clients): NSSD, Yiigle,
                   Wanfang Data
                               ▲
@@ -229,11 +230,10 @@ needs an API key, and no live check ran without one. `bibliofabric.osfpreprints`
 covers OSF API v2: preprint search, filters, records, files, citations,
 versions, contributors, and subjects, and the preprint provider network with
 its licenses, citation styles, taxonomies, and sub-routes.
-`bibliofabric.ukrigtr` covers the UKRI Gateway to Research GTR-2 API:
-project, person, organisation, and fund search and records, per-entity
-sub-routes, the merged outcomes stream with typed outcome resources, and the
-configs and examples metadata routes; `client.v3` covers the GTR-3 awards,
-persons, organisations, and outcomes routes. `bibliofabric.core` covers the CORE
+`bibliofabric.ukrigtr` covers the UKRI Gateway to Research GTR-3 API:
+award, person, organisation, and outcome search and records, award outcomes,
+and dataset metadata, under `client.v3`; the retired GTR-2 modules were
+removed in 0.24.0. `bibliofabric.core` covers the CORE
 API v3: works, outputs, journals, and data providers, with the shared GET and
 POST search routes, aggregates, per-record stats, full text downloads,
 discovery, and recommendations; no live check ran. `bibliofabric.raid` covers
@@ -359,7 +359,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the fifty-seven clients with their
+- [Client roster](wave-1-libraries.md): the fifty-nine clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.

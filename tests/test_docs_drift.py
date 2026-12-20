@@ -92,7 +92,7 @@ NON_CLIENT_SECTION_DIRS = {
     "Reference checking": "references",
 }
 
-CLIENT_COUNT = 57
+CLIENT_COUNT = 59
 _MODULE_ROW = re.compile(
     r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z0-9]+)`"
 )

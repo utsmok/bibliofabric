@@ -221,6 +221,8 @@ typed filters instead.
 | `nssd` | `client.works.search(...)` | `query=` keyword, which the client codes into NSSD search fields |
 | `yiigle` | `client.works.search(...)`, plus `client.works.facets(query)` | `query=` keyword |
 | `wanfang` | `client.works.search(...)` | `query=` keyword, required, Wanfang PQ syntax |
+| `oaforward` | No free-text search | The registry is one CSV file; `client.agreements.list()` reads it whole |
+| `thoth` | `client.works.search(...)`, `client.books.search(...)`, `client.publishers.search(...)` | `filter=` keyword, sent as the GraphQL `filter` variable |
 
 A resource not listed for search, such as `crossref.types` or
 `orcid.person`, raises `ConfigurationError` when you pass a query, as shown

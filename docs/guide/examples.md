@@ -7,7 +7,8 @@ title: "Example scripts"
 Every client ships runnable scripts under
 `packages/bibliofabric/examples/<client>/`. Each script is a short,
 complete program that prints what it does, so that you can read a workflow and
-run it in one command.
+run it in one command. Thoth and the OA Forward Registry have no scripts yet;
+their pages show the calls instead.
 
 ## Run a script
 

@@ -4,12 +4,13 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships fifty-seven clients, one subpackage per source. The first
-three were separate packages until 0.9.0; the other fifty-four were built in
+`bibliofabric` ships fifty-nine clients, one subpackage per source. The first
+three were separate packages until 0.9.0; the other fifty-six were built in
 Wave 1 (eleven clients), Wave 2 (thirty-three clients), a follow-up wave of
-six (Open Textbook Library, iCite, DOAB, OAPEN Library, OpenStax, and
-PubTator 3), three Chinese regional sources (NSSD, Yiigle, and Wanfang),
-and one ontology service (OLS), and ship for the first time. Each client
+eight (Open Textbook Library, iCite, DOAB, OAPEN Library, OpenStax,
+PubTator 3, Thoth, and the OA Forward Registry), three Chinese regional
+sources (NSSD, Yiigle, and Wanfang), and one ontology service (OLS), and
+ship for the first time. Each client
 covers every public read
 endpoint of its upstream API and models every field the API returns.
 Write endpoints are out of scope for all
@@ -48,7 +49,7 @@ leaves out.
 | Software Heritage | `bibliofabric.softwareheritage` | Origins, visits, snapshots, the revision and directory graph, contents, vault and save request reads, provenance, and origin metadata | [Web API docs](https://archive.softwareheritage.org/api/1/) |
 | Open Policy Finder | `bibliofabric.openpolicyfinder` | Funder, funder group, publisher, policy, journal, and OpenDOAR repository records, plus the CSV id directory; every route needs an API key, and no live check ran | [API docs](https://openpolicyfinder.jisc.ac.uk/help/developers) |
 | OSF Preprints | `bibliofabric.osfpreprints` | Preprint search, records, files, citations, versions, contributors, and subjects, and the provider network with its licenses, citation styles, subjects, and taxonomies | [API docs](https://developer.osf.io/) |
-| Gateway to Research | `bibliofabric.ukrigtr` | Project, person, organisation, and fund search and records, per-entity sub-routes, the merged outcomes stream with typed outcome resources, and the configs and examples routes | [API docs](https://gtr.ukri.org/resources/api.html) |
+| Gateway to Research | `bibliofabric.ukrigtr` | GTR-3 award, person, organisation, and outcome search and records, award outcomes, and dataset metadata under `client.v3` (the retired GTR-2 modules were removed in 0.24.0) | [OpenAPI document](https://gtr.ukri.org/openapi.yaml) |
 | CORE | `bibliofabric.core` | Works, outputs, journals, and data providers with the GET and POST search routes, aggregates, per-record stats, discovery, recommendations, and full text downloads; no live check ran | [API docs](https://api.core.ac.uk/docs/v3) |
 | RAiD | `bibliofabric.raid` | RAiD search with cursor paging and the `updatedSince`/`createdSince` sync windows, lookups by handle, prefix listings, and the service point directory | [API docs](https://docs.api.raid.org/) |
 | NSF Award Search | `bibliofabric.nsfawards` | Award search with filters, award records by id and their project outcomes, facet buckets, the v2 lookup vocabularies, and the fiscal-year export files | [Award API](https://resources.research.gov/common/webapi/awardapisearch-v1.htm) |
@@ -77,6 +78,8 @@ leaves out.
 | NSSD | `bibliofabric.nssd` | Chinese social sciences and humanities articles: keyless POST search with field-coded search expressions, abstracts, keywords, and subject terms | [NSSD](https://www.ncpssd.cn/) |
 | Yiigle | `bibliofabric.yiigle` | Chinese Medical Association journals: faceted search, article metadata, DOIs, and citation counts; full text needs a subscription | [Yiigle](https://www.yiigle.com/) |
 | Wanfang | `bibliofabric.wanfang` | Wanfang Data journal articles, theses, and conference papers: mandatory PQ search, document details, citation counts, and funding, with the id batch in `Id:(a OR b)` groups of 50 | [Wanfang Data open platform](https://ai.wfdata.com/) |
+| OA Forward | `bibliofabric.oaforward` | The OA Forward Registry of Open Publishing Agreements: the public CSV export read as typed rows, with raw bytes and downloads | [Registry of Open Publishing Agreements](https://oaforward.org/portfolio/registry-of-open-publishing-agreements/) |
+| Thoth | `bibliofabric.thoth` | Thoth Open Metadata for open-access books: work, book, and publisher queries over GraphQL, DOI and UUID lookups, and raw GraphQL | [Thoth](https://thoth.pub/) |
 
 ## Naming
 
@@ -148,3 +151,5 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [NSSD](../nssd/index.md): [upstream quirks](../nssd/upstream-quirks.md), [API reference](../nssd/reference.md)
 - [Yiigle](../yiigle/index.md): [upstream quirks](../yiigle/upstream-quirks.md), [API reference](../yiigle/reference.md)
 - [Wanfang](../wanfang/index.md): [upstream quirks](../wanfang/upstream-quirks.md), [API reference](../wanfang/reference.md)
+- [OA Forward](../oaforward/index.md): [upstream quirks](../oaforward/upstream-quirks.md), [API reference](../oaforward/reference.md)
+- [Thoth](../thoth/index.md): [upstream quirks](../thoth/upstream-quirks.md), [API reference](../thoth/reference.md)

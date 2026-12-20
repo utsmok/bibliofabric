@@ -386,6 +386,14 @@ nav:
           - Quick start: wanfang/index.md
           - Upstream quirks: wanfang/upstream-quirks.md
           - API reference: wanfang/reference.md
+      - OA Forward:
+          - Quick start: oaforward/index.md
+          - Upstream quirks: oaforward/upstream-quirks.md
+          - API reference: oaforward/reference.md
+      - Thoth:
+          - Quick start: thoth/index.md
+          - Upstream quirks: thoth/upstream-quirks.md
+          - API reference: thoth/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

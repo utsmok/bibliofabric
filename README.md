@@ -1,6 +1,6 @@
 # bibliofabric
 
-`bibliofabric` is one Python package with fifty-seven clients for scholarly
+`bibliofabric` is one Python package with fifty-nine clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -89,6 +89,8 @@ that holds it, and the client's quick start says what the key changes.
 | [NSSD](https://utsmok.github.io/bibliofabric/nssd/) | `bibliofabric.nssd` | Chinese social sciences and humanities articles with coded search expressions, abstracts, keywords, and subject terms | none |
 | [Yiigle](https://utsmok.github.io/bibliofabric/yiigle/) | `bibliofabric.yiigle` | Chinese Medical Association journals: search with facets, article metadata, DOIs, and citation counts | none, subscription for full text |
 | [Wanfang](https://utsmok.github.io/bibliofabric/wanfang/) | `bibliofabric.wanfang` | Wanfang Data journal articles, theses, and conference papers: PQ search, document details, citation counts, and funding | key required, `WANFANG_API_KEY` |
+| [OA Forward](https://utsmok.github.io/bibliofabric/oaforward/) | `bibliofabric.oaforward` | the Registry of Open Publishing Agreements: typed rows of the public CSV export, raw bytes, and downloads | none |
+| [Thoth](https://utsmok.github.io/bibliofabric/thoth/) | `bibliofabric.thoth` | open-access book metadata: work, book, and publisher searches, DOI and UUID lookups, and raw GraphQL queries | none |
 
 ## What every client does the same way
 
