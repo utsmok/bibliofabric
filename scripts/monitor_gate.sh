@@ -50,7 +50,7 @@ die() {
 	exit 2
 }
 
-command -v uv >/dev/null 2>&1 || skip "uv is not installed"
+command -v uv >/dev/null 2>&1 || die "uv is not on PATH ($PATH)"
 command -v jq >/dev/null 2>&1 || die "jq is required"
 
 CHECKOUT="$REPO_DIR"
