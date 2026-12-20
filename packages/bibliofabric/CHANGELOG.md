@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-20
+
+### Fixed
+
+- re3data: a `Repository` whose `endDate` wraps the date in a child element,
+  such as `<r3d:offline>2024-02-29</r3d:offline>`, validates and reads the
+  child's date. `r3d100011249` failed before.
+
 ## [0.26.0] - 2026-12-20
 
 ### Added

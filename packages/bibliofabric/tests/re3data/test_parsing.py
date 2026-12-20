@@ -129,6 +129,11 @@ class TestRepositoryParsing:
         assert repository.start_date is None
         assert repository.end_date is None
 
+    def test_end_date_inside_an_offline_element_parses(self):
+        # r3d100011249 serves <r3d:endDate><r3d:offline>2024-02-29</r3d:offline></r3d:endDate>.
+        repository = Repository.model_validate({"endDate": {"offline": "2024-02-29"}})
+        assert repository.end_date == date(2024, 2, 29)
+
     def test_minimal_body_validates(self):
         repository = Repository.model_validate(
             parse_repository(ElementTree.fromstring(MINIMAL_XML))

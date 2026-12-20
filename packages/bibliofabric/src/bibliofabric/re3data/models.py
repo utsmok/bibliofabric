@@ -57,8 +57,13 @@ def _blank_date(value: object) -> object:
     """Turn blank, ``None``, or partial dates into ``None``.
 
     The API serves bare years and year-month values on some records (for
-    example ``1987``); only full ``YYYY-MM-DD`` strings parse as dates.
+    example ``1987``); only full ``YYYY-MM-DD`` strings parse as dates. Some
+    records wrap the date in one child element
+    (``<r3d:endDate><r3d:offline>2024-02-29</r3d:offline></r3d:endDate>``);
+    the child's text is the date.
     """
+    if isinstance(value, dict) and len(value) == 1:
+        value = next(iter(value.values()))
     if isinstance(value, str) and not _FULL_DATE.fullmatch(value):
         return None
     if value in (None, ""):
