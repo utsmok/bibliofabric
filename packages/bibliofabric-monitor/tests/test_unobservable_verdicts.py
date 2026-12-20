@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import pytest
 
 from bibliofabric_monitor.classify import RawRecord, classify_raw
 from bibliofabric_monitor.redact import REDACTED
@@ -308,7 +309,10 @@ def test_user_agent_with_mailto_adds_contact() -> None:
     assert "mailto person@example.org" in agent
 
 
-def test_load_credentials_reads_monitor_mailto(tmp_path: Path) -> None:
+def test_load_credentials_reads_monitor_mailto(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("MONITOR_MAILTO", raising=False)
     env = tmp_path / ".env"
     env.write_text(
         "MONITOR_MAILTO=person@example.org\nOTHER=secret\n", encoding="utf-8"

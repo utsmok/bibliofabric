@@ -119,9 +119,9 @@ contract deserves:
 - OAI_PMH resumption tokens and SRU startRecord use response-side
   paging; the offset extractor covers only request-side offsets, so
   those P4 rows read honored without checking.
-- A battery without its API key reads inconclusive across the board, for
-  example semanticscholar. The workflow forwards the secret names; the
-  repository needs the secrets set.
+- A battery whose API key is missing or refused reads inconclusive
+  across the board. semanticscholar answered 403 to every request on
+  2026-12-20 with the key from `.env` set, so that key needs replacing.
 
 ### Alerts wanted
 

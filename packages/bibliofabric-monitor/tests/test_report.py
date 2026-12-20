@@ -30,6 +30,7 @@ def _write_run(
     battery: bool = False,
     with_request: bool = True,
     intermittent: bool = False,
+    status: int = 200,
 ) -> None:
     run_dir = store / "runs" / run_id
     run_dir.mkdir(parents=True)
@@ -56,7 +57,7 @@ def _write_run(
             "client_outcome": client_outcome,
             "expected_client_outcome": "client_guarded",
             "matched_expectations": True,
-            "details": {"attempt_0": {"status": 200}},
+            "details": {"attempt_0": {"status": status}},
             "description": "Zero results for a subwork filter.",
             "item_ids": ["IT-001"],
         }
@@ -444,6 +445,34 @@ def test_stuck_inconclusive_table_names_a_known_cause(tmp_path: Path) -> None:
     assert (
         "| [hkdir](api/hkdir.md) | 1 | answers 204 with no body,"
         " so the count has nothing to read |" in index
+    )
+
+
+def test_stuck_inconclusive_table_derives_the_cause_from_the_status(
+    tmp_path: Path,
+) -> None:
+    """A stuck probe refused with 403 reads as a key problem, not Unknown."""
+    store = tmp_path / "store"
+    for i in range(STUCK_INCONCLUSIVE_RUNS):
+        _write_run(
+            store,
+            f"gate-{i}",
+            started=f"2026-12-1{i}T03:00:00+00:00",
+            outcome="inconclusive",
+            client_outcome="client_na",
+            with_compare=(i == STUCK_INCONCLUSIVE_RUNS - 1),
+            verdict="INCONCLUSIVE",
+            sha=None,
+            probe="semanticscholar.bulk-token-repeat",
+            api="semanticscholar",
+            status=403,
+        )
+    out = tmp_path / "docs" / "monitor"
+    build_report(store / "runs", out)
+    index = (out / "index.md").read_text(encoding="utf-8")
+    assert (
+        "| [semanticscholar](api/semanticscholar.md) | 1 | answers 403,"
+        " so the API key is missing or not accepted |" in index
     )
 
 

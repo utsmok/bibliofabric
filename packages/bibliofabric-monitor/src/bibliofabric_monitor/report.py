@@ -18,6 +18,7 @@ import shlex
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -250,12 +251,6 @@ _STUCK_CAUSES: dict[str, str] = {
     "dblp.unknown-param-ignored": "answers an anti-bot page instead of the API",
     "hkdir.dynamic-columns": (
         "answers 204 with no body, so the count has nothing to read"
-    ),
-    "semanticscholar.bulk-token-repeat": (
-        "runs without an API key, so the probes cannot get clean answers"
-    ),
-    "semanticscholar.citations-window-10000": (
-        "runs without an API key, so the probes cannot get clean answers"
     ),
 }
 
@@ -648,6 +643,16 @@ def _stuck_cause(
     details = row.get("details") or {}
     if details.get("exception") == "TimeoutError":
         return "the probe times out"
+    attempt = details.get("attempt_0") or {}
+    status = details.get("status_code") or attempt.get("status")
+    if status in (401, 403):
+        return f"answers {status}, so the API key is missing or not accepted"
+    if isinstance(status, int) and status >= HTTPStatus.INTERNAL_SERVER_ERROR:
+        return f"answers server errors ({status})"
+    if isinstance(status, int) and status >= HTTPStatus.BAD_REQUEST:
+        return f"answers {status} to the probe request"
+    if str(attempt.get("problem", "")).startswith("transport_error"):
+        return "the connection fails"
     return "-"
 
 
@@ -754,9 +759,7 @@ def _findings(
         probe_word = "probe" if total == 1 else "probes"
         verb = "has" if total == 1 else "have"
         row_by_probe = {
-            (str(r.get("api")), str(r.get("probe"))): r
-            for r in run.results
-            if r.get("kind") == "targeted"
+            (str(r.get("api")), str(r.get("probe"))): r for r in run.results
         }
         table = ["| API | Probes | Likely cause |", "|---|---|---|"]
         for api, probes in stuck:
