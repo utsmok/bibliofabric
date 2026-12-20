@@ -193,7 +193,7 @@ typed filters instead.
 | `softwareheritage` | `client.origins.search(...)` | `query=` keyword |
 | `openpolicyfinder` | No free-text search | `client.policies.search(...)` takes typed filters only |
 | `osfpreprints` | No free-text search | `client.preprints.search(...)` takes typed filters only |
-| `ukrigtr` | `client.projects.search(...)` and the other list resources | `query=` keyword |
+| `ukrigtr` | `client.v3.awards.search(...)` and the other v3 list resources | `query=` keyword |
 | `core` | `client.works.search(...)` and the other list resources | `query=` keyword |
 | `raid` | `client.raids.search(...)` | `query=` keyword |
 | `nsfawards` | `client.awards.search(...)` | `query=` keyword |

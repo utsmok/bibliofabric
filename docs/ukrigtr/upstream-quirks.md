@@ -8,7 +8,7 @@ Observed behavior of the live Gateway to Research APIs that their documentation 
 
 ## GTR-2 retirement
 
-UKRI retired the GTR-2 API in December 2026. Every request to `https://gtr.ukri.org/gtr/api/` now answers HTTP 410 with `{"status": 410, "message": "This Gateway to Research API has been retired and replaced by the new Gateway to Research API.", "documentation": "https://gtr.ukri.org/find-research-and-innovation/getting-started-with-the-gtr-api"}` (verified 2026-12-18 on `/projects`, `/projects/{id}`, and `/persons`). The client maps every 410 from a GTR-2 route to `RetiredApiError`, whose message names `client.v3` as the replacement. The GTR-2 sections below describe the behavior before the retirement and stay for reference; the GTR-2 removal from the client is a separate decision.
+UKRI retired the GTR-2 API in December 2026. Every request to `https://gtr.ukri.org/gtr/api/` now answers HTTP 410 with `{"status": 410, "message": "This Gateway to Research API has been retired and replaced by the new Gateway to Research API.", "documentation": "https://gtr.ukri.org/find-research-and-innovation/getting-started-with-the-gtr-api"}` (verified 2026-12-18 on `/projects`, `/projects/{id}`, and `/persons`). The GTR-2 resource modules were deleted in `0.24.0`; `client.v3` is the sole UKRI surface. The GTR-2 sections below stay for historical reference.
 
 ## Paging
 

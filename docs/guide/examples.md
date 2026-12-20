@@ -262,9 +262,7 @@ this page.
 
 | Script | What it prints | Credentials |
 |---|---|---|
-| `quickstart.py` | A project search, one project's grant reference, fund value, and people | None |
 | `v3_quickstart.py` | A GTR-3 award search, one award detail, its outcomes, and the dataset refresh date | None |
-| `project_outcomes.py` | One publication with its index size, the project it links back to, that project's publication count, and a page of the merged outcomes stream | None |
 
 ## CORE
 

@@ -1,11 +1,9 @@
 # Examples
 
-Plain scripts against the live Gateway to Research API. The API needs no
+Plain scripts against the live Gateway to Research GTR-3 API. The API needs no
 credentials. Run them from the repository root:
 
 ```bash
-uv run python packages/bibliofabric/examples/ukrigtr/quickstart.py
-uv run python packages/bibliofabric/examples/ukrigtr/project_outcomes.py
 uv run python packages/bibliofabric/examples/ukrigtr/v3_quickstart.py
 ```
 

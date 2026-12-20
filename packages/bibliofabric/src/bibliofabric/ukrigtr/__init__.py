@@ -1,12 +1,6 @@
-"""bibliofabric.ukrigtr: Python interface for the UKRI Gateway to Research API."""
+"""bibliofabric.ukrigtr: Python interface for the UKRI Gateway to Research GTR-3 API."""
 
-from ._async.client import UkriGtrClient
-from ._async.configs import ConfigsResource
-from ._async.funds import FundsResource
-from ._async.organisations import OrganisationsResource
-from ._async.outcomes import OutcomesResource, OutcomeTypeResource
-from ._async.persons import PersonsResource
-from ._async.projects import ProjectsResource
+from ._async.client import UKRIGTR_API_BASE_URL, UkriGtrClient
 from ._async.v3 import (
     GtrV3,
     V3AwardsResource,
@@ -15,12 +9,6 @@ from ._async.v3 import (
     V3PersonsResource,
 )
 from ._sync.client import UkriGtrSyncClient
-from ._sync.configs import ConfigsSyncResource
-from ._sync.funds import FundsSyncResource
-from ._sync.organisations import OrganisationsSyncResource
-from ._sync.outcomes import OutcomesSyncResource, OutcomeTypeSyncResource
-from ._sync.persons import PersonsSyncResource
-from ._sync.projects import ProjectsSyncResource
 from ._sync.v3 import (
     SyncGtrV3,
     V3AwardsSyncResource,
@@ -31,44 +19,6 @@ from ._sync.v3 import (
 from .config import UkriGtrSettings
 from .filters import V3AwardFilters, V3OrganisationFilters, V3OutcomeFilters
 from .models import (
-    Address,
-    AddressList,
-    ArtisticAndCreativeProduct,
-    Collaboration,
-    ConfigField,
-    ConfigFieldList,
-    ConfigParameter,
-    ConfigParameterList,
-    Dissemination,
-    Endpoint,
-    EndpointExample,
-    EndpointExampleList,
-    EndpointList,
-    Exploitation,
-    Fund,
-    FurtherFunding,
-    GtrLink,
-    GtrLinks,
-    Identifier,
-    IdentifierList,
-    ImpactSummary,
-    IntellectualProperty,
-    KeyFinding,
-    Money,
-    Organisation,
-    OtherResearchItem,
-    Outcome,
-    Person,
-    PolicyInfluence,
-    Product,
-    Project,
-    Publication,
-    ResearchDatabaseAndModel,
-    ResearchMaterial,
-    ResourceConfig,
-    SoftwareAndTechnicalProduct,
-    SpinOut,
-    TopicCategory,
     V3Award,
     V3AwardOutcomes,
     V3Metadata,
@@ -78,78 +28,27 @@ from .models import (
 )
 
 __all__ = [
-    "Address",
-    "AddressList",
-    "ArtisticAndCreativeProduct",
-    "Collaboration",
-    "ConfigField",
-    "ConfigFieldList",
-    "ConfigParameter",
-    "ConfigParameterList",
-    "ConfigsResource",
-    "ConfigsSyncResource",
-    "Dissemination",
-    "Endpoint",
-    "EndpointExample",
-    "EndpointExampleList",
-    "EndpointList",
-    "Exploitation",
-    "Fund",
-    "FundsResource",
-    "FundsSyncResource",
-    "FurtherFunding",
-    "GtrLink",
-    "GtrLinks",
     "GtrV3",
     "SyncGtrV3",
-    "Identifier",
-    "IdentifierList",
-    "ImpactSummary",
-    "IntellectualProperty",
-    "KeyFinding",
-    "Money",
-    "Organisation",
-    "OrganisationsResource",
-    "OrganisationsSyncResource",
-    "OtherResearchItem",
-    "Outcome",
-    "OutcomeTypeResource",
-    "OutcomeTypeSyncResource",
-    "OutcomesResource",
-    "OutcomesSyncResource",
-    "Person",
-    "PersonsResource",
-    "PersonsSyncResource",
-    "PolicyInfluence",
-    "Product",
-    "Project",
-    "ProjectsResource",
-    "ProjectsSyncResource",
-    "Publication",
-    "V3AwardFilters",
-    "V3AwardsResource",
-    "V3AwardsSyncResource",
-    "V3OrganisationFilters",
-    "V3OrganisationsResource",
-    "V3OrganisationsSyncResource",
-    "V3OutcomeFilters",
-    "V3OutcomesResource",
-    "V3OutcomesSyncResource",
-    "V3PersonsResource",
-    "V3PersonsSyncResource",
-    "ResearchDatabaseAndModel",
-    "ResearchMaterial",
-    "ResourceConfig",
-    "SoftwareAndTechnicalProduct",
-    "SpinOut",
-    "TopicCategory",
+    "UKRIGTR_API_BASE_URL",
     "UkriGtrClient",
     "UkriGtrSettings",
     "UkriGtrSyncClient",
     "V3Award",
+    "V3AwardFilters",
     "V3AwardOutcomes",
+    "V3AwardsResource",
+    "V3AwardsSyncResource",
     "V3Metadata",
     "V3Organisation",
+    "V3OrganisationFilters",
+    "V3OrganisationsResource",
+    "V3OrganisationsSyncResource",
     "V3Outcome",
+    "V3OutcomeFilters",
+    "V3OutcomesResource",
+    "V3OutcomesSyncResource",
     "V3Person",
+    "V3PersonsResource",
+    "V3PersonsSyncResource",
 ]

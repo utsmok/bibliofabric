@@ -61,7 +61,7 @@ that holds it, and the client's quick start says what the key changes.
 | [Software Heritage](softwareheritage/index.md) | `bibliofabric.softwareheritage` | origins, visits, snapshots, the revision and directory graph, contents, the known and resolve lookups, vault and save request reads, provenance, and origin metadata | none |
 | [Open Policy Finder](openpolicyfinder/index.md) | `bibliofabric.openpolicyfinder` | funder, funder group, publisher, policy, journal, and OpenDOAR repository records, plus the CSV id directory | key required, `OPENPOLICYFINDER_API_KEY` |
 | [OSF Preprints](osfpreprints/index.md) | `bibliofabric.osfpreprints` | preprints, files, citations, versions, contributors, subjects, and the provider network with licenses, styles, and taxonomies | none, `OSFPREPRINTS_API_KEY` for private reads |
-| [UKRI Gateway to Research](ukrigtr/index.md) | `bibliofabric.ukrigtr` | projects, people, organisations, funds, and outcomes of UKRI-funded research | none |
+| [UKRI Gateway to Research](ukrigtr/index.md) | `bibliofabric.ukrigtr` | awards, people, organisations, and outcomes of UKRI-funded research (GTR-3) | none |
 | [CORE](core/index.md) | `bibliofabric.core` | works, outputs, journals, data providers, search (GET and POST), aggregates, discovery, recommendations, and full text downloads | none, `CORE_API_KEY` raises the quota |
 | [RAiD](raid/index.md) | `bibliofabric.raid` | open-access research project identifiers: search, lookup, prefix listings, and the service point directory | none |
 | [NSF Award Search](nsfawards/index.md) | `bibliofabric.nsfawards` | award search with filters, award records by id, project outcomes, facet buckets, the v2 lookup vocabularies, and the fiscal-year export files | none |
