@@ -26,7 +26,7 @@ def excluded_apis(credentials: dict[str, str] | None = None) -> dict[str, str]:
     """
     credentials = credentials or {}
     return {
-        api: f"no credential configured: {names[0]} is missing"
+        api: f"the {names[0]} secret is not set"
         for api, names in REQUIRED_CREDENTIALS.items()
         if any(name not in credentials for name in names)
     }

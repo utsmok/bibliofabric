@@ -209,15 +209,12 @@ def test_excluded_apis_show_their_reason(tmp_path: Path) -> None:
     )
     run_json = store / "runs" / "gate-only" / "run.json"
     meta = json.loads(run_json.read_text(encoding="utf-8"))
-    meta["excluded"] = {"core": "no credential configured: CORE_API_KEY is missing"}
+    meta["excluded"] = {"core": "the CORE_API_KEY secret is not set"}
     run_json.write_text(json.dumps(meta), encoding="utf-8")
     out = tmp_path / "docs" / "monitor"
     build_report(store / "runs", out)
     index = (out / "index.md").read_text(encoding="utf-8")
-    assert (
-        "core is not in this run: no credential configured: CORE_API_KEY"
-        " is missing." in index
-    )
+    assert "- core was skipped because the CORE_API_KEY secret is not set." in index
 
 
 def test_status_sentence_lists_findings(tmp_path: Path) -> None:
@@ -422,7 +419,7 @@ def test_stuck_inconclusive_probes_surface_as_one_grouped_finding(
         f"- 1 probe on 1 API has been inconclusive for the last"
         f" {STUCK_INCONCLUSIVE_RUNS} runs in a row. Likely causes:" in index
     )
-    assert "| [arxiv](api/arxiv.md) | 1 | - |" in index
+    assert "| [arxiv](api/arxiv.md) | 1 | Unknown |" in index
 
 
 def test_stuck_inconclusive_table_names_a_known_cause(tmp_path: Path) -> None:

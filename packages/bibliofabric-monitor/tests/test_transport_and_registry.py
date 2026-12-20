@@ -53,7 +53,7 @@ def test_registry_includes_the_reference_specs() -> None:
 def test_registry_excludes_the_uncredentialed_apis() -> None:
     excluded = excluded_apis()
     assert set(excluded) == {"base", "core", "nasads", "openpolicyfinder"}
-    assert all("credential" in reason for reason in excluded.values())
+    assert excluded["core"] == "the CORE_API_KEY secret is not set"
 
 
 def test_discover_includes_credentialed_api_when_credential_present() -> None:

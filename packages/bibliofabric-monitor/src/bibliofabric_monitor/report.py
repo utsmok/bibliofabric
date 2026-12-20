@@ -738,6 +738,14 @@ def _findings(
             f" {_label((change.get('a') or {}).get('client_outcome'))} became"
             f" {_label((change.get('b') or {}).get('client_outcome'))}."
         )
+    excluded = run.meta.get("excluded") or []
+    if isinstance(excluded, Mapping):
+        for api, reason in sorted(excluded.items()):
+            name = display_names.get(api, api)
+            findings.append(f"{name} was skipped because {reason}.")
+    elif excluded:
+        findings.extend(f"Skipped: {entry}." for entry in excluded)
+    # The stuck-probes table goes last so that it does not split the bullets.
     stuck = _stuck_inconclusive(run, history)
     if stuck:
         total = sum(len(probes) for _, probes in stuck)
@@ -755,19 +763,14 @@ def _findings(
             name = display_names.get(api, api)
             causes = {_stuck_cause(row_by_probe, api, probe) for probe, _ in probes}
             cause = " and ".join(sorted(c for c in causes if c != "-"))
-            table.append(f"| [{name}](api/{api}.md) | {len(probes)} | {cause or '-'} |")
+            table.append(
+                f"| [{name}](api/{api}.md) | {len(probes)} | {cause or 'Unknown'} |"
+            )
         findings.append(
             f"- {total} {probe_word} on {len(stuck)} {api_word} {verb} been"
             f" inconclusive for the last {streak} runs in a row. Likely"
             " causes:\n\n" + "\n".join(table)
         )
-    excluded = run.meta.get("excluded") or []
-    if isinstance(excluded, Mapping):
-        for api, reason in sorted(excluded.items()):
-            name = display_names.get(api, api)
-            findings.append(f"{name} is not in this run: {reason}.")
-    elif excluded:
-        findings.extend(f"Not in this run: {entry}." for entry in excluded)
     return findings
 
 
@@ -946,7 +949,8 @@ def _verdict_counts_section(run: RunData) -> list[str]:
         worse = sum(1 for c in client_changes if c.get("worse"))
         lines += [
             f"The client outcome moved on {len(client_changes)} battery"
-            f" probes, {worse} of them for the worse.",
+            f" probe{'' if len(client_changes) == 1 else 's'}, {worse} of them"
+            " for the worse.",
         ]
     elif battery_changes or recovered:
         lines += ["No client outcome moved between the two runs."]
