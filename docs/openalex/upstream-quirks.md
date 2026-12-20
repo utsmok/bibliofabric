@@ -56,8 +56,14 @@ request; `origin()` and `target()` are the intended reads.
 - Filter names and entity field names often differ (`best_oa_location` field vs `best_open_version` filter; `open_access.is_oa` field vs top-level `is_oa` filter). The filter models encode the filter names, not the field names.
 - The polite pool is gone. Since February 2026 OpenAlex ignores `mailto` and meters unkeyed traffic at $0.10/day per IP. See [errors, retries, and rate limits](#errors-retries-and-rate-limits).
 - The API has no version in its base URL and no changelog; breaking changes (field renames, removals) happen silently. Trust the live API over any static schema.
-- OpenAlex announced that from 7 December 2026 `volume` and `part` become `subwork` and `component`, and that works linked only as `component` or `data-series` leave the default view and stop counting toward the `works_count` and `cited_by_count` of authors, institutions, and sources ([the announcement](https://help.openalex.org/api/deprecations/#part-of-link-types-subwork-component-and-data-series)). The same update re-sends every work that has a parent under a new `updated_date`, so that day's incremental update will be several times its usual size.
-- Until the change takes effect, a filter on the not-yet-valid value `parent_works.link_type:subwork` answers 200 with zero results instead of an error (checked 2026-12-06).
+
+### Part-of link type rename, live since 7 December 2026
+
+OpenAlex renamed the part-of link types on 7 December 2026: `volume` and `part` became `subwork` and `component`, and works linked only as `component` or `data-series` left the default view and stopped counting toward the `works_count` and `cited_by_count` of authors, institutions, and sources ([the announcement](https://help.openalex.org/api/deprecations/#part-of-link-types-subwork-component-and-data-series)). The rename is live: `parent_works.link_type:subwork` matched 31.3 million works on 2026-12-19.
+
+A filter on an unknown link-type value still answers HTTP 200 with zero results instead of an error. Checked 2026-12-19: `parent_works.link_type:part_of`, a value the API has never defined, returns count 0 silently.
+
+probe: openalex.parent-works-subwork
 
 ## Errors, retries, and rate limits
 

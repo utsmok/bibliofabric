@@ -330,13 +330,14 @@ TARGETED = [
         api="openalex",
         item_ids=["openalex-14"],
         description=(
-            "filter=parent_works.link_type:subwork returns zero results with HTTP 200 "
-            "until the 7 December 2026 part-of link-type rename goes live; afterwards "
-            "the same filter should return thousands of works."
+            "The part-of link-type rename went live on 7 December 2026, and"
+            " parent_works.link_type:subwork matched 31.3 million works on"
+            " 2026-12-19. This probe reports the defect when the filter"
+            " returns zero results again."
         ),
         expected_upstream_defect=(
-            "Before 2026-12-07 the subwork link type does not exist yet, so the "
-            "filter answers count 0 with HTTP 200 instead of an unknown-filter error."
+            "The filter answers HTTP 200 with zero results, the API's silent"
+            " answer for a filter value it does not know."
         ),
         raw=_subwork_raw,
         client=_subwork_client,
@@ -347,14 +348,16 @@ TARGETED = [
         api="openalex",
         item_ids=["openalex-02"],
         description=(
-            "The published spec models content_url (live: content_urls object), "
-            "longest_name on authors, and grants_count on funders; the live API "
-            "never returns those names."
+            "The published OpenAlex spec still models content_url,"
+            " longest_name on authors, and grants_count on funders. The live"
+            " API serves content_urls, has no longest_name, and renamed"
+            " grants_count to awards_count, so a consumer that follows the"
+            " spec reads absent values."
         ),
         expected_upstream_defect=(
-            "A spec-following consumer stores absent values for fields the spec "
-            "documents: works carry content_urls with pdf and grobid_xml keys, "
-            "authors carry no longest_name, and funders carry awards_count."
+            "A consumer that follows the published spec reads content_url,"
+            " longest_name, and grants_count from live records and stores"
+            " nothing, because the API no longer serves those field names."
         ),
         raw=_spec_stale_raw,
         client=None,
