@@ -5,6 +5,7 @@ from bibliofabric.openpolicyfinder.models import (
     Publisher,
     PublisherPolicy,
 )
+from bibliofabric.openpolicyfinder.models.common import IssnEntry
 
 
 def test_publication_accepts_multilingual_publisher_name_list():
@@ -41,7 +42,9 @@ def test_publisher_and_policy_accept_live_nested_shapes():
         }
     )
     assert isinstance(publisher.policies[0].permitted_oa, list)
-    assert publisher.publications[0].issns[0].issn == "1941-6520"
+    issn_entry = publisher.publications[0].issns[0]
+    assert isinstance(issn_entry, IssnEntry)
+    assert issn_entry.issn == "1941-6520"
 
     policy = PublisherPolicy.model_validate(
         {
