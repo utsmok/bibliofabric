@@ -157,7 +157,7 @@ one last time.
 ### Unimplemented RFC 9111 features
 
 The cache targets single-caller scholarly API clients rather than shared
-intermediary proxies, so these RFC 9111 rules are intentionally not
+intermediary proxies, so these RFC 9111 rules are not
 implemented:
 
 - `s-maxage` and `private` directives (the cache is per client / per process).

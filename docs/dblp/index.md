@@ -89,6 +89,10 @@ has no field selection. The query terms a caller sends are prefix-matched:
 DBLP searches `database*` for the query `database`, and `Page.meta`
 carries the prefix completions with their hit counts.
 
+## Identification
+
+The client targets api.dblp.org version 1 and names itself in every request with an `app=` query parameter, which DBLP uses to attribute API traffic. The default value is `bibliofabric_<version>`. Set the `DBLP_APP` environment variable or pass `app=` to the constructor to send your own name, and pass `app=""` to send none.
+
 ## The bot challenge
 
 DBLP fronts every host with [Anubis](https://anubis.techaro.lol). A client

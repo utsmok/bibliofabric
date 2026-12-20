@@ -84,6 +84,33 @@ main()
 
 The sync script prints the same title, match count, and three results as the async script. The search total changes as OpenAlex reindexes, so your number may differ. When to prefer which client is covered in [async and sync](../guide/async-sync.md).
 
+## Budget and rate limit
+
+`rate_limit()` asks OpenAlex for the state of your daily budget and costs nothing:
+
+```python
+import asyncio
+
+from bibliofabric.openalex import OpenAlexClient
+
+
+async def main():
+    async with OpenAlexClient() as client:
+        status = await client.rate_limit()
+        print(status.summary())
+        print(status.remaining_calls("list"), status.can_afford(10))
+
+
+asyncio.run(main())
+```
+
+```text
+$0.9963 USD remaining; 9,963 credits remaining; resets in 76754s; 30 req/s
+9963 True
+```
+
+`summary()` condenses the answer into one line. `remaining_calls(endpoint)` reports the calls the remaining budget can still pay for on one endpoint, and `can_afford(n, endpoint)` checks one call against it. The budget resets 24 hours after your first request of a day, and the numbers move with your traffic; run the call when you need the current state.
+
 ## What the client offers
 
 Every resource supports the common operations `get`, `search`, `iterate`, `collect`, `first`, `count`, and `batch_get`, plus OpenAlex's `sample`, `group_by`, and `iterate_group_by`. The `links` resource raises `ConfigurationError` for the operations its route cannot serve.
@@ -118,6 +145,7 @@ Each script states its run command in its docstring.
 ## Next
 
 - [Works](usage/works.md): the endpoint most people start with.
+- [OQL and OQO](usage/oql.md): plain-English queries and their JSON twin.
 - [Errors, retries, and rate limits](upstream-quirks.md#errors-retries-and-rate-limits): what a daily budget means for your run.
 - [Upstream quirks](upstream-quirks.md): where the live API differs from its documentation.
 - [API reference](reference.md): every class and filter model.

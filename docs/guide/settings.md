@@ -82,10 +82,10 @@ need the key.
 | `bibliofabric.openalex` | `OpenAlexClient` | `OpenAlexSyncClient` | `OpenAlexSettings` | `OPENALEX_` | Optional `OPENALEX_API_KEY` |
 | `bibliofabric.openaire` | `OpenAireClient` | `OpenAireSyncClient` | `OpenAireSettings` | `OPENAIRE_` | Optional `OPENAIRE_CLIENT_ID`, `OPENAIRE_CLIENT_SECRET`, `OPENAIRE_REFRESH_TOKEN` |
 | `bibliofabric.crossref` | `CrossrefClient` | `CrossrefSyncClient` | `CrossrefSettings` | `CROSSREF_` | Optional `CROSSREF_PLUS_TOKEN` |
-| `bibliofabric.ror` | `RorClient` | `RorSyncClient` | `RorSettings` | `ROR_` | None |
-| `bibliofabric.zenodo` | `ZenodoClient` | `ZenodoSyncClient` | `ZenodoSettings` | `ZENODO_` | Optional `ZENODO_API_TOKEN` |
+| `bibliofabric.ror` | `RorClient` | `RorSyncClient` | `RorSettings` | `ROR_` | Optional `ROR_CLIENT_ID` (redacted `Client-Id` header) |
+| `bibliofabric.zenodo` | `ZenodoClient` | `ZenodoSyncClient` | `ZenodoSettings` | `ZENODO_` | Optional `ZENODO_API_TOKEN`, or OAuth2 `ZENODO_OAUTH_CLIENT_ID` and `ZENODO_OAUTH_CLIENT_SECRET` |
 | `bibliofabric.datacite` | `DataCiteClient` | `DataCiteSyncClient` | `DataCiteSettings` | `DATACITE_` | None |
-| `bibliofabric.opencitations` | `OpenCitationsClient` | `OpenCitationsSyncClient` | `OpenCitationsSettings` | `OPENCITATIONS_` | None |
+| `bibliofabric.opencitations` | `OpenCitationsClient` | `OpenCitationsSyncClient` | `OpenCitationsSettings` | `OPENCITATIONS_` | Optional `OPENCITATIONS_ACCESS_TOKEN` (redacted `authorization` header) |
 | `bibliofabric.doi` | `DoiClient` | `DoiSyncClient` | `DoiSettings` | `DOI_` | None |
 | `bibliofabric.semanticscholar` | `SemanticScholarClient` | `SemanticScholarSyncClient` | `SemanticScholarSettings` | `SEMANTICSCHOLAR_` | Optional `SEMANTICSCHOLAR_API_KEY` |
 | `bibliofabric.orcid` | `OrcidClient` | `OrcidSyncClient` | `OrcidSettings` | `ORCID_` | Optional `ORCID_ACCESS_TOKEN`, `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET` |
@@ -98,7 +98,7 @@ need the key.
 | `bibliofabric.clinicaltrials` | `ClinicalTrialsClient` | `ClinicalTrialsSyncClient` | `ClinicalTrialsSettings` | `CLINICALTRIALS_` | None |
 | `bibliofabric.inspirehep` | `InspireHepClient` | `InspireHepSyncClient` | `InspireHepSettings` | `INSPIREHEP_` | None |
 | `bibliofabric.hal` | `HalClient` | `HalSyncClient` | `HalSettings` | `HAL_` | None |
-| `bibliofabric.dblp` | `DblpClient` | `DblpSyncClient` | `DblpSettings` | `DBLP_` | None |
+| `bibliofabric.dblp` | `DblpClient` | `DblpSyncClient` | `DblpSettings` | `DBLP_` | Optional `DBLP_APP` (application identifier, not a secret) |
 | `bibliofabric.gleif` | `GleifClient` | `GleifSyncClient` | `GleifSettings` | `GLEIF_` | None |
 | `bibliofabric.dryad` | `DryadClient` | `DryadSyncClient` | `DryadSettings` | `DRYAD_` | Optional `DRYAD_CLIENT_ID`, `DRYAD_CLIENT_SECRET` |
 | `bibliofabric.figshare` | `FigshareClient` | `FigshareSyncClient` | `FigshareSettings` | `FIGSHARE_` | Optional `FIGSHARE_API_TOKEN` |
@@ -138,3 +138,10 @@ need the key.
 
 Optional credentials raise no error when left unset; what a key changes for
 one API, such as Semantic Scholar's, is described on that client's page.
+
+Three optional identifiers are not secrets: `ROR_CLIENT_ID` is sent as a
+`Client-Id` header to ror.org, `OPENCITATIONS_ACCESS_TOKEN` as a redacted
+`authorization` header that OpenCitations uses to count unique users, and
+`DBLP_APP` names your application in the `app=` query parameter of
+api.dblp.org. They identify your traffic to the API operator; none of them
+changes the data you can read.

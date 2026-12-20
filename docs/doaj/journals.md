@@ -116,3 +116,23 @@ International Journal of Applied Science and Engineering | 1727-7841 | Chaoyang 
 ```
 
 Each row is a dict keyed by the column headers as DOAJ writes them, and every value is a string. The headers are the contract: `Journal title`; `Journal URL`; `URL in DOAJ`; `When did the journal start to publish all content using an open license?`; `Alternative title`; `Journal ISSN (print version)`; `Journal EISSN (online version)`; `Keywords`; `Languages in which the journal accepts manuscripts`; `Publisher`; `Country of publisher`; `Other organisation`; `Country of other organisation`; `Journal license`; `License attributes`; `URL for license terms`; `Machine-readable CC licensing information embedded or displayed in articles`; `Author holds copyright without restrictions`; `Copyright information URL`; `Review process`; `Review process information URL`; `Journal plagiarism screening policy`; `URL for journal's aims & scope`; `URL for the Editorial Board page`; `URL for journal's instructions for authors`; `Average number of weeks between article submission and publication`; `APC`; `APC information URL`; `APC amount`; `Journal waiver policy (for developing country authors etc)`; `Waiver policy information URL`; `Has other fees`; `Other fees information URL`; `Preservation Services`; `Preservation Service: national library`; `Preservation information URL`; `Deposit policy directory`; `URL for deposit policy`; `Persistent article identifiers`; `Does the journal comply to DOAJ's definition of open access?`; `Continues`; `Continued By`; `LCC Codes`; `Subscribe to Open`; `Mirror Journal`; `Open Journals Collective`; `Subjects`; `Added on Date`; `Last updated Date`; `Last Full Review Date`; `Number of Article Records`; `Most Recent Article Added`. A misspelled key fails with a `KeyError` at the use site; treat the headers above as the stable contract. `download_csv()` writes to a temporary file next to the destination and replaces it only when the last chunk arrives, so an interrupted download leaves no partial file. The full journal and article data dumps are not public: DOAJ grants access case by case, and the dump routes answer 401 without it.
+
+## Typed rows
+
+`iter_journal_csv_rows()` walks the same file and yields `JournalCsvRow` models instead of dicts. Fields with plain names map the awkward headers: `title`, `issn`, `eissn`, `publisher`, `license`, `subscribe_to_open`, `mirror_journal`, `open_journals_collective`, `last_full_review_date`, `number_of_article_records`, and the rest are in the [API reference](reference.md). Columns without a field stay available on the row as extras, so no data is lost:
+
+```python
+from bibliofabric.doaj import iter_journal_csv_rows
+
+rows = 0
+for row in iter_journal_csv_rows("/tmp/doaj_journals.csv"):
+    if row.subscribe_to_open:
+        print(row.title, "|", row.issn, "|", row.eissn, "|", row.license, "|", row.last_full_review_date)
+        break
+```
+
+```text
+Commentarii Mathematici Helvetici | 0010-2571 | 1420-8946 | CC BY | 2025-03-07
+```
+
+Read a journal's booleans straight off the model: `subscribe_to_open` marks Subscribe to Open memberships, `mirror_journal` marks a mirror journal that continues a title DOAJ delisted, and `open_journals_collective` marks OJC-backed journals.

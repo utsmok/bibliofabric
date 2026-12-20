@@ -11,7 +11,9 @@ Where the live exports of 2026-12-09 differ from what the pages at
 
 The [API docs](https://journalcheckertool.org/apidocs) document four JSON
 routes, and every one of them is a compliance query for one
-journal-funder-institution combination:
+journal-funder-institution combination. The client's `calculate()`
+(see [the calculate route](index.md#the-calculate-route)) calls the first
+of them; the other three stay unused:
 
 | Route | Answer |
 |---|---|

@@ -164,9 +164,10 @@ only `verb` and `resumptionToken` on continuation pages.
 
 ## Routes outside this client
 
-- `GET /api/deposit/depositions` (the legacy write route) answers HTTP 403
-  with `Permission denied.` without credentials. Write routes are out of
-  scope.
+- `client.depositions` covers `GET /api/deposit/depositions` and its write
+  routes (see [deposits](usage/depositions.md)). Without credentials the
+  route answers HTTP 403 with `Permission denied.`, which the client maps
+  to `AuthError`.
 - Zenodo rejects requests without a `User-Agent` header; the client always
   sends one built from the package name and version.
 - With an access token the API documents a page size of 100; the value is

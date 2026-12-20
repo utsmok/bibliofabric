@@ -137,6 +137,22 @@ Passing more than 100 values in one filter raises `ConfigurationError` before an
 
 ## Get PDF links
 
+To search only works that carry a full-text PDF, set `has_content_pdf` in the filter model; `has_content_grobid_xml` does the same for GROBID full text:
+
+```python
+page = await client.works.search(
+    WorksFilters(has_content_pdf=True),
+    query="crispr",
+    select=["id", "title"],
+    page_size=1,
+)
+print(page.total)
+```
+
+```text
+372000
+```
+
 `oa_pdf_urls()` fetches the work once and returns its downloadable PDF URLs as `list[str]`: the copy in `best_oa_location` first, then `primary_location`, then the remaining `locations`, with duplicates dropped. It returns `[]` when no location carries a PDF. OpenAlex's own paid PDF copies (`work.content_urls.pdf`) are not included.
 
 ```python
