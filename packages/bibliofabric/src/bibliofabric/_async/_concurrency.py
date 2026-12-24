@@ -263,6 +263,48 @@ class Limiter:
         self._slots.release()
 
 
+class OriginGate:
+    """Minimum interval shared by every ``shared_pacing`` client on one origin.
+
+    The gate paces and nothing else. It holds no slots, windows, or quota
+    state, which stay with each client's own :class:`Limiter`. It keeps the
+    slowest interval registered so far and one next-slot timestamp.
+    :meth:`wait` reserves the next slot on that timeline and sleeps outside
+    the lock, like the pacing step of :meth:`Limiter.acquire`. Like
+    :class:`Limiter`, a gate used from two event loops raises
+    :class:`ConfigurationError <..exceptions.ConfigurationError>`.
+    """
+
+    def __init__(self, interval: float) -> None:
+        self._interval = interval
+        self._lock: asyncio.Lock = asyncio.Lock()
+        self._next_slot = float("-inf")
+        self._loop: asyncio.AbstractEventLoop | None = None
+
+    def tighten(self, interval: float) -> None:
+        """Slow the gate down to ``interval``; a faster interval changes nothing."""
+        self._interval = max(self._interval, interval)
+
+    async def wait(self) -> None:
+        """Reserve the next slot on the shared timeline and sleep until it starts."""
+        loop = asyncio.get_running_loop()
+        if self._loop is None:
+            self._loop = loop
+        elif self._loop is not loop:
+            raise ConfigurationError(
+                "This origin gate is shared by clients on more than one event "
+                "loop; its asyncio primitives cannot serve two loops. "
+                "Construct and use every client that shares pacing on one loop."
+            )
+        async with self._lock:
+            now = _now()
+            slot = max(now, self._next_slot)
+            self._next_slot = slot + self._interval
+        wait = slot - now
+        if wait > 0:
+            await sleep(wait)
+
+
 async def maybe_await(value: Any) -> Any:
     """Await ``value`` when it is awaitable, else return it unchanged."""
     if inspect.isawaitable(value):

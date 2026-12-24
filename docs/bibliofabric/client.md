@@ -103,6 +103,22 @@ the wait exceeds `max_quota_wait`. Owned `httpx` clients
 also auto-size `httpx.Limits` from `max_concurrency` and honor
 `follow_redirects` and `connect_timeout`.
 
+Each client paces only its own requests, so two clients in one process can
+send twice what a source allows. Set `shared_pacing = True` on their settings
+to pace them together. Clients of one source then use the same limiter when
+they share a base URL, a credential, and pacing settings. Spacing, windows,
+quota holds, and `Retry-After` cooldowns then apply to all of them together.
+Each shared client also waits its turn at a gate that belongs to one origin
+and one credential. An origin is a scheme, a host, and a port, so two shared
+clients on one host, such as Europe PMC and OLS on `www.ebi.ac.uk`, send
+together no faster than the slowest pace either declares. The gate runs at
+the slowest `max_requests_per_second` of the shared clients on that origin.
+The gate ignores per-class rates, windows, quota holds, and concurrency,
+which stay with each client's own limiter. A request to an absolute URL waits
+at the gate of that URL's origin, so the ROR client joins the Zenodo client's
+gate on `zenodo.org`. A host that serves several APIs under one name is paced
+as one, which is slower than needed and never too fast.
+
 ## Caching
 
 With `cache_enabled` (or a `cache` constructor argument) the client stores

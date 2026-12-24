@@ -168,6 +168,15 @@ class BaseApiSettings(BaseSettings):
     (rate limits, windows, concurrency, and quota policy). Sharing applies
     per process and, for async clients, per event loop: building shared
     clients on two loops raises :class:`ConfigurationError`.
+
+    Shared clients also wait at one gate per origin and credential before
+    each request, so clients of different sources on one host are paced
+    together. An origin is a scheme, a host, and a port. The gate runs at
+    the slowest :attr:`max_requests_per_second` any registered client
+    declares. The gate ignores per-class rates, windows, quota holds, and
+    concurrency, which stay with each client's own limiter. A host that
+    serves several APIs under one name is paced as one, which is slower
+    than needed and never too fast.
     """
     cache_enabled: bool = False
     """Whether successful ``GET`` responses are served from an HTTP cache.

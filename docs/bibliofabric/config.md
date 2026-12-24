@@ -38,6 +38,7 @@ so a typo cannot silently change client behavior.
 | `max_requests_per_second` | None | Default-class client-side rate limit (`> 0`); `None` disables it |
 | `max_concurrency` | 10 | Shared concurrent requests bound (`> 0`); also auto-sizes connection pools |
 | `rate_limits` | `{}` | Optional per-class rates (`dict[str, float \| None]`) used with `BaseApiClient._rate_class()` |
+| `shared_pacing` | False | Whether clients of one source with the same credential and pacing settings fall under one limiter, and clients on one origin fall under one gate; see [Throttling](client.md#throttling) |
 | `user_agent` | None | Overrides the default User-Agent |
 | `mailto` | None | Contact address, added to the User-Agent |
 

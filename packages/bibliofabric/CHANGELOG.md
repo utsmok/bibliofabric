@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   small request. The status values and the exit code are on the "Doctor"
   page.
 
+### Changed
+
+- `BaseApiSettings.shared_pacing` now also spaces the clients of different
+  sources that share a host and a credential, at the slowest
+  `max_requests_per_second` any of them declares. Europe PMC and OLS on
+  `www.ebi.ac.uk` no longer send twice what the host allows, and the ROR
+  client and the Zenodo client no longer do so on `zenodo.org`.
+
 ## [0.26.1] - 2026-12-20
 
 ### Fixed

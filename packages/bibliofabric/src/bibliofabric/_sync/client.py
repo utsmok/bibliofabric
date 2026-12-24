@@ -58,7 +58,7 @@ from ..exceptions import (
 )
 from ..unwrap import NullUnwrapper, ResponseUnwrapper
 from ..utils import sanitize_headers, sanitize_url
-from ._concurrency import Limiter, run_in_thread
+from ._concurrency import Limiter, OriginGate, run_in_thread
 
 logger = logging.getLogger(__name__)
 
@@ -113,9 +113,14 @@ def _without_wire_headers(
     )
 
 
+def _origin(url: httpx.URL) -> tuple[str, str, int | None]:
+    """Return the scheme, host, and port that make an origin."""
+    return (url.scheme, url.host, url.port)
+
+
 def _same_origin(url: httpx.URL, other: httpx.URL) -> bool:
     """Whether both URLs share scheme, host, and port."""
-    return (url.scheme, url.host, url.port) == (other.scheme, other.host, other.port)
+    return _origin(url) == _origin(other)
 
 
 def _redirect_method(method: str, status_code: int) -> str:
@@ -265,6 +270,13 @@ _SHARED_LIMITERS: WeakValueDictionary[tuple[str, str, str, str], Limiter] = (
     WeakValueDictionary()
 )
 
+#: Origin gates of ``shared_pacing`` clients, keyed by origin and credential.
+#: Values are weak, so a gate dies with the last client that registered it,
+#: which holds the only strong reference.
+_ORIGIN_GATES: WeakValueDictionary[
+    tuple[tuple[str, str, int | None], str], OriginGate
+] = WeakValueDictionary()
+
 
 def _pacing_identity(auth: Any) -> str:
     """Return the credential identity that keys shared pacing state.
@@ -385,6 +397,23 @@ class BaseApiSyncClient:
                 quota_policy=settings.quota_exceeded,
                 max_quota_wait=settings.max_quota_wait,
             )
+        # A shared client waits at the gate of every origin it sends to, so
+        # it carries its credential identity. Other clients skip the lookup.
+        self._credential_id: str | None = None
+        self._origin_gate: OriginGate | None = None
+        if settings.shared_pacing:
+            credential = _pacing_identity(self._auth)
+            self._credential_id = credential
+            rate = settings.max_requests_per_second
+            if rate is not None:
+                key = (_origin(httpx.URL(self._base_url)), credential)
+                gate = _ORIGIN_GATES.get(key)
+                if gate is None:
+                    gate = OriginGate(1.0 / rate)
+                    _ORIGIN_GATES[key] = gate
+                else:
+                    gate.tighten(1.0 / rate)
+                self._origin_gate = gate
         self._response_listeners: list[Callable[[httpx.Response], None]] = []
         self._cache_hit_listeners: list[Callable[[httpx.Request], None]] = []
         self._cache: ResponseCache | None = cache
@@ -879,8 +908,9 @@ class BaseApiSyncClient:
 
         Shared by :meth:`request` and :meth:`stream`: it clones and
         authenticates ``template``, logs the sanitized send, applies the
-        limiter, follows redirects (``streaming`` picks the streamed send),
-        maps the httpx exception families to typed errors, logs the
+        limiter and then, for a ``shared_pacing`` client, the gate of the
+        request's origin, follows redirects (``streaming`` picks the streamed
+        send), maps the httpx exception families to typed errors, logs the
         response, and invokes :meth:`_on_response`. A 401 whose token can be
         invalidated yields ``(response, True)`` so the caller retries once
         with a fresh token; an error status raises the mapped
@@ -901,6 +931,10 @@ class BaseApiSyncClient:
         logger.debug("Request headers: %s", self._sanitize_headers(request.headers))
         self._limiter.acquire(self._rate_class(request))
         try:
+            if self._credential_id is not None:
+                gate = _ORIGIN_GATES.get((_origin(request.url), self._credential_id))
+                if gate is not None:
+                    gate.wait()
             if streaming:
                 with self._stream_following(
                     request, template, follow, timeout

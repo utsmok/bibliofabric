@@ -250,6 +250,38 @@ class Limiter:
         self._slots.release()
 
 
+class OriginGate:
+    """Minimum interval shared by every ``shared_pacing`` client on one origin.
+
+    Thread-safe twin of the async gate. It paces and nothing else. It holds
+    no slots, windows, or quota state, which stay with each client's own
+    :class:`Limiter`. It keeps the slowest interval registered so far and
+    one next-slot timestamp; :meth:`wait` reserves the next slot on that
+    timeline and sleeps outside the lock, like the pacing step of
+    :meth:`Limiter.acquire`.
+    """
+
+    def __init__(self, interval: float) -> None:
+        self._interval = interval
+        self._lock: threading.Lock = threading.Lock()
+        self._next_slot = float("-inf")
+
+    def tighten(self, interval: float) -> None:
+        """Slow the gate down to ``interval``; a faster interval changes nothing."""
+        with self._lock:
+            self._interval = max(self._interval, interval)
+
+    def wait(self) -> None:
+        """Reserve the next slot on the shared timeline and sleep until it starts."""
+        with self._lock:
+            now = _now()
+            slot = max(now, self._next_slot)
+            self._next_slot = slot + self._interval
+        wait = slot - now
+        if wait > 0:
+            sleep(wait)
+
+
 def maybe_await(value: Any) -> Any:
     """Return ``value`` unchanged; raise ``TypeError`` if given an awaitable."""
     if inspect.isawaitable(value):
