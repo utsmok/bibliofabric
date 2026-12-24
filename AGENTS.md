@@ -40,6 +40,7 @@ repository.
 |`docs/<client>/`|that client's docs pages: `index.md`, `upstream-quirks.md`, `reference.md`, and a `usage/` subfolder when the client has more than three how-to pages (flat otherwise); `docs/bibliofabric/` documents the core|
 |`docs/roadmap/`|API landscape, client specs, the client roster, and the deferred list|
 |`scripts/unasync.py`|generates the `_sync/` twins from `_async/`: the committed ones under `src/`, and with `--tests-only` the uncommitted ones under `tests/`|
+|`scripts/llms_txt.py`|MkDocs hook that builds `llms.txt`, an index of the site for coding agents, from the nav and the client table on every build|
 |`conftest.py`|runs `scripts/unasync.py --tests-only` before every pytest run|
 |`docs/contributing.md`|contributor guide|
 |`archive/<name>/`|historical documents from the standalone repos|
