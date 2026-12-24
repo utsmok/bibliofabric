@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `mkdocs.yml` and `docs/index.md`: the guide pages, the core pages, one
   entry per client with its import path and key, and the roadmap and monitor
   pages.
+- `python -m bibliofabric.doctor` reports which credentials every client
+  has and, with `--live`, whether each client reaches its API with one
+  small request. The status values and the exit code are on the "Doctor"
+  page.
 
 ## [0.26.1] - 2026-12-20
 

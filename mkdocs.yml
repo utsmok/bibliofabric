@@ -411,6 +411,7 @@ nav:
       - Unwrapping: bibliofabric/unwrap.md
       - Configuration: bibliofabric/config.md
       - Authentication: bibliofabric/auth.md
+      - Doctor: bibliofabric/doctor.md
       - Identifiers: bibliofabric/ids.md
       - Types: bibliofabric/types.md
       - Building a client: bibliofabric/writing-a-client.md
