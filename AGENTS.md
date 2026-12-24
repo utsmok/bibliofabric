@@ -63,7 +63,7 @@ uv run pytest tests                               # repository-level tests (publ
 uv run pytest packages/bibliofabric/tests/openalex   # one client's suite
 uv run ruff check                                 # lint the package, tests/, and scripts/
 uv run ruff format --check                        # formatting gate
-uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py conftest.py   # type gate
+uv run ty check packages/bibliofabric/src packages/bibliofabric/tests packages/bibliofabric/examples tests scripts/unasync.py scripts/llms_txt.py conftest.py   # type gate
 uv run python scripts/unasync.py --check          # verify the committed _sync/ source twins are fresh
 uv run python scripts/unasync.py                  # regenerate _sync/ twins after _async/ edits
 uv run mkdocs build --strict                      # docs gate

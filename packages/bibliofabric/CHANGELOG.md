@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `llms.txt` at the root of the docs site
+  (`https://utsmok.github.io/bibliofabric/llms.txt`), in the format that
+  <https://llmstxt.org> defines. MkDocs builds it on every build from
+  `mkdocs.yml` and `docs/index.md`: the guide pages, the core pages, one
+  entry per client with its import path and key, and the roadmap and monitor
+  pages.
+
 ## [0.26.1] - 2026-12-20
 
 ### Fixed

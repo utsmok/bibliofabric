@@ -45,6 +45,9 @@ plugins:
             show_bases: false
             show_signature_annotations: true
 
+hooks:
+  - scripts/llms_txt.py
+
 watch:
   - packages/bibliofabric/src/bibliofabric
 
