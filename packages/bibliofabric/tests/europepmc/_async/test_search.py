@@ -305,6 +305,8 @@ async def test_preprints_get_unknown_id_raises_not_found_on_200(httpx_mock, clie
 async def test_preprints_inherited_routes_are_guarded(httpx_mock, client):
     with pytest.raises(ConfigurationError, match="full_text_xml"):
         await client.preprints.full_text_xml("PPR1380554")
+    with pytest.raises(ConfigurationError, match="full_text"):
+        await client.preprints.full_text("PPR1380554")
     with pytest.raises(ConfigurationError, match="references"):
         await client.preprints.references("PPR1380554")
     with pytest.raises(ConfigurationError, match="citations"):

@@ -40,7 +40,9 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
 - `bookXML` answers HTTP 200 with a namespace-heavy wrapper document that
   carries `<message>Article is not either Open Access article or a valid
   NBK/PM ID</message>` and `<isOpenAccess>N</isOpenAccess>` for a book
-  without open access XML. The client raises `NotFoundError` on that shape.
+  without open access XML. The client raises `WithheldError`, a
+  `NotFoundError` subclass, on that shape: the id is valid and the book is
+  withheld.
 - XML routes need `Accept: application/xml` (or anything but JSON).
   `fullTextXML` answers 406 to `Accept: application/json`. The client
   overrides the per-request header.
@@ -71,6 +73,14 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   `/article/PPR/{id}`, and `/{id}/supplementaryFiles` works for a preprint
   id. `/article/PPR/{id}/references` answers 404, and `/{id}/fullTextXML`
   answers 500 for a preprint id.
+- A preprint (`PPR`) record carries `inEPMC: "Y"`, `isOpenAccess: "Y"` and
+  `hasPDF: "Y"` and holds no full text of its own: every full-text route
+  answers an error for a preprint id (checked 2026-12-28 on `PPR110986`).
+  The `SRC:PPR` search is the only route that serves such a record.
+- About 12 percent of PMCIDs are not in the Open Access Subset, so an
+  error from `fullTextXML` after true OA flags is normal (measured by the
+  fetchpdf project in November 2026). NIH author manuscripts are not in
+  the subset either.
 
 ## The POST search and the status monitor
 
@@ -131,6 +141,27 @@ quirk affects bibliofabric.europepmc, the behavior of the client is noted.
   application/octet-stream`, and serves the ZIP bundle to `Accept:
   application/zip`, to `*/*`, and to a request without an `Accept` header.
   `supplementary_files()` therefore sends `Accept: application/zip`.
+- The bundle depends on `includeInlineImage`. Without the parameter the
+  route adds every inline image of the article; with
+  `includeInlineImage=no` it holds the declared supplementary files only
+  (PMC1817752: 4 members of about 34 KB without images, 14 of about 132 KB
+  with them, measured by the fetchpdf project in November 2026). The
+  client sends `includeInlineImage=no` unless `include_inline_image=True`.
+- For a record that is not open access the route answers HTTP 200 with a
+  165-byte `errorBean` XML document instead of a ZIP. The client raises
+  `WithheldError` for that body and `NotFoundError` for any other body
+  that is not a ZIP.
+- The route builds the ZIP on request and answers slowly. With
+  `includeInlineImage=no`, three answers on 2026-12-28 and 2026-12-29 took
+  29, 34 and 58 seconds to the first byte, and one transfer of 34 KB took
+  240 seconds in total. `supplementary_files()` therefore waits at least
+  180 seconds for its data. Without the parameter the route answered HTTP
+  500 with an HTML page on 2026-12-28 and 2026-12-29.
+- A `supplementary-material` `xlink:href` in the JATS is a bare filename
+  with no resolvable base. `/articles/PMC…/bin/{name}` never serves the
+  file: it answered a reCAPTCHA page with HTTP 200 on 2026-07-29 (fetchpdf
+  project). LWW declares its supplements as an `ext-link` with an absolute
+  `links.lww.com` URL and no `media` element.
 - The `ga:Wellcome Trust` field query, which the grants API documentation
   suggests, answers `HitCount: "0"`, while free-text queries such as
   `malaria` match. The `ga:` field query does not match grants.

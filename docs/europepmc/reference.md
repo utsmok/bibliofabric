@@ -39,6 +39,7 @@ from `bibliofabric.europepmc`; nested value models stay importable from
         - get
         - exists
         - full_text_xml
+        - full_text
         - book_xml
         - supplementary_files
         - references

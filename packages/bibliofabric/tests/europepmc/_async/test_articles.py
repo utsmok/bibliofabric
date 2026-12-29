@@ -4,7 +4,13 @@ import json
 
 import pytest
 
-from bibliofabric import ConfigurationError, NotFoundError, ValidationError
+from bibliofabric import (
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+    WithheldError,
+)
+from bibliofabric.jats import JatsArticle
 
 from ..conftest import (
     FIXTURES,
@@ -196,7 +202,8 @@ async def test_full_text_xml_splits_combined_id(httpx_mock, client):
     assert request.url.path == "/europepmc/webservices/rest/MED/23903748/fullTextXML"
 
 
-async def test_book_xml_miss_answers_404(httpx_mock, client):
+async def test_book_xml_withheld_answer_is_a_not_found(httpx_mock, client):
+    """A record Europe PMC holds but may not serve answers 200 with ``isOpenAccess="N"``."""
     httpx_mock.add_response(
         content=(
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -207,17 +214,87 @@ async def test_book_xml_miss_answers_404(httpx_mock, client):
         ),
         headers={"content-type": "application/xml"},
     )
-    with pytest.raises(NotFoundError):
+    with pytest.raises(WithheldError) as error:
         await client.articles.book_xml("NBK11637")
+    # Every existing caller that catches the 404 error keeps working.
+    assert isinstance(error.value, NotFoundError)
+    assert error.value.response is not None
+    assert error.value.response.status_code == 200
 
 
-async def test_supplementary_files_return_bytes(httpx_mock, client):
+async def test_xml_route_miss_without_open_access_flag_is_not_found(httpx_mock, client):
+    httpx_mock.add_response(
+        content=(
+            "<ns4:fullTextXMLBean><fullTextXML><pmId>PMC1</pmId>"
+            "<message>Article is not either Open Access article or a valid NBK/PM ID"
+            "</message></fullTextXML></ns4:fullTextXMLBean>"
+        ),
+        headers={"content-type": "application/xml"},
+    )
+    with pytest.raises(NotFoundError) as error:
+        await client.articles.full_text_xml("PMC1")
+    assert not isinstance(error.value, WithheldError)
+
+
+async def test_full_text_returns_the_typed_article(httpx_mock, client):
+    httpx_mock.add_response(
+        content=load_fixture_text("fulltext_valid.xml"),
+        headers={"content-type": "application/xml"},
+    )
+
+    article = await client.articles.full_text("PMC1817752")
+
+    assert isinstance(article, JatsArticle)
+    assert article.doi == "10.1371/journal.pone.0000308"
+    assert len(article.references) == 37
+    assert len(article.supplements) == 4
+    request = httpx_mock.get_requests()[0]
+    assert request.url.path == "/europepmc/webservices/rest/PMC1817752/fullTextXML"
+    assert request.headers["Accept"] == "application/xml"
+
+
+async def test_full_text_rejects_a_non_article_answer(httpx_mock, client):
+    httpx_mock.add_response(content="<book/>")
+    with pytest.raises(ValidationError, match="root element is 'book'"):
+        await client.articles.full_text("PMC13810549")
+
+
+async def test_supplementary_files_exclude_inline_images_by_default(httpx_mock, client):
+    """Without ``includeInlineImage=no`` the route bundles every figure image."""
     httpx_mock.add_response(content=b"PK\x03\x04-zip-bytes")
     bundle = await client.articles.supplementary_files("PMC13810549")
     assert bundle.startswith(b"PK")
     # The live route answers 406 to ``application/octet-stream``.
     request = httpx_mock.get_requests()[0]
+    assert request.url.params["includeInlineImage"] == "no"
     assert request.headers["Accept"] == "application/zip"
+
+
+async def test_supplementary_files_include_inline_images_when_asked(httpx_mock, client):
+    httpx_mock.add_response(content=b"PK\x03\x04-zip-bytes")
+    await client.articles.supplementary_files("PMC13810549", include_inline_image=True)
+    assert httpx_mock.get_requests()[0].url.params["includeInlineImage"] == "true"
+
+
+async def test_supplementary_files_error_bean_is_withheld(httpx_mock, client):
+    """A record that is not open access answers HTTP 200 with an XML stub, not a ZIP."""
+    httpx_mock.add_response(
+        content=load_fixture_text("supplements_error_bean.xml"),
+        headers={"content-type": "application/xml"},
+    )
+    with pytest.raises(WithheldError, match="not open access") as error:
+        await client.articles.supplementary_files("PMC12138863")
+    # Every existing caller that catches the 404 error keeps working.
+    assert isinstance(error.value, NotFoundError)
+    assert error.value.response is not None
+    assert error.value.response.status_code == 200
+
+
+async def test_supplementary_files_other_non_zip_body_is_not_found(httpx_mock, client):
+    httpx_mock.add_response(content="<html>maintenance</html>")
+    with pytest.raises(NotFoundError) as error:
+        await client.articles.supplementary_files("PMC13810549")
+    assert not isinstance(error.value, WithheldError)
 
 
 def load_fixture_text(name: str) -> str:
@@ -271,6 +348,8 @@ async def test_article_methods_reject_blank_ids(client):
         await client.articles.get("   ")
     with pytest.raises(ConfigurationError):
         await client.articles.full_text_xml("   ")
+    with pytest.raises(ConfigurationError):
+        await client.articles.full_text("   ")
     with pytest.raises(ConfigurationError):
         await client.articles.book_xml("")
     with pytest.raises(ConfigurationError):

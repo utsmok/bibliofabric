@@ -37,7 +37,8 @@ EuropePmcClient / EuropePmcSyncClient
   annotations `https://www.ebi.ac.uk/europepmc/annotations_api`,
   Grist `https://www.ebi.ac.uk/europepmc/GristAPI/rest/get`.
 - Every JSON route sends `format=json`. XML answers are returned as text in
-  `XmlDocument`; typed JATS parsing is out of scope.
+  `XmlDocument`; `articles.full_text()` returns the typed read of the JATS
+  document that `bibliofabric.jats.parse_jats` produces.
 - Combined article ids use `SOURCE:ID` (`MED:23903748`, `PMC:PMC4221854`);
   the XML and supplementary routes take bare ids (`PMC13810549`, `NBK32884`).
 - Search pages with `cursorMark` tokens (`pageSize` at most 1000). References

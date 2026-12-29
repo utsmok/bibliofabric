@@ -9,8 +9,14 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import OnError, attached_request, validate_model
-from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
+from bibliofabric.exceptions import (
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+    WithheldError,
+)
 from bibliofabric.ids import normalize_pmcid, normalize_pmid
+from bibliofabric.jats import JatsArticle, parse_jats
 from bibliofabric.paging import Page
 
 from ..models import (
@@ -29,6 +35,11 @@ from ..models import (
 from ..models.search import ResultType
 from ._concurrency import maybe_await
 from .resources import EUROPEPMC_DIALECT, EUROPEPMC_LIST_DIALECT, EuropePmcResource
+
+#: Seconds the ``supplementaryFiles`` route waits for its answer. The route
+#: builds the ZIP on request: three answers on 2026-12-28 and 2026-12-29 took
+#: 16, 34 and 58 seconds to the first byte, past the 30 second default.
+_SUPPLEMENT_TIMEOUT = 180.0
 
 _SORT_FIELDS = (
     "CITED",
@@ -536,10 +547,27 @@ class ArticlesResource(EuropePmcResource[Article]):
         """Return the JATS full text of an open access article as text.
 
         ``id`` is a bare Europe PMC id such as ``PMC13810549`` (a PMCID),
-        or a combined id such as ``MED:23903748`` / ``MED/23903748``. The
-        route answers 404 for articles without open access full text.
+        or a combined id such as ``MED:23903748`` / ``MED/23903748``. Only
+        records in the Europe PMC open access subset have full text: the
+        route answers 404 for the others, or HTTP 200 with a small wrapper
+        document. A wrapper that says ``isOpenAccess="N"`` raises
+        :class:`~bibliofabric.WithheldError`; any other wrapper raises
+        :class:`~bibliofabric.NotFoundError`. Use :meth:`full_text` for a
+        typed read of the document.
         """
         return await self._fetch_xml(f"{_id_path(id)}/fullTextXML")
+
+    async def full_text(self, id: str) -> JatsArticle:
+        """Return the typed read of the JATS full text of an open access article.
+
+        ``id`` takes the same forms as :meth:`full_text_xml`, and a miss
+        raises the same errors. The document is read by
+        :func:`bibliofabric.jats.parse_jats`, which raises
+        :class:`~bibliofabric.ValidationError` when the root is not an
+        ``article``.
+        """
+        document = await self._fetch_xml(f"{_id_path(id)}/fullTextXML")
+        return parse_jats(document.xml)
 
     async def book_xml(self, id: str) -> XmlDocument:
         """Return the book XML of an open access bookshelf entry.
@@ -548,31 +576,41 @@ class ArticlesResource(EuropePmcResource[Article]):
         the book's metadata PMID, or a combined id such as
         ``PMC:PMC4221854``. For a valid id without open access XML the
         API answers HTTP 200 with a wrapper document; the client raises
-        :class:`NotFoundError` for that answer.
+        :class:`~bibliofabric.WithheldError`, a
+        :class:`~bibliofabric.NotFoundError`, for that answer.
         """
         return await self._fetch_xml(f"{_id_path(id)}/bookXML")
 
     async def supplementary_files(
         self, id: str, *, include_inline_image: bool = False
     ) -> bytes:
-        """Return the supplementary files bundle of an article (a ZIP archive).
+        """Return the supplementary files of an article as a ZIP archive.
 
         ``id`` is a bare Europe PMC id such as ``PMC13810549`` or a combined
-        id such as ``MED:23903748``. Pass
-        ``include_inline_image=True`` to also include the inline images of
-        the article.
+        id such as ``MED:23903748``.
+
+        The bundle holds the declared supplementary files only. Without the
+        ``includeInlineImage`` parameter the route adds every inline image
+        of the article (PMC1817752: 4 members of about 34 KB, against 14 of
+        about 132 KB), so the client sends ``includeInlineImage=no`` unless
+        ``include_inline_image=True``.
+
+        A record that is not open access answers HTTP 200 with a small
+        ``errorBean`` XML document instead of a ZIP. The client raises
+        :class:`~bibliofabric.WithheldError` for that body, and
+        :class:`~bibliofabric.NotFoundError` for any other body that is not
+        a ZIP archive.
         """
-        params: dict[str, str] = (
-            {"includeInlineImage": "true"} if include_inline_image else {}
-        )
+        path = f"{_id_path(id)}/supplementaryFiles"
         response = await self._client.request(
             "GET",
-            f"{_id_path(id)}/supplementaryFiles",
-            params=params or None,
+            path,
+            params={"includeInlineImage": "true" if include_inline_image else "no"},
             # The route answers 406 to ``application/octet-stream``.
             headers={"Accept": "application/zip"},
+            timeout=max(self._client.settings.timeout, _SUPPLEMENT_TIMEOUT),
         )
-        return response.content
+        return _zip_body(response, path)
 
     async def references(
         self, id: str, *, page: int | None = None, page_size: int | None = None
@@ -733,7 +771,10 @@ class ArticlesResource(EuropePmcResource[Article]):
         text = response.text
         if _WRAPPER_ROOT_RE.match(text):
             document = _parse_xml_wrapper(text)
-            raise NotFoundError(
+            error_class: type[NotFoundError] = (
+                WithheldError if document.is_open_access == "N" else NotFoundError
+            )
+            raise error_class(
                 f"Europe PMC answered no document for {path}: {document.message}",
                 request=attached_request(response),
                 response=response,
@@ -760,6 +801,25 @@ def _parse_xml_wrapper(text: str) -> XmlDocument:
     return document
 
 
+def _zip_body(response: httpx.Response, path: str) -> bytes:
+    """Return the ZIP archive in ``response``, or raise for a body that is not one.
+
+    The ``supplementaryFiles`` route answers HTTP 200 with an ``errorBean``
+    document for a record that is not open access, so the status code alone
+    cannot tell a bundle from a refusal.
+    """
+    if response.content.startswith(_ZIP_MAGIC):
+        return response.content
+    message = f"Europe PMC answered no supplementary files for {path}"
+    found = _ERR_MSG_RE.search(response.text)
+    if found:
+        message += f": {found.group(1).strip()}"
+    error_class: type[NotFoundError] = (
+        WithheldError if _ERROR_BEAN_RE.match(response.text) else NotFoundError
+    )
+    raise error_class(message, request=attached_request(response), response=response)
+
+
 # The error wrapper the XML routes answer for misses is rooted in an
 # (optionally prefixed) ``fullTextXMLBean`` element. JATS article and book
 # XML never use that element name, so a ``<message>`` inside a real document
@@ -769,6 +829,13 @@ _WRAPPER_ROOT_RE = re.compile(
 )
 _MESSAGE_RE = re.compile(r"<message>(.*?)</message>", re.DOTALL)
 _OPEN_ACCESS_RE = re.compile(r"<isOpenAccess>(.*?)</isOpenAccess>", re.DOTALL)
+_ZIP_MAGIC = b"PK\x03\x04"
+_ERR_MSG_RE = re.compile(r"<errMsg>(.*?)</errMsg>", re.DOTALL)
+# The supplementary files route answers a refusal as an XML document rooted
+# in an ``errorBean`` element, with HTTP 200.
+_ERROR_BEAN_RE = re.compile(
+    r"^(?:\s|<\?[^>]*\?>)*<(?:[A-Za-z_][\w.-]*:)?errorBean(?=[\s>/])"
+)
 
 
 class _ArticleListResource(EuropePmcResource[Any]):

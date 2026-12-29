@@ -52,14 +52,14 @@ class PreprintsResource(ArticlesResource):
     ``get()`` and ``exists()`` fetch a single preprint through the article
     route with the ``PPR`` source.
 
-    The article sub-routes for references, citations, and full text XML
-    fail on ``PPR`` ids (404 or 500), so ``full_text_xml()``,
-    ``references()``, and ``citations()`` raise
-    :class:`ConfigurationError` before any request. ``supplementary_files``
-    works for a preprint id.
+    The article sub-routes for references, citations, and full text fail
+    on ``PPR`` ids (404 or 500), so ``full_text()``, ``full_text_xml()``,
+    ``references()``, and ``citations()`` raise :class:`ConfigurationError`
+    before any request. ``supplementary_files`` works for a preprint id.
     """
 
     full_text_xml = unsupported_operation("full_text_xml")
+    full_text = unsupported_operation("full_text")
     references = unsupported_operation("references")
     citations = unsupported_operation("citations")
 

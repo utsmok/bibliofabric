@@ -189,26 +189,50 @@ JATS chars: 174929
 book chars: 23511
 ```
 
-Both methods return an `XmlDocument` around the answer text; typed JATS parsing is out of scope. Only open access articles have full text. A miss answers HTTP 404, or HTTP 200 with a small `fullTextXMLBean` wrapper document, and the client raises `NotFoundError` for either answer. A `<message>` element inside a real JATS document is content and never triggers that error. The XML routes need `Accept: application/xml`, which the client sends per request.
+`full_text_xml()` and `book_xml()` return an `XmlDocument` around the answer
+text. For a JATS article, `full_text()` reads that text into typed models,
+so the authors, the affiliations, the references, the funding and the
+declared files arrive as fields instead of markup (see
+[JATS full text](../bibliofabric/jats.md)):
 
-`supplementary_files()` returns the ZIP bundle of an article as bytes, with
+```python
+article = await client.articles.full_text("PMC1817752")
+print(article.doi, article.year, len(article.authors), len(article.references))
+```
+
+```text
+10.1371/journal.pone.0000308 2007 3 37
+```
+
+Only open access articles have full text. A miss answers HTTP 404, or HTTP
+200 with a small `fullTextXMLBean` wrapper document. The client raises
+`NotFoundError` for the 404, and `WithheldError`, a subclass of
+`NotFoundError`, when the wrapper says `isOpenAccess="N"`: the record
+exists and Europe PMC withholds it. A `<message>` element inside a real
+JATS document is content and never triggers either error. The XML routes
+need `Accept: application/xml`, which the client sends per request.
+
+`supplementary_files()` returns the supplementary files of an article as
+one ZIP archive. The bundle holds the declared files only; pass
 `include_inline_image=True` to add the article's inline images. The client
 sends `Accept: application/zip`, because the route answers HTTP 406 to
-`application/octet-stream` (see [upstream quirks](upstream-quirks.md)):
+`application/octet-stream` (see [upstream quirks](upstream-quirks.md)).
+The route builds the archive on request and answers slowly, so the method
+uses a timeout of at least 180 seconds whatever the client's setting:
 
 ```python
 import io
 import zipfile
 
-bundle = await client.articles.supplementary_files("PMC13810549")
+bundle = await client.articles.supplementary_files("PMC1817752")
 print(len(bundle), bundle[:2])
 with zipfile.ZipFile(io.BytesIO(bundle)) as archive:
-    print(archive.namelist()[:3])
+    print(archive.namelist())
 ```
 
 ```text
-1623234 b'PK'
-['ao6c09421_0005.gif', 'ao6c09421_0004.gif', 'ao6c09421_0010.webp']
+33961 b'PK'
+['pone.0000308.s004.xls', 'pone.0000308.s002.doc', 'pone.0000308.s001.doc', 'pone.0000308.s003.txt']
 ```
 
 ## List references and citations
