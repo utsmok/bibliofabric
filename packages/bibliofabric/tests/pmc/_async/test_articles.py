@@ -147,11 +147,9 @@ async def test_batch_get_chunks_at_200_ids(client, httpx_mock):
     mocking(httpx_mock, {i: miss(i) for i in extra})
     found = await client.articles.batch_get([*ids, *extra])
     requests = httpx_mock.get_requests()
-    assert [len(request.url.params["ids"].split(",")) for request in requests] == [
-        IDCONV_MAX_IDS,
-        IDCONV_MAX_IDS,
-        50,
-    ]
+    # The chunks may be sent concurrently, so only their sizes are fixed.
+    sizes = [len(request.url.params["ids"].split(",")) for request in requests]
+    assert sorted(sizes) == [50, IDCONV_MAX_IDS, IDCONV_MAX_IDS]
     assert set(found) == set(ids)
     assert all(request.url.params["idtype"] == "pmcid" for request in requests)
 
