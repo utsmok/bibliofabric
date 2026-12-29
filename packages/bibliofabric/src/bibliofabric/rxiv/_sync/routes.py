@@ -26,6 +26,7 @@ from bibliofabric.ids import normalize_doi, normalize_ror
 from ..dialect import (
     DETAILS_PAGE_SIZE,
     PUBLISHED_PAGE_SIZE,
+    SERVERS,
     STATISTICS_INTERVALS,
     date_range,
     server_segment,
@@ -171,6 +172,38 @@ class _RoutesResource:
             )
         return total
 
+    def _by_doi_on_servers[M: BaseModel](
+        self,
+        route: str,
+        doi: str,
+        model: type[M],
+        *,
+        server: str | None,
+        what: str,
+    ) -> list[M]:
+        """Return the ``route`` records of ``doi``, on both servers when none is named.
+
+        ``route`` is ``details`` or ``pubs``. bioRxiv and medRxiv share
+        the ``10.1101`` prefix, and the wrong server answers HTTP 200 with
+        an empty collection, so without a named server bioRxiv is asked
+        first and medRxiv when bioRxiv answers nothing. A ``server``
+        argument or a content URL names one server, and then only that
+        server is asked. A miss on every asked server raises
+        ``NotFoundError`` with a message that calls the records ``what``.
+        """
+        wanted_doi, url_server = _preprint_doi(doi)
+        path_doi = _doi(wanted_doi)
+        given = server or url_server
+        first = server_segment(given or "biorxiv")
+        # Ask the other server only when the caller named none.
+        segments = [first] if given else [first, *sorted(SERVERS - {first})]
+        for segment in segments:
+            records = self._records(f"{route}/{segment}/{path_doi}/na/json", model)
+            if records:
+                return records
+        known = first if given else " or ".join(segments)
+        raise NotFoundError(f"No {known} {what} with DOI {doi!r}.")
+
 
 def _identity[E](record: E) -> E:
     """Pass a record through; the walk's per-record hook."""
@@ -258,19 +291,16 @@ class DetailsSyncResource(_RoutesResource):
 
         ``doi`` accepts the bare DOI, a ``doi.org`` URL, and the content
         page URL of bioRxiv or medRxiv with its version suffix. A content
-        URL names its server, so ``server`` may stay ``None``; without one,
-        the preprint is looked up on bioRxiv. An unknown DOI raises
-        :class:`NotFoundError`.
+        URL names its server, so ``server`` may stay ``None``. Without a
+        named server the preprint is looked up on bioRxiv and then on
+        medRxiv, because both servers share the ``10.1101`` prefix and the
+        wrong server answers HTTP 200 with an empty collection. With a
+        named server only that server is asked. A DOI that no asked
+        server knows raises :class:`NotFoundError`.
         """
-        wanted_doi, url_server = _preprint_doi(doi)
-        wanted_server = server or url_server or "biorxiv"
-        segment = server_segment(wanted_server)
-        versions = self._records(
-            f"details/{segment}/{_doi(wanted_doi)}/na/json", Preprint
+        return self._by_doi_on_servers(
+            "details", doi, Preprint, server=server, what="preprint"
         )
-        if not versions:
-            raise NotFoundError(f"No {segment} preprint with DOI {doi!r}.")
-        return versions
 
     def download_jats(
         self,
@@ -284,9 +314,10 @@ class DetailsSyncResource(_RoutesResource):
         ``preprint`` accepts a :class:`Preprint` (its ``jatsxml`` URL is
         fetched) or a DOI in the forms :meth:`by_doi` accepts. The DOI form
         resolves the preprint through the ``details`` route first. For the
-        DOI form, ``server`` names the server of a bare DOI (``biorxiv`` by
-        default) and ``version`` picks one version when the preprint has
-        several, newest by default; both arguments are ignored for a
+        DOI form, ``server`` names the server of a bare DOI (without it
+        both servers are asked, as :meth:`by_doi` does) and ``version``
+        picks one version when the preprint has several, newest by default;
+        both arguments are ignored for a
         :class:`Preprint`, which names its own URL and version. Redirects
         are followed, because the content host redirects its
         ``content/early`` paths.
@@ -453,18 +484,16 @@ class PublishedSyncResource(_RoutesResource):
         ``doi`` accepts the bare DOI, a ``doi.org`` URL, and the content
         page URL of bioRxiv or medRxiv. Both the preprint DOI and the
         published DOI work. A content URL names its server, so ``server``
-        may stay ``None``; without one, the DOI is looked up on bioRxiv.
-        A DOI without a link raises :class:`NotFoundError`.
+        may stay ``None``. Without a named server the links are looked up
+        on bioRxiv and then on medRxiv, because both servers share the
+        ``10.1101`` prefix and the wrong server answers HTTP 200 with an
+        empty collection. With a named server only that server is asked.
+        A DOI without a link on every asked server raises
+        :class:`NotFoundError`.
         """
-        wanted_doi, url_server = _preprint_doi(doi)
-        wanted_server = server or url_server or "biorxiv"
-        segment = server_segment(wanted_server)
-        links = self._records(
-            f"pubs/{segment}/{_doi(wanted_doi)}/na/json", PublishedArticle
+        return self._by_doi_on_servers(
+            "pubs", doi, PublishedArticle, server=server, what="publication link"
         )
-        if not links:
-            raise NotFoundError(f"No {segment} publication link for DOI {doi!r}.")
-        return links
 
     def search(
         self,

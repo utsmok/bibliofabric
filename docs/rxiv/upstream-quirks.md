@@ -64,6 +64,25 @@ suffix and the page decorations (`.full`, `.full.pdf`, `.abstract`)
 before they build the path, so a pasted content URL works. A content URL
 also names its server, which `by_doi()` uses when `server` is not passed.
 
+## The wrong server answers an empty collection
+
+bioRxiv and medRxiv share the `10.1101` DOI prefix, so a bare DOI does not
+say which server holds the preprint. Asked for a preprint of the other
+server, the API answers HTTP 200 with an empty `collection` and a
+`messages[0].status` of `no posts found` on the `details` route or
+`no articles found for published version of <doi>` on the `pubs` route.
+The request
+`https://api.biorxiv.org/details/biorxiv/10.1101/2020.09.09.20191205`
+answers that way because the preprint is on medRxiv, and the test fixture
+`details_doi_wrong_server_empty.json` holds the answer. The `pubs` route
+behaves the same way: `pubs/biorxiv/10.1101/2020.09.09.20191205` answers
+nothing and `pubs/medrxiv/10.1101/2020.09.09.20191205` one record
+(checked 2026-12-28). For this reason `details.by_doi()` and
+`published.by_doi()` ask bioRxiv and then medRxiv when no server is named,
+and raise `NotFoundError` only when both answer nothing. A `server`
+argument or a content URL names one server, and then only that server is
+asked.
+
 ## No published rate limit
 
 The API publishes no rate limit. The client defaults to one request per

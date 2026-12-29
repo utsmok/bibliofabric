@@ -38,7 +38,7 @@ print(text[:50])
 
 ## Download by DOI
 
-The method also accepts a DOI in the forms `by_doi()` accepts: the bare DOI, a `doi.org` URL, and the content page URL of bioRxiv or medRxiv. The DOI form resolves the preprint through the `details` route first, so a download by DOI costs one API request plus one content-host request. `server` names the server of a bare DOI and defaults to `biorxiv`; `version` picks one version when the preprint has several, newest by default.
+The method also accepts a DOI in the forms `by_doi()` accepts: the bare DOI, a `doi.org` URL, and the content page URL of bioRxiv or medRxiv. The DOI form resolves the preprint through the `details` route first, so a download by DOI costs one or two API requests plus one content-host request. `server` names the server of a bare DOI; without it the preprint is looked up on bioRxiv and then medRxiv, as `by_doi()` does. `version` picks one version when the preprint has several, newest by default.
 
 ```python
 text = await client.details.download_jats(

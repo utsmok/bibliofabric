@@ -14,7 +14,7 @@ client = RxivClient()
 
 ## Get every version of one preprint
 
-`by_doi()` returns all versions, oldest first. It accepts the preprint DOI, a `doi.org` URL, and the content page URL of bioRxiv or medRxiv with its version suffix (for example `https://www.biorxiv.org/content/10.1101/339747v1`); the client strips the suffix because the API answers a version-suffixed DOI with `DOI not recognizable`. An unknown DOI raises `NotFoundError`. The DOI is percent-escaped in the path, so DOIs with parentheses also work.
+`by_doi()` returns all versions, oldest first. It accepts the preprint DOI, a `doi.org` URL, and the content page URL of bioRxiv or medRxiv with its version suffix (for example `https://www.biorxiv.org/content/10.1101/339747v1`); the client strips the suffix because the API answers a version-suffixed DOI with `DOI not recognizable`. A DOI that neither server knows raises `NotFoundError`. The DOI is percent-escaped in the path, so DOIs with parentheses also work.
 
 ```python
 versions = await client.details.by_doi("10.1101/339747")
@@ -25,7 +25,7 @@ print([(v.version_number, v.date) for v in versions])
 [('1', '2018-06-05'), ('2', '2019-02-07'), ('3', '2019-02-07'), ('4', '2019-05-10')]
 ```
 
-Pass `server="medrxiv"` to look on medRxiv instead of bioRxiv. A bioRxiv or medRxiv content URL names its server, so `server` may stay unset for those.
+With a bare DOI and no `server`, `by_doi()` asks bioRxiv first and then medRxiv. Both servers issue `10.1101` DOIs, and the wrong server answers HTTP 200 with an empty collection, so a medRxiv preprint would read as unknown otherwise. Pass `server="medrxiv"` to ask only medRxiv. A bioRxiv or medRxiv content URL names its server, so `server` may stay unset for those, and the named server is the only one asked.
 
 ## List posts in a date window
 

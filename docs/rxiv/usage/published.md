@@ -14,7 +14,7 @@ client = RxivClient()
 
 ## Look up where a preprint was published
 
-`by_doi()` accepts both the preprint DOI and the published DOI, plus a `doi.org` or bioRxiv/medRxiv content page URL, and returns the link records. A DOI without a link raises `NotFoundError`.
+`by_doi()` accepts both the preprint DOI and the published DOI, plus a `doi.org` or bioRxiv/medRxiv content page URL, and returns the link records. A DOI without a link on either server raises `NotFoundError`.
 
 ```python
 page = await client.published.search("2026-11-01", "2026-11-01")
@@ -29,9 +29,18 @@ print(
 10.64898/2026.03.19.712977 -> 10.1111/pce.71008 | Plant, Cell & Environment
 ```
 
-`by_doi()` queries one DOI and does not fall back to the other form, so use
-a DOI the API resolves. bioRxiv posts from 2026 on carry new `10.64898/...`
-preprint DOIs, and some of those resolve only through the published DOI.
+With a bare DOI and no `server`, `by_doi()` asks bioRxiv first and then
+medRxiv. Both servers issue `10.1101` DOIs, and the wrong server answers
+HTTP 200 with an empty collection, so a medRxiv preprint would read as
+unpublished otherwise. A preprint that has no link on either server costs
+two requests before `NotFoundError`. Pass `server="medrxiv"` to ask only
+medRxiv. A bioRxiv or medRxiv content URL names its server, so `server`
+may stay unset for those, and the named server is the only one asked.
+
+`by_doi()` queries the DOI it is given and does not try the other DOI
+form, preprint or published, so use a DOI the API resolves. bioRxiv posts
+from 2026 on carry new `10.64898/...` preprint DOIs, and some of those
+resolve only through the published DOI.
 
 ## List publications in a date window
 

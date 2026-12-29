@@ -260,9 +260,9 @@ async def test_published_first_and_count_use_one_request(client, httpx_mock):
 
 
 async def test_published_by_doi_unknown_doi_raises(client, httpx_mock):
-    httpx_mock.add_response(
-        json={"messages": [{"status": "no articles found"}], "collection": []}
-    )
+    empty = {"messages": [{"status": "no articles found"}], "collection": []}
+    httpx_mock.add_response(json=empty)
+    httpx_mock.add_response(json=empty)
     with pytest.raises(NotFoundError):
         await client.published.by_doi("10.1371/journal.pone.0000000")
 
