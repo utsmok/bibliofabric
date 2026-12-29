@@ -1,0 +1,55 @@
+{
+ "id": "89909215-3608-4532-8b70-895d4e160566",
+ "uuid": "89909215-3608-4532-8b70-895d4e160566",
+ "name": "Corrigendum.pdf",
+ "handle": null,
+ "metadata": {
+  "dc.title": [
+   {
+    "value": "Corrigendum.pdf",
+    "language": null,
+    "confidence": -1,
+    "place": 0
+   }
+  ],
+  "dc.source": [
+   {
+    "value": "Corrigendum.pdf",
+    "language": null,
+    "confidence": -1,
+    "place": 0
+   }
+  ],
+  "datacite.rights": [
+   {
+    "value": "open.access",
+    "language": null,
+    "confidence": -1,
+    "place": 0
+   }
+  ]
+ },
+ "bundleName": "ORIGINAL",
+ "sizeBytes": 157621,
+ "checkSum": {
+  "checkSumAlgorithm": "MD5",
+  "value": "b7b367dcc465306c74412677a7d6c255"
+ },
+ "sequenceId": 3,
+ "type": "bitstream",
+ "uniqueType": "core.bitstream",
+ "_links": {
+  "content": {
+   "href": "https://dspace.mit.edu/server/api/core/bitstreams/89909215-3608-4532-8b70-895d4e160566/content"
+  },
+  "bundle": {
+   "href": "https://dspace.mit.edu/server/api/core/bitstreams/89909215-3608-4532-8b70-895d4e160566/bundle"
+  },
+  "format": {
+   "href": "https://dspace.mit.edu/server/api/core/bitstreams/89909215-3608-4532-8b70-895d4e160566/format"
+  },
+  "self": {
+   "href": "https://dspace.mit.edu/server/api/core/bitstreams/89909215-3608-4532-8b70-895d4e160566"
+  }
+ }
+}

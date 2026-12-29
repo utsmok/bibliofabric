@@ -19,7 +19,7 @@ Access Books, directory.doabooks.org).
 
 ## Shared DSpace code
 
-The parsing lives in the core module `bibliofabric.dspace.py`, which the
+The parsing lives in `bibliofabric/dspace/parsing.py` (imported as `bibliofabric.dspace`), which the
 OAPEN client shares. Field-name changes (for example a new metadata key)
 usually belong there, not here. This subpackage holds only DOAB constants,
 filters, ids, and the resource. There is no `unwrapper.py` because the

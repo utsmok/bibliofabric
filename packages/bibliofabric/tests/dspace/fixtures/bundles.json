@@ -1,0 +1,157 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://dspace.mit.edu/server/api/core/items/1bc875f2-9484-42aa-8bf3-6b9988dfb295/bundles"
+  }
+ },
+ "_embedded": {
+  "bundles": [
+   {
+    "uuid": "faf9fae4-b621-4748-b5d7-9dfa5b86a886",
+    "name": "ORIGINAL",
+    "handle": null,
+    "metadata": {
+     "dc.title": [
+      {
+       "value": "ORIGINAL",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ]
+    },
+    "type": "bundle",
+    "uniqueType": "core.bundle",
+    "_links": {
+     "item": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/faf9fae4-b621-4748-b5d7-9dfa5b86a886/item"
+     },
+     "bitstreams": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/faf9fae4-b621-4748-b5d7-9dfa5b86a886/bitstreams"
+     },
+     "self": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/faf9fae4-b621-4748-b5d7-9dfa5b86a886"
+     }
+    }
+   },
+   {
+    "uuid": "c56180a7-af9a-4e93-9e3d-3f6e86bd73dd",
+    "name": "LICENSE",
+    "handle": null,
+    "metadata": {
+     "dc.title": [
+      {
+       "value": "LICENSE",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ]
+    },
+    "type": "bundle",
+    "uniqueType": "core.bundle",
+    "_links": {
+     "item": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/c56180a7-af9a-4e93-9e3d-3f6e86bd73dd/item"
+     },
+     "bitstreams": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/c56180a7-af9a-4e93-9e3d-3f6e86bd73dd/bitstreams"
+     },
+     "self": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/c56180a7-af9a-4e93-9e3d-3f6e86bd73dd"
+     }
+    }
+   },
+   {
+    "uuid": "e8cbbb80-819b-4792-acf4-a2ddee580c64",
+    "name": "CITED_DOCUMENT",
+    "handle": null,
+    "metadata": {
+     "dc.title": [
+      {
+       "value": "CITED_DOCUMENT",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ]
+    },
+    "type": "bundle",
+    "uniqueType": "core.bundle",
+    "_links": {
+     "item": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/e8cbbb80-819b-4792-acf4-a2ddee580c64/item"
+     },
+     "bitstreams": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/e8cbbb80-819b-4792-acf4-a2ddee580c64/bitstreams"
+     },
+     "self": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/e8cbbb80-819b-4792-acf4-a2ddee580c64"
+     }
+    }
+   },
+   {
+    "uuid": "91174246-d1d6-42ab-ade6-703e91eb2dc0",
+    "name": "TEXT",
+    "handle": null,
+    "metadata": {
+     "dc.title": [
+      {
+       "value": "TEXT",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ]
+    },
+    "type": "bundle",
+    "uniqueType": "core.bundle",
+    "_links": {
+     "item": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/91174246-d1d6-42ab-ade6-703e91eb2dc0/item"
+     },
+     "bitstreams": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/91174246-d1d6-42ab-ade6-703e91eb2dc0/bitstreams"
+     },
+     "self": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/91174246-d1d6-42ab-ade6-703e91eb2dc0"
+     }
+    }
+   },
+   {
+    "uuid": "1045bf3e-e44d-492b-baf1-f78c28aeb139",
+    "name": "THUMBNAIL",
+    "handle": null,
+    "metadata": {
+     "dc.title": [
+      {
+       "value": "THUMBNAIL",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ]
+    },
+    "type": "bundle",
+    "uniqueType": "core.bundle",
+    "_links": {
+     "item": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/1045bf3e-e44d-492b-baf1-f78c28aeb139/item"
+     },
+     "bitstreams": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/1045bf3e-e44d-492b-baf1-f78c28aeb139/bitstreams"
+     },
+     "self": {
+      "href": "https://dspace.mit.edu/server/api/core/bundles/1045bf3e-e44d-492b-baf1-f78c28aeb139"
+     }
+    }
+   }
+  ]
+ },
+ "page": {
+  "number": 0,
+  "size": 20,
+  "totalPages": 1,
+  "totalElements": 5
+ }
+}

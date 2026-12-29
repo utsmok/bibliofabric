@@ -1,0 +1,119 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://dspace.mit.edu/server/api/core/bundles/faf9fae4-b621-4748-b5d7-9dfa5b86a886/bitstreams"
+  }
+ },
+ "_embedded": {
+  "bitstreams": [
+   {
+    "id": "cfd24f79-374c-4bb2-b413-ee4cfb4502bf",
+    "uuid": "cfd24f79-374c-4bb2-b413-ee4cfb4502bf",
+    "name": "1-s2.0-S1556086425029375-main.pdf",
+    "handle": null,
+    "metadata": {
+     "dc.title": [
+      {
+       "value": "1-s2.0-S1556086425029375-main.pdf",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ],
+     "datacite.rights": [
+      {
+       "value": "open.access",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ]
+    },
+    "bundleName": "ORIGINAL",
+    "sizeBytes": 20698470,
+    "checkSum": {
+     "checkSumAlgorithm": "MD5",
+     "value": "58bfaa2bafebfd68ab463e0e88632a80"
+    },
+    "sequenceId": 1,
+    "type": "bitstream",
+    "uniqueType": "core.bitstream",
+    "_links": {
+     "content": {
+      "href": "https://dspace.mit.edu/server/api/core/bitstreams/cfd24f79-374c-4bb2-b413-ee4cfb4502bf/content"
+     },
+     "bundle": {
+      "href": "https://dspace.mit.edu/server/api/core/bitstreams/cfd24f79-374c-4bb2-b413-ee4cfb4502bf/bundle"
+     },
+     "format": {
+      "href": "https://dspace.mit.edu/server/api/core/bitstreams/cfd24f79-374c-4bb2-b413-ee4cfb4502bf/format"
+     },
+     "self": {
+      "href": "https://dspace.mit.edu/server/api/core/bitstreams/cfd24f79-374c-4bb2-b413-ee4cfb4502bf"
+     }
+    }
+   },
+   {
+    "id": "89909215-3608-4532-8b70-895d4e160566",
+    "uuid": "89909215-3608-4532-8b70-895d4e160566",
+    "name": "Corrigendum.pdf",
+    "handle": null,
+    "metadata": {
+     "dc.title": [
+      {
+       "value": "Corrigendum.pdf",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ],
+     "dc.source": [
+      {
+       "value": "Corrigendum.pdf",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ],
+     "datacite.rights": [
+      {
+       "value": "open.access",
+       "language": null,
+       "confidence": -1,
+       "place": 0
+      }
+     ]
+    },
+    "bundleName": "ORIGINAL",
+    "sizeBytes": 157621,
+    "checkSum": {
+     "checkSumAlgorithm": "MD5",
+     "value": "b7b367dcc465306c74412677a7d6c255"
+    },
+    "sequenceId": 3,
+    "type": "bitstream",
+    "uniqueType": "core.bitstream",
+    "_links": {
+     "content": {
+      "href": "https://dspace.mit.edu/server/api/core/bitstreams/89909215-3608-4532-8b70-895d4e160566/content"
+     },
+     "bundle": {
+      "href": "https://dspace.mit.edu/server/api/core/bitstreams/89909215-3608-4532-8b70-895d4e160566/bundle"
+     },
+     "format": {
+      "href": "https://dspace.mit.edu/server/api/core/bitstreams/89909215-3608-4532-8b70-895d4e160566/format"
+     },
+     "self": {
+      "href": "https://dspace.mit.edu/server/api/core/bitstreams/89909215-3608-4532-8b70-895d4e160566"
+     }
+    }
+   }
+  ]
+ },
+ "page": {
+  "number": 0,
+  "size": 20,
+  "totalPages": 1,
+  "totalElements": 2
+ }
+}

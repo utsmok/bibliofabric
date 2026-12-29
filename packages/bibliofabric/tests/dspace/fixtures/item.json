@@ -1,0 +1,94 @@
+{
+ "id": "1bc875f2-9484-42aa-8bf3-6b9988dfb295",
+ "uuid": "1bc875f2-9484-42aa-8bf3-6b9988dfb295",
+ "name": "Multiomic, Histologic, and scRNA-seq Profiling of Pleural Mesothelioma Reveals Negative Prognosis Associated With a Novel Uncommitted Molecular Phenotype",
+ "handle": "1721.1/179826",
+ "metadata": {
+  "dc.title": [
+   {
+    "value": "Multiomic, Histologic, and scRNA-seq Profiling of Pleural Mesothelioma Reveals Negative Prognosis Associated With a Novel Uncommitted Molecular Phenotype",
+    "language": null,
+    "confidence": -1,
+    "place": 0
+   }
+  ],
+  "dc.contributor.author": [
+   {
+    "value": "Severson, David T",
+    "language": null,
+    "confidence": 0,
+    "place": 0
+   },
+   {
+    "value": "Freyaldenhoven, Samuel",
+    "language": null,
+    "confidence": 0,
+    "place": 1
+   }
+  ],
+  "dc.date.issued": [
+   {
+    "value": "2026-04",
+    "language": null,
+    "confidence": -1,
+    "place": 0
+   }
+  ],
+  "dc.identifier.uri": [
+   {
+    "value": "https://dspace.mit.edu/handle/1721.1/179826",
+    "language": null,
+    "confidence": -1,
+    "place": 0
+   }
+  ],
+  "dc.relation.isversionof": [
+   {
+    "value": "https://doi.org/10.1016/j.jtho.2025.11.019",
+    "language": null,
+    "confidence": -1,
+    "place": 0,
+    "securityLevel": 0
+   }
+  ],
+  "dc.type": [
+   {
+    "value": "Article",
+    "language": null,
+    "confidence": -1,
+    "place": 0,
+    "securityLevel": 0
+   }
+  ],
+  "mit.license": [
+   {
+    "value": "Publisher with Creative Commons License",
+    "language": null,
+    "confidence": -1,
+    "place": 0,
+    "securityLevel": 0
+   }
+  ]
+ },
+ "inArchive": true,
+ "withdrawn": false,
+ "discoverable": true,
+ "lastModified": "2026-12-22T16:47:14.337+00:00",
+ "entityType": "Publication",
+ "type": "item",
+ "uniqueType": "core.item",
+ "_links": {
+  "self": {
+   "href": "https://dspace.mit.edu/server/api/core/items/1bc875f2-9484-42aa-8bf3-6b9988dfb295"
+  },
+  "bundles": {
+   "href": "https://dspace.mit.edu/server/api/core/items/1bc875f2-9484-42aa-8bf3-6b9988dfb295/bundles"
+  },
+  "thumbnail": {
+   "href": "https://dspace.mit.edu/server/api/core/items/1bc875f2-9484-42aa-8bf3-6b9988dfb295/thumbnail"
+  },
+  "owningCollection": {
+   "href": "https://dspace.mit.edu/server/api/core/items/1bc875f2-9484-42aa-8bf3-6b9988dfb295/owningCollection"
+  }
+ }
+}
