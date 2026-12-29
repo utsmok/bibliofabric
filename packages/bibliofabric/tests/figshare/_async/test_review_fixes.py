@@ -3,10 +3,10 @@
 import pytest
 
 import bibliofabric.figshare as figshare_pkg
-from bibliofabric import ConfigurationError, ValidationError
-from bibliofabric.figshare import FigshareCollection, FigshareFunding
+from bibliofabric import ConfigurationError, NotFoundError, ValidationError
+from bibliofabric.figshare import FigshareCollection, FigshareFunding, normalize_id
 
-from ..conftest import ARTICLE_ID, COLLECTION_ID, load_fixture
+from ..conftest import ARTICLE_ID, BASE_URL, COLLECTION_ID, load_fixture
 
 
 def test_figshare_funding_exported_and_collection_accepts_str_funding():
@@ -42,6 +42,81 @@ async def test_article_download_sets_accept_wildcard(client, httpx_mock, tmp_pat
     dest = tmp_path / "archive.zip"
     await client.articles.download(35160265, dest)
     assert httpx_mock.get_request().headers["accept"] == "*/*"
+
+
+async def test_get_accepts_a_portal_doi_that_the_article_names_back(client, httpx_mock):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}articles/8230757",
+        json={"id": 8230757, "doi": "10.25387/g3.8230757.v1", "title": "Data"},
+    )
+    article = await client.articles.get("https://doi.org/10.25387/g3.8230757")
+    assert article.id == 8230757
+    assert httpx_mock.get_request().url.path == "/v2/articles/8230757"
+
+
+async def test_get_rejects_a_doi_that_the_article_does_not_name(client, httpx_mock):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}articles/8230757",
+        json={"id": 8230757, "doi": "10.25387/g3.9999999.v1", "title": "Other"},
+    )
+    with pytest.raises(NotFoundError, match="does not name this article"):
+        await client.articles.get("10.25387/g3.8230757")
+
+
+FOURTU_LEGACY_DOI = "10.4121/uuid:916c86cd-3558-4672-829a-105c62985ab2"
+
+
+async def test_get_resolves_an_older_fourtudata_doi_through_the_doi_lookup(
+    client, httpx_mock
+):
+    listing = {
+        "id": 12707642,
+        "uuid": "0e53ddd5-33b7-44f2-9ca4-921880825e47",
+        "doi": FOURTU_LEGACY_DOI,
+        "title": "The Egg Model - data files",
+    }
+    httpx_mock.add_response(method="GET", json=[listing])
+    httpx_mock.add_response(url=f"{BASE_URL}articles/12707642", json=listing)
+    article = await client.articles.get(FOURTU_LEGACY_DOI)
+    assert article.id == 12707642
+    assert article.uuid == "0e53ddd5-33b7-44f2-9ca4-921880825e47"
+    first, second = httpx_mock.get_requests()
+    assert first.url.params["doi"] == FOURTU_LEGACY_DOI
+    assert second.url.path == "/v2/articles/12707642"
+
+
+async def test_get_answers_not_found_when_no_article_carries_the_doi(
+    client, httpx_mock
+):
+    httpx_mock.add_response(method="GET", json=[])
+    with pytest.raises(NotFoundError, match="carries the DOI"):
+        await client.articles.get(FOURTU_LEGACY_DOI)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (
+            "10.4121/10c96516-38ef-4a22-832c-7d33ac5d832f.v2",
+            "10c96516-38ef-4a22-832c-7d33ac5d832f",
+        ),
+        (
+            "https://doi.org/10.4121/10C96516-38EF-4A22-832C-7D33AC5D832F",
+            "10c96516-38ef-4a22-832c-7d33ac5d832f",
+        ),
+        (
+            "0E53DDD5-33B7-44F2-9CA4-921880825E47",
+            "0e53ddd5-33b7-44f2-9ca4-921880825e47",
+        ),
+    ],
+)
+def test_normalize_id_reads_a_uuid_id(value, expected):
+    assert normalize_id(value) == expected
+
+
+def test_normalize_id_refuses_the_older_fourtudata_doi():
+    with pytest.raises(ConfigurationError):
+        normalize_id(FOURTU_LEGACY_DOI)
 
 
 async def test_non_dict_records_raise_under_on_error_raise(client, httpx_mock):

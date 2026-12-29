@@ -34,7 +34,7 @@ from .dialect import (
     PROJECT_ORDER_FIELDS,
 )
 from .filters import ArticlesFilter, CollectionsFilter, ProjectsFilter
-from .ids import normalize_id
+from .ids import doi_of, is_figshare_doi, normalize_id
 from .models import (
     FigshareAltmetricInstitution,
     FigshareArticle,
@@ -100,6 +100,8 @@ __all__ = [
     "ItemTypesSyncResource",
     "LicensesResource",
     "LicensesSyncResource",
+    "doi_of",
+    "is_figshare_doi",
     "normalize_id",
     "PROJECT_ORDER_FIELDS",
     "ProjectsFilter",

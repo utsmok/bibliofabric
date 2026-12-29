@@ -60,12 +60,18 @@ asyncio.run(main())
 ```
 
 The `get()` call accepts a bare id, a Figshare DOI (`10.6084/m9.figshare.35160265`
-or the `c.` spelling of collection DOIs), a `doi.org` URL, or a
-`figshare.com` page URL, and returns a `FigshareArticle`. `search()` posts
+or the `c.` spelling of collection DOIs), the DOI of an institutional portal
+(`10.25387/g3.8230757`), a `doi.org` URL of any of them, or a `figshare.com`
+page URL, and returns a `FigshareArticle`. A portal DOI names its article
+through the item id alone, so the article must name the DOI back; when it
+names another DOI, `get()` raises `NotFoundError`. `search()` posts
 the flat search body of `/articles/search`; `latest()` walks the plain
 `GET /articles` list. Each item carries its license in the `license`
 field (for example `CC BY 4.0`); slim list entries leave it empty, so
 fetch the record for the license.
+
+A DOI whose last segment is a UUID names the item by that UUID, as on
+4TU.ResearchData; see [Figshare-hosted repositories](figshare-hosted.md).
 
 The script prints:
 
@@ -103,6 +109,12 @@ dest = await client.articles.download_file(files[0].id, "penguino.zip")
 through a redirect chain across `ndownloader.figshare.com` to the storage
 host and create parent directories. A download that fails midway leaves
 no partial file.
+
+`files()` and `version_files()` return every file. The route answers one
+page of 10 entries to a request that sends no `page_size`, so both
+methods ask for 100 entries a page and continue until a page comes back
+short. Checked live on 2026-12-28: article 8230757 answered 10 entries to
+the bare request and 86 with `page_size=100&page=1`.
 
 ## Sync quick start
 

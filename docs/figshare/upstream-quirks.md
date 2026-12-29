@@ -46,6 +46,15 @@ automatically, and `search(cursor=...)` resumes a saved token. A
 page/offset request (`page=` without a cursor) stays subject to
 `max_offset`.
 
+## File listings page at 10
+
+`/articles/{id}/files` and `/articles/{id}/versions/{v}/files` answer one
+page of 10 entries to a request that sends no `page_size`. Checked on
+2026-12-28: article 8230757 answered 10 entries to the bare request and 86
+to `page_size=100&page=1`. The client asks for 100 entries a page and
+continues until a page comes back short, with no page cap, so `files()`
+and `version_files()` return the whole listing.
+
 ## Blank fields arrive as null
 
 The API includes every field of a representation and fills missing values
@@ -76,6 +85,57 @@ a token never leaks to the storage host.
 like `{"version": 1, "url": ...}`. The version number, not a separate id,
 addresses `/versions/{v}`. Collection version entries add a `funding`
 list.
+
+## Link-only entries are not files
+
+A file entry with `is_link_only` set names a page outside Figshare. Its
+download route answers HTTP 200 with that landing page as HTML, so a caller
+that saves the body has saved a web page. Check `is_link_only` before you
+download.
+
+## Portal DOIs resolve on the public API
+
+An institutional portal registers its own DOI prefix, and the public API
+serves the item by the id at the end of the DOI. `10.25387/g3.8230757` is
+article `8230757` on `api.figshare.com` (checked 2026-12-29). Because that
+rule reads an id out of any DOI that ends in five or more digits,
+`articles.get()` checks that the article carries the DOI back and raises
+`NotFoundError` when it carries another. SAGE's `10.25384` prefix is the
+exception: the public API answers 404 there (checked by the fetchpdf
+project on 2026-11-13).
+
+## A DOI lookup answers on every installation
+
+`GET /articles?doi=<doi>` is in no published route list, yet both
+`api.figshare.com` and `data.4tu.nl` answer it (checked on 2026-12-29). The
+match is exact: the version suffix and the case must match the stored DOI.
+The versionless `10.6084/m9.figshare.35160265` answers `[]`, and its `.v1`
+spelling answers one row. `articles.get()` uses the lookup for a DOI that
+names no id. It sends the DOI as spelled and then in lower case, keeps the
+row that carries the DOI back, and raises `NotFoundError` when no row does.
+
+## 4TU.ResearchData addresses items by UUID
+
+4TU.ResearchData (`https://data.4tu.nl/v2/`) runs the Figshare platform with
+UUID ids. Its DOIs are `10.4121/<uuid>.v<n>`, its list routes answer `null`
+for `id` and carry `uuid` instead, and `GET /articles/<uuid>` and
+`GET /collections/<uuid>` answer the record (checked on 2026-12-29).
+`normalize_id()` returns the UUID for such a DOI and for a bare UUID, and
+the article and collection models keep `uuid`.
+
+Its older DOIs (`10.4121/uuid:<uuid>`) carry a different UUID from the
+item's own. On 4TU the path `/articles/<that uuid>` answers 404, and only
+the DOI lookup names the item, by its numeric id. On `api.figshare.com` the
+same item answers by that numeric id alone, and a UUID path answers 400, so
+`articles.get()` prefers the numeric id of the row the lookup returns.
+
+## A supplement document is typed as an article at DataCite
+
+Figshare exports an item whose `defined_type_name` is `journal
+contribution` to DataCite as a `JournalArticle` with an `IsSupplementTo`
+relation, so the DataCite type alone reads it as an article. The Figshare
+record's own type names it a supplement document. DataCite held 787,356
+such records (counted by the fetchpdf project in November 2026).
 
 ## Search pages independently of the list routes
 

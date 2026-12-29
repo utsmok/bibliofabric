@@ -7,10 +7,10 @@ the article routes; the kind travels in ``defined_type`` and
 articles with ``item_type=3`` (:data:`ITEM_TYPE_IDS`).
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, override
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from pydantic import BaseModel
 
@@ -19,11 +19,15 @@ from bibliofabric import (
     attached_request,
     unsupported_operation,
 )
-from bibliofabric.exceptions import ValidationError
+from bibliofabric.exceptions import (
+    ConfigurationError,
+    NotFoundError,
+    ValidationError,
+)
 from bibliofabric.paging import Page
 
 from ..dialect import ARTICLE_ORDER_FIELDS
-from ..ids import normalize_id
+from ..ids import doi_of, is_figshare_doi, normalize_id
 from ..models import (
     FigshareArticle,
     FigshareArticleVersionRef,
@@ -32,6 +36,11 @@ from ..models import (
     FigshareFile,
 )
 from .resources import FigshareSyncResource, validate_records
+
+#: Entries per request of the file routes. Without ``page_size`` the route
+#: answers 10 entries (article 8230757 answered 10 bare and 86 with
+#: ``page_size=100`` on 2026-12-28); 100 is the size that check used.
+_FILES_PAGE_SIZE = 100
 
 
 class ArticlesSyncResource(FigshareSyncResource[FigshareArticle]):
@@ -58,6 +67,64 @@ class ArticlesSyncResource(FigshareSyncResource[FigshareArticle]):
     def _normalize_id(self, value: str) -> str:
         """Return the bare numeric id behind ``value`` (id, DOI, or URL)."""
         return normalize_id(value)
+
+    @override
+    def get(
+        self,
+        id: str | int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> FigshareArticle:
+        """Fetch one article; 404 raises :class:`NotFoundError`.
+
+        The DOI of an institutional portal (``10.25387/g3.8230757``) names
+        its article through the item id alone, and the public API serves it
+        on the default base URL. Any DOI with a group of five digits at the
+        end reads as such an id, so the article must name the DOI back.
+        When it names another DOI, the client raises
+        :class:`NotFoundError`: the DOI belongs to another item, or to no
+        Figshare item at all.
+
+        A DOI that names no id resolves through ``GET /articles?doi=``
+        (``10.4121/uuid:<uuid>``, the older spelling of a 4TU.ResearchData
+        DOI). That lookup matches the DOI exactly, so the DOI is sent as
+        spelled and once more in lower case.
+        """
+        resolved = self._resolve_id(id)
+        article = super().get(resolved, select=select, params=params)
+        doi = doi_of(id)
+        if doi is not None and not is_figshare_doi(doi):
+            found = doi_of(article.doi or "")
+            if found != doi:
+                raise NotFoundError(
+                    f"Figshare article {article.id} carries the DOI "
+                    f"{article.doi!r}, not {doi!r}: the DOI does not name "
+                    "this article."
+                )
+        return article
+
+    def _resolve_id(self, id: str | int) -> str | int:
+        """Return the path id behind ``id``, asking the DOI lookup when the DOI names none."""
+        text = str(id).strip()
+        try:
+            return self._normalize_id(text)
+        except ConfigurationError:
+            doi = doi_of(text)
+            if doi is None:
+                raise
+        if "://" in text:
+            text = urlsplit(text).path.strip("/")
+        for spelling in dict.fromkeys((text, text.lower())):
+            page = self._list_page(
+                self.path, model=self.model, params={"doi": spelling}
+            )
+            for row in page.results:
+                # api.figshare.com answers 400 to a UUID path, so the numeric id wins.
+                item_id = row.id or row.uuid
+                if item_id is not None and doi_of(row.doi or "") == doi:
+                    return item_id
+        raise NotFoundError(f"No Figshare article carries the DOI {doi!r}.")
 
     count = unsupported_operation(
         "count",
@@ -126,7 +193,7 @@ class ArticlesSyncResource(FigshareSyncResource[FigshareArticle]):
         return self._validate_one(FigshareArticle, response)
 
     def files(self, id: str | int) -> list[FigshareFile]:
-        """List the files of one item.
+        """List the files of one item, across every page.
 
         Returns the full listing; the ``files`` list embedded in a record
         answer is the same shape.
@@ -193,29 +260,46 @@ class ArticlesSyncResource(FigshareSyncResource[FigshareArticle]):
         return f"{self._item_path(id)}/files"
 
     def _list_files(self, path: str) -> list[FigshareFile]:
-        """Validate a bare file array from ``path``."""
-        response = self._client.request("GET", path)
-        body = self._client._parse_body(response)
-        request = attached_request(response)
-        if not isinstance(body, list):
-            raise ValidationError(
-                f"The file route answered {type(body).__name__} instead of a "
-                "JSON array.",
-                raw=body,
-                error=ValueError("expected a JSON array of file entries"),
-                model_name=FigshareFile.__name__,
-                request=request,
-                response=response,
+        """Read every page of the bare file array that ``path`` answers.
+
+        The route answers 10 entries per request unless ``page_size`` says
+        otherwise, so the walk asks for :data:`_FILES_PAGE_SIZE` entries a
+        page and stops at the first page that is short or empty. The walk
+        has no page cap on purpose: a cap would cut the listing again for
+        any item with more files than the cap covers.
+        """
+        files: list[FigshareFile] = []
+        page = 1
+        while True:
+            response = self._client.request(
+                "GET", path, params={"page_size": _FILES_PAGE_SIZE, "page": page}
             )
-        return validate_records(
-            body,
-            FigshareFile,
-            resource=self,
-            on_error="raise",
-            failures=None,
-            request=request,
-            response=response,
-        )
+            body = self._client._parse_body(response)
+            request = attached_request(response)
+            if not isinstance(body, list):
+                raise ValidationError(
+                    f"The file route answered {type(body).__name__} instead of a "
+                    "JSON array.",
+                    raw=body,
+                    error=ValueError("expected a JSON array of file entries"),
+                    model_name=FigshareFile.__name__,
+                    request=request,
+                    response=response,
+                )
+            files.extend(
+                validate_records(
+                    body,
+                    FigshareFile,
+                    resource=self,
+                    on_error="raise",
+                    failures=None,
+                    request=request,
+                    response=response,
+                )
+            )
+            if len(body) < _FILES_PAGE_SIZE:
+                return files
+            page += 1
 
 
 __all__ = ["ArticlesSyncResource"]

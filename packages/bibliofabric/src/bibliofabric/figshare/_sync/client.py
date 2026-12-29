@@ -60,7 +60,8 @@ class FigshareSyncClient(BaseApiSyncClient):
                 carry a token.
             mailto: Contact address; overrides the settings value and lands
                 in the ``User-Agent``.
-            base_url: API base URL override (testing).
+            base_url: API base URL of another Figshare installation, such as
+                ``https://data.4tu.nl/v2/`` for 4TU.ResearchData.
             http_client: Optional pre-configured ``httpx.AsyncClient`` (caller
                 retains ownership and is responsible for closing it).
             cache: Optional ``ResponseCache``; a passed cache stays caller-owned

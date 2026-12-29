@@ -30,6 +30,8 @@ class FigshareCollection(BaseModel):
     """
 
     id: int | None = None
+    uuid: str | None = None
+    """The collection's UUID. 4TU.ResearchData addresses collections by it and answers ``None`` for ``id``."""
     title: SafeStr | None = None
     doi: str | None = None
     handle: str | None = None

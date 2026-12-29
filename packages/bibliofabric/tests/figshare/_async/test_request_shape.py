@@ -168,6 +168,31 @@ async def test_files_and_file_routes(client, httpx_mock):
     )
 
 
+def file_entry(file_id: int) -> dict:
+    """One file payload with its own id."""
+    return {**FILES_LISTING[0], "id": file_id}
+
+
+async def test_files_walk_every_page_at_100(client, httpx_mock):
+    httpx_mock.add_response(json=[file_entry(number) for number in range(100)])
+    httpx_mock.add_response(json=[file_entry(number) for number in range(100, 136)])
+    files = await client.articles.files(ARTICLE_ID)
+    assert [entry.id for entry in files] == list(range(136))
+    assert [dict(request.url.params) for request in httpx_mock.get_requests()] == [
+        {"page_size": "100", "page": "1"},
+        {"page_size": "100", "page": "2"},
+    ]
+
+
+async def test_files_short_page_ends_after_one_request(client, httpx_mock):
+    httpx_mock.add_response(json=FILES_LISTING)
+    files = await client.articles.version_files(ARTICLE_ID, 1)
+    assert len(files) == 1
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 1
+    assert dict(requests[0].url.params) == {"page_size": "100", "page": "1"}
+
+
 async def test_version_files_embargo_confidentiality(client, httpx_mock):
     httpx_mock.add_response(json=FILES_LISTING)
     await client.articles.version_files(ARTICLE_ID, 1)

@@ -123,3 +123,7 @@ Figshare changes or adds are shown here.
       members: []
 
 ::: bibliofabric.figshare.normalize_id
+
+::: bibliofabric.figshare.doi_of
+
+::: bibliofabric.figshare.is_figshare_doi

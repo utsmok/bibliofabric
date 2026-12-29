@@ -25,7 +25,7 @@ FigshareClient / FigshareSyncClient      # _async/client.py -> _sync/client.py
 | `_async/client.py` | `FigshareClient(BaseApiClient)` on `https://api.figshare.com/v2/` with the default `NullUnwrapper` (list and search bodies are bare JSON arrays; detail bodies are plain objects). Keyword-only `api_token=` overrides the settings value (an explicit `api_token=""` forces anonymous access). Default pace 0.9 req/s, concurrency 4, `uniform_pace_clears_rate_limits=True` (Figshare names no automatic rate limit and asks for under 1 req/s). |
 | `dialect.py` | `FIGSHARE_DIALECT` (`page_size` max 1,000, `page` from 1, `search_for` query key, `order`, `order_direction`, `max_offset` 5,000), `SEARCH_BODY_KEYS` (the flat keys of the `POST /articles/search` body), and `ITEM_TYPE_IDS` (dataset is 3; there is no `/datasets` route). |
 | `filters.py` | `ArticlesFilter`, `CollectionsFilter`, `ProjectsFilter` mirroring the documented search body keys. |
-| `ids.py` | `normalize_id` accepts a bare id, a `10.6084/m9.figshare.*` DOI (with `c.` and `.v1` spellings), `doi.org` URLs, and `figshare.com` page URLs for articles and collections. |
+| `ids.py` | `normalize_id` accepts a bare id, a `10.6084/m9.figshare.*` DOI (with `c.` and `.v1` spellings), `doi.org` URLs, `figshare.com` page URLs for articles and collections, and the UUID ids of 4TU.ResearchData (a bare UUID or a DOI whose last segment is one). |
 | `_async/articles.py` | `ArticlesResource` (`path="articles"`, `search_method="POST"`, `_search_path="articles/search"`): `latest()` on the plain `GET /articles` list; `get()` on `/articles/{id}`; `versions()`, `version()`, `version_files()`, `version_embargo()`, `version_confidentiality()`; `files()`, `file()`, `download_file()`, `download()`, `download_version()` (302 redirect chains across `ndownloader.figshare.com` to storage, followed by the core atomic download). |
 | `_async/collections.py` | `CollectionsResource` (`search_method="POST"`): list, search, `get()`, `articles()`, `versions()`, `version()`. |
 | `_async/projects.py` | `ProjectsResource` (`search_method="POST"`): list, search, `get()`, `articles()`. |
@@ -36,7 +36,7 @@ FigshareClient / FigshareSyncClient      # _async/client.py -> _sync/client.py
 
 ## Conventions
 
-- Base URL `https://api.figshare.com/v2/`.
+- Base URL `https://api.figshare.com/v2/`, or the host of another Figshare installation through `base_url` (`https://data.4tu.nl/v2/` for 4TU.ResearchData).
 - Public reads need no credentials. The optional `api_token` settings
   field (`FIGSHARE_API_TOKEN`, or the `api_token=` constructor argument)
   sends `Authorization: token <PAT>` via `HeaderAuth`. Write routes
@@ -49,6 +49,10 @@ FigshareClient / FigshareSyncClient      # _async/client.py -> _sync/client.py
   `next_cursor_header` in the dialect).
 - Errors raise; `{"message", "code"}` bodies surface as `APIError` /
   `NotFoundError` (upstream `code` is `EntityNotFound` for 404).
+- File routes page at 10 by default: `/articles/{id}/files` answered 10
+  entries bare and 86 with `page_size=100` for article 8230757 (checked
+  2026-12-28). `files()` and `version_files()` walk `page_size=100` until
+  a short page, with no page cap.
 
 ## Development
 
