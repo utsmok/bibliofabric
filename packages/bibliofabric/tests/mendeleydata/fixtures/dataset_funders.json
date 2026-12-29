@@ -1,0 +1,119 @@
+{
+ "id": "gzzk9tgzj2",
+ "doi": {
+  "id": "10.17632/gzzk9tgzj2.1",
+  "status": "allocated",
+  "prefix": "10.17632"
+ },
+ "name": "Dataset: Multi-criteria decision support system for the evaluation of UAV intelligent agricultural sensors",
+ "description": "Dataset from the research paper titled \"Multi-criteria decision support system for the evaluation of UAV intelligent agricultural sensors\"\n\nKizielewicz, B., Wątróbski, J. & Sałabun, W. Multi-criteria decision support system for the evaluation of UAV intelligent agricultural sensors. Artif Intell Rev 58, 194 (2025). https://doi.org/10.1007/s10462-025-11201-1",
+ "version": 1,
+ "contributors": [
+  {
+   "institution": {
+    "id": "3703eae0-4fda-4b7b-945a-cd2f84a00681",
+    "name": "University of Szczecin",
+    "ror_id": "https://ror.org/05vmz5070"
+   },
+   "first_name": "Jarosław",
+   "last_name": "Wątróbski",
+   "orcid_id": "0000-0002-4415-9414"
+  }
+ ],
+ "files": [
+  {
+   "filename": "Multi-criteria decision support system for the evaluation of UAV intelligent agricultural sensors.pdf",
+   "id": "d4b76739-dda0-44a2-b2a6-240687330902",
+   "content_details": {
+    "id": "2b09ada2-7e81-4742-854d-70d1a4cb414a",
+    "sha256_hash": "9be3cf47442eb4cf68cb3c4b801588852b7cfae1fceacab1c173f3573e043d4e",
+    "content_type": "application/pdf",
+    "size": 132761,
+    "created_date": "2026-03-14T18:39:10.236Z",
+    "download_url": "https://data.mendeley.com/public-files/datasets/gzzk9tgzj2/files/d4b76739-dda0-44a2-b2a6-240687330902/file_downloaded",
+    "view_url": "https://data.mendeley.com/public-files/datasets/gzzk9tgzj2/files/d4b76739-dda0-44a2-b2a6-240687330902/file_viewed",
+    "download_expiry_time": "2126-12-29T01:21:42.866833929Z"
+   },
+   "metrics": {
+    "downloads": 0,
+    "previews": 0
+   },
+   "size": 132761,
+   "status": "COMPLETED"
+  }
+ ],
+ "versions": [
+  {
+   "version": 1,
+   "available": true,
+   "publish_date": "2026-03-16T22:24:39.254Z"
+  }
+ ],
+ "articles": [],
+ "categories": [
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-190195301",
+   "label": "Decision Analysis"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-253509216",
+   "label": "Decision Making"
+  }
+ ],
+ "institutions": [
+  {
+   "id": "3703eae0-4fda-4b7b-945a-cd2f84a00681",
+   "name": "University of Szczecin",
+   "ror_id": "https://ror.org/05vmz5070"
+  }
+ ],
+ "metrics": {
+  "views": 0,
+  "file_downloads": 0,
+  "file_previews": 0
+ },
+ "available": true,
+ "size": 132761,
+ "owner": {
+  "profile_id": "db299286-b823-4566-a344-c3bf47e0dd26",
+  "first_name": "Aleksandra",
+  "last_name": "Bączkiewicz"
+ },
+ "channel": "WEB",
+ "owner_id": "db299286-b823-4566-a344-c3bf47e0dd26",
+ "publish_date": "2026-03-16T22:24:39.254Z",
+ "data_licence": {
+  "id": "02c4e271-e833-4ed1-856d-f4085d84e0d3",
+  "description": "You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission.",
+  "url": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "category": "Creative",
+  "short_name": "CC0 1.0",
+  "full_name": "Public Domain Dedication"
+ },
+ "related_links": [
+  {
+   "type": "article",
+   "rel": "derived_from",
+   "href": "https://doi.org/10.1007/s10462-025-11201-1"
+  }
+ ],
+ "funders": [
+  {
+   "identity": "https://ror.org/03ha2q922",
+   "grant_id": "2022/45/B/HS4/02960",
+   "name": "National Science Centre",
+   "location": "Krakow"
+  }
+ ],
+ "customer_id": "7377952c-6404-4428-bbfc-77242cfc301e",
+ "modified_on": "2026-03-14T18:53:01.117Z",
+ "created_on": "2026-03-14T17:09:26.029Z",
+ "confidential": false,
+ "links": {
+  "view": "https://data.mendeley.com/datasets/gzzk9tgzj2"
+ },
+ "repository": {
+  "id": "MENDELEY_DATA",
+  "name": "Mendeley Data"
+ }
+}

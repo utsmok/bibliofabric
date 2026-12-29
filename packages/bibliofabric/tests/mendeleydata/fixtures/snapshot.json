@@ -1,0 +1,108 @@
+{
+ "id": "gzzk9tgzj2",
+ "version": 1,
+ "name": "Dataset: Multi-criteria decision support system for the evaluation of UAV intelligent agricultural sensors",
+ "description": "Dataset from the research paper titled \"Multi-criteria decision support system for the evaluation of UAV intelligent agricultural sensors\"\n\nKizielewicz, B., Wątróbski, J. & Sałabun, W. Multi-criteria decision support system for the evaluation of UAV intelligent agricultural sensors. Artif Intell Rev 58, 194 (2025). https://doi.org/10.1007/s10462-025-11201-1",
+ "doi": "10.17632/gzzk9tgzj2.1",
+ "publish_date": "2026-03-16T22:24:39.254Z",
+ "last_modification_date": "2026-03-14T18:53:01.117Z",
+ "is_confidential": false,
+ "customer": {
+  "id": "7377952c-6404-4428-bbfc-77242cfc301e",
+  "name": "Mendeley Guests"
+ },
+ "owner": {
+  "id": "db299286-b823-4566-a344-c3bf47e0dd26",
+  "first_name": "Aleksandra",
+  "last_name": "Bączkiewicz",
+  "display_name": "Aleksandra Bączkiewicz",
+  "$ref": "/profiles/db299286-b823-4566-a344-c3bf47e0dd26",
+  "profile": {
+   "id": "db299286-b823-4566-a344-c3bf47e0dd26",
+   "$ref": "/profiles/db299286-b823-4566-a344-c3bf47e0dd26"
+  }
+ },
+ "categories": [
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-190195301",
+   "label": "Decision Analysis"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-253509216",
+   "label": "Decision Making"
+  }
+ ],
+ "licence": {
+  "id": "02c4e271-e833-4ed1-856d-f4085d84e0d3",
+  "short_name": "CC0 1.0",
+  "full_name": "Public Domain Dedication",
+  "description": "You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission.",
+  "url": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "category": "Creative",
+  "customer_id": null
+ },
+ "institutions": [
+  {
+   "id": "3703eae0-4fda-4b7b-945a-cd2f84a00681",
+   "name": "University of Szczecin",
+   "url": "https://usz.edu.pl",
+   "location": {
+    "name": "Szczecin",
+    "country": "Poland",
+    "country_code": "PL",
+    "country_subdivision": "West Pomerania"
+   },
+   "edm:identifier": [
+    {
+     "type": "idtype:ROR",
+     "value": "https://ror.org/05vmz5070"
+    }
+   ]
+  }
+ ],
+ "funders": [
+  {
+   "grant_id": "2022/45/B/HS4/02960",
+   "identity": "https://ror.org/03ha2q922",
+   "name": "National Science Centre",
+   "parent_name": null,
+   "location": "Krakow",
+   "subdivision_location": "Lesser Poland"
+  }
+ ],
+ "organisational_unit_names": [],
+ "contributors": [
+  {
+   "first_name": "Jarosław",
+   "last_name": "Wątróbski",
+   "orcid_id": "0000-0002-4415-9414",
+   "institution": "University of Szczecin",
+   "institution_detail": {
+    "id": "3703eae0-4fda-4b7b-945a-cd2f84a00681",
+    "name": "University of Szczecin",
+    "url": "https://usz.edu.pl",
+    "location": {
+     "name": "Szczecin",
+     "country": "Poland",
+     "country_code": "PL",
+     "country_subdivision": "West Pomerania"
+    },
+    "edm:identifier": [
+     {
+      "type": "idtype:ROR",
+      "value": "https://ror.org/05vmz5070"
+     }
+    ]
+   }
+  }
+ ],
+ "related_links": [
+  {
+   "relation_type": "derived_from",
+   "href": "https://doi.org/10.1007/s10462-025-11201-1",
+   "source_type": "article"
+  }
+ ],
+ "custom_metadata": {},
+ "is_metadata_only": false
+}

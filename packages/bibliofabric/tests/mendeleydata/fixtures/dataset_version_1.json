@@ -1,0 +1,197 @@
+{
+ "id": "2ysyhzww6t",
+ "doi": {
+  "id": "10.17632/2ysyhzww6t.1",
+  "status": "allocated",
+  "prefix": "10.17632"
+ },
+ "name": "Green/WeakCoupling: Implementation of fully self-consistent finite-temperature many-body perturbation theory for molecules and solids",
+ "description": "The accurate ab-initio simulation of molecules and periodic solids with diagrammatic perturbation theory is an important task in quantum chemistry, condensed matter physics, and materials science. In this article, we present the WeakCoupling module of the open-source software package Green, which implements fully self-consistent diagrammatic weak coupling simulations, capable of dealing with real materials in the finite-temperature formalism. The code is licensed under the permissive MIT license. We provide self-consistent GW (scGW) and self-consistent second-order Green's function perturbation theory (GF2) solvers, analysis tools, and post-processing methods. This paper summarizes the theoretical methods implemented and provides background, tutorials and practical instructions for running simulations.",
+ "version": 1,
+ "contributors": [
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "profile_id": "e6d5fe82-4dd0-396f-8874-8aba27be1bd7",
+   "first_name": "Sergei",
+   "last_name": "Iskakov"
+  },
+  {
+   "institution": {
+    "id": "0208244f-7018-5086-99ab-e19f38dc06b9",
+    "name": "Flatiron Institute",
+    "ror_id": "https://ror.org/00sekdz59"
+   },
+   "first_name": "Chia-Nan",
+   "last_name": "Yeh"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Pavel",
+   "last_name": "Pokhilko"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Yang",
+   "last_name": "Yu"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Lei",
+   "last_name": "Zhang"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Gaurav",
+   "last_name": "Harsha"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Vibin",
+   "last_name": "Abraham"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Ming",
+   "last_name": "Wen"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Munkhorgil",
+   "last_name": "Wang"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Jacob",
+   "last_name": "Adamski"
+  },
+  {
+   "institution": {
+    "id": "c9af1dc3-b7b9-513b-a163-d87ffa88d553",
+    "name": "West Chester University of Pennsylvania",
+    "ror_id": "https://ror.org/0053n5071"
+   },
+   "first_name": "Tianran",
+   "last_name": "Chen"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Emanuel",
+   "last_name": "Gull"
+  },
+  {
+   "institution": {
+    "id": "53e7a1c3-1885-5b34-994c-ec41feadaddc",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Dominika",
+   "last_name": "Zgid"
+  }
+ ],
+ "versions": [
+  {
+   "version": 2,
+   "available": true,
+   "publish_date": "2026-11-09T15:02:18.025Z"
+  },
+  {
+   "version": 1,
+   "available": true,
+   "publish_date": "2024-09-24T09:14:43.536Z"
+  }
+ ],
+ "articles": [
+  {
+   "doi": "10.1016/j.cpc.2024.109380",
+   "id": "10.1016/j.cpc.2024.109380",
+   "title": "Green/WeakCoupling: Implementation of fully self-consistent finite-temperature many-body perturbation theory for molecules and solids",
+   "journal": {
+    "issn": "0010-4655",
+    "name": "Computer Physics Communications",
+    "url": "http://www.sciencedirect.com/science/journal/00104655"
+   }
+  }
+ ],
+ "categories": [
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-189721263",
+   "label": "Condensed Matter Physics"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-190195332",
+   "label": "Computational Physics"
+  }
+ ],
+ "institutions": [],
+ "available": true,
+ "size": 0,
+ "owner": {
+  "profile_id": "344008bd-8836-3867-ac6e-8d6213b84eb0",
+  "first_name": "John",
+  "last_name": "Ballantyne"
+ },
+ "channel": "WEB",
+ "owner_id": "344008bd-8836-3867-ac6e-8d6213b84eb0",
+ "publish_date": "2024-09-24T09:14:43.536Z",
+ "data_licence": {
+  "id": "31a319d0-1e5a-4a84-b859-0faf1ffe0de2",
+  "description": "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+  "url": "http://opensource.org/licenses/MIT",
+  "category": "Software",
+  "short_name": "MIT",
+  "full_name": "MIT License"
+ },
+ "related_links": [],
+ "funders": [],
+ "customer_id": "7377952c-6404-4428-bbfc-77242cfc301e",
+ "modified_on": "2024-09-24T08:18:02.055Z",
+ "created_on": "2024-07-01T11:17:23.429Z",
+ "confidential": false,
+ "links": {
+  "view": "https://data.mendeley.com/datasets/2ysyhzww6t"
+ },
+ "repository": {
+  "id": "MENDELEY_DATA",
+  "name": "Mendeley Data"
+ }
+}

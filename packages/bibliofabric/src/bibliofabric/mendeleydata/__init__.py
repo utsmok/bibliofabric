@@ -1,0 +1,105 @@
+"""bibliofabric.mendeleydata: Python interface for the Mendeley Data public API."""
+
+from ._async.client import MendeleyDataClient
+from ._async.resources.customers import CustomersResource
+from ._async.resources.datasets import DatasetsResource
+from ._async.resources.metrics import MetricsResource
+from ._sync.client import MendeleyDataSyncClient
+from ._sync.resources.customers import CustomersSyncResource
+from ._sync.resources.datasets import DatasetsSyncResource
+from ._sync.resources.metrics import MetricsSyncResource
+from .config import MendeleyDataSettings
+from .dialect import (
+    MENDELEY_DATA_API_BASE_URL,
+    MENDELEY_DATA_OAI_BASE_URL,
+    ROOT_FOLDER_ID,
+)
+from .ids import (
+    MENDELEY_DATA_DOI_PREFIX,
+    MendeleyDataDoi,
+    normalize_dataset_id,
+    normalize_mendeley_data_doi,
+)
+from .models import (
+    MendeleyDataArticle,
+    MendeleyDataArticleJournal,
+    MendeleyDataCategory,
+    MendeleyDataContentDetails,
+    MendeleyDataContributor,
+    MendeleyDataCustomer,
+    MendeleyDataCustomerConfig,
+    MendeleyDataDataset,
+    MendeleyDataDatasetLinks,
+    MendeleyDataDatasetMetrics,
+    MendeleyDataDoiRecord,
+    MendeleyDataEdmIdentifier,
+    MendeleyDataFile,
+    MendeleyDataFileMetric,
+    MendeleyDataFileMetrics,
+    MendeleyDataFolder,
+    MendeleyDataFunder,
+    MendeleyDataInstitution,
+    MendeleyDataInstitutionDetail,
+    MendeleyDataLicence,
+    MendeleyDataLocation,
+    MendeleyDataMetrics,
+    MendeleyDataProfileRef,
+    MendeleyDataRelatedLink,
+    MendeleyDataRepository,
+    MendeleyDataSnapshot,
+    MendeleyDataSnapshotContributor,
+    MendeleyDataSnapshotFunder,
+    MendeleyDataSnapshotOwner,
+    MendeleyDataSnapshotRelatedLink,
+    MendeleyDataVersion,
+)
+
+__all__ = [
+    "CustomersResource",
+    "CustomersSyncResource",
+    "DatasetsResource",
+    "DatasetsSyncResource",
+    "MENDELEY_DATA_API_BASE_URL",
+    "MENDELEY_DATA_DOI_PREFIX",
+    "MENDELEY_DATA_OAI_BASE_URL",
+    "MendeleyDataArticle",
+    "MendeleyDataArticleJournal",
+    "MendeleyDataCategory",
+    "MendeleyDataClient",
+    "MendeleyDataContentDetails",
+    "MendeleyDataContributor",
+    "MendeleyDataCustomer",
+    "MendeleyDataCustomerConfig",
+    "MendeleyDataDataset",
+    "MendeleyDataDatasetLinks",
+    "MendeleyDataDatasetMetrics",
+    "MendeleyDataDoi",
+    "MendeleyDataDoiRecord",
+    "MendeleyDataEdmIdentifier",
+    "MendeleyDataFile",
+    "MendeleyDataFileMetric",
+    "MendeleyDataFileMetrics",
+    "MendeleyDataFolder",
+    "MendeleyDataFunder",
+    "MendeleyDataInstitution",
+    "MendeleyDataInstitutionDetail",
+    "MendeleyDataLicence",
+    "MendeleyDataLocation",
+    "MendeleyDataMetrics",
+    "MendeleyDataProfileRef",
+    "MendeleyDataRelatedLink",
+    "MendeleyDataRepository",
+    "MendeleyDataSettings",
+    "MendeleyDataSnapshot",
+    "MendeleyDataSnapshotContributor",
+    "MendeleyDataSnapshotFunder",
+    "MendeleyDataSnapshotOwner",
+    "MendeleyDataSnapshotRelatedLink",
+    "MendeleyDataSyncClient",
+    "MendeleyDataVersion",
+    "MetricsResource",
+    "MetricsSyncResource",
+    "ROOT_FOLDER_ID",
+    "normalize_dataset_id",
+    "normalize_mendeley_data_doi",
+]

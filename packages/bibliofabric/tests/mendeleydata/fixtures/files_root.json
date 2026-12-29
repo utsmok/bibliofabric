@@ -1,0 +1,36 @@
+[
+ {
+  "filename": "Readme.pdf",
+  "id": "d7c60c66-cca6-48cd-b181-39139db586d1",
+  "content_details": {
+   "id": "f9b8072a-e0f7-4e4b-9496-6427e52e8577",
+   "sha256_hash": "7209bb1ed1b4f9cad4dd451843d79648f0b939e92f8ff69df96dc7867310723a",
+   "content_type": "application/pdf",
+   "size": 107212,
+   "created_date": "2023-07-18T09:17:57.632Z",
+   "download_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/d7c60c66-cca6-48cd-b181-39139db586d1/file_downloaded",
+   "view_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/d7c60c66-cca6-48cd-b181-39139db586d1/file_viewed",
+   "download_expiry_time": "2126-12-29T01:20:57.989117079Z"
+  },
+  "size": 107212,
+  "last_modified_date": "2023-07-18T09:17:57.632Z",
+  "status": "COMPLETED"
+ },
+ {
+  "filename": "Stock Market Exchanges_Establishment_Dates.xlsx",
+  "id": "7ca65d8d-726f-42d6-b524-aaf5367c8878",
+  "content_details": {
+   "id": "b17cfb4b-8b86-4cc3-ae1a-7e82c9f22312",
+   "sha256_hash": "a7f096e74fc0b978b932ef8ab62550d739b03d949d0b4d358a8928f7a0d09550",
+   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "size": 32570,
+   "created_date": "2023-07-18T09:17:57.082Z",
+   "download_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/7ca65d8d-726f-42d6-b524-aaf5367c8878/file_downloaded",
+   "view_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/7ca65d8d-726f-42d6-b524-aaf5367c8878/file_viewed",
+   "download_expiry_time": "2126-12-29T01:20:57.989121459Z"
+  },
+  "size": 32570,
+  "last_modified_date": "2023-07-18T09:17:57.082Z",
+  "status": "COMPLETED"
+ }
+]

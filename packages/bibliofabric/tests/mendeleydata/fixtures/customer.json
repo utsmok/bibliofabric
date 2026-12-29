@@ -1,0 +1,18 @@
+{
+ "id": "7377952c-6404-4428-bbfc-77242cfc301e",
+ "name": "Mendeley Guests",
+ "chief_id": 810289,
+ "config": {
+  "institution_ror_id": " ",
+  "moderationContactAddress": "",
+  "repository_id": "MENDELEY_DATA",
+  "dataset_size_limit": 10737418240,
+  "doi_prefix": "10.17632",
+  "contact_email": "",
+  "moderationNotificationAddress": ""
+ },
+ "is_user_mendeley_admin": false,
+ "customer_roles": [],
+ "is_guest": true,
+ "is_user_customer_moderator": false
+}

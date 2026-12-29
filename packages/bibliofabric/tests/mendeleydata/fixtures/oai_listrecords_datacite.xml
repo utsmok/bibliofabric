@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><?xml-stylesheet type="text/xsl" href="/oai-pmh-repository/static/oai2.xsl"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-12-29T01:14:47Z</responseDate>
+    <request verb="ListRecords" metadataPrefix="datacite">https://data.mendeley.com/oai</request>
+    <ListRecords>
+        <record>
+            <header>
+                <identifier>oai:data.mendeley.com/jxj8bn2vyf.3</identifier>
+                <datestamp>2022-06-27T15:43:33Z</datestamp>
+            </header>
+            <metadata><resource xsi:schemaLocation="http://datacite.org/schema/kernel-4 http://schema.datacite.org/meta/kernel-4.6/metadata.xsd" xmlns="http://datacite.org/schema/kernel-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <identifier identifierType="DOI">10.17632/jxj8bn2vyf.3</identifier>
+    <creators>
+        <creator>
+            <creatorName nameType="Personal">Velderrain-Rojas, Luis</creatorName>
+            <givenName>Luis</givenName>
+            <familyName>Velderrain-Rojas</familyName>
+        </creator>
+        <creator>
+            <creatorName nameType="Personal">Vidal-Solano, Roberto</creatorName>
+            <givenName>Roberto</givenName>
+            <familyName>Vidal-Solano</familyName>
+        </creator>
+        <creator>
+            <creatorName nameType="Personal">Alva-Valdivia, Luis</creatorName>
+            <givenName>Luis</givenName>
+            <familyName>Alva-Valdivia</familyName>
+        </creator>
+    </creators>
+    <titles>
+        <title>Paleomagnetic study of the Late Miocene volcanic sequence in Sonora, Mexico: clockwise vertical axis rotation related to the oblique rifting in the Pacific-North American plate boundary. Supporting information.</title>
+    </titles>
+    <publisher>Mendeley Data</publisher>
+    <publicationYear>2022</publicationYear>
+    <resourceType resourceTypeGeneral="Dataset">Dataset</resourceType>
+    <subjects>
+        <subject>Paleomagnetism</subject>
+    </subjects>
+    <contributors>
+        <contributor contributorType="Other">
+            <contributorName nameType="Organizational">Universidad Nacional Autonoma de Mexico</contributorName>
+        </contributor>
+        <contributor contributorType="Other">
+            <contributorName nameType="Organizational">Universidad de Sonora</contributorName>
+            <nameIdentifier xsi:type="nameIdentifier" nameIdentifierScheme="ROR" schemeURI="https://ror.org/">https://ror.org/00c32gy34</nameIdentifier>
+        </contributor>
+    </contributors>
+    <dates>
+        <date dateType="Issued">2022-06-27T15:43:33Z</date>
+    </dates>
+    <relatedIdentifiers>
+        <relatedIdentifier resourceTypeGeneral="Dataset" relatedIdentifierType="DOI" relationType="IsVersionOf">10.17632/jxj8bn2vyf</relatedIdentifier>
+    </relatedIdentifiers>
+    <rightsList>
+        <rights rightsURI="info:eu-repo/semantics/openAccess"></rights>
+        <rights rightsURI="http://creativecommons.org/licenses/by/4.0">Creative Commons Attribution 4.0 International</rights>
+    </rightsList>
+    <descriptions>
+        <description descriptionType="Abstract">This supporting information included here contains the table files of the paleomagnetic data used for &quot; Paleomagnetic study of the Late Miocene volcanic sequence in Sonora, Mexico: clockwise vertical axis rotation related to the oblique rifting in the Pacific-North American plate boundary&quot;.</description>
+    </descriptions>
+</resource></metadata>
+        </record>
+        <record>
+            <header>
+                <identifier>oai:data.mendeley.com/74d8vrszn7.1</identifier>
+                <datestamp>2026-07-27T08:18:10Z</datestamp>
+            </header>
+            <metadata><resource xsi:schemaLocation="http://datacite.org/schema/kernel-4 http://schema.datacite.org/meta/kernel-4.6/metadata.xsd" xmlns="http://datacite.org/schema/kernel-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <identifier identifierType="DOI">10.17632/74d8vrszn7.1</identifier>
+    <creators>
+        <creator>
+            <creatorName nameType="Personal">Samano, Veronica</creatorName>
+            <givenName>Veronica</givenName>
+            <familyName>Samano</familyName>
+        </creator>
+        <creator>
+            <creatorName nameType="Personal">Rubi Arriaga, Martín</creatorName>
+            <givenName>Martín</givenName>
+            <familyName>Rubi Arriaga</familyName>
+            <nameIdentifier xsi:type="nameIdentifier" nameIdentifierScheme="ORCID" schemeURI="https://orcid.org">0000-0001-7547-5017</nameIdentifier>
+            <affiliation xsi:type="affiliation" affiliationIdentifier="https://ror.org/0079gpv38" affiliationIdentifierScheme="ROR" schemeURI="https://ror.org/">Universidad Autónoma del Estado de México</affiliation>
+        </creator>
+        <creator>
+            <creatorName nameType="Personal">Mariezcurrena Berasain, María Dolores</creatorName>
+            <givenName>María Dolores</givenName>
+            <familyName>Mariezcurrena Berasain</familyName>
+            <nameIdentifier xsi:type="nameIdentifier" nameIdentifierScheme="ORCID" schemeURI="https://orcid.org">0000-0003-1569-1783</nameIdentifier>
+            <affiliation xsi:type="affiliation" affiliationIdentifier="https://ror.org/0079gpv38" affiliationIdentifierScheme="ROR" schemeURI="https://ror.org/">Universidad Autónoma del Estado de México</affiliation>
+        </creator>
+        <creator>
+            <creatorName nameType="Personal">Girón Orozco, Diego</creatorName>
+            <givenName>Diego</givenName>
+            <familyName>Girón Orozco</familyName>
+            <nameIdentifier xsi:type="nameIdentifier" nameIdentifierScheme="ORCID" schemeURI="https://orcid.org">0009-0002-7138-4067</nameIdentifier>
+            <affiliation xsi:type="affiliation" affiliationIdentifier="https://ror.org/0079gpv38" affiliationIdentifierScheme="ROR" schemeURI="https://ror.org/">Universidad Autónoma del Estado de México</affiliation>
+        </creator>
+        <creator>
+            <creatorName nameType="Personal">Moreno Jiménez, José Alfredo</creatorName>
+            <givenName>José Alfredo</givenName>
+            <familyName>Moreno Jiménez</familyName>
+            <affiliation xsi:type="affiliation" affiliationIdentifier="https://ror.org/0079gpv38" affiliationIdentifierScheme="ROR" schemeURI="https://ror.org/">Universidad Autónoma del Estado de México</affiliation>
+        </creator>
+        <creator>
+            <creatorName nameType="Personal">Pinzón Martínez, Dora Luz</creatorName>
+            <givenName>Dora Luz</givenName>
+            <familyName>Pinzón Martínez</familyName>
+            <nameIdentifier xsi:type="nameIdentifier" nameIdentifierScheme="ORCID" schemeURI="https://orcid.org">0000-0002-3869-4250</nameIdentifier>
+            <affiliation xsi:type="affiliation" affiliationIdentifier="https://ror.org/0079gpv38" affiliationIdentifierScheme="ROR" schemeURI="https://ror.org/">Universidad Autónoma del Estado de México</affiliation>
+        </creator>
+    </creators>
+    <titles>
+        <title>Database on the physical, mechanical, and microbiological quality properties of orange-peel-based biobased drinking straws</title>
+    </titles>
+    <publisher>Mendeley Data</publisher>
+    <publicationYear>2026</publicationYear>
+    <resourceType resourceTypeGeneral="Dataset">Dataset</resourceType>
+    <subjects>
+        <subject>Polymeric Biomaterial</subject>
+        <subject>Biomaterials Characterization</subject>
+    </subjects>
+    <dates>
+        <date dateType="Issued">2026-07-27T08:18:10Z</date>
+    </dates>
+    <relatedIdentifiers>
+        <relatedIdentifier resourceTypeGeneral="Dataset" relatedIdentifierType="DOI" relationType="IsVersionOf">10.17632/74d8vrszn7</relatedIdentifier>
+    </relatedIdentifiers>
+    <rightsList>
+        <rights rightsURI="info:eu-repo/semantics/openAccess"></rights>
+        <rights rightsURI="http://creativecommons.org/licenses/by/4.0">Creative Commons Attribution 4.0 International</rights>
+    </rightsList>
+    <descriptions>
+        <description descriptionType="Abstract">The database contains the experimental results from the evaluation of the physical, mechanical, and microbiological properties of biobased drinking straws made from orange peel. It includes measurements of water absorption and solubility at different contact times, as well as hardness and elasticity values after 15, 30, and 45 days of storage, compared with paper straws. In addition, it presents the results of microbiological analyses for molds, yeasts, and total coliforms, conducted in triplicate throughout the storage period.</description>
+    </descriptions>
+</resource></metadata>
+        </record><resumptionToken>eyJuZXh0UXVlcnlQYXJhbXMiOnsiZmllbGRzIjoicmVzdWx0cy5pZCxyZXN1bHRzLmRvaS4qLHJlc3VsdHMubmFtZSxyZXN1bHRzLmRlc2NyaXB0aW9uLHJlc3VsdHMudmVyc2lvbixyZXN1bHRzLmNvbnRyaWJ1dG9ycy4qLHJlc3VsdHMudmVyc2lvbnMuKixyZXN1bHRzLmFydGljbGVzLioscmVzdWx0cy5jYXRlZ29yaWVzLioscmVzdWx0cy5pbnN0aXR1dGlvbnMuKixyZXN1bHRzLmF2YWlsYWJsZSxyZXN1bHRzLm1ldGhvZCxyZXN1bHRzLnNpemUscmVzdWx0cy5jaGFubmVsLHJlc3VsdHMub3duZXJfaWQscmVzdWx0cy5wdWJsaXNoX2RhdGUscmVzdWx0cy5kYXRhX2xpY2VuY2UuKixyZXN1bHRzLnJlbGF0ZWRfbGlua3MuKixyZXN1bHRzLmZ1bmRlcnMuKixyZXN1bHRzLmN1c3RvbWVyX2lkLHJlc3VsdHMubW9kaWZpZWRfb24scmVzdWx0cy5jcmVhdGVkX29uLHJlc3VsdHMuY29uZmlkZW50aWFsLHJlc3VsdHMuZW1iYXJnb19kYXRlIiwibGltaXQiOiI1MCIsIm9yZGVyIjoiYXNjIiwibWFya2VyIjoiMDAxNTM3YzQtMzkzZS00MmUzLTllODgtNWJlZWI2M2JjODUxIiwicmV2ZXJzZSI6ImZhbHNlIn0sIm1ldGFkYXRhUHJlZml4IjoiREFUQUNJVEUifQ==</resumptionToken>
+    </ListRecords>
+</OAI-PMH>

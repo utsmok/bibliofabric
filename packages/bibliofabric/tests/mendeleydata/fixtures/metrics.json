@@ -1,0 +1,23 @@
+{
+ "dataset_id": "2ysyhzww6t",
+ "dataset_views": 276,
+ "dataset_file_views": 3,
+ "dataset_file_downloads": 68,
+ "file_metrics": [
+  {
+   "file_id": "zip",
+   "file_views": 0,
+   "file_downloads": 9
+  },
+  {
+   "file_id": "0acb52b4-ace0-450b-82ab-a2a60e8bd7c8",
+   "file_views": 0,
+   "file_downloads": 40
+  },
+  {
+   "file_id": "8949aca8-de4d-4831-9155-83b8d926fc88",
+   "file_views": 3,
+   "file_downloads": 19
+  }
+ ]
+}

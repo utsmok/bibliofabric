@@ -1,0 +1,132 @@
+{
+ "id": "2v4d4b7gkk",
+ "doi": {
+  "id": "10.17632/2v4d4b7gkk.1",
+  "status": "allocated",
+  "prefix": "10.17632"
+ },
+ "name": "Data for: The demand for coal among China's rural households: Estimates of price and income elasticities",
+ "description": "Replication Data for \"The demand for coal among China’s rural households: Estimates of price and income elasticities\"",
+ "version": 1,
+ "contributors": [
+  {
+   "profile_id": "336092ac-4dfa-3952-937c-41eaa5ff9e86",
+   "first_name": "Hua",
+   "last_name": "Liao"
+  }
+ ],
+ "files": [
+  {
+   "filename": "ChinaRuralCoal.do",
+   "id": "0bcfd9ba-5f6d-4cc5-886e-f10e7981c439",
+   "content_details": {
+    "id": "7f6d8aa3-740b-4caf-ad38-37535b20ae65",
+    "sha256_hash": "c85370e5d4bea22ce1e77ea05d6bfe8a19be8b2b036a400c7688d3e73ecc8e01",
+    "content_type": "application/octet-stream",
+    "size": 12214,
+    "created_date": "2019-03-04T00:00:00Z",
+    "download_url": "https://data.mendeley.com/public-files/datasets/2v4d4b7gkk/files/0bcfd9ba-5f6d-4cc5-886e-f10e7981c439/file_downloaded",
+    "view_url": "https://data.mendeley.com/public-files/datasets/2v4d4b7gkk/files/0bcfd9ba-5f6d-4cc5-886e-f10e7981c439/file_viewed",
+    "download_expiry_time": "2126-12-29T01:21:36.869584589Z"
+   },
+   "metrics": {
+    "downloads": 0,
+    "previews": 0
+   },
+   "size": 12214,
+   "status": "COMPLETED"
+  },
+  {
+   "filename": "ChinaRuralCoal.dta",
+   "id": "d8dbba07-4b63-420d-8f00-1d074fdceb99",
+   "content_details": {
+    "id": "e28fd18b-2bb2-4299-86da-e35862314e7e",
+    "sha256_hash": "609d8eeba7e652587a897d7c5b0c59ce718feb1255472edaf83ca8b145940fe1",
+    "content_type": "application/octet-stream",
+    "size": 18195,
+    "created_date": "2019-03-04T00:00:00Z",
+    "download_url": "https://data.mendeley.com/public-files/datasets/2v4d4b7gkk/files/d8dbba07-4b63-420d-8f00-1d074fdceb99/file_downloaded",
+    "view_url": "https://data.mendeley.com/public-files/datasets/2v4d4b7gkk/files/d8dbba07-4b63-420d-8f00-1d074fdceb99/file_viewed",
+    "download_expiry_time": "2126-12-29T01:21:36.869590449Z"
+   },
+   "metrics": {
+    "downloads": 0,
+    "previews": 0
+   },
+   "size": 18195,
+   "status": "COMPLETED"
+  }
+ ],
+ "versions": [
+  {
+   "version": 1,
+   "available": true,
+   "publish_date": "2021-04-26T20:27:32.13Z"
+  }
+ ],
+ "articles": [
+  {
+   "doi": "10.1016/j.eneco.2019.03.005",
+   "id": "10.1016/j.eneco.2019.03.005",
+   "title": "The demand for coal among China's rural households: Estimates of price and income elasticities",
+   "journal": {
+    "issn": "0140-9883",
+    "name": "Energy Economics",
+    "url": "http://www.elsevier.com/locate/issn/01409883"
+   }
+  }
+ ],
+ "categories": [
+  {
+   "id": "http://data.elsevier.com/vocabulary/OmniScience/Concept-210628096",
+   "label": "Energy Prices"
+  },
+  {
+   "id": "http://data.elsevier.com/vocabulary/OmniScience/Concept-210636134",
+   "label": "Coal"
+  },
+  {
+   "id": "http://data.elsevier.com/vocabulary/OmniScience/Concept-252589388",
+   "label": "Elasticity"
+  },
+  {
+   "id": "http://data.elsevier.com/vocabulary/OmniScience/Concept-253057821",
+   "label": "Rural Area"
+  },
+  {
+   "id": "http://data.elsevier.com/vocabulary/OmniScience/Concept-484997964",
+   "label": "Household"
+  }
+ ],
+ "institutions": [],
+ "metrics": {
+  "views": 0,
+  "file_downloads": 0,
+  "file_previews": 0
+ },
+ "available": true,
+ "size": 30409,
+ "channel": "EES",
+ "publish_date": "2021-04-26T20:27:32.13Z",
+ "data_licence": {
+  "id": "2173ba9b-1e99-4d08-993d-2a7ff6a30523",
+  "description": "You are free to adapt, copy or redistribute the material, providing you attribute appropriately and do not use the material for commercial purposes.",
+  "url": "https://creativecommons.org/licenses/by-nc/3.0",
+  "category": "Creative",
+  "short_name": "CC BY NC 3.0",
+  "full_name": "Attribution-NonCommercial 3.0 Unported"
+ },
+ "related_links": [],
+ "funders": [],
+ "customer_id": "7377952c-6404-4428-bbfc-77242cfc301e",
+ "modified_on": "2021-04-26T20:27:32.13Z",
+ "created_on": "2019-03-04T07:13:22.162Z",
+ "confidential": false,
+ "links": {
+  "view": "https://data.mendeley.com/datasets/2v4d4b7gkk"
+ },
+ "repository": {
+  "id": "MENDELEY_DATA",
+  "name": "Mendeley Data"
+ }
+}

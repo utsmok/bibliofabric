@@ -1,0 +1,116 @@
+{
+ "id": "wthczc3jf9",
+ "doi": {
+  "id": "10.17632/wthczc3jf9.2",
+  "status": "allocated",
+  "prefix": "10.17632"
+ },
+ "name": "Ovule to seed phase transition: the regulation of hormone homeostasis by Polycomb Repressive Complex 2 (PRC2)",
+ "description": "UHPLC-ESI-qTOF-MS/MS raw Metabolomics data and statistical analysis of Arabidopsis thaliana ovules collected in three different stages of development (PF, AF1 and AF3).",
+ "version": 2,
+ "contributors": [
+  {
+   "profile_id": "c184ef72-fe2f-3805-b454-2b9593023e01",
+   "first_name": "Fabrizio",
+   "last_name": "Araniti"
+  }
+ ],
+ "files": [
+  {
+   "filename": "Supplemenatry Table S6.xlsx",
+   "id": "27b5ddac-93cb-49c5-9393-2daa434de6dd",
+   "content_details": {
+    "id": "b464f61b-9d90-4c59-a315-e0093402621b",
+    "sha256_hash": "13af9401406ecd9d691e9c949bc09133e4c4b0484df8a05e61282d905c17299a",
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "size": 1030761,
+    "created_date": "2024-07-30T12:37:59.478Z",
+    "download_url": "https://data.mendeley.com/public-files/datasets/wthczc3jf9/files/27b5ddac-93cb-49c5-9393-2daa434de6dd/file_downloaded",
+    "view_url": "https://data.mendeley.com/public-files/datasets/wthczc3jf9/files/27b5ddac-93cb-49c5-9393-2daa434de6dd/file_viewed",
+    "download_expiry_time": "2126-12-29T01:21:39.870318196Z"
+   },
+   "metrics": {
+    "downloads": 0,
+    "previews": 0
+   },
+   "size": 1030761,
+   "status": "COMPLETED"
+  }
+ ],
+ "versions": [
+  {
+   "version": 2,
+   "available": true,
+   "publish_date": "2025-07-31T16:35:03.262Z",
+   "embargo_date": "2026-09-30T23:59:59Z"
+  },
+  {
+   "version": 1,
+   "available": true,
+   "publish_date": "2024-07-31T08:20:33.081Z",
+   "embargo_date": "2025-07-30T23:59:59Z"
+  }
+ ],
+ "articles": [],
+ "categories": [
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-249562765",
+   "label": "Metabolomics"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-603568818",
+   "label": "Untargeted Metabolomics"
+  }
+ ],
+ "institutions": [],
+ "metrics": {
+  "views": 0,
+  "file_downloads": 0,
+  "file_previews": 0
+ },
+ "available": true,
+ "size": 1030761,
+ "owner": {
+  "profile_id": "c184ef72-fe2f-3805-b454-2b9593023e01",
+  "first_name": "Fabrizio",
+  "last_name": "Araniti"
+ },
+ "channel": "WEB",
+ "owner_id": "c184ef72-fe2f-3805-b454-2b9593023e01",
+ "publish_date": "2025-07-31T16:35:03.262Z",
+ "data_licence": {
+  "id": "01d9c749-3c4d-4431-9df3-620b2dcfe144",
+  "description": "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset. Note that further permission may be required for any content within the dataset that is identified as belonging to a third party.",
+  "url": "http://creativecommons.org/licenses/by/4.0",
+  "category": "Creative",
+  "short_name": "CC BY 4.0",
+  "full_name": "Creative Commons Attribution 4.0 International"
+ },
+ "embargo_date": "2026-09-30T23:59:59Z",
+ "related_links": [],
+ "funders": [
+  {
+   "identity": "http://dx.doi.org/10.13039/501100021856",
+   "grant_id": "20175R447S",
+   "name": "Ministero dell'Università e della Ricerca",
+   "location": "Italy"
+  },
+  {
+   "identity": "https://ror.org/00k4n6c32",
+   "grant_id": "101007438",
+   "name": "European Commission",
+   "location": "Belgium"
+  }
+ ],
+ "customer_id": "7377952c-6404-4428-bbfc-77242cfc301e",
+ "modified_on": "2025-07-31T13:16:13.876Z",
+ "created_on": "2024-07-30T12:32:28.759Z",
+ "confidential": false,
+ "links": {
+  "view": "https://data.mendeley.com/datasets/wthczc3jf9"
+ },
+ "repository": {
+  "id": "MENDELEY_DATA",
+  "name": "Mendeley Data"
+ }
+}

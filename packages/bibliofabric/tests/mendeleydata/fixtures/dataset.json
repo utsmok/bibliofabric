@@ -1,0 +1,178 @@
+{
+ "id": "2ysyhzww6t",
+ "doi": {
+  "id": "10.17632/2ysyhzww6t.2",
+  "status": "allocated",
+  "prefix": "10.17632"
+ },
+ "name": "Green/WeakCoupling 1.0.0: Symmetry-adapted self-consistent many-body perturbation theory for molecules and solids",
+ "description": "We present version 1.0.0 of Green/WeakCoupling, an open-source program for fully self-consistent finite-temperature many-body perturbation theory. The principal update integrates space-group symmetry into the Hartree–Fock and GW kernels, including double-group transformations for two-component relativistic calculations. Reconstruction of matrices and integral intermediates from irreducible momentum meshes reduces redundant work and preserves the symmetry of the electronic state. Silicon benchmarks demonstrate reduced CPU execution times, while a black-phosphorus calculation shows improved self-consistency stability. Further changes include revised input interfaces and orbital transformations, additional regression tests, and fixes in numerical kernels and timing modules. The physical approximations and basic workflow of the original program are retained.",
+ "version": 2,
+ "contributors": [
+  {
+   "institution": {
+    "id": "a6c3f231-225c-4b37-9e5b-b5a87fe3fd33",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Gaurav",
+   "last_name": "Harsha"
+  },
+  {
+   "institution": {
+    "id": "afffc982-abb8-4df6-878d-302ad71783db",
+    "name": "University of Warsaw",
+    "ror_id": "https://ror.org/039bjqg32"
+   },
+   "first_name": "Agnieszka",
+   "last_name": "Jażdżewska"
+  },
+  {
+   "institution": {
+    "id": "afffc982-abb8-4df6-878d-302ad71783db",
+    "name": "University of Warsaw",
+    "ror_id": "https://ror.org/039bjqg32"
+   },
+   "first_name": "Antoine",
+   "last_name": "Marie"
+  },
+  {
+   "institution": {
+    "id": "a6c3f231-225c-4b37-9e5b-b5a87fe3fd33",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Munkhorgil",
+   "last_name": "Wang"
+  },
+  {
+   "institution": {
+    "id": "a6c3f231-225c-4b37-9e5b-b5a87fe3fd33",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Sergei",
+   "last_name": "Iskakov"
+  },
+  {
+   "institution": {
+    "id": "a6c3f231-225c-4b37-9e5b-b5a87fe3fd33",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Dominika",
+   "last_name": "Zgid"
+  },
+  {
+   "institution": {
+    "id": "a6c3f231-225c-4b37-9e5b-b5a87fe3fd33",
+    "name": "University of Michigan",
+    "ror_id": "https://ror.org/00jmfr291"
+   },
+   "first_name": "Emanuel",
+   "last_name": "Gull"
+  }
+ ],
+ "files": [
+  {
+   "filename": "green_mbpt_v1.0.0.zip",
+   "id": "8949aca8-de4d-4831-9155-83b8d926fc88",
+   "description": "Program files",
+   "content_details": {
+    "id": "23807fe2-f1ba-4cfd-9c4e-758124516988",
+    "sha256_hash": "6861773e41f632e27409f923e771c458efb764a99fcd7cca56e03197f7c9e90a",
+    "content_type": "application/zip",
+    "size": 47145476,
+    "created_date": "2026-11-09T10:24:17.747Z",
+    "download_url": "https://data.mendeley.com/public-files/datasets/2ysyhzww6t/files/8949aca8-de4d-4831-9155-83b8d926fc88/file_downloaded",
+    "view_url": "https://data.mendeley.com/public-files/datasets/2ysyhzww6t/files/8949aca8-de4d-4831-9155-83b8d926fc88/file_viewed",
+    "download_expiry_time": "2126-12-28T23:41:20.910613623Z"
+   },
+   "metrics": {
+    "downloads": 0,
+    "previews": 0
+   },
+   "size": 47145476,
+   "status": "COMPLETED"
+  }
+ ],
+ "versions": [
+  {
+   "version": 2,
+   "available": true,
+   "publish_date": "2026-11-09T15:02:18.025Z"
+  },
+  {
+   "version": 1,
+   "available": true,
+   "publish_date": "2024-09-24T09:14:43.536Z"
+  }
+ ],
+ "articles": [
+  {
+   "doi": "10.1016/j.cpc.2026.110486",
+   "id": "10.1016/j.cpc.2026.110486",
+   "title": "Green/WeakCoupling 1.0.0: Symmetry-adapted self-consistent many-body perturbation theory for molecules and solids",
+   "journal": {
+    "issn": "0010-4655",
+    "name": "Computer Physics Communications",
+    "url": "http://www.sciencedirect.com/science/journal/00104655"
+   }
+  }
+ ],
+ "categories": [
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-189721263",
+   "label": "Condensed Matter Physics"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-190195332",
+   "label": "Computational Physics"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-252633679",
+   "label": "Green's Function"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-261850099",
+   "label": "Perturbation Theory"
+  }
+ ],
+ "institutions": [],
+ "metrics": {
+  "views": 0,
+  "file_downloads": 0,
+  "file_previews": 0
+ },
+ "available": true,
+ "size": 47145476,
+ "owner": {
+  "profile_id": "344008bd-8836-3867-ac6e-8d6213b84eb0",
+  "first_name": "John",
+  "last_name": "Ballantyne"
+ },
+ "channel": "WEB",
+ "owner_id": "344008bd-8836-3867-ac6e-8d6213b84eb0",
+ "publish_date": "2026-11-09T15:02:18.025Z",
+ "data_licence": {
+  "id": "31a319d0-1e5a-4a84-b859-0faf1ffe0de2",
+  "description": "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+  "url": "http://opensource.org/licenses/MIT",
+  "category": "Software",
+  "short_name": "MIT",
+  "full_name": "MIT License"
+ },
+ "related_links": [],
+ "funders": [],
+ "customer_id": "7377952c-6404-4428-bbfc-77242cfc301e",
+ "modified_on": "2026-11-09T10:24:25.192Z",
+ "created_on": "2024-07-01T11:17:23.429Z",
+ "confidential": false,
+ "links": {
+  "view": "https://data.mendeley.com/datasets/2ysyhzww6t"
+ },
+ "repository": {
+  "id": "MENDELEY_DATA",
+  "name": "Mendeley Data"
+ }
+}

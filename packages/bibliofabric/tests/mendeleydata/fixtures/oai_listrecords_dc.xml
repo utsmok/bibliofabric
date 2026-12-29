@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><?xml-stylesheet type="text/xsl" href="/oai-pmh-repository/static/oai2.xsl"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-12-29T01:32:41Z</responseDate>
+    <request verb="ListRecords" metadataPrefix="oai_dc">https://data.mendeley.com/oai</request>
+    <ListRecords>
+        <record>
+            <header>
+                <identifier>oai:data.mendeley.com/jxj8bn2vyf.3</identifier>
+                <datestamp>2022-06-27T15:43:33Z</datestamp>
+            </header>
+            <metadata><oai_dc:dc xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd" xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <dc:creator>Velderrain-Rojas, Luis</dc:creator>
+    <dc:title>Paleomagnetic study of the Late Miocene volcanic sequence in Sonora, Mexico: clockwise vertical axis rotation related to the oblique rifting in the Pacific-North American plate boundary. Supporting information.</dc:title>
+    <dc:publisher>Mendeley Data</dc:publisher>
+    <dc:description>This supporting information included here contains the table files of the paleomagnetic data used for &quot; Paleomagnetic study of the Late Miocene volcanic sequence in Sonora, Mexico: clockwise vertical axis rotation related to the oblique rifting in the Pacific-North American plate boundary&quot;.</dc:description>
+    <dc:subject>Paleomagnetism</dc:subject>
+    <dc:contributor>Vidal-Solano, Roberto</dc:contributor>
+    <dc:contributor>Alva-Valdivia, Luis</dc:contributor>
+    <dc:type>Dataset</dc:type>
+    <dc:identifier>doi:10.17632/jxj8bn2vyf.3</dc:identifier>
+    <dc:identifier>oai:data.mendeley.com/jxj8bn2vyf.3</dc:identifier>
+    <dc:rights>Creative Commons Attribution 4.0 International</dc:rights>
+    <dc:rights>http://creativecommons.org/licenses/by/4.0</dc:rights>
+    <dc:relation>https://data.mendeley.com/datasets/jxj8bn2vyf</dc:relation>
+    <dc:date>2022-06-27T15:43:33Z</dc:date>
+</oai_dc:dc></metadata>
+        </record>
+        <record>
+            <header>
+                <identifier>oai:data.mendeley.com/74d8vrszn7.1</identifier>
+                <datestamp>2026-07-27T08:18:10Z</datestamp>
+            </header>
+            <metadata><oai_dc:dc xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd" xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <dc:creator>Samano, Veronica</dc:creator>
+    <dc:title>Database on the physical, mechanical, and microbiological quality properties of orange-peel-based biobased drinking straws</dc:title>
+    <dc:publisher>Mendeley Data</dc:publisher>
+    <dc:description>The database contains the experimental results from the evaluation of the physical, mechanical, and microbiological properties of biobased drinking straws made from orange peel. It includes measurements of water absorption and solubility at different contact times, as well as hardness and elasticity values after 15, 30, and 45 days of storage, compared with paper straws. In addition, it presents the results of microbiological analyses for molds, yeasts, and total coliforms, conducted in triplicate throughout the storage period.</dc:description>
+    <dc:subject>Polymeric Biomaterial</dc:subject>
+    <dc:subject>Biomaterials Characterization</dc:subject>
+    <dc:contributor id="https://orcid.org/0000-0001-7547-5017">Rubi Arriaga, Martín</dc:contributor>
+    <dc:contributor id="https://orcid.org/0000-0003-1569-1783">Mariezcurrena Berasain, María Dolores</dc:contributor>
+    <dc:contributor id="https://orcid.org/0009-0002-7138-4067">Girón Orozco, Diego</dc:contributor>
+    <dc:contributor>Moreno Jiménez, José Alfredo</dc:contributor>
+    <dc:contributor id="https://orcid.org/0000-0002-3869-4250">Pinzón Martínez, Dora Luz</dc:contributor>
+    <dc:type>Dataset</dc:type>
+    <dc:identifier>doi:10.17632/74d8vrszn7.1</dc:identifier>
+    <dc:identifier>oai:data.mendeley.com/74d8vrszn7.1</dc:identifier>
+    <dc:rights>Creative Commons Attribution 4.0 International</dc:rights>
+    <dc:rights>http://creativecommons.org/licenses/by/4.0</dc:rights>
+    <dc:relation>https://data.mendeley.com/datasets/74d8vrszn7</dc:relation>
+    <dc:date>2026-07-27T08:18:10Z</dc:date>
+</oai_dc:dc></metadata>
+        </record><resumptionToken>eyJuZXh0UXVlcnlQYXJhbXMiOnsiZmllbGRzIjoicmVzdWx0cy5pZCxyZXN1bHRzLmRvaS4qLHJlc3VsdHMubmFtZSxyZXN1bHRzLmRlc2NyaXB0aW9uLHJlc3VsdHMudmVyc2lvbixyZXN1bHRzLmNvbnRyaWJ1dG9ycy4qLHJlc3VsdHMudmVyc2lvbnMuKixyZXN1bHRzLmFydGljbGVzLioscmVzdWx0cy5jYXRlZ29yaWVzLioscmVzdWx0cy5pbnN0aXR1dGlvbnMuKixyZXN1bHRzLmF2YWlsYWJsZSxyZXN1bHRzLm1ldGhvZCxyZXN1bHRzLnNpemUscmVzdWx0cy5jaGFubmVsLHJlc3VsdHMub3duZXJfaWQscmVzdWx0cy5wdWJsaXNoX2RhdGUscmVzdWx0cy5kYXRhX2xpY2VuY2UuKixyZXN1bHRzLnJlbGF0ZWRfbGlua3MuKixyZXN1bHRzLmZ1bmRlcnMuKixyZXN1bHRzLmN1c3RvbWVyX2lkLHJlc3VsdHMubW9kaWZpZWRfb24scmVzdWx0cy5jcmVhdGVkX29uLHJlc3VsdHMuY29uZmlkZW50aWFsLHJlc3VsdHMuZW1iYXJnb19kYXRlIiwibGltaXQiOiI1MCIsIm9yZGVyIjoiYXNjIiwibWFya2VyIjoiMDAxNTM3YzQtMzkzZS00MmUzLTllODgtNWJlZWI2M2JjODUxIiwicmV2ZXJzZSI6ImZhbHNlIn0sIm1ldGFkYXRhUHJlZml4IjoiT0FJX0RDIn0=</resumptionToken>
+    </ListRecords>
+</OAI-PMH>

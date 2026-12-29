@@ -1,0 +1,114 @@
+{
+ "id": "56t4x7gv3x",
+ "version": 1,
+ "name": "Differentiating wood wastes from the Amazonia by near-infrared spectroscopy (NIRS) for charcoal production",
+ "description": "Spectral (obtained on the radial and transverse sides) and qualitative (basic density and moisture) data of tropical wood samples. The spectral signatures associated with multivariate models are able to accurately classify wood wastes according to the species, without depending on the practical experience of yard operators. ",
+ "doi": "10.17632/56t4x7gv3x.1",
+ "publish_date": "2022-02-18T17:57:49.207Z",
+ "last_modification_date": "2022-02-17T14:09:47.842Z",
+ "is_confidential": false,
+ "customer": {
+  "id": "7377952c-6404-4428-bbfc-77242cfc301e",
+  "name": "Mendeley Guests"
+ },
+ "owner": {
+  "id": "792c596c-3420-3349-b687-8753f0c20b76",
+  "first_name": "Michael Douglas",
+  "last_name": "Roque Lima",
+  "display_name": "Michael Douglas Roque Lima",
+  "$ref": "/profiles/792c596c-3420-3349-b687-8753f0c20b76"
+ },
+ "categories": [
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-249564265",
+   "label": "Near Infrared Spectroscopy"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-253057909",
+   "label": "Waste"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-263030584",
+   "label": "Tropical Crops"
+  }
+ ],
+ "licence": {
+  "id": "01d9c749-3c4d-4431-9df3-620b2dcfe144",
+  "short_name": "CC BY 4.0",
+  "full_name": "Creative Commons Attribution 4.0 International",
+  "description": "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset. Note that further permission may be required for any content within the dataset that is identified as belonging to a third party.",
+  "url": "http://creativecommons.org/licenses/by/4.0",
+  "category": "Creative",
+  "customer_id": null
+ },
+ "institutions": [
+  {
+   "id": "2e9d2568-34dc-51e3-b0c6-a84fea361ae0",
+   "name": "Universidade Federal do Espirito Santo"
+  },
+  {
+   "id": "92d46f26-0546-5d50-ba63-96d0742371a8",
+   "name": "Universidade Federal de Lavras"
+  },
+  {
+   "id": "c04853ad-0206-53fe-9d03-cfd3e24d6eed",
+   "name": "Universidade Federal Rural da Amazonia"
+  }
+ ],
+ "organisational_unit_names": [],
+ "contributors": [
+  {
+   "id": "792c596c-3420-3349-b687-8753f0c20b76",
+   "first_name": "Michael Douglas Roque",
+   "last_name": "Lima",
+   "$ref": "/profiles/792c596c-3420-3349-b687-8753f0c20b76"
+  },
+  {
+   "first_name": "Fernanda Maria Guedes ",
+   "last_name": "Ramalho ",
+   "orcid_id": "0000-0001-5701-4479",
+   "institution": "Universidade Federal de Lavras"
+  },
+  {
+   "id": "14a9a3f1-2432-3e18-85f1-c3e9d98e01b2",
+   "first_name": "Paulo Fernando ",
+   "last_name": "Trugilho",
+   "orcid_id": "0000-0002-6230-5462",
+   "$ref": "/profiles/14a9a3f1-2432-3e18-85f1-c3e9d98e01b2",
+   "institution": "Universidade Federal de Lavras"
+  },
+  {
+   "first_name": "Lina ",
+   "last_name": "Bufalino",
+   "orcid_id": "0000-0002-7688-3140",
+   "institution": "Universidade Federal de Lavras"
+  },
+  {
+   "id": "25685293-2f57-33ad-9974-a7ec26a05bf7",
+   "first_name": "Ananias Francisco ",
+   "last_name": "Dias Júnior",
+   "orcid_id": "0000-0001-9974-0567",
+   "$ref": "/profiles/25685293-2f57-33ad-9974-a7ec26a05bf7",
+   "institution": "Universidade Federal de Lavras"
+  },
+  {
+   "id": "50cd68dd-f06f-32d1-9ca8-cdc9b90eddad",
+   "first_name": "Thiago de Paula ",
+   "last_name": "Protásio",
+   "orcid_id": "0000-0002-5560-8350",
+   "$ref": "/profiles/50cd68dd-f06f-32d1-9ca8-cdc9b90eddad",
+   "institution": "Universidade Federal Rural da Amazonia"
+  },
+  {
+   "id": "380e2032-ffea-3e3f-b14e-eea96cfcc945",
+   "first_name": "Paulo Ricardo Gherardi ",
+   "last_name": "Hein",
+   "orcid_id": "0000-0002-9152-6803",
+   "$ref": "/profiles/380e2032-ffea-3e3f-b14e-eea96cfcc945",
+   "institution": "Universidade Federal de Lavras"
+  }
+ ],
+ "related_links": [],
+ "custom_metadata": {},
+ "is_metadata_only": false
+}

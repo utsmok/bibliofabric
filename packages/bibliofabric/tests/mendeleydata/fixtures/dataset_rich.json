@@ -1,0 +1,179 @@
+{
+ "id": "44dg33pjj4",
+ "doi": {
+  "id": "10.17632/44dg33pjj4.2",
+  "status": "allocated",
+  "prefix": "10.17632"
+ },
+ "name": "Establishment Dates of Stock Markets",
+ "description": "This dataset contains the establishment dates of 174 stock market exchanges. It also covers the closure, re-opening, and merger of stock markets. To use the data, please cite \n\nKrishna, Pravin, Andrei A. Levchenko, Lin Ma, and William F. Maloney. “Growth and Risk: A View from International Trade.” Journal of International Economics 142 (2023): 103755.",
+ "version": 2,
+ "contributors": [
+  {
+   "first_name": "Pravin",
+   "last_name": "Krishna"
+  },
+  {
+   "profile_id": "bffd11fb-2a65-3ae5-b30f-376a2279cd6a",
+   "first_name": "Andrei",
+   "last_name": "Levchenko"
+  },
+  {
+   "profile_id": "7277c7be-e03d-340f-91a6-025b38931980",
+   "first_name": "Lin",
+   "last_name": "Ma"
+  },
+  {
+   "first_name": "William",
+   "last_name": "Maloney"
+  }
+ ],
+ "files": [
+  {
+   "filename": "AGO_AngolaStockExchangeandDerivatives.jpeg",
+   "id": "dbcfeb58-61ba-46ae-bb14-febb9e6ba086",
+   "folder_id": "b2d13086-9082-4227-85a7-7d0b81192d2b",
+   "content_details": {
+    "id": "c67c5726-b7d4-4e78-b509-b3399b54d52c",
+    "sha256_hash": "342d0ac864baaae5783d4339b02eaed42021f820a72ae45beade7fa46161b0be",
+    "content_type": "image/jpeg",
+    "size": 1146421,
+    "created_date": "2023-08-10T08:36:12.358Z",
+    "download_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/dbcfeb58-61ba-46ae-bb14-febb9e6ba086/file_downloaded",
+    "view_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/dbcfeb58-61ba-46ae-bb14-febb9e6ba086/file_viewed",
+    "download_expiry_time": "2126-12-29T01:20:21.403454734Z"
+   },
+   "metrics": {
+    "downloads": 0,
+    "previews": 0
+   },
+   "size": 1146421,
+   "status": "COMPLETED"
+  },
+  {
+   "filename": "AIA_EasternCaribbeanSecuritiesExchange.pdf",
+   "id": "322dc631-512d-4c62-bd8f-598c95c0fde3",
+   "folder_id": "b2d13086-9082-4227-85a7-7d0b81192d2b",
+   "content_details": {
+    "id": "98f0dd5b-2654-4792-b90d-4281d02c5b13",
+    "sha256_hash": "1b19e66e7b3aa0c2112f72b6377a52daa622132fd1c9511ddd242e6644f1cd77",
+    "content_type": "application/pdf",
+    "size": 1635344,
+    "created_date": "2023-08-10T08:36:13.068Z",
+    "download_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/322dc631-512d-4c62-bd8f-598c95c0fde3/file_downloaded",
+    "view_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/322dc631-512d-4c62-bd8f-598c95c0fde3/file_viewed",
+    "download_expiry_time": "2126-12-29T01:20:21.403460975Z"
+   },
+   "metrics": {
+    "downloads": 0,
+    "previews": 0
+   },
+   "size": 1635344,
+   "status": "COMPLETED"
+  },
+  {
+   "filename": "ALB_AlbanianSecuritiesExchange.pdf",
+   "id": "5ff58c37-f0bb-4faa-9e1a-b71debb1e180",
+   "folder_id": "b2d13086-9082-4227-85a7-7d0b81192d2b",
+   "content_details": {
+    "id": "cdd01473-b7ee-48ba-91ec-43719cdd3a1a",
+    "sha256_hash": "c60927cb5e534cd77526e91f1f1ee7b8a52a224b72be591d2327f371b247a706",
+    "content_type": "application/pdf",
+    "size": 420830,
+    "created_date": "2023-08-10T08:36:09.331Z",
+    "download_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/5ff58c37-f0bb-4faa-9e1a-b71debb1e180/file_downloaded",
+    "view_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/5ff58c37-f0bb-4faa-9e1a-b71debb1e180/file_viewed",
+    "download_expiry_time": "2126-12-29T01:20:21.403470425Z"
+   },
+   "metrics": {
+    "downloads": 0,
+    "previews": 0
+   },
+   "size": 420830,
+   "status": "COMPLETED"
+  }
+ ],
+ "versions": [
+  {
+   "version": 2,
+   "available": true,
+   "publish_date": "2023-08-10T12:00:57.243Z"
+  },
+  {
+   "version": 1,
+   "available": true,
+   "publish_date": "2023-07-19T19:20:49.502Z"
+  }
+ ],
+ "articles": [],
+ "categories": [
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-186204053",
+   "label": "Economics"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-186204055",
+   "label": "Finance"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-190195193",
+   "label": "Economic Development"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-235582623",
+   "label": "International Trade"
+  },
+  {
+   "id": "data.elsevier.com/vocabulary/OmniScience/Concept-257549942",
+   "label": "Stock Exchange"
+  }
+ ],
+ "institutions": [
+  {
+   "id": "d8026a69-d66a-5567-b263-42a2d698ef80",
+   "name": "Singapore Management University School of Economics"
+  }
+ ],
+ "metrics": {
+  "views": 0,
+  "file_downloads": 0,
+  "file_previews": 0
+ },
+ "available": true,
+ "size": 219806517,
+ "owner": {
+  "profile_id": "7277c7be-e03d-340f-91a6-025b38931980",
+  "first_name": "Lin",
+  "last_name": "Ma"
+ },
+ "channel": "WEB",
+ "owner_id": "7277c7be-e03d-340f-91a6-025b38931980",
+ "publish_date": "2023-08-10T12:00:57.243Z",
+ "data_licence": {
+  "id": "01d9c749-3c4d-4431-9df3-620b2dcfe144",
+  "description": "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset. Note that further permission may be required for any content within the dataset that is identified as belonging to a third party.",
+  "url": "http://creativecommons.org/licenses/by/4.0",
+  "category": "Creative",
+  "short_name": "CC BY 4.0",
+  "full_name": "Creative Commons Attribution 4.0 International"
+ },
+ "related_links": [
+  {
+   "type": "article",
+   "rel": "compiles",
+   "href": "https://doi.org/10.1016/j.jinteco.2023.103755"
+  }
+ ],
+ "funders": [],
+ "customer_id": "7377952c-6404-4428-bbfc-77242cfc301e",
+ "modified_on": "2023-08-10T08:36:30.076Z",
+ "created_on": "2023-07-18T09:14:08.4Z",
+ "confidential": false,
+ "links": {
+  "view": "https://data.mendeley.com/datasets/44dg33pjj4"
+ },
+ "repository": {
+  "id": "MENDELEY_DATA",
+  "name": "Mendeley Data"
+ }
+}

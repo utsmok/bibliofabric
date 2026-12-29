@@ -1,0 +1,56 @@
+[
+ {
+  "filename": "MAR_CasablancaStockExchange.pdf",
+  "id": "65938e89-87d0-4b97-8fc8-08b686b3c311",
+  "folder_id": "b2d13086-9082-4227-85a7-7d0b81192d2b",
+  "content_details": {
+   "id": "7430ef67-e8d1-4339-9003-703d03f99f89",
+   "sha256_hash": "4aeaa4f9d9676995d864a190f9f037cb903ef7f145f2e77f60c103f0e0b52a14",
+   "content_type": "application/pdf",
+   "size": 443250,
+   "created_date": "2023-08-10T08:36:24.499Z",
+   "download_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/65938e89-87d0-4b97-8fc8-08b686b3c311/file_downloaded",
+   "view_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/65938e89-87d0-4b97-8fc8-08b686b3c311/file_viewed",
+   "download_expiry_time": "2126-12-29T01:20:56.79619006Z"
+  },
+  "size": 443250,
+  "last_modified_date": "2023-08-10T08:36:24.499Z",
+  "status": "COMPLETED"
+ },
+ {
+  "filename": "MDA_MoldovaStockExchange.pdf",
+  "id": "76d40dd9-469f-4f71-bc34-f314fd434c6d",
+  "folder_id": "b2d13086-9082-4227-85a7-7d0b81192d2b",
+  "content_details": {
+   "id": "eef139a8-9127-4001-888f-d004eac03fda",
+   "sha256_hash": "1a1147b65c94dbd7997fac3f0dc04aa132e658d2c05163955798a1b0cb9afae0",
+   "content_type": "application/pdf",
+   "size": 2460344,
+   "created_date": "2023-08-10T08:36:24.703Z",
+   "download_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/76d40dd9-469f-4f71-bc34-f314fd434c6d/file_downloaded",
+   "view_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/76d40dd9-469f-4f71-bc34-f314fd434c6d/file_viewed",
+   "download_expiry_time": "2126-12-29T01:20:56.79619406Z"
+  },
+  "size": 2460344,
+  "last_modified_date": "2023-08-10T08:36:24.703Z",
+  "status": "COMPLETED"
+ },
+ {
+  "filename": "MDG_MercantileExchangeofMadagascarSA.pdf",
+  "id": "2fea03ae-a02f-48a3-824d-7398828bbe11",
+  "folder_id": "b2d13086-9082-4227-85a7-7d0b81192d2b",
+  "content_details": {
+   "id": "ece5d863-9548-463b-8e08-d8172796aa4e",
+   "sha256_hash": "f43331a9c8a70be3fd3c148e894d04940f466c4353fd0991a4bebae04db0b8e3",
+   "content_type": "application/pdf",
+   "size": 245040,
+   "created_date": "2023-08-10T08:36:24.737Z",
+   "download_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/2fea03ae-a02f-48a3-824d-7398828bbe11/file_downloaded",
+   "view_url": "https://data.mendeley.com/public-files/datasets/44dg33pjj4/files/2fea03ae-a02f-48a3-824d-7398828bbe11/file_viewed",
+   "download_expiry_time": "2126-12-29T01:20:56.79619731Z"
+  },
+  "size": 245040,
+  "last_modified_date": "2023-08-10T08:36:24.737Z",
+  "status": "COMPLETED"
+ }
+]
