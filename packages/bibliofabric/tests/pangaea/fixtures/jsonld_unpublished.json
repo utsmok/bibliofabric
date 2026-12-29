@@ -1,0 +1,114 @@
+{
+ "@type": "Dataset",
+ "@context": {
+  "@language": "en",
+  "@vocab": "https://schema.org/",
+  "column": "cr:column",
+  "conformsTo": "dct:conformsTo",
+  "cr": "http://mlcommons.org/croissant/",
+  "dataType": {
+   "@id": "cr:dataType",
+   "@type": "@vocab"
+  },
+  "dct": "http://purl.org/dc/terms/",
+  "extract": "cr:extract",
+  "field": "cr:field",
+  "fileProperty": "cr:fileProperty",
+  "fileObject": "cr:fileObject",
+  "format": "cr:format",
+  "includes": "cr:includes",
+  "recordSet": "cr:recordSet",
+  "sc": "https://schema.org/",
+  "separator": "cr:separator",
+  "source": "cr:source",
+  "transform": "cr:transform"
+ },
+ "conformsTo": "http://mlcommons.org/croissant/1.0",
+ "url": "https://doi.pangaea.de/10.1594/PANGAEA.925226",
+ "creator": {
+  "@id": "https://orcid.org/0000-0002-7019-1899",
+  "@type": "Person",
+  "name": "Jonas Glatthorn",
+  "familyName": "Glatthorn",
+  "givenName": "Jonas",
+  "identifier": "https://orcid.org/0000-0002-7019-1899",
+  "email": "jonas.glatthorn@wsl.ch"
+ },
+ "name": "RTG 2300 - exact location of research plots (2020)",
+ "publisher": {
+  "@type": "Organization",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "includedInDataCatalog": {
+  "@type": "DataCatalog",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "creativeWorkStatus": "validated",
+ "additionalType": "dataset",
+ "description": "This dataset provides information about the exact location of the research plots of the interdisciplinary research training group 'RTG2300: Enrichment of European beech forests with conifers'.",
+ "abstract": "This dataset provides information about the exact location of the research plots of the interdisciplinary research training group 'RTG2300: Enrichment of European beech forests with conifers'.",
+ "spatialCoverage": {
+  "@type": "Place",
+  "geo": {
+   "@type": "GeoShape",
+   "box": "51.66475877 9.281230264 53.20122166 10.81356627"
+  }
+ },
+ "funding": {
+  "@type": "MonetaryGrant",
+  "identifier": "316045089",
+  "url": "https://gepris.dfg.de/project/316045089",
+  "funder": {
+   "@id": "doi:10.13039/501100001659",
+   "@type": "Organization",
+   "identifier": "doi:10.13039/501100001659",
+   "name": "Deutsche Forschungsgemeinschaft, Bonn",
+   "alternateName": "DFG",
+   "url": "http://www.dfg.de/en/"
+  }
+ },
+ "size": {
+  "@type": "QuantitativeValue",
+  "value": 517.0,
+  "unitText": "data points"
+ },
+ "variableMeasured": [
+  {
+   "@type": "PropertyValue",
+   "name": "Plot"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "LONGITUDE",
+   "url": "http://en.wikipedia.org/wiki/ISO_6709",
+   "description": "Approximate longitude of plot center"
+  }
+ ],
+ "comment": "Please contact Dr. Jonas Glatthorn to get access to the exact locations of RTG2300 research plots.\n\n• UTM - Universal Transverse Mercator\n• EPSG-Code - European Petroleum Survey Group Geodesy Code referring to a geographic coordinate refere …",
+ "conditionsOfAccess": "access rights needed",
+ "isAccessibleForFree": false,
+ "inLanguage": "en",
+ "distribution": [
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "@id": "data_matrix.tab",
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.925226?format=textfile",
+   "encodingFormat": "text/tab-separated-values"
+  },
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.925226?format=html",
+   "encodingFormat": "text/html"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="oai2.xsl"?><OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><responseDate>2026-12-29T01:49:34Z</responseDate><request verb="ListSets">https://ws.pangaea.de/oai/provider</request><ListSets><set><setSpec>ACD</setSpec><setName>PANGAEA set / keyword 'ACD' (2 data sets)</setName></set><set><setSpec>citable</setSpec><setName>PANGAEA set / keyword 'citable' (440748 data sets)</setName></set><set><setSpec>featured</setSpec><setName>PANGAEA set / keyword 'featured' (60 data sets)</setName></set><set><setSpec>geomar</setSpec><setName>PANGAEA set / keyword 'geomar' (7369 data sets)</setName></set><set><setSpec>supplement</setSpec><setName>PANGAEA set / keyword 'supplement' (13893 data sets)</setName></set><set><setSpec>AntarcticCircle</setSpec><setName>Published datasets of Antarctic Circle (georeferenced south of -66.565deg latitude) (24713 data sets)</setName></set><set>
+  <setSpec>authorXXX</setSpec>
+  <setName>Virtual set: Data related to author with database identifier XXX (replace 'XXX' by PANGAEA identifier)</setName>
+</set><set>
+  <setSpec>query~BASE64</setSpec>
+  <setName>Virtual set: PANGAEA query (see documentation, 'BASE64' are the url-safe BASE64 encoded raw bytes of an UTF-8 encoded PANGAEA query)</setName>
+</set></ListSets></OAI-PMH>

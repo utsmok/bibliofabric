@@ -1,0 +1,215 @@
+{
+ "@type": "Dataset",
+ "@context": {
+  "@language": "en",
+  "@vocab": "https://schema.org/",
+  "column": "cr:column",
+  "conformsTo": "dct:conformsTo",
+  "cr": "http://mlcommons.org/croissant/",
+  "dataType": {
+   "@id": "cr:dataType",
+   "@type": "@vocab"
+  },
+  "dct": "http://purl.org/dc/terms/",
+  "extract": "cr:extract",
+  "field": "cr:field",
+  "fileProperty": "cr:fileProperty",
+  "fileObject": "cr:fileObject",
+  "format": "cr:format",
+  "includes": "cr:includes",
+  "recordSet": "cr:recordSet",
+  "sc": "https://schema.org/",
+  "separator": "cr:separator",
+  "source": "cr:source",
+  "transform": "cr:transform"
+ },
+ "conformsTo": "http://mlcommons.org/croissant/1.0",
+ "identifier": "https://doi.org/10.1594/PANGAEA.997487",
+ "url": "https://doi.pangaea.de/10.1594/PANGAEA.997487",
+ "creator": {
+  "@id": "https://orcid.org/0000-0001-8033-9191",
+  "@type": "Person",
+  "name": "Stefan Thierse",
+  "familyName": "Thierse",
+  "givenName": "Stefan",
+  "identifier": "https://orcid.org/0000-0001-8033-9191",
+  "email": "thierse@uni-bremen.de",
+  "affiliation": {
+   "@type": "Organization",
+   "name": "Universität Bremen"
+  }
+ },
+ "name": "Organisierte Interessen in der Bundesrepublik Deutschland und Rechtsmobilisierung im europäischen Gerichtsverbund. Transkripte der Expert:innen-Interviews",
+ "publisher": {
+  "@type": "Organization",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "includedInDataCatalog": {
+  "@type": "DataCatalog",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "datePublished": "2026-12-16",
+ "sourceOrganization": {
+  "@type": "Organization",
+  "name": "Qualiservice"
+ },
+ "additionalType": "dataset",
+ "description": "DE: Dieser Datensatz enthält 18 Transkripte der insgesamt 24 Expert:innen-Interviews, die im Forschungsprojekt \"Organisierte Interessen und Rechtsmobilisierung im europäischen Gerichtsverbund\" (ReMobil) an der Universität Bremen von 2024-20 …",
+ "abstract": "DE: Dieser Datensatz enthält 18 Transkripte der insgesamt 24 Expert:innen-Interviews, die im Forschungsprojekt \"Organisierte Interessen und Rechtsmobilisierung im europäischen Gerichtsverbund\" (ReMobil) an der Universität Bremen von 2024-20 …",
+ "citation": [
+  {
+   "@id": "https://doi.org/10.7802/2979",
+   "@type": [
+    "CreativeWork",
+    "Dataset"
+   ],
+   "identifier": "https://doi.org/10.7802/2979",
+   "url": "https://doi.org/10.7802/2979",
+   "creator": {
+    "@id": "https://orcid.org/0000-0001-8033-9191",
+    "@type": "Person",
+    "name": "Stefan Thierse",
+    "familyName": "Thierse",
+    "givenName": "Stefan",
+    "identifier": "https://orcid.org/0000-0001-8033-9191",
+    "email": "thierse@uni-bremen.de"
+   },
+   "name": "Organisierte Interessen und Rechtsmobilisierung im europäischen Gerichtsverbund. Umfragedaten (Version 1.0.0)",
+   "datePublished": "2026",
+   "sourceOrganization": {
+    "@type": "Organization",
+    "name": "Köln: GESIS"
+   },
+   "additionalType": "dataset"
+  },
+  {
+   "@id": "https://doi.org/10.26092/elib/6387",
+   "@type": [
+    "CreativeWork",
+    "Article"
+   ],
+   "identifier": "https://doi.org/10.26092/elib/6387",
+   "url": "https://doi.org/10.26092/elib/6387",
+   "creator": {
+    "@id": "https://orcid.org/0000-0001-8033-9191",
+    "@type": "Person",
+    "name": "Stefan Thierse",
+    "familyName": "Thierse",
+    "givenName": "Stefan",
+    "identifier": "https://orcid.org/0000-0001-8033-9191",
+    "email": "thierse@uni-bremen.de"
+   },
+   "name": "Organisierte Interessen und Rechtsmobilisierung in der Bundesrepublik Deutschland",
+   "datePublished": "2026",
+   "pagination": "27 S."
+  },
+  {
+   "@id": "https://doi.org/10.1017/elo.2025.10068",
+   "@type": [
+    "CreativeWork",
+    "ScholarlyArticle"
+   ],
+   "identifier": "https://doi.org/10.1017/elo.2025.10068",
+   "url": "https://doi.org/10.1017/elo.2025.10068",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0001-8033-9191",
+     "@type": "Person",
+     "name": "Stefan Thierse",
+     "familyName": "Thierse",
+     "givenName": "Stefan",
+     "identifier": "https://orcid.org/0000-0001-8033-9191",
+     "email": "thierse@uni-bremen.de"
+    }
+   ],
+   "name": "Power to the people – power to the court? Constitutional complaints and the legal mobilisation of the 'right to democracy'",
+   "datePublished": "2026",
+   "pagination": "pp. 335–360",
+   "isPartOf": {
+    "@type": [
+     "Periodical",
+     "PublicationVolume"
+    ],
+    "volumeNumber": "5 (2)",
+    "name": "European Law Open"
+   },
+   "additionalType": "journal article"
+  },
+  {
+   "@id": "https://doi.org/10.1057/s41309-026-00271-3",
+   "@type": [
+    "CreativeWork",
+    "ScholarlyArticle"
+   ],
+   "identifier": "https://doi.org/10.1057/s41309-026-00271-3",
+   "url": "https://doi.org/10.1057/s41309-026-00271-3",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0001-8033-9191",
+     "@type": "Person",
+     "name": "Stefan Thierse",
+     "familyName": "Thierse",
+     "givenName": "Stefan",
+     "identifier": "https://orcid.org/0000-0001-8033-9191",
+     "email": "thierse@uni-bremen.de"
+    }
+   ],
+   "name": "Litigation: a strategy of advocacy? Evidence from a survey among organized interests in Germany",
+   "datePublished": "2026",
+   "pagination": "pp. 446–467",
+   "isPartOf": {
+    "@type": [
+     "Periodical",
+     "PublicationVolume"
+    ],
+    "volumeNumber": "15 (4)",
+    "name": "Interest Groups & Advocacy"
+   },
+   "additionalType": "journal article"
+  }
+ ],
+ "temporalCoverage": "2024-02-01T00:00:00/2026-05-05T00:00:00",
+ "size": {
+  "@type": "QuantitativeValue",
+  "value": 252.0,
+  "unitText": "data points"
+ },
+ "variableMeasured": [
+  {
+   "@type": "PropertyValue",
+   "name": "Data ID"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "File name"
+  }
+ ],
+ "comment": "Aufgrund des Personenbezugs und Sensibilitätsgrad der Interviews sind alle archivierten Transkripte nur Onsite, am Gastwissenschaftsarbeitsplatz von Qualiservice an der Universität Bremen, nachnutzbar. Der Datensatz unterliegt zunächst eine …",
+ "license": "https://www.qualiservice.org/files/contao-theme/public/documents/downloads/Vereinbarung_Datennutzung_01_20202_barrierefrei.pdf",
+ "conditionsOfAccess": "signup required",
+ "isAccessibleForFree": false,
+ "inLanguage": "en",
+ "distribution": [
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "@id": "data_matrix.tab",
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.997487?format=textfile",
+   "encodingFormat": "text/tab-separated-values"
+  },
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.997487?format=html",
+   "encodingFormat": "text/html"
+  }
+ ]
+}

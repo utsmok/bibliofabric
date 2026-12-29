@@ -1,0 +1,226 @@
+{
+ "@type": "Dataset",
+ "@context": {
+  "@language": "en",
+  "@vocab": "https://schema.org/",
+  "column": "cr:column",
+  "conformsTo": "dct:conformsTo",
+  "cr": "http://mlcommons.org/croissant/",
+  "dataType": {
+   "@id": "cr:dataType",
+   "@type": "@vocab"
+  },
+  "dct": "http://purl.org/dc/terms/",
+  "extract": "cr:extract",
+  "field": "cr:field",
+  "fileProperty": "cr:fileProperty",
+  "fileObject": "cr:fileObject",
+  "format": "cr:format",
+  "includes": "cr:includes",
+  "recordSet": "cr:recordSet",
+  "sc": "https://schema.org/",
+  "separator": "cr:separator",
+  "source": "cr:source",
+  "transform": "cr:transform"
+ },
+ "conformsTo": "http://mlcommons.org/croissant/1.0",
+ "identifier": "https://doi.org/10.1594/PANGAEA.754444",
+ "url": "https://doi.pangaea.de/10.1594/PANGAEA.754444",
+ "creator": {
+  "@type": "Organization",
+  "name": "EPICA Community Members"
+ },
+ "name": "Stable oxygen isotopes of ice core EDML",
+ "publisher": {
+  "@type": "Organization",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "includedInDataCatalog": {
+  "@type": "DataCatalog",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "datePublished": "2010-11-26",
+ "additionalType": "dataset",
+ "description": "Version 2 - 2010-11-26 - replaces the dataset see other version\n- remeasurements, lost and found samples or means of hiRes measurements; in a few cases linear interpolated\n- substituted with data from EDML 3-core for 13-113 m and EDML main …",
+ "citation": {
+  "@id": "https://doi.org/10.1038/nature05301",
+  "@type": [
+   "CreativeWork",
+   "Article"
+  ],
+  "identifier": "https://doi.org/10.1038/nature05301",
+  "url": "https://doi.org/10.1038/nature05301",
+  "creator": [
+   {
+    "@id": "https://orcid.org/0000-0003-4177-2288",
+    "@type": "Person",
+    "name": "Carlo Barbante",
+    "familyName": "Barbante",
+    "givenName": "Carlo",
+    "identifier": "https://orcid.org/0000-0003-4177-2288",
+    "email": "barbante@unive.it"
+   }
+  ],
+  "name": "One-to-one coupling of glacial climate variability in Greenland and Antarctica",
+  "datePublished": "2006",
+  "pagination": "195-198",
+  "isPartOf": {
+   "@type": [
+    "CreativeWorkSeries",
+    "PublicationVolume"
+   ],
+   "volumeNumber": "444",
+   "name": "Nature"
+  }
+ },
+ "workExample": {
+  "@id": "https://doi.org/10.1594/PANGAEA.552270",
+  "@type": [
+   "CreativeWork",
+   "Dataset"
+  ],
+  "identifier": "https://doi.org/10.1594/PANGAEA.552270",
+  "url": "https://doi.pangaea.de/10.1594/PANGAEA.552270",
+  "creator": {
+   "@type": "Organization",
+   "name": "EPICA Community Members"
+  },
+  "name": "Stable oxygen isotopes of ice core EDML",
+  "datePublished": "2006",
+  "additionalType": "dataset"
+ },
+ "spatialCoverage": {
+  "@type": "Place",
+  "geo": {
+   "@type": "GeoCoordinates",
+   "latitude": -75.0025,
+   "longitude": 0.0684
+  }
+ },
+ "temporalCoverage": "2001-01-10T00:00:00/2006-01-17T00:00:00",
+ "funding": [
+  {
+   "@type": "MonetaryGrant",
+   "identifier": "EVK2-CT-2000-00077",
+   "name": "European Project for Ice Coring in Antarctica",
+   "url": "https://cordis.europa.eu/project/id/EVK2-CT-2000-00077",
+   "funder": {
+    "@id": "doi:10.13039/100011104",
+    "@type": "Organization",
+    "identifier": "doi:10.13039/100011104",
+    "name": "Fifth Framework Programme",
+    "alternateName": "FP5"
+   }
+  },
+  {
+   "@type": "MonetaryGrant",
+   "identifier": "ENV4980702",
+   "name": "European Project for Ice Coring in Antarctica",
+   "url": "https://cordis.europa.eu/project/id/ENV4980702",
+   "funder": {
+    "@id": "doi:10.13039/100011105",
+    "@type": "Organization",
+    "identifier": "doi:10.13039/100011105",
+    "name": "Fourth Framework Programme",
+    "alternateName": "FP4"
+   }
+  }
+ ],
+ "size": {
+  "@type": "QuantitativeValue",
+  "value": 43446.0,
+  "unitText": "data points"
+ },
+ "variableMeasured": [
+  {
+   "@type": "PropertyValue",
+   "name": "DEPTH, ice/snow",
+   "unitText": "m",
+   "subjectOf": {
+    "@type": "DefinedTermSet",
+    "hasDefinedTerm": [
+     {
+      "@id": "urn:obo:pato:term:0001595",
+      "@type": "DefinedTerm",
+      "identifier": "urn:obo:pato:term:0001595",
+      "name": "depth",
+      "url": "http://purl.obolibrary.org/obo/PATO_0001595"
+     },
+     {
+      "@id": "http://purl.obolibrary.org/obo/ENVO_01000277",
+      "@type": "DefinedTerm",
+      "identifier": "http://purl.obolibrary.org/obo/ENVO_01000277",
+      "name": "ice",
+      "url": "http://purl.obolibrary.org/obo/ENVO_01000277"
+     },
+     {
+      "@type": "DefinedTerm",
+      "name": "snow"
+     },
+     {
+      "@id": "http://qudt.org/1.1/vocab/quantity#Length",
+      "@type": "DefinedTerm",
+      "identifier": "http://qudt.org/1.1/vocab/quantity#Length",
+      "name": "Length",
+      "alternateName": "L",
+      "url": "http://dbpedia.org/resource/Length"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "AGE",
+   "unitText": "ka BP",
+   "url": "http://en.wikipedia.org/wiki/Kyr",
+   "subjectOf": {
+    "@type": "DefinedTermSet",
+    "hasDefinedTerm": [
+     {
+      "@id": "urn:obo:pato:term:0000011",
+      "@type": "DefinedTerm",
+      "identifier": "urn:obo:pato:term:0000011",
+      "name": "age",
+      "url": "http://purl.obolibrary.org/obo/PATO_0000011"
+     },
+     {
+      "@id": "http://qudt.org/1.1/vocab/quantity#Time",
+      "@type": "DefinedTerm",
+      "identifier": "http://qudt.org/1.1/vocab/quantity#Time",
+      "name": "Time",
+      "alternateName": "T",
+      "url": "http://dbpedia.org/resource/Time"
+     }
+    ]
+   }
+  }
+ ],
+ "comment": "Version 2 - 2010-11-26 - replaces the dataset see other version\n- remeasurements, lost and found samples or means of hiRes measurements; in a few cases linear interpolated\n- substituted with data from EDML 3-core for 13-113 m and EDML main …",
+ "license": "https://creativecommons.org/licenses/by/3.0/",
+ "conditionsOfAccess": "unrestricted",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "distribution": [
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "@id": "data_matrix.tab",
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.754444?format=textfile",
+   "encodingFormat": "text/tab-separated-values"
+  },
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.754444?format=html",
+   "encodingFormat": "text/html"
+  }
+ ]
+}

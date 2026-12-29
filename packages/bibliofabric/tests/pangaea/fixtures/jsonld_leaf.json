@@ -1,0 +1,238 @@
+{
+ "@type": "Dataset",
+ "@context": {
+  "@language": "en",
+  "@vocab": "https://schema.org/",
+  "column": "cr:column",
+  "conformsTo": "dct:conformsTo",
+  "cr": "http://mlcommons.org/croissant/",
+  "dataType": {
+   "@id": "cr:dataType",
+   "@type": "@vocab"
+  },
+  "dct": "http://purl.org/dc/terms/",
+  "extract": "cr:extract",
+  "field": "cr:field",
+  "fileProperty": "cr:fileProperty",
+  "fileObject": "cr:fileObject",
+  "format": "cr:format",
+  "includes": "cr:includes",
+  "recordSet": "cr:recordSet",
+  "sc": "https://schema.org/",
+  "separator": "cr:separator",
+  "source": "cr:source",
+  "transform": "cr:transform"
+ },
+ "conformsTo": "http://mlcommons.org/croissant/1.0",
+ "identifier": "https://doi.org/10.1594/PANGAEA.962980",
+ "url": "https://doi.pangaea.de/10.1594/PANGAEA.962980",
+ "creator": [
+  {
+   "@id": "https://orcid.org/0000-0002-5899-9959",
+   "@type": "Person",
+   "name": "Martina Hollstein",
+   "familyName": "Hollstein",
+   "givenName": "Martina",
+   "identifier": "https://orcid.org/0000-0002-5899-9959",
+   "email": "mhollstein@marum.de",
+   "affiliation": {
+    "@id": "https://ror.org/04ers2y35",
+    "@type": "Organization",
+    "identifier": "https://ror.org/04ers2y35",
+    "name": "MARUM - Center for Marine Environmental Sciences, University Bremen",
+    "alternateName": "MARUM",
+    "url": "http://www.marum.de/"
+   }
+  },
+  {
+   "@id": "https://orcid.org/0000-0003-3306-0969",
+   "@type": "Person",
+   "name": "Mahyar Mohtadi",
+   "familyName": "Mohtadi",
+   "givenName": "Mahyar",
+   "identifier": "https://orcid.org/0000-0003-3306-0969",
+   "email": "mmohtadi@marum.de",
+   "affiliation": {
+    "@id": "https://ror.org/04ers2y35",
+    "@type": "Organization",
+    "identifier": "https://ror.org/04ers2y35",
+    "name": "MARUM - Center for Marine Environmental Sciences, University Bremen",
+    "alternateName": "MARUM",
+    "url": "http://www.marum.de/"
+   }
+  }
+ ],
+ "name": "Benthic foraminiferal oxygen isotope data of sediment core GeoB17426-3",
+ "publisher": {
+  "@type": "Organization",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "includedInDataCatalog": {
+  "@type": "DataCatalog",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "datePublished": "2023-10-23",
+ "additionalType": "dataset",
+ "description": "This data set contains a δ¹⁸O record of the benthic foraminifera C. wuellerstorfi (>250 μm) of gravity core GeoB17426-3 (2.187833'S, 150.860500'E, water depth 1367 m) retrieved northeast off New Hanover, offshore the Bismarck Archipelago, P …",
+ "abstract": "This data set contains a δ¹⁸O record of the benthic foraminifera C. wuellerstorfi (>250 μm) of gravity core GeoB17426-3 (2.187833'S, 150.860500'E, water depth 1367 m) retrieved northeast off New Hanover, offshore the Bismarck Archipelago, P …",
+ "citation": {
+  "@id": "https://doi.org/10.1594/PANGAEA.910198",
+  "@type": [
+   "CreativeWork",
+   "Dataset"
+  ],
+  "identifier": "https://doi.org/10.1594/PANGAEA.910198",
+  "url": "https://doi.pangaea.de/10.1594/PANGAEA.910198",
+  "creator": [
+   {
+    "@id": "https://orcid.org/0000-0002-5899-9959",
+    "@type": "Person",
+    "name": "Martina Hollstein",
+    "familyName": "Hollstein",
+    "givenName": "Martina",
+    "identifier": "https://orcid.org/0000-0002-5899-9959",
+    "email": "mhollstein@marum.de"
+   }
+  ],
+  "name": "Planktic foraminiferal Mg/Ca and oxygen isotope data of sediment core GeoB17426-3 from the Western Pacific Warm Pool",
+  "datePublished": "2019",
+  "additionalType": "dataset publication series"
+ },
+ "@reverse": {
+  "isBasedOn": {
+   "@id": "https://doi.org/10.1029/2019PA003832",
+   "@type": [
+    "CreativeWork",
+    "ScholarlyArticle"
+   ],
+   "identifier": "https://doi.org/10.1029/2019PA003832",
+   "url": "https://doi.org/10.1029/2019PA003832",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0002-5899-9959",
+     "@type": "Person",
+     "name": "Martina Hollstein",
+     "familyName": "Hollstein",
+     "givenName": "Martina",
+     "identifier": "https://orcid.org/0000-0002-5899-9959",
+     "email": "mhollstein@marum.de"
+    }
+   ],
+   "name": "The Impact of Astronomical Forcing on Surface and Thermocline Variability Within the Western Pacific Warm Pool Over the Past 160 kyr",
+   "datePublished": "2020",
+   "isPartOf": {
+    "@type": [
+     "Periodical",
+     "PublicationVolume"
+    ],
+    "volumeNumber": "35(6)",
+    "name": "Paleoceanography and Paleoclimatology"
+   },
+   "additionalType": "journal article"
+  }
+ },
+ "spatialCoverage": {
+  "@type": "Place",
+  "geo": {
+   "@type": "GeoCoordinates",
+   "latitude": -2.1878333333333,
+   "longitude": 150.8605
+  }
+ },
+ "temporalCoverage": "2013-06-04T02:03:00",
+ "size": {
+  "@type": "QuantitativeValue",
+  "value": 239.0,
+  "unitText": "data points"
+ },
+ "variableMeasured": [
+  {
+   "@type": "PropertyValue",
+   "name": "DEPTH, sediment/rock",
+   "unitText": "m",
+   "subjectOf": {
+    "@type": "DefinedTermSet",
+    "hasDefinedTerm": [
+     {
+      "@id": "urn:obo:pato:term:0001595",
+      "@type": "DefinedTerm",
+      "identifier": "urn:obo:pato:term:0001595",
+      "name": "depth",
+      "url": "http://purl.obolibrary.org/obo/PATO_0001595"
+     },
+     {
+      "@type": "DefinedTerm",
+      "name": "sediment",
+      "url": "http://purl.obolibrary.org/obo/ENVO_00002007"
+     },
+     {
+      "@type": "DefinedTerm",
+      "name": "rock"
+     },
+     {
+      "@id": "http://qudt.org/1.1/vocab/quantity#Length",
+      "@type": "DefinedTerm",
+      "identifier": "http://qudt.org/1.1/vocab/quantity#Length",
+      "name": "Length",
+      "alternateName": "L",
+      "url": "http://dbpedia.org/resource/Length"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "AGE",
+   "unitText": "ka BP",
+   "url": "http://en.wikipedia.org/wiki/Kyr",
+   "subjectOf": {
+    "@type": "DefinedTermSet",
+    "hasDefinedTerm": [
+     {
+      "@id": "urn:obo:pato:term:0000011",
+      "@type": "DefinedTerm",
+      "identifier": "urn:obo:pato:term:0000011",
+      "name": "age",
+      "url": "http://purl.obolibrary.org/obo/PATO_0000011"
+     },
+     {
+      "@id": "http://qudt.org/1.1/vocab/quantity#Time",
+      "@type": "DefinedTerm",
+      "identifier": "http://qudt.org/1.1/vocab/quantity#Time",
+      "name": "Time",
+      "alternateName": "T",
+      "url": "http://dbpedia.org/resource/Time"
+     }
+    ]
+   }
+  }
+ ],
+ "keywords": "Benthic foraminifera; stable oxygen isotopes; Western Pacific Warm Pool; δ18O",
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "conditionsOfAccess": "unrestricted",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "distribution": [
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "@id": "data_matrix.tab",
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.962980?format=textfile",
+   "encodingFormat": "text/tab-separated-values"
+  },
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.962980?format=html",
+   "encodingFormat": "text/html"
+  }
+ ]
+}

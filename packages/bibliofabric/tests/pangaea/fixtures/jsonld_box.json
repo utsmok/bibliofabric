@@ -1,0 +1,157 @@
+{
+ "@type": "Dataset",
+ "@context": {
+  "@language": "en",
+  "@vocab": "https://schema.org/",
+  "column": "cr:column",
+  "conformsTo": "dct:conformsTo",
+  "cr": "http://mlcommons.org/croissant/",
+  "dataType": {
+   "@id": "cr:dataType",
+   "@type": "@vocab"
+  },
+  "dct": "http://purl.org/dc/terms/",
+  "extract": "cr:extract",
+  "field": "cr:field",
+  "fileProperty": "cr:fileProperty",
+  "fileObject": "cr:fileObject",
+  "format": "cr:format",
+  "includes": "cr:includes",
+  "recordSet": "cr:recordSet",
+  "sc": "https://schema.org/",
+  "separator": "cr:separator",
+  "source": "cr:source",
+  "transform": "cr:transform"
+ },
+ "conformsTo": "http://mlcommons.org/croissant/1.0",
+ "identifier": "https://doi.org/10.1594/PANGAEA.880000",
+ "url": "https://doi.pangaea.de/10.1594/PANGAEA.880000",
+ "creator": [
+  {
+   "@id": "https://orcid.org/0000-0001-8667-5217",
+   "@type": "Person",
+   "name": "Amelie Driemel",
+   "familyName": "Driemel",
+   "givenName": "Amelie",
+   "identifier": "https://orcid.org/0000-0001-8667-5217",
+   "url": "https://www.awi.de/en/about-us/organisation/staff/single-view/amelie-driemel.html",
+   "email": "amelie.driemel@awi.de",
+   "affiliation": {
+    "@id": "https://ror.org/032e6b942",
+    "@type": "Organization",
+    "identifier": "https://ror.org/032e6b942",
+    "name": "Alfred Wegener Institute, Helmholtz Centre for Polar and Marine Research, Bremerhaven",
+    "alternateName": "AWI",
+    "url": "https://www.awi.de/"
+   }
+  },
+  {
+   "@id": "https://orcid.org/0000-0002-6645-7404",
+   "@type": "Person",
+   "name": "John Augustine",
+   "familyName": "Augustine",
+   "givenName": "John",
+   "identifier": "https://orcid.org/0000-0002-6645-7404",
+   "email": "john.a.augustine@noaa.gov"
+  }
+ ],
+ "name": "Baseline surface radiation data (1992-2017)",
+ "publisher": {
+  "@type": "Organization",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "includedInDataCatalog": {
+  "@type": "DataCatalog",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "datePublished": "2018-01-12",
+ "additionalType": "dataset",
+ "description": "Any user who accepts the BSRN data release guidelines (http://bsrn.awi.de/data/conditions-of-data-release) may ask Amelie Driemel (Amelie.Driemel@awi.de) to obtain an account to download these datasets. Newer data are available at: https:// …",
+ "abstract": "Any user who accepts the BSRN data release guidelines (http://bsrn.awi.de/data/conditions-of-data-release) may ask Amelie Driemel (Amelie.Driemel@awi.de) to obtain an account to download these datasets. Newer data are available at: https:// …",
+ "@reverse": {
+  "isBasedOn": {
+   "@id": "https://doi.org/10.5194/essd-10-1491-2018",
+   "@type": [
+    "CreativeWork",
+    "ScholarlyArticle"
+   ],
+   "identifier": "https://doi.org/10.5194/essd-10-1491-2018",
+   "url": "https://doi.org/10.5194/essd-10-1491-2018",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0001-8667-5217",
+     "@type": "Person",
+     "name": "Amelie Driemel",
+     "familyName": "Driemel",
+     "givenName": "Amelie",
+     "identifier": "https://orcid.org/0000-0001-8667-5217",
+     "url": "https://www.awi.de/en/about-us/organisation/staff/single-view/amelie-driemel.html",
+     "email": "amelie.driemel@awi.de"
+    }
+   ],
+   "name": "Baseline Surface Radiation Network (BSRN): structure and data description (1992-2017)",
+   "datePublished": "2018",
+   "pagination": "1491-1501",
+   "isPartOf": {
+    "@type": [
+     "Periodical",
+     "PublicationVolume"
+    ],
+    "volumeNumber": "10(3)",
+    "name": "Earth System Science Data"
+   },
+   "additionalType": "journal article"
+  }
+ },
+ "spatialCoverage": {
+  "@type": "Place",
+  "geo": {
+   "@type": "GeoShape",
+   "box": "-89.983 -156.607 82.49 169.6816",
+   "elevation": "0.0m/3233.0m"
+  }
+ },
+ "temporalCoverage": "1992-01-01T00:00:00/2024-04-01T00:00:00",
+ "size": {
+  "@type": "QuantitativeValue",
+  "value": 978.0,
+  "unitText": "data points"
+ },
+ "variableMeasured": [
+  {
+   "@type": "PropertyValue",
+   "name": "Station label"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Event label"
+  }
+ ],
+ "license": "https://bsrn.awi.de/data/conditions-of-data-release/",
+ "conditionsOfAccess": "unrestricted",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "distribution": [
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "@id": "data_matrix.tab",
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.880000?format=textfile",
+   "encodingFormat": "text/tab-separated-values"
+  },
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.880000?format=html",
+   "encodingFormat": "text/html"
+  }
+ ]
+}

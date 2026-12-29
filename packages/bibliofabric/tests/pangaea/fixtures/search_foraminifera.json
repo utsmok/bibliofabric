@@ -1,0 +1,210 @@
+{
+ "took": 37,
+ "timed_out": false,
+ "_shards": {
+  "total": 5,
+  "successful": 5,
+  "skipped": 0,
+  "failed": 0
+ },
+ "hits": {
+  "total": 15858,
+  "max_score": 19.025078,
+  "hits": [
+   {
+    "_index": "pangaea_v2",
+    "_type": "panmd",
+    "_id": "908097",
+    "_score": 19.025078,
+    "_source": {
+     "internal-datestamp": "2026-04-30T22:02:57.965Z",
+     "sf-authortitle": "A0T34J2469D08F1I9P73KBHA0GP04GHA80P58EHE7024SK1IAGP4811C9GP5CJIG69604DIC59D08LHQ8103KAI209A34K2G69608G1I59004K1O79654GHA80L3K11U5994SK2I5GS043QJL4144AHM8GP4SEII8858KBHA80N3KKI20GT4811K8P62KGHQ8GT38CIC583J411E8P63412G8P40C11EA9050KIC68308AI46024SCHAAOL50CIC0GO2KK1A9OP50JG14KIHI0H54K7G0",
+     "xml-sitemap": "<url><loc>https://doi.pangaea.de/10.1594/PANGAEA.908097</loc><lastmod>2026-04-30</lastmod></url>",
+     "sp-lastModified": "2019-11-07T15:20:29.000Z",
+     "techKeyword": [
+      "supplement",
+      "citable",
+      "author37280",
+      "author67781",
+      "author72270",
+      "author72271",
+      "author72272",
+      "license21"
+     ],
+     "sp-loginOption": 1,
+     "agg-author": [
+      "Tierney, Jessica E",
+      "Malevich, Steven Brewster",
+      "Gray, William"
+     ],
+     "URI": "https://doi.org/10.1594/PANGAEA.908097",
+     "agg-pubYear": 2019,
+     "sp-dataStatus": 4,
+     "nDataPoints": 25,
+     "xml-thumb": "<md:SearchResult xmlns:md=\"http://www.pangaea.de/MetaData\" landingPage=\"https://doi.pangaea.de/10.1594/PANGAEA.908097\" version=\"2025-01-09\"><md:citation id=\"dataset908097\"><md:author>Tierney, JE; Malevich, SB; Gray, W et al.</md:author><md:year>2019</md:year><md:title>Magnesium/Calcium in foraminifera: core top, culture, and seawater datasets</md:title><md:type id=\"dataset.reftype10\" includeInCitation=\"true\">dataset</md:type><md:URI>https://doi.org/10.1594/PANGAEA.908097</md:URI><md:dateTime>2019-11-06T07:29:54</md:dateTime></md:citation><md:abstract>This dataset contains a modern core top collection of Mg/Ca in planktic foraminifera; the same dataset averaged to 1 x 1 grids; a collection of Mg/Ca in culture experiments with planktic …</md:abstract><md:size unit=\"data points\">25</md:size><md:technicalInfo>\n<md:entry key=\"xmlLastModified\" value=\"2026-04-30T22:02:57Z\"/>\n<md:entry key=\"lastModified\" value=\"2019-11-07T15:20:29\"/>\n<md:entry key=\"filename\" value=\"TierneyJ-etal_2019\"/>\n<md:entry key=\"mimeType\" value=\"text/tab-separated-values\"/>\n<md:entry key=\"status\" value=\"published\"/>\n<md:entry key=\"status_num\" value=\"4\"/>\n<md:entry key=\"DOIRegistryStatus\" value=\"registered\"/>\n<md:entry key=\"DOIRegistryStatus_num\" value=\"4\"/>\n<md:entry key=\"DOIRegistrationDate\" value=\"2019-12-06T05:13:33\"/>\n<md:entry key=\"loginOption\" value=\"unrestricted\"/>\n<md:entry key=\"loginOption_num\" value=\"1\"/>\n</md:technicalInfo></md:SearchResult>",
+     "sp-hidden": false,
+     "internal-source": "standard",
+     "sf-idDataSet": 908097,
+     "boost": 1.0,
+     "sf-filename": "A0T34J2469D3O18E6982KG05187L7A812C00",
+     "sp-doiRegistrationDate": "2019-12-06T05:13:33.000Z",
+     "oaiSet": [
+      "supplement",
+      "citable"
+     ]
+    }
+   },
+   {
+    "_index": "pangaea_v2",
+    "_type": "panmd",
+    "_id": "910309",
+    "_score": 18.66893,
+    "_source": {
+     "internal-datestamp": "2026-04-30T22:00:55.047Z",
+     "sf-authortitle": "9OL40DII68T4OHG46913KG1Q58158HHI80V34J0459250F1I0GS08G0288L4OK1Q8G24GAI26902K11A0964CC2C78R54CIE0H834J1I9OL04N2I8GT3CAG460138J267GL481225963KAG260P08G1A0GR4OAI460L08D2C5922SEIE5P304L1Q8102KBHQ6964CJG51P64CB1Q8GP2KKG48GT2SHI059704AI08P24SHG51P434J1IBG2380HA80M34J2G8O22KH1A09634B26A0T4411A8GO4OCHQ5813CHI4BGL40CIS0K72KG2K59634N049GL4KKHI8012SAIEA164C11E59644CI40GR04AHC9GL48K1I9O238AIG7912K11K087L7A82C07063OK8O22KH1G0H13C2KA5OL08K1O69644HI26984OMG479208I205923SK268GT2S11K8P62KGHQ8GT38CIC583J411A0H154G2G782GSI2C8PC5K11A9144OHHA5OS08K26AOL4OC2E0H84OAHE7923C11E8OL4SK1A80254I2M69040EI46O230MI45913KBIE04IIAGK88MD3N220H0IJ72156M4432152812A9953800",
+     "meanPosition": {
+      "lat": 42.2096632457819,
+      "lon": -9.363974495679013
+     },
+     "sp-lastModified": "2021-09-24T11:25:18.000Z",
+     "techKeyword": [
+      "supplement",
+      "citable",
+      "method10646",
+      "method10647",
+      "method10649",
+      "method10651",
+      "method10652",
+      "method184"
+     ],
+     "geocodes": [
+      "geocode1599",
+      "geocode1600",
+      "geocode1601"
+     ],
+     "sp-loginOption": 1,
+     "agg-author": [
+      "Salgueiro, Emilia",
+      "Voelker, Antje H L",
+      "Martin, Pamela A"
+     ],
+     "eastBoundLongitude": -8.9799444444444,
+     "URI": "https://doi.org/10.1594/PANGAEA.910309",
+     "agg-pubYear": 2019,
+     "minDateTime": "2006-08-22T06:14:00.000Z",
+     "agg-geometry": "bbox",
+     "xml-thumb": "<md:SearchResult xmlns:md=\"http://www.pangaea.de/MetaData\" landingPage=\"https://doi.pangaea.de/10.1594/PANGAEA.910309\" version=\"2025-01-09\"><md:citation id=\"dataset910309\"><md:author>Salgueiro, E; Voelker, AHL; Martin, PA et al.</md:author><md:year>2019</md:year><md:title>δ18O and Mg/Ca thermometry in planktonic foraminifera:  a multi-proxy approach towards tracing coastal upwelling dynamics</md:title><md:type id=\"dataset.reftype10\" includeInCitation=\"true\">dataset publication series</md:type><md:URI>https://doi.org/10.1594/PANGAEA.910309</md:URI><md:dateTime>2019-12-20T10:47:48</md:dateTime></md:citation><md:abstract>Planktonic foraminifera δ18O and Mg/Ca ratios are widely considered as a powerful proxy to reconstruct past seawater-column temperature in coastal upwelling regions. Due to the complexity…</md:abstract><md:extent><md:geographic>\n<md:westBoundLongitude>-10.1892</md:westBoundLongitude>\n<md:eastBoundLongitude>-8.9799444444444</md:eastBoundLongitude>\n<md:southBoundLatitude>41.551</md:southBoundLatitude>\n<md:northBoundLatitude>42.9194</md:northBoundLatitude>\n<md:meanLongitude>-9.363974495679013</md:meanLongitude>\n<md:meanLatitude>42.2096632457819</md:meanLatitude>\n</md:geographic></md:extent><md:size unit=\"datasets\">7</md:size><md:technicalInfo>\n<md:entry key=\"xmlLastModified\" value=\"2026-04-30T22:00:55Z\"/>\n<md:entry key=\"lastModified\" value=\"2021-09-24T11:25:18\"/>\n<md:entry key=\"filename\" value=\"Salgueiro-etal_2019\"/>\n<md:entry key=\"mimeType\" value=\"application/zip\"/>\n<md:entry key=\"status\" value=\"published\"/>\n<md:entry key=\"status_num\" value=\"4\"/>\n<md:entry key=\"DOIRegistryStatus\" value=\"registered\"/>\n<md:entry key=\"DOIRegistryStatus_num\" value=\"4\"/>\n<md:entry key=\"DOIRegistrationDate\" value=\"2020-01-23T10:45:02\"/>\n<md:entry key=\"hierarchyLevel\" value=\"parent\"/>\n<md:entry key=\"collectionType\" value=\"publication series\"/>\n<md:entry key=\"collectionType_num\" value=\"4\"/>\n<md:entry key=\"collectionChilds\" value=\"D910277,D910305,D910308,D910311,D936245,D936247,D936253\"/>\n<md:entry key=\"loginOption\" value=\"unrestricted\"/>\n<md:entry key=\"loginOption_num\" value=\"1\"/>\n</md:technicalInfo></md:SearchResult>",
+     "geoCoverage": {
+      "type": "envelope",
+      "coordinates": [
+       [
+        -10.1892,
+        42.9194
+       ],
+       [
+        -8.9799444444444,
+        41.551
+       ]
+      ]
+     },
+     "sf-idDataSet": 910309,
+     "maxDateTime": "2012-09-10T00:00:00.000Z",
+     "xml-sitemap": "<url><loc>https://doi.pangaea.de/10.1594/PANGAEA.910309</loc><lastmod>2026-04-30</lastmod><priority>0.6</priority></url>",
+     "westBoundLongitude": -10.1892,
+     "northBoundLatitude": 42.9194,
+     "sp-dataStatus": 4,
+     "sp-hidden": false,
+     "agg-location": [
+      "North Atlantic Ocean",
+      "Atlantic Ocean"
+     ],
+     "internal-source": "standard",
+     "southBoundLatitude": 41.551,
+     "boost": 1.1,
+     "sf-filename": "9OL40DII68T4OHG51OP50AI00K50UKT904A00",
+     "sp-doiRegistrationDate": "2020-01-23T10:45:02.000Z",
+     "oaiSet": [
+      "supplement",
+      "citable"
+     ]
+    }
+   },
+   {
+    "_index": "pangaea_v2",
+    "_type": "panmd",
+    "_id": "904559",
+    "_score": 18.244648,
+    "_source": {
+     "internal-datestamp": "2026-06-17T16:33:47.485Z",
+     "sf-authortitle": "6P64CCI469A34G1G0GU34J2669204E260H75OCG480T48DG288L2SFHI8H734H0459230J1I59704GI67182KC1Q0H12KE2Q59604G1A6944GG1I0H83GHI2597043QJL4144DGAH8N2K11A8GO08JIG58M40CG45OL4OB268G22KH1G0H35GMHM69208EIE8P84CI1I9O24CH0479230EIK78O54AI00GL48C049134CG1I60238HIC5913KH1Q6GP4OAG14KIGU0H54KAG0",
+     "meanPosition": {
+      "lat": 8.521099985333336,
+      "lon": 49.30096002933317
+     },
+     "sp-lastModified": "2019-08-08T07:03:07.000Z",
+     "techKeyword": [
+      "supplement",
+      "citable",
+      "method6512",
+      "param102286",
+      "param1667",
+      "param1668",
+      "param48494",
+      "param51067"
+     ],
+     "geocodes": [
+      "geocode1599",
+      "geocode1600",
+      "geocode1601"
+     ],
+     "sp-loginOption": 1,
+     "agg-author": [
+      "Groeneveld, Jeroen",
+      "Ho, Sze Ling",
+      "Mackensen, Andreas"
+     ],
+     "eastBoundLongitude": 150.860833333333,
+     "URI": "https://doi.org/10.1594/PANGAEA.904559",
+     "agg-pubYear": 2019,
+     "minDateTime": "2005-08-06T04:29:00.000Z",
+     "agg-geometry": "bbox",
+     "xml-thumb": "<md:SearchResult xmlns:md=\"http://www.pangaea.de/MetaData\" landingPage=\"https://doi.pangaea.de/10.1594/PANGAEA.904559\" version=\"2025-01-09\"><md:citation id=\"dataset904559\"><md:author>Groeneveld, J; Ho, SL; Mackensen, A et al.</md:author><md:year>2019</md:year><md:title>Mg/Ca and stable carbon and oxygen isotopes on individual and pooled foraminifera</md:title><md:type id=\"dataset.reftype10\" includeInCitation=\"true\">dataset publication series</md:type><md:URI>https://doi.org/10.1594/PANGAEA.904559</md:URI><md:dateTime>2019-08-06T09:43:24</md:dateTime></md:citation><md:abstract>Foraminifera are commonly used in paleoclimate reconstructions as they occur throughout the world's oceans and are often abundantly preserved in the sediments. Traditionally, foraminifera…</md:abstract><md:extent><md:geographic>\n<md:westBoundLongitude>-55.3666666</md:westBoundLongitude>\n<md:eastBoundLongitude>150.860833333333</md:eastBoundLongitude>\n<md:southBoundLatitude>-9.595</md:southBoundLatitude>\n<md:northBoundLatitude>26.6698333</md:northBoundLatitude>\n<md:meanLongitude>49.30096002933317</md:meanLongitude>\n<md:meanLatitude>8.521099985333336</md:meanLatitude>\n</md:geographic></md:extent><md:size unit=\"datasets\">2</md:size><md:technicalInfo>\n<md:entry key=\"xmlLastModified\" value=\"2026-06-17T16:33:47Z\"/>\n<md:entry key=\"lastModified\" value=\"2019-08-08T07:03:07\"/>\n<md:entry key=\"filename\" value=\"Groeneveld-etal_2019\"/>\n<md:entry key=\"mimeType\" value=\"application/zip\"/>\n<md:entry key=\"status\" value=\"published\"/>\n<md:entry key=\"status_num\" value=\"4\"/>\n<md:entry key=\"DOIRegistryStatus\" value=\"registered\"/>\n<md:entry key=\"DOIRegistryStatus_num\" value=\"4\"/>\n<md:entry key=\"DOIRegistrationDate\" value=\"2019-09-06T05:29:41\"/>\n<md:entry key=\"hierarchyLevel\" value=\"parent\"/>\n<md:entry key=\"collectionType\" value=\"publication series\"/>\n<md:entry key=\"collectionType_num\" value=\"4\"/>\n<md:entry key=\"collectionChilds\" value=\"D904469,D904558\"/>\n<md:entry key=\"loginOption\" value=\"unrestricted\"/>\n<md:entry key=\"loginOption_num\" value=\"1\"/>\n</md:technicalInfo></md:SearchResult>",
+     "geoCoverage": {
+      "type": "envelope",
+      "coordinates": [
+       [
+        -55.3666666,
+        26.6698333
+       ],
+       [
+        150.860833333333,
+        -9.595
+       ]
+      ]
+     },
+     "sf-idDataSet": 904559,
+     "maxDateTime": "2013-06-04T00:49:00.000Z",
+     "xml-sitemap": "<url><loc>https://doi.pangaea.de/10.1594/PANGAEA.904559</loc><lastmod>2026-06-17</lastmod><priority>0.6</priority></url>",
+     "westBoundLongitude": -55.3666666,
+     "agg-project": "AWI_SPACE",
+     "northBoundLatitude": 26.6698333,
+     "sp-dataStatus": 4,
+     "sp-hidden": false,
+     "agg-location": [
+      "Indian Ocean",
+      "Africa"
+     ],
+     "internal-source": "standard",
+     "southBoundLatitude": -9.595,
+     "boost": 1.1,
+     "sf-filename": "6P64CCI469A34G1G0K734K1A802GK3QJL40HA00",
+     "sp-doiRegistrationDate": "2019-09-06T05:29:41.000Z",
+     "oaiSet": [
+      "supplement",
+      "citable"
+     ]
+    }
+   }
+  ]
+ }
+}

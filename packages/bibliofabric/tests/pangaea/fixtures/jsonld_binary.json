@@ -1,0 +1,294 @@
+{
+ "@type": "Dataset",
+ "@context": {
+  "@language": "en",
+  "@vocab": "https://schema.org/",
+  "column": "cr:column",
+  "conformsTo": "dct:conformsTo",
+  "cr": "http://mlcommons.org/croissant/",
+  "dataType": {
+   "@id": "cr:dataType",
+   "@type": "@vocab"
+  },
+  "dct": "http://purl.org/dc/terms/",
+  "extract": "cr:extract",
+  "field": "cr:field",
+  "fileProperty": "cr:fileProperty",
+  "fileObject": "cr:fileObject",
+  "format": "cr:format",
+  "includes": "cr:includes",
+  "recordSet": "cr:recordSet",
+  "sc": "https://schema.org/",
+  "separator": "cr:separator",
+  "source": "cr:source",
+  "transform": "cr:transform"
+ },
+ "conformsTo": "http://mlcommons.org/croissant/1.0",
+ "identifier": "https://doi.org/10.1594/PANGAEA.995426",
+ "url": "https://doi.pangaea.de/10.1594/PANGAEA.995426",
+ "creator": [
+  {
+   "@id": "https://orcid.org/0000-0002-3782-2193",
+   "@type": "Person",
+   "name": "Christian Buhren",
+   "familyName": "Buhren",
+   "givenName": "Christian",
+   "identifier": "https://orcid.org/0000-0002-3782-2193",
+   "affiliation": {
+    "@id": "https://ror.org/00rcxh774",
+    "@type": "Organization",
+    "identifier": "https://ror.org/00rcxh774",
+    "name": "University of Cologne"
+   }
+  },
+  {
+   "@id": "https://orcid.org/0000-0002-0042-4968",
+   "@type": "Person",
+   "name": "Kerstin Ebell",
+   "familyName": "Ebell",
+   "givenName": "Kerstin",
+   "identifier": "https://orcid.org/0000-0002-0042-4968",
+   "email": "kebell@meteo.uni-koeln.de",
+   "affiliation": {
+    "@id": "https://ror.org/00rcxh774",
+    "@type": "Organization",
+    "identifier": "https://ror.org/00rcxh774",
+    "name": "University of Cologne"
+   }
+  }
+ ],
+ "name": "Quality-controlled integrated water vapor and liquid water path of HATPRO microwave radiometer at AWIPEV, Ny-Ålesund (2025)",
+ "publisher": {
+  "@type": "Organization",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "includedInDataCatalog": {
+  "@type": "DataCatalog",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "datePublished": "2026-10-02",
+ "additionalType": "dataset",
+ "description": "The microwave radiometer HATPRO has seven K-band (22.235-31.4 GHz) channels that are sensitive to the column amounts of cloud liquid water (clwvi) and water vapor (precipitable water, prw). The files in this data set contain quality-control …",
+ "abstract": "The microwave radiometer HATPRO has seven K-band (22.235-31.4 GHz) channels that are sensitive to the column amounts of cloud liquid water (clwvi) and water vapor (precipitable water, prw). The files in this data set contain quality-control …",
+ "citation": [
+  {
+   "@id": "https://doi.org/10.1594/PANGAEA.988284",
+   "@type": [
+    "CreativeWork",
+    "Dataset"
+   ],
+   "identifier": "https://doi.org/10.1594/PANGAEA.988284",
+   "url": "https://doi.pangaea.de/10.1594/PANGAEA.988284",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0002-3782-2193",
+     "@type": "Person",
+     "name": "Christian Buhren",
+     "familyName": "Buhren",
+     "givenName": "Christian",
+     "identifier": "https://orcid.org/0000-0002-3782-2193"
+    }
+   ],
+   "name": "Quality-controlled integrated water vapor and liquid water path of HATPRO microwave radiometer at AWIPEV, Ny-Ålesund (2012-2024)",
+   "datePublished": "2026",
+   "additionalType": "dataset"
+  },
+  {
+   "@id": "https://doi.org/10.5194/essd-15-5427-2023",
+   "@type": [
+    "CreativeWork",
+    "ScholarlyArticle"
+   ],
+   "identifier": "https://doi.org/10.5194/essd-15-5427-2023",
+   "url": "https://doi.org/10.5194/essd-15-5427-2023",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0002-7303-0468",
+     "@type": "Person",
+     "name": "Giovanni Chellini",
+     "familyName": "Chellini",
+     "givenName": "Giovanni",
+     "identifier": "https://orcid.org/0000-0002-7303-0468",
+     "email": "g.chellini@uni-koeln.de"
+    }
+   ],
+   "name": "Low-level mixed-phase clouds at the high Arctic site of Ny-Ålesund: a comprehensive long-term dataset of remote sensing observations",
+   "datePublished": "2023",
+   "pagination": "5427-5448",
+   "isPartOf": {
+    "@type": [
+     "Periodical",
+     "PublicationVolume"
+    ],
+    "volumeNumber": "15(12)",
+    "name": "Earth System Science Data"
+   },
+   "additionalType": "journal article"
+  },
+  {
+   "@id": "https://doi.org/10.5194/acp-25-7315-2025",
+   "@type": [
+    "CreativeWork",
+    "ScholarlyArticle"
+   ],
+   "identifier": "https://doi.org/10.5194/acp-25-7315-2025",
+   "url": "https://doi.org/10.5194/acp-25-7315-2025",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0002-0042-4968",
+     "@type": "Person",
+     "name": "Kerstin Ebell",
+     "familyName": "Ebell",
+     "givenName": "Kerstin",
+     "identifier": "https://orcid.org/0000-0002-0042-4968",
+     "email": "kebell@meteo.uni-koeln.de"
+    }
+   ],
+   "name": "Impact of weather systems on observed precipitation at Ny-Ålesund (Svalbard)",
+   "datePublished": "2025",
+   "pagination": "7315-7342",
+   "isPartOf": {
+    "@type": [
+     "Periodical",
+     "PublicationVolume"
+    ],
+    "volumeNumber": "25(13)",
+    "name": "Atmospheric Chemistry and Physics"
+   },
+   "additionalType": "journal article"
+  },
+  {
+   "@id": "https://doi.org/10.1029/2002RS002654",
+   "@type": [
+    "CreativeWork",
+    "ScholarlyArticle"
+   ],
+   "identifier": "https://doi.org/10.1029/2002RS002654",
+   "url": "https://doi.org/10.1029/2002RS002654",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0002-9023-0269",
+     "@type": "Person",
+     "name": "Ulrich Löhnert",
+     "familyName": "Löhnert",
+     "givenName": "Ulrich",
+     "identifier": "https://orcid.org/0000-0002-9023-0269"
+    }
+   ],
+   "name": "Accuracy of cloud liquid water path from ground-based microwave radiometry 1. Dependency on cloud model statistics",
+   "datePublished": "2003",
+   "isPartOf": {
+    "@type": [
+     "Periodical",
+     "PublicationVolume"
+    ],
+    "volumeNumber": "38(3)",
+    "name": "Radio Science"
+   },
+   "additionalType": "journal article"
+  },
+  {
+   "@id": "https://doi.org/10.1594/PANGAEA.902143",
+   "@type": [
+    "CreativeWork",
+    "Dataset"
+   ],
+   "identifier": "https://doi.org/10.1594/PANGAEA.902143",
+   "url": "https://doi.pangaea.de/10.1594/PANGAEA.902143",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0002-8086-1403",
+     "@type": "Person",
+     "name": "Tatiana Nomokonova",
+     "familyName": "Nomokonova",
+     "givenName": "Tatiana",
+     "identifier": "https://orcid.org/0000-0002-8086-1403"
+    }
+   ],
+   "name": "Integrated water vapor of HATPRO microwave radiometer at AWIPEV, Ny-Ålesund (2018)",
+   "datePublished": "2019",
+   "additionalType": "dataset"
+  }
+ ],
+ "@reverse": {
+  "isBasedOn": {
+   "@id": "https://doi.org/10.1029/2026JD047364",
+   "@type": [
+    "CreativeWork",
+    "ScholarlyArticle"
+   ],
+   "identifier": "https://doi.org/10.1029/2026JD047364",
+   "url": "https://doi.org/10.1029/2026JD047364",
+   "creator": [
+    {
+     "@id": "https://orcid.org/0000-0002-3782-2193",
+     "@type": "Person",
+     "name": "Christian Buhren",
+     "familyName": "Buhren",
+     "givenName": "Christian",
+     "identifier": "https://orcid.org/0000-0002-3782-2193"
+    }
+   ],
+   "name": "Extreme Atmospheric Moistening and Drying Events at Ny‐Ålesund and Their Relation to Weather Systems",
+   "datePublished": "2026",
+   "pagination": "e2026JD047364",
+   "isPartOf": {
+    "@type": [
+     "Periodical",
+     "PublicationVolume"
+    ],
+    "volumeNumber": "131(20)",
+    "name": "Journal of Geophysical Research: Atmospheres"
+   },
+   "additionalType": "journal article"
+  }
+ },
+ "spatialCoverage": {
+  "@type": "Place",
+  "geo": {
+   "@type": "GeoCoordinates",
+   "latitude": 78.92,
+   "longitude": 11.93,
+   "elevation": "11.0m"
+  }
+ },
+ "funding": {
+  "@type": "MonetaryGrant",
+  "identifier": "268020496",
+  "name": "TRR 172:  ArctiC Amplification: Climate Relevant Atmospheric and SurfaCe Processes, and Feedback Mechanisms",
+  "url": "https://gepris.dfg.de/project/268020496",
+  "funder": {
+   "@id": "https://doi.org/10.13039/501100001659",
+   "@type": "Organization",
+   "identifier": "https://doi.org/10.13039/501100001659",
+   "name": "German Research Foundation",
+   "alternateName": "DFG",
+   "url": "http://www.dfg.de/en/"
+  }
+ },
+ "size": {
+  "@type": "QuantitativeValue",
+  "value": 3.8,
+  "unitText": "MBytes"
+ },
+ "keywords": "integrated water vapor; liquid water path; microwave radiometer",
+ "comment": "The files are in netCDF format. Each file contains the variables prw_10min (integrated water vapor), clwvi_10min (liquid water path), and flag_info, and n_data_points. For prw_10min and clwvi_10min, 10-minute statistics of mean, median, sta …",
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "conditionsOfAccess": "unrestricted",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "distribution": [
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "contentUrl": "https://download.pangaea.de/dataset/995426/files/mwr_processed_2025.zip",
+   "encodingFormat": "application/zip"
+  }
+ ]
+}

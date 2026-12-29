@@ -1,0 +1,21 @@
+/* DATA DESCRIPTION:
+Citation:	Hollstein, Martina; Mohtadi, Mahyar; Kienast, Markus; Rosenthal, Yair; Groeneveld, Jeroen; Oppo, Delia W; Southon, John; Lückge, Andreas (2023): Benth…
+Abstract:	This data set contains a δ¹⁸O record of the benthic foraminifera C. wuellerstorfi (>250 μm) of gravity core GeoB17426-3 (2.187833'S, 150.860500'E, wat…
+Keyword(s):	Benthic foraminifera; stable oxygen isotopes; Western Pacific Warm Pool; δ18O
+Supplement to:	Hollstein, Martina; Mohtadi, Mahyar; Kienast, Markus; Rosenthal, Yair; Groeneveld, Jeroen; Oppo, Delia W; Southon, John R; Lückge, Andreas (2020)…
+Related to:	Hollstein, Martina; Mohtadi, Mahyar; Kienast, Markus; Rosenthal, Yair; Groeneveld, Jeroen; Oppo, Delia W; Southon, John R; Lückge, Andreas (2019): P…
+Project(s):	Center for Marine Environmental Sciences (MARUM) (URI: https://www.marum.de/en/)
+Coverage:	LATITUDE: -2.187833 * LONGITUDE: 150.860500
+	DATE/TIME START: 2013-06-04T02:03:00 * DATE/TIME END: 2013-06-04T02:03:00
+	MINIMUM DEPTH, sediment/rock: 0.02 m * MAXIMUM DEPTH, sediment/rock: 10.14 m
+Event(s):	GeoB17426-3 * LATITUDE: -2.187833 * LONGITUDE: 150.860500 * DATE/TIME: 2013-06-04T02:03:00 * ELEVATION: -1367.0 m * CAMPAIGN: SO228 (EISPAC/WESTWIND) …
+Parameter(s):	DEPTH, sediment/rock [m] (Depth sed) * GEOCODE * PI: Hollstein, Martina (https://orcid.org/0000-0002-5899-9959, mhollstein@marum.de)
+	AGE [ka BP] (Age) * GEOCODE * PI: Hollstein, Martina (https://orcid.org/0000-0002-5899-9959, mhollstein@marum.de)
+	Cibicidoides wuellerstorfi, δ18O [‰ PDB] (C. wuellerstorfi δ18O) * PI: Hollstein, Martina (https://orcid.org/0000-0002-5899-9959, mhollstein@marum.de) * METHOD…
+License:	Creative Commons Attribution 4.0 International (CC-BY-4.0) (URI: https://creativecommons.org/licenses/by/4.0/)
+Size:	239 data points
+*/
+Depth sed [m]	Age [ka BP]	C. wuellerstorfi δ18O [‰ PDB]
+0.02	0.64	2.29
+0.06	2.13	2.25
+0.10	3.43	2.23

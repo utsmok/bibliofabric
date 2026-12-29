@@ -1,0 +1,38 @@
+{
+ "error": {
+  "root_cause": [
+   {
+    "type": "query_shard_exception",
+    "reason": "Failed to parse query [foraminifera Mg/Ca]",
+    "index_uuid": "egKcCODMSPKRIgCnxABFYw",
+    "index": "pangaea_v2"
+   }
+  ],
+  "type": "search_phase_execution_exception",
+  "reason": "all shards failed",
+  "phase": "query",
+  "grouped": true,
+  "failed_shards": [
+   {
+    "shard": 0,
+    "index": "pangaea_v2",
+    "node": "GsGVRBZRQeq50W5JTVUY2w",
+    "reason": {
+     "type": "query_shard_exception",
+     "reason": "Failed to parse query [foraminifera Mg/Ca]",
+     "index_uuid": "egKcCODMSPKRIgCnxABFYw",
+     "index": "pangaea_v2",
+     "caused_by": {
+      "type": "parse_exception",
+      "reason": "Cannot parse 'foraminifera Mg/Ca': Lexical error at line 1, column 19.  Encountered: <EOF> after : \"/Ca\"",
+      "caused_by": {
+       "type": "token_mgr_error",
+       "reason": "Lexical error at line 1, column 19.  Encountered: <EOF> after : \"/Ca\""
+      }
+     }
+    }
+   }
+  ]
+ },
+ "status": 400
+}

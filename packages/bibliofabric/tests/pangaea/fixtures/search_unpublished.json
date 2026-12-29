@@ -1,0 +1,170 @@
+{
+ "took": 7,
+ "timed_out": false,
+ "_shards": {
+  "total": 5,
+  "successful": 5,
+  "skipped": 0,
+  "failed": 0
+ },
+ "hits": {
+  "total": 53494,
+  "max_score": null,
+  "hits": [
+   {
+    "_index": "pangaea_v2",
+    "_type": "panmd",
+    "_id": "999231",
+    "_score": null,
+    "_source": {
+     "internal-datestamp": "2026-12-22T15:13:40.678Z",
+     "meanPosition": {
+      "lon": -90.1917478348462,
+      "lat": 29.110671588230765
+     },
+     "sp-lastModified": "2026-12-22T15:01:04.000Z",
+     "techKeyword": [
+      "author112671",
+      "author119775",
+      "author120568",
+      "author120569",
+      "author120570",
+      "author120571",
+      "author120572",
+      "author120573"
+     ],
+     "geocodes": [
+      "geocode1600",
+      "geocode1601",
+      "event"
+     ],
+     "sp-loginOption": 3,
+     "agg-author": [
+      "Cohen, Marcelo Cancela Lisboa",
+      "Smith, Campbell",
+      "Vargas-Lopez, Ivan"
+     ],
+     "eastBoundLongitude": -90.18654989,
+     "URI": "https://doi.pangaea.de/10.1594/PANGAEA.999231",
+     "agg-geometry": "bbox",
+     "xml-thumb": "<md:SearchResult xmlns:md=\"http://www.pangaea.de/MetaData\" landingPage=\"https://doi.pangaea.de/10.1594/PANGAEA.999231\" version=\"2025-01-09\"><md:citation id=\"dataset999231\"><md:author>Cohen, MCL; Smith, C; Vargas-Lopez, I et al.</md:author><md:prepubStatus>in review</md:prepubStatus><md:title>UAV-LiDAR and multispectral tree comparisons in scrub Avicennia germinans stands at Port Fourchon, Louisiana, USA (2026)</md:title><md:type id=\"dataset.reftype10\" includeInCitation=\"true\">dataset</md:type><md:URI>https://doi.pangaea.de/10.1594/PANGAEA.999231</md:URI></md:citation><md:abstract>This dataset contains field observations, UAV-LiDAR measurements, multispectral data products, and derived aboveground biomass (AGB) estimates collected from scrub Avicennia germinans sta…</md:abstract><md:extent><md:geographic>\n<md:westBoundLongitude>-90.20221344</md:westBoundLongitude>\n<md:eastBoundLongitude>-90.18654989</md:eastBoundLongitude>\n<md:southBoundLatitude>29.09942414</md:southBoundLatitude>\n<md:northBoundLatitude>29.11550367</md:northBoundLatitude>\n<md:meanLongitude>-90.1917478348462</md:meanLongitude>\n<md:meanLatitude>29.110671588230765</md:meanLatitude>\n</md:geographic></md:extent><md:size unit=\"data points\">1820</md:size><md:technicalInfo>\n<md:entry key=\"xmlLastModified\" value=\"2026-12-22T15:13:40Z\"/>\n<md:entry key=\"lastModified\" value=\"2026-12-22T15:01:04\"/>\n<md:entry key=\"mimeType\" value=\"text/tab-separated-values\"/>\n<md:entry key=\"status\" value=\"in review\"/>\n<md:entry key=\"status_num\" value=\"2\"/>\n<md:entry key=\"DOIRegistryStatus\" value=\"not to be registered\"/>\n<md:entry key=\"DOIRegistryStatus_num\" value=\"1\"/>\n<md:entry key=\"loginOption\" value=\"access rights needed\"/>\n<md:entry key=\"loginOption_num\" value=\"3\"/>\n<md:entry key=\"moratoriumUntil\" value=\"2027-06-22\"/>\n</md:technicalInfo></md:SearchResult>",
+     "agg-mainTopic": "Ecology",
+     "geoCoverage": {
+      "coordinates": [
+       [
+        -90.20221344,
+        29.11550367
+       ],
+       [
+        -90.18654989,
+        29.09942414
+       ]
+      ],
+      "type": "envelope"
+     },
+     "sf-idDataSet": 999231,
+     "agg-method": [
+      "Unmanned Aerial Vehicle (UAV), DJI Technology Co, Matrice 300 RTK; coupled with Light detection and ranging scanner (LiDAR), DJI, L2",
+      "Field survey"
+     ],
+     "agg-topic": [
+      "Environmental Sciences",
+      "Ecology"
+     ],
+     "westBoundLongitude": -90.20221344,
+     "northBoundLatitude": 29.11550367,
+     "sp-dataStatus": 2,
+     "nDataPoints": 1820,
+     "sp-hidden": false,
+     "agg-location": [
+      "Gulf of Mexico",
+      "North Atlantic Ocean",
+      "Atlantic Ocean"
+     ],
+     "internal-source": "standard",
+     "southBoundLatitude": 29.09942414,
+     "boost": 1.0,
+     "oaiSet": "topicEcology"
+    },
+    "sort": [
+     999231
+    ]
+   },
+   {
+    "_index": "pangaea_v2",
+    "_type": "panmd",
+    "_id": "999208",
+    "_score": null,
+    "_source": {
+     "internal-datestamp": "2026-12-21T09:08:21.078Z",
+     "minElevation": 0.0,
+     "meanPosition": {
+      "lon": 35.262499999999996,
+      "lat": 42.6375
+     },
+     "sp-lastModified": "2026-12-21T09:08:19.000Z",
+     "techKeyword": [
+      "author27272",
+      "author85892",
+      "award5403",
+      "curlevel30",
+      "event3520423",
+      "event3520424",
+      "event3520425",
+      "event3520426"
+     ],
+     "geocodes": [
+      "geocode1599",
+      "geocode1600",
+      "geocode1601",
+      "geocode8128",
+      "event"
+     ],
+     "sp-loginOption": 3,
+     "agg-author": "Cha",
+     "eastBoundLongitude": 128.0,
+     "URI": "https://doi.pangaea.de/10.1594/PANGAEA.999208",
+     "minDateTime": "2025-07-03T00:00:00.000Z",
+     "agg-geometry": "bbox",
+     "xml-thumb": "<md:SearchResult xmlns:md=\"http://www.pangaea.de/MetaData\" landingPage=\"https://doi.pangaea.de/10.1594/PANGAEA.999208\" version=\"2025-01-09\"><md:citation id=\"dataset999208\"><md:author>Charrieau, LM</md:author><md:prepubStatus>in review</md:prepubStatus><md:title>Images of three species of living benthic foraminifera: 10 sec time-lapse recordings through inverted microscope</md:title><md:type id=\"dataset.reftype10\" includeInCitation=\"true\">dataset</md:type><md:URI>https://doi.pangaea.de/10.1594/PANGAEA.999208</md:URI></md:citation><md:abstract>This data set consists of time-lapse recordings of living benthic foraminifera taken through an inverted microscope. Every file contains 600 frames taken at 10 seconds interval, which rep…</md:abstract><md:extent><md:geographic>\n<md:westBoundLongitude>-1.9833333</md:westBoundLongitude>\n<md:eastBoundLongitude>128.0</md:eastBoundLongitude>\n<md:southBoundLatitude>26.3833333</md:southBoundLatitude>\n<md:northBoundLatitude>54.0166667</md:northBoundLatitude>\n<md:meanLongitude>35.262499999999996</md:meanLongitude>\n<md:meanLatitude>42.6375</md:meanLatitude>\n</md:geographic></md:extent><md:size unit=\"data points\">520</md:size><md:technicalInfo>\n<md:entry key=\"xmlLastModified\" value=\"2026-12-21T09:08:20Z\"/>\n<md:entry key=\"lastModified\" value=\"2026-12-21T09:08:19\"/>\n<md:entry key=\"filename\" value=\"Charrieau-etal_2027\"/>\n<md:entry key=\"mimeType\" value=\"text/tab-separated-values\"/>\n<md:entry key=\"status\" value=\"in review\"/>\n<md:entry key=\"status_num\" value=\"2\"/>\n<md:entry key=\"DOIRegistryStatus\" value=\"not to be registered\"/>\n<md:entry key=\"DOIRegistryStatus_num\" value=\"1\"/>\n<md:entry key=\"loginOption\" value=\"access rights needed\"/>\n<md:entry key=\"loginOption_num\" value=\"3\"/>\n<md:entry key=\"moratoriumUntil\" value=\"2027-06-18\"/>\n</md:technicalInfo></md:SearchResult>",
+     "geoCoverage": {
+      "coordinates": [
+       [
+        -1.9833333,
+        54.0166667
+       ],
+       [
+        128.0,
+        26.3833333
+       ]
+      ],
+      "type": "envelope"
+     },
+     "sf-idDataSet": 999208,
+     "agg-method": "Sampling by hand",
+     "maxDateTime": "2026-05-17T00:00:00.000Z",
+     "westBoundLongitude": -1.9833333,
+     "northBoundLatitude": 54.0166667,
+     "sp-dataStatus": 2,
+     "nDataPoints": 520,
+     "sp-hidden": false,
+     "agg-location": [
+      "Black Sea",
+      "Mediterranean Region",
+      "Atlantic Ocean",
+      "Mediterranean Sea",
+      "North Sea",
+      "Philippine Sea"
+     ],
+     "internal-source": "standard",
+     "southBoundLatitude": 26.3833333,
+     "boost": 1.0,
+     "maxElevation": 0.0
+    },
+    "sort": [
+     999208
+    ]
+   }
+  ]
+ }
+}

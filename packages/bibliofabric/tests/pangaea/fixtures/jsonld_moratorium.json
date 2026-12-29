@@ -1,0 +1,156 @@
+{
+ "@type": "Dataset",
+ "@context": {
+  "@language": "en",
+  "@vocab": "https://schema.org/",
+  "column": "cr:column",
+  "conformsTo": "dct:conformsTo",
+  "cr": "http://mlcommons.org/croissant/",
+  "dataType": {
+   "@id": "cr:dataType",
+   "@type": "@vocab"
+  },
+  "dct": "http://purl.org/dc/terms/",
+  "extract": "cr:extract",
+  "field": "cr:field",
+  "fileProperty": "cr:fileProperty",
+  "fileObject": "cr:fileObject",
+  "format": "cr:format",
+  "includes": "cr:includes",
+  "recordSet": "cr:recordSet",
+  "sc": "https://schema.org/",
+  "separator": "cr:separator",
+  "source": "cr:source",
+  "transform": "cr:transform"
+ },
+ "conformsTo": "http://mlcommons.org/croissant/1.0",
+ "identifier": "https://doi.org/10.1594/PANGAEA.996035",
+ "url": "https://doi.pangaea.de/10.1594/PANGAEA.996035",
+ "creator": [
+  {
+   "@type": "Person",
+   "name": "Andy W Dale",
+   "familyName": "Dale",
+   "givenName": "Andy W",
+   "email": "adale@geomar.de",
+   "affiliation": {
+    "@id": "https://ror.org/02h2x0161",
+    "@type": "Organization",
+    "identifier": "https://ror.org/02h2x0161",
+    "name": "GEOMAR - Helmholtz Centre for Ocean Research Kiel",
+    "alternateName": "GEOMAR",
+    "url": "http://www.geomar.de"
+   }
+  },
+  {
+   "@type": "Person",
+   "name": "Stefan Sommer",
+   "familyName": "Sommer",
+   "givenName": "Stefan",
+   "email": "ssommer@geomar.de",
+   "affiliation": {
+    "@id": "https://ror.org/02h2x0161",
+    "@type": "Organization",
+    "identifier": "https://ror.org/02h2x0161",
+    "name": "GEOMAR - Helmholtz Centre for Ocean Research Kiel",
+    "alternateName": "GEOMAR",
+    "url": "http://www.geomar.de"
+   }
+  }
+ ],
+ "name": "Porewater geochemistry of sediment core M182_172-1 (172MUC21)",
+ "publisher": {
+  "@type": "Organization",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "includedInDataCatalog": {
+  "@type": "DataCatalog",
+  "name": "PANGAEA",
+  "disambiguatingDescription": "Data Publisher for Earth & Environmental Science",
+  "url": "https://www.pangaea.de/"
+ },
+ "datePublished": "2026-10-14",
+ "isPartOf": "https://doi.org/10.1594/PANGAEA.996025",
+ "additionalType": "dataset",
+ "description": "This dataset is about: Porewater geochemistry of sediment core M182_172-1 (172MUC21). Please consult parent dataset @ https://doi.org/10.1594/PANGAEA.996025 for more information.",
+ "spatialCoverage": {
+  "@type": "Place",
+  "geo": {
+   "@type": "GeoCoordinates",
+   "latitude": 18.1031,
+   "longitude": -16.9654
+  }
+ },
+ "temporalCoverage": "2022-07-01T14:39:04",
+ "size": {
+  "@type": "QuantitativeValue",
+  "value": 321.0,
+  "unitText": "data points"
+ },
+ "variableMeasured": [
+  {
+   "@type": "PropertyValue",
+   "name": "DEPTH, sediment/rock",
+   "unitText": "m",
+   "subjectOf": {
+    "@type": "DefinedTermSet",
+    "hasDefinedTerm": [
+     {
+      "@id": "urn:obo:pato:term:0001595",
+      "@type": "DefinedTerm",
+      "identifier": "urn:obo:pato:term:0001595",
+      "name": "depth",
+      "url": "http://purl.obolibrary.org/obo/PATO_0001595"
+     },
+     {
+      "@type": "DefinedTerm",
+      "name": "sediment",
+      "url": "http://purl.obolibrary.org/obo/ENVO_00002007"
+     },
+     {
+      "@type": "DefinedTerm",
+      "name": "rock"
+     },
+     {
+      "@id": "http://qudt.org/1.1/vocab/quantity#Length",
+      "@type": "DefinedTerm",
+      "identifier": "http://qudt.org/1.1/vocab/quantity#Length",
+      "name": "Length",
+      "alternateName": "L",
+      "url": "http://dbpedia.org/resource/Length"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Sample code/label"
+  }
+ ],
+ "keywords": "BIGO; biogeochemistry; Gravity core; MUC; porewater; Sediment",
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "conditionsOfAccess": "access rights needed",
+ "isAccessibleForFree": false,
+ "inLanguage": "en",
+ "distribution": [
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "@id": "data_matrix.tab",
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.996035?format=textfile",
+   "encodingFormat": "text/tab-separated-values"
+  },
+  {
+   "@type": [
+    "cr:FileObject",
+    "DataDownload"
+   ],
+   "contentUrl": "https://doi.pangaea.de/10.1594/PANGAEA.996035?format=html",
+   "encodingFormat": "text/html"
+  }
+ ]
+}
