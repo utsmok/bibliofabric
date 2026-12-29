@@ -5,7 +5,7 @@ from functools import cached_property
 
 import httpx
 
-from bibliofabric import BaseApiClient
+from bibliofabric import BaseApiClient, ConfigurationError
 from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 
@@ -55,13 +55,19 @@ class DspaceClient(BaseApiClient):
         resolved = resolve_settings(
             settings, DspaceSettings, base_url=base_url, mailto=mailto
         )
+        root = resolved.base_url
+        if not root:
+            raise ConfigurationError(
+                "DSPACE_BASE_URL must name the DSpace installation, for example "
+                "https://dspace.mit.edu."
+            )
         super().__init__(
-            base_url=api_url(resolved.base_url),
+            base_url=api_url(root),
             settings=resolved,
             http_client=http_client,
             cache=cache,
         )
-        self._installation_url = resolved.base_url
+        self._installation_url = root
         logger.debug("%s initialized.", type(self).__name__)
 
     @property

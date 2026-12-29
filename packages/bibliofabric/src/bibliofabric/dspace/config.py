@@ -38,9 +38,13 @@ class DspaceSettings(BaseApiSettings):
         extra="ignore",
     )
 
-    base_url: str
+    base_url: str | None = None
     """Root URL of the DSpace 7 installation to talk to, for example
-    ``https://dspace.mit.edu``. A trailing ``/server/api`` is removed."""
+    ``https://dspace.mit.edu``. A trailing ``/server/api`` is removed. The
+    settings build without it, so tools that list the clients can read them;
+    the client raises :class:`ConfigurationError` until ``DSPACE_BASE_URL``
+    names an installation, because the same REST API serves every
+    installation and no default fits."""
 
     max_requests_per_second: float | None = Field(
         default=DEFAULT_MAX_REQUESTS_PER_SECOND, gt=0
@@ -49,8 +53,10 @@ class DspaceSettings(BaseApiSettings):
 
     @field_validator("base_url")
     @classmethod
-    def _root_only(cls, value: str) -> str:
+    def _root_only(cls, value: str | None) -> str | None:
         """Keep the installation root, so one setting serves both spellings."""
+        if value is None:
+            return None
         root = value.strip().rstrip("/")
         return root.removesuffix(f"/{REST_API_PATH}")
 

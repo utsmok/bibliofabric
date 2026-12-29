@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from bibliofabric import APIError, NotFoundError
+from bibliofabric import APIError, ConfigurationError, NotFoundError
 from bibliofabric.dspace import DspaceClient, DspaceSettings
 
 from ..conftest import API, BASE_URL, load_json
@@ -13,10 +13,12 @@ ITEM = load_json("item.json")
 UUID = ITEM["uuid"]
 
 
-def test_settings_require_an_installation(monkeypatch):
+def test_client_requires_an_installation(monkeypatch):
     monkeypatch.delenv("DSPACE_BASE_URL", raising=False)
-    with pytest.raises(Exception, match="base_url"):
-        DspaceSettings(_env_file=None)
+    settings = DspaceSettings(_env_file=None)
+    assert settings.base_url is None
+    with pytest.raises(ConfigurationError, match="DSPACE_BASE_URL"):
+        DspaceClient(settings=settings)
 
 
 @pytest.mark.parametrize(

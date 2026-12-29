@@ -21,8 +21,9 @@ names are unchanged; the client was added around them.
 ## Credentials and the installation
 
 Public reads need no credential. There is no default installation: set
-`DSPACE_BASE_URL` to the root of yours, for example
-`https://dspace.mit.edu`, or pass `DspaceSettings(base_url=...)`. The client
+`DSPACE_BASE_URL` to the root of yours, for example `https://dspace.mit.edu`,
+or pass `DspaceSettings(base_url=...)`. Without one the client raises
+`ConfigurationError`. The client
 paces itself to one request per second with 5 concurrent requests; tune both
 with `DSPACE_MAX_REQUESTS_PER_SECOND` and `DSPACE_MAX_CONCURRENCY` (see the
 [settings guide](../guide/settings.md)). `DSPACE_MAILTO` adds a contact
