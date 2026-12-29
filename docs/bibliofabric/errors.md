@@ -42,7 +42,10 @@ BibliofabricError
 ├── QuotaExhaustedError       # client refused to send: quota exhausted
 └── APIError                  # other error statuses
     ├── NotFoundError         # 404
+    │   └── WithheldError     # source holds the record but refuses to serve
+    │                         # this representation; subclasses NotFoundError
     ├── RateLimitError        # 429
+    ├── BlockedError         # bot challenge page, or an empty 202 from a WAF
     └── OaiRequestError       # OAI-PMH error element, carries .code
         └── BadResumptionTokenError  # badResumptionToken: restartable
 ```
@@ -52,6 +55,23 @@ also carry `body`, the parsed JSON error payload (or `None`), so callers can
 read fields like OpenAlex's `reason`. The OAI-PMH harvester maps the
 `error` element of an answer onto this hierarchy; the full mapping is in
 [The OAI-PMH harvester](oai.md).
+
+## Refusals that look like misses
+
+Two errors mean that the record exists and this client did not get it.
+Catch them apart from a real miss when the two must lead to different next
+steps.
+
+- `WithheldError`, a `NotFoundError` subclass: the source answered a wrapper
+  that says the record is withheld from this route. Europe PMC does so with
+  an `isOpenAccess="N"` wrapper on its full-text routes.
+- `BlockedError`, an `APIError` subclass: the answer was a bot challenge
+  page served with HTTP 200, or the empty HTTP 202 that AWS WAF sends when
+  its challenge is armed (Harvard Dataverse does this). The body decoders
+  raise it in place of the invalid-JSON error. The client does not retry a
+  blocked answer.
+
+Count both as a failed ask and never as an absence.
 
 ## Retries
 

@@ -143,6 +143,17 @@ and treats per-installation facts as data, not constants.
   `count`. The `MetricResponse` model keeps `count` for the object
   shape and the raw list in `data`.
 
+## The AWS WAF challenge
+
+Harvard Dataverse sits behind AWS WAF. When the challenge is armed, every
+route answers HTTP 202 with an empty body to a plain client, and 202 with a
+challenge page to a browser user agent (measured by the fetchpdf project on
+2026-08-12; the page carries `window.gokuProps` and
+`awsWafCookieDomainList`). `demo.dataverse.com` is the control and answers
+200. The client raises `BlockedError` for either answer. A 202 says nothing
+about whether the dataset or the file exists: wait and ask again, and never
+record it as a miss.
+
 ## Errors
 
 The framework maps the HTTP status of an answer to its error class: an

@@ -18,6 +18,7 @@ from bibliofabric import (
     AuthError,
     BaseApiClient,
     BasicAuth,
+    BlockedError,
     ConfigurationError,
     NetworkError,
     NotFoundError,
@@ -198,6 +199,53 @@ def test_retry_wait_fallback_backoff_is_capped():
     assert wait(_retry_wait_state(APIError("no header"))) == 0.0
 
 
+async def test_429_without_retry_after_latches_its_backoff_before_the_retry(
+    httpx_mock, make_client, monkeypatch
+):
+    httpx_mock.add_response(url=f"{BASE_URL}/works", status_code=429, json={})
+    httpx_mock.add_response(url=f"{BASE_URL}/works", json={"results": [], "total": 0})
+    client = make_client(settings=FakeSettings(max_retries=1, max_retry_wait=0.5))
+    latched: list[tuple[int, float, float]] = []
+    latch = client._latch_backoff
+
+    def spy(retry_state: tenacity.RetryCallState, rate_class: str) -> None:
+        latch(retry_state, rate_class)
+        assert retry_state.next_action is not None
+        latched.append(
+            (
+                len(httpx_mock.get_requests()),
+                retry_state.next_action.sleep,
+                client._limiter._cooldown_wait("default"),
+            )
+        )
+
+    monkeypatch.setattr(client, "_latch_backoff", spy)
+    response = await client.request("GET", "works")
+    assert response.status_code == 200
+    # The retry was not sent yet, and the class holds for the wait it is about to sleep.
+    sent_before, sleep, hold = latched[0]
+    assert sent_before == 1
+    assert hold == pytest.approx(sleep, abs=0.01)
+
+
+def test_backoff_latch_leaves_a_retry_after_and_other_statuses_alone(make_client):
+    client = make_client()
+    request = httpx.Request("GET", f"{BASE_URL}/works")
+    for error in (
+        RateLimitError(
+            "limited",
+            response=httpx.Response(
+                429, headers={"Retry-After": "300"}, request=request
+            ),
+        ),
+        APIError("down", response=httpx.Response(503, request=request)),
+    ):
+        state = _retry_wait_state(error)
+        state.next_action = tenacity.RetryAction(1.0)
+        client._latch_backoff(state, "default")
+    assert client._limiter._cooldown_wait("default") == 0.0
+
+
 async def test_retry_after_http_date_honored_uncapped(httpx_mock, make_client):
     future = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=2)
     httpx_mock.add_response(
@@ -275,6 +323,25 @@ async def test_get_json_and_invalid_json_raises_api_error(httpx_mock, make_clien
         await client.get_json("html")
     assert excinfo.value.status_code == 200
     assert "invalid JSON" in str(excinfo.value)
+
+
+async def test_challenge_page_raises_blocked_error(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/wall",
+        text="<!DOCTYPE html><html><head><title>Just a moment...</title>"
+        "<script src='/cdn-cgi/challenge-platform/x'></script></head></html>",
+    )
+    with pytest.raises(BlockedError) as excinfo:
+        await make_client().get_json("wall")
+    assert isinstance(excinfo.value, APIError)
+    assert not isinstance(excinfo.value, NotFoundError)
+    assert "bot challenge" in str(excinfo.value)
+
+
+async def test_empty_202_raises_blocked_error(httpx_mock, make_client):
+    httpx_mock.add_response(url=f"{BASE_URL}/waf", status_code=202, content=b"")
+    with pytest.raises(BlockedError, match="status 202"):
+        await make_client().get_json("waf")
 
 
 async def test_injected_http_client_without_base_url_and_lifecycle(httpx_mock):

@@ -221,6 +221,27 @@ class NotFoundError(APIError):
     """The API answered 404 Not Found."""
 
 
+class WithheldError(NotFoundError):
+    """The source holds the record and refuses to serve this representation.
+
+    The record is not missing. Europe PMC answers a full-text route with an
+    ``isOpenAccess="N"`` wrapper, and the supplementary files route with an
+    ``errorBean`` document, for a record it is not allowed to hand out. The
+    class subclasses :class:`NotFoundError`, so every existing caller that
+    catches the 404 error keeps working.
+    """
+
+
+class BlockedError(APIError):
+    """The source answered with a bot challenge instead of the record.
+
+    AWS WAF answers HTTP 202 with an empty body when its challenge is armed
+    (Harvard Dataverse does), and a bot wall answers HTTP 200 with an HTML
+    challenge page. The record is not missing and nothing is known about
+    it, so catch this error apart from :class:`NotFoundError`.
+    """
+
+
 class RetiredApiError(APIError):
     """The API answered 410 Gone for a retired API version.
 
@@ -377,6 +398,7 @@ __all__ = [
     "AuthError",
     "attached_request",
     "BadResumptionTokenError",
+    "BlockedError",
     "BibliofabricError",
     "ConfigurationError",
     "NetworkError",
@@ -386,5 +408,6 @@ __all__ = [
     "RateLimitError",
     "TimeoutError",
     "ValidationError",
+    "WithheldError",
     "validate_model",
 ]

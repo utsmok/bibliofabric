@@ -575,6 +575,64 @@ async def test_batch_get_missing_ids_absent(httpx_mock, make_client):
     assert set(result) == {"w1"}
 
 
+async def test_batch_get_chunk_size_hook_sees_select_and_params(
+    httpx_mock, make_client
+):
+    """A resource caps a chunk by the call's fields through ``_batch_chunk_size``."""
+
+    class HeavyWidgets(PageWidgets):
+        batch_size = 10
+
+        def _batch_chunk_size(
+            self,
+            size: int,
+            *,
+            select: Sequence[str] | None = None,
+            params: Mapping[str, Any] | None = None,
+        ) -> int:
+            size = super()._batch_chunk_size(size, select=select, params=params)
+            fields = [*(select or ()), str((params or {}).get("fields", ""))]
+            return 1 if any("embedding" in field for field in fields) else size
+
+    def echo(request: httpx.Request) -> httpx.Response:
+        ids = request.url.params.get_list("id")
+        return httpx.Response(200, json=_json_page([{"id": value} for value in ids]))
+
+    def answer(chunks: int) -> None:
+        # A callback answers one request, so register one per expected chunk.
+        httpx_mock.reset()
+        for _ in range(chunks):
+            httpx_mock.add_callback(echo)
+
+    client = make_client()
+
+    # The heavy field in select splits two ids into two chunks of one.
+    answer(2)
+    result = await HeavyWidgets(client).batch_get(["w1", "w2"], select=["embedding"])
+    assert set(result) == {"w1", "w2"}
+    # Chunks run concurrently, so their order is not fixed.
+    assert sorted(
+        request.url.params["id"] for request in httpx_mock.get_requests()
+    ) == [
+        "w1",
+        "w2",
+    ]
+
+    # The same field named through params splits the same way.
+    answer(2)
+    result = await HeavyWidgets(client).batch_get(
+        ["w1", "w2"], params={"fields": "title,embedding"}
+    )
+    assert set(result) == {"w1", "w2"}
+    assert len(httpx_mock.get_requests()) == 2
+
+    # Without the heavy field both ids travel in one chunk.
+    answer(1)
+    result = await HeavyWidgets(client).batch_get(["w1", "w2"])
+    assert set(result) == {"w1", "w2"}
+    assert len(httpx_mock.get_requests()) == 1
+
+
 async def test_batch_get_normalizes_keys(httpx_mock, make_client):
     httpx_mock.add_response(
         url=f"{BASE_URL}/works?doi=10.1234/abc&pageSize=1",

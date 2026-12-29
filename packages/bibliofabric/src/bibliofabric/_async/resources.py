@@ -366,6 +366,22 @@ class Resource[E: BaseModel]:
         """
         return self.dialect.max_page_size
 
+    def _batch_chunk_size(
+        self,
+        size: int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> int:
+        """Return the ids per ``batch_get`` chunk for one call.
+
+        ``size`` is the caller's ``batch_size`` under the resource's own
+        ``batch_size``; the cap is :meth:`_batch_chunk_cap`. A resource
+        whose route caps a chunk by the fields it asks for overrides this
+        with ``select`` and ``params`` in hand.
+        """
+        return min(size, self._batch_chunk_cap())
+
     async def _fetch_batch_chunk(
         self,
         field: str,
@@ -793,7 +809,7 @@ class Resource[E: BaseModel]:
             if concurrency is None
             else concurrency
         )
-        effective_size = min(size, self._batch_chunk_cap())
+        effective_size = self._batch_chunk_size(size, select=select, params=params)
         keys = list(dict.fromkeys(self._normalize_id(value) for value in ids))
         if not keys:
             return {}

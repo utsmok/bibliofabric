@@ -45,10 +45,12 @@ from ..cache import (
     vary_matches,
 )
 from ..config import BaseApiSettings, retries_enabled
+from ..decode import looks_like_challenge
 from ..exceptions import (
     APIError,
     AuthError,
     BibliofabricError,
+    BlockedError,
     NetworkError,
     NotFoundError,
     RateLimitError,
@@ -261,6 +263,21 @@ def _write_body(response: httpx.Response, target: Path) -> None:
     with target.open("xb") as handle:
         for chunk in response.iter_bytes():
             run_in_thread(handle.write, chunk)
+
+
+def _declared_length(response: httpx.Response) -> int | None:
+    """Return the byte count the server announced for a download, or ``None``.
+
+    httpx decodes a compressed transfer, so a ``Content-Encoding`` makes the
+    announced length incomparable with the bytes that reach the file.
+    """
+    encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
+    if encoding not in ("", "identity"):
+        return None
+    try:
+        return int(response.headers["Content-Length"])
+    except (KeyError, ValueError):
+        return None
 
 
 #: Process-wide pacing state shared by clients built with
@@ -879,6 +896,13 @@ class BaseApiSyncClient:
         try:
             return response.json()
         except ValueError as error:
+            if looks_like_challenge(response):
+                raise BlockedError(
+                    f"API answered a bot challenge instead of JSON "
+                    f"(status {response.status_code})",
+                    response=response,
+                    redacted_query_params=self._redacted_query_params,
+                ) from error
             raise APIError(
                 f"API returned invalid JSON (status {response.status_code}): {error}",
                 response=response,
@@ -1034,6 +1058,27 @@ class BaseApiSyncClient:
                 )
             )
         yield response, False
+
+    def _latch_backoff(
+        self, retry_state: tenacity.RetryCallState, rate_class: str
+    ) -> None:
+        """Hold ``rate_class`` for the backoff of a 429 that sent no ``Retry-After``.
+
+        The backoff is random, so its value is known only once tenacity
+        drew it; tenacity calls this right before that wait starts. The
+        concurrent requests of the class then wait out the same delay, as
+        they do for a server-sent Retry-After.
+        """
+        outcome = retry_state.outcome
+        error = outcome.exception() if outcome is not None else None
+        response = getattr(error, "response", None)
+        if (
+            isinstance(response, httpx.Response)
+            and response.status_code == HTTPStatus.TOO_MANY_REQUESTS
+            and _retry_after_seconds(response) is None
+            and retry_state.next_action is not None
+        ):
+            self._limiter.defer(rate_class, retry_state.next_action.sleep)
 
     def _send_once(
         self, template: httpx.Request, *, follow_redirects: bool | None = None
@@ -1225,6 +1270,10 @@ class BaseApiSyncClient:
         read-only ``POST`` batch APIs), or ``retry=False`` to disable retries
         for this call.
 
+        A 429 that sends no ``Retry-After`` holds the request's rate
+        class for the backoff its retry waits, so concurrent requests of
+        the class wait too.
+
         ``follow_redirects=None`` leaves the decision to
         ``settings.follow_redirects``. Pass ``False`` to receive the 3xx
         response itself (for example to read its ``Location`` header), or
@@ -1295,6 +1344,9 @@ class BaseApiSyncClient:
                     max_retry_timeout=self._settings.max_retry_timeout,
                 ),
                 retry=lambda state: self._should_retry(state, retry=retry),
+                before_sleep=lambda state: self._latch_backoff(
+                    state, self._rate_class(request)
+                ),
                 reraise=True,
             )
             response = retrying(
@@ -1410,7 +1462,10 @@ class BaseApiSyncClient:
         file behind. Parent directories are created when missing.
 
         ``follow_redirects`` defaults to ``True``, because file hosts usually
-        redirect to storage. Status errors raise as in :meth:`request`.
+        redirect to storage. Status errors raise as in :meth:`request`. When
+        the server announces a ``Content-Length`` and fewer bytes arrive,
+        the download raises :class:`NetworkError` and leaves no file: httpx
+        does not treat a connection that closes early as an error.
         """
         target = Path(dest)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -1442,6 +1497,16 @@ class BaseApiSyncClient:
                         request=req,
                         redacted_query_params=self._redacted_query_params,
                     ) from error
+                declared = _declared_length(response)
+                if declared is not None and temp.stat().st_size != declared:
+                    req = attached_request(response)
+                    raise NetworkError(
+                        f"Download truncated: received {temp.stat().st_size} of "
+                        f"{declared} bytes: "
+                        f"{self._sanitize_url(req.url if req is not None else path)}",
+                        response=response,
+                        redacted_query_params=self._redacted_query_params,
+                    )
                 temp.replace(target)
         except BaseException:
             temp.unlink(missing_ok=True)

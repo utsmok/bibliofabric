@@ -17,6 +17,10 @@ A 404 raises `NotFoundError`, a 429 raises `RateLimitError` with the parsed
 other status of 400 or more raises `APIError`. Catching `BibliofabricError`
 catches every error the library raises. The full hierarchy and its
 attributes are in [Errors](../bibliofabric/errors.md).
+A bot challenge page or an empty HTTP 202 from a WAF raises `BlockedError`,
+and Europe PMC's wrapper for a withheld record raises `WithheldError`, a
+`NotFoundError` subclass. Both mean that the record exists and the client
+did not get it, so do not record either as a miss.
 
 A network failure raises `NetworkError`, and a request that exceeded the
 timeout raises `TimeoutError`. Passing unsupported search parameters raises
