@@ -73,6 +73,7 @@ nav:
       - Results and models: guide/results.md
       - Use several clients together: guide/combine.md
       - Check references: bibliofabric/references.md
+      - Read JATS full text: bibliofabric/jats.md
       - Export works to other tools: bibliofabric/export.md
       - Example scripts: guide/examples.md
   - Clients:
@@ -249,6 +250,7 @@ nav:
           - Quick start: figshare/index.md
           - Upstream quirks: figshare/upstream-quirks.md
           - API reference: figshare/reference.md
+          - Figshare-hosted repositories: figshare/figshare-hosted.md
       - NIH RePORTER:
           - Quick start: nihreporter/index.md
           - Upstream quirks: nihreporter/upstream-quirks.md
@@ -399,6 +401,32 @@ nav:
           - Quick start: thoth/index.md
           - Upstream quirks: thoth/upstream-quirks.md
           - API reference: thoth/reference.md
+      - PubMed Central (PMC):
+          - Quick start: pmc/index.md
+          - ID Converter: pmc/id-converter.md
+          - Open Data bucket: pmc/open-data.md
+          - Upstream quirks: pmc/upstream-quirks.md
+          - API reference: pmc/reference.md
+      - Mendeley Data:
+          - Quick start: mendeleydata/index.md
+          - Upstream quirks: mendeleydata/upstream-quirks.md
+          - API reference: mendeleydata/reference.md
+      - Internet Archive Scholar:
+          - Quick start: internetarchivescholar/index.md
+          - Upstream quirks: internetarchivescholar/upstream-quirks.md
+          - API reference: internetarchivescholar/reference.md
+      - PANGAEA:
+          - Quick start: pangaea/index.md
+          - Upstream quirks: pangaea/upstream-quirks.md
+          - API reference: pangaea/reference.md
+      - Science Data Bank:
+          - Quick start: sciencedatabank/index.md
+          - Upstream quirks: sciencedatabank/upstream-quirks.md
+          - API reference: sciencedatabank/reference.md
+      - DSpace 7:
+          - Quick start: dspace/index.md
+          - Upstream quirks: dspace/upstream-quirks.md
+          - API reference: dspace/reference.md
   - Under the hood:
       - How the core works: bibliofabric/index.md
       - The HTTP client: bibliofabric/client.md

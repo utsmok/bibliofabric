@@ -2,7 +2,7 @@
 
 `bibliofabric` is one distribution: the core modules directly under
 `src/bibliofabric/` and one subpackage per client under
-`src/bibliofabric/<client>/` (forty-seven clients, each with its own
+`src/bibliofabric/<client>/` (sixty-three clients, each with its own
 `AGENTS.md`). This guide covers the core, which owns HTTP, auth, retries,
 throttling, error mapping, paging, batch retrieval, identifier normalization,
 XML decoding, OAI-PMH, SPARQL, and typed resource clients. Each client adds
@@ -33,21 +33,23 @@ BaseApiSettings          # pydantic-settings config (config.py)
 
 | Module | Contents |
 |---|---|
-| `_async/client.py` / `_sync/client.py` | `BaseApiClient` / `BaseApiSyncClient`: `request()` returns `httpx.Response`, raises typed errors; `_default_headers` merged into every call (per-call `headers=` wins, case-insensitive); per-call `follow_redirects=` and `retry=` overrides; `stream()` context manager; `download()` atomic file writer; `_on_response()` hook; `_parse_body()`; `_is_retryable()` veto; `Retry-After`-aware retries; limiter |
-| `_async/resources.py` / `_sync/resources.py` | `Resource[E]` / `SyncResource[E]`: `get`/`exists`/`search`/`iterate`/`collect`/`first`/`count`/`batch_get`, `search_method = "GET" \| "POST"`, `_next_cursor(response, body)`, and private hooks (`_build_filter_params`, `_build_search_body`, `_format_sort`, `_build_batch_params`, `_fetch_batch_chunk`, `_normalize_id`, `_record_keys`, `_item_path`, `_default_params`, `_search_path`) |
+| `_async/client.py` / `_sync/client.py` | `BaseApiClient` / `BaseApiSyncClient`: `request()` returns `httpx.Response`, raises typed errors; `_default_headers` merged into every call (per-call `headers=` wins, case-insensitive); per-call `follow_redirects=` and `retry=` overrides; `stream()` context manager; `download()` atomic file writer that raises `NetworkError` when fewer bytes than `Content-Length` arrive; `_on_response()` hook; `_parse_body()` (raises `BlockedError` on a challenge page); `_is_retryable()` veto; `Retry-After`-aware retries, and a class-wide cooldown latched by `_latch_backoff` when a 429 sends no `Retry-After`; limiter |
+| `_async/resources.py` / `_sync/resources.py` | `Resource[E]` / `SyncResource[E]`: `get`/`exists`/`search`/`iterate`/`collect`/`first`/`count`/`batch_get`, `search_method = "GET" \| "POST"`, `_next_cursor(response, body)`, and private hooks (`_build_filter_params`, `_build_search_body`, `_format_sort`, `_build_batch_params`, `_batch_chunk_size`, `_fetch_batch_chunk`, `_normalize_id`, `_record_keys`, `_item_path`, `_default_params`, `_search_path`) |
 | `_async/oai.py` / `_sync/oai.py` & `oai.py` | `OaiPmhResource` / `OaiPmhSyncResource` and `Oai*` answer models for OAI-PMH 2.0 harvesting |
 | `_async/sparql.py` / `_sync/sparql.py` & `sparql.py` | `send_sparql` / `run_sparql` shared SPARQL 1.1 sender and `SparqlResult` models |
 | `_async/_concurrency.py` / `_sync/_concurrency.py` & `concurrency.py` | Hand-written async and sync primitives: `Limiter`, `run_bounded`, `maybe_await`, `sleep`, `Lock` |
 | `auth.py` | `AuthStrategy` protocol + `NoAuth`, `StaticTokenAuth`, `QueryParameterAuth`, `HeaderAuth`, `ClientCredentialsAuth`, `BasicAuth`, `RefreshTokenAuth` |
 | `config.py` | `BaseApiSettings` + `resolve_settings()` |
-| `decode.py` | `decode_xml(response)` |
-| `exceptions.py` | `BibliofabricError` hierarchy (`status_code`, `APIError.body`, `AuthError.body`, `RateLimitError.retry_after`, `ValidationError` carrying `raw`/`error`/`model_name`) + `validate_model()` + `attached_request()` |
+| `decode.py` | `decode_xml(response)`, `looks_like_challenge(response)` |
+| `exceptions.py` | `BibliofabricError` hierarchy (`status_code`, `APIError.body`, `AuthError.body`, `RateLimitError.retry_after`, `ValidationError` carrying `raw`/`error`/`model_name`, `WithheldError` and `NotFoundError`, `BlockedError` and `APIError`) + `validate_model()` + `attached_request()` |
 | `filters.py` | `serialize_filter_params()` shared filter-model serializer |
 | `paging.py` | `QueryDialect` (frozen, validated), `Page[E]`, `parse_link_header()` |
 | `unwrap.py` | `ResponseUnwrapper` protocol, `JsonApiUnwrapper`, `NullUnwrapper` |
 | `ids.py` | `normalize_doi`, `is_doi`, `normalize_orcid`, `normalize_ror`, `normalize_issn`, `normalize_isbn`, `normalize_isni`, `normalize_arxiv`, `normalize_pmid`, `normalize_pmcid`, `normalize_wikidata_qid`, `normalize_gnd`, `normalize_viaf`, `normalize_lei`, `is_lei`, `normalize_raid`, `is_raid`, `strip_url_prefix` |
 | `types.py` | `SafeStr`, `SafeInt`, `SafeList` annotated pydantic types |
 | `utils.py` | Internal log redaction: `sanitize_url`, `sanitize_headers` |
+| `jats.py` | Typed JATS reader: `parse_jats`, `localname`, `text`, `has_body`, `JatsArticle` and its parts |
+| `references/` | Reference checking: `parse_citation`, `ReferenceInput`, `WorkFields`, matching of a citation against candidate works |
 
 ## Tech Stack
 

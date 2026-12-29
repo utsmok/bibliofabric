@@ -67,6 +67,7 @@ the project cannot get for every user.
 | Keepers Registry (`keepers.issn.org`) | There is no public API: `/api` answers 404, and the ISSN Centre sells API access. The DOAJ `preservation` object, the Portico holdings workbook (`https://api.portico.org/holdings/e-journals.xlsx`), and the `recordKeepers` variable of ISSN Portal record pages carry preservation status for free. | A public Keepers API. |
 | Lens.org scholarly and patent API | Access needs a Lens member plan or an approved trial. | A user who brings an approved token and asks for a client. |
 | Dimensions DSL API | Access needs an institutional licence or an approved free scientometric research grant. | A user who brings an approved key and asks for a client. |
+| Elsevier Article Retrieval API and Object API | Access needs an Elsevier API key and, for full text, an institutional token. A request without entitlement answers HTTP 200 with a `<service-error>` document, and a partial entitlement answers a real one-page PDF with an `X-ELS-Status: WARNING - Response limited to first page` header. The Object API answers HTTP 300 on success (read from the fetchpdf project on 2026-12-28). | A user who brings an entitled key and asks for a client. |
 
 ## OpenAlex (`bibliofabric.openalex`)
 
@@ -166,7 +167,6 @@ and licenses routes and the beta Data Citations API.
 |---|---|---|
 | `format=xml` and `format=dc` on the search, and `format=xml` on the per-article routes | The client requests `format=json`. The other formats return the same records in XML or Dublin Core. | A caller that needs those formats, then typed wrappers for them. |
 | The `/preprint/{source}/{id}` routes of older documentation | The service answers 404 for all of them. A preprint record is available through `/article/PPR/{id}` and the `SRC:PPR` search, which the client wraps. | The service adding the routes. |
-| Typed JATS models | JATS is large, and the XML routes already return the document as text in `XmlDocument`. | A caller that needs typed JATS elements. |
 
 ## Wikidata (`bibliofabric.wikidata`)
 
@@ -203,6 +203,8 @@ and licenses routes and the beta Data Citations API.
 |---|---|---|
 | RSS and Atom announcement feeds (`https://rss.arxiv.org/rss/{category}`) | They list the daily announcements, which the query API returns too with `sortBy=submittedDate`. | A caller that needs the announcement order of one day. |
 | Bulk data on Amazon S3 (PDF and source tarballs) | The buckets are requester-pays and need AWS credentials. | An AWS account; the loader decision sits in [Dump loaders](#dump-loaders). |
+| The e-print source (`export.arxiv.org/e-print/{id}`) | It answers the submission's source as `application/gzip`, or a PDF alone. No caller in this ecosystem needs the source. | A caller that needs LaTeX source or figures. |
+| Article HTML (`arxiv.org/html/{id}` from December 2023, and ar5iv for older papers) | A rendering of the full text, not metadata. | A caller that needs the full text of an arXiv paper. |
 
 ## bioRxiv and medRxiv (`bibliofabric.rxiv`)
 
@@ -274,6 +276,7 @@ browser pass through https://dblp.org.
 | The `/account` routes, `/token`, and the private and write reads | They serve the account of an authenticated user. | A caller with credentials, then a decision to wrap private reads. |
 | `/symplectic`, `/institution/hrfeed`, and stats.figshare.com | They serve institution integrations and a separate statistics host. | A caller that needs one of them. |
 | The OAI-PMH endpoint | The client wraps the search API. | A caller that needs the OAI-PMH flow itself. |
+| A dedicated client for 4TU.ResearchData | The repository answers the Figshare routes on its own host, so the Figshare client serves it through `base_url` and reads its UUID ids (checked 2026-12-29). | An installation whose routes differ from Figshare's. |
 
 ## NIH RePORTER (`bibliofabric.nihreporter`)
 
@@ -321,6 +324,8 @@ Every route needs an API key, and none was available, so no live check ran.
 |---|---|---|
 | The write routes: `POST /preprints/`, `PATCH /preprints/{id}/`, the `/relationships/node/` methods, the preprint and actions request routes, and the moderator and subscription `PATCH`/`DELETE` calls | They change upstream state and need an OSF personal token. Writes stay out of scope for every client. | A decision to add write scope. |
 | The preprint lists of other sources (`/nodes/{id}/preprints/`, `/users/{id}/preprints/`, `/users/{id}/draft_preprints/`, `/collections/{id}/linked_preprints/`) | They belong to the nodes, users, and collections sources, which have no client yet. | Those clients. |
+| The node, user, and collection routes of the OSF API beyond `client.projects` (the `/nodes/` list and search, registrations, wiki, components beyond the file walk) | The client reads projects for their files, with a walk capped at depth 4 and 200 listings; the rest belongs to the project-management side of OSF. | A caller that needs the project records themselves. |
+| Storage providers other than `osfstorage` on a project (GitHub, Dropbox, OneDrive, and the versioned storages) | Their listings answer different shapes and link out to other services. | A caller with files on one of them, and one live sample of each. |
 
 ## Gateway to Research (`bibliofabric.ukrigtr`)
 
@@ -440,16 +445,50 @@ the dump.
 ## PubMed (`bibliofabric.pubmed`)
 
 NCBI retired the PMC OA Web Service on 2026-08-25 with the PMC Article
-Dataset changes, so nothing wraps it.
+Dataset changes, so `pubmed` does not wrap it. The `pmc` client serves the
+per-record routes of the PMC Open Data bucket that replaced the bulk service.
 
 | Item | Why it is deferred | Unblocked by |
 |---|---|---|
-| The PMC OA Web Service (`oa.fcgi`) | NCBI retired the service on 2026-08-25; both hosts answered HTTP 404 during verification. | Nothing. Bulk PMC content moved to the PMC Article Datasets distribution, a full-corpus dump a later loader could wrap. |
+| The PMC OA Web Service (`oa.fcgi`) | NCBI retired the service on 2026-08-25; both hosts answered HTTP 404 during verification. | Nothing for the route. Per-record files come from the PMC Open Data bucket through `bibliofabric.pmc`; the full-corpus dump remains a loader decision. |
+| `efetch` with `db=pmc` (full-text XML) | For an article that is not open access, NCBI answers HTTP 200 with full front matter, no `<body>`, and the reason only in an XML comment; the typed parser raises a generic root-element error. `bibliofabric.jats.parse_jats` reads one `article` out of the `pmc-articleset` wrapper, and its `has_body` flag is `False` for the stub. | A typed `pmc-articleset` model. |
 | `efetch` `rettype=medline` and `rettype=html` | Plain-text formats; the client sends `retmode=xml`, which answers the full record regardless of `rettype`. | A caller that needs the plain-text formats. |
 | `PubmedBookArticle` records in `efetch` answers | Book records are a different XML tree; the parser skips them and the docs say so. | A typed book model. |
 | `esummary` and `efetch` through form-encoded POST | Only relevant for single requests over 200 ids; the client chunks GETs at 200 ids. | Nothing. |
 | Other E-utilities databases (protein, gene, and so on) | The resources default to `db=pubmed` and the models are PubMed-shaped; `params={"db": ...}` passes other databases through. | Per-database docsum models. |
 | The PMC OAI-PMH service and the BioC API | Separate services beside the E-utilities database, outside the PubMed client's scope. | A request for either service. |
+
+## PubMed Central (`bibliofabric.pmc`)
+
+The client wraps the one route of the ID Converter (`GET /tools/idconv/api/v1/articles/`) and the per-record routes of the Open Data bucket.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| ID Converter output formats other than JSON | JSON serves the models. The CSV with `versions=yes` is a second, flat table (`IsLive`, `ReleaseDate`, `IsCurrent`). | A need for that table, or for the embargo fields in a typed form. |
+| ID Converter embargo attributes `live` and `release-date` | They stay in `extra`: no embargoed article was in the sample (checked 2026-12-29). | One request for an embargoed PMCID to read the JSON key names. |
+| The daily CSV inventory of the bucket (`inventory-reports/`, 11 parts of 19 to 33 MB a day) | About 260 MB compressed a day; it needs streaming gzip and CSV and a reader API like `ror.iter_dump_records`. | A decision that `bibliofabric` streams whole-bucket dumps. |
+| Bucket-wide listings (the root and `metadata/`) | Millions of pages of 1000 keys; the inventory answers the same question. | A use case that enumerates the bucket. |
+| `inventory-reports/.../hive/` | The bucket's README does not describe the Hive layout. | Upstream documentation of the layout. |
+| The legacy `oa.fcgi` service and the FTP file service | The legacy FTP files were removed in August 2026 (read from the fetchpdf project). | An NCBI statement that `oa.fcgi` is maintained. |
+| Article pages and `/bin/` supplementary files on `pmc.ncbi.nlm.nih.gov` | The bucket serves the same files, and the pages sit behind a bot check (a reCAPTCHA page on 2026-07-29, fetchpdf project). | Nothing foreseen. |
+
+## Mendeley Data (`bibliofabric.mendeleydata`)
+
+The public API has no list or search route; the client lists records through OAI-PMH. The documented list, search and zip routes answer 404 on the public API and 401 on the gateway `https://api.data.mendeley.com` (checked 2026-12-29).
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `GET /datasets` (the documented list with filters) | 404 on the public API and 401 on the gateway. | A registered client and an OAuth2 client-credentials strategy. |
+| `GET /search` and the typeahead routes for institutions, funders and grant ids | Same answers; the search of the website is an HTML page. | The same registration. |
+| `GET /datasets/{id}/zip` and `zip/file_downloaded` | Same answers. | The same registration. |
+| `GET /datasets/{id}/metadata` (custom metadata) | Same answers; the snapshot's `custom_metadata` covers part of it. | The same registration. |
+| The documented `datasets/publics/{id}/folders` paths | 404 on the public API; the site's `/datasets/{id}/folders/{version}` is wrapped instead. | The gateway registration. |
+| Featured sections and public collections | Not probed on the public API; the gateway answers 401. | The registration. |
+| `POST /datasets/{id}/confidential/request-access` | A write route with a reCAPTCHA token. | Nothing: writes stay out. |
+| Drafts, publishing, collections, uploads, workspaces, templates, moderation, audit log, dataset and user management, organisations | They change data or need a user token. | Nothing. |
+| Website routes without documentation (`/api/datasets-v2/datasets/{id}?fields=...`, `/api/citations/{format}/{doi}`) | Undocumented. | A published description. |
+| The answer for a version under a current embargo or moratorium | No such dataset was found (2026-12-29). Status 451 maps to `WithheldError` from the OpenAPI document. | A known embargoed dataset. |
+| A typed model for the snapshot's `custom_metadata` | No sampled dataset carried a value. | A dataset with values. |
 
 ## re3data (`bibliofabric.re3data`)
 
@@ -655,3 +694,96 @@ single-term reads with synonyms.
 | `start`-based paging for search and select | One call answers up to `rows` hits; deep Solr paging has no use in the current callers. | A caller that needs paged term exports. |
 | The `/api/terms?iri=` shortcut route | The per-ontology path form covers the same records and is the form the OLS4 UI itself uses. | Nothing. |
 | `is_obsolete` filtering | Search answers carry no such flag; retired classes stay in the results. | Upstream exposing an obsolete flag on docs. |
+
+## PubMed Central (`bibliofabric.pmc`)
+
+The client covers the one route of the PMC ID Converter and the per-record
+routes of the Open Access Subset Open Data bucket.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| ID Converter `format=xml`, `csv`, and `html` | JSON serves the models; the CSV with `versions=yes` is a second, flat table (`IsLive`, `ReleaseDate`, `IsCurrent`) | A need for that table |
+| ID Converter embargo attributes `live` and `release-date` | Kept in `extra` under the JSON key; the attributes are documented for XML only and no embargoed article was in the sample | One request for an embargoed PMCID (`PMC1190154`, release 2026-03-04) to read the JSON key names |
+| A `HEAD` on one bucket object | `ListObjectsV2` gives size, time, and ETag | A need for one object's metadata without listing its version |
+| The daily CSV inventory (`inventory-reports/pmc-oa-opendata/metadata/<day>/manifest.json`, 11 `.csv.gz` parts of 19 to 33 MB) | About 260 MB compressed a day; needs streaming gzip and CSV plus a reader API like `ror.iter_dump_records()` | A decision that bibliofabric streams whole-bucket dumps |
+| Bucket-wide listings (root and `metadata/`) | Millions of pages of 1000 keys; the inventory answers the same question | A use case that needs to enumerate the bucket |
+| The Hive layout under `inventory-reports/.../hive/` | The README does not describe it | Upstream documentation of the layout |
+| The legacy `oa.fcgi` service and the FTP file service | The legacy FTP files were removed in August 2026; `oa.fcgi` answered links to removed files | An NCBI statement that `oa.fcgi` is maintained, and a live check |
+| Article pages and `/bin/` supplementary files on `pmc.ncbi.nlm.nih.gov` | Behind a bot check; the bucket serves the same files | Nothing foreseen |
+
+## Mendeley Data (`bibliofabric.mendeleydata`)
+
+The client covers the public API routes that answer without a registered
+client: datasets by id or DOI, versions, files, folders, snapshots, metrics,
+and the OAI-PMH list route.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `GET /datasets` (the list with `limit`, `marker`, and the `article_doi`, `issn`, `institution`, and date filters) | Answers 404 on the public API and 401 on the gateway | A registered client and an OAuth2 client-credentials strategy (Elsevier registers clients by email) |
+| `GET /search` and its typeahead routes | Same 404 and 401; the search of the website is a server-rendered page | The same registration |
+| `GET /datasets/{id}/zip` (a whole dataset as one archive) | Same 404 and 401 | The same registration |
+| `GET /datasets/{id}/metadata` (custom metadata) | Same 404 and 401; the snapshot's `custom_metadata` covers part of it | The same registration |
+| The documented folder routes (`/datasets/publics/{id}/folders`, `/folders/{folder_id}`) | 404 on the public API; the site's `/datasets/{id}/folders/{version}` is covered instead | The same registration |
+| Featured sections and public collections | The gateway answers 401 | The same registration |
+| The answer for a version under a current embargo or moratorium | No such dataset was found | A known dataset under embargo |
+| A typed model for the snapshot's `custom_metadata` | No dataset with values was sampled | A sampled dataset with values |
+
+## Internet Archive Scholar (`bibliofabric.internetarchivescholar`)
+
+The client covers the read routes of the fatcat catalog that a caller needs
+to find a paper and its archived copy: lookups and gets of releases, works,
+containers, creators, and files, their paged lists, and the full-text lookup.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Webcapture routes (`/webcapture/lookup`, `/webcapture/{ident}`, `/webcapture/{ident}/release`) | The models are documented in the OpenAPI document, but every live sample was empty, so their shape is unverified | A consumer that needs the CDX lines of a capture |
+| Changelog feeds (six routes) | `start` and `window` semantics are unmeasured, and the feed returns at most 50 items a window | A consumer that harvests edits by day |
+| `stats` and the four container statistics routes | Count documents with small models | A consumer |
+| Write routes (POST, PUT, DELETE, the bulk creates) | They need an `X-API-Key` header, and the client is keyless by design | A key holder who wants writes, with an auth strategy for the header |
+| `iterate()`, `collect()`, and `count()` over the entity lists | The list methods return one `Page`, and the caller loops pages | A caller that needs it |
+| A `%PDF` check on `download_capture()` | A capture is whatever the Archive crawled | Nothing foreseen |
+| Editgroups, edits, and catalogs | They belong to the fatcat v0 API at `api.fatcat.wiki`, not to the catalog's API | A consumer |
+
+## PANGAEA (`bibliofabric.pangaea`)
+
+The client covers the DOI landing of a dataset as a schema.org JSON-LD
+record, its citations in text, BibTeX, and RIS, its textfile and zip
+downloads, the search index behind the PANGAEA search engine, and the
+OAI-PMH provider.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| `pan_md`, DataCite, ISO 19139, and DIF metadata of the DOI landing | The OAI-PMH provider already serves `pan_md` and `datacite4` | A request to type the PANGAEA XML (a moratorium end field on the dataset model would be the first gain) |
+| The signposting `Link` header and `?format=linkset_json` | The `signposting` client parses the header of any URL | A decision on whether to reuse that client |
+| `search_after` deep paging past the 10,000-hit window | The index answers HTTP 500 above the window | A live check of a `search_after` body with a sort key |
+| Aggregations (facet counts) as typed models | The raw `aggs` body passes through `params=` | A sweep of the aggregation shapes |
+| The term dictionary and the Portals index | Not probed within the live budget | One live request each |
+| The SOAP data warehouse and the `dds-*` download services | Proprietary and undocumented on the wiki | Documentation from PANGAEA |
+| The bearer-token download of a moratorium dataset | Implemented through `PANGAEA_TOKEN` but not exercised live | A token from a PANGAEA login |
+
+## Science Data Bank (`bibliofabric.sciencedatabank`)
+
+The client resolves a DOI to its data set through DataCite, lists the file
+tree of a version with md5 and size, and downloads one file with an md5
+check. The repository publishes no API document.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| Search | The public query route ignores every guessed query key, so its body shape is unknown | Reading the request body that the search page of the website sends |
+| The metadata of a data set from the repository itself | `dataset/details/{id}` answers `PERMISSION NO ACCESS` (code 70001) even with the headers of the website | A public route, or a decision to parse the server-rendered landing page |
+| `10.11922/sciencedb.` DOIs | They are Handles outside DataCite, so `resolve()` raises `NotFoundError` | Following the `doi.org` redirect (not measured) |
+| A ZIP download of a whole data set | The route was read from the website's code and never requested | One live request |
+| External downloads behind `link` entries | Not measured | One live request |
+
+## DSpace 7 (`bibliofabric.dspace`)
+
+The client reads one installation: the item behind a handle, DOI, or UUID,
+the bitstreams of its ORIGINAL bundle, and a streamed download. The parsing
+that the DOAB and OAPEN clients share lives in `bibliofabric.dspace.parsing`.
+
+| Item | Why it is deferred | Unblocked by |
+|---|---|---|
+| The DOI form of `items.find()` | Not verified live: Harvard DASH answered an AWS WAF CAPTCHA page to every probe on 2026-12-29, and MIT registers handles | One live request against an installation that registers DOIs as persistent identifiers |
+| Harvard DASH in a live check | Same CAPTCHA page; the purl mapping is tested offline only | A browser session, or a decision to ask the installation through another route |
+| The default checksum check | The MIT file store served bytes that differ from the registered checksum (`Corrigendum.pdf`, 101,264 bytes served against 157,621 declared, 2026-12-29), so `verify=True` is opt in | A recheck against another installation |
+| Discover search, communities, collections, the `signedurl` route, restricted bitstreams, and write routes | They are separate concerns of the REST API | A task of their own |

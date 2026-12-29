@@ -28,6 +28,9 @@ repository.
   `bibliofabric.<module>` in lower case (`bibliofabric.openalex`), the class
   prefix in CapWords (`OpenAlexClient`, `RorClient`), and the settings
   environment prefix in upper case (`OPENALEX_`, `ROR_`).
+- Code ported from another project names its source in the module docstring,
+  and `packages/bibliofabric/THIRD_PARTY_NOTICES.md` carries that project's
+  licence.
 
 ## Layout
 
@@ -41,9 +44,10 @@ repository.
 |`docs/roadmap/`|API landscape, client specs, the client roster, and the deferred list|
 |`scripts/unasync.py`|generates the `_sync/` twins from `_async/`: the committed ones under `src/`, and with `--tests-only` the uncommitted ones under `tests/`|
 |`scripts/llms_txt.py`|MkDocs hook that builds `llms.txt`, an index of the site for coding agents, from the nav and the client table on every build|
-|`conftest.py`|runs `scripts/unasync.py --tests-only` before every pytest run|
+|`conftest.py`|runs `scripts/unasync.py --tests-only` before every pytest run, and refuses DNS resolution of any host but loopback during the run|
 |`docs/contributing.md`|contributor guide|
 |`archive/<name>/`|historical documents from the standalone repos|
+|`packages/bibliofabric/THIRD_PARTY_NOTICES.md`|the licences of the projects whose code `bibliofabric` ports|
 
 Tooling lives only at the root: one virtual workspace root `pyproject.toml`
 (workspace member `packages/bibliofabric`, shared `dev` and `docs` groups,
@@ -73,7 +77,7 @@ uv build --package bibliofabric                   # build the wheel and sdist (t
 
 ## Clients
 
-Fifty-nine clients ship in the package:
+Sixty-five clients ship in the package:
 
 | Module | Class prefix | Env prefix | Source |
 |---|---|---|---|
@@ -136,6 +140,12 @@ Fifty-nine clients ship in the package:
 |`wanfang`|`Wanfang`|`WANFANG_`|Wanfang Data open API|
 |`oaforward`|`OaForward`|`OAFORWARD_`|OA Forward Registry of Open Publishing Agreements|
 |`thoth`|`Thoth`|`THOTH_`|Thoth Open Metadata|
+|`pmc`|`Pmc`|`PMC_`|PubMed Central (PMC ID Converter and Open Access Subset Open Data bucket)|
+|`mendeleydata`|`MendeleyData`|`MENDELEYDATA_`|Mendeley Data (public API and OAI-PMH)|
+|`internetarchivescholar`|`InternetArchiveScholar`|`INTERNETARCHIVESCHOLAR_`|Internet Archive Scholar (the fatcat catalog and the full-text capture lookup)|
+|`pangaea`|`Pangaea`|`PANGAEA_`|PANGAEA (DOI landing JSON-LD, citations, data downloads, search index, OAI-PMH)|
+|`sciencedatabank`|`ScienceDataBank`|`SCIENCEDATABANK_`|Science Data Bank (scidb.cn: DOI resolution, file listings, downloads)|
+|`dspace`|`Dspace`|`DSPACE_`|DSpace 7 installations (`base_url` required: items by handle or DOI, bitstreams, downloads)|
 
 The roster in `docs/roadmap/wave-1-libraries.md` lists what each client
 covers; `docs/roadmap/deferred.md` lists what each one leaves out.
@@ -151,6 +161,9 @@ the core and one per client, and class renames stay inside a unit; see
 regenerates the test twins at the start of every pytest run, so a test run
 needs no manual generation step. There are no live API tests; the example
 scripts are the live checks.
+
+The same hook refuses DNS resolution of any host but loopback, so a request
+that escapes pytest-httpx fails in the test instead of reaching a live API.
 
 ## Release flow
 

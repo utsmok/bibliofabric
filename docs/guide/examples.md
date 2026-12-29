@@ -258,6 +258,7 @@ this page.
 |---|---|---|
 | `quickstart.py` | One preprint with DOI and landing page, its osfstorage files, a filtered search page, a styled citation, the provider list, and bounded iteration | None |
 | `preprints_sync.py` | Versions, subjects, licenses, a provider count, and a provider preprint page through the sync client | None |
+| `projects.py` | Reads a project through its GUID and prints the files of the project and of its first components | None |
 
 ## Gateway to Research
 
@@ -462,6 +463,47 @@ this page.
 |---|---|---|
 | `quickstart.py` | A PQ search page with its five most-cited records, a count, and one document's details | `WANFANG_API_KEY` |
 | `sync_quickstart.py` | The same calls through the sync client | `WANFANG_API_KEY` |
+
+## PubMed Central (PMC)
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | DOIs resolved by the ID Converter, the versions of one article in the Open Data bucket, and one manifest | None |
+| `sync_quickstart.py` | The same lookups with `PmcSyncClient`, and one verified download | None |
+
+## Mendeley Data
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | A dataset by DOI, the versions, the files of one version, and the OAI-PMH list route | None |
+
+## Internet Archive Scholar
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The release behind a DOI with its work, journal, and files, the archived copy the full-text route points at, the text of the two misses, and the size of the copy downloaded into a temporary directory | None |
+| `sync_quickstart.py` | The identifiers and year of the release behind the DOI, its work id, and the capture URL, capture time, and original URL of the full-text route | None |
+
+## PANGAEA
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The record of PANGAEA.962980 with its renditions, five search hits with status and access option, the moratorium end date of PANGAEA.996035 read through OAI-PMH, and the OAI prefixes | None |
+| `sync_quickstart.py` | The text and BibTeX citations, a `.tab` file and the zip of the series PANGAEA.910198 downloaded into a temporary folder, and three search hits | None |
+
+## Science Data Bank
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The dataset behind a DOI, resolved through DataCite, and the folders and files of one version | None |
+| `sync_quickstart.py` | The files of one dataset, and its spreadsheet downloaded with an md5 check | None |
+
+## DSpace 7
+
+| Script | What it prints | Credentials |
+|---|---|---|
+| `quickstart.py` | The installation and handle read from a landing page URL, the item, its bundles, and its ORIGINAL files with size and checksum | `DSPACE_BASE_URL` |
+| `sync_quickstart.py` | The item and its files, and the smallest file downloaded into a temporary folder with its md5 compared to the declared checksum | `DSPACE_BASE_URL` |
 
 ## Reference checking
 

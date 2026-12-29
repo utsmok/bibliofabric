@@ -4,7 +4,7 @@ title: "Client roster"
 
 # Client roster
 
-`bibliofabric` ships fifty-nine clients, one subpackage per source. The first
+`bibliofabric` ships sixty-five clients, one subpackage per source. The first
 three were separate packages until 0.9.0; the other fifty-six were built in
 Wave 1 (eleven clients), Wave 2 (thirty-three clients), a follow-up wave of
 eight (Open Textbook Library, iCite, DOAB, OAPEN Library, OpenStax,
@@ -16,6 +16,13 @@ endpoint of its upstream API and models every field the API returns.
 Write endpoints are out of scope for all
 of them, and the [deferred list](deferred.md) records what else each one
 leaves out.
+
+A content batch built for the fetchers of full text and supplementary files
+adds six more: PubMed Central (the ID Converter and the Open Access Subset
+Open Data bucket), Mendeley Data, Internet Archive Scholar (the fatcat catalog
+and its Wayback Machine captures), PANGAEA (data set landings, downloads,
+search, and OAI-PMH), Science Data Bank (scidb.cn), and DSpace 7 (items and
+files of one installation, named by `base_url`).
 
 ## Roster
 
@@ -80,6 +87,12 @@ leaves out.
 | Wanfang | `bibliofabric.wanfang` | Wanfang Data journal articles, theses, and conference papers: mandatory PQ search, document details, citation counts, and funding, with the id batch in `Id:(a OR b)` groups of 50 | [Wanfang Data open platform](https://ai.wfdata.com/) |
 | OA Forward | `bibliofabric.oaforward` | The OA Forward Registry of Open Publishing Agreements: the public CSV export read as typed rows, with raw bytes and downloads | [Registry of Open Publishing Agreements](https://oaforward.org/portfolio/registry-of-open-publishing-agreements/) |
 | Thoth | `bibliofabric.thoth` | Thoth Open Metadata for open-access books: work, book, and publisher queries over GraphQL, DOI and UUID lookups, and raw GraphQL | [Thoth](https://thoth.pub/) |
+| PubMed Central (PMC) | `bibliofabric.pmc` | the PMC ID Converter (200 ids a request) and the per-record routes of the Open Access Subset Open Data bucket: versions, objects, manifests, downloads with an md5 check | [ID Converter](https://pmc.ncbi.nlm.nih.gov/tools/id-converter-api/) and [Open Data](https://pmc.ncbi.nlm.nih.gov/tools/openftlist/) |
+| Mendeley Data | `bibliofabric.mendeleydata` | datasets by id or DOI, versions, files, folders, snapshots, metrics, and the OAI-PMH list route of the public API | [Mendeley Data API](https://data.mendeley.com/api/docs/) and [OAI-PMH](https://data.mendeley.com/oai) |
+| Internet Archive Scholar | `bibliofabric.internetarchivescholar` | releases, works, containers, creators, and files of the fatcat catalog by DOI, PMID, or id, the archived copy of a paper in the Wayback Machine, and a paced download of that copy | [fatcat API](https://scholar.archive.org/api/fatcat/v2/openapi.json) |
+| PANGAEA | `bibliofabric.pangaea` | the DOI landing of every dataset (a schema.org JSON-LD record, text, BibTeX, and RIS citations, textfile and zip downloads), the search index behind the PANGAEA search engine, and the OAI-PMH provider | [Data Access and Reuse](https://wiki.pangaea.de/wiki/Data_Access_and_Reuse) |
+| Science Data Bank | `bibliofabric.sciencedatabank` | DOI resolution through DataCite, file tree listings with md5 and size, and verified single-file downloads | [Science Data Bank](https://www.scidb.cn) |
+| DSpace 7 | `bibliofabric.dspace` | items of a DSpace 7 installation by handle, DOI, or UUID, the bitstreams of the ORIGINAL bundle over every page, and streamed downloads with an optional checksum check | [DSpace 7 REST API](https://dspace.lyrasis.org/use-dspace7/rest-api/) |
 
 ## Naming
 
@@ -153,3 +166,9 @@ The rename table for the discontinued packages `aireloom`, `aletheca`, and
 - [Wanfang](../wanfang/index.md): [upstream quirks](../wanfang/upstream-quirks.md), [API reference](../wanfang/reference.md)
 - [OA Forward](../oaforward/index.md): [upstream quirks](../oaforward/upstream-quirks.md), [API reference](../oaforward/reference.md)
 - [Thoth](../thoth/index.md): [upstream quirks](../thoth/upstream-quirks.md), [API reference](../thoth/reference.md)
+- [PubMed Central (PMC)](../pmc/index.md): [ID Converter](../pmc/id-converter.md), [Open Data bucket](../pmc/open-data.md), [upstream quirks](../pmc/upstream-quirks.md), [API reference](../pmc/reference.md)
+- [Mendeley Data](../mendeleydata/index.md): [upstream quirks](../mendeleydata/upstream-quirks.md), [API reference](../mendeleydata/reference.md)
+- [Internet Archive Scholar](../internetarchivescholar/index.md): [upstream quirks](../internetarchivescholar/upstream-quirks.md), [API reference](../internetarchivescholar/reference.md)
+- [PANGAEA](../pangaea/index.md): [upstream quirks](../pangaea/upstream-quirks.md), [API reference](../pangaea/reference.md)
+- [Science Data Bank](../sciencedatabank/index.md): [upstream quirks](../sciencedatabank/upstream-quirks.md), [API reference](../sciencedatabank/reference.md)
+- [DSpace 7](../dspace/index.md): [upstream quirks](../dspace/upstream-quirks.md), [API reference](../dspace/reference.md)

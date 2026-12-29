@@ -13,6 +13,7 @@ and the same keyword check runs over the ``docs/bibliofabric/`` and
 from __future__ import annotations
 
 import ast
+import functools
 import importlib
 import inspect
 import re
@@ -83,6 +84,12 @@ SECTION_DIRS = {
     "NSSD": "nssd",
     "Yiigle": "yiigle",
     "Wanfang": "wanfang",
+    "PubMed Central (PMC)": "pmc",
+    "Mendeley Data": "mendeleydata",
+    "Internet Archive Scholar": "internetarchivescholar",
+    "PANGAEA": "pangaea",
+    "Science Data Bank": "sciencedatabank",
+    "DSpace 7": "dspace",
 }
 
 # Sections of the examples index whose directories are not client modules:
@@ -92,7 +99,7 @@ NON_CLIENT_SECTION_DIRS = {
     "Reference checking": "references",
 }
 
-CLIENT_COUNT = 59
+CLIENT_COUNT = 65
 _MODULE_ROW = re.compile(
     r"^\|\s*\[[^\]]*\]\([^)]*\)\s*\|\s*`bibliofabric\.([a-z0-9]+)`"
 )
@@ -179,9 +186,15 @@ def _client_instance(module: str):
     if len(client_names) != 1:
         return None
     client_cls = getattr(pkg, client_names[0])
-    for args in [(), (getattr(pkg, f"{client_names[0][:-6]}Settings")(),)]:
+    # A client whose settings need a field (DSpace needs base_url) builds on the third try.
+    builds = (
+        functools.partial(client_cls),
+        lambda: client_cls(getattr(pkg, f"{client_names[0][:-6]}Settings")()),
+        lambda: client_cls(base_url="https://example.org"),
+    )
+    for build in builds:
         try:
-            return client_cls(*args)
+            return build()
         except Exception:
             continue
     return None

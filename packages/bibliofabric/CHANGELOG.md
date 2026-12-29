@@ -19,6 +19,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   has and, with `--live`, whether each client reaches its API with one
   small request. The status values and the exit code are on the "Doctor"
   page.
+- `bibliofabric.pmc`: the PubMed Central ID Converter (200 ids a request)
+  and the per-record routes of the Open Access Subset Open Data bucket:
+  versions, objects, manifests, and downloads with an md5 check.
+- `bibliofabric.mendeleydata`: Mendeley Data datasets by id or DOI, their
+  versions, files, folders, snapshots, and metrics, and the OAI-PMH list
+  route.
+- `bibliofabric.internetarchivescholar`: the fatcat catalog of Internet
+  Archive Scholar (releases, works, containers, creators, and files by DOI,
+  PMID, or id) and the Wayback Machine capture of a paper.
+- `bibliofabric.pangaea`: the DOI landing of a PANGAEA data set with its
+  citations and downloads, the search index behind the PANGAEA search
+  engine, and the OAI-PMH provider.
+- `bibliofabric.sciencedatabank`: Science Data Bank (scidb.cn) data sets
+  by DOI, resolved through DataCite, with the file tree of a version
+  (md5 and size) and downloads with an md5 check.
+- `bibliofabric.dspace`: the DSpace 7 client for one installation, named
+  by `DSPACE_BASE_URL`: the item behind a handle, DOI, or UUID, the
+  bitstreams of its ORIGINAL bundle, and streamed downloads with an
+  optional checksum check. The parsing that the DOAB and OAPEN clients
+  share moved to `bibliofabric.dspace.parsing` and keeps its old import
+  path.
+- `osfpreprints`: `client.projects` reads a project (an OSF node) through
+  its GUID, with `files()` walking the `osfstorage` folders of the project
+  and its components, and `osf_guid()` reads the GUID out of an OSF DOI
+  or URL.
+- `bibliofabric.jats`, a typed reader for JATS documents, and
+  `EuropePmcClient.articles.full_text()`, which returns the article with
+  its authors, affiliations (with ROR ids), references, funding, and
+  keywords.
+- `openalex`: `WorksResource.paid_pdf_availability()` and
+  `WorksResource.buy_content_pdf()` for the paid content PDFs, with the
+  `PaidPdfAvailability` model.
+- `crossref`: `Work.tdm_links`, `Work.elsevier_pii`, and
+  `Work.preprint_dois`.
+- `datacite`: `DoisResource.by_related_identifier()` returns the DOIs
+  whose related identifiers name a DOI.
+- `core`: `WithheldError` (a `NotFoundError`) for a record the source
+  withholds from this client, and `BlockedError` (an `APIError`) for a bot
+  challenge page or an empty 202.
+- `core`: `CoreClient.last_rate_limit_headers` holds the `x-ratelimit-*`
+  headers of the last CORE answer.
+- `figshare`: a DOI whose last segment is a UUID names the item by that
+  UUID, as on 4TU.ResearchData, and `FigshareArticle` and
+  `FigshareCollection` keep `uuid`. The new page "Figshare-hosted
+  repositories" shows the client against `https://data.4tu.nl/v2/`.
 
 ### Changed
 
@@ -27,6 +72,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `max_requests_per_second` any of them declares. Europe PMC and OLS on
   `www.ebi.ac.uk` no longer send twice what the host allows, and the ROR
   client and the Zenodo client no longer do so on `zenodo.org`.
+- `figshare`: `articles.get()` resolves a DOI that names no id through
+  `GET /articles?doi=<doi>`, which every Figshare installation answers and
+  which matches the DOI exactly.
+- `europepmc`: `articles.supplementary_files()` sends
+  `includeInlineImage=no` and waits at least 180 seconds for the first
+  byte. Without the parameter the route answered HTTP 500 on 2026-12-28
+  and 2026-12-29. A response that withholds the file raises
+  `WithheldError`.
+- `openalex`: `WorksResource.oa_pdf_urls()` returns the copies best first,
+  with open-access locations before the rest.
+- `semanticscholar`: a paper batch whose fields include
+  `embedding.specter_v2` asks at most 400 ids a call, a size error splits
+  the chunk and asks again, and the 400 `no valid paper ids given` returns
+  no records for those ids. An author `select` that names the removed
+  field `aliases` raises `ConfigurationError` before any request.
+- `BaseApiClient.download()` raises `NetworkError` when fewer bytes than
+  the announced `Content-Length` arrive, so a cut download never lands as
+  a complete file.
+- A 429 without a `Retry-After` header holds the other requests of the
+  same rate class for the delay that the retry waits.
+- CORE: a response with `x-ratelimit-remaining` at 0 holds the next
+  request until the reset time, and a 429 raises `RateLimitError` at once
+  because the refused request already counted.
+
+### Fixed
+
+- `figshare`: `files()` and `version_files()` return the whole listing.
+  They stopped at the first 10 entries.
+- `rxiv`: `details.by_doi()` and `published.by_doi()` ask medRxiv when
+  bioRxiv answers nothing, because both servers share the `10.1101`
+  prefix and the wrong server answers an empty collection.
+- `references.parse_citation()` keeps "et al." with the authors, splits
+  the title from the author block when the title starts with a one-letter
+  word, and reads glued initials such as `J.P.`.
 
 ## [0.26.1] - 2026-12-20
 

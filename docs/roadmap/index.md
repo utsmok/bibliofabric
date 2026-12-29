@@ -4,7 +4,7 @@ title: "Ecosystem roadmap and architecture"
 
 # Ecosystem roadmap and architecture
 
-`bibliofabric` is one distribution. The core and the fifty-nine clients built in
+`bibliofabric` is one distribution. The core and the sixty-five clients built in
 Wave 1, Wave 2, and the follow-up batches ship together as subpackages named
 after their sources; the wave clients merged into the distribution in 0.9.0.
 This roadmap keeps the wave names as history.
@@ -314,6 +314,16 @@ The Retraction Watch CSV loader ships in `bibliofabric.crossref`. The
 other exporters (CSL-JSON, Schema.org JSON-LD, Croissant, Parquet) and the
 remaining snapshot loaders stay with bibliocanon.
 
+### Content batch after the waves
+
+The content batch adds six clients that the fetchers of full text and
+supplementary files needed: PubMed Central (the ID Converter and the Open
+Access Subset Open Data bucket), Mendeley Data, Internet Archive Scholar (the
+fatcat catalog and its Wayback Machine captures), PANGAEA (data set landings,
+downloads, search, and OAI-PMH), Science Data Bank (scidb.cn), and DSpace 7
+(items and files of one installation, named by `base_url`). The [client
+roster](wave-1-libraries.md) lists what each one covers.
+
 ### Later optional waves
 
 Four dump loaders wait for a later optional wave: the OpenCitations database
@@ -359,7 +369,7 @@ API; keep them as periodic local tables.
 - [Wave 1 client specs and core enablers](wave-1-clients.md): starter
   implementation specs for the 11 Wave 1 clients and the 6 `bibliofabric` core
   additions.
-- [Client roster](wave-1-libraries.md): the fifty-nine clients with their
+- [Client roster](wave-1-libraries.md): the sixty-five clients with their
   subpackage names and what each covers.
 - [Deferred work](deferred.md): everything the clients left out, with the
   reason and the condition that unblocks it.

@@ -1,6 +1,6 @@
 # bibliofabric
 
-`bibliofabric` is one Python package with fifty-nine clients for scholarly
+`bibliofabric` is one Python package with sixty-five clients for scholarly
 metadata APIs. A client fetches records from one source as typed models, with
 plain Python calls. Every client comes in an async version and a sync version
 that share the same methods.
@@ -91,6 +91,12 @@ that holds it, and the client's quick start says what the key changes.
 | [Wanfang](https://utsmok.github.io/bibliofabric/wanfang/) | `bibliofabric.wanfang` | Wanfang Data journal articles, theses, and conference papers: PQ search, document details, citation counts, and funding | key required, `WANFANG_API_KEY` |
 | [OA Forward](https://utsmok.github.io/bibliofabric/oaforward/) | `bibliofabric.oaforward` | the Registry of Open Publishing Agreements: typed rows of the public CSV export, raw bytes, and downloads | none |
 | [Thoth](https://utsmok.github.io/bibliofabric/thoth/) | `bibliofabric.thoth` | open-access book metadata: work, book, and publisher searches, DOI and UUID lookups, and raw GraphQL queries | none |
+| [PubMed Central (PMC)](https://utsmok.github.io/bibliofabric/pmc/) | `bibliofabric.pmc` | the PMC ID Converter (200 ids a request) and the per-record routes of the Open Access Subset Open Data bucket: versions, objects, manifests, downloads with an md5 check | none |
+| [Mendeley Data](https://utsmok.github.io/bibliofabric/mendeleydata/) | `bibliofabric.mendeleydata` | datasets by id or DOI, versions, files, folders, snapshots, metrics, and the OAI-PMH list route of the public API | none |
+| [Internet Archive Scholar](https://utsmok.github.io/bibliofabric/internetarchivescholar/) | `bibliofabric.internetarchivescholar` | releases, works, containers, creators, and files of the fatcat catalog by DOI, PMID, or id, the archived copy of a paper in the Wayback Machine, and a paced download of that copy | none |
+| [PANGAEA](https://utsmok.github.io/bibliofabric/pangaea/) | `bibliofabric.pangaea` | the DOI landing of every dataset (a schema.org JSON-LD record, text, BibTeX, and RIS citations, textfile and zip downloads), the search index behind the PANGAEA search engine, and the OAI-PMH provider | none; optional `PANGAEA_TOKEN` |
+| [Science Data Bank](https://utsmok.github.io/bibliofabric/sciencedatabank/) | `bibliofabric.sciencedatabank` | DOI resolution through DataCite, file tree listings with md5 and size, and verified single-file downloads | none |
+| [DSpace 7](https://utsmok.github.io/bibliofabric/dspace/) | `bibliofabric.dspace` | items of a DSpace 7 installation by handle, DOI, or UUID, the bitstreams of the ORIGINAL bundle over every page, and streamed downloads with an optional checksum check | none; `DSPACE_BASE_URL` names the installation |
 
 ## What every client does the same way
 
@@ -147,3 +153,8 @@ CI builds the package, publishes `bibliofabric` to PyPI with attestations,
 and creates a GitHub Release. See
 [docs/contributing.md](docs/contributing.md) for contributing and
 [AGENTS.md](AGENTS.md) for release details and agent guidelines.
+
+Some modules are ported from other MIT-licensed projects. Each one names its
+source in its docstring, and
+[packages/bibliofabric/THIRD_PARTY_NOTICES.md](packages/bibliofabric/THIRD_PARTY_NOTICES.md)
+lists them with their licence.
