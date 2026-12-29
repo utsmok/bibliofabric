@@ -1,0 +1,24 @@
+{
+ "pmcid": "PMC5000147",
+ "version": 1,
+ "pmid": null,
+ "doi": null,
+ "mid": null,
+ "title": "Remarks on the Construction and Internal Management of Hospitals, with a View to the Lessening of Pyæmia and the Spread of Contagious Diseases",
+ "citation": "Edinb Med J. 1870 Jul;16(1):37–9.",
+ "is_pmc_openaccess": true,
+ "is_manuscript": false,
+ "is_historical_ocr": true,
+ "is_retracted": false,
+ "license_code": "CC BY-NC",
+ "text_url": "s3://pmc-oa-opendata/PMC5000147.1/PMC5000147.1.txt?md5=ee6b0e1e17ccf1774e824ff8e378d173",
+ "pdf_url": "s3://pmc-oa-opendata/PMC5000147.1/PMC5000147.1.pdf?md5=ba41fd955b08f41173e3af0a8c05dadf",
+ "xml_url": "s3://pmc-oa-opendata/PMC5000147.1/PMC5000147.1.xml?md5=2a2166023352adee8969647e0e06d20b",
+ "media_urls": [
+  "s3://pmc-oa-opendata/PMC5000147.1/edinbmedj73982-0050.jpg?md5=bb9d4c7801e508520808cbb97ffe398f",
+  "s3://pmc-oa-opendata/PMC5000147.1/edinbmedj73982-0051.jpg?md5=640cf45384f8be3b9382e3df194492a3",
+  "s3://pmc-oa-opendata/PMC5000147.1/edinbmedj73982-0052-a.jpg?md5=868bb353625ef0c06da29b3f326471aa",
+  "s3://pmc-oa-opendata/PMC5000147.1/edinbmedj73982-0052.jpg?md5=41167aa5f546f6d2919242f8f5950429",
+  "s3://pmc-oa-opendata/PMC5000147.1/edinbmedj73982-0053.jpg?md5=d82fe190227970f3887ee02034a31465"
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "pmcid": "PMC10000397",
+ "version": 1,
+ "pmid": 37323646,
+ "doi": "10.1007/s10750-023-05171-0",
+ "mid": null,
+ "title": "From ecological functions to ecosystem services: linking coastal lagoons biodiversity with human well-being",
+ "citation": "Hydrobiologia. 2023 Mar 10;850(12-13):2611–53. doi: 10.1007/s10750-023-05171-0",
+ "is_pmc_openaccess": true,
+ "is_manuscript": false,
+ "is_historical_ocr": false,
+ "is_retracted": false,
+ "license_code": null,
+ "text_url": "s3://pmc-oa-opendata/PMC10000397.1/PMC10000397.1.txt?md5=601bdbebfce97bc840e821bcdba1f552",
+ "pdf_url": "s3://pmc-oa-opendata/PMC10000397.1/PMC10000397.1.pdf?md5=78c86fb30528c4167e65599aa6d9c977",
+ "xml_url": "s3://pmc-oa-opendata/PMC10000397.1/PMC10000397.1.xml?md5=b985544067beaad1c447820d6418bcc1",
+ "media_urls": [
+  "s3://pmc-oa-opendata/PMC10000397.1/10750_2023_5171_Fig1_HTML.jpg?md5=3786be87b6ea37cc8f14be7b697619cd",
+  "s3://pmc-oa-opendata/PMC10000397.1/10750_2023_5171_Fig2_HTML.jpg?md5=702c78003a173efae55041ba72f25c75"
+ ]
+}
