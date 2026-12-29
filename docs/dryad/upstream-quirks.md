@@ -109,6 +109,20 @@ silently returns an unfiltered result. Use the filter models
 (`DryadBrowseFilters`, `DryadSearchFilters`), whose fields carry the exact
 wire names.
 
+## `relatedWorks` names the dataset's own paper
+
+A dataset's `relatedWorks` list names the paper the dataset belongs to
+through an entry whose `relationship` is `primary_article` or `preprint`.
+A lone `article` entry carries the same meaning. One `article` entry
+among several does not.
+
+When Dryad registers the DOI at DataCite, it flattens these entries to
+`IsCitedBy`. Across Dryad that gives 68k `IsCitedBy` relations against
+1.2k `IsSupplementTo`, and 96 of 100 sampled datasets carry a
+`primary_article` entry (counted by the fetchpdf project in November
+2026). The Dryad record is therefore the better source for the paper a
+dataset belongs to.
+
 ## Rate limit
 
 Callers without credentials may send 30 requests per minute. The client's

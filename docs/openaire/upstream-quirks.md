@@ -123,6 +123,19 @@ whose unfiltered hits carry exactly those values, while `filter=country:NL`
 and plain queries work. Combine a query with `country` (or another filter you
 have verified) instead of `type` or `jurisdiction.label`.
 
+## Software links are often tool citations
+
+ScholeXplorer pools links from Crossref, DataCite and the text mining of
+about 14 million PDFs. A paper that cites a software package produces a
+link to a software research product titled "<name> software on GitHub"
+(or GitLab), which OpenAIRE mints for the cited package. On a biomedical
+corpus these links made up the majority of software links, about 30
+percent of recent papers had any dataset or software link, and an older
+trial corpus had none (measured by the fetchpdf project in November
+2026). Such a link is a tool citation, not the paper's own deposit. A
+deposit relation arrives as `IsSupplementTo`, `IsSupplementedBy`,
+`HasPart` or `IsPartOf`.
+
 ## Scholexplorer sends no rate-limit headers
 
 There is no 429 feedback to pace against, so the Scholix client

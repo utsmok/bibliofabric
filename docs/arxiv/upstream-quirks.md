@@ -11,6 +11,7 @@ title: "arXiv upstream quirks"
 - `max_results=0` answers one entry rather than a bare total, so `count()` asks for one result.
 - Titles keep the line breaks and indentation of the submission; the parser collapses them to single spaces.
 - Responses go through a Google Frontend and Varnish cache (`x-cache` headers) and carry no rate-limit headers. The terms of use ask for one request every three seconds over one connection.
+- Two projects that collect PDFs at scale measured refusals at that pace: fetchpdf in February 2026 (429 answers at 3 to 4 second spacing), and ALMa on 2026-11-29 (after one 429, every call answered 429 for about 12 minutes at 3.1 second spacing). No `Retry-After` header came with them. After a 429, stop for several minutes.
 
 ## OAI-PMH (`oaipmh.arxiv.org`)
 
@@ -20,3 +21,12 @@ title: "arXiv upstream quirks"
 - An empty date window answers `noRecordsMatch`, which the harvester maps to an empty page.
 - `ListMetadataFormats` serves exactly `oai_dc` and `arXiv`.
 - `ListIdentifiers` for one week of October 2005 answers all 326 headers on one page with no `resumptionToken` element; the client treats a missing token as the end of the list.
+
+## Routes outside the query API
+
+- The e-print source (`https://export.arxiv.org/e-print/{id}`) answers HTTP 200 with `application/gzip`. Some submissions hold a PDF alone.
+- Article HTML (`https://arxiv.org/html/{id}`) exists from December 2023 on: `2401.00001` answers 200 and `2101.00001` answers 404. ar5iv (`https://ar5iv.labs.arxiv.org/html/{id}`) covers older papers back to `0704.00001`. Strip the version suffix from the id for ar5iv.
+- The query API has no `doi:` field prefix and answers zero entries to one. Map a DOI to an arXiv id through a `10.48550/arXiv.*` DOI, a Crossref relation, or Semantic Scholar `externalIds.ArXiv`.
+- An Atom entry's `<arxiv:doi>` can hold several DOIs, for a paper and its erratum.
+
+The client wraps the query API and OAI-PMH only. The fetchpdf project measured these facts in November 2026.
