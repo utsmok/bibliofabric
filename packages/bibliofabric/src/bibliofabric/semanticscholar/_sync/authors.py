@@ -4,11 +4,23 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, override
 
+import httpx
+from pydantic import BaseModel
+
+from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.paging import Page
 
 from ..dialect import AUTHOR_BATCH_MAX_IDS, SEMANTICSCHOLAR_AUTHOR_DIALECT
 from ..models import Author, Paper
-from .resources import SemanticScholarSyncResource, fetch_list_page, id_path
+from .resources import (
+    SemanticScholarSyncResource,
+    fetch_list_page,
+    id_path,
+    request_fields,
+)
+
+#: Author fields the API removed; a request that names one answers 400.
+REMOVED_AUTHOR_FIELDS = ("aliases",)
 
 
 class AuthorsSyncResource(SemanticScholarSyncResource[Author]):
@@ -32,6 +44,70 @@ class AuthorsSyncResource(SemanticScholarSyncResource[Author]):
     def _search_path(self, query: str | None) -> str:
         """Return ``author/search``; the query always travels on the search route."""
         return "author/search"
+
+    def _check_fields(
+        self, select: Sequence[str] | None, params: Mapping[str, Any] | None
+    ) -> None:
+        """Raise before any request when the call names a removed field."""
+        removed = sorted(
+            set(request_fields(select, params)) & set(REMOVED_AUTHOR_FIELDS)
+        )
+        if removed:
+            raise ConfigurationError(
+                f"Semantic Scholar removed the author field(s) {', '.join(removed)}; "
+                "a request that names one answers HTTP 400. Drop it from select."
+            )
+
+    @override
+    def _search_params(
+        self,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        params: Mapping[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Build the search params; ``select`` must not name a removed field."""
+        self._check_fields(select, params)
+        return super()._search_params(
+            filters=filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            params=params,
+        )
+
+    @override
+    def get(
+        self,
+        id: str | int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> Author:
+        """Fetch one author; ``select`` must not name a removed field."""
+        self._check_fields(select, params)
+        return super().get(id, select=select, params=params)
+
+    @override
+    def _fetch_batch_chunk(
+        self,
+        field: str,
+        chunk: list[str],
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> tuple[list[dict[str, Any]], httpx.Response]:
+        """POST one batch chunk; ``select`` must not name a removed field."""
+        self._check_fields(select, params)
+        return super()._fetch_batch_chunk(field, chunk, select=select, params=params)
 
     def papers(
         self,

@@ -12,7 +12,9 @@ path segment on every route, ``batch_get`` posts ``{path}/batch`` bodies
 ``GET`` because the gateway answers ``HEAD`` with 405.
 """
 
+import logging
 from collections.abc import Mapping, Sequence
+from http import HTTPStatus
 from typing import Any, ClassVar, override
 from urllib.parse import quote
 
@@ -32,6 +34,15 @@ from bibliofabric.exceptions import (
 from bibliofabric.paging import Page
 
 from ..dialect import SEARCH_WINDOW_MAX, SEMANTICSCHOLAR_DIALECT
+
+logger = logging.getLogger(__name__)
+
+#: ``POST /paper/batch`` answers 400 with this message when every id of the
+#: call is unknown.
+NO_VALID_IDS_MESSAGE = "no valid paper ids given"
+
+#: Words of a 400 message that blame the size of the call.
+_SIZE_CAP_MARKERS = ("too large", "too big", "size", "exceed", "10 mb")
 
 
 def id_path(id: str) -> str:
@@ -92,6 +103,37 @@ def batch_records(response: httpx.Response, body: Any, route: str) -> list[Any]:
     return [record for record in body if record is not None]
 
 
+def request_fields(
+    select: Sequence[str] | None, params: Mapping[str, Any] | None
+) -> list[str]:
+    """Return the fields one call asks for: ``select``, else ``params[fields]``."""
+    if select:
+        return [field.strip() for field in select]
+    fields = (params or {}).get("fields")
+    if isinstance(fields, str):
+        return [field.strip() for field in fields.split(",")]
+    return []
+
+
+def _error_text(error: APIError) -> str:
+    """Return the message of an error body in lower case."""
+    body = error.body
+    if isinstance(body, str):
+        return body.lower()
+    if isinstance(body, dict):
+        return " ".join(str(value) for value in body.values()).lower()
+    return error.response.text.lower() if error.response is not None else ""
+
+
+def _blames_size(status: HTTPStatus, text: str) -> bool:
+    """Return whether an error status or message blames the size of the call."""
+    if status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
+        return True
+    return status == HTTPStatus.BAD_REQUEST and any(
+        marker in text for marker in _SIZE_CAP_MARKERS
+    )
+
+
 def fetch_list_page[E: BaseModel](
     client: Any,
     path: str,
@@ -145,7 +187,8 @@ class SemanticScholarSyncResource[E: BaseModel](SyncResource[E]):
     ``POST {path}/batch`` body of ``{"ids": [...]}``. The record model has
     no ``id`` field, so ``id_field`` names the field the results are
     keyed by (``paper_id``, ``author_id``); ``batch_get(field="id")``
-    resolves it through :meth:`_record_keys`.
+    resolves it through :meth:`_record_keys`. A chunk the route refuses
+    for its size is asked again in halves.
     """
 
     dialect = SEMANTICSCHOLAR_DIALECT
@@ -205,7 +248,7 @@ class SemanticScholarSyncResource[E: BaseModel](SyncResource[E]):
         select: Sequence[str] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> tuple[list[dict[str, Any]], httpx.Response]:
-        """POST one ``{path}/batch`` chunk; ``field`` is only recorded.
+        """POST one ``{path}/batch`` chunk; ``field`` only rides along.
 
         The route answers a bare array; ``batch_get`` owns deduplication,
         chunking, concurrency, validation, and keying. ``select`` travels
@@ -213,10 +256,57 @@ class SemanticScholarSyncResource[E: BaseModel](SyncResource[E]):
         into the query string of each chunk. ``field`` is not sent: the
         POST body carries ids, and ``batch_get`` keys the results through
         :meth:`_record_keys`.
+
+        An answer that blames the size of the call (HTTP 413, or a 400
+        whose message names the size cap) splits the chunk in two and asks
+        again, down to single ids; the records come back in the order of
+        the chunk. A 400 ``no valid paper ids given`` means every id of
+        the chunk is unknown, and the chunk yields no records.
         """
-        del field  # only names the key field; see the docstring
         if not all(item.strip() for item in chunk):
             raise ConfigurationError("Each id must be a non-empty string.")
+        try:
+            return self._post_batch(chunk, select=select, params=params)
+        except APIError as error:
+            response = error.response
+            assert response is not None  # a mapped status error carries its response
+            text = _error_text(error)
+            if (
+                response.status_code == HTTPStatus.BAD_REQUEST
+                and NO_VALID_IDS_MESSAGE in text
+            ):
+                logger.debug(
+                    "POST /%s/batch: every id of a %d-id chunk is unknown.",
+                    self.path,
+                    len(chunk),
+                )
+                return [], response
+            status = HTTPStatus(response.status_code)
+            if len(chunk) == 1 or not _blames_size(status, text):
+                raise
+            logger.debug(
+                "POST /%s/batch answered %d for %d ids; asking again in two halves.",
+                self.path,
+                response.status_code,
+                len(chunk),
+            )
+            middle = len(chunk) // 2
+            head, _ = self._fetch_batch_chunk(
+                field, chunk[:middle], select=select, params=params
+            )
+            tail, tail_response = self._fetch_batch_chunk(
+                field, chunk[middle:], select=select, params=params
+            )
+            return [*head, *tail], tail_response
+
+    def _post_batch(
+        self,
+        chunk: list[str],
+        *,
+        select: Sequence[str] | None,
+        params: Mapping[str, Any] | None,
+    ) -> tuple[list[dict[str, Any]], httpx.Response]:
+        """Send one ``POST {path}/batch`` for ``chunk`` and return its records."""
         query_params: dict[str, Any] = dict(params or {})
         if select is not None:
             if self.dialect.select_param is None:

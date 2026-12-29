@@ -16,7 +16,11 @@ from bibliofabric.exceptions import (
 )
 from bibliofabric.paging import Page
 
-from ..dialect import PAPER_BATCH_MAX_IDS
+from ..dialect import (
+    PAPER_BATCH_EMBEDDING_FIELD,
+    PAPER_BATCH_EMBEDDING_MAX_IDS,
+    PAPER_BATCH_MAX_IDS,
+)
 from ..filters import PaperSearchFilters
 from ..models import (
     Author,
@@ -30,6 +34,7 @@ from .resources import (
     SemanticScholarResource,
     fetch_list_page,
     id_path,
+    request_fields,
     strip_site_url,
 )
 
@@ -84,6 +89,24 @@ class PapersResource(SemanticScholarResource[Paper]):
     def _normalize_id(self, value: str) -> str:
         """Normalize DOI resolver and site URLs; other ids stay verbatim."""
         return normalize_paper_id(strip_site_url(value))
+
+    @override
+    def _batch_chunk_size(
+        self,
+        size: int,
+        *,
+        select: Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> int:
+        """Cap a chunk at 400 ids when the call asks for ``embedding.specter_v2``.
+
+        Such a row is about 18,899 bytes, and 500 of them come close to
+        the 10 MB cap on the answer of ``/paper/batch``.
+        """
+        size = super()._batch_chunk_size(size, select=select, params=params)
+        if PAPER_BATCH_EMBEDDING_FIELD in request_fields(select, params):
+            size = min(size, PAPER_BATCH_EMBEDDING_MAX_IDS)
+        return size
 
     @override
     def _record_keys(self, entity: Paper, field: str) -> list[str]:

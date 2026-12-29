@@ -40,6 +40,13 @@ SEARCH_MAX_OFFSET = 9900
 #: ``/paper/batch`` accepts up to 500 ids per request.
 PAPER_BATCH_MAX_IDS = 500
 
+#: ``/paper/batch`` also caps the answer at 10 MB. A row that carries the
+#: 768-dimension ``embedding.specter_v2`` vector is about 18,899 bytes
+#: (measured by the ALMa project on 2026-07-27), so 500 rows reach 9.4 MB;
+#: 400 rows keep the answer under the cap.
+PAPER_BATCH_EMBEDDING_MAX_IDS = 400
+PAPER_BATCH_EMBEDDING_FIELD = "embedding.specter_v2"
+
 #: ``/author/batch`` accepts up to 1000 ids per request.
 AUTHOR_BATCH_MAX_IDS = 1000
 

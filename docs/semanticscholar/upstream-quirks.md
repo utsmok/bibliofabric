@@ -96,6 +96,62 @@ Without `fields`, a paper answers with `paperId` only (plus `title` and
 documented as objects; the models keep them permissive because their inner
 shape varies.
 
+## Fields differ per endpoint, and the error is quiet
+
+The same `fields` list is not valid everywhere. `/paper/search/bulk` and
+both recommendation endpoints answer 400 to `tldr`, to
+`embedding.specter_v2`, and to `textAvailability`. The author field `aliases`
+was removed in May 2024 and answers 400. The 400 fires only when the query
+matches something, so an endpoint can look clean while a miss returns
+nothing (measured by the ALMa project, 2026-11-06). Request only the fields
+an endpoint documents, and test a request with a known id.
+
+The author resource refuses `aliases` in `select` with
+`ConfigurationError` before it sends a request.
+
+## Batch answers have a byte cap
+
+`POST /paper/batch` caps three things: 500 ids, a 10 MB answer, and 9999
+citations. A paper row that carries the 768-dimension `embedding.specter_v2`
+vector is about 18,899 bytes (measured by the ALMa project on 2026-07-27),
+so 500 such rows reach 9.4 MB. With the vector in `select`, ask for at most
+400 ids a call.
+
+A 400 whose message is `no valid paper ids given` means that every id of
+the call is unknown. One known id among unknowns answers 200 with `null`
+rows (checked 2026-11-30). Read that 400 as a miss of every id, not as one
+bad id.
+
+The client applies both facts. When `select` names `embedding.specter_v2`,
+`batch_get()` sends at most 400 ids a call. When the route still refuses
+a call for its size (HTTP 413, or a 400 whose message names the size
+cap), `batch_get()` halves that chunk and asks again, down to single ids;
+a single id that is still refused raises `APIError`. A 400 `no valid
+paper ids given` yields no records for that chunk: `batch_get()` returns
+nothing for those ids and notes it in the debug log.
+
+## A 429 is congestion, and it sends no Retry-After
+
+Keyed, and inside the documented one request a second, the API still
+answered 429 to about a quarter of the calls, without a `Retry-After`
+header (measured by the ALMa project on 2026-07-04 and 2026-12-01). A
+longer pause lowers the number of answers, not the number of refusals.
+After a 429, hold about three seconds between requests for half a minute.
+
+The client retries a 429 with a jittered backoff that `max_retry_wait`
+caps. It also holds the rate class of the request for the delay that the
+retry is about to wait, so the concurrent requests of the client wait as
+well instead of adding to the refusals. A `Retry-After` header, when the
+API sends one, is honored as before and holds the class for that long.
+
+## `search/match` and late indexing
+
+`GET /paper/search/match` answers 404 for a miss and paces at about one
+request a second. Its `matchScore` is not bounded to 1 (131.8 on an exact
+title) and cannot be requested in `fields` (measured 2026-07-27). The index
+runs weeks behind OpenAlex for new papers, and a DOI lookup can miss a paper
+that OpenAlex knows (2026-12-01).
+
 ## Other routes
 
 `GET /paper/{id}/citations` and `/references` answer `{data, next, offset}`, and `/references` also carries `citingPaperInfo`. The routes serve at most the most recent 10,000 citation and reference edges per paper (documented limit). Each record carries flat `contexts`; the published spec types the `contextsWithIntent` entries with a singular `context`, and the model keeps both fields.

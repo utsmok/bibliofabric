@@ -1,6 +1,7 @@
 """Outgoing request shape: paths, params, headers, batching, guards."""
 
 import json
+import logging
 from functools import partial
 from typing import Any, cast
 
@@ -538,6 +539,100 @@ async def test_author_batch_get_chunks_past_1000_ids(client, httpx_mock):
     assert json.loads(requests[0].read()) == {"ids": ids[:1000]}
     assert json.loads(requests[1].read()) == {"ids": ids[1000:]}
     assert len(results) == 1001
+
+
+async def test_paper_batch_get_caps_chunks_at_400_with_the_embedding(
+    client, httpx_mock
+):
+    ids = [f"CorpusId:{n}" for n in range(801)]
+    httpx_mock.add_response(json=[paper(f"CorpusId:{n}") for n in range(400)])
+    httpx_mock.add_response(json=[paper(f"CorpusId:{n}") for n in range(400, 800)])
+    httpx_mock.add_response(json=[paper("CorpusId:800")])
+    results = await client.papers.batch_get(
+        ids, select=["title", "embedding.specter_v2"]
+    )
+    requests = httpx_mock.get_requests()
+    # Chunks run concurrently, so their order is not fixed.
+    assert sorted(len(json.loads(request.read())["ids"]) for request in requests) == [
+        1,
+        400,
+        400,
+    ]
+    assert all(
+        request.url.params["fields"] == "title,embedding.specter_v2"
+        for request in requests
+    )
+    assert len(results) == 801
+
+
+async def test_paper_batch_get_halves_a_chunk_the_route_refuses_for_its_size(
+    client, httpx_mock
+):
+    ids = [f"CorpusId:{n}" for n in range(4)]
+    httpx_mock.add_response(status_code=413, json={"message": "Payload Too Large"})
+    httpx_mock.add_response(json=[paper("CorpusId:0"), paper("CorpusId:1")])
+    httpx_mock.add_response(
+        status_code=400, json={"message": "Response size exceeds the 10 MB cap"}
+    )
+    httpx_mock.add_response(json=[paper("CorpusId:2")])
+    httpx_mock.add_response(json=[paper("CorpusId:3")])
+    results = await client.papers.batch_get(ids, select=["embedding.specter_v2"])
+    assert [
+        json.loads(request.read())["ids"] for request in httpx_mock.get_requests()
+    ] == [
+        ids,
+        ids[:2],
+        ids[2:],
+        ids[2:3],
+        ids[3:],
+    ]
+    assert set(results) == set(ids)
+
+
+async def test_paper_batch_get_raises_when_a_single_id_is_still_refused(
+    client, httpx_mock
+):
+    for _ in range(2):
+        httpx_mock.add_response(status_code=413)
+    with pytest.raises(APIError) as exc_info:
+        await client.papers.batch_get(["CorpusId:1", "CorpusId:2"])
+    assert exc_info.value.response is not None
+    assert exc_info.value.response.status_code == 413
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_paper_batch_get_returns_nothing_when_every_id_is_unknown(
+    client, httpx_mock, caplog
+):
+    httpx_mock.add_response(
+        status_code=400, json={"message": "no valid paper ids given"}
+    )
+    httpx_mock.add_response(json=[paper("ARXIV:2106.15928")])
+    with caplog.at_level(logging.DEBUG):
+        results = await client.papers.batch_get(
+            ["DOI:10.9999/nope", "DOI:10.9999/also-nope", "ARXIV:2106.15928"],
+            batch_size=2,
+            concurrency=1,
+        )
+    assert set(results) == {"ARXIV:2106.15928"}
+    assert "every id of a 2-id chunk is unknown" in caplog.text
+
+    # A 400 for any other reason still raises.
+    httpx_mock.add_response(status_code=400, json={"message": "Bad request"})
+    with pytest.raises(APIError) as exc_info:
+        await client.papers.batch_get(["DOI:10.9999/nope"])
+    assert exc_info.value.response is not None
+    assert exc_info.value.response.status_code == 400
+
+
+async def test_author_aliases_field_raises_before_any_request(client, httpx_mock):
+    with pytest.raises(ConfigurationError, match="aliases"):
+        await client.authors.get("1741101", select=["name", "aliases"])
+    with pytest.raises(ConfigurationError, match="aliases"):
+        await client.authors.search(query="adam smith", select=["aliases"])
+    with pytest.raises(ConfigurationError, match="aliases"):
+        await client.authors.batch_get(["1741101"], params={"fields": "name,aliases"})
+    assert not httpx_mock.get_requests()
 
 
 async def test_batch_get_wrong_envelope_raises_api_error(client, httpx_mock):
