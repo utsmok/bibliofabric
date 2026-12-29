@@ -1,0 +1,66 @@
+{
+ "data": {
+  "id": "10.57760/sciencedb.01gqh",
+  "attributes": {
+   "doi": "10.57760/sciencedb.01gqh",
+   "url": "https://www.scidb.cn/detail?dataSetId=64ae815af04a4ca5b0ae3cfd77dd7422",
+   "version": "V1",
+   "titles": [
+    {
+     "title": "Coded Dataset of Generative Artificial Intelligence Policies for Degree Theses at 20 Chinese Universities"
+    },
+    {
+     "lang": "zh",
+     "title": "20所中国高校学位论文使用生成式人工智能政策文本编码数据集"
+    }
+   ],
+   "publisher": "Science Data Bank",
+   "publicationYear": 2026,
+   "sizes": [
+    "20597 bytes",
+    "1 files"
+   ],
+   "types": {
+    "ris": "DATA",
+    "bibtex": "misc",
+    "citeproc": "dataset",
+    "schemaOrg": "Dataset",
+    "resourceType": "Dataset",
+    "resourceTypeGeneral": "Dataset"
+   },
+   "rightsList": [
+    {
+     "rights": "Creative Commons Zero v1.0 Universal",
+     "rightsUri": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+     "schemeUri": "https://spdx.org/licenses/",
+     "rightsIdentifier": "cc0-1.0",
+     "rightsIdentifierScheme": "SPDX"
+    }
+   ],
+   "subjects": [
+    {
+     "subject": "Higher education studies",
+     "subjectScheme": "GB/T 13745-2009",
+     "classificationCode": "88054"
+    },
+    {
+     "subject": "Generative artificial intelligence"
+    }
+   ],
+   "descriptions": [
+    {
+     "description": "This dataset compiles 21 publicly available university-level policy texts on generative artificial intelligence (AI) usa",
+     "descriptionType": "Abstract"
+    }
+   ],
+   "creators": [
+    {
+     "name": "He Jing",
+     "affiliation": [
+      "Beihang University"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "code": 20000,
+ "message": "成功",
+ "messageEn": "Success",
+ "data": [
+  {
+   "id": "b647c8d952eaa1491a52be0e20dd67e1",
+   "datasetId": "98801e186aef47e79f7b7c8b6ad75804",
+   "version": "V1",
+   "fcstr": "",
+   "fileName": "07_公开数据仓库",
+   "path": "/V1/07_公开数据仓库",
+   "md5": "",
+   "suffix": "",
+   "size": 0,
+   "dir": true,
+   "link": false,
+   "url": "",
+   "from": "",
+   "accountId": "",
+   "canPreview": false,
+   "canBot": false,
+   "md5ToCompute": false,
+   "mod": 667,
+   "createTime": "2026-12-28T23:28:54+08:00",
+   "modifyTime": "2026-12-28T23:29:22+08:00",
+   "index": 0,
+   "parentFileCount": 1,
+   "children": []
+  }
+ ]
+}
