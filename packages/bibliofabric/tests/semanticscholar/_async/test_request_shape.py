@@ -517,27 +517,33 @@ async def test_batch_get_deduplicates_ids(client, httpx_mock):
 
 async def test_paper_batch_get_chunks_past_500_ids(client, httpx_mock):
     ids = [f"CorpusId:{n}" for n in range(501)]
-    httpx_mock.add_response(json=[paper(f"CorpusId:{n}") for n in range(500)])
-    httpx_mock.add_response(json=[paper("CorpusId:500")])
+    # Chunks run concurrently, so the order of the requests is not fixed
+    # and every answer carries every paper.
+    for _ in range(2):
+        httpx_mock.add_response(json=[paper(value) for value in ids])
     results = await client.papers.batch_get(ids)
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
     assert all(request.url.path == "/graph/v1/paper/batch" for request in requests)
-    assert json.loads(requests[0].read()) == {"ids": ids[:500]}
-    assert json.loads(requests[1].read()) == {"ids": ids[500:]}
+    assert sorted(
+        (json.loads(request.read())["ids"] for request in requests), key=len
+    ) == [ids[500:], ids[:500]]
     assert len(results) == 501
 
 
 async def test_author_batch_get_chunks_past_1000_ids(client, httpx_mock):
     ids = [str(n) for n in range(1001)]
-    httpx_mock.add_response(json=[author(str(n)) for n in range(1000)])
-    httpx_mock.add_response(json=[author("1000")])
+    # Chunks run concurrently, so the order of the requests is not fixed
+    # and every answer carries every author.
+    for _ in range(2):
+        httpx_mock.add_response(json=[author(value) for value in ids])
     results = await client.authors.batch_get(ids)
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
     assert all(request.url.path == "/graph/v1/author/batch" for request in requests)
-    assert json.loads(requests[0].read()) == {"ids": ids[:1000]}
-    assert json.loads(requests[1].read()) == {"ids": ids[1000:]}
+    assert sorted(
+        (json.loads(request.read())["ids"] for request in requests), key=len
+    ) == [ids[1000:], ids[:1000]]
     assert len(results) == 1001
 
 
@@ -545,14 +551,14 @@ async def test_paper_batch_get_caps_chunks_at_400_with_the_embedding(
     client, httpx_mock
 ):
     ids = [f"CorpusId:{n}" for n in range(801)]
-    httpx_mock.add_response(json=[paper(f"CorpusId:{n}") for n in range(400)])
-    httpx_mock.add_response(json=[paper(f"CorpusId:{n}") for n in range(400, 800)])
-    httpx_mock.add_response(json=[paper("CorpusId:800")])
+    # Chunks run concurrently, so the order of the requests is not fixed
+    # and every answer carries every paper.
+    for _ in range(3):
+        httpx_mock.add_response(json=[paper(value) for value in ids])
     results = await client.papers.batch_get(
         ids, select=["title", "embedding.specter_v2"]
     )
     requests = httpx_mock.get_requests()
-    # Chunks run concurrently, so their order is not fixed.
     assert sorted(len(json.loads(request.read())["ids"]) for request in requests) == [
         1,
         400,
