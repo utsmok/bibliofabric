@@ -16,6 +16,7 @@ from ..config import OsfPreprintsSettings
 from ..dialect import OSFPREPRINTS_API_BASE_URL
 from ..unwrapper import OsfUnwrapper
 from .preprints import PreprintsSyncResource
+from .projects import ProjectsSyncResource
 from .providers import ProvidersSyncResource
 
 logger = logging.getLogger(__name__)
@@ -80,6 +81,11 @@ class OsfPreprintsSyncClient(BaseApiSyncClient):
     def preprints(self) -> PreprintsSyncResource:
         """The preprints resource client."""
         return PreprintsSyncResource(self)
+
+    @cached_property
+    def projects(self) -> ProjectsSyncResource:
+        """The project (API ``nodes``) resource client."""
+        return ProjectsSyncResource(self)
 
     @cached_property
     def providers(self) -> ProvidersSyncResource:

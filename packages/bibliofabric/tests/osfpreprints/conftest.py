@@ -84,3 +84,23 @@ def provider_record(provider_id: str = "osf", **attributes) -> dict:
     """Minimal raw JSON:API provider record that validates against the model."""
     attributes.setdefault("name", "Provider")
     return {"id": provider_id, "type": "preprint-providers", "attributes": attributes}
+
+
+def node_record(node_id: str = "ezcuj", **attributes) -> dict:
+    """Minimal raw JSON:API node record that validates against ``Project``."""
+    attributes.setdefault("title", f"Project {node_id}")
+    attributes.setdefault("category", "project")
+    attributes.setdefault("public", True)
+    return {"id": node_id, "type": "nodes", "attributes": attributes}
+
+
+def file_record(file_id: str, name: str, *, kind: str = "file") -> dict:
+    """Minimal raw JSON:API osfstorage record (a file, or a folder)."""
+    attributes = {
+        "kind": kind,
+        "name": name,
+        "provider": "osfstorage",
+        "path": f"/{file_id}/" if kind == "folder" else f"/{file_id}",
+        "materialized_path": f"/{name}",
+    }
+    return {"id": file_id, "type": "files", "attributes": attributes}

@@ -88,6 +88,47 @@ always state them.
 - `GET /preprints/{id}/versions/` serves full preprint records, one per
   version, with suffixed ids (`muryv_v1`, `muryv_v2`).
 
+## Projects (nodes)
+
+The facts in this section were measured on 2026-12-29 against the public
+project `ezcuj` (Reproducibility Project: Psychology) and its components.
+
+- `GET /guids/{id}/` answers 302 with an empty body and a `Location`
+  header on the referent's own route (`/v2/nodes/ezcuj/` for the project,
+  `/v2/preprints/muryv_v2/` for preprint `muryv`: a preprint resolves to
+  its newest version id); it serves no JSON:API document, so the client
+  reads the header without following the redirect. An unknown GUID answers
+  404 with `{"errors": [{"detail": "Not found."}]}`, and the slash-less
+  path answers 301 to the slashed one.
+- A project's GUID is its node id, so `GET /nodes/{guid}/` answers
+  directly; the guid route is needed only to say what a GUID names when
+  it is not a node.
+- `GET /nodes/{id}/files/` lists the storage providers as folder records
+  (the project probed serves one, `osfstorage`, with id `{node}:osfstorage`);
+  `GET /nodes/{id}/files/osfstorage/` lists the root and honors
+  `page[size]` up to 100.
+- A folder record carries `kind="folder"` and points at its contents
+  through `relationships.files.links.related.href`, which spells
+  `/v2/nodes/{node}/files/osfstorage/{folder}/`. A file record carries
+  its own `guid` (five characters, distinct from the file id), and
+  `links.download` is `https://osf.io/download/{guid}/`.
+- `GET /nodes/{id}/children/` serves full node records (49 for the
+  project probed) and honors `page[size]` up to 100. The node record
+  carries no child count (`relationships.children.links.related.meta` is
+  `{}`), so a walk lists the children of every node it visits. Without a
+  `sort` the order is not stable: two calls the same day, about half an
+  hour apart, started with different components.
+- Component titles carry HTML entities as the API serves them
+  (`Replication of Bressan &amp; Stranieri (2008, PS, Study 2)`).
+- `custom_citation` spells the project DOI with the GUID in upper case
+  (`doi:10.17605/OSF.IO/EZCUJ`); DOIs are case-insensitive, and
+  `osf_guid()` lowercases its input.
+- Node `date_created` and `date_modified` carry no timezone suffix
+  (`2012-04-01T15:49:07.702000`), where some preprint dates end in `Z`.
+- `category` is `project` for the project and for most components and
+  `communication` for the announcement components of the project probed.
+- `osfdoi.org` did not resolve through DNS from the machine that ran
+  the checks; `osf_guid()` accepts the host anyway.
 ## Embedding
 
 - `embed=provider` works on the preprint list routes and adds an `embeds`

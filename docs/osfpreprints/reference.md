@@ -9,6 +9,7 @@ Generated from the source with mkdocstrings.
 ::: bibliofabric.osfpreprints.OsfPreprintsClient
     options:
       members:
+        - projects
         - preprints
         - providers
 
@@ -28,6 +29,21 @@ Each resource inherits the generic operations from `bibliofabric.Resource`
 (`get`, `exists`, `search`, `iterate`, `collect`, `first`, `count`;
 `batch_get` is disabled on the sub-resource clients). Only the members that
 OSF changes or adds are shown here.
+
+### Projects
+
+`ProjectsResource` wraps no list route and exposes `get()` and `files()`
+only; `osf_guid()` reads the GUID both methods take.
+
+::: bibliofabric.osfpreprints.ProjectsResource
+    options:
+      members:
+        - get
+        - files
+
+::: bibliofabric.osfpreprints.osf_guid
+    options:
+      members: []
 
 ### Preprints
 
@@ -88,6 +104,13 @@ attributes the API adds stay available as extras.
 ::: bibliofabric.osfpreprints.OsfPreprintProvider
     options:
       members: []
+
+::: bibliofabric.osfpreprints.Project
+    options:
+      members:
+        - parent_id
+        - root_id
+        - html_url
 
 ::: bibliofabric.osfpreprints.OsfFile
     options:

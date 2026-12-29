@@ -6,9 +6,10 @@ title: "OSF Preprints"
 
 The OSF Preprints client (`bibliofabric.osfpreprints`) reads the preprint
 corpus and the provider network of the Open Science Framework: preprint
-records with files, citations, versions, contributors, and subjects, plus
-the preprint providers with their licenses, citation styles, subjects, and
-taxonomies. Every call returns typed Pydantic models, and an async client
+records with files, citations, versions, contributors, and subjects, the
+preprint providers with their licenses, citation styles, subjects, and
+taxonomies, and the projects and components behind an OSF GUID with their
+files. Every call returns typed Pydantic models, and an async client
 ships with a generated sync twin that exposes the same methods.
 
 The upstream reference is the [OSF APIv2 documentation](https://developer.osf.io/).
@@ -94,8 +95,60 @@ with OsfPreprintsSyncClient() as client:
     print(record.title, record.doi)
 ```
 
+## Projects and components
+
+`client.projects` reads a project, which the OSF API calls a node, and
+walks its files. `osf_guid()` reads the five-character GUID out of an
+`osf.io` URL, out of a DOI under an OSF registrant (`10.17605/`,
+`10.31219/`, `10.31234/`, `10.31235/`), or out of a bare id; every other
+DOI raises `ConfigurationError`, because a DOI outside those registrants
+never names an OSF resource.
+
+```python
+import asyncio
+
+from bibliofabric.osfpreprints import OsfPreprintsClient
+
+
+async def main() -> None:
+    async with OsfPreprintsClient() as client:
+        project = await client.projects.get("doi:10.17605/OSF.IO/EZCUJ")
+        print(project.id, "-", project.title)
+
+        files = await client.projects.files("https://osf.io/ezcuj/", max_nodes=6)
+        print(f"{len(files)} files")
+        for record in files:
+            print(" ", record.materialized_path, "-", record.size, "bytes")
+
+
+asyncio.run(main())
+```
+
+```text
+ezcuj - Reproducibility Project: Psychology
+9 files
+  /OSC2012.pdf - 216945 bytes
+  /ReplicationReport_incl_Methods_Correll2008_byLeBel_final.doc - 53248 bytes
+  /Original Author Response/letter_to_the_editor.pdf - 79875 bytes
+  ...
+```
+
+`get()` returns a `Project` with the attributes the node route serves
+(`title`, `description`, `category`, `tags`, `custom_citation`,
+`node_license`, ...) and the helpers `parent_id`, `root_id`, and
+`html_url`. `files()` lists the `osfstorage` of the project first and then
+of its child nodes in tree order, follows folders up to `max_depth` levels
+(default 4), and leaves folder records out; each file carries its
+`materialized_path`. `max_nodes` (default 200) bounds the walk: the
+storage root of every visited node and every folder listing count against
+it, so one call sends at most that many listing requests, plus their
+pages and one child listing per node.
+
 ## What the client covers
 
+- `client.projects`: the project and component node behind a GUID
+  (`get()`), the `osfstorage` files of a project and its child nodes
+  (`files()`), and the GUID helper `osf_guid()`.
 - `client.preprints`: list and detail routes, plus the files, osfstorage
   file listing, citation, styled citation, contributors, identifiers,
   subjects, versions, institutions, and review actions of one preprint.

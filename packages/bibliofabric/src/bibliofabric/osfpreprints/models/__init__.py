@@ -20,6 +20,7 @@ from .preprint import (
     OsfStyledCitation,
     OsfSubjectRef,
 )
+from .project import Project
 from .provider import (
     OsfCitationStyle,
     OsfFooterLink,
@@ -38,7 +39,7 @@ __all__ = [
     "OsfCitationAuthor",
     "OsfCitationStyle",
     "OsfContributor",
-    "OsfFile",
+    "OsfPreprintProvider",
     "OsfFooterLink",
     "OsfIdentifier",
     "OsfInstitution",
@@ -59,5 +60,6 @@ __all__ = [
     "OsfTaxonomy",
     "OsfTaxonomyRef",
     "OsfWithdrawRequest",
+    "Project",
     "relationship_ids",
 ]

@@ -1,0 +1,116 @@
+{
+ "id": "ezcuj",
+ "type": "nodes",
+ "attributes": {
+  "title": "Reproducibility Project: Psychology",
+  "description": "Reproducibility is a defining feature of science, but the extent to which it characterizes current research is unknown.  [...]",
+  "category": "project",
+  "custom_citation": "Open Science Collaboration. (2015). Reproducibility Project: Psychology. OSF. doi:10.17605/OSF.IO/EZCUJ",
+  "date_created": "2012-04-01T15:49:07.702000",
+  "date_modified": "2025-01-08T16:33:52.962281",
+  "registration": false,
+  "preprint": false,
+  "fork": false,
+  "collection": false,
+  "tags": [
+   "crowdsource",
+   "metascience",
+   "open science",
+   "psychological science",
+   "psychology",
+   "replication",
+   "reproducibility",
+   "reproduction"
+  ],
+  "access_requests_enabled": true,
+  "node_license": {
+   "copyright_holders": [],
+   "year": null
+  },
+  "analytics_key": "",
+  "current_user_can_comment": false,
+  "current_user_permissions": [
+   "read"
+  ],
+  "current_user_is_contributor": false,
+  "current_user_is_contributor_or_group_member": false,
+  "wiki_enabled": true,
+  "public": true,
+  "subjects": []
+ },
+ "relationships": {
+  "children": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/nodes/ezcuj/children/",
+     "meta": {}
+    }
+   }
+  },
+  "files": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/nodes/ezcuj/files/",
+     "meta": {}
+    }
+   }
+  },
+  "license": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/licenses/563c1cf88c5e4a3877f9e96c/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "563c1cf88c5e4a3877f9e96c",
+    "type": "licenses"
+   }
+  },
+  "root": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/nodes/ezcuj/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "ezcuj",
+    "type": "nodes"
+   }
+  },
+  "preprints": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/nodes/ezcuj/preprints/",
+     "meta": {}
+    }
+   }
+  },
+  "identifiers": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/nodes/ezcuj/identifiers/",
+     "meta": {}
+    }
+   }
+  },
+  "storage": {
+   "links": {
+    "related": {
+     "href": "https://api.osf.io/v2/nodes/ezcuj/storage/",
+     "meta": {}
+    }
+   },
+   "data": {
+    "id": "ezcuj",
+    "type": "node-storage"
+   }
+  }
+ },
+ "links": {
+  "html": "https://osf.io/ezcuj/",
+  "self": "https://api.osf.io/v2/nodes/ezcuj/",
+  "iri": "https://osf.io/ezcuj"
+ }
+}
