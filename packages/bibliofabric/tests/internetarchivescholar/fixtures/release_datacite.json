@@ -1,0 +1,139 @@
+{
+  "work_id": "8c1b8811-52d8-404c-a473-d8952200f292",
+  "container_id": null,
+  "extids": [
+    {
+      "release_id": "01a2bf81-94e4-7330-a0cd-c699e0f691fd",
+      "id_type": "doi",
+      "id_value": "10.57451/lhd.a.soxmos1_calib.193470.1"
+    }
+  ],
+  "contribs": [
+    {
+      "release_id": "01a2bf81-94e4-7330-a0cd-c699e0f691fd",
+      "creator_id": null,
+      "raw_name": "Chihiro SUZUKI",
+      "given_name": "Chihiro",
+      "surname": "SUZUKI",
+      "role": "author",
+      "raw_affiliation": "National Institute for Fusion Science (NIFS)",
+      "position": 0,
+      "extra": {
+        "orcid": "0000-0001-6536-9034"
+      }
+    },
+    {
+      "release_id": "01a2bf81-94e4-7330-a0cd-c699e0f691fd",
+      "creator_id": null,
+      "raw_name": "Hisamichi FUNABA",
+      "given_name": "Hisamichi",
+      "surname": "FUNABA",
+      "role": "author",
+      "raw_affiliation": "National Institute for Fusion Science (NIFS)",
+      "position": 1,
+      "extra": {
+        "orcid": "0000-0003-2217-6018"
+      }
+    },
+    {
+      "release_id": "01a2bf81-94e4-7330-a0cd-c699e0f691fd",
+      "creator_id": null,
+      "raw_name": "Naoki TAMURA",
+      "given_name": "Naoki",
+      "surname": "TAMURA",
+      "role": "author",
+      "raw_affiliation": "National Institute for Fusion Science (NIFS)",
+      "position": 2,
+      "extra": {
+        "orcid": "0000-0003-1682-1519"
+      }
+    },
+    {
+      "release_id": "01a2bf81-94e4-7330-a0cd-c699e0f691fd",
+      "creator_id": null,
+      "raw_name": null,
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 0,
+      "extra": {
+        "organization": "LHD experiment group"
+      }
+    },
+    {
+      "release_id": "01a2bf81-94e4-7330-a0cd-c699e0f691fd",
+      "creator_id": null,
+      "raw_name": "Masahiko EMOTO",
+      "given_name": "Masahiko",
+      "surname": "EMOTO",
+      "role": "author",
+      "raw_affiliation": "National Institute for Fusion Science",
+      "position": 1,
+      "extra": {
+        "type": "DataManager",
+        "orcid": "0000-0002-0441-6340"
+      }
+    }
+  ],
+  "abstracts": [
+    {
+      "release_id": "01a2bf81-94e4-7330-a0cd-c699e0f691fd",
+      "sha1": "5a2aa2fd0d2984a33f7ec3710d6f0e424589a7d8",
+      "content": "Reference points of wavelength calibration parameters for Extreme Ultraviolet (EUV) spectra measured with a soft x-ray multi-channel spectrometer (SOXMOS) channel 1.",
+      "language": null,
+      "mimetype": "text/plain"
+    }
+  ],
+  "citations": [],
+  "id": "01a2bf81-94e4-7330-a0cd-c699e0f691fd",
+  "created": "2026-12-29T01:54:31.195Z",
+  "updated": "2026-12-29T01:54:31.195Z",
+  "extra": {
+    "datacite": {
+      "license": [
+        {
+          "rightsUri": "https://www-lhd.nifs.ac.jp/pub/RightsTerms.html"
+        },
+        {
+          "rightsUri": "https://www-lhd.nifs.ac.jp/pub/pdf/DataUsageAgreement_2021.pdf"
+        }
+      ],
+      "resourceType": "Collection data",
+      "resourceTypeGeneral": "Dataset"
+    },
+    "release_month": 10
+  },
+  "source": "daily-20261016-01a149bb-datacite",
+  "hidden_reason": null,
+  "hidden_when": null,
+  "title": "LHD soxmos1_calib #193470.1 (analyzed)",
+  "original_title": null,
+  "subtitle": "Text data describing physical quantities related to LHD fusion plasma experiments.",
+  "release_type": "dataset",
+  "release_stage": "published",
+  "release_date": "2026-10-16",
+  "release_year": 2026,
+  "volume": null,
+  "issue": null,
+  "pages": null,
+  "number": null,
+  "version": "1.0",
+  "publisher": "National Institute for Fusion Science (NIFS)",
+  "language": "en",
+  "license_slug": null,
+  "withdrawn_status": null,
+  "refs": [
+    {
+      "extra": {
+        "doi": "https://doi.org/10.1585/pfr.10.1402056"
+      }
+    },
+    {
+      "extra": {
+        "doi": "https://doi.org/10.1585/pfr.9.1402039"
+      },
+      "index": 1
+    }
+  ]
+}

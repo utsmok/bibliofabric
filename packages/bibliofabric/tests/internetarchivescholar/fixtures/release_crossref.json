@@ -1,0 +1,220 @@
+{
+  "work_id": "ce1e9ac2-b011-406c-9b6a-fec12164c087",
+  "container_id": "1c4a3423-7d8e-4080-a760-62fb43d63dbb",
+  "extids": [
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "id_type": "doi",
+      "id_value": "10.1038/nature12373"
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "id_type": "pmid",
+      "id_value": "23903748"
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "id_type": "pmcid",
+      "id_value": "PMC4221854"
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "id_type": "wikidata_qid",
+      "id_value": "Q34460861"
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "id_type": "core_id",
+      "id_value": "24814521"
+    }
+  ],
+  "contribs": [
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "creator_id": null,
+      "raw_name": "G. Kucsko",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 0,
+      "extra": {
+        "seq": "first"
+      }
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "creator_id": null,
+      "raw_name": "P. C. Maurer",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 1,
+      "extra": null
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "creator_id": null,
+      "raw_name": "N. Y. Yao",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 2,
+      "extra": null
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "creator_id": null,
+      "raw_name": "M. Kubo",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 3,
+      "extra": null
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "creator_id": null,
+      "raw_name": "H. J. Noh",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 4,
+      "extra": null
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "creator_id": null,
+      "raw_name": "P. K. Lo",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 5,
+      "extra": null
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "creator_id": null,
+      "raw_name": "H. Park",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 6,
+      "extra": null
+    },
+    {
+      "release_id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+      "creator_id": null,
+      "raw_name": "M. D. Lukin",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 7,
+      "extra": null
+    }
+  ],
+  "abstracts": [],
+  "citations": [],
+  "id": "df9cbd15-174e-4e0d-84cf-ffa9daed96e7",
+  "created": "2025-05-23T17:30:19.120Z",
+  "updated": "2025-05-23T17:30:19.120Z",
+  "extra": {
+    "crossref": {
+      "type": "journal-article",
+      "license": [
+        {
+          "URL": "http://www.springer.com/tdm",
+          "start": "2013-08-01T00:00:00Z",
+          "delay-in-days": 0,
+          "content-version": "unspecified"
+        }
+      ],
+      "alternative-id": [
+        "BFnature12373"
+      ]
+    }
+  },
+  "source": "legacy_import",
+  "hidden_reason": null,
+  "hidden_when": null,
+  "title": "Nanometre-scale thermometry in a living cell",
+  "original_title": null,
+  "subtitle": null,
+  "release_type": "article-journal",
+  "release_stage": "published",
+  "release_date": null,
+  "release_year": 2013,
+  "volume": "500",
+  "issue": "7460",
+  "pages": "54-58",
+  "number": null,
+  "version": null,
+  "publisher": "Springer Nature",
+  "language": "en",
+  "license_slug": null,
+  "withdrawn_status": null,
+  "refs": [
+    {
+      "key": "nature12373-b1"
+    },
+    {
+      "key": "nature12373-b2",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1038/nature03509",
+        "volume": "434",
+        "authors": [
+          "Lucchetta E."
+        ]
+      },
+      "locator": "1134",
+      "container_name": "Nature"
+    },
+    {
+      "key": "nature12373-b3",
+      "year": 2010,
+      "extra": {
+        "doi": "10.1016/j.cell.2009.11.006",
+        "volume": "140",
+        "authors": [
+          "Kumar S. V."
+        ]
+      },
+      "locator": "136",
+      "container_name": "Cell"
+    },
+    {
+      "key": "nature12373-b29",
+      "year": 2007,
+      "extra": {
+        "doi": "10.1021/jp073938o",
+        "volume": "111",
+        "authors": [
+          "Wee T.-L."
+        ]
+      },
+      "locator": "9379",
+      "container_name": "J. Phys. Chem. A"
+    },
+    {
+      "key": "nature12373-b30",
+      "year": 2012,
+      "extra": {
+        "doi": "10.1158/0008-5472.can-11-3536",
+        "volume": "72",
+        "authors": [
+          "Tsoli M."
+        ]
+      },
+      "locator": "4372",
+      "container_name": "Cancer Res."
+    }
+  ]
+}

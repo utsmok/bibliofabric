@@ -1,0 +1,203 @@
+{
+  "items": [
+    {
+      "work_id": "b1318714-f71d-4c97-b7e9-f94d4e10ae06",
+      "container_id": "8d1db7a8-e989-4ed9-b483-04eedd5bb099",
+      "extids": [
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "id_type": "doi",
+          "id_value": "10.7936/wujur.9260"
+        }
+      ],
+      "contribs": [
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Ben Cook",
+          "given_name": "Ben",
+          "surname": "Cook",
+          "role": "author",
+          "raw_affiliation": "Electrical & Systems Engineering, WashU",
+          "position": 0,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Sophie Fendler",
+          "given_name": "Sophie",
+          "surname": "Fendler",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 1,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Nathaniel Hayman",
+          "given_name": "Nathaniel",
+          "surname": "Hayman",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 2,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Jack Galloway",
+          "given_name": "Jack",
+          "surname": "Galloway",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 3,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Geoffrey Goffman",
+          "given_name": "Geoffrey",
+          "surname": "Goffman",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 4,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Owen Cromly",
+          "given_name": "Owen",
+          "surname": "Cromly",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 5,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Owen Nieuwenhuizen",
+          "given_name": "Owen",
+          "surname": "Nieuwenhuizen",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 6,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Aavik Wadivkar",
+          "given_name": "Aavik",
+          "surname": "Wadivkar",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 7,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Isabella Shultz",
+          "given_name": "Isabella",
+          "surname": "Shultz",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 8,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Eduardo Teixeira",
+          "given_name": "Eduardo",
+          "surname": "Teixeira",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 9,
+          "extra": null
+        },
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "creator_id": null,
+          "raw_name": "Joe Billips",
+          "given_name": "Joe",
+          "surname": "Billips",
+          "role": "author",
+          "raw_affiliation": "",
+          "position": 10,
+          "extra": null
+        }
+      ],
+      "abstracts": [
+        {
+          "release_id": "01a17584-daf8-744b-9f70-13517169338b",
+          "sha1": "1b950e4737faab5707716efe8123f6c8eef4d478",
+          "content": "Gamma-ray bursts (GRBs) are the most energetic electromagnetic events in the universe, yet their origins and underlying mechanisms remain unclear. High-energy gamma-ray observations have provided significant insights, but optical data capturing the evolution of GRB afterglows is needed to characterize these bursts. The Antarctic Demonstrator for the Advanced Particle-astrophysics Telescope (ADAPT) is a NASA mission led by James Buckley of the Washington University in St. Louis physics department. Using a high-altitude weather balloon over Antarctica, ADAPT is designed to demonstrate a Compton scattering detector for a future space-based gamma-ray and cosmic-ray observer. Planned for a December 2026 flight, ADAPT will provide unprecedented sensitivity and wide field of view, producing localizations and polarization constraints on a few gamma-ray bursts in a matter of seconds. However, has a limited capability to refine GRB localization and cannot provide optical imaging of their afterglows. AIRIS (ADAPT Incidence Resolution; Imaging Subsystem) is a fast-slewing optical telescope mounted on the same platform as ADAPT. AIRIS is designed to refine GRB localization sent by ADAPT and provide optical images of their afterglows. AIRIS will respond to GRB triggers identified by ADAPT, slewing up to 30 degrees per second to capture GRB afterglows. Due to the combination of ADAPT’s rapid computing pipeline, the location of AIRIS on the same platform as ADAPT, and AIRIS’ rapidly slewing mount, AIRIS is quickly able to observe the optical afterglows of GRBs. Furthermore, AIRIS’ near-space vantage point, low-noise SONY CMOS sensor, and large aperture 200mm f/1.8 lens, enables the observation of very faint signals. Through burst localization and time evolution tracking, AIRIS enables observations essential for studying GRBs’ development. The data AIRIS gathers will feed into NASA's General Coordinates Network, guiding telescopes worldwide to observe GRB afterglows, contributing to multi-messenger astronomy.",
+          "language": "",
+          "mimetype": "text/plain"
+        }
+      ],
+      "citations": [],
+      "id": "01a17584-daf8-744b-9f70-13517169338b",
+      "created": "2026-10-26T00:03:24.261Z",
+      "updated": "2026-10-26T00:03:24.261Z",
+      "extra": {
+        "datacite": {
+          "license": [
+            {
+              "rightsUri": "https://creativecommons.org/licenses/by/4.0"
+            }
+          ],
+          "subjects": [
+            {
+              "subject": "Gamma-Ray Astronomy"
+            },
+            {
+              "subject": "Multi-Messenger Astronomy"
+            },
+            {
+              "subject": "Optics"
+            },
+            {
+              "subject": "Real-Time Image Processing"
+            },
+            {
+              "subject": "High-Altitude Balloon"
+            },
+            {
+              "subject": "Design Team"
+            }
+          ],
+          "resourceTypeGeneral": "JournalArticle"
+        },
+        "release_month": 4
+      },
+      "source": "daily-20260922-01a0ce23-datacite",
+      "hidden_reason": null,
+      "hidden_when": null,
+      "title": "AIRIS: Pushing the Boundaries of GRB Optical Afterglow Observation",
+      "original_title": null,
+      "subtitle": null,
+      "release_type": "article-journal",
+      "release_stage": "published",
+      "release_date": "2025-04-29",
+      "release_year": 2025,
+      "volume": "1",
+      "issue": "1",
+      "pages": null,
+      "number": null,
+      "version": null,
+      "publisher": "WashU Libraries",
+      "language": null,
+      "license_slug": "CC-BY",
+      "withdrawn_status": null,
+      "refs": []
+    }
+  ],
+  "count": 6
+}

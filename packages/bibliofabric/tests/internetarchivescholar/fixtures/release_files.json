@@ -1,0 +1,160 @@
+{
+  "items": [
+    {
+      "releases": [
+        {
+          "work_id": "1d098d53-3569-444e-ab73-830938bd1cb1",
+          "container_id": "96cccfeb-fc61-49e2-8a5f-26d332460b8a",
+          "extids": [
+            {
+              "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+              "id_type": "doi",
+              "id_value": "10.1371/journal.pone.0000308"
+            },
+            {
+              "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+              "id_type": "pmid",
+              "id_value": "17375194"
+            },
+            {
+              "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+              "id_type": "pmcid",
+              "id_value": "PMC1817752"
+            },
+            {
+              "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+              "id_type": "wikidata_qid",
+              "id_value": "Q27826357"
+            },
+            {
+              "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+              "id_type": "core_id",
+              "id_value": "89705023"
+            }
+          ],
+          "contribs": [
+            {
+              "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+              "creator_id": null,
+              "raw_name": "Heather A. Piwowar",
+              "given_name": null,
+              "surname": null,
+              "role": "author",
+              "raw_affiliation": null,
+              "position": 0,
+              "extra": {
+                "seq": "first"
+              }
+            },
+            {
+              "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+              "creator_id": null,
+              "raw_name": "Roger S. Day",
+              "given_name": null,
+              "surname": null,
+              "role": "author",
+              "raw_affiliation": null,
+              "position": 1,
+              "extra": null
+            }
+          ],
+          "abstracts": [],
+          "citations": [],
+          "id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+          "created": "2025-05-23T17:30:19.120Z",
+          "updated": "2025-05-23T17:30:19.120Z",
+          "extra": {
+            "crossref": {
+              "type": "journal-article",
+              "license": [
+                {
+                  "URL": "http://creativecommons.org/licenses/by/4.0/",
+                  "start": "2007-03-21T00:00:00Z",
+                  "delay-in-days": 0,
+                  "content-version": "unspecified"
+                }
+              ]
+            }
+          },
+          "source": "legacy_import",
+          "hidden_reason": null,
+          "hidden_when": null,
+          "title": "Sharing Detailed Research Data Is Associated with Increased Citation Rate",
+          "original_title": null,
+          "subtitle": null,
+          "release_type": "article-journal",
+          "release_stage": "published",
+          "release_date": "2007-03-21",
+          "release_year": 2007,
+          "volume": null,
+          "issue": null,
+          "pages": "e308",
+          "number": null,
+          "version": null,
+          "publisher": "Public Library of Science (PLoS)",
+          "language": "en",
+          "license_slug": "CC-BY",
+          "withdrawn_status": null,
+          "refs": [
+            {
+              "key": "ref1",
+              "year": 1985,
+              "extra": {
+                "authors": [
+                  "SE Fienberg"
+                ]
+              },
+              "title": "Sharing research data.",
+              "locator": "viii, 225 p"
+            },
+            {
+              "key": "ref2",
+              "year": 1987,
+              "extra": {
+                "volume": "15"
+              },
+              "title": "A new system for direct submission of data to the nucleotide sequence data banks.",
+              "locator": "front matter",
+              "container_name": "Nucleic Acids Research"
+            }
+          ]
+        }
+      ],
+      "urls": [
+        {
+          "file_id": "20995619-0374-40fe-8da5-d01b353a2093",
+          "rel": "web",
+          "url": "http://precedings.nature.com/documents/361/version/1/files/npre2007361-1.pdf"
+        },
+        {
+          "file_id": "20995619-0374-40fe-8da5-d01b353a2093",
+          "rel": "web",
+          "url": "https://core.ac.uk/download/pdf/287418.pdf"
+        },
+        {
+          "file_id": "20995619-0374-40fe-8da5-d01b353a2093",
+          "rel": "webarchive",
+          "url": "https://web.archive.org/web/20170812195731/http://precedings.nature.com/documents/361/version/1/files/npre2007361-1.pdf"
+        },
+        {
+          "file_id": "20995619-0374-40fe-8da5-d01b353a2093",
+          "rel": "webarchive",
+          "url": "https://web.archive.org/web/20171118103704/https://core.ac.uk/download/pdf/287418.pdf"
+        }
+      ],
+      "id": "20995619-0374-40fe-8da5-d01b353a2093",
+      "created": "2025-05-29T03:55:14.013Z",
+      "updated": "2025-05-29T03:55:14.013Z",
+      "extra": {},
+      "source": "legacy_import",
+      "hidden_reason": null,
+      "hidden_when": null,
+      "size_bytes": 374166,
+      "sha1": "e93d035dc12252576b9e23a1e72b5f7cf465a5ed",
+      "sha256": "7bd3d806f06b02d32fbe205736c469ea86b51928122ab1ec4433711eb927c32d",
+      "md5": "b93af6ec5c24fc6a9aa29c0ad8df56ea",
+      "mimetype": "application/pdf"
+    }
+  ],
+  "count": 3
+}

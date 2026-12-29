@@ -1,0 +1,79 @@
+{
+  "releases": [
+    {
+      "work_id": "d1af1f60-f3c3-4539-8633-7d9cfcf5da58",
+      "container_id": null,
+      "extids": [
+        {
+          "release_id": "7386af09-f387-4603-ae07-9b29bf15e49d",
+          "id_type": "doi",
+          "id_value": "10.7939/r3xk85241"
+        }
+      ],
+      "contribs": [
+        {
+          "release_id": "7386af09-f387-4603-ae07-9b29bf15e49d",
+          "creator_id": null,
+          "raw_name": "Jon Ingvar Johansson",
+          "given_name": "Jon Ingvar",
+          "surname": "Johansson",
+          "role": "author",
+          "raw_affiliation": null,
+          "position": 0,
+          "extra": null
+        }
+      ],
+      "abstracts": [],
+      "citations": [],
+      "id": "7386af09-f387-4603-ae07-9b29bf15e49d",
+      "created": "2025-05-23T17:30:19.120Z",
+      "updated": "2025-05-23T17:30:19.120Z",
+      "extra": {
+        "datacite": {
+          "resourceType": "Thesis",
+          "metadataVersion": 1,
+          "resourceTypeGeneral": "Text"
+        }
+      },
+      "source": "legacy_import",
+      "hidden_reason": null,
+      "hidden_when": null,
+      "title": "Relativistic treatment of pion photorpduction on nuclei",
+      "original_title": null,
+      "subtitle": null,
+      "release_type": "article-journal",
+      "release_stage": "published",
+      "release_date": null,
+      "release_year": 1993,
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "number": null,
+      "version": null,
+      "publisher": "University of Alberta Libraries",
+      "language": null,
+      "license_slug": null,
+      "withdrawn_status": null,
+      "refs": null
+    }
+  ],
+  "urls": [
+    {
+      "file_id": "01a2bf80-de76-7a86-80cf-923e378eb84b",
+      "rel": "wayback",
+      "url": "https://web.archive.org/web/20261229015324id_/https://ualberta.scholaris.ca/server/api/core/bitstreams/ebeefb28-b06b-4ad9-b2a2-51ece658a80e/content"
+    }
+  ],
+  "id": "01a2bf80-de76-7a86-80cf-923e378eb84b",
+  "created": "2026-12-29T01:53:44.432Z",
+  "updated": "2026-12-29T01:53:44.432Z",
+  "extra": null,
+  "source": "daily-20261127-dda1f33a-datacite",
+  "hidden_reason": null,
+  "hidden_when": null,
+  "size_bytes": 7020851,
+  "sha1": "e534be518caa2bc17cd5d4c068a8600e69f306c5",
+  "sha256": "820750ff5a72f07843f3fdddebe068857ef7806c5b3bc9edef4563ae1e2eb801",
+  "md5": "d73aa066d6035c5c3b55fea559e991c0",
+  "mimetype": "application/pdf"
+}

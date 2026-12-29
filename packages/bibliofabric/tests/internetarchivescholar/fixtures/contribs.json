@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "creator_id": null,
+      "raw_name": "Heather A. Piwowar",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 0,
+      "extra": {
+        "seq": "first"
+      }
+    },
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "creator_id": null,
+      "raw_name": "Roger S. Day",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 1,
+      "extra": null
+    },
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "creator_id": null,
+      "raw_name": "Douglas B. Fridsma",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 2,
+      "extra": null
+    }
+  ],
+  "count": 4
+}

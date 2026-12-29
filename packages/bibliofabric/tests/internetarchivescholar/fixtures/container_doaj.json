@@ -1,0 +1,25 @@
+{
+  "id": "01a2bb49-dfc6-7410-a095-29610f71336e",
+  "created": "2026-12-28T06:15:11.408Z",
+  "updated": "2026-12-28T06:15:11.408Z",
+  "extra": {
+    "doaj": {
+      "id": "9bb6485097254a2fb8206693502540b0",
+      "added_on": "2026-11-27T08:28:10Z"
+    },
+    "urls": [
+      "https://www.sciltp.com/journals/ijgtp"
+    ],
+    "country_name": "Australia"
+  },
+  "source": "doaj-journals-20261228-01a2bb3b",
+  "hidden_reason": null,
+  "hidden_when": null,
+  "name": "International Journal of Gravitation and Theoretical Physics",
+  "container_type": "journal",
+  "publisher": "Scilight Press Pty Ltd",
+  "issnl": "3083-5313",
+  "issne": "3083-5313",
+  "issnp": null,
+  "wikidata_qid": null
+}

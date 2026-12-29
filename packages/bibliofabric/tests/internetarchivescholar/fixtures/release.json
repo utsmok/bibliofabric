@@ -1,0 +1,608 @@
+{
+  "work_id": "1d098d53-3569-444e-ab73-830938bd1cb1",
+  "container_id": "96cccfeb-fc61-49e2-8a5f-26d332460b8a",
+  "extids": [
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "id_type": "doi",
+      "id_value": "10.1371/journal.pone.0000308"
+    },
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "id_type": "pmid",
+      "id_value": "17375194"
+    },
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "id_type": "pmcid",
+      "id_value": "PMC1817752"
+    },
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "id_type": "wikidata_qid",
+      "id_value": "Q27826357"
+    },
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "id_type": "core_id",
+      "id_value": "89705023"
+    }
+  ],
+  "contribs": [
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "creator_id": null,
+      "raw_name": "Heather A. Piwowar",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 0,
+      "extra": {
+        "seq": "first"
+      }
+    },
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "creator_id": null,
+      "raw_name": "Roger S. Day",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 1,
+      "extra": null
+    },
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "creator_id": null,
+      "raw_name": "Douglas B. Fridsma",
+      "given_name": null,
+      "surname": null,
+      "role": "author",
+      "raw_affiliation": null,
+      "position": 2,
+      "extra": null
+    },
+    {
+      "release_id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+      "creator_id": null,
+      "raw_name": "John Ioannidis",
+      "given_name": null,
+      "surname": null,
+      "role": "editor",
+      "raw_affiliation": null,
+      "position": null,
+      "extra": {
+        "seq": "first"
+      }
+    }
+  ],
+  "abstracts": [],
+  "citations": [],
+  "id": "b4a24c1e-f109-481a-b2cc-ea3e4c04b6ae",
+  "created": "2025-05-23T17:30:19.120Z",
+  "updated": "2025-05-23T17:30:19.120Z",
+  "extra": {
+    "crossref": {
+      "type": "journal-article",
+      "license": [
+        {
+          "URL": "http://creativecommons.org/licenses/by/4.0/",
+          "start": "2007-03-21T00:00:00Z",
+          "delay-in-days": 0,
+          "content-version": "unspecified"
+        }
+      ]
+    }
+  },
+  "source": "legacy_import",
+  "hidden_reason": null,
+  "hidden_when": null,
+  "title": "Sharing Detailed Research Data Is Associated with Increased Citation Rate",
+  "original_title": null,
+  "subtitle": null,
+  "release_type": "article-journal",
+  "release_stage": "published",
+  "release_date": "2007-03-21",
+  "release_year": 2007,
+  "volume": null,
+  "issue": null,
+  "pages": "e308",
+  "number": null,
+  "version": null,
+  "publisher": "Public Library of Science (PLoS)",
+  "language": "en",
+  "license_slug": "CC-BY",
+  "withdrawn_status": null,
+  "refs": [
+    {
+      "key": "ref1",
+      "year": 1985,
+      "extra": {
+        "authors": [
+          "SE Fienberg"
+        ]
+      },
+      "title": "Sharing research data.",
+      "locator": "viii, 225 p"
+    },
+    {
+      "key": "ref2",
+      "year": 1987,
+      "extra": {
+        "volume": "15"
+      },
+      "title": "A new system for direct submission of data to the nucleotide sequence data banks.",
+      "locator": "front matter",
+      "container_name": "Nucleic Acids Research"
+    },
+    {
+      "key": "ref3",
+      "year": 1995,
+      "extra": {
+        "doi": "10.1177/1075547095016004003",
+        "volume": "16",
+        "authors": [
+          "KW McCain"
+        ]
+      },
+      "title": "Mandating Sharing: Journal Policies in the Natural Sciences.",
+      "locator": "403",
+      "container_name": "Science Communication"
+    },
+    {
+      "key": "ref4",
+      "year": 2003,
+      "extra": {
+        "doi": "10.1038/ni0203-93"
+      },
+      "title": "Microarray policy.",
+      "locator": "93",
+      "container_name": "Nat Immunol"
+    },
+    {
+      "key": "ref5",
+      "year": 1997,
+      "extra": {
+        "doi": "10.1136/bmj.314.7079.497",
+        "volume": "314",
+        "authors": [
+          "PO Seglen"
+        ]
+      },
+      "title": "Why the impact factor of journals should not be used for evaluating research.",
+      "locator": "498",
+      "container_name": "Bmj"
+    },
+    {
+      "key": "ref6",
+      "year": 1986,
+      "extra": {
+        "doi": "10.2307/145797",
+        "volume": "21",
+        "authors": [
+          "AM Diamond Jr."
+        ]
+      },
+      "title": "What is a Citation Worth?",
+      "locator": "200",
+      "container_name": "The Journal of Human Resources"
+    },
+    {
+      "key": "ref7",
+      "year": 2003,
+      "extra": {
+        "doi": "10.1016/s0140-6736(03)14686-7",
+        "volume": "362",
+        "authors": [
+          "EE Ntzani"
+        ]
+      },
+      "title": "Predictive ability of DNA microarrays for cancer outcomes and correlates: an empirical assessment.",
+      "locator": "1439",
+      "container_name": "Lancet"
+    },
+    {
+      "key": "ref8",
+      "year": 2001,
+      "extra": {
+        "doi": "10.1093/nar/29.1.152",
+        "volume": "29",
+        "authors": [
+          "G Sherlock"
+        ]
+      },
+      "title": "The Stanford Microarray Database.",
+      "locator": "152",
+      "container_name": "Nucleic Acids Res"
+    },
+    {
+      "key": "ref9",
+      "year": 2002,
+      "extra": {
+        "doi": "10.1093/nar/30.1.207",
+        "volume": "30",
+        "authors": [
+          "R Edgar"
+        ]
+      },
+      "title": "Gene Expression Omnibus: NCBI gene expression and hybridization array data repository.",
+      "locator": "207",
+      "container_name": "Nucleic Acids Res"
+    },
+    {
+      "key": "ref10",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1093/nar/gki056",
+        "volume": "33",
+        "authors": [
+          "H Parkinson"
+        ]
+      },
+      "title": "ArrayExpress–a public repository for microarray gene expression data at the EBI.",
+      "locator": "D553",
+      "container_name": "Nucleic Acids Res"
+    },
+    {
+      "key": "ref11",
+      "year": 2000,
+      "extra": {
+        "doi": "10.1038/35001676",
+        "volume": "403",
+        "authors": [
+          "A Brazma"
+        ]
+      },
+      "title": "One-stop shop for microarray data.",
+      "locator": "699",
+      "container_name": "Nature"
+    },
+    {
+      "key": "ref12",
+      "year": 2004,
+      "extra": {
+        "doi": "10.5860/crl.65.5.372",
+        "volume": "65",
+        "authors": [
+          "K Antelman"
+        ]
+      },
+      "title": "Do Open Access Articles Have a Greater Research Impact?",
+      "locator": "372",
+      "container_name": "College and Research Libraries"
+    },
+    {
+      "key": "ref13",
+      "year": 2004,
+      "extra": {
+        "doi": "10.1087/095315104323159649",
+        "volume": "17",
+        "authors": [
+          "A Swan"
+        ]
+      },
+      "title": "Authors and open access publishing.",
+      "locator": "219",
+      "container_name": "Learned Publishing"
+    },
+    {
+      "key": "ref14",
+      "year": 2006,
+      "extra": {
+        "doi": "10.1371/journal.pbio.0040157",
+        "authors": [
+          "G Eysenbach"
+        ]
+      },
+      "title": "Citation advantage of open access articles.",
+      "locator": "e157",
+      "container_name": "PLoS Biol"
+    },
+    {
+      "key": "ref15",
+      "year": 2000,
+      "extra": {
+        "doi": "10.1002/(sici)1097-4571(2000)51:7<635::aid-asi6>3.0.co;2-h",
+        "volume": "51",
+        "authors": [
+          "DO Case"
+        ]
+      },
+      "title": "How can we investigate citation behavior? A study of reasons for citing literature in communication.",
+      "locator": "635",
+      "container_name": "Journal of the American Society for Information Science"
+    },
+    {
+      "key": "ref16",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1152/physiolgenomics.00264.2004",
+        "volume": "20",
+        "authors": [
+          "B Ventura"
+        ]
+      },
+      "title": "Mandatory submission of microarray data to public repositories: how is it working?",
+      "locator": "153",
+      "container_name": "Physiol Genomics"
+    },
+    {
+      "key": "ref17",
+      "year": 2004,
+      "extra": {
+        "doi": "10.1104/pp.104.043083",
+        "volume": "135",
+        "authors": [
+          "A Theologis"
+        ]
+      },
+      "title": "To give or not to give? That is the question.",
+      "container_name": "Plant Physiol"
+    },
+    {
+      "key": "ref18",
+      "year": 2003,
+      "extra": {
+        "authors": [
+          "T Cech"
+        ]
+      },
+      "title": "Sharing Publication-Related Data and Materials: Responsibilities of Authorship in the Life Sciences."
+    },
+    {
+      "key": "ref19",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1093/jnci/dji445",
+        "volume": "97",
+        "authors": [
+          "S Popat"
+        ]
+      },
+      "title": "Re: Reporting recommendations for tumor marker prognostic studies (REMARK).",
+      "locator": "1855",
+      "container_name": "J Natl Cancer Inst"
+    },
+    {
+      "key": "ref20",
+      "year": 2004,
+      "extra": {
+        "doi": "10.1038/nbt0904-1179",
+        "volume": "22",
+        "authors": [
+          "CA Ball"
+        ]
+      },
+      "title": "Funding high-throughput data sharing.",
+      "locator": "1179",
+      "container_name": "Nat Biotechnol"
+    },
+    {
+      "key": "ref21",
+      "year": 2003,
+      "extra": {
+        "doi": "10.1038/sj.bjc.6600886",
+        "volume": "88",
+        "authors": [
+          "RD Riley"
+        ]
+      },
+      "title": "Reporting of prognostic markers: current problems and development of guidelines for evidence-based practice in the future.",
+      "locator": "1191",
+      "container_name": "Br J Cancer"
+    },
+    {
+      "key": "ref22",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1093/jnci/dji184",
+        "volume": "97",
+        "authors": [
+          "PA Kyzas"
+        ]
+      },
+      "title": "Selective reporting biases in cancer prognostic factor studies.",
+      "locator": "1043",
+      "container_name": "J Natl Cancer Inst"
+    },
+    {
+      "key": "ref23",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1038/438738a",
+        "volume": "438",
+        "authors": [
+          "C Santos"
+        ]
+      },
+      "title": "Supplementary data need to be kept in public repositories.",
+      "locator": "738",
+      "container_name": "Nature"
+    },
+    {
+      "key": "ref24",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1096/fj.05-4784lsf",
+        "volume": "19",
+        "authors": [
+          "E Evangelou"
+        ]
+      },
+      "title": "Unavailability of online supplementary scientific information from articles published in major journals.",
+      "locator": "1943",
+      "container_name": "Faseb J"
+    },
+    {
+      "key": "ref25",
+      "year": 2004,
+      "extra": {
+        "doi": "10.1038/429496a",
+        "volume": "429",
+        "authors": [
+          "E Check"
+        ]
+      },
+      "title": "Proteomics and cancer: Running before we can walk?",
+      "locator": "496",
+      "container_name": "Nature"
+    },
+    {
+      "key": "ref26",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1093/jnci/dji053",
+        "volume": "97",
+        "authors": [
+          "LA Liotta"
+        ]
+      },
+      "title": "Importance of communication between producers and consumers of publicly available experimental data.",
+      "locator": "310",
+      "container_name": "J Natl Cancer Inst"
+    },
+    {
+      "key": "ref27",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1093/nar/gki006",
+        "volume": "33",
+        "authors": [
+          "CA Ball"
+        ]
+      },
+      "title": "The Stanford Microarray Database accommodates additional microarray platforms and data formats.",
+      "locator": "D580",
+      "container_name": "Nucleic Acids Res"
+    },
+    {
+      "key": "ref28",
+      "year": 2003,
+      "extra": {
+        "doi": "10.1016/j.crvi.2003.09.034",
+        "volume": "326",
+        "authors": [
+          "K Ikeo"
+        ]
+      },
+      "title": "CIBEX: center for information biology gene expression database.",
+      "locator": "1079",
+      "container_name": "C R Biol"
+    },
+    {
+      "key": "ref29",
+      "year": 2001,
+      "extra": {
+        "doi": "10.1038/ng1201-365",
+        "volume": "29",
+        "authors": [
+          "A Brazma"
+        ]
+      },
+      "title": "Minimum information about a microarray experiment (MIAME)-toward standards for microarray data.",
+      "locator": "365",
+      "container_name": "Nat Genet"
+    },
+    {
+      "key": "ref30",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1093/jnci/dji237",
+        "volume": "97",
+        "authors": [
+          "LM McShane"
+        ]
+      },
+      "title": "Reporting recommendations for tumor marker prognostic studies (REMARK).",
+      "locator": "1180",
+      "container_name": "J Natl Cancer Inst"
+    },
+    {
+      "key": "ref31",
+      "year": 2002,
+      "extra": {
+        "doi": "10.1186/gb-2002-3-9-research0046",
+        "authors": [
+          "PT Spellman"
+        ]
+      },
+      "title": "Design and implementation of microarray gene expression markup language (MAGE-ML).",
+      "locator": "RESEARCH0046",
+      "container_name": "Genome Biol"
+    },
+    {
+      "key": "ref32",
+      "year": 2004,
+      "extra": {
+        "doi": "10.1309/e6k33gbpe5c27fyu",
+        "volume": "121",
+        "authors": [
+          "D Gupta"
+        ]
+      },
+      "title": "Evaluation of a deidentification (De-Id) software engine to share pathology reports and clinical documents for research.",
+      "locator": "176",
+      "container_name": "Am J Clin Pathol"
+    },
+    {
+      "key": "ref33",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1126/science.1112120",
+        "volume": "308",
+        "authors": [
+          "KH Buetow"
+        ]
+      },
+      "title": "Cyberinfrastructure: empowering a \"third way\" in biomedical research.",
+      "locator": "821",
+      "container_name": "Science"
+    },
+    {
+      "key": "ref34",
+      "year": 2004,
+      "extra": {
+        "doi": "10.1016/s1476-5586(04)80047-2",
+        "authors": [
+          "DR Rhodes"
+        ]
+      },
+      "title": "ONCOMINE: a cancer microarray database and integrated data-mining platform.",
+      "container_name": "Neoplasia"
+    },
+    {
+      "key": "ref35",
+      "year": 2004,
+      "extra": {
+        "doi": "10.1186/1471-2288-4-14",
+        "authors": [
+          "AR Weale"
+        ]
+      },
+      "title": "The level of non-citation of articles within a journal as a measure of quality: a comparison to the impact factor.",
+      "locator": "14",
+      "container_name": "BMC Med Res Methodol"
+    },
+    {
+      "key": "ref36",
+      "year": 2005,
+      "extra": {
+        "doi": "10.1001/jama.293.19.2362",
+        "volume": "293",
+        "authors": [
+          "NA Patsopoulos"
+        ]
+      },
+      "title": "Relative citation impact of various study designs in the health sciences.",
+      "locator": "2362",
+      "container_name": "Jama"
+    },
+    {
+      "key": "ref37",
+      "year": 2004,
+      "title": "R: A language and environment for statistical computing."
+    }
+  ]
+}

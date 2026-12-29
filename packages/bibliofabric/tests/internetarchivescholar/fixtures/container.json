@@ -1,0 +1,51 @@
+{
+  "id": "96cccfeb-fc61-49e2-8a5f-26d332460b8a",
+  "created": "2025-05-23T16:54:02.330Z",
+  "updated": "2026-11-23T23:14:18.154Z",
+  "extra": {
+    "ezb": {
+      "oa": true,
+      "ids": [
+        87015
+      ],
+      "zdb_ids": [
+        "2267670-3"
+      ],
+      "first_year": 2006,
+      "price_type": "free"
+    },
+    "doaj": {
+      "seal": true,
+      "as_of": "2022-07-06",
+      "archive": [
+        "LOCKSS",
+        "PMC"
+      ],
+      "default_license": "CC-BY"
+    },
+    "urls": [
+      "https://journals.plos.org/plosone/",
+      "http://www.plosone.org/"
+    ],
+    "abbrev": "PLoS ONE",
+    "country": "us",
+    "languages": [
+      "en"
+    ],
+    "sherpa_romeo": {
+      "color": "green"
+    },
+    "publisher_type": "oa",
+    "default_license": "CC-BY"
+  },
+  "source": "legacy_import",
+  "hidden_reason": null,
+  "hidden_when": null,
+  "name": "PLoS ONE",
+  "container_type": null,
+  "publisher": "Public Library of Science",
+  "issnl": "1932-6203",
+  "issne": "1932-6203",
+  "issnp": null,
+  "wikidata_qid": "Q564954"
+}
