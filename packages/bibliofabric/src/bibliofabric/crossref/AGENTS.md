@@ -2,7 +2,7 @@
 
 ## What it is
 
-The Crossref client (`bibliofabric.crossref`) is a Python client library for the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), shipping an async client (`CrossrefClient`) and a generated sync twin (`CrossrefSyncClient`). It covers the works, journals, funders, members, types, prefixes, and licenses endpoints, the beta Data Citations API, and the retraction helpers on `Work`, with typed Pydantic models. It sits on the shared bibliofabric core, which owns HTTP, retries, per-class pacing, paging, and the generic `Resource` / `SyncResource`.
+The Crossref client (`bibliofabric.crossref`) is a Python client library for the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), shipping an async client (`CrossrefClient`) and a generated sync twin (`CrossrefSyncClient`). It covers the works, journals, funders, members, types, prefixes, and licenses endpoints, the beta Data Citations API, and the retraction and full-text-link helpers on `Work`, with typed Pydantic models. It sits on the shared bibliofabric core, which owns HTTP, retries, per-class pacing, paging, and the generic `Resource` / `SyncResource`.
 
 ## Architecture
 
@@ -17,7 +17,8 @@ CrossrefClient (_async/client.py, extends bibliofabric.BaseApiClient)
  ├─ CrossrefUnwrapper (unwrapper.py): message / message.items / total-results / next-cursor
  └─ cached_property resources (_async/*.py + generated _sync/*.py), all on CrossrefResource (_async/dialect.py):
      ├─ WorksResource           /works: full list/search/iterate/count/facets/sample/batch
-     │    plus get, exists, agency, latest_version(update_types=...), retractions & is_retracted on Work
+     │    plus get, exists, agency, latest_version(update_types=...), retractions & is_retracted on Work,
+     │    and the link helpers tdm_links, elsevier_pii, preprint_dois on Work (ported from fetchpdf)
      ├─ Scoped works            /{parent}/{id}/works via WorksResource(parent, path=...), cached by
      │    (parent path, id, include_descendants); get/exists/agency/latest_version raise ConfigurationError
      │    (journals/members/types/prefixes call parent.works(id); funders adds FunderWorksResource with

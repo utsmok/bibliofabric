@@ -89,7 +89,7 @@ The output is the same as the async script's.
 
 | Attribute | Returns | Common methods | Extra helpers |
 |---|---|---|---|
-| `client.works` | `Work` | `get`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get` | `exists`, `agency`, `latest_version`, `batch_get_by_doi`, `facets`, `sample`; `Work.retractions`, `Work.is_retracted` |
+| `client.works` | `Work` | `get`, `search`, `iterate`, `collect`, `first`, `count`, `batch_get` | `exists`, `agency`, `latest_version`, `batch_get_by_doi`, `facets`, `sample`; `Work.retractions`, `Work.is_retracted`, `Work.tdm_links`, `Work.elsevier_pii`, `Work.preprint_dois` |
 | `client.journals` | `Journal` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `dois_by_year`, `works(issn)` |
 | `client.funders` | `Funder` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `descendants`, `works(funder_id, include_descendants=)` |
 | `client.members` | `Member` | `get`, `exists`, `search`, `iterate`, `collect`, `first`, `count` | `works(id)` |

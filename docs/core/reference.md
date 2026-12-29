@@ -16,6 +16,7 @@ Generated from the source with mkdocstrings.
         - discovery
         - recommendations
         - request
+        - last_rate_limit_headers
 
 The sync twin `CoreSyncClient` mirrors the client method for method and
 exports from the same module: `from bibliofabric.core import CoreSyncClient`.

@@ -1,8 +1,20 @@
-"""Pydantic models for the Work entity and its nested types."""
+"""Pydantic models for the Work entity and its nested types.
 
+``Work.tdm_links``, ``Work.elsevier_pii``, and ``Work.preprint_dois`` follow
+the link selection and the related-DOI walk of fetchpdf's Crossref
+text-and-data-mining source.
+
+Ported from fetchpdf fetchpdf/retrieval/sources/crossref_tdm.py (MIT License, Copyright 2026 Dan Elton).
+Ported from fetchpdf fetchpdf/fetchpdf.py (MIT License, Copyright 2026 Dan Elton).
+"""
+
+import re
 from typing import Any
+from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, Field
+
+from bibliofabric.ids import is_doi, normalize_doi
 
 from .base import (
     Assertion,
@@ -29,6 +41,16 @@ from .base import (
     StandardsBody,
     UpdateTo,
 )
+
+#: Host of Elsevier's Article Retrieval API, which an Elsevier link names.
+ELSEVIER_HOST = "api.elsevier.com"
+
+#: Elsevier puts the PII inline in its links:
+#: ``https://api.elsevier.com/content/article/PII:S0895435621000408?httpAccept=text/xml``.
+_PII = re.compile(r"PII:([A-Z0-9]+)", re.IGNORECASE)
+
+#: Relation types that name a preprint: the work has one, or the work is one.
+_PREPRINT_RELATIONS = ("has-preprint", "is-preprint-of")
 
 
 def _update_type(entry: UpdateTo) -> str:
@@ -202,3 +224,63 @@ class Work(EntityModel):
         if not reinstatements:
             return True
         return max(_update_order(entry) for entry in retractions) > max(reinstatements)
+
+    @property
+    def tdm_links(self) -> list[Link]:
+        """The ``link`` entries that carry full text, version of record first.
+
+        Only links with ``intended-application="text-mining"`` carry full
+        text. Links marked ``similarity-checking`` feed plagiarism checks
+        and usually point at a landing page, so they are left out. Links
+        with ``content-version="vor"`` come before accepted manuscripts,
+        and links that tie keep the order of the record.
+        """
+        return sorted(
+            (
+                link
+                for link in self.link
+                if (link.intended_application or "").lower() == "text-mining"
+            ),
+            key=lambda link: link.content_version != "vor",
+        )
+
+    @property
+    def elsevier_pii(self) -> str | None:
+        """The PII of an Elsevier article, read from its ``link[].URL``.
+
+        Elsevier names the article inline in its links
+        (``.../content/article/PII:S0895435621000408?httpAccept=text/xml``),
+        so the PII needs no other lookup. Returns ``None`` when no link
+        points at ``api.elsevier.com``.
+        """
+        for link in self.link:
+            url = link.url or ""
+            if urlsplit(url).hostname != ELSEVIER_HOST:
+                continue
+            match = _PII.search(url)
+            if match is not None:
+                return match.group(1)
+        return None
+
+    @property
+    def preprint_dois(self) -> list[str]:
+        """The DOIs of the preprints related to this work, bare and lowercase.
+
+        Reads the ``has-preprint`` relation (the work has a preprint) and
+        ``is-preprint-of`` (the work is a preprint). Ids that are not DOIs
+        and the DOI of this work are left out, and a DOI named twice
+        appears once.
+        """
+        own = normalize_doi(self.doi) if self.doi else None
+        found: list[str] = []
+        for name in _PREPRINT_RELATIONS:
+            for related in (self.relation or {}).get(name) or []:
+                if related.id is None:
+                    continue
+                id_type = (related.id_type or "doi").lower()
+                doi = normalize_doi(related.id)
+                if id_type != "doi" or not is_doi(doi) or doi == own:
+                    continue
+                if doi not in found:
+                    found.append(doi)
+        return found

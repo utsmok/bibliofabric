@@ -7,9 +7,11 @@ title: "CORE upstream quirks"
 Behavior of the CORE API v3 that shapes how the client works, with the
 [published OpenAPI document](https://api.core.ac.uk/swagger/v3.json) and the
 [API documentation](https://api.core.ac.uk/docs/v3) as the references. No
-live check ran while building the client, so every entry here comes from the
+live check ran while building the client, so most entries here come from the
 published document, recorded production payloads indexed by search engines,
-and third-party API reviews; treat the live behavior as unverified.
+and third-party API reviews; treat those as unverified. On 28 December 2026
+one live check ran against the search route, with a key and without one; the
+last two sections record what it showed.
 
 ## Two field spellings are in circulation
 
@@ -72,3 +74,25 @@ quota; it does not change the response schema.
 CORE v3 has no batch retrieval route. The resources disable `batch_get`,
 so a call raises `ConfigurationError` instead of guessing a query-language
 workaround.
+
+## The rate limit is a budget in the response headers
+
+Every response carries three headers. The names were confirmed live on 28 December 2026:
+
+| Header | Meaning | Example |
+|---|---|---|
+| `x-ratelimit-limit` | Requests the current window allows. The value follows the plan: `10` on the checked key and on keyless access, and `500` per day on the plan fetchpdf used. | `10` |
+| `x-ratelimit-remaining` | Requests left in the window. | `9` |
+| `x-ratelimit-retry-after` | When the window resets, as an ISO datetime with a `+0000` offset. On a 429 it lies in the future. | `2026-12-28T23:28:31+0000` |
+
+A 429 means the budget is spent, not that you asked too fast. The refused request already counted, and a keyless 429 answers with an empty `text/html` body. Pacing cannot prevent it, and retrying only spends another request.
+
+The client acts on that. It never retries a 429, so `RateLimitError` raises at once. It copies the headers of the latest response into `client.last_rate_limit_headers`. When a response reports `x-ratelimit-remaining: 0`, the client holds its next request until `x-ratelimit-retry-after`. `CORE_QUOTA_EXCEEDED=raise` turns the hold into `QuotaExhaustedError`, and `CORE_MAX_QUOTA_WAIT` (default 3600 seconds) bounds it, so a reset further away raises the same error instead of a long sleep.
+
+Sources: fetchpdf `fetchpdf.py` (`_core_quota_note_headers` and `try_core_fallback`, which read `x-ratelimit-limit: 500` as a daily budget on its author's plan) and the live check of 28 December 2026.
+
+## A DOI search hit can be a different document
+
+`q=doi:"10.1111/psyp.14329"` returned two records on 28 December 2026: the paper ("Visuospatial attention revamps cortical processing of sound amid audiovisual uncertainty") and a Spanish grant report by the same authors ("Informe final del proyecto: Codificación predictiva en el efecto de fiesta de coctel"). CORE files reports and theses under the DOI of the paper they belong to, and both records carried a `downloadUrl`. fetchpdf met the same pair in September 2026.
+
+Compare the `title` of each hit with the title you expect before you trust its `downloadUrl`. Lowercase both, collapse whitespace, and accept one title containing the other, because a report often carries the paper's title with a subtitle added or removed. Fall back to a similarity ratio of 0.93 for spelling variants. A hit without a title gives you nothing to compare, so check the first page of the downloaded file instead.

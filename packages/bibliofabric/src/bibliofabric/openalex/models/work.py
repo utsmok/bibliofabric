@@ -55,6 +55,24 @@ class ReferenceLine(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class PaidPdfAvailability(BaseModel):
+    """What OpenAlex's content API holds for one work.
+
+    One row of ``WorksResource.paid_pdf_availability``. ``doi`` is the
+    normalized DOI the caller asked for, ``id`` the OpenAlex work id that
+    ``buy_content_pdf`` takes, ``type`` the work type, and ``journal`` the
+    display name of the primary location's source. ``has_content`` is
+    ``has_content.pdf`` of the work record: ``True`` when OpenAlex sells a
+    PDF of the work.
+    """
+
+    id: str | None = None
+    doi: str | None = None
+    type: str | None = None
+    journal: str | None = None
+    has_content: bool | None = None
+
+
 class StudyDesign(BaseEntity):
     """A controlled study-design classification on a work."""
 

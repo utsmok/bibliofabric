@@ -123,6 +123,8 @@ class OpenAlexClient(BaseApiClient):
         )
         logger.debug("%s initialized (keyless=%s).", type(self).__name__, keyless)
         self._keyless = keyless
+        # The resolved key, for the helpers that must name it in a request.
+        self._api_key = key
         self._rate_headers: dict[str, str] = {}
 
     @property

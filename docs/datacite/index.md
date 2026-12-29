@@ -109,7 +109,7 @@ record with `get()`.
 
 | Attribute | Returns | Adds |
 |---|---|---|
-| `client.dois` | `DataCiteDoi` records | `activities(doi)` for provenance |
+| `client.dois` | `DataCiteDoi` records | `activities(doi)` for provenance, `by_related_identifier(doi)` for the records that name a DOI |
 | `client.activities` | global `DataCiteActivity` records | |
 | `client.clients` | `DataCiteClientRecord` repository accounts | `totals()`, `dois(id)`, `activities(id)` |
 | `client.providers` | `DataCiteProvider` members | `totals()`, `dois(id)`, `activities(id)` |

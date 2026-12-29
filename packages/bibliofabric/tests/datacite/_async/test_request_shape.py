@@ -1,5 +1,7 @@
 """Outgoing request shape: bracketed parameter names, headers, paging, filters."""
 
+import logging
+
 import pytest
 
 from bibliofabric import APIError, ConfigurationError, NotFoundError, ValidationError
@@ -25,6 +27,10 @@ DOI = load_fixture("doi.json")
 PAGE = load_fixture("dois_list.json")
 NOT_FOUND = load_fixture("notfound.json")
 CLIENT_PAGE = load_fixture("client.json")
+ARTICLE = "10.1371/journal.pone.0185809"
+RELATED_QUERY = (
+    f'relatedIdentifiers.relatedIdentifier:("{ARTICLE}" OR "https://doi.org/{ARTICLE}")'
+)
 
 
 def last_request(httpx_mock):
@@ -284,6 +290,142 @@ async def test_activities_read_every_page_and_number_the_pages(client, httpx_moc
         "page[number]": "2",
         "page[size]": "1000",
     }
+
+
+def zenodo_records(count: int, start: int = 0) -> list[dict]:
+    return [
+        doi_resource(f"10.5281/zenodo.{number}")
+        for number in range(start, start + count)
+    ]
+
+
+def naming(doi: str, relation: str, article: str = ARTICLE) -> dict:
+    """One record whose ``relatedIdentifiers`` name ``article`` with ``relation``."""
+    return doi_resource(
+        doi,
+        relatedIdentifiers=[{"relatedIdentifier": article, "relationType": relation}],
+    )
+
+
+async def test_by_related_identifier_asks_both_spellings_and_walks_pages(
+    client, httpx_mock
+):
+    first = envelope(zenodo_records(100), total=135)
+    # The second page repeats the last record of the first one.
+    second = envelope(zenodo_records(36, start=99), total=135)
+    httpx_mock.add_response(json=first)
+    httpx_mock.add_response(json=second)
+    records = await client.dois.by_related_identifier(f"https://doi.org/{ARTICLE}")
+    assert [record.doi for record in records] == [
+        f"10.5281/zenodo.{number}" for number in range(135)
+    ]
+    first_request, second_request = httpx_mock.get_requests()
+    assert first_request.url.path == "/dois"
+    assert dict(first_request.url.params) == {
+        "page[size]": "100",
+        "page[number]": "1",
+        "query": RELATED_QUERY,
+    }
+    assert dict(second_request.url.params) == {
+        "page[size]": "100",
+        "page[number]": "2",
+        "query": RELATED_QUERY,
+    }
+
+
+async def test_by_related_identifier_stops_on_a_repeated_page(client, httpx_mock):
+    """A server that ignores ``page[number]`` serves page one forever."""
+    page = envelope(zenodo_records(100), total=100)
+    httpx_mock.add_response(json=page)
+    httpx_mock.add_response(json=page)
+    records = await client.dois.by_related_identifier(ARTICLE)
+    assert len(records) == 100
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_by_related_identifier_reads_the_recorded_answer(client, httpx_mock):
+    httpx_mock.add_response(json=load_fixture("dois_related_query.json"))
+    records = await client.dois.by_related_identifier(ARTICLE)
+    assert [record.doi for record in records] == [
+        "10.5281/zenodo.20305256",
+        "10.5281/zenodo.20126983",
+        "10.6084/m9.figshare.26665810",
+        "10.5281/zenodo.13204225",
+    ]
+    httpx_mock.add_response(json=load_fixture("dois_related_query.json"))
+    citing = await client.dois.by_related_identifier(ARTICLE, relation_types="cites")
+    assert [record.doi for record in citing] == ["10.5281/zenodo.13204225"]
+
+
+async def test_by_related_identifier_keeps_walking_when_a_filter_drops_a_page(
+    client, httpx_mock
+):
+    """A full page that the relation filter drops does not end the walk."""
+    httpx_mock.add_response(json=envelope(zenodo_records(100), total=101))
+    httpx_mock.add_response(
+        json=envelope([naming("10.5281/zenodo.keep", "IsSupplementTo")], total=101)
+    )
+    records = await client.dois.by_related_identifier(
+        ARTICLE, relation_types="IsSupplementTo"
+    )
+    assert [record.doi for record in records] == ["10.5281/zenodo.keep"]
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_by_related_identifier_reads_the_relation_of_the_naming_entry(
+    client, httpx_mock
+):
+    httpx_mock.add_response(
+        json=envelope(
+            [
+                naming(
+                    "10.5281/zenodo.supplement",
+                    "IsSupplementTo",
+                    f"https://doi.org/{ARTICLE}",
+                ),
+                doi_resource(
+                    "10.5281/zenodo.paper",
+                    relatedIdentifiers=[
+                        {"relatedIdentifier": ARTICLE, "relationType": "References"},
+                        {
+                            "relatedIdentifier": "10.5281/zenodo.other",
+                            "relationType": "IsSupplementTo",
+                        },
+                    ],
+                ),
+            ],
+            total=2,
+        )
+    )
+    records = await client.dois.by_related_identifier(
+        ARTICLE, relation_types=["IsPartOf", "IsSupplementTo"]
+    )
+    assert [record.doi for record in records] == ["10.5281/zenodo.supplement"]
+    httpx_mock.add_response(
+        json=envelope([naming("10.5281/zenodo.supplement", "IsSupplementTo")], total=1)
+    )
+    assert await client.dois.by_related_identifier(ARTICLE, relation_types=[]) == []
+
+
+async def test_by_related_identifier_warns_when_max_pages_ends_a_full_walk(
+    client, httpx_mock, caplog
+):
+    httpx_mock.add_response(json=envelope(zenodo_records(100), total=600))
+    with caplog.at_level(logging.WARNING):
+        records = await client.dois.by_related_identifier(ARTICLE, max_pages=1)
+    assert len(records) == 100
+    assert len(httpx_mock.get_requests()) == 1
+    assert "max_pages=1" in caplog.text
+
+
+async def test_by_related_identifier_rejects_bad_arguments_without_request(
+    client, httpx_mock
+):
+    with pytest.raises(ConfigurationError, match="non-empty doi"):
+        await client.dois.by_related_identifier("  ")
+    with pytest.raises(ConfigurationError, match="max_pages"):
+        await client.dois.by_related_identifier(ARTICLE, max_pages=0)
+    assert not httpx_mock.get_requests()
 
 
 async def test_empty_ids_raise_configuration_error(client):

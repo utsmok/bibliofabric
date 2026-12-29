@@ -160,6 +160,29 @@ retraction entries: [('10.1016/0014-5793(94)80593-8', 'retraction-watch')]
 
 The retraction notices themselves are works with `update-to` entries. Search them with the `update_type` filter, as the example above does.
 
+## Read full-text links
+
+Publishers register the full-text files of a work in `link`, each with an `intended-application`, a `content-version`, and a `content-type`. Three `Work` properties turn the list into something you can act on:
+
+```python
+work = await client.works.get("10.1016/j.jclinepi.2021.02.003")
+print(work.elsevier_pii)
+print(work.preprint_dois)
+for link in work.tdm_links:
+    print(link.content_type, link.content_version, link.url)
+```
+
+```text
+S0895435621000408
+['10.31222/osf.io/jb4dx']
+text/xml vor https://api.elsevier.com/content/article/PII:S0895435621000408?httpAccept=text/xml
+text/plain vor https://api.elsevier.com/content/article/PII:S0895435621000408?httpAccept=text/plain
+```
+
+`tdm_links` holds the links whose `intended-application` is `text-mining`, the only ones that carry full text. Links marked `similarity-checking` are landing pages and are left out. The published version of record (`content-version="vor"`) comes before accepted manuscripts. `elsevier_pii` is the PII that an Elsevier link carries inline, or `None`; the Elsevier Article Retrieival API takes it as `PII:{pii}`. `preprint_dois` lists the DOIs under the `has-preprint` and `is-preprint-of` relations, bare and lowercase, so you can try the full text of the preprint when the paper is closed.
+
+Expect HTTP 401 or 403 from a text-mining link on a subscription title. Crossref retired click-through tokens in December 2020, and the publisher alone decides who may download, so read both as "no access". XML answers arrive as `text/xml`; see [full-text links](../upstream-quirks.md#full-text-links).
+
 ## Facets and sample
 
 ```python

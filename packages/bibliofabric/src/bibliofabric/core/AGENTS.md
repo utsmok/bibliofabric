@@ -19,7 +19,7 @@ CoreClient / CoreSyncClient   # _async/client.py -> _sync/client.py
 
 | File(s) | Role |
 |---|---|
-| `_async/client.py` | `CoreClient(BaseApiClient)`. Resolves the key (explicit `api_key=` > `CORE_API_KEY`; `api_key=""` forces keyless), picks `StaticTokenAuth` (`Authorization: Bearer`) or `NoAuth`. Exposes the six resources as cached properties. No custom rate classes or response hooks. |
+| `_async/client.py` | `CoreClient(BaseApiClient)`. Resolves the key (explicit `api_key=` > `CORE_API_KEY`; `api_key=""` forces keyless), picks `StaticTokenAuth` (`Authorization: Bearer`) or `NoAuth`. Exposes the six resources as cached properties. It has one rate class and one response hook: `_on_response` copies the `x-ratelimit-*` headers into `last_rate_limit_headers` and feeds the limiter's quota hold itself (`update_quota("default", remaining, reset_in)`), because the core `quota_headers` hook reads the reset as a number and CORE sends an ISO datetime (`x-ratelimit-retry-after`). `_is_retryable` vetoes 429, since a refused request already counted. Ported from fetchpdf. |
 | `dialect.py` | Constants: `CORE_DIALECT` (`limit` page size, `offset` paging with `max_offset=10_000`, `q` query, no cursor/sort/select), `ENTITY_TYPES`, the works download `accept`/`format` enums. |
 | `_async/dialect.py` | `CoreResource[E]`: `entity_type` per resource, `_search_path` returning `search/{entity}/` (the GET route's trailing slash) and raising `ConfigurationError` for a missing query (CORE has no unfiltered listing), `search_post()` over `POST search/{entity}` with native-typed body, `aggregate()` over `POST search/{entity}/aggregate` returning the raw JSON body (the stats shape is not fixed in the document), and `_validate_children()` for routes that answer another entity's records. `batch_size = 0`: CORE has no batch route. |
 | `_async/{works,outputs,journals,data_providers}.py` | One resource per entity: per-id `stats()`, plus `works.outputs()`/`works.tei()`/`works.download()`, `outputs.history()`/`outputs.raw()`/`outputs.download()`, and `data_providers.stats_history()` (POST body) and `data_providers.outputs()` (scoped GET search with `sort`, default upstream `relevance`). `_async/discovery.py` holds `DiscoveryResource.find()` and `RecommendationsResource.find()` (both POST with document-required bodies). |
@@ -36,8 +36,10 @@ CoreClient / CoreSyncClient   # _async/client.py -> _sync/client.py
   `search/{entityType}` validate against the resource's own model.
 - `filters=` is deliberately absent from search: CORE scopes through the
   query language inside `q` (`title:"..."`, `yearPublished>2018`).
-- The published document is the only source used; no live check ran, so
-  every route is unverified against live responses. See
+- The published document is the source of every route; one live check on
+  2026-12-28 confirmed the search route and the `x-ratelimit-*` headers
+  (`limit`, `remaining`, `retry-after` as an ISO datetime). A DOI search can
+  return a grant report filed under the paper's DOI. See
   `docs/core/upstream-quirks.md`.
 - No sessions, no loguru: stdlib logging throughout.
 

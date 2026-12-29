@@ -65,6 +65,16 @@ A filter on an unknown link-type value still answers HTTP 200 with zero results 
 
 probe: openalex.parent-works-subwork
 
+## The content API is not in the spec
+
+OpenAlex sells PDFs of paywalled works through `content.openalex.org`, which the OpenAPI spec does not describe. The endpoints behave as follows (fetchpdf checked them live on 2026-12-05; the list call again on 2026-12-28):
+
+- `GET /works?filter=doi:a|b|c&select=id,doi,type,has_content,primary_location` answers up to 100 DOIs in one list call and costs the same as any list request. `has_content.pdf` says whether OpenAlex holds a PDF, and `primary_location.source.display_name` names the journal. A DOI that contains `|` or `,` cannot be asked for this way.
+- `GET content.openalex.org/works/{W-id}.pdf?api_key=KEY` is the download. It takes an OpenAlex work id, not a DOI, and reads the key from the query string only. A 4xx or 5xx costs nothing. A 429 whose body says `reason: "daily_budget"` means the key has nothing left to spend that day.
+- `GET /rate-limit?api_key=KEY` is free and reports the price of one download as `endpoint_costs_usd.content`.
+
+`client.works.paid_pdf_availability()` and `client.works.buy_content_pdf()` wrap the two content endpoints; [works](usage/works.md#check-which-dois-openalex-sells-a-pdf-for) shows both.
+
 ## Errors, retries, and rate limits
 
 Every error inherits from `BibliofabricError`, and carries the failed `httpx.Request` and, when available, the `httpx.Response`.
@@ -185,3 +195,29 @@ https://openalex.org/settings/api and set OPENALE...
 ```
 
 The text is trimmed here; the raised exception carries the full sentence with the environment variable name.
+
+## Credit classes of the keyed plans
+
+Since February 2026 a key is required, and `mailto` is ignored: the polite
+pool closed on 2026-02-13. A free key holds 10,000 credits a day, reset at
+00:00 UTC. Requests cost by class. A singleton `GET /works/W...` costs
+nothing and is not limited. A list or filter call costs 1 credit
+($0.0001), a `search=` call costs 10 ($0.001), and a content PDF costs 100
+($0.01). The keyed limit is 30 requests a second (read by the ALMa project
+on 2026-11-29). This client defaults to 10 requests a second and a
+concurrency of 5.
+
+A key travels in the `Authorization: Bearer` header more safely than in the
+`api_key` query parameter, which appears in every logged URL. A batch that
+answers 400 or 414 holds one bad id: split it to find the id. The
+`libguides` work type was removed on 2026-11-07, and an unknown type in a
+filter is an error.
+
+A cursor walk (`iterate()`, `collect()`) ends on an empty page as well as
+on a null `next_cursor`; the paging stops on either. The live API showed
+no empty page before the end on 2026-12-29: five 200-row pages of a
+4,009-work filter all carried rows, and a last page that was full (19 of
+19 rows) already answered `next_cursor: null`, so the walk ended there.
+An empty page with a cursor in the middle was not observed and could not
+be built. A walk that ends early gives no warning, so compare the rows
+collected with `count()` when a harvest looks short.

@@ -1,11 +1,18 @@
-"""Client for the DataCite ``/dois`` endpoint."""
+"""Client for the DataCite ``/dois`` endpoint.
 
+Ported from fetchpdf fetchpdf/retrieval/supplement_graph.py (MIT License, Copyright 2026 Dan Elton).
+"""
+
+import logging
+from collections.abc import Sequence
 from typing import override
+from urllib.parse import unquote
 
 import httpx
 
 from bibliofabric import attached_request, validate_model
-from bibliofabric.exceptions import ValidationError
+from bibliofabric.exceptions import ConfigurationError, ValidationError
+from bibliofabric.ids import normalize_doi
 
 from ..dialect import (
     DATACITE_MAX_NUMBERED_RESULTS,
@@ -15,6 +22,13 @@ from ..dialect import (
 )
 from ..models import DataCiteActivity, DataCiteDoi
 from .resources import DataCiteDoiResource
+
+logger = logging.getLogger(__name__)
+
+#: Records per page, and pages per walk, of
+#: :meth:`DoisResource.by_related_identifier`.
+_RELATED_PAGE_SIZE = 100
+_RELATED_MAX_PAGES = 5
 
 
 def _activity_pages(
@@ -48,6 +62,39 @@ def _activity_pages(
     return min(pages, DATACITE_MAX_NUMBERED_RESULTS // DATACITE_MAX_PAGE_SIZE)
 
 
+def _reverse_query(doi: str) -> str:
+    """Return the query for the records whose ``relatedIdentifiers`` name ``doi``.
+
+    Depositors store the article as a bare DOI or as its ``https://doi.org/``
+    URL (Mendeley Data stores the URL), and a quoted value matches one
+    spelling only, so the query asks for both.
+    """
+    quoted = doi.replace("\\", "\\\\").replace('"', '\\"')
+    return (
+        "relatedIdentifiers.relatedIdentifier:("
+        f'"{quoted}" OR "https://doi.org/{quoted}")'
+    )
+
+
+def _names(
+    record: DataCiteDoi, doi: str, relation_types: frozenset[str] | None
+) -> bool:
+    """Whether one ``relatedIdentifiers`` entry of ``record`` names ``doi``.
+
+    With ``relation_types``, only an entry of one of those relation types
+    counts. The entry may spell the DOI either way.
+    """
+    for entry in record.relatedIdentifiers:
+        if entry.relatedIdentifier is None:
+            continue
+        if normalize_doi(unquote(entry.relatedIdentifier)) != doi:
+            continue
+        relation = (entry.relationType or "").strip().casefold()
+        if relation_types is None or relation in relation_types:
+            return True
+    return False
+
+
 class DoisResource(DataCiteDoiResource[DataCiteDoi]):
     """Client for the ``/dois`` endpoint.
 
@@ -62,6 +109,80 @@ class DoisResource(DataCiteDoiResource[DataCiteDoi]):
     model = DataCiteDoi
     dialect = dialect_with("fields[dois]")
     _sort_options = DATACITE_SORT_OPTIONS
+
+    async def by_related_identifier(
+        self,
+        doi: str,
+        *,
+        max_pages: int = _RELATED_MAX_PAGES,
+        relation_types: str | Sequence[str] | None = None,
+    ) -> list[DataCiteDoi]:
+        """Return the records whose own ``relatedIdentifiers`` name ``doi``.
+
+        An article registered with Crossref has no DataCite record to read
+        relations from, so its datasets, software, and supplementary files
+        are found from their side: each deposit names the article in its
+        ``relatedIdentifiers``, as a bare DOI or as its ``https://doi.org/``
+        URL. The search matches one spelling of a quoted value, so the
+        query asks for both. One article can appear in many deposits, and
+        one deposit can name many articles.
+
+        The method reads numbered pages of 100 records, at most
+        ``max_pages`` of them, and stops earlier at the first page that is
+        short or that repeats records already seen. It returns one record
+        per DOI, in the order of the answers, and logs a warning when
+        ``max_pages`` ends a walk that the index reports as longer.
+        ``relation_types`` keeps only the records that name ``doi`` with
+        one of those relation types, compared without case; a single string
+        counts as one type and an empty sequence keeps nothing. A search
+        hit alone does not prove that a deposit belongs to the article,
+        because a deposit can cite many articles.
+
+        ``doi`` accepts a bare DOI, a ``doi:`` prefix, and a
+        ``https://doi.org/`` link. An empty ``doi`` or a ``max_pages``
+        below 1 raises ``ConfigurationError`` before a request.
+        """
+        article = self._normalize_id(doi)
+        if not article:
+            raise ConfigurationError(
+                "DoisResource.by_related_identifier requires a non-empty doi."
+            )
+        if max_pages < 1:
+            raise ConfigurationError(f"max_pages must be at least 1, got {max_pages}.")
+        if isinstance(relation_types, str):
+            relation_types = [relation_types]
+        wanted = (
+            None
+            if relation_types is None
+            else frozenset(value.strip().casefold() for value in relation_types)
+        )
+        query = _reverse_query(article)
+        records: list[DataCiteDoi] = []
+        seen: set[str] = set()
+        for number in range(1, max_pages + 1):
+            page = await self.search(
+                query=query, page=number, page_size=_RELATED_PAGE_SIZE
+            )
+            fresh = 0
+            for record in page.results:
+                if record.id in seen:
+                    continue
+                seen.add(record.id)
+                fresh += 1
+                if wanted is None or _names(record, article, wanted):
+                    records.append(record)
+            if not fresh or len(page.results) < _RELATED_PAGE_SIZE:
+                return records
+        # Reaching this line means the last page was full, so more records may exist.
+        logger.warning(
+            "by_related_identifier(%s) stopped at max_pages=%d after %d records; "
+            "the index reports %s in total. Raise max_pages to read the rest.",
+            article,
+            max_pages,
+            len(records),
+            page.total,
+        )
+        return records
 
     async def activities(self, doi: str) -> list[DataCiteActivity]:
         """Return the provenance activities of one DOI, newest first.

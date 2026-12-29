@@ -10,6 +10,9 @@ from bibliofabric.paging import QueryDialect
 #: Base URL of the OpenAlex API.
 OPENALEX_API_BASE_URL = "https://api.openalex.org"
 
+#: Base URL of the paid content API, which serves the PDFs OpenAlex sells.
+OPENALEX_CONTENT_BASE_URL = "https://content.openalex.org"
+
 #: OpenAlex caps pipe-joined OR lists at 100 values per filter.
 MAX_OR_VALUES = 100
 
@@ -18,6 +21,11 @@ MAX_BASIC_PAGING_RESULTS = 10_000
 
 #: OpenAlex caps ``sample=`` at 10,000 results.
 MAX_SAMPLE_SIZE = 10_000
+
+#: DOIs per paid-PDF availability request. The ``doi`` filter takes up to
+#: ``MAX_OR_VALUES``; 50 keeps the URL well short of what proxies truncate,
+#: and the request costs the same either way.
+PAID_PDF_BATCH_SIZE = 50
 
 #: Entity routes supported by ``/autocomplete/{entity_type}``.
 AUTOCOMPLETE_ENTITY_TYPES = frozenset(

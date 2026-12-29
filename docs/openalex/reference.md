@@ -84,6 +84,8 @@ shown here.
         - citing
         - referenced
         - oa_pdf_urls
+        - paid_pdf_availability
+        - buy_content_pdf
 
 ::: bibliofabric.openalex.AuthorsResource
     options:

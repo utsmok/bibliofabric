@@ -37,6 +37,17 @@ Behavior of the live API that shapes how the client works.
 - Reference entries, license entries, and funder entries vary in shape between publishers; every field is optional and tolerant types (`SafeList`, `SafeStr`, `SafeInt`) absorb nulls and scalar-vs-list differences.
 - `event.sponsor` is a string for one sponsor and a list for several (ACM GECCO proceedings print two sponsors). The `Event` model accepts both and always yields a list.
 
+## Full-text links
+
+Publishers register the full-text files of a work in `link[]`, and four facts about that list decide whether a download works:
+
+- Only entries with `intended-application="text-mining"` carry full text. Entries marked `similarity-checking` feed plagiarism checks and are usually landing pages: `10.1371/journal.pone.0000308` exposes exactly one link, with content type `unspecified`, pointing at `dx.plos.org`. `Work.tdm_links` returns the text-mining entries only.
+- XML answers arrive as `text/xml`, not `application/xml`. fetchpdf saw `text/xml` on `10.1016/S0140-6736(20)30183-5`, `10.1016/j.jclinepi.2021.02.003`, and `10.1016/j.ijnurstu.2019.103466`, and the recorded answer for the second DOI is the test fixture `work_elsevier_tdm_links.json`. Match content types against both spellings.
+- Crossref retired its click-through token service in December 2020, and entitlement moved to the publisher alone. A text-mining link answers HTTP 401 or 403 on a subscription title. That is the expected answer, not an outage: treat both as "no access" instead of retrying.
+- For Elsevier, the link already names the article: `https://api.elsevier.com/content/article/PII:S0895435621000408?httpAccept=text/xml`. `Work.elsevier_pii` reads the PII out of it, so the Article Retrieval API needs no other lookup.
+
+Source: fetchpdf `retrieval/sources/crossref_tdm.py` (module docstring and `fetch_crossref_tdm`), checked against the live API by its author.
+
 ## Exceptions
 
 All errors subclass `bibliofabric.BibliofabricError`; import them from `bibliofabric.exceptions`:

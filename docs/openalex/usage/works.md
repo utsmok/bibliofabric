@@ -153,7 +153,7 @@ print(page.total)
 372000
 ```
 
-`oa_pdf_urls()` fetches the work once and returns its downloadable PDF URLs as `list[str]`: the copy in `best_oa_location` first, then `primary_location`, then the remaining `locations`, with duplicates dropped. It returns `[]` when no location carries a PDF. OpenAlex's own paid PDF copies (`work.content_urls.pdf`) are not included.
+`oa_pdf_urls()` fetches the work once and returns the PDF URLs of its copies as `list[str]`, best candidate first. Open-access locations (`is_oa`) come before the rest, the published version of record (`version="publishedVersion"`) comes before accepted and submitted versions, and repository hosts come before other hosts. Copies that tie keep the order `best_oa_location`, `primary_location`, then `locations` as the API lists them. Locations without a `pdf_url` are left out, and a URL that several copies share appears once. The closed copies at the end usually need a subscription. The result is `[]` when no location carries a PDF. OpenAlex's own paid PDF copies (`work.content_urls.pdf`) are not included; the next three sections cover those.
 
 ```python
 urls = await client.works.oa_pdf_urls("10.7717/peerj.4375")
@@ -162,6 +162,78 @@ print(len(urls), urls[0])
 
 ```text
 2 https://pmc.ncbi.nlm.nih.gov/articles/PMC5815332/pdf/
+```
+
+## Check which DOIs OpenAlex sells a PDF for
+
+OpenAlex sells PDFs of paywalled papers through its content API, and each download spends the budget of your key. `paid_pdf_availability()` tells you which of a list of DOIs it holds. It asks with `filter=doi:a|b|c` and `select=id,doi,type,has_content,primary_location`, 50 DOIs per request, and requests the chunks concurrently. Each request costs one list call ($0.0001, checked on 28 December 2026).
+
+```python
+rows = await client.works.paid_pdf_availability(
+    ["10.7717/peerj.4375", "10.1016/j.jclinepi.2021.02.003", "10.1000/does-not-exist"]
+)
+for row in rows:
+    print(row.doi, row.type, row.has_content, row.id)
+```
+
+```text
+10.1016/j.jclinepi.2021.02.003 review True https://openalex.org/W3126226315
+10.7717/peerj.4375 article True https://openalex.org/W2741809807
+```
+
+The answer is a `list[PaidPdfAvailability]`. `doi` is the normalized DOI you asked for, `id` is the work id that `buy_content_pdf()` takes, `type` is the OpenAlex work type, `journal` is the display name of the primary location's source, and `has_content` is `True` when OpenAlex sells a PDF of the work. A DOI OpenAlex does not know is absent from the list, so index the list by `doi` and read a missing DOI as "not sold". A DOI that OpenAlex lists under two works reports the record that comes last in the answer.
+
+## Buy a PDF from OpenAlex
+
+`buy_content_pdf()` downloads the PDF OpenAlex sells for one work and returns its bytes. Each successful call spends one `content` download of the key's budget (USD 0.01 when fetchpdf checked on 5 December 2026), so ask the user first and read [the budget](../index.md#budget-and-rate-limit) before a long run:
+
+```python
+from pathlib import Path
+
+status = await client.rate_limit()
+if status.can_afford(1, "content"):
+    pdf = await client.works.buy_content_pdf("W2741809807")
+    Path("W2741809807.pdf").write_bytes(pdf)
+```
+
+Four rules keep the call from costing more than you meant to spend:
+
+- `work_id` is the OpenAlex work id (`W2741809807`, with or without the `https://openalex.org/` prefix). The content endpoint does not resolve DOIs, so a DOI raises `ConfigurationError` before any request. Take the id from `paid_pdf_availability()` or `work.id`.
+- The key travels as the `api_key` query parameter, because the endpoint reads no header. The call uses the key of the client unless you pass `api_key`. A client on the default query scheme sends its own key with every request, so it rejects an `api_key` other than its own. Pass `api_key` with a keyless client (`OpenAlexClient(api_key="")`) or one built with `auth_scheme="bearer"`.
+- OpenAlex answers a request it cannot serve with a 4xx or 5xx. That costs nothing and raises the usual error (`NotFoundError`, `AuthError`, or `RateLimitError`). A 429 whose body says `reason: "daily_budget"` means the key has nothing left today, and the client does not retry it.
+- A 200 whose body does not start with `%PDF` raises `APIError`. With caching on, a second call for the same work is served from the cache and costs nothing.
+
+## Leave out the work types that are not papers
+
+OpenAlex sells a PDF for every record that has one, and a record is not always a paper. `paid_pdf_availability()` reports every record it finds, so filter on `type` before you buy. fetchpdf kept a list of the types whose PDF was never the paper you wanted. In one run of 27 purchases, 7 of the 12 files it discarded afterwards came from the first two rows of this table:
+
+| `type` | What the record holds |
+|---|---|
+| `supplementary-materials` | supplementary material |
+| `peer-review` | a peer-review report or an author response |
+| `paratext` | front matter: covers and contents pages |
+| `dataset` | a dataset |
+| `reference-entry` | an encyclopedia or reference entry |
+| `libguides` | a library guide |
+| `grant` | a grant |
+| `other` | OpenAlex's catch-all for anything else |
+
+APA registers supplements under the DOI of the article plus `.supp` (for example `10.1037/xge0001886.supp`), so a supplement DOI names its parent. `erratum` and `retraction` are not on the list on purpose. Both carry their own DOI, and OpenAlex's PDF for them is the notice itself.
+
+```python
+NOT_PAPERS = {
+    "supplementary-materials",
+    "peer-review",
+    "paratext",
+    "dataset",
+    "reference-entry",
+    "libguides",
+    "grant",
+    "other",
+}
+dois = ["10.7717/peerj.4375", "10.1016/j.jclinepi.2021.02.003"]
+rows = await client.works.paid_pdf_availability(dois)
+offers = [row for row in rows if row.has_content and row.type not in NOT_PAPERS]
 ```
 
 ## Follow the citation graph

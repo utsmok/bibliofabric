@@ -193,8 +193,10 @@ async def test_oa_pdf_urls_best_oa_first_and_deduped(client, httpx_mock):
     assert request.url.raw_path.startswith(b"/works/doi%3A10.48550%2Farxiv.1706.03762")
     best = WORK_MULTI_OA["best_oa_location"]["pdf_url"]
     second = "https://langtaosha.org.cn/index.php/lts/preprint/download/10/108"
-    # best_oa_location and primary_location carry the same pdf_url; the
-    # duplicate keeps its first position and the remaining location follows.
+    # The arXiv copies rank equal (open access, submitted, repository), so
+    # the tie order applies: best_oa_location, primary_location, locations.
+    # The duplicate URL keeps its first position; the copy with no source
+    # host ranks after every repository copy.
     assert urls == [best, second]
 
 
@@ -215,3 +217,77 @@ async def test_oa_pdf_urls_empty_when_no_pdf(client, httpx_mock):
         loc["pdf_url"] = None
     httpx_mock.add_response(json=payload)
     assert await client.works.oa_pdf_urls(payload["id"]) == []
+
+
+def pdf_location(
+    pdf_url: str,
+    *,
+    is_oa: bool | None = True,
+    version: str | None = "publishedVersion",
+    source_type: str | None = "repository",
+) -> dict:
+    """Build one location that carries a PDF, for the ranking tests."""
+    return {
+        "is_oa": is_oa,
+        "version": version,
+        "pdf_url": pdf_url,
+        "source": None if source_type is None else {"type": source_type},
+    }
+
+
+async def test_oa_pdf_urls_ranks_open_published_repository_first(client, httpx_mock):
+    httpx_mock.add_response(
+        json={
+            "id": "https://openalex.org/W1",
+            "locations": [
+                pdf_location(
+                    "https://publisher.example/closed.pdf",
+                    is_oa=False,
+                    source_type="journal",
+                ),
+                pdf_location(
+                    "https://repo.example/accepted.pdf", version="acceptedVersion"
+                ),
+                pdf_location("https://publisher.example/oa.pdf", source_type="journal"),
+                pdf_location("https://repo.example/published.pdf"),
+                pdf_location(
+                    "https://repo.example/submitted.pdf", version="submittedVersion"
+                ),
+                pdf_location(
+                    "https://repo.example/unknown.pdf",
+                    is_oa=None,
+                    version="acceptedVersion",
+                ),
+            ],
+        }
+    )
+    urls = await client.works.oa_pdf_urls("W1")
+    assert urls == [
+        "https://repo.example/published.pdf",
+        "https://publisher.example/oa.pdf",
+        "https://repo.example/accepted.pdf",
+        "https://repo.example/submitted.pdf",
+        "https://publisher.example/closed.pdf",
+        "https://repo.example/unknown.pdf",
+    ]
+
+
+async def test_oa_pdf_urls_keeps_api_order_between_equal_copies(client, httpx_mock):
+    httpx_mock.add_response(
+        json={
+            "id": "https://openalex.org/W1",
+            "best_oa_location": pdf_location("https://best.example/a.pdf"),
+            "primary_location": pdf_location("https://primary.example/b.pdf"),
+            "locations": [
+                pdf_location("https://first.example/c.pdf"),
+                pdf_location("https://second.example/d.pdf"),
+            ],
+        }
+    )
+    urls = await client.works.oa_pdf_urls("W1")
+    assert urls == [
+        "https://best.example/a.pdf",
+        "https://primary.example/b.pdf",
+        "https://first.example/c.pdf",
+        "https://second.example/d.pdf",
+    ]

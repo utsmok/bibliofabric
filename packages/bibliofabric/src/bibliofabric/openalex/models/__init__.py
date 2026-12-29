@@ -84,7 +84,15 @@ from .query import (
 )
 from .source import Source
 from .topic import Topic
-from .work import Authorship, ContentUrls, ReferenceLine, StudyDesign, Work, WorkAward
+from .work import (
+    Authorship,
+    ContentUrls,
+    PaidPdfAvailability,
+    ReferenceLine,
+    StudyDesign,
+    Work,
+    WorkAward,
+)
 
 __all__ = [
     # Base
@@ -167,6 +175,7 @@ __all__ = [
     "Keyword",
     "LinkedAward",
     "ParentPublisher",
+    "PaidPdfAvailability",
     "Publisher",
     "Recipient",
     "RecipientCountry",

@@ -1,11 +1,16 @@
 """The CORE API v3 client.
 
-``CoreClient`` owns settings resolution and the Bearer-token auth strategy.
+``CoreClient`` owns settings resolution, the Bearer-token auth strategy,
+and the budget gate that CORE's ``x-ratelimit-*`` headers drive.
 ``scripts/unasync.py`` generates the sync twin ``CoreSyncClient`` from this
-module.
+module. The gate follows fetchpdf's CORE quota tracking and its rule that
+a 429 is never retried.
+
+Ported from fetchpdf fetchpdf/fetchpdf.py (MIT License, Copyright 2026 Dan Elton).
 """
 
 import logging
+from datetime import UTC, datetime
 from functools import cached_property
 
 import httpx
@@ -27,6 +32,8 @@ from .works import WorksResource
 
 logger = logging.getLogger(__name__)
 
+_TOO_MANY_REQUESTS = 429
+
 
 def _resolve_auth(token: SecretStr | str | None) -> AuthStrategy:
     """Pick the auth strategy: a Bearer key when one is set, else none."""
@@ -37,12 +44,38 @@ def _resolve_auth(token: SecretStr | str | None) -> AuthStrategy:
     return NoAuth()
 
 
+def _seconds_until(value: str | None) -> float | None:
+    """Return the seconds from now to CORE's ``x-ratelimit-retry-after`` datetime.
+
+    The header is an ISO datetime such as ``2026-12-28T23:28:31+0000``.
+    Returns ``None`` when the header is missing or cannot be parsed, so the
+    limiter refuses to guess instead of sending into a spent budget.
+    """
+    if value is None:
+        return None
+    try:
+        reset = datetime.fromisoformat(value.strip())
+    except ValueError:
+        return None
+    if reset.tzinfo is None:
+        reset = reset.replace(tzinfo=UTC)
+    return (reset - datetime.now(UTC)).total_seconds()
+
+
 class CoreClient(BaseApiClient):
     """Client for the CORE API v3.
 
     Requests work without a key at the small unauthenticated quota; set
     ``api_key`` (or the ``CORE_API_KEY`` environment variable) to raise it.
     The key travels as an ``Authorization: Bearer`` header.
+
+    CORE counts requests against a budget and reports it in the
+    ``x-ratelimit-*`` headers of every response, which
+    :attr:`last_rate_limit_headers` exposes. When a response reports
+    nothing left, the client holds its next request until the
+    ``x-ratelimit-retry-after`` datetime (the ``quota_exceeded`` and
+    ``max_quota_wait`` settings decide between waiting and raising), and
+    a 429 is never retried, because the refused request already counted.
     """
 
     def __init__(
@@ -80,6 +113,43 @@ class CoreClient(BaseApiClient):
         )
         self._dialect = CORE_DIALECT
         logger.debug("%s initialized.", type(self).__name__)
+        self._rate_headers: dict[str, str] = {}
+
+    @property
+    def last_rate_limit_headers(self) -> dict[str, str]:
+        """``x-ratelimit-*`` headers captured from the most recent response."""
+        return dict(self._rate_headers)
+
+    def _on_response(self, response: httpx.Response) -> None:
+        """Capture the budget headers and hold the client when the budget is spent.
+
+        CORE sends the reset as an ISO datetime, which the core quota hook
+        cannot read (it expects a number), so this hook feeds the limiter
+        itself. CORE has one rate class, ``"default"``.
+        """
+        self._rate_headers = {
+            name: value
+            for name, value in response.headers.items()
+            if name.lower().startswith("x-ratelimit-")
+        }
+        remaining_raw = response.headers.get("x-ratelimit-remaining")
+        if remaining_raw is None:
+            return
+        try:
+            remaining = float(remaining_raw)
+        except ValueError:
+            return
+        self._limiter.update_quota(
+            "default",
+            remaining=remaining,
+            reset_in=_seconds_until(response.headers.get("x-ratelimit-retry-after")),
+        )
+
+    def _is_retryable(self, response: httpx.Response) -> bool:
+        """Never retry a 429: the refused request already counted against the budget."""
+        return response.status_code != _TOO_MANY_REQUESTS and super()._is_retryable(
+            response
+        )
 
     @cached_property
     def works(self) -> WorksResource:

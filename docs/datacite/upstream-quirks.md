@@ -58,6 +58,20 @@ client, and the upstream documentation does not always state them.
 - The response envelope no longer carries facet counts. The
   `meta` of a `/dois` query holds only `total`, `page`, and `totalPages`;
   the events route keeps breakdowns under `meta` instead (see below).
+- A quoted value in `query=` matches one spelling of the stored text.
+  Both spellings of an article DOI occur: checked on 2026-12-28, the bare
+  spelling of `10.1371/journal.pone.0185809` answered 60 records and the
+  URL spelling 0, while two records store `10.2139/ssrn.7445040` as
+  `https://doi.org/10.2139/ssrn.7445040` (`relatedIdentifierType` `URL`)
+  and the URL spelling finds them. Case does not matter:
+  `10.2139/SSRN.7445040` answered the same two records.
+  `by_related_identifier()` asks for both spellings.
+- One article can appear in many deposits, and one deposit can name many
+  articles. The 60 records that name `10.1371/journal.pone.0185809` each
+  name at least three related identifiers, and 52 of them are figshare
+  papers whose reference list carries the article. A hit of the reverse
+  query is not proof that a record is the article's data; read the
+  `relationType` of the entry that names the article.
 
 ## Attributes DataCite trims or varies
 

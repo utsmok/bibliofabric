@@ -133,6 +133,52 @@ print(total, "records in the prefix")
 450 records in the prefix
 ```
 
+## Find the records that name an article
+
+`by_related_identifier(doi)` returns the records whose own
+`relatedIdentifiers` name the DOI. An article registered with Crossref has
+no DataCite record, so its data and software are found from the side of
+the deposits, and each of them names the article.
+
+```python
+records = await client.dois.by_related_identifier("10.1371/journal.pone.0185809")
+print(len(records), "records name the article")
+print(records[0].doi, "|", records[0].resource_type, "|", records[0].client_id)
+
+citing = await client.dois.by_related_identifier(
+    "10.1371/journal.pone.0185809", relation_types="Cites"
+)
+print([record.doi for record in citing])
+```
+
+```text
+60 records name the article
+10.5281/zenodo.20305256 | Text | cern.zenodo
+['10.5281/zenodo.13204225', '10.5281/zenodo.13204226', '10.5281/zenodo.8064363', '10.5281/zenodo.8064364']
+```
+
+The method asks for both spellings of the article, the bare DOI and its
+`https://doi.org/` URL, because the search matches the stored spelling
+only. Mendeley Data stores the URL: checked on 2026-12-28, two records
+name `10.2139/ssrn.7445040` as `https://doi.org/10.2139/ssrn.7445040`, and
+for `10.1371/journal.pone.0185809` the bare spelling answered 60 records
+while the URL spelling answered 0.
+
+One article can appear in many deposits, and one deposit can name many
+articles. The 60 records of the example were 8 Zenodo records and 52
+figshare records, which are 26 deposits in two versions each, and every
+record named at least three related identifiers. Most of them were papers
+with the article in their reference list, so a hit alone does not make a
+record the article's data. `relation_types` keeps only the records that
+name the article with one of those relation types, for example
+`("IsSupplementTo", "IsPartOf")`. The relation is read from the entry
+that names the article, not from any entry of the record.
+
+The method reads pages of 100 records and stops at `max_pages` (5 by
+default), at a page that is shorter than 100 records, or at a page that
+repeats records it already read. It returns one record per DOI and logs a
+warning when `max_pages` ends a walk that the index reports as longer.
+
 ## Read the activities of a DOI
 
 `activities(doi)` returns the provenance trail of one DOI, newest first,

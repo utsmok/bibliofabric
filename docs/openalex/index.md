@@ -117,7 +117,7 @@ Every resource supports the common operations `get`, `search`, `iterate`, `colle
 
 | Attribute | Returns | Extras on top of the common operations |
 |---|---|---|
-| `client.works` | `Work` | `search_scoped`, `sample` with corpus controls, `batch_get_by_doi`, `citing`, `referenced`, `oa_pdf_urls` |
+| `client.works` | `Work` | `search_scoped`, `sample` with corpus controls, `batch_get_by_doi`, `citing`, `referenced`, `oa_pdf_urls`, `paid_pdf_availability`, `buy_content_pdf` |
 | `client.authors` | `Author` | `batch_get` |
 | `client.sources` | `Source` | lookup by ISSN |
 | `client.institutions` | `Institution` | lookup by ROR id |

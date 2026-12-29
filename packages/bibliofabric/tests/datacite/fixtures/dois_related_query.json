@@ -1,0 +1,1064 @@
+{
+  "data": [
+    {
+      "id": "10.5281/zenodo.20305256",
+      "type": "dois",
+      "attributes": {
+        "doi": "10.5281/zenodo.20305256",
+        "identifiers": [],
+        "creators": [
+          {
+            "nameType": "Personal",
+            "affiliation": [
+              "IMT Atlantique"
+            ],
+            "givenName": "Frédéric",
+            "familyName": "Pallu",
+            "name": "Pallu, Frédéric",
+            "nameIdentifiers": [
+              {
+                "nameIdentifierScheme": "ORCID",
+                "nameIdentifier": "0009-0000-8593-3261"
+              }
+            ]
+          }
+        ],
+        "titles": [
+          {
+            "title": "Présentation Biodiversité au COPIL DDRS d'IMT Atlantique (1er juin 2023)"
+          },
+          {
+            "titleType": "TranslatedTitle",
+            "lang": "eng",
+            "title": "Biodiversity presentation to the DDRS steering committee of IMT Atlantique, 1 June 2023"
+          }
+        ],
+        "publisher": "Zenodo",
+        "container": {},
+        "publicationYear": 2023,
+        "subjects": [
+          {
+            "subject": "biodiversité"
+          },
+          {
+            "subject": "campus universitaire"
+          },
+          {
+            "subject": "gouvernance du développement durable"
+          },
+          {
+            "subject": "enseignement supérieur"
+          },
+          {
+            "subject": "DDRS"
+          },
+          {
+            "subject": "IMT Atlantique"
+          },
+          {
+            "subject": "biodiversity"
+          },
+          {
+            "subject": "university campus"
+          },
+          {
+            "subject": "sustainability governance"
+          },
+          {
+            "subject": "higher education"
+          }
+        ],
+        "contributors": [],
+        "dates": [
+          {
+            "date": "2023-06-01",
+            "dateType": "Issued"
+          }
+        ],
+        "language": "fr",
+        "types": {
+          "schemaOrg": "ScholarlyArticle",
+          "resourceTypeGeneral": "Text",
+          "citeproc": "article-journal",
+          "bibtex": "article",
+          "ris": "RPRT",
+          "resourceType": "Presentation"
+        },
+        "relatedIdentifiers": [
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "JournalArticle",
+            "relatedIdentifier": "10.1371/journal.pone.0185809",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "JournalArticle",
+            "relatedIdentifier": "10.1073/pnas.2216573120",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "HasVersion",
+            "relatedIdentifier": "10.5281/zenodo.20305257",
+            "relatedIdentifierType": "DOI"
+          }
+        ],
+        "relatedItems": [],
+        "sizes": [],
+        "formats": [],
+        "version": "V1.3",
+        "rightsList": [
+          {
+            "rightsIdentifierScheme": "SPDX",
+            "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+            "schemeUri": "https://spdx.org/licenses/",
+            "rights": "Creative Commons Attribution 4.0 International",
+            "rightsIdentifier": "cc-by-4.0"
+          }
+        ],
+        "descriptions": [
+          {
+            "descriptionType": "Abstract",
+            "description": "Présentation de cadrage consacrée à la biodiversité, présentée au comité de pilotage Développement durable et responsabilité sociétale (COPIL DDRS) d'IMT Atlantique le 1er juin 2023, en application de la politique de Transformation écologique et sociétale (TES) intégrée au Plan stratégique 2023-2027 de l'établissement. Elle pose les enjeux de biodiversité à l'échelle des campus et propose des orientations pour les intégrer à la démarche DDRS. Ce document interne a servi de base de cadrage stratégique et d'aide à la décision pour le pilotage de la politique biodiversité d'IMT Atlantique."
+          },
+          {
+            "descriptionType": "Other",
+            "description": "Framing presentation on biodiversity, delivered to the Sustainable Development and Social Responsibility steering committee (COPIL DDRS) of IMT Atlantique on 1 June 2023, in application of the institution's Ecological and Societal  Transformation (TES) policy embedded in its 2023–2027 Strategic Plan. It outlines the biodiversity stakes across the campuses and proposes directions for embedding biodiversity into the DDRS strategy. This internal document served as a strategic framing and decision-support basis for steering IMT Atlantique's biodiversity policy.",
+            "lang": "fra"
+          },
+          {
+            "descriptionType": "Abstract",
+            "description": "Framing presentation on biodiversity, given to the sustainable development and social responsibility steering committee (COPIL DDRS) of IMT Atlantique on 1 June 2023, as part of the ecological and societal transformation (TES) policy included in the school's 2023-2027 strategic plan. It sets out the biodiversity issues at campus level and proposes guidelines for integrating them into the DDRS approach. This internal document served as a basis for strategic framing and decision support for steering IMT Atlantique's biodiversity policy.\nIn French.",
+            "lang": "eng"
+          }
+        ],
+        "geoLocations": [],
+        "fundingReferences": [],
+        "url": "https://zenodo.org/doi/10.5281/zenodo.20305256",
+        "contentUrl": null,
+        "metadataVersion": 6,
+        "schemaVersion": "http://datacite.org/schema/kernel-4",
+        "source": "api",
+        "isActive": true,
+        "state": "findable",
+        "reason": null,
+        "viewCount": 0,
+        "downloadCount": 0,
+        "referenceCount": 2,
+        "citationCount": 0,
+        "partCount": 0,
+        "partOfCount": 0,
+        "versionCount": 2,
+        "versionOfCount": 1,
+        "created": "2026-05-20T08:57:54Z",
+        "registered": "2026-05-20T08:57:55Z",
+        "published": null,
+        "updated": "2026-12-18T20:14:13Z"
+      },
+      "relationships": {
+        "client": {
+          "data": {
+            "id": "cern.zenodo",
+            "type": "clients"
+          }
+        }
+      }
+    },
+    {
+      "id": "10.5281/zenodo.20126983",
+      "type": "dois",
+      "attributes": {
+        "doi": "10.5281/zenodo.20126983",
+        "identifiers": [],
+        "creators": [
+          {
+            "nameType": "Personal",
+            "affiliation": [
+              "IMT Atlantique"
+            ],
+            "givenName": "Frédéric",
+            "familyName": "Pallu",
+            "name": "Pallu, Frédéric",
+            "nameIdentifiers": [
+              {
+                "nameIdentifierScheme": "ORCID",
+                "nameIdentifier": "0009-0000-8593-3261"
+              }
+            ]
+          }
+        ],
+        "titles": [
+          {
+            "title": "Biodiversité et dérèglement climatique – Support de cours UE DDRS, IMT Atlantique Nantes (1er décembre 2023)"
+          },
+          {
+            "titleType": "TranslatedTitle",
+            "lang": "eng",
+            "title": "Biodiversity and climate disruption – DDRS course material, IMT Atlantique Nantes (1 December 2023)"
+          }
+        ],
+        "publisher": "Zenodo",
+        "container": {},
+        "publicationYear": 2023,
+        "subjects": [
+          {
+            "subject": "biodiversité"
+          },
+          {
+            "subject": "IPBES"
+          },
+          {
+            "subject": "GIEC"
+          },
+          {
+            "subject": "changement climatique"
+          },
+          {
+            "subject": "effondrement du vivant"
+          },
+          {
+            "subject": "IMT Atlantique"
+          },
+          {
+            "subject": "TES"
+          },
+          {
+            "subject": "ODD 14"
+          },
+          {
+            "subject": "ODD 15"
+          },
+          {
+            "subject": "ingénieurs"
+          },
+          {
+            "subject": "pédagogie"
+          },
+          {
+            "subject": "biodiversity"
+          },
+          {
+            "subject": "biodiversity loss"
+          },
+          {
+            "subject": "IPCC"
+          },
+          {
+            "subject": "climate change"
+          },
+          {
+            "subject": "SDG 14"
+          },
+          {
+            "subject": "SDG 15"
+          },
+          {
+            "subject": "engineering education"
+          },
+          {
+            "subject": "teaching"
+          }
+        ],
+        "contributors": [],
+        "dates": [
+          {
+            "date": "2023-12-01",
+            "dateType": "Issued"
+          }
+        ],
+        "language": "fr",
+        "types": {
+          "schemaOrg": "CreativeWork",
+          "resourceTypeGeneral": "InteractiveResource",
+          "citeproc": "article",
+          "bibtex": "misc",
+          "ris": "GEN",
+          "resourceType": "Interactive resource"
+        },
+        "relatedIdentifiers": [
+          {
+            "relationType": "IsPartOf",
+            "relatedIdentifier": "10.5281/zenodo.20126740",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "IsSupplementTo",
+            "relatedIdentifier": "https://fredericpallu.com/projets/imt_atlantique/formation_TES.html",
+            "relatedIdentifierType": "URL"
+          },
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "Report",
+            "relatedIdentifier": "10.5281/zenodo.5906976",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "Report",
+            "relatedIdentifier": "10.5281/zenodo.4659158",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "BookChapter",
+            "relatedIdentifier": "10.7551/mitpress/1807.003.0005",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "JournalArticle",
+            "relatedIdentifier": "10.1371/journal.pone.0185809",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "JournalArticle",
+            "relatedIdentifier": "10.1111/brv.12816",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "JournalArticle",
+            "relatedIdentifier": "10.1073/pnas.2216573120",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "JournalArticle",
+            "relatedIdentifier": "10.1073/pnas.1711842115",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "resourceTypeGeneral": "JournalArticle",
+            "relatedIdentifier": "10.1002/fee.2552",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "HasVersion",
+            "relatedIdentifier": "10.5281/zenodo.20126984",
+            "relatedIdentifierType": "DOI"
+          }
+        ],
+        "relatedItems": [],
+        "sizes": [],
+        "formats": [],
+        "version": "V2.3",
+        "rightsList": [
+          {
+            "rightsIdentifierScheme": "SPDX",
+            "rightsUri": "https://creativecommons.org/licenses/by-nc/4.0/legalcode",
+            "schemeUri": "https://spdx.org/licenses/",
+            "rights": "Creative Commons Attribution Non Commercial 4.0 International",
+            "rightsIdentifier": "cc-by-nc-4.0"
+          }
+        ],
+        "descriptions": [
+          {
+            "descriptionType": "Abstract",
+            "description": "Support de cours conçu et présenté par Frédéric Pallu dans le cadre de l'UE DDRS d'IMT Atlantique, campus de Nantes. Interactions entre dérèglement climatique et effondrement du vivant, s'appuyant sur le rapport conjoint GIEC/IPBES de 2021 – première synthèse intergouvernementale traitant climat et biodiversité comme un système couplé. Introduction aux grandes tendances de perte de biodiversité et à leurs causes directes et indirectes. Amphithéâtre, 200 étudiants de 1re année, durée 1h30. Axe TES 2 – Diversité des espèces (ODD 14-15)."
+          },
+          {
+            "descriptionType": "Abstract",
+            "description": "Course material designed and presented by Frédéric Pallu as part of the DDRS (sustainable development and social responsibility) course unit of IMT Atlantique, Nantes campus. Interactions between climate disruption and the collapse of living systems, based on the 2021 joint IPCC/IPBES report, the first intergovernmental synthesis to treat climate and biodiversity as a coupled system. Introduction to the main trends in biodiversity loss and to their direct and indirect drivers. Lecture hall, 200 first-year students, 1h30. TES theme 2 – Species diversity (SDG 14-15).\nIn French.",
+            "lang": "eng"
+          }
+        ],
+        "geoLocations": [],
+        "fundingReferences": [],
+        "url": "https://zenodo.org/doi/10.5281/zenodo.20126983",
+        "contentUrl": null,
+        "metadataVersion": 7,
+        "schemaVersion": "http://datacite.org/schema/kernel-4",
+        "source": "api",
+        "isActive": true,
+        "state": "findable",
+        "reason": null,
+        "viewCount": 0,
+        "downloadCount": 0,
+        "referenceCount": 8,
+        "citationCount": 0,
+        "partCount": 0,
+        "partOfCount": 1,
+        "versionCount": 2,
+        "versionOfCount": 1,
+        "created": "2026-05-11T18:20:08Z",
+        "registered": "2026-05-11T18:20:09Z",
+        "published": null,
+        "updated": "2026-12-18T20:13:59Z"
+      },
+      "relationships": {
+        "client": {
+          "data": {
+            "id": "cern.zenodo",
+            "type": "clients"
+          }
+        }
+      }
+    },
+    {
+      "id": "10.6084/m9.figshare.26665810",
+      "type": "dois",
+      "attributes": {
+        "doi": "10.6084/m9.figshare.26665810",
+        "identifiers": [],
+        "creators": [
+          {
+            "affiliation": [
+              "University of Zurich"
+            ],
+            "givenName": "Léa",
+            "familyName": "Frachon",
+            "name": "Frachon, Léa",
+            "nameIdentifiers": []
+          },
+          {
+            "affiliation": [
+              "University of Zurich"
+            ],
+            "givenName": "Florian P.",
+            "familyName": "Schiestl",
+            "name": "Schiestl, Florian P.",
+            "nameIdentifiers": []
+          }
+        ],
+        "titles": [
+          {
+            "title": "Additional file 3 of Rapid genomic evolution in Brassica rapa with bumblebee selection in experimental evolution"
+          }
+        ],
+        "publisher": "figshare",
+        "container": {},
+        "publicationYear": 2024,
+        "subjects": [
+          {
+            "subject": "Genetics"
+          },
+          {
+            "schemeUri": "http://www.oecd.org/science/inno/38235147.pdf",
+            "subject": "FOS: Biological sciences",
+            "subjectScheme": "Fields of Science and Technology (FOS)"
+          },
+          {
+            "subject": "Evolutionary Biology"
+          }
+        ],
+        "contributors": [],
+        "dates": [
+          {
+            "date": "2024-08-14",
+            "dateType": "Created"
+          },
+          {
+            "date": "2024-08-18",
+            "dateType": "Updated"
+          },
+          {
+            "date": "2024",
+            "dateType": "Issued"
+          }
+        ],
+        "language": null,
+        "types": {
+          "schemaOrg": "Dataset",
+          "resourceTypeGeneral": "Dataset",
+          "citeproc": "dataset",
+          "bibtex": "misc",
+          "ris": "DATA",
+          "resourceType": "Dataset"
+        },
+        "relatedIdentifiers": [
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1093/aob/mct290",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1126/science.1127863",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1371/journal.pone.0185809",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1073/pnas.2023989118",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/jeb.12899",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.ydbio.2016.05.003",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1093/aob/mcy167",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/nature02106",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1371/journal.pone.0132522",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1007/s00114-005-0636-y",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1371/journal.pgen.1002889",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/ncomms14691",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1371/journal.pone.0057902",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/j.1558-5646.2011.01326.x",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1126/science.aav6962",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.actao.2015.10.007",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/nph.13652",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/tpj.13440",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1146/annurev.ecolsys.37.091305.110224",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/nrg2896",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1086/691233",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1093/aob/mcr023",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/376762a0",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/j.1469-8137.2009.02929.x",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.pbi.2013.05.004",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/tpj.14962",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/nature13082",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1002/pld3.120",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1080/07352680600899973",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.cub.2011.03.059",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/srep36966",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1146/annurev-arplant-081519-040003",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1371/journal.pone.0229167",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.tree.2013.01.019",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.cub.2013.03.069",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/nph.13583",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1371/journal.pgen.1001336",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/hdy.2014.86",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/nrg3937",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1093/molbev/mst221",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1126/science.aan0826",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.scienta.2021.110218",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/j.1365-313x.2007.03154.x",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1104/pp.16.00417",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1007/s00438-015-1075-x",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.tplants.2008.09.006",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/s41598-019-53229-8",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/oik.01386",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/nph.13091",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1093/molbev/msx318",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1146/annurev-ecolsys-110617-062240",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/ng.3008",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1534/genetics.115.178327",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/nph.18655",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/nrg2880",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1111/mec.14499",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1038/s41576-020-0250-z",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.tpb.2017.06.001",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1186/s13059-015-0785-z",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1371/journal.pgen.1004412",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1016/j.cell.2017.05.038",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1371/journal.pgen.1008748",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1017/s1479262116000058",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1093/bioinformatics/btr330",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1126/science.1069424",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.1093/molbev/msaa053",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "References",
+            "relatedIdentifier": "10.21105/joss.01686",
+            "relatedIdentifierType": "DOI"
+          }
+        ],
+        "relatedItems": [],
+        "sizes": [
+          "11003 Bytes"
+        ],
+        "formats": [],
+        "version": null,
+        "rightsList": [
+          {
+            "rightsIdentifierScheme": "SPDX",
+            "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+            "schemeUri": "https://spdx.org/licenses/",
+            "rights": "Creative Commons Attribution 4.0 International",
+            "rightsIdentifier": "cc-by-4.0"
+          }
+        ],
+        "descriptions": [
+          {
+            "descriptionType": "Abstract",
+            "description": "Supplementary Material 3: Table S2. Polygon area formed by linking the pairwise combinations of the six first pairwise principal components in genomic PCA"
+          }
+        ],
+        "geoLocations": [],
+        "fundingReferences": [],
+        "url": "https://springernature.figshare.com/articles/dataset/Additional_file_3_of_Rapid_genomic_evolution_in_Brassica_rapa_with_bumblebee_selection_in_experimental_evolution/26665810",
+        "contentUrl": null,
+        "metadataVersion": 1,
+        "schemaVersion": "http://datacite.org/schema/kernel-4",
+        "source": "mds",
+        "isActive": true,
+        "state": "findable",
+        "reason": null,
+        "viewCount": 0,
+        "downloadCount": 0,
+        "referenceCount": 0,
+        "citationCount": 0,
+        "partCount": 0,
+        "partOfCount": 0,
+        "versionCount": 0,
+        "versionOfCount": 0,
+        "created": "2024-08-14T17:47:35Z",
+        "registered": "2024-08-14T17:47:35Z",
+        "published": null,
+        "updated": "2024-08-18T14:12:42Z"
+      },
+      "relationships": {
+        "client": {
+          "data": {
+            "id": "figshare.ars",
+            "type": "clients"
+          }
+        }
+      }
+    },
+    {
+      "id": "10.5281/zenodo.13204225",
+      "type": "dois",
+      "attributes": {
+        "doi": "10.5281/zenodo.13204225",
+        "identifiers": [
+          {
+            "identifier": "urn:lsid:plazi.org:pub:FFF5FA37FF8DFFC5FFC48C631F7D7118",
+            "identifierType": "LSID"
+          }
+        ],
+        "creators": [
+          {
+            "nameType": "Personal",
+            "givenName": "Valeriia",
+            "familyName": "Diedus",
+            "name": "Diedus, Valeriia",
+            "nameIdentifiers": [],
+            "affiliation": []
+          },
+          {
+            "nameType": "Personal",
+            "givenName": "Vasyl",
+            "familyName": "Chumak",
+            "name": "Chumak, Vasyl",
+            "nameIdentifiers": [],
+            "affiliation": []
+          },
+          {
+            "nameType": "Personal",
+            "givenName": "Ruslan",
+            "familyName": "Hleb",
+            "name": "Hleb, Ruslan",
+            "nameIdentifiers": [],
+            "affiliation": []
+          },
+          {
+            "nameType": "Personal",
+            "givenName": "Sergii",
+            "familyName": "Glotov",
+            "name": "Glotov, Sergii",
+            "nameIdentifiers": [],
+            "affiliation": []
+          },
+          {
+            "nameType": "Personal",
+            "givenName": "Denys",
+            "familyName": "Khrapov",
+            "name": "Khrapov, Denys",
+            "nameIdentifiers": [],
+            "affiliation": []
+          },
+          {
+            "nameType": "Personal",
+            "givenName": "Maksym",
+            "familyName": "Chumak",
+            "name": "Chumak, Maksym",
+            "nameIdentifiers": [],
+            "affiliation": []
+          },
+          {
+            "nameType": "Personal",
+            "givenName": "Yurii",
+            "familyName": "Motruk",
+            "name": "Motruk, Yurii",
+            "nameIdentifiers": [],
+            "affiliation": []
+          }
+        ],
+        "titles": [
+          {
+            "title": "Beetle communities (Insecta: Coleoptera) of Beech Forests at the Foothills of the Volcanic Carpathians, Ukraine"
+          }
+        ],
+        "publisher": "Zenodo",
+        "container": {},
+        "publicationYear": 2022,
+        "subjects": [
+          {
+            "subject": "Biodiversity"
+          },
+          {
+            "subject": "Taxonomy"
+          }
+        ],
+        "contributors": [],
+        "dates": [
+          {
+            "date": "2022-12-31",
+            "dateType": "Issued"
+          }
+        ],
+        "language": null,
+        "types": {
+          "schemaOrg": "ScholarlyArticle",
+          "resourceTypeGeneral": "JournalArticle",
+          "citeproc": "article-journal",
+          "bibtex": "article",
+          "ris": "JOUR",
+          "resourceType": ""
+        },
+        "relatedIdentifiers": [
+          {
+            "relationType": "HasPart",
+            "resourceTypeGeneral": "Image",
+            "relatedIdentifier": "10.5281/zenodo.13204228",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "HasPart",
+            "resourceTypeGeneral": "Image",
+            "relatedIdentifier": "10.5281/zenodo.13204230",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "HasPart",
+            "resourceTypeGeneral": "Image",
+            "relatedIdentifier": "10.5281/zenodo.13204232",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "HasPart",
+            "resourceTypeGeneral": "Image",
+            "relatedIdentifier": "10.5281/zenodo.13204234",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "Cites",
+            "resourceTypeGeneral": "Text",
+            "relatedIdentifier": "10.1098/rsos.211771",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "Cites",
+            "resourceTypeGeneral": "Text",
+            "relatedIdentifier": "10.1371/journal.pone.0185809",
+            "relatedIdentifierType": "DOI"
+          },
+          {
+            "relationType": "HasVersion",
+            "relatedIdentifier": "10.5281/zenodo.13204226",
+            "relatedIdentifierType": "DOI"
+          }
+        ],
+        "relatedItems": [],
+        "sizes": [],
+        "formats": [],
+        "version": null,
+        "rightsList": [
+          {
+            "rightsIdentifierScheme": "SPDX",
+            "rightsUri": "https://creativecommons.org/licenses/by-nc/4.0/legalcode",
+            "schemeUri": "https://spdx.org/licenses/",
+            "rights": "Creative Commons Attribution Non Commercial 4.0 International",
+            "rightsIdentifier": "cc-by-nc-4.0"
+          }
+        ],
+        "descriptions": [
+          {
+            "descriptionType": "Abstract",
+            "description": "Diedus, Valeriia, Chumak, Vasyl, Hleb, Ruslan, Glotov, Sergii, Khrapov, Denys, Chumak, Maksym, Motruk, Yurii (2022): Beetle communities (Insecta: Coleoptera) of Beech Forests at the Foothills of the Volcanic Carpathians, Ukraine. Baltic Journal of Coleopterology 22 (2): 443-471, DOI: 10.5281/zenodo.13204226"
+          }
+        ],
+        "geoLocations": [],
+        "fundingReferences": [],
+        "url": "https://zenodo.org/doi/10.5281/zenodo.13204225",
+        "contentUrl": null,
+        "metadataVersion": 1,
+        "schemaVersion": "http://datacite.org/schema/kernel-4",
+        "source": "api",
+        "isActive": true,
+        "state": "findable",
+        "reason": null,
+        "viewCount": 0,
+        "downloadCount": 0,
+        "referenceCount": 2,
+        "citationCount": 0,
+        "partCount": 4,
+        "partOfCount": 0,
+        "versionCount": 1,
+        "versionOfCount": 0,
+        "created": "2024-08-03T15:22:26Z",
+        "registered": "2024-08-03T15:22:26Z",
+        "published": null,
+        "updated": "2024-08-03T17:24:18Z"
+      },
+      "relationships": {
+        "client": {
+          "data": {
+            "id": "cern.zenodo",
+            "type": "clients"
+          }
+        }
+      }
+    }
+  ],
+  "meta": {
+    "total": 60,
+    "totalPages": 1,
+    "page": 1
+  },
+  "links": {
+    "self": "https://api.datacite.org/dois?query=relatedIdentifiers.relatedIdentifier%3A%28%2210.1371%2Fjournal.pone.0185809%22+OR+%22https%3A%2F%2Fdoi.org%2F10.1371%2Fjournal.pone.0185809%22%29&page%5Bsize%5D=100&page%5Bnumber%5D=1"
+  }
+}

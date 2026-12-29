@@ -13,8 +13,9 @@ through an async client and a generated sync twin.
 
 This client was built and tested against the published OpenAPI document of
 the API. No call against the live CORE service ran while building it, so
-every route is unverified against live responses; see
-[upstream quirks](upstream-quirks.md) for the consequences.
+every route is unverified against live responses. On 28 December 2026 one
+live check confirmed the search route and the rate-limit headers; see
+[upstream quirks](upstream-quirks.md) for both.
 
 ## Credentials
 
@@ -31,6 +32,14 @@ seconds), which stays inside the tightest per-minute cap the documentation
 lists, with one request at a time. Tune both with
 `CORE_MAX_REQUESTS_PER_SECOND` and `CORE_MAX_CONCURRENCY`; see the
 [settings guide](../guide/settings.md).
+
+CORE also counts requests against a budget and reports it in the
+`x-ratelimit-*` headers of every response, which
+`client.last_rate_limit_headers` exposes. When a response reports nothing
+left, the client holds its next request until the reset the headers name, and
+it never retries a 429, because the refused request already counted.
+`CORE_QUOTA_EXCEEDED=raise` and `CORE_MAX_QUOTA_WAIT` decide between waiting
+and raising `QuotaExhaustedError`.
 
 ## Quick start
 

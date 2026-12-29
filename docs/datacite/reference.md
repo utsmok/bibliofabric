@@ -42,6 +42,7 @@ are shown here.
 ::: bibliofabric.datacite.DoisResource
     options:
       members:
+        - by_related_identifier
         - activities
 
 ::: bibliofabric.datacite.ActivitiesResource
