@@ -58,6 +58,23 @@ def test_parse_citation_splits_after_a_dangling_initial() -> None:
     assert reference.year == 2018
 
 
+def test_parse_citation_keeps_et_al_with_the_authors() -> None:
+    reference = parse_citation(
+        "Smith, J.P., Jones, A.B., et al. A study of open access. 2014. PLOS ONE."
+    )
+    assert family_names(reference.authors) == ("smith", "jones")
+    assert reference.title == "A study of open access"
+    assert reference.year == 2014
+    assert reference.venue == "PLOS ONE"
+
+
+def test_parse_citation_splits_before_a_one_letter_title_word() -> None:
+    reference = parse_citation("Lariviere, V. A study of open access. 2014. PLOS ONE.")
+    assert family_names(reference.authors) == ("lariviere",)
+    assert reference.title == "A study of open access"
+    assert reference.venue == "PLOS ONE"
+
+
 def test_family_name_handles_both_name_orders() -> None:
     assert family_name("Kucsko, G.") == "kucsko"
     assert family_name("G. Kucsko Jr.") == "kucsko"

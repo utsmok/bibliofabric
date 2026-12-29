@@ -15,7 +15,7 @@ from bibliofabric.ids import normalize_doi
 _YEAR_PATTERN = re.compile(r"\b(?:19|20)\d{2}\b")
 _DOI_PATTERN = re.compile(r"\b10\.\d{4,9}/\S*")
 _NAME_SPLIT_PATTERN = re.compile(r"\s*(?:,|;|&|\band\b)\s*")
-_INITIAL_PATTERN = re.compile(r"^[A-Za-z]\.?$")
+_INITIAL_PATTERN = re.compile(r"^[A-Za-z]\.?(?:[A-Za-z]\.)*$")
 _NAME_SUFFIXES = frozenset({"jr", "jr.", "ii", "iii", "iv", "phd", "ph.d."})
 
 
@@ -116,7 +116,8 @@ def _split_authors(block: str) -> tuple[str, ...]:
     names: list[str] = []
     for token in _NAME_SPLIT_PATTERN.split(block):
         stripped = token.strip().strip(",")
-        if not stripped:
+        # "et al." names no author.
+        if not stripped or stripped.rstrip(".").casefold() == "et al":
             continue
         if names and _is_initials(stripped):
             names[-1] = f"{names[-1]}, {stripped}"
@@ -130,10 +131,16 @@ def _sentences(text: str) -> list[str]:
 
     A period after one letter starts a new sentence only when a real word
     follows, so that ``P. C.`` stays one name while ``Lariviere, V. The
-    state of OA`` splits after the author block.
+    state of OA`` splits after the author block. A title that starts with a
+    one-letter word (``A``, ``I``) still starts a sentence, and ``et al.``
+    does not: ``J.P. et al. A study`` splits after ``al``.
     """
     protected = re.sub(r"\b([A-Za-z])\.", _INITIAL_PERIOD.join((r"\1", "")), text)
-    protected = re.sub(f"{_INITIAL_PERIOD} (?=[A-Za-z][A-Za-z])", ". ", protected)
+    protected = re.sub(
+        f"{_INITIAL_PERIOD} (?![eE][tT] [aA][lL]\\b)(?=[A-Za-z][A-Za-z]|[A-Za-z] [a-z])",
+        ". ",
+        protected,
+    )
     return [
         part.replace(_INITIAL_PERIOD, ".").strip(" .;\u2013\u2014")
         for part in protected.split(". ")
