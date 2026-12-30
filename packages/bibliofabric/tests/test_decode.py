@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from bibliofabric import APIError
-from bibliofabric.decode import decode_xml
+from bibliofabric.decode import decode_xml, looks_like_challenge
 
 
 def _response(text: str) -> httpx.Response:
@@ -78,3 +78,67 @@ def test_a_declaration_without_encoding_leaves_the_charset_header_in_charge():
     body = '<?xml version="1.0"?><title>caf\u00e9</title>'.encode("iso-8859-1")
     root = decode_xml(_byte_response(body, "iso-8859-1"))
     assert root.text == "caf\u00e9"
+
+
+@pytest.mark.parametrize(
+    ("header_name", "header_value"),
+    [
+        ("x-amzn-waf-action", "captcha"),
+        ("X-Amzn-Waf-Action", "challenge"),
+        ("X-AMZN-WAF-ACTION", "CAPTCHA"),
+    ],
+)
+def test_looks_like_challenge_detects_aws_waf_header_case_insensitively(
+    header_name: str, header_value: str
+):
+    response = httpx.Response(
+        405,
+        headers={header_name: header_value},
+        text="<!DOCTYPE html><html><head><title>Human Verification</title></head></html>",
+        request=httpx.Request("GET", "https://dspace.mit.edu/server/api/core/items/x"),
+    )
+    assert looks_like_challenge(response) is True
+
+
+def test_looks_like_challenge_detects_aws_waf_html_markers_within_window():
+    response = httpx.Response(
+        405,
+        text=(
+            "<!DOCTYPE html><html><head><title>Human Verification</title>"
+            "<script>window.awsWafCookieDomainList=[];window.gokuProps={};</script>"
+            "</head></html>"
+        ),
+        request=httpx.Request(
+            "GET", "https://dash.harvard.edu/server/api/core/items/x"
+        ),
+    )
+    assert looks_like_challenge(response) is True
+
+
+def test_looks_like_challenge_ignores_markers_beyond_challenge_window():
+    padding = " " * 2100
+    response = httpx.Response(
+        405,
+        text=f"<!DOCTYPE html><html><body>{padding}gokuProps</body></html>",
+        request=httpx.Request("GET", "https://example.org/item"),
+    )
+    assert looks_like_challenge(response) is False
+
+
+def test_looks_like_challenge_detects_empty_202():
+    response = httpx.Response(
+        202,
+        content=b"  ",
+        request=httpx.Request("GET", "https://example.org/item"),
+    )
+    assert looks_like_challenge(response) is True
+
+
+def test_looks_like_challenge_returns_false_for_plain_403_and_405():
+    for status in (403, 405):
+        response = httpx.Response(
+            status,
+            json={"error": "denied"},
+            request=httpx.Request("GET", "https://example.org/item"),
+        )
+        assert looks_like_challenge(response) is False

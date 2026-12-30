@@ -207,6 +207,16 @@ def _error_for_status(
             response=response,
             redacted_query_params=redacted_query_params,
         )
+    if status in (
+        HTTPStatus.FORBIDDEN,
+        HTTPStatus.METHOD_NOT_ALLOWED,
+    ) and looks_like_challenge(response):
+        return BlockedError(
+            f"API answered a bot challenge (status {status})",
+            body=body,
+            response=response,
+            redacted_query_params=redacted_query_params,
+        )
     if status in (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN):
         return AuthError(
             message,

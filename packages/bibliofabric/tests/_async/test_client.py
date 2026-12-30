@@ -344,6 +344,143 @@ async def test_empty_202_raises_blocked_error(httpx_mock, make_client):
         await make_client().get_json("waf")
 
 
+@pytest.mark.parametrize(
+    ("header_name", "header_value"),
+    [
+        ("x-amzn-waf-action", "captcha"),
+        ("X-Amzn-Waf-Action", "challenge"),
+    ],
+)
+async def test_405_with_aws_waf_header_raises_blocked_error(
+    httpx_mock, make_client, header_name, header_value
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/waf?api_key=secret-token",
+        status_code=405,
+        headers={header_name: header_value, "content-type": "text/html"},
+        text="<!DOCTYPE html><html><head><title>Human Verification</title></head></html>",
+    )
+    client = make_client(
+        settings=FakeSettings(max_retries=0),
+        auth=QueryParameterAuth("api_key", "secret-token"),
+    )
+    with pytest.raises(BlockedError) as excinfo:
+        await client.request("GET", "waf")
+    assert isinstance(excinfo.value, APIError)
+    assert excinfo.value.status_code == 405
+    assert excinfo.value.response is not None
+    assert "secret-token" not in str(excinfo.value)
+
+
+async def test_405_with_aws_waf_html_markers_raises_blocked_error(
+    httpx_mock, make_client
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/waf-html",
+        status_code=405,
+        headers={"content-type": "text/html; charset=UTF-8"},
+        text=(
+            "<!DOCTYPE html><html><head><title>Human Verification</title>"
+            "<script>window.awsWafCookieDomainList=[];window.gokuProps={};</script>"
+            "</head></html>"
+        ),
+    )
+    with pytest.raises(BlockedError) as excinfo:
+        await make_client(settings=FakeSettings(max_retries=0)).request(
+            "GET", "waf-html"
+        )
+    assert excinfo.value.status_code == 405
+    assert excinfo.value.response is not None
+
+
+async def test_405_without_challenge_signals_raises_api_error(httpx_mock, make_client):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/method-not-allowed",
+        status_code=405,
+        headers={"allow": "POST"},
+        text="Method Not Allowed",
+    )
+    with pytest.raises(APIError) as excinfo:
+        await make_client(settings=FakeSettings(max_retries=0)).request(
+            "GET", "method-not-allowed"
+        )
+    assert not isinstance(excinfo.value, BlockedError)
+    assert excinfo.value.status_code == 405
+
+
+@pytest.mark.parametrize(
+    ("headers", "text"),
+    [
+        (
+            {"content-type": "text/html"},
+            "<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>",
+        ),
+        (
+            {"x-amzn-waf-action": "captcha", "content-type": "text/html"},
+            "<html><body>Verify</body></html>",
+        ),
+    ],
+)
+async def test_403_bot_challenge_raises_blocked_error(
+    httpx_mock, make_client, headers, text
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/blocked-403",
+        status_code=403,
+        headers=headers,
+        text=text,
+    )
+    with pytest.raises(BlockedError) as excinfo:
+        await make_client(settings=FakeSettings(max_retries=0)).request(
+            "GET", "blocked-403"
+        )
+    assert not isinstance(excinfo.value, AuthError)
+    assert excinfo.value.status_code == 403
+    assert excinfo.value.response is not None
+
+
+async def test_403_without_challenge_signals_still_raises_auth_error(
+    httpx_mock, make_client
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/forbidden",
+        status_code=403,
+        json={"error": "forbidden", "message": "Invalid API key"},
+    )
+    with pytest.raises(AuthError) as excinfo:
+        await make_client(settings=FakeSettings(max_retries=0)).request(
+            "GET", "forbidden"
+        )
+    assert not isinstance(excinfo.value, BlockedError)
+    assert excinfo.value.status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("status_code", "expected"),
+    [
+        (401, AuthError),
+        (404, NotFoundError),
+        (429, RateLimitError),
+        (500, APIError),
+    ],
+)
+async def test_other_error_statuses_do_not_convert_to_blocked_error(
+    httpx_mock, make_client, status_code, expected
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/status-{status_code}",
+        status_code=status_code,
+        headers={"x-amzn-waf-action": "captcha"},
+        text="<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>",
+    )
+    with pytest.raises(expected) as excinfo:
+        await make_client(settings=FakeSettings(max_retries=0)).request(
+            "GET", f"status-{status_code}"
+        )
+    assert not isinstance(excinfo.value, BlockedError)
+    assert excinfo.value.status_code == status_code
+
+
 async def test_injected_http_client_without_base_url_and_lifecycle(httpx_mock):
     httpx_mock.add_response(url=f"{BASE_URL}/ping", json={"ok": True})
     shared = httpx.AsyncClient()
