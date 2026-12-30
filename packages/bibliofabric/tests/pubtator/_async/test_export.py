@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric import APIError, ConfigurationError, NotFoundError
+from bibliofabric import APIError, ConfigurationError, NotFoundError, RateLimitError
 
 from ..conftest import load_fixture
 
@@ -46,6 +46,45 @@ async def test_get_unknown_pmid_raises_not_found(httpx_mock, client):
 
     with pytest.raises(NotFoundError):
         await client.export.get("99999999999")
+
+
+async def test_get_400_without_json_body_raises_not_found(httpx_mock, client):
+    httpx_mock.add_response(status_code=400, text="Bad Request")
+
+    with pytest.raises(NotFoundError):
+        await client.export.get("99999999999")
+
+
+async def test_get_503_propagates_api_error(httpx_mock, client):
+    httpx_mock.add_response(status_code=503, text="no healthy upstream")
+
+    with pytest.raises(APIError) as exc_info:
+        await client.export.get("36092303")
+
+    assert not isinstance(exc_info.value, NotFoundError)
+    assert exc_info.value.status_code == 503
+
+
+async def test_get_429_propagates_rate_limit_error(httpx_mock, client):
+    httpx_mock.add_response(status_code=429, text="Too Many Requests")
+
+    with pytest.raises(RateLimitError) as exc_info:
+        await client.export.get("36092303")
+
+    assert exc_info.value.status_code == 429
+
+
+async def test_get_detached_api_error_propagates(monkeypatch, client):
+    async def raise_detached(ids, *, full=False):
+        raise APIError("upstream failed without response")
+
+    monkeypatch.setattr(client.export, "by_ids", raise_detached)
+
+    with pytest.raises(APIError) as exc_info:
+        await client.export.get("36092303")
+
+    assert not isinstance(exc_info.value, NotFoundError)
+    assert exc_info.value.status_code is None
 
 
 async def test_get_accepts_int_ids(httpx_mock, client):
