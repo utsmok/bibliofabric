@@ -7,10 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `bibliofabric.concurrency.run_chunks` runs one coroutine per chunk with a
+  bound and returns the results in input order.
+- The bulk methods of PubMed, PubTator, OpenCitations, ORCID, Wikidata,
+  Software Heritage, and the DOI agencies lookup accept `concurrency=`.
+
 ### Changed
 
+- Bulk methods send their chunks up to `max_concurrency` at a time instead
+  of one after another. PubTator asks callers to serialize, so its bulk
+  export still sends one chunk at a time by default.
+- Async clients call `SqliteCache` and custom caches on a worker thread, so
+  a slow disk or a locked database no longer blocks the event loop. A custom
+  `ResponseCache` must be thread-safe.
+- `bibliofabric.openaire` sends one Graph request at a time by default
+  (`max_concurrency` 1, was 4), as OpenAIRE asks.
 - `bibliofabric.datacite` paces at 3 requests per second, up from 1.5, when
   `mailto` is set and reaches the `User-Agent`.
+- Export keys that collide no longer rescan every earlier suffix. 3,000
+  colliding records take 10 ms, down from 2 s.
 
 ### Deprecated
 
@@ -19,10 +36,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A bot challenge sent with HTTP 403 or 405 raises `BlockedError` instead of
+  `AuthError` or `APIError`.
+- Wikidata overload errors that arrive with HTTP 200 (`maxlag`, `readonly`,
+  `cirrussearch-too-busy-error`, `ratelimited`) are retried and then raise
+  `RateLimitError`.
+- Internet Archive Scholar rate-limit and outage pages that arrive with
+  HTTP 200 are retried and then raise `RateLimitError` or `APIError`.
+  `health()` returns `False` for such a page.
+- PubTator `export.get()` raises `NotFoundError` only for HTTP 400. An outage
+  or a rate limit keeps its own error.
 - Open Policy Finder `get()` raises `NotFoundError` when the API answers
   with no record, instead of `ValidationError`.
 - `PublisherSummary.imprints_id` accepts the list the API sends. Before, most
   publication records failed validation.
+- Sync bulk calls respect `disable_retries()` in their worker threads.
 
 ## [0.27.0] - 2026-12-30
 
