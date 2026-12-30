@@ -9,7 +9,7 @@ import httpx
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiSyncClient, attached_request, validate_model
-from bibliofabric._sync.concurrency import run_bounded
+from bibliofabric._sync.concurrency import run_bounded, run_chunks
 from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import APIError, ConfigurationError, NotFoundError
@@ -97,13 +97,20 @@ class DoiSyncClient(BaseApiSyncClient):
         )
         logger.debug("%s initialized.", type(self).__name__)
 
-    def agencies(self, dois: str | Sequence[str]) -> list[AgencyAnswer]:
+    def agencies(
+        self,
+        dois: str | Sequence[str],
+        *,
+        concurrency: int | None = None,
+    ) -> list[AgencyAnswer]:
         """Return the registration agency of one or many DOIs.
 
         Sends ``GET /ra/{doi}`` with the DOIs joined by commas. A request
         carries at most :data:`~bibliofabric.doi.dialect.RA_BATCH_SIZE` DOIs and stays
         under :data:`~bibliofabric.doi.dialect.RA_MAX_PATH_CHARS` characters, so a long
-        list takes several requests. Every entry arrives as HTTP 200: known
+        list takes several requests. ``concurrency`` caps the chunks in flight
+        for this call; ``None`` uses the client's configured
+        ``max_concurrency``. Every entry arrives as HTTP 200: known
         DOIs carry ``RA``, unknown ones a ``status`` string, both modeled as
         :class:`~bibliofabric.doi.models.AgencyAnswer`. The result order follows the
         request order across requests. The argument takes a bare DOI, a DOI
@@ -116,11 +123,19 @@ class DoiSyncClient(BaseApiSyncClient):
         encoded = [doi_path(strip_doi_form(name)) for name in names]
         if any(not doi for doi in encoded):
             raise ConfigurationError("agencies() got a blank DOI.")
-        answers: list[AgencyAnswer] = []
-        for chunk in ra_chunks(encoded):
+        chunks = list(ra_chunks(encoded))
+
+        def fetch_chunk(chunk: str) -> list[AgencyAnswer]:
             response = self.request("GET", f"ra/{chunk}")
-            answers.extend(self._agency_answers(response, f"/ra/{chunk}"))
-        return answers
+            return self._agency_answers(response, f"/ra/{chunk}")
+
+        chunk_answers = run_chunks(
+            fetch_chunk,
+            chunks,
+            concurrency=concurrency,
+            default_concurrency=self.settings.max_concurrency,
+        )
+        return [answer for group in chunk_answers for answer in group]
 
     def agency(self, doi: str) -> AgencyAnswer:
         """Return the registration agency answer for one DOI."""

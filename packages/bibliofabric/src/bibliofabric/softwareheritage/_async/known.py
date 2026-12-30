@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 
 from bibliofabric import attached_request, unsupported_operation, validate_model
+from bibliofabric.concurrency import run_chunks
 from bibliofabric.exceptions import APIError, ConfigurationError
 
 from ..dialect import KNOWN_BATCH_CAP
@@ -22,26 +23,30 @@ class KnownResource(SoftwareHeritageResource[KnownCheck]):
     model = KnownCheck
     batch_size = 0
 
-    async def check(self, swhids: Sequence[str]) -> dict[str, KnownCheck]:
+    async def check(
+        self,
+        swhids: Sequence[str],
+        *,
+        concurrency: int | None = None,
+    ) -> dict[str, KnownCheck]:
         """Check which SWHIDs are present in the archive.
 
         One request carries at most 1000 SWHIDs; a longer input is split into
-        chunks of that size. The result maps every input SWHID to its
-        ``KnownCheck``.
+        chunks of that size. ``concurrency`` caps the chunks in flight for
+        this call; ``None`` uses the client's configured ``max_concurrency``.
+        The result maps every input SWHID to its ``KnownCheck``.
         """
         if isinstance(swhids, str):
             raise ConfigurationError(
                 "swhids must be a sequence of SWHID strings, not a single str."
             )
         swhids = list(swhids)
-        if not swhids:
-            return {}
         chunks = [
             swhids[start : start + KNOWN_BATCH_CAP]
             for start in range(0, len(swhids), KNOWN_BATCH_CAP)
         ]
-        checks: dict[str, KnownCheck] = {}
-        for chunk in chunks:
+
+        async def fetch_chunk(chunk: list[str]) -> dict[str, KnownCheck]:
             body = [swhid_path(swhid) for swhid in chunk]
             response = await self._client.request(
                 "POST", "known/", json=body, retry=True
@@ -54,10 +59,22 @@ class KnownResource(SoftwareHeritageResource[KnownCheck]):
                     request=request,
                     response=response,
                 )
-            for swhid, flag in payload.items():
-                checks[swhid] = validate_model(
+            return {
+                swhid: validate_model(
                     KnownCheck, flag, request=request, response=response
                 )
+                for swhid, flag in payload.items()
+            }
+
+        chunk_checks = await run_chunks(
+            fetch_chunk,
+            chunks,
+            concurrency=concurrency,
+            default_concurrency=self._client.settings.max_concurrency,
+        )
+        checks: dict[str, KnownCheck] = {}
+        for chunk_check in chunk_checks:
+            checks.update(chunk_check)
         return checks
 
     get = unsupported_operation("get", use="check() for existence flags")
