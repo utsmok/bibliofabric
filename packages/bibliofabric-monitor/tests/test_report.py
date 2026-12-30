@@ -177,6 +177,25 @@ def test_build_report_writes_pages(tmp_path: Path) -> None:
     assert (out / "glossary.md").is_file()
 
 
+def test_build_report_keeps_an_api_whose_credential_is_absent(tmp_path: Path) -> None:
+    """The docs deploy has no secrets; an API measured with one keeps its page."""
+    store = tmp_path / "store"
+    _write_run(
+        store,
+        "with-token",
+        started="2026-12-23T03:00:00+00:00",
+        outcome="reproduced",
+        client_outcome="client_guarded",
+        with_compare=False,
+        sha=None,
+        api="nasads",
+    )
+    out = tmp_path / "docs" / "monitor"
+    build_report(store / "runs", out)
+    assert (out / "api" / "nasads.md").is_file()
+    assert "[nasads](api/nasads.md)" in (out / "index.md").read_text(encoding="utf-8")
+
+
 def test_status_sentence_reports_clean_run(tmp_path: Path) -> None:
     """A run with no problem verdicts leads with the clean status note."""
     store = tmp_path / "store"

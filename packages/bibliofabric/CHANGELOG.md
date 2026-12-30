@@ -109,6 +109,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `jct` and `oaforward`: `inspect.signature()` and `typing.get_type_hints()`
   read `agreements.list()` again on Python 3.14; both raised `TypeError`
   because the annotation named the method instead of the builtin.
+- Contract monitor report: the deployed report keeps the APIs that need a
+  credential (BASE, CORE, NASA ADS, Open Policy Finder). The docs deploy
+  builds the report without secrets and dropped their pages and table rows
+  since 2026-12-23, which failed the strict docs build every night.
 
 ## [0.26.1] - 2026-12-20
 

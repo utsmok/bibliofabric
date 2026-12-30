@@ -19,6 +19,7 @@ from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from http import HTTPStatus
+from itertools import chain
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -35,6 +36,7 @@ from bibliofabric_monitor.compare import (
     VERDICT_WORKAROUND_HARM,
 )
 from bibliofabric_monitor.registry import ApiSpec, discover
+from bibliofabric_monitor.specs import REQUIRED_CREDENTIALS
 
 try:
     import yaml
@@ -1250,7 +1252,12 @@ def build_report(
     raw_pool = runs_dir / "raw"
     api_dir = out_dir / "api"
     api_dir.mkdir(parents=True, exist_ok=True)
-    specs = discover()
+    # The run had its credentials and the docs deploy has none; a missing
+    # one here must not drop the API's page.
+    every_credential = dict.fromkeys(
+        chain.from_iterable(REQUIRED_CREDENTIALS.values()), "recorded"
+    )
+    specs = discover(credentials=every_credential)
     included_specs = {name: len(spec.targeted) for name, spec in specs.items()}
     display_names = _load_display_names(docs_dir)
     (out_dir / "index.md").write_text(
