@@ -12,7 +12,7 @@ from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Literal
 
-from ..exceptions import QuotaExhaustedError
+from ..exceptions import ConfigurationError, QuotaExhaustedError
 
 sleep = time.sleep
 """Pacing sleep."""
@@ -322,3 +322,28 @@ def run_bounded[T, R](
         raise
     finally:
         executor.shutdown(wait=True, cancel_futures=failed)
+
+
+def run_chunks[T, R](
+    fn: Callable[[T], R],
+    chunks: Sequence[T],
+    *,
+    concurrency: int | None = None,
+    default_concurrency: int,
+) -> list[R]:
+    """Run ``fn`` over ``chunks`` with bounded concurrency.
+
+    Validates optional ``concurrency`` (raising :class:`ConfigurationError`
+    on non-positive values), falls back to ``default_concurrency`` when
+    ``concurrency`` is ``None``, and dispatches ``chunks`` via
+    :func:`run_bounded`, preserving input order and cancelling queued
+    sibling work on the first failure.
+    """
+    if concurrency is not None and concurrency <= 0:
+        raise ConfigurationError(f"concurrency must be positive, got {concurrency}.")
+    bound = default_concurrency if concurrency is None else concurrency
+    if bound <= 0:
+        raise ConfigurationError(
+            f"default_concurrency must be positive, got {default_concurrency}."
+        )
+    return run_bounded(fn, chunks, bound)

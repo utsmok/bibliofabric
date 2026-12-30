@@ -14,6 +14,7 @@ from bibliofabric import (
     attached_request,
     validate_model,
 )
+from bibliofabric._sync.concurrency import run_chunks
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import EXPORT_BATCH_SIZE
@@ -61,32 +62,45 @@ class ExportSyncResource:
         return documents[0]
 
     def by_ids(
-        self, ids: Sequence[str | int], *, full: bool = False
+        self,
+        ids: Sequence[str | int],
+        *,
+        full: bool = False,
+        concurrency: int | None = None,
     ) -> list[BiocDocument]:
         """Return the BioC JSON documents of ``ids``, one request per 100 ids.
 
         Documents come back sorted by PMID, not in the order of ``ids``.
-        Upstream rejects a whole request when any id in it is unknown, so
-        one stale PMID fails its whole chunk with
-        :class:`bibliofabric.exceptions.APIError`; there is no per-id error
-        report.
+        ``concurrency`` caps the chunks in flight for this call; ``None`` uses
+        the client's configured ``max_concurrency``. Upstream rejects a whole
+        request when any id in it is unknown, so one stale PMID fails its
+        whole chunk with :class:`bibliofabric.exceptions.APIError`; there is
+        no per-id error report.
         """
         if isinstance(ids, str):
             raise ConfigurationError(
                 "ids must be a sequence of PMIDs, not a bare string; pass [id] instead."
             )
-        if not ids:
-            return []
-        documents: list[BiocDocument] = []
-        for start in range(0, len(ids), EXPORT_BATCH_SIZE):
-            chunk = ids[start : start + EXPORT_BATCH_SIZE]
+        chunks = [
+            ids[start : start + EXPORT_BATCH_SIZE]
+            for start in range(0, len(ids), EXPORT_BATCH_SIZE)
+        ]
+
+        def fetch_chunk(chunk: Sequence[str | int]) -> list[BiocDocument]:
             response = self._client.request(
                 "GET",
                 "publications/export/biocjson",
                 params=self._params(",".join(str(id) for id in chunk), full=full),
             )
-            documents.extend(self._parse(response))
-        return documents
+            return self._parse(response)
+
+        chunk_documents = run_chunks(
+            fetch_chunk,
+            chunks,
+            concurrency=concurrency,
+            default_concurrency=self._client.settings.max_concurrency,
+        )
+        return [document for group in chunk_documents for document in group]
 
     def raw(
         self,

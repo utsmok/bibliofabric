@@ -3,8 +3,9 @@
 import httpx
 import pytest
 
-from bibliofabric import NetworkError
+from bibliofabric import ConfigurationError, NetworkError
 from bibliofabric._async import _concurrency
+from bibliofabric.concurrency import run_chunks
 
 from .conftest import FakeSettings
 
@@ -135,3 +136,73 @@ async def test_limiter_release_on_send_failure(httpx_mock, make_client):
     # The slot was released: a follow-up request does not deadlock.
     httpx_mock.add_response(url="https://fake.test/api/y", json={})
     await client.request("GET", "y")
+
+
+async def test_run_chunks_defaults_override_order_and_validation():
+    lock = _concurrency.Lock()
+    inflight = 0
+    peak = 0
+
+    async def measure(item: int) -> int:
+        nonlocal inflight, peak
+        async with lock:
+            inflight += 1
+            peak = max(peak, inflight)
+        try:
+            # Earlier chunks sleep longer so chunks finish out of order.
+            await _concurrency.sleep(0.03 if item == 0 else 0.01)
+            return item * 10
+        finally:
+            async with lock:
+                inflight -= 1
+
+    # Default concurrency uses default_concurrency and preserves input order.
+    results = await run_chunks(measure, [0, 1, 2, 3], default_concurrency=2)
+    assert results == [0, 10, 20, 30]
+    assert peak == 2
+
+    # Per-call override throttles peak in-flight chunks to 1.
+    peak = 0
+    results = await run_chunks(measure, [0, 1, 2], concurrency=1, default_concurrency=4)
+    assert results == [0, 10, 20]
+    assert peak == 1
+
+    # Empty chunks returns [] without invoking fn.
+    called = False
+
+    async def never_called(item: int) -> int:
+        nonlocal called
+        called = True
+        return item
+
+    assert await run_chunks(never_called, [], default_concurrency=2) == []
+    assert not called
+
+    # Non-positive concurrency or default_concurrency raises ConfigurationError.
+    for bad in (0, -1):
+        with pytest.raises(ConfigurationError, match="concurrency must be positive"):
+            await run_chunks(never_called, [], concurrency=bad, default_concurrency=2)
+        with pytest.raises(
+            ConfigurationError, match="default_concurrency must be positive"
+        ):
+            await run_chunks(never_called, [1], default_concurrency=bad)
+    assert not called
+
+
+async def test_run_chunks_cancels_siblings_on_error():
+    started: list[int] = []
+    lock = _concurrency.Lock()
+
+    async def fail_first(item: int) -> int:
+        async with lock:
+            started.append(item)
+        if item == 0:
+            raise ValueError("chunk 0 failed")
+        await _concurrency.sleep(0.05)
+        return item
+
+    with pytest.raises(ValueError, match="chunk 0 failed"):
+        await run_chunks(fail_first, [0, 1, 2, 3], concurrency=1, default_concurrency=4)
+    assert 0 in started
+    assert 2 not in started
+    assert 3 not in started
