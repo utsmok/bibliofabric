@@ -16,12 +16,13 @@ work type string, upper cased.
 
 from collections.abc import Iterable
 
-from ._util import _alpha_suffix, author_name
+from ._util import author_name, dedupe_key
 from .record import ExportRecord, as_record
 
 
 def _rows(records: list[ExportRecord]) -> list[dict[str, object]]:
     sr_used: set[str] = set()
+    sr_next_suffix: dict[str, int] = {}
     rows: list[dict[str, object]] = []
     for record in records:
         au = "; ".join(author_name(author) for author in record.authors).upper()
@@ -41,12 +42,12 @@ def _rows(records: list[ExportRecord]) -> list[dict[str, object]]:
             if part
         )
         sr_full = " ".join(sr_full.split())
-        sr = sr_full
-        suffix = 0
-        while sr in sr_used:
-            sr = f"{sr_full}-{_alpha_suffix(suffix)}"
-            suffix += 1
-        sr_used.add(sr)
+        sr = dedupe_key(
+            sr_full,
+            sr_used,
+            separator="-",
+            next_suffix=sr_next_suffix,
+        )
         rows.append(
             {
                 "AU": au,

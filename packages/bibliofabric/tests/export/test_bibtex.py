@@ -2,7 +2,10 @@
 
 from dataclasses import replace
 
-from bibliofabric.export import ExportAuthor, ExportRecord, to_bibtex
+import pytest
+
+from bibliofabric.export import ExportAuthor, ExportRecord, _util, to_bibtex
+from bibliofabric.export.bibtex import citation_key
 
 AUTHOR = ExportAuthor(name="Kucsko, Guido", family="Kucsko", given="Guido")
 
@@ -112,3 +115,55 @@ def test_more_than_27_colliding_keys_use_bijective_base26_suffixes() -> None:
     assert keys[52] == "kucsko2018aaz"
     assert keys[53] == "kucsko2018aba"
     assert all(key.islower() and key.isalnum() for key in keys)
+
+
+def test_preoccupied_suffixed_key_advances_cursor() -> None:
+    records = [
+        replace(BASE, title="Naturea paper"),
+        replace(BASE, title="Nature first"),
+        replace(BASE, title="Nature second"),
+        replace(BASE, title="Nature third"),
+    ]
+    output = to_bibtex(records)
+    keys = [
+        line.split("{", 1)[1].removesuffix(",")
+        for line in output.splitlines()
+        if line.startswith("@")
+    ]
+    assert keys == [
+        "kucsko2018naturea",
+        "kucsko2018nature",
+        "kucsko2018natureb",
+        "kucsko2018naturec",
+    ]
+
+
+def test_citation_key_accepts_two_arguments() -> None:
+    used: set[str] = set()
+    keys = [citation_key(BASE, used) for _ in range(3)]
+    assert keys == ["kucsko2018a", "kucsko2018aa", "kucsko2018ab"]
+
+
+def test_colliding_keys_call_alpha_suffix_linearly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = 0
+    original = _util._alpha_suffix
+
+    def counting_alpha_suffix(index: int) -> str:
+        nonlocal calls
+        calls += 1
+        return original(index)
+
+    monkeypatch.setattr(_util, "_alpha_suffix", counting_alpha_suffix)
+
+    count = 100
+    output = to_bibtex([BASE] * count)
+    keys = [
+        line.split("{", 1)[1].removesuffix(",")
+        for line in output.splitlines()
+        if line.startswith("@")
+    ]
+    assert len(keys) == count
+    assert len(set(keys)) == count
+    assert calls == count - 1

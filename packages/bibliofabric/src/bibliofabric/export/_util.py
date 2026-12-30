@@ -46,14 +46,24 @@ def _alpha_suffix(index: int) -> str:
     return "".join(reversed(chars))
 
 
-def dedupe_key(key: str, used: set[str]) -> str:
+def dedupe_key(
+    key: str,
+    used: set[str],
+    *,
+    separator: str = "",
+    next_suffix: dict[str, int] | None = None,
+) -> str:
     """Return ``key``, or ``key`` with ``a``, ``b``, ..., ``aa`` suffixes when taken."""
     if key not in used:
         used.add(key)
         return key
-    suffix = 0
-    while f"{key}{_alpha_suffix(suffix)}" in used:
+    suffix = next_suffix.get(key, 0) if next_suffix is not None else 0
+    while True:
+        candidate = f"{key}{separator}{_alpha_suffix(suffix)}"
         suffix += 1
-    unique = f"{key}{_alpha_suffix(suffix)}"
-    used.add(unique)
-    return unique
+        if candidate not in used:
+            break
+    if next_suffix is not None:
+        next_suffix[key] = suffix
+    used.add(candidate)
+    return candidate
