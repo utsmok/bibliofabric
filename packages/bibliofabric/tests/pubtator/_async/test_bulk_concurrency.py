@@ -49,12 +49,12 @@ async def test_export_by_ids_concurrency_order_and_cancellation():
     ):
         docs = await client.export.by_ids(ids)
         assert [doc.id for doc in docs] == ids
-        assert peak == 2
+        assert peak == 1
 
         peak = 0
-        docs = await client.export.by_ids(ids, concurrency=1)
+        docs = await client.export.by_ids(ids, concurrency=2)
         assert [doc.id for doc in docs] == ids
-        assert peak == 1
+        assert peak == 2
 
         before = len(started)
         for bad in (0, -1):
@@ -65,6 +65,5 @@ async def test_export_by_ids_concurrency_order_and_cancellation():
         started.clear()
         fail_first = True
         with pytest.raises(APIError):
-            await client.export.by_ids(ids, concurrency=1)
-        assert "1" in started
-        assert "201" not in started
+            await client.export.by_ids(ids)
+        assert started == ["1"]

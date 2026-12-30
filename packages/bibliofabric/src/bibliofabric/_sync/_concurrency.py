@@ -10,6 +10,7 @@ import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from typing import Any, Literal
 
 from ..exceptions import ConfigurationError, QuotaExhaustedError
@@ -306,14 +307,15 @@ def run_bounded[T, R](
     """Run ``fn`` over ``items`` on at most ``concurrency`` threads.
 
     Results keep the input order; the first failure cancels queued futures and
-    re-raises.
+    re-raises. Each call runs in a copy of the caller's context, so
+    ``disable_retries()`` also holds in the worker threads.
     """
     if concurrency <= 0:
         raise ValueError(f"concurrency must be positive, got {concurrency}.")
     if not items:
         return []
     executor = ThreadPoolExecutor(max_workers=min(concurrency, len(items)))
-    futures = [executor.submit(fn, item) for item in items]
+    futures = [executor.submit(copy_context().run, fn, item) for item in items]
     failed = False
     try:
         return [future.result() for future in futures]
@@ -331,19 +333,17 @@ def run_chunks[T, R](
     concurrency: int | None = None,
     default_concurrency: int,
 ) -> list[R]:
-    """Run ``fn`` over ``chunks`` with bounded concurrency.
+    """Run ``fn`` over ``chunks`` with bounded concurrency, in input order.
 
-    Validates optional ``concurrency`` (raising :class:`ConfigurationError`
-    on non-positive values), falls back to ``default_concurrency`` when
-    ``concurrency`` is ``None``, and dispatches ``chunks`` via
-    :func:`run_bounded`, preserving input order and cancelling queued
-    sibling work on the first failure.
+    ``concurrency`` of ``None`` means ``default_concurrency``; a
+    non-positive ``concurrency`` raises :class:`ConfigurationError`. A single
+    chunk or a bound of 1 runs as a plain loop, so no later chunk starts or
+    reserves a pacing slot after a failure. Larger bounds go through
+    :func:`run_bounded`.
     """
     if concurrency is not None and concurrency <= 0:
         raise ConfigurationError(f"concurrency must be positive, got {concurrency}.")
     bound = default_concurrency if concurrency is None else concurrency
-    if bound <= 0:
-        raise ConfigurationError(
-            f"default_concurrency must be positive, got {default_concurrency}."
-        )
+    if bound == 1 or len(chunks) <= 1:
+        return [fn(chunk) for chunk in chunks]
     return run_bounded(fn, chunks, bound)

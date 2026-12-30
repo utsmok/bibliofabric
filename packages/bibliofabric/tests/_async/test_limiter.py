@@ -6,6 +6,7 @@ import pytest
 from bibliofabric import ConfigurationError, NetworkError
 from bibliofabric._async import _concurrency
 from bibliofabric.concurrency import run_chunks
+from bibliofabric.config import disable_retries, retries_enabled
 
 from .conftest import FakeSettings
 
@@ -178,14 +179,10 @@ async def test_run_chunks_defaults_override_order_and_validation():
     assert await run_chunks(never_called, [], default_concurrency=2) == []
     assert not called
 
-    # Non-positive concurrency or default_concurrency raises ConfigurationError.
+    # Non-positive concurrency raises ConfigurationError.
     for bad in (0, -1):
         with pytest.raises(ConfigurationError, match="concurrency must be positive"):
             await run_chunks(never_called, [], concurrency=bad, default_concurrency=2)
-        with pytest.raises(
-            ConfigurationError, match="default_concurrency must be positive"
-        ):
-            await run_chunks(never_called, [1], default_concurrency=bad)
     assert not called
 
 
@@ -203,6 +200,12 @@ async def test_run_chunks_cancels_siblings_on_error():
 
     with pytest.raises(ValueError, match="chunk 0 failed"):
         await run_chunks(fail_first, [0, 1, 2, 3], concurrency=1, default_concurrency=4)
-    assert 0 in started
-    assert 2 not in started
-    assert 3 not in started
+    assert started == [0]
+
+
+async def test_run_chunks_keeps_disabled_retries():
+    async def read(_item: int) -> bool:
+        return retries_enabled()
+
+    with disable_retries():
+        assert await run_chunks(read, [0, 1], default_concurrency=2) == [False, False]

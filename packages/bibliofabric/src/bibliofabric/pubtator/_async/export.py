@@ -70,8 +70,8 @@ class ExportResource:
         """Return the BioC JSON documents of ``ids``, one request per 100 ids.
 
         Documents come back sorted by PMID, not in the order of ``ids``.
-        ``concurrency`` caps the chunks in flight for this call; ``None`` uses
-        the client's configured ``max_concurrency``. Upstream rejects a whole
+        Upstream asks callers to serialize their calls, so chunks run one at a
+        time unless ``concurrency`` raises that for this call. Upstream rejects a whole
         request when any id in it is unknown, so one stale PMID fails its
         whole chunk with :class:`bibliofabric.exceptions.APIError`; there is
         no per-id error report.
@@ -97,7 +97,7 @@ class ExportResource:
             fetch_chunk,
             chunks,
             concurrency=concurrency,
-            default_concurrency=self._client.settings.max_concurrency,
+            default_concurrency=1,
         )
         return [document for group in chunk_documents for document in group]
 
