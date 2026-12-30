@@ -24,23 +24,23 @@ _PARAM_NAMES = frozenset(
         "x-api-key",
     }
 )
-_HEADER_NAMES = frozenset(
-    {
-        "authorization",
-        "x-api-key",
-        "api-key",
-        "x-apikey",
-        "x-auth-token",
-        "cookie",
-    }
-)
+_SENSITIVE_HEADER_MARKERS = ("authorization", "token", "key", "secret", "cookie")
 _DROPPED_HEADERS = frozenset({"set-cookie"})
 
 _PARAM_PATTERN = "|".join(
     re.escape(name) for name in sorted(_PARAM_NAMES, key=len, reverse=True)
 )
-_HEADER_PATTERN = "|".join(
-    re.escape(name) for name in sorted(_HEADER_NAMES, key=len, reverse=True)
+_MARKER_PATTERN = "|".join(
+    re.escape(marker)
+    for marker in sorted(_SENSITIVE_HEADER_MARKERS, key=len, reverse=True)
+)
+_HEADER_NAME_PATTERN = (
+    rf"(?:(?:[A-Za-z0-9]+-)+[A-Za-z0-9]*(?:{_MARKER_PATTERN})[A-Za-z0-9-]*"
+    rf"|[A-Za-z0-9]*(?:{_MARKER_PATTERN})[A-Za-z0-9]*-[A-Za-z0-9-]+"
+    rf"|{_MARKER_PATTERN}|apikey)"
+)
+_URL_USERINFO_RE = re.compile(
+    r"([A-Za-z][A-Za-z0-9+.-]*://)[^\s/?#@'\"<>]+@(?=[^\s/?#'\"<>])"
 )
 _QUERY_SECRET_RE = re.compile(
     rf"(?<![A-Za-z0-9_.-])({_PARAM_PATTERN})=([^&\s'\"<>)\]}},;]+)",
@@ -51,7 +51,7 @@ _AUTH_SCHEME_RE = re.compile(
     re.IGNORECASE,
 )
 _HEADER_SECRET_RE = re.compile(
-    rf"(?<![A-Za-z0-9_-])({_HEADER_PATTERN})(\s*[:=]\s*)([^\s'\"<>)\]}},;]+)",
+    rf"(?<![A-Za-z0-9_-])({_HEADER_NAME_PATTERN})(\s*[:=]\s*)([^&\s'\"<>)\]}},;]+)",
     re.IGNORECASE,
 )
 
@@ -71,34 +71,42 @@ def redact_headers(headers: Mapping[str, str]) -> dict[str, str]:
         lowered = name.lower()
         if lowered in _DROPPED_HEADERS:
             continue
-        result[name] = REDACTED if lowered in _HEADER_NAMES else value
+        is_sensitive = any(marker in lowered for marker in _SENSITIVE_HEADER_MARKERS)
+        result[name] = REDACTED if is_sensitive else value
     return result
 
 
 def redact_url(url: str) -> str:
-    """Return ``url`` with every credential query value replaced.
+    """Return ``url`` with userinfo and credential query values replaced.
 
     Splits the raw query on ``&`` so non-secret parameters (for example
     ``page[size]=10``) keep their original encoding untouched.
     """
     parts = urlsplit(url)
-    if not parts.query:
+    has_userinfo = parts.username is not None or parts.password is not None
+    if not has_userinfo and not parts.query:
         return url
-    segments: list[str] = []
-    for segment in parts.query.split("&"):
-        if "=" in segment:
-            name, _sep, _value = segment.partition("=")
-            if unquote(name).lower() in _PARAM_NAMES:
-                segments.append(f"{name}={REDACTED}")
-                continue
-        segments.append(segment)
-    return urlunsplit(
-        (parts.scheme, parts.netloc, parts.path, "&".join(segments), parts.fragment)
-    )
+    netloc = parts.netloc
+    if has_userinfo:
+        _, _, hostport = netloc.rpartition("@")
+        netloc = f"{REDACTED}@{hostport}"
+    query = parts.query
+    if query:
+        segments: list[str] = []
+        for segment in query.split("&"):
+            if "=" in segment:
+                name, _sep, _value = segment.partition("=")
+                if unquote(name).lower() in _PARAM_NAMES:
+                    segments.append(f"{name}={REDACTED}")
+                    continue
+            segments.append(segment)
+        query = "&".join(segments)
+    return urlunsplit((parts.scheme, netloc, parts.path, query, parts.fragment))
 
 
 def redact_text(text: str) -> str:
-    """Scrub credential query params, auth schemes, and header tokens from ``text``."""
-    scrubbed = _AUTH_SCHEME_RE.sub(rf"\1 {REDACTED}", text)
+    """Scrub URL userinfo, auth schemes, header tokens, and query params from ``text``."""
+    scrubbed = _URL_USERINFO_RE.sub(rf"\1{REDACTED}@", text)
+    scrubbed = _AUTH_SCHEME_RE.sub(rf"\1 {REDACTED}", scrubbed)
     scrubbed = _HEADER_SECRET_RE.sub(rf"\1\2{REDACTED}", scrubbed)
     return _QUERY_SECRET_RE.sub(rf"\1={REDACTED}", scrubbed)
