@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Open Policy Finder `get()` raises `NotFoundError` when the API answers
+  with no record, instead of `ValidationError`.
+- `PublisherSummary.imprints_id` accepts the list the API sends. Before, most
+  publication records failed validation.
+
 ## [0.27.0] - 2026-12-30
 
 ### Added

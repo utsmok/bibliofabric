@@ -1,22 +1,13 @@
 """Record pieces shared across the Open Policy Finder item types."""
 
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Any
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from bibliofabric import SafeList, SafeStr
 
 _SharedConfig = ConfigDict(extra="allow", populate_by_name=True)
-
-
-def _blank_to_none(value: Any) -> Any:
-    if isinstance(value, str) and not value.strip():
-        return None
-    return value
-
-
-_OptionalDatetime = Annotated[datetime | None, BeforeValidator(_blank_to_none)]
 
 
 class _Record(BaseModel):
@@ -38,8 +29,8 @@ class SystemMetadata(_Record):
 
     id: int | None = None
     publicly_visible: SafeStr | None = None
-    date_created: _OptionalDatetime = None
-    date_modified: _OptionalDatetime = None
+    date_created: datetime | None = None
+    date_modified: datetime | None = None
     uri: SafeStr | None = None
 
 

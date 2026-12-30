@@ -1,12 +1,10 @@
 """Publisher policy records (``item-type=publisher_policy``)."""
 
-from typing import Annotated, Any
-
-from pydantic import BeforeValidator
+from typing import Any
 
 from bibliofabric import SafeList, SafeStr
 
-from .common import SystemMetadata, UrlEntry, _blank_to_none, _Record
+from .common import SystemMetadata, UrlEntry, _Record
 from .publisher import PolicySummary, PublicationSummary, PublisherSummary
 
 
@@ -36,7 +34,7 @@ class LocationRule(_Record):
 class Embargo(_Record):
     """One embargo length."""
 
-    amount: Annotated[int | float | None, BeforeValidator(_blank_to_none)] = None
+    amount: int | None = None
     units: SafeStr | None = None
 
 
@@ -46,7 +44,7 @@ class LicenseGrant(_Record):
     license: SafeStr | None = None
     license_phrases: SafeList[dict[str, Any]] = []
     licence_phrases: SafeList[dict[str, Any]] = []
-    version: SafeStr | int | float | None = None
+    version: SafeStr | None = None
     applies: SafeStr | None = None
 
 
@@ -54,11 +52,11 @@ class PermittedOa(_Record):
     """One entry of a policy's ``permitted_oa`` array."""
 
     id: int | None = None
-    prerequisites: Prerequisites | list[SafeStr] | None = None
+    prerequisites: Prerequisites | None = None
     article_version: SafeList[SafeStr] = []
-    location: LocationRule | list[SafeStr] | None = None
+    location: LocationRule | None = None
     embargo: Embargo | None = None
-    copyright_owner: SafeStr | list[SafeStr] | None = None
+    copyright_owner: SafeStr | None = None
     license: SafeList[LicenseGrant] = []
     additional_oa_fee: SafeStr | None = None
     conditions: SafeList[SafeStr] = []
