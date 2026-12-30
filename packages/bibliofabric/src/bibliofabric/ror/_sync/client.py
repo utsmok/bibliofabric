@@ -57,15 +57,9 @@ class RorSyncClient(BaseApiSyncClient):
             cache: Optional ``ResponseCache``; a passed cache stays caller-owned
                 (the client closes only caches it built itself).
         """
-        resolved = resolve_settings(settings, RorSettings)
-        overrides: dict[str, str] = {}
-        if mailto is not None and mailto != resolved.mailto:
-            overrides["mailto"] = mailto
-        if client_id is not None and client_id != resolved.client_id:
-            overrides["client_id"] = client_id
-        if overrides:
-            resolved = RorSettings.rebuilt_with(resolved, **overrides)
-        token = (resolved.client_id or "").strip() or None
+        resolved = resolve_settings(settings, RorSettings, mailto=mailto)
+        raw_client_id = resolved.client_id if client_id is None else client_id
+        token = (raw_client_id or "").strip() or None
         super().__init__(
             base_url=base_url or ROR_API_BASE_URL,
             settings=resolved,

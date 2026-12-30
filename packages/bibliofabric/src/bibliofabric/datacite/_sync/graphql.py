@@ -12,10 +12,6 @@ from bibliofabric.exceptions import APIError, ConfigurationError
 logger = logging.getLogger(__name__)
 
 GRAPHQL_PATH = "graphql"
-GRAPHQL_DEPRECATION_MESSAGE = (
-    "DataCite will retire the GraphQL API in July 2027; "
-    "use the DataCite REST resources instead."
-)
 
 
 class GraphqlSyncResource:
@@ -59,7 +55,8 @@ class GraphqlSyncResource:
                 DataCite sent.
         """
         warnings.warn(
-            GRAPHQL_DEPRECATION_MESSAGE,
+            "DataCite will retire the GraphQL API in July 2027; "
+            "use the DataCite REST resources instead.",
             DeprecationWarning,
             stacklevel=2,
         )

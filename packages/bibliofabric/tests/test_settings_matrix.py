@@ -85,7 +85,7 @@ CASES = [
         secrets=("client_secret", "refresh_token"),
     ),
     SettingsCase(CrossrefSettings, "crossref", 3.0, 1),
-    SettingsCase(RorSettings, "ror", 0.15, 1),
+    SettingsCase(RorSettings, "ror", 6.0, 5),
     SettingsCase(ZenodoSettings, "zenodo", 2.0, 5),
     SettingsCase(DataCiteSettings, "datacite", 1.5, 3),
     SettingsCase(OpenCitationsSettings, "opencitations", 3.0, 3),
