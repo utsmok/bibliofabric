@@ -514,13 +514,12 @@ TARGETED = [
         probe_id="wikidata.q42-english-label",
         api="wikidata",
         item_ids=["wikidata-10"],
-        description="Q42 answers with no English label in the Action API "
-        "label map while the REST label route 404s, and search still "
-        "matches Q42 on that label.",
-        expected_upstream_defect="A major entity misses its English label in "
-        "every read shape; the two client helpers disagree (None vs raise).",
+        description="Q42 historically missed its English label in the Action "
+        "API label map while the REST label route 404d; upstream restored "
+        "'Douglas Adams', so the probe now monitors against regression.",
+        expected_upstream_defect=None,
         raw=_q42_label_raw,
         client=_q42_label_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
     ),
 ]

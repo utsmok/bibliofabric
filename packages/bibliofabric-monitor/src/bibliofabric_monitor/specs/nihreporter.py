@@ -206,6 +206,19 @@ def reproduced_wrap(
     return bool(set(first_ids) & set(wrapped_ids))
 
 
+async def _p4_client(context: ProbeContext) -> ClientObservation:
+    async with _client(context.credentials) as client:
+        page = await client.projects.search(
+            filters={"fiscal_years": [FISCAL_YEAR]}, page=301, page_size=50
+        )
+    return ClientObservation(
+        count=page.total,
+        ids=[str(record.appl_id) for record in page.results[:5]],
+        note="projects.search(page=301, page_size=50) computes offset 15000 "
+        "past PROJECTS_MAX_OFFSET (14,999); raises ConfigurationError locally",
+    )
+
+
 async def _offset_wrap_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         page = await client.projects.search(
@@ -214,8 +227,8 @@ async def _offset_wrap_client(context: ProbeContext) -> ClientObservation:
     return ClientObservation(
         count=page.total,
         ids=[str(record.appl_id) for record in page.results[:5]],
-        note="projects.search(page=10000, page_size=1) computes offset 9999; "
-        "the page answers empty today, so the wrap is fixed upstream",
+        note="projects.search(page=10000, page_size=1) computes offset 9999 "
+        "(within PROJECTS_MAX_OFFSET 14,999); answers empty today",
     )
 
 
@@ -509,12 +522,11 @@ BATTERY = ApiBattery(
                 ),
             },
             window=OFFSET_WINDOW,
-            client_call=_offset_wrap_client,
-            expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+            client_call=_p4_client,
+            expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
             notes="Offset 9980+20 stays inside the 9,999 window (answers "
-            "fast); offset 20000 passes the documented maximum and answers "
-            "400 'Maximum offset is 9,999.'; the client raises "
-            "ConfigurationError before sending.",
+            "fast); offset 20000 passes PROJECTS_MAX_OFFSET (14,999), so "
+            "the client raises ConfigurationError locally before sending.",
         ),
         BatteryCase(
             probe=Probe.P5,
@@ -555,13 +567,10 @@ TARGETED = [
             "consumer already stored. Today's check answered the empty page, "
             "so the wrap did not reproduce."
         ),
-        expected_upstream_defect=(
-            "The deep offset silently repeats the first page, so a walker "
-            "stores duplicates and never sees an end signal."
-        ),
+        expected_upstream_defect=None,
         raw=_offset_wrap_raw,
         client=_offset_wrap_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
     ),
     TargetedProbe(
         probe_id="nihreporter.unknown-criteria",

@@ -242,10 +242,10 @@ BATTERY = ApiBattery(
             baselines={
                 "unfiltered": Req(url=SEARCH_URL, params={"q": "tolkien", "limit": "1"})
             },
-            notes="has_fulltext is a boolean-typed filter; the search route "
-            "ignores invalid values silently.",
+            notes="has_fulltext is a boolean-typed filter; upstream rejects "
+            "invalid values with HTTP 422.",
             client_call=_p1_client,
-            expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
+            expected_client_outcome=ClientOutcome.CLIENT_RAISED,
         ),
         BatteryCase(
             probe=Probe.P2,

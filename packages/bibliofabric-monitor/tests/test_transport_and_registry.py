@@ -5,11 +5,45 @@ import time
 from pathlib import Path
 
 import httpx
+import pytest
 
+from bibliofabric.dspace import DspaceClient, DspaceSettings
+from bibliofabric.exceptions import ConfigurationError
+from bibliofabric.hkdir.filters import DbhFilter
+from bibliofabric.icite import ICiteClient, ICiteSettings
+from bibliofabric.jct import JctClient, JctSettings
+from bibliofabric.ols import OlsClient, OlsSettings
+from bibliofabric.openapc import OpenapcClient, OpenapcSettings
+from bibliofabric.pubtator import PubtatorClient, PubtatorSettings
 from bibliofabric.semanticscholar.config import SemanticScholarSettings
+from bibliofabric_monitor.classify import (
+    Classification,
+    ClientOutcome,
+    RawOutcome,
+    RawRecord,
+)
 from bibliofabric_monitor.registry import discover, excluded_apis
-from bibliofabric_monitor.runner import Runner
-from bibliofabric_monitor.spec import ApiBattery, ErrorConvention, Req
+from bibliofabric_monitor.runner import Runner, _observe_client
+from bibliofabric_monitor.spec import (
+    ApiBattery,
+    ErrorConvention,
+    Probe,
+    ProbeContext,
+    Req,
+)
+from bibliofabric_monitor.specs import (
+    dspace as dspace_spec,
+    hkdir as hkdir_spec,
+    icite as icite_spec,
+    jct as jct_spec,
+    nihreporter as nihreporter_spec,
+    ols as ols_spec,
+    openapc as openapc_spec,
+    openlibrary as openlibrary_spec,
+    pubtator as pubtator_spec,
+    wikidata as wikidata_spec,
+    zenodo as zenodo_spec,
+)
 from bibliofabric_monitor.specs.semanticscholar import _auth, _client
 from bibliofabric_monitor.transport import RecordingClient, _retry_after_seconds
 
@@ -193,3 +227,146 @@ async def test_recording_client_skips_raw_body_unless_license_allows(
         out_yes = await client_yes.send("ref2", Req(url="https://example.org/b"))
         assert out_yes.response is not None
         assert (cc0_dir / f"{out_yes.response.sha256}.gz").is_file()
+
+
+def test_registry_discovers_all_50_specs_including_six_production_sources() -> None:
+    all_credentials = {
+        "BASE_API_KEY": "test-base",
+        "CORE_API_KEY": "test-core",
+        "NASADS_API_TOKEN": "test-nasads",
+        "OPENPOLICYFINDER_API_KEY": "test-opf",
+    }
+    specs = discover(credentials=all_credentials)
+    assert len(specs) == 50
+    new_sources = {"dspace", "icite", "jct", "ols", "openapc", "pubtator"}
+    assert new_sources <= set(specs)
+    expected_probes = {probe.value for probe in Probe}
+    for name in new_sources:
+        spec = specs[name]
+        assert spec.battery.api == name
+        assert len(spec.battery.cases) == 6
+        assert {case.probe.value for case in spec.battery.cases} == expected_probes
+        assert len(spec.targeted) >= 1
+        for targeted in spec.targeted:
+            assert targeted.api == name
+            assert targeted.probe_id.startswith(f"{name}.")
+
+
+def test_new_spec_client_helpers_use_typed_settings() -> None:
+    dspace_client = dspace_spec._client({})
+    assert isinstance(dspace_client, DspaceClient)
+    assert isinstance(dspace_client.settings, DspaceSettings)
+
+    icite_client = icite_spec._client({})
+    assert isinstance(icite_client, ICiteClient)
+    assert isinstance(icite_client.settings, ICiteSettings)
+
+    jct_client = jct_spec._client({})
+    assert isinstance(jct_client, JctClient)
+    assert isinstance(jct_client.settings, JctSettings)
+
+    ols_client = ols_spec._client({})
+    assert isinstance(ols_client, OlsClient)
+    assert isinstance(ols_client.settings, OlsSettings)
+
+    openapc_client = openapc_spec._client({"OPENAPC_API_TOKEN": "apc-token"})
+    assert isinstance(openapc_client, OpenapcClient)
+    assert isinstance(openapc_client._settings, OpenapcSettings)
+    assert openapc_client._settings.api_token == "apc-token"
+
+    pubtator_client = pubtator_spec._client({})
+    assert isinstance(pubtator_client, PubtatorClient)
+    assert isinstance(pubtator_client.settings, PubtatorSettings)
+
+
+def test_hkdir_clause_matches_dbh_filter_json_shape() -> None:
+    expected = DbhFilter(
+        variabel=hkdir_spec.JOURNAL_VARIABLE,
+        filter="item",
+        values=[hkdir_spec.EXAMPLE_JOURNAL_ID],
+    ).model_dump(mode="json")
+    actual = hkdir_spec._clause(
+        hkdir_spec.JOURNAL_VARIABLE, "item", [hkdir_spec.EXAMPLE_JOURNAL_ID]
+    )
+    assert actual == expected
+    assert "selection" in actual
+
+    p2_case = next(c for c in hkdir_spec.BATTERY.cases if c.probe is Probe.P2)
+    assert isinstance(p2_case.request.json, dict)
+    p2_filter = p2_case.request.json["filter"][0]
+    assert "selection" in p2_filter
+    assert "exlude" in p2_filter["selection"]
+
+    p6_case = next(c for c in hkdir_spec.BATTERY.cases if c.probe is Probe.P6)
+    assert isinstance(p6_case.request.json, dict)
+    assert p6_case.request.json["filter"] == [expected]
+
+
+async def test_nihreporter_p4_client_guards_locally_without_network(
+    tmp_path: Path,
+) -> None:
+    p4_case = next(c for c in nihreporter_spec.BATTERY.cases if c.probe is Probe.P4)
+    assert p4_case.client_call is not None
+    assert p4_case.expected_client_outcome is ClientOutcome.CLIENT_GUARDED
+
+    async with httpx.AsyncClient() as http_client:
+        client = RecordingClient(
+            api="nihreporter",
+            min_interval=0.0,
+            raw_dir=tmp_path,
+            sink=lambda row: None,
+            user_agent="test",
+            http_client=http_client,
+        )
+        ctx = ProbeContext(client=client, credentials={}, api="nihreporter")
+        with pytest.raises(ConfigurationError):
+            await p4_case.client_call(ctx)
+        outcome, _, details = await _observe_client(
+            p4_case.client_call,
+            ctx,
+            RawRecord(probe=Probe.P4, error_convention=ErrorConvention.HTTP_STATUS),
+            Classification(RawOutcome.CONFORMANT_STATUS),
+        )
+    assert outcome is ClientOutcome.CLIENT_GUARDED
+    assert details is not None and details["exception"] == "ConfigurationError"
+
+    offset_wrap = next(
+        p for p in nihreporter_spec.TARGETED if p.probe_id == "nihreporter.offset-wrap"
+    )
+    assert offset_wrap.expected_upstream_defect is None
+    assert offset_wrap.expected_client_outcome is ClientOutcome.CLIENT_RETURNED_CORRECT
+
+
+async def test_new_spec_local_guards_raise_configuration_error(tmp_path: Path) -> None:
+    async with httpx.AsyncClient() as http_client:
+        client = RecordingClient(
+            api="test",
+            min_interval=0.0,
+            raw_dir=tmp_path,
+            sink=lambda row: None,
+            user_agent="test",
+            http_client=http_client,
+        )
+        ctx = ProbeContext(client=client, credentials={}, api="test")
+        with pytest.raises(ConfigurationError):
+            await icite_spec._p1_client(ctx)
+        with pytest.raises(ConfigurationError):
+            await ols_spec._short_form_iri_client(ctx)
+        with pytest.raises(ConfigurationError):
+            await pubtator_spec._p3_client(ctx)
+
+
+def test_refreshed_spec_expectations() -> None:
+    zenodo_p1 = next(c for c in zenodo_spec.BATTERY.cases if c.probe is Probe.P1)
+    assert zenodo_p1.expected_client_outcome is ClientOutcome.CLIENT_RAISED
+
+    openlibrary_p1 = next(
+        c for c in openlibrary_spec.BATTERY.cases if c.probe is Probe.P1
+    )
+    assert openlibrary_p1.expected_client_outcome is ClientOutcome.CLIENT_RAISED
+
+    q42_probe = next(
+        p for p in wikidata_spec.TARGETED if p.probe_id == "wikidata.q42-english-label"
+    )
+    assert q42_probe.expected_upstream_defect is None
+    assert q42_probe.expected_client_outcome is ClientOutcome.CLIENT_RETURNED_CORRECT
