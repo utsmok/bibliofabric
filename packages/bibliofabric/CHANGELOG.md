@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `bibliofabric.datacite` paces at 3 requests per second, up from 1.5, when
+  `mailto` is set and reaches the `User-Agent`.
+
+### Deprecated
+
+- `bibliofabric.datacite` GraphQL: `query()` emits a `DeprecationWarning`.
+  DataCite retires the API in July 2027.
+
 ### Fixed
 
 - Open Policy Finder `get()` raises `NotFoundError` when the API answers

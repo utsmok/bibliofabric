@@ -81,7 +81,7 @@ CASES = [
         OpenAireSettings,
         "openaire",
         2.0,
-        4,
+        1,
         secrets=("client_secret", "refresh_token"),
     ),
     SettingsCase(CrossrefSettings, "crossref", 3.0, 1),

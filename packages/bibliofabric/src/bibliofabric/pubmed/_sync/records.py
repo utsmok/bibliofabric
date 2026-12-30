@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 
 from bibliofabric import OnError, ValidationError, attached_request
+from bibliofabric._sync.concurrency import run_chunks
 from bibliofabric._sync.resources import _walk_pages
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.paging import Page
@@ -47,34 +48,46 @@ class RecordsSyncResource:
         return records[0]
 
     def by_ids(
-        self, ids: Sequence[str], *, params: dict[str, Any] | None = None
+        self,
+        ids: Sequence[str],
+        *,
+        params: dict[str, Any] | None = None,
+        concurrency: int | None = None,
     ) -> list[PubmedArticle]:
         """Return the records of ``ids``, one request per 200 uids.
 
         Upstream asks callers to switch to POST above 200 ids, so batches
-        stay at or below that size.
+        stay at or below that size. ``concurrency`` caps the chunks in flight
+        for this call; ``None`` uses the client's configured
+        ``max_concurrency``.
         """
         if isinstance(ids, str):
             raise ConfigurationError(
                 "ids must be a sequence of uids, not a bare string; pass [id] instead."
             )
-        if not ids:
-            return []
-        records: list[PubmedArticle] = []
-        for start in range(0, len(ids), EFETCH_BATCH_SIZE):
-            chunk = ids[start : start + EFETCH_BATCH_SIZE]
+        chunks = [
+            ids[start : start + EFETCH_BATCH_SIZE]
+            for start in range(0, len(ids), EFETCH_BATCH_SIZE)
+        ]
+
+        def fetch_chunk(chunk: Sequence[str]) -> list[PubmedArticle]:
             response = self._get({"id": ",".join(chunk), **(params or {})})
-            records.extend(
-                validate_records(
-                    self._parse(response),
-                    PubmedArticle,
-                    on_error="raise",
-                    failures=None,
-                    request=attached_request(response),
-                    response=response,
-                )
+            return validate_records(
+                self._parse(response),
+                PubmedArticle,
+                on_error="raise",
+                failures=None,
+                request=attached_request(response),
+                response=response,
             )
-        return records
+
+        chunk_records = run_chunks(
+            fetch_chunk,
+            chunks,
+            concurrency=concurrency,
+            default_concurrency=self._client.settings.max_concurrency,
+        )
+        return [record for group in chunk_records for record in group]
 
     def search(
         self,

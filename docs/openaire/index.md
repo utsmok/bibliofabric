@@ -145,7 +145,7 @@ inspect them afterwards.
 The core retries transient failures (429, 500, 502, 503, 504, and network
 errors) with exponential backoff and honors `Retry-After`. Client defaults
 follow the [7,200 requests per hour allowance](https://graph.openaire.eu/docs/apis/terms):
-at most 2 requests per second and 4 concurrent requests on the Graph host,
+at most 2 requests per second, one at a time, on the Graph host,
 and 1 request per second on the Scholexplorer host (no rate-limit headers,
 so the client self-throttles). Change them through `OpenAireSettings`
 (`max_requests_per_second`, `max_concurrency`). Set `mailto` in the settings

@@ -59,13 +59,21 @@ def venue_issns(venue: ExportVenue) -> tuple[str, ...]:
     return tuple(seen)
 
 
-def _venue_key(venue: ExportVenue, used: set[str]) -> str:
+def _venue_key(
+    venue: ExportVenue,
+    used: set[str],
+    next_suffix: dict[str, int] | None = None,
+) -> str:
     """The first title word as the citation key, with collision suffixes."""
-    return dedupe_key(_first_title_word(venue.title), used)
+    return dedupe_key(_first_title_word(venue.title), used, next_suffix=next_suffix)
 
 
-def _venue_entry(venue: ExportVenue, used: set[str]) -> str:
-    lines = [f"@periodical{{{_venue_key(venue, used)},"]
+def _venue_entry(
+    venue: ExportVenue,
+    used: set[str],
+    next_suffix: dict[str, int] | None = None,
+) -> str:
+    lines = [f"@periodical{{{_venue_key(venue, used, next_suffix)},"]
 
     def add(key: str, value: str | None) -> None:
         if value:
@@ -99,7 +107,8 @@ def venue_to_bibtex(venues: Iterable[object]) -> str:
         The BibTeX source with one entry per venue, or ``""`` for none.
     """
     used: set[str] = set()
-    entries = [_venue_entry(as_venue(venue), used) for venue in venues]
+    next_suffix: dict[str, int] = {}
+    entries = [_venue_entry(as_venue(venue), used, next_suffix) for venue in venues]
     return "\n\n".join(entries) + ("\n" if entries else "")
 
 

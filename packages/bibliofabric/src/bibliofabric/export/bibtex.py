@@ -64,17 +64,27 @@ def _first_title_word(title: str | None) -> str:
     return "untitled"
 
 
-def citation_key(record: ExportRecord, used: set[str]) -> str:
+def citation_key(
+    record: ExportRecord,
+    used: set[str],
+    next_suffix: dict[str, int] | None = None,
+) -> str:
     """Build the ``familyyearword`` key and suffix ``a``, ``b``, ... on collision."""
     author = record.authors[0] if record.authors else None
     family = (author.family or author.name or "").strip() if author else ""
     family = "".join(char for char in family if char.isalpha()) or "anon"
     key = f"{family.lower()}{record.year or 'nd'}{_first_title_word(record.title)}"
-    return dedupe_key(key, used)
+    return dedupe_key(key, used, next_suffix=next_suffix)
 
 
-def _entry(record: ExportRecord, used: set[str]) -> str:
-    lines = [f"@{_ENTRY_TYPES.get(record.type, 'misc')}{{{citation_key(record, used)},"]
+def _entry(
+    record: ExportRecord,
+    used: set[str],
+    next_suffix: dict[str, int] | None = None,
+) -> str:
+    lines = [
+        f"@{_ENTRY_TYPES.get(record.type, 'misc')}{{{citation_key(record, used, next_suffix)},"
+    ]
 
     def add(key: str, value: str | None) -> None:
         if value:
@@ -120,7 +130,8 @@ def to_bibtex(works: Iterable[object]) -> str:
         The BibTeX source with one entry per work, or ``""`` for no works.
     """
     used: set[str] = set()
-    entries = [_entry(as_record(work), used) for work in works]
+    next_suffix: dict[str, int] = {}
+    entries = [_entry(as_record(work), used, next_suffix) for work in works]
     return "\n\n".join(entries) + ("\n" if entries else "")
 
 
