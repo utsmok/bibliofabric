@@ -284,8 +284,10 @@ class CacheEntry:
 class ResponseCache(Protocol):
     """Storage contract for cached responses; all methods are synchronous.
 
-    SQLite operations are short, so async callers call a synchronous cache
-    directly on the event loop thread; no wrapper thread is needed.
+    Async clients call :class:`MemoryCache` directly on the event loop thread
+    and every other cache on a worker thread. A custom implementation must
+    therefore be thread-safe, and a ``sqlite3`` connection in it needs
+    ``check_same_thread=False``.
     """
 
     def get(self, key: str) -> CacheEntry | None:
@@ -388,13 +390,21 @@ class SqliteCache:
             )
         self._conn.commit()
         self._lock = threading.Lock()
+        self._closed = False
 
     def close(self) -> None:
-        """Close the database connection and checkpoint the WAL."""
+        """Close the database connection and checkpoint the WAL.
+
+        A closed cache drops writes and evictions, because a worker thread of
+        an async client can reach them after ``aclose()``.
+        """
         with self._lock:
+            self._closed = True
             self._conn.close()
 
     def _delete(self, key: str) -> None:
+        if self._closed:
+            return
         self._conn.execute("DELETE FROM responses WHERE key = ?", (key,))
         self._conn.commit()
 
@@ -424,7 +434,12 @@ class SqliteCache:
         )
 
     def put(self, key: str, entry: CacheEntry) -> None:
+        headers_json = json.dumps([list(pair) for pair in entry.headers])
+        compressed_body = zlib.compress(entry.body)
+        vary_json = json.dumps([list(pair) for pair in entry.vary])
         with self._lock:
+            if self._closed:
+                return
             self._conn.execute(
                 "INSERT OR REPLACE INTO responses"
                 " (key, url, status, headers, body, etag, last_modified,"
@@ -434,13 +449,13 @@ class SqliteCache:
                     key,
                     entry.url,
                     entry.status,
-                    json.dumps([list(pair) for pair in entry.headers]),
-                    zlib.compress(entry.body),
+                    headers_json,
+                    compressed_body,
                     entry.etag,
                     entry.last_modified,
                     entry.stored_at,
                     entry.expires_at,
-                    json.dumps([list(pair) for pair in entry.vary]),
+                    vary_json,
                 ),
             )
             self._conn.commit()

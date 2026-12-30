@@ -1,6 +1,7 @@
 """Behavior of the opt-in HTTP response cache in ``BaseApiClient``."""
 
 import gzip
+import json
 import sqlite3
 import stat
 import zlib
@@ -857,3 +858,64 @@ def test_sqlite_cache_migrates_legacy_9_column_table(tmp_path):
         assert loaded.vary == (("accept-language", "en"),)
     finally:
         cache.close()
+
+
+def test_sqlite_cache_put_compresses_and_serializes_outside_lock(tmp_path, monkeypatch):
+    path = tmp_path / "lock_scope.sqlite3"
+    cache = SqliteCache(path)
+    lock_states: list[tuple[str, bool]] = []
+    real_compress = zlib.compress
+    real_dumps = json.dumps
+
+    def spy_compress(data: bytes, *args, **kwargs) -> bytes:
+        lock_states.append(("compress", cache._lock.locked()))
+        return real_compress(data, *args, **kwargs)
+
+    def spy_dumps(obj, *args, **kwargs) -> str:
+        lock_states.append(("dumps", cache._lock.locked()))
+        return real_dumps(obj, *args, **kwargs)
+
+    monkeypatch.setattr("bibliofabric.cache.zlib.compress", spy_compress)
+    monkeypatch.setattr("bibliofabric.cache.json.dumps", spy_dumps)
+
+    key = cache_key("GET", f"{BASE_URL}/works")
+    entry = CacheEntry(
+        url=f"{BASE_URL}/works",
+        status=200,
+        headers=(("Content-Type", "application/json"),),
+        body=b'{"ok":true}' * 200,
+        etag='"v1"',
+        last_modified=None,
+        stored_at=100.0,
+        expires_at=700.0,
+        vary=(("accept-language", "en"),),
+    )
+    try:
+        cache.put(key, entry)
+        loaded = cache.get(key)
+    finally:
+        cache.close()
+
+    assert ("compress", False) in lock_states
+    assert lock_states.count(("dumps", False)) == 2
+    assert all(locked is False for _, locked in lock_states)
+    assert loaded == entry
+
+
+def test_closed_sqlite_cache_drops_writes(tmp_path):
+    path = tmp_path / "closed.sqlite3"
+    cache = SqliteCache(path)
+    entry = CacheEntry(
+        url=f"{BASE_URL}/works",
+        status=200,
+        headers=(),
+        body=b"{}",
+        etag=None,
+        last_modified=None,
+        stored_at=100.0,
+        expires_at=700.0,
+    )
+    cache.close()
+
+    cache.put("key", entry)
+    cache.evict("key")
