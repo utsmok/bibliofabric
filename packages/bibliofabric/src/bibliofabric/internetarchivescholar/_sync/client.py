@@ -2,6 +2,7 @@
 """Async Internet Archive Scholar client; the single source of truth for the sync twin."""
 
 import logging
+from collections.abc import Generator
 from functools import cached_property
 from typing import Any, Literal, override
 
@@ -159,14 +160,29 @@ class InternetArchiveScholarSyncClient(BaseApiSyncClient):
         return "wayback" if request.url.host == WEB_ARCHIVE_HOST else "default"
 
     @override
-    def _on_response(self, response: httpx.Response) -> None:
+    def _map_attempt(
+        self,
+        request: httpx.Request,
+        response: httpx.Response,
+        *,
+        streaming: bool,
+        refresh_auth: bool,
+    ) -> Generator[tuple[httpx.Response, bool]]:
         """Raise typed errors for Archive-It HTTP 200 HTML rate limits and outages.
 
-        The health check route is skipped here so :meth:`health` can return
-        ``False`` directly on HTML outage pages without retrying or raising.
+        The check runs after the base mapping, so response listeners see the
+        page too. The health check route is skipped so :meth:`health` can
+        return ``False`` without retrying or raising.
         """
-        if _is_health_request(attached_request(response)):
-            return
+        for item in super()._map_attempt(
+            request, response, streaming=streaming, refresh_auth=refresh_auth
+        ):
+            if not _is_health_request(request):
+                self._raise_proxy_page(response)
+            yield item
+
+    def _raise_proxy_page(self, response: httpx.Response) -> None:
+        """Raise when ``response`` is an Archive-It rate-limit or outage page."""
         kind = _classify_proxy_html(response)
         if kind == "rate_limit":
             raise RateLimitError(
@@ -238,19 +254,15 @@ class InternetArchiveScholarSyncClient(BaseApiSyncClient):
         return FilesSyncResource(self)
 
     def health(self) -> bool:
-        """Return ``True`` when the API answers its health check cleanly.
+        """Return ``True`` when the API answers its health check with no body.
 
         Calls ``GET /api/fatcat/v2/health``, which answers HTTP 200 with an
-        empty non-HTML body when healthy. Returns ``False`` on HTTP 200 HTML
-        outage pages or any unexpected non-empty body. Any error status
-        raises, as with every request.
+        empty body labelled ``text/html``. A non-empty 200, such as an
+        Archive-It outage page, returns ``False``. Any error status raises,
+        as with every request.
         """
         response = self.request("GET", HEALTH_PATH)
-        return (
-            response.status_code == httpx.codes.OK
-            and _media_type(response) not in _HTML_CONTENT_TYPES
-            and not response.content.strip()
-        )
+        return response.status_code == httpx.codes.OK and not response.content.strip()
 
 
 __all__ = ["InternetArchiveScholarSyncClient"]

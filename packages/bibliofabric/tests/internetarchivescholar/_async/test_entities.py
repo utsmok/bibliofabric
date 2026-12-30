@@ -311,20 +311,19 @@ async def test_health_returns_false_on_archive_it_html_outage(client, httpx_mock
     assert len(requests(httpx_mock)) == 1
 
 
-@pytest.mark.parametrize(
-    "response_kwargs",
-    [
-        {"headers": {"content-type": "text/html; charset=utf-8"}, "text": ""},
-        {"headers": {"content-type": "text/plain"}, "text": "ok"},
-        {"headers": JSON, "json": {"status": "ok"}},
-    ],
-)
-async def test_health_returns_false_on_html_or_non_empty_200(
-    client, httpx_mock, response_kwargs
-):
+async def test_health_accepts_the_empty_html_labelled_body(client, httpx_mock):
+    """The live healthy answer is an empty 200 labelled text/html."""
     httpx_mock.add_response(
-        url=url(f"{API}/health"), status_code=200, **response_kwargs
+        url=url(f"{API}/health"),
+        status_code=200,
+        headers={"content-type": "text/html; charset=utf-8"},
+        text="",
     )
+    assert await client.health() is True
+
+
+async def test_health_returns_false_on_a_non_empty_200(client, httpx_mock):
+    httpx_mock.add_response(url=url(f"{API}/health"), status_code=200, text="ok")
     assert await client.health() is False
 
 
@@ -342,10 +341,13 @@ async def test_by_doi_retries_http_200_html_rate_limit_and_succeeds(
         text="<html><body><h1>Rate limit reached</h1></body></html>",
     )
     httpx_mock.add_response(url=lookup_url, json=RELEASE, headers=JSON)
+    seen: list[int] = []
     async with InternetArchiveScholarClient(
         settings=retry_settings, base_url=BASE_URL
     ) as retrying_client:
+        retrying_client.add_response_listener(lambda r: seen.append(r.status_code))
         release = await retrying_client.releases.by_doi(DOI)
+    assert seen == [200, 200]
     assert release.id == RELEASE_ID
     assert len(requests(httpx_mock)) == 2
 

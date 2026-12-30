@@ -338,7 +338,7 @@ async def test_wayback_html_capture_download_is_unchanged(client, httpx_mock, tm
     assert target.read_bytes() == html_capture
 
 
-async def test_unread_stream_response_is_not_consumed_by_on_response(client):
+async def test_unread_stream_response_is_not_consumed_by_the_proxy_check(client):
     request = httpx.Request("GET", str(url(LOOKUP, id_type="doi", id_value=DOI)))
     response = httpx.Response(
         200,
@@ -347,6 +347,6 @@ async def test_unread_stream_response_is_not_consumed_by_on_response(client):
         request=request,
     )
     assert not response.is_stream_consumed
-    client._on_response(response)
+    client._raise_proxy_page(response)
     assert client._is_retryable(response) is False
     assert not response.is_stream_consumed
