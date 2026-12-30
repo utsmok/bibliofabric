@@ -2,9 +2,13 @@
 
 import pytest
 
-from bibliofabric import APIError, NotFoundError
+from bibliofabric import APIError, NotFoundError, RateLimitError
 from bibliofabric.wikidata import Claim, Entity, SparqlResult
-from bibliofabric.wikidata.unwrapper import WikidataUnwrapper
+from bibliofabric.wikidata.unwrapper import (
+    TRANSIENT_ERROR_CODES,
+    WikidataUnwrapper,
+    transient_error_code,
+)
 
 from .conftest import load_fixture
 
@@ -55,6 +59,25 @@ def test_no_such_entity_raises_not_found():
         UNWRAPPER.results(ERROR_MISSING)
     with pytest.raises(NotFoundError):
         UNWRAPPER.item(ERROR_MISSING)
+
+
+@pytest.mark.parametrize("code", sorted(TRANSIENT_ERROR_CODES))
+def test_transient_error_codes_raise_rate_limit(code: str):
+    body = {"error": {"code": code, "info": "Server is currently busy."}}
+    assert transient_error_code(body) == code
+    with pytest.raises(RateLimitError, match=code):
+        UNWRAPPER.results(body)
+    with pytest.raises(RateLimitError, match=code):
+        UNWRAPPER.item(body)
+    with pytest.raises(RateLimitError, match=code):
+        UNWRAPPER.total(body)
+
+
+def test_transient_error_code_ignores_non_transient_bodies():
+    assert transient_error_code(ERROR_IDS) is None
+    assert transient_error_code(ERROR_MISSING) is None
+    assert transient_error_code(ENTITY) is None
+    assert transient_error_code(["not", "a", "dict"]) is None
 
 
 def test_entity_model_parses_fixture():

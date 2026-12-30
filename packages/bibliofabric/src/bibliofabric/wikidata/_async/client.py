@@ -2,6 +2,7 @@
 
 import logging
 from functools import cached_property
+from http import HTTPStatus
 from typing import override
 
 import httpx
@@ -12,7 +13,7 @@ from bibliofabric.config import resolve_settings
 
 from ..config import WikidataSettings
 from ..dialect import ACTION_API_BASE_URL, SPARQL_BASE_URL
-from ..unwrapper import WikidataUnwrapper
+from ..unwrapper import WikidataUnwrapper, transient_error_code
 from .claims import ClaimsResource
 from .entities import EntitiesResource
 from .entity_data import EntityDataResource
@@ -122,10 +123,11 @@ class WikidataClient(BaseApiClient):
         resolved = resolve_settings(settings, WikidataSettings, mailto=mailto)
         self._own_settings = resolved
         self._sparql_base_url = sparql_base_url
+        self._wikidata_unwrapper = WikidataUnwrapper()
         super().__init__(
             base_url=base_url or ACTION_API_BASE_URL,
             settings=resolved,
-            unwrapper=WikidataUnwrapper(),
+            unwrapper=self._wikidata_unwrapper,
             http_client=http_client,
             cache=cache,
         )
@@ -135,6 +137,40 @@ class WikidataClient(BaseApiClient):
     def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
+
+    @override
+    def _on_response(self, response: httpx.Response) -> None:
+        """Raise :class:`RateLimitError` on HTTP 200 transient MediaWiki errors.
+
+        MediaWiki reports transient overload and pacing errors
+        (``ratelimited``, ``cirrussearch-too-busy-error``, ``maxlag``,
+        ``readonly``) inside an HTTP 200 JSON ``error`` envelope. Raising here
+        lets :meth:`BaseApiClient.request` retry them with exponential backoff
+        and honored ``Retry-After`` headers instead of returning HTTP 200.
+        Non-transient MediaWiki errors, non-JSON payloads, and unconsumed
+        streams are left alone.
+        """
+        if response.status_code != HTTPStatus.OK or not response.is_stream_consumed:
+            return
+        try:
+            body = response.json()
+        except ValueError:
+            return
+        if transient_error_code(body) is not None:
+            self._wikidata_unwrapper._raise_errors(body, response=response)
+
+    @override
+    def _is_retryable(self, response: httpx.Response) -> bool:
+        """Retry standard retryable statuses and HTTP 200 transient errors."""
+        if super()._is_retryable(response):
+            return True
+        if response.status_code != HTTPStatus.OK or not response.is_stream_consumed:
+            return False
+        try:
+            body = response.json()
+        except ValueError:
+            return False
+        return transient_error_code(body) is not None
 
     @cached_property
     def _query_client(self) -> _WikidataQueryClient:

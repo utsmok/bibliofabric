@@ -12,7 +12,7 @@ The module index of `action=help` lists these read modules: `wbgetentities`, `wb
 
 ## Action API error reporting
 
-All Action API errors, soft and hard, answer with HTTP 200 and an `{"error": {code, info}}` body. Unknown module, unknown parameter value, too many ids, and `no-such-entity` all answer with 200. bibliofabric.wikidata raises on that shape in the unwrapper: `no-such-entity` becomes `NotFoundError`, `ratelimited` becomes `RateLimitError`, and every other code becomes `APIError`. All three carry the error body and, when raised from a client call, the attached request and response.
+All Action API errors, soft and hard, answer with HTTP 200 and an `{"error": {code, info}}` body. Unknown module, unknown parameter value, too many ids, and `no-such-entity` all answer with 200. bibliofabric.wikidata raises on that shape: `no-such-entity` becomes `NotFoundError`, transient overload and rate-limit codes (`ratelimited`, `cirrussearch-too-busy-error`, `maxlag`, `readonly`) become `RateLimitError` (which `WikidataClient` retries automatically with backoff), and every other code becomes `APIError`. All three carry the error body and, when raised from a client call, the attached request and response.
 
 ## Parameter facts
 
