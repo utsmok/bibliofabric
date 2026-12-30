@@ -107,6 +107,12 @@
       "started_utc": "2026-12-29T03:01:48+00:00",
       "bibliofabric_version": "0.26.1",
       "bibliofabric_git_sha": "463bab2561142fb9fa786abe8e355a47bced763a"
+    },
+    {
+      "run_id": "nightly-20261230T030336Z",
+      "started_utc": "2026-12-30T03:03:42+00:00",
+      "bibliofabric_version": "0.26.1",
+      "bibliofabric_git_sha": "a8b885254ba3da95bdf466db2d50db5f9af8eadf"
     }
   ]
 }
