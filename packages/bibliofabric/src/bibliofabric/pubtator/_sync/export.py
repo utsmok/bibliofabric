@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from http import HTTPStatus
 from typing import TYPE_CHECKING, Any, Literal
 
 import httpx
@@ -53,6 +54,8 @@ class ExportSyncResource:
         try:
             documents = self.by_ids([id], full=full)
         except APIError as error:
+            if error.status_code != HTTPStatus.BAD_REQUEST:
+                raise
             raise NotFoundError(
                 f"PubTator 3 answered no document for PMID {id}: upstream "
                 "rejects the whole request when one id is unknown."
