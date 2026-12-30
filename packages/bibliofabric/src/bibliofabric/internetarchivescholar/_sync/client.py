@@ -3,7 +3,7 @@
 
 import logging
 from functools import cached_property
-from typing import Any, override
+from typing import Any, Literal, override
 
 import httpx
 
@@ -11,7 +11,13 @@ from bibliofabric import BaseApiSyncClient
 from bibliofabric.auth import NoAuth
 from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
-from bibliofabric.exceptions import BibliofabricError, NotFoundError
+from bibliofabric.exceptions import (
+    APIError,
+    BibliofabricError,
+    NotFoundError,
+    RateLimitError,
+    attached_request,
+)
 
 from ..config import InternetArchiveScholarSettings
 from ..dialect import (
@@ -37,6 +43,53 @@ HEALTH_PATH = f"{API_PATH}/health"
 #: ``no fulltext for doi:<X>``.
 _NO_RELEASE_FOUND = "no release found"
 _NO_FULLTEXT = "no fulltext for"
+
+#: Media types treated as HTML proxy responses.
+_HTML_CONTENT_TYPES = frozenset({"text/html", "application/xhtml+xml"})
+
+#: Prefix length scanned when classifying Archive-It HTTP 200 HTML error pages.
+_PROXY_HTML_WINDOW = 4096
+
+type _ProxyHtmlKind = Literal["rate_limit", "outage"]
+
+
+def _media_type(response: httpx.Response) -> str:
+    """Return the lower-cased media type from ``Content-Type`` without parameters."""
+    return response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+
+
+def _is_health_request(request: httpx.Request | None) -> bool:
+    """Return whether ``request`` targets the fatcat health check endpoint."""
+    return request is not None and request.url.path.rstrip("/").endswith(
+        f"/{HEALTH_PATH}"
+    )
+
+
+def _classify_proxy_html(response: httpx.Response) -> _ProxyHtmlKind | None:
+    """Classify an Archive-It HTTP 200 HTML rate-limit or outage proxy page.
+
+    Wayback Machine captures (``web.archive.org``) and unread streaming
+    responses are never inspected, because archived captures can legitimately
+    be HTML and streaming bodies must not be read eagerly.
+    """
+    if response.status_code != httpx.codes.OK or not response.is_stream_consumed:
+        return None
+    request = attached_request(response)
+    if request is not None and request.url.host == WEB_ARCHIVE_HOST:
+        return None
+    try:
+        head = response.text[:_PROXY_HTML_WINDOW].lower().lstrip()
+    except UnicodeDecodeError:
+        return None
+    if not head:
+        return None
+    if _media_type(response) not in _HTML_CONTENT_TYPES and not head.startswith("<"):
+        return None
+    if "rate limit reached" in head:
+        return "rate_limit"
+    if "archive-it" in head and ("error" in head or "unavailable" in head):
+        return "outage"
+    return None
 
 
 class InternetArchiveScholarSyncClient(BaseApiSyncClient):
@@ -106,6 +159,38 @@ class InternetArchiveScholarSyncClient(BaseApiSyncClient):
         return "wayback" if request.url.host == WEB_ARCHIVE_HOST else "default"
 
     @override
+    def _on_response(self, response: httpx.Response) -> None:
+        """Raise typed errors for Archive-It HTTP 200 HTML rate limits and outages.
+
+        The health check route is skipped here so :meth:`health` can return
+        ``False`` directly on HTML outage pages without retrying or raising.
+        """
+        if _is_health_request(attached_request(response)):
+            return
+        kind = _classify_proxy_html(response)
+        if kind == "rate_limit":
+            raise RateLimitError(
+                "Internet Archive Scholar proxy rate limit reached (HTTP 200 HTML).",
+                response=response,
+                redacted_query_params=self._redacted_query_params,
+            )
+        if kind == "outage":
+            raise APIError(
+                "Internet Archive Scholar proxy reported an Archive-It outage "
+                "(HTTP 200 HTML).",
+                response=response,
+                redacted_query_params=self._redacted_query_params,
+            )
+
+    @override
+    def _is_retryable(self, response: httpx.Response) -> bool:
+        """Retry transient HTTP statuses and Archive-It HTTP 200 HTML proxy errors."""
+        return (
+            super()._is_retryable(response)
+            or _classify_proxy_html(response) is not None
+        )
+
+    @override
     def _map_error(self, error: BibliofabricError) -> BibliofabricError:
         """Name the two misses of a 404 by the message the Archive sent."""
         if not isinstance(error, NotFoundError):
@@ -153,13 +238,19 @@ class InternetArchiveScholarSyncClient(BaseApiSyncClient):
         return FilesSyncResource(self)
 
     def health(self) -> bool:
-        """Return ``True`` when the API answers its health check.
+        """Return ``True`` when the API answers its health check cleanly.
 
-        Calls ``GET /api/fatcat/v2/health``, which answers 200 with an
-        empty body. Any error status raises, as with every request.
+        Calls ``GET /api/fatcat/v2/health``, which answers HTTP 200 with an
+        empty non-HTML body when healthy. Returns ``False`` on HTTP 200 HTML
+        outage pages or any unexpected non-empty body. Any error status
+        raises, as with every request.
         """
         response = self.request("GET", HEALTH_PATH)
-        return response.status_code == httpx.codes.OK
+        return (
+            response.status_code == httpx.codes.OK
+            and _media_type(response) not in _HTML_CONTENT_TYPES
+            and not response.content.strip()
+        )
 
 
 __all__ = ["InternetArchiveScholarSyncClient"]
