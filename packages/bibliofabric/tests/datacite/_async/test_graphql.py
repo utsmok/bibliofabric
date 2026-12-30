@@ -6,6 +6,10 @@ import pytest
 
 from bibliofabric import APIError, ConfigurationError
 
+pytestmark = pytest.mark.filterwarnings(
+    "ignore:DataCite will retire:DeprecationWarning"
+)
+
 QUERY = '{ work(id: "https://doi.org/10.5438/0012") { doi titles { title } } }'
 REJECTED = {
     "errors": [{"message": 'Cannot query field "nosuchfield" on type "Query".'}]
@@ -95,3 +99,10 @@ async def test_mixed_object_and_string_errors_are_summarized(client, httpx_mock)
         await client.graphql.query(QUERY)
     assert "field failed" in str(info.value)
     assert "as text" in str(info.value)
+
+
+async def test_query_warns_about_the_deprecation_and_still_answers(client, httpx_mock):
+    httpx_mock.add_response(json={"data": {"work": {"doi": "10.5438/0012"}}})
+    with pytest.warns(DeprecationWarning, match="July 2027"):
+        data = await client.graphql.query(QUERY)
+    assert data == {"work": {"doi": "10.5438/0012"}}

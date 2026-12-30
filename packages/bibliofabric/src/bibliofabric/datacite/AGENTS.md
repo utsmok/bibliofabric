@@ -41,7 +41,7 @@ DataCiteClient / DataCiteSyncClient    # _async/client.py -> _sync/client.py
   ignores unknown parameters, so the filter models are the safety net.
 - `iterate()` walks `page[cursor]` (no depth limit, `created` ascending);
   `search()` defaults to numbered paging, capped at 10,000 records upstream.
-- Settings: `DataCiteSettings`, env prefix `DATACITE_`, 1.5 req/s and
+- Settings: `DataCiteSettings`, env prefix `DATACITE_`, 1.5 req/s (3 with `mailto`) and
   concurrency 3 by default (documented anonymous limit: 500 requests per
   5 minutes, no rate-limit headers are sent).
 - No login routes are wrapped; see `docs/datacite/upstream-quirks.md`.

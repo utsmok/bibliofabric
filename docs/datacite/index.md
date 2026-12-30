@@ -19,7 +19,8 @@ the DataCite support portal.
 
 The API needs no credentials. The client never sends a login, and it paces
 itself at 1.5 requests per second, just under the documented anonymous
-budget of 500 requests per 5 minutes. Routes that need an account (DOI
+budget of 500 requests per 5 minutes, or at 3 requests per second when
+`mailto` is set, under the budget of 1000 for identified callers. Routes that need an account (DOI
 writes, media, usage reports) are not wrapped; see
 [upstream quirks](upstream-quirks.md).
 

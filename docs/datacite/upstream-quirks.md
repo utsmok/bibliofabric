@@ -145,8 +145,9 @@ client, and the upstream documentation does not always state them.
 ## Traffic limits
 
 - No rate-limit headers are sent. DataCite documents 500 requests per
-  5 minutes for anonymous callers; this client paces itself at 1.5
-  requests per second.
+  5 minutes for anonymous callers and 1000 for callers that send an email
+  address in the `User-Agent`. This client paces itself at 1.5 requests per
+  second, or 3 with `mailto` set.
 - `api.datacite.org` serves neither the swagger UI nor an OpenAPI
   document; the machine-readable reference lives in the DataCite support
   portal.

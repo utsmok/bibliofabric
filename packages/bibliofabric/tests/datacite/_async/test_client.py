@@ -65,3 +65,18 @@ async def test_mailto_shortcut_overrides_the_settings_value(httpx_mock):
 async def test_no_mailto_keeps_the_user_agent_plain(kwargs):
     async with DataCiteClient(settings=settings(), **kwargs) as client:
         assert "mailto:" not in client.settings.effective_user_agent()
+
+
+@pytest.mark.parametrize(
+    ("mailto", "extra", "pace"),
+    [
+        (None, {}, 1.5),
+        ("a@example.org", {}, 3.0),
+        ("a@example.org", {"user_agent": "my-tool/1"}, 1.5),
+        ("a@example.org", {"max_requests_per_second": 0.5}, 0.5),
+    ],
+)
+async def test_the_pace_follows_what_datacite_can_see(mailto, extra, pace):
+    base = DataCiteSettings(_env_file=None, mailto=None, **extra)
+    async with DataCiteClient(settings=base, mailto=mailto) as client:
+        assert client.settings.max_requests_per_second == pace

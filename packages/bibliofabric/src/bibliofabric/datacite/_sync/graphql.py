@@ -2,6 +2,7 @@
 """Client for the public DataCite GraphQL API."""
 
 import logging
+import warnings
 from collections.abc import Mapping
 from typing import Any
 
@@ -53,6 +54,12 @@ class GraphqlSyncResource:
                 ``body`` of the error holds the ``errors`` list that
                 DataCite sent.
         """
+        warnings.warn(
+            "DataCite will retire the GraphQL API in July 2027; "
+            "use the DataCite REST resources instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         if not query.strip():
             raise ConfigurationError("query must be a non-empty GraphQL document.")
         payload: dict[str, Any] = {"query": query}
