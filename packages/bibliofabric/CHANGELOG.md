@@ -106,6 +106,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `references.parse_citation()` keeps "et al." with the authors, splits
   the title from the author block when the title starts with a one-letter
   word, and reads glued initials such as `J.P.`.
+- `jct` and `oaforward`: `inspect.signature()` and `typing.get_type_hints()`
+  read `agreements.list()` again on Python 3.14; both raised `TypeError`
+  because the annotation named the method instead of the builtin.
 
 ## [0.26.1] - 2026-12-20
 

@@ -6,6 +6,7 @@ pacing, retries and the typed error mapping are the framework's, and
 pass the Data URLs of the index rows as the absolute URLs they are.
 """
 
+import builtins
 from pathlib import Path
 
 from bibliofabric import BaseApiClient, ConfigurationError, attached_request
@@ -70,7 +71,9 @@ class AgreementsResource:
         )
         return AgreementIndex(url=JCT_INDEX_URL, content=response.content, rows=rows)
 
-    async def list(self) -> list[AgreementIndexEntry]:
+    # Python 3.14 evaluates the annotation in class scope, where ``list``
+    # is this method.
+    async def list(self) -> builtins.list[AgreementIndexEntry]:
         """Fetch the index and return one validated entry per row.
 
         The index is about 600 rows and 130 KB, small enough to return

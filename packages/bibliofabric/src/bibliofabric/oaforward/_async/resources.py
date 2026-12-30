@@ -1,5 +1,6 @@
 """Async resource client for the OA Forward Registry CSV."""
 
+import builtins
 from pathlib import Path
 
 from bibliofabric import BaseApiClient, attached_request
@@ -33,7 +34,11 @@ class AgreementsResource:
         )
         return OaForwardRegistry(url=target, content=response.content, rows=rows)
 
-    async def list(self, *, url: str | None = None) -> list[OaForwardAgreement]:
+    # Python 3.14 evaluates the annotation in class scope, where ``list``
+    # is this method.
+    async def list(
+        self, *, url: str | None = None
+    ) -> builtins.list[OaForwardAgreement]:
         """Fetch the registry CSV and return validated agreement rows."""
         return (await self.fetch(url=url)).rows
 
