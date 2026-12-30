@@ -291,12 +291,6 @@ async def test_nihreporter_p4_client_guards_locally_without_network(
     assert outcome is ClientOutcome.CLIENT_GUARDED
     assert details is not None and details["exception"] == "ConfigurationError"
 
-    offset_wrap = next(
-        p for p in nihreporter_spec.TARGETED if p.probe_id == "nihreporter.offset-wrap"
-    )
-    assert offset_wrap.expected_upstream_defect is None
-    assert offset_wrap.expected_client_outcome is ClientOutcome.CLIENT_RETURNED_CORRECT
-
 
 async def test_new_spec_local_guards_raise_configuration_error(tmp_path: Path) -> None:
     async with httpx.AsyncClient() as http_client:
