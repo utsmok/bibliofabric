@@ -6,6 +6,10 @@ import pytest
 
 from bibliofabric import APIError, ConfigurationError
 
+pytestmark = pytest.mark.filterwarnings(
+    "ignore:DataCite will retire:DeprecationWarning"
+)
+
 QUERY = '{ work(id: "https://doi.org/10.5438/0012") { doi titles { title } } }'
 REJECTED = {
     "errors": [{"message": 'Cannot query field "nosuchfield" on type "Query".'}]
