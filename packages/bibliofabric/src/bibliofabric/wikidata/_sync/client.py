@@ -2,8 +2,8 @@
 """Async Wikidata client; the single source of truth for the sync twin."""
 
 import logging
+from collections.abc import Generator
 from functools import cached_property
-from http import HTTPStatus
 from typing import override
 
 import httpx
@@ -14,7 +14,7 @@ from bibliofabric.config import resolve_settings
 
 from ..config import WikidataSettings
 from ..dialect import ACTION_API_BASE_URL, SPARQL_BASE_URL
-from ..unwrapper import WikidataUnwrapper, transient_error_code
+from ..unwrapper import TRANSIENT_ERROR_CODES, WikidataUnwrapper
 from .claims import ClaimsSyncResource
 from .entities import EntitiesSyncResource
 from .entity_data import EntityDataSyncResource
@@ -26,6 +26,11 @@ from .statements import StatementsSyncResource
 from .utilities import UtilitiesSyncResource
 
 logger = logging.getLogger(__name__)
+
+
+def _is_transient(response: httpx.Response) -> bool:
+    """Return whether MediaWiki marked ``response`` as a transient failure."""
+    return response.headers.get("MediaWiki-API-Error") in TRANSIENT_ERROR_CODES
 
 
 class _WikidataQueryClient(BaseApiSyncClient):
@@ -140,38 +145,35 @@ class WikidataSyncClient(BaseApiSyncClient):
         return {"Accept": "application/json"}
 
     @override
-    def _on_response(self, response: httpx.Response) -> None:
+    def _map_attempt(
+        self,
+        request: httpx.Request,
+        response: httpx.Response,
+        *,
+        streaming: bool,
+        refresh_auth: bool,
+    ) -> Generator[tuple[httpx.Response, bool]]:
         """Raise :class:`RateLimitError` on HTTP 200 transient MediaWiki errors.
 
-        MediaWiki reports transient overload and pacing errors
-        (``ratelimited``, ``cirrussearch-too-busy-error``, ``maxlag``,
-        ``readonly``) inside an HTTP 200 JSON ``error`` envelope. Raising here
-        lets :meth:`BaseApiClient.request` retry them with exponential backoff
-        and honored ``Retry-After`` headers instead of returning HTTP 200.
-        Non-transient MediaWiki errors, non-JSON payloads, and unconsumed
-        streams are left alone.
+        MediaWiki reports overload and pacing errors with HTTP 200 and names
+        the code in the ``MediaWiki-API-Error`` header. Raising inside the
+        attempt lets :meth:`request` retry with backoff and ``Retry-After``.
+        The check runs after the base mapping, so response listeners see the
+        error response too.
         """
-        if response.status_code != HTTPStatus.OK or not response.is_stream_consumed:
-            return
-        try:
-            body = response.json()
-        except ValueError:
-            return
-        if transient_error_code(body) is not None:
-            self._wikidata_unwrapper._raise_errors(body, response=response)
+        for item in super()._map_attempt(
+            request, response, streaming=streaming, refresh_auth=refresh_auth
+        ):
+            if _is_transient(response):
+                self._wikidata_unwrapper._raise_errors(
+                    response.json(), response=response
+                )
+            yield item
 
     @override
     def _is_retryable(self, response: httpx.Response) -> bool:
         """Retry standard retryable statuses and HTTP 200 transient errors."""
-        if super()._is_retryable(response):
-            return True
-        if response.status_code != HTTPStatus.OK or not response.is_stream_consumed:
-            return False
-        try:
-            body = response.json()
-        except ValueError:
-            return False
-        return transient_error_code(body) is not None
+        return super()._is_retryable(response) or _is_transient(response)
 
     @cached_property
     def _query_client(self) -> _WikidataQueryClient:

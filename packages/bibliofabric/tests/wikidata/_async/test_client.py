@@ -1,5 +1,6 @@
 """Client-level behaviour: constructor shortcuts, default headers, and retries."""
 
+import httpx
 import pytest
 
 from bibliofabric import APIError, NotFoundError, RateLimitError
@@ -70,16 +71,19 @@ async def test_transient_http_200_error_retries_and_recovers(
 ):
     httpx_mock.add_response(
         json={"error": {"code": code, "info": "Search backend is currently too busy."}},
-        headers={"Retry-After": "0"},
+        headers={"Retry-After": "0", "MediaWiki-API-Error": code},
     )
     httpx_mock.add_response(
         json=search_envelope([search_result("Q42", "Douglas Adams")])
     )
     retrying = settings.model_copy(update={"max_retries": 2, "max_retry_wait": 0.01})
 
+    seen: list[httpx.Response] = []
     async with WikidataClient(settings=retrying) as client:
+        client.add_response_listener(seen.append)
         page = await client.entities.search(query="Douglas Adams")
 
+    assert len(seen) == 2
     assert [hit.id for hit in page.results] == ["Q42"]
     assert len(httpx_mock.get_requests()) == 2
 
@@ -94,7 +98,13 @@ async def test_transient_http_200_error_raises_rate_limit_when_retries_exhausted
         }
     }
     for _ in range(3):
-        httpx_mock.add_response(json=error_body, headers={"Retry-After": "0"})
+        httpx_mock.add_response(
+            json=error_body,
+            headers={
+                "Retry-After": "0",
+                "MediaWiki-API-Error": "cirrussearch-too-busy-error",
+            },
+        )
     retrying = settings.model_copy(update={"max_retries": 2, "max_retry_wait": 0.01})
 
     async with WikidataClient(settings=retrying) as client:
@@ -118,7 +128,8 @@ async def test_non_transient_http_200_error_does_not_retry(
     httpx_mock, settings, code: str, expected_exc: type[APIError]
 ):
     httpx_mock.add_response(
-        json={"error": {"code": code, "info": "Permanent Action API error."}}
+        json={"error": {"code": code, "info": "Permanent Action API error."}},
+        headers={"MediaWiki-API-Error": code},
     )
     retrying = settings.model_copy(update={"max_retries": 2, "max_retry_wait": 0.01})
 

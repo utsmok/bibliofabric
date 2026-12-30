@@ -27,17 +27,6 @@ TRANSIENT_ERROR_CODES: frozenset[str] = frozenset(
 )
 
 
-def transient_error_code(body: Any) -> str | None:
-    """Return the MediaWiki error code when ``body`` names a transient error."""
-    error = body.get("error") if isinstance(body, dict) else None
-    if not error:
-        return None
-    code = error.get("code") if isinstance(error, dict) else error
-    if isinstance(code, str) and code in TRANSIENT_ERROR_CODES:
-        return code
-    return None
-
-
 class WikidataUnwrapper:
     """Extracts results, totals, and metadata from Action API JSON."""
 
@@ -57,7 +46,7 @@ class WikidataUnwrapper:
                 raise NotFoundError(
                     message, body=error, request=request, response=response
                 )
-            if transient_error_code(body) is not None:
+            if code in TRANSIENT_ERROR_CODES:
                 raise RateLimitError(
                     message, body=error, request=request, response=response
                 )
@@ -183,5 +172,4 @@ __all__ = [
     "is_missing",
     "not_found_error",
     "rejected_id",
-    "transient_error_code",
 ]
