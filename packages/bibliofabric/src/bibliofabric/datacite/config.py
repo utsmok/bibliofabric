@@ -47,7 +47,8 @@ class DataCiteSettings(BaseApiSettings):
         """Use the identified pace when DataCite can see the ``mailto``."""
         if (
             "max_requests_per_second" not in self.model_fields_set
-            and (self.mailto or "").strip()
+            and self.mailto
+            and self.mailto.strip()
             # A custom ``user_agent`` may leave the address out.
             and self.mailto in self.effective_user_agent()
         ):
