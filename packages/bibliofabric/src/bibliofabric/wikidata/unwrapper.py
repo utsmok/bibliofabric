@@ -5,12 +5,13 @@ MediaWiki Action API errors come back as HTTP 200 with an ``error`` body.
 Soft errors (an unknown parameter value, an unknown module, too many ids)
 and hard errors alike answer with 200, so the unwrapper raises on that shape
 instead of reporting an empty result. ``no-such-entity`` maps to
-:class:`~bibliofabric.exceptions.NotFoundError` and ``ratelimited`` maps to
-:class:`~bibliofabric.exceptions.RateLimitError`; every other error envelope
-raises :class:`~bibliofabric.exceptions.APIError`. All of them carry the
-request and response when the caller passes them. The unwrapper also reads
-``search`` records, ``searchinfo`` metadata, and single entities out of the
-envelopes.
+:class:`~bibliofabric.exceptions.NotFoundError`, transient overload and rate
+limit codes (``ratelimited``, ``cirrussearch-too-busy-error``, ``maxlag``,
+``readonly``) map to :class:`~bibliofabric.exceptions.RateLimitError`, and
+every other error envelope raises :class:`~bibliofabric.exceptions.APIError`.
+All of them carry the request and response when the caller passes them. The
+unwrapper also reads ``search`` records, ``searchinfo`` metadata, and single
+entities out of the envelopes.
 """
 
 from typing import Any
@@ -19,6 +20,11 @@ import httpx
 
 from bibliofabric.exceptions import APIError, NotFoundError, RateLimitError
 from bibliofabric.unwrap import require_list
+
+#: MediaWiki Action API error codes that signal transient overload or pacing.
+TRANSIENT_ERROR_CODES: frozenset[str] = frozenset(
+    {"ratelimited", "cirrussearch-too-busy-error", "maxlag", "readonly"}
+)
 
 
 class WikidataUnwrapper:
@@ -40,7 +46,7 @@ class WikidataUnwrapper:
                 raise NotFoundError(
                     message, body=error, request=request, response=response
                 )
-            if code == "ratelimited":
+            if code in TRANSIENT_ERROR_CODES:
                 raise RateLimitError(
                     message, body=error, request=request, response=response
                 )
@@ -160,4 +166,10 @@ def not_found_error(
     )
 
 
-__all__ = ["WikidataUnwrapper", "is_missing", "not_found_error", "rejected_id"]
+__all__ = [
+    "TRANSIENT_ERROR_CODES",
+    "WikidataUnwrapper",
+    "is_missing",
+    "not_found_error",
+    "rejected_id",
+]

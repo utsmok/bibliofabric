@@ -2,9 +2,9 @@
 
 import pytest
 
-from bibliofabric import APIError, NotFoundError
+from bibliofabric import APIError, NotFoundError, RateLimitError
 from bibliofabric.wikidata import Claim, Entity, SparqlResult
-from bibliofabric.wikidata.unwrapper import WikidataUnwrapper
+from bibliofabric.wikidata.unwrapper import TRANSIENT_ERROR_CODES, WikidataUnwrapper
 
 from .conftest import load_fixture
 
@@ -55,6 +55,17 @@ def test_no_such_entity_raises_not_found():
         UNWRAPPER.results(ERROR_MISSING)
     with pytest.raises(NotFoundError):
         UNWRAPPER.item(ERROR_MISSING)
+
+
+@pytest.mark.parametrize("code", sorted(TRANSIENT_ERROR_CODES))
+def test_transient_error_codes_raise_rate_limit(code: str):
+    body = {"error": {"code": code, "info": "Server is currently busy."}}
+    with pytest.raises(RateLimitError, match=code):
+        UNWRAPPER.results(body)
+    with pytest.raises(RateLimitError, match=code):
+        UNWRAPPER.item(body)
+    with pytest.raises(RateLimitError, match=code):
+        UNWRAPPER.total(body)
 
 
 def test_entity_model_parses_fixture():

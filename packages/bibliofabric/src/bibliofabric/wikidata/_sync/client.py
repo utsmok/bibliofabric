@@ -2,6 +2,7 @@
 """Async Wikidata client; the single source of truth for the sync twin."""
 
 import logging
+from collections.abc import Generator
 from functools import cached_property
 from typing import override
 
@@ -13,7 +14,7 @@ from bibliofabric.config import resolve_settings
 
 from ..config import WikidataSettings
 from ..dialect import ACTION_API_BASE_URL, SPARQL_BASE_URL
-from ..unwrapper import WikidataUnwrapper
+from ..unwrapper import TRANSIENT_ERROR_CODES, WikidataUnwrapper
 from .claims import ClaimsSyncResource
 from .entities import EntitiesSyncResource
 from .entity_data import EntityDataSyncResource
@@ -25,6 +26,11 @@ from .statements import StatementsSyncResource
 from .utilities import UtilitiesSyncResource
 
 logger = logging.getLogger(__name__)
+
+
+def _is_transient(response: httpx.Response) -> bool:
+    """Return whether MediaWiki marked ``response`` as a transient failure."""
+    return response.headers.get("MediaWiki-API-Error") in TRANSIENT_ERROR_CODES
 
 
 class _WikidataQueryClient(BaseApiSyncClient):
@@ -123,10 +129,11 @@ class WikidataSyncClient(BaseApiSyncClient):
         resolved = resolve_settings(settings, WikidataSettings, mailto=mailto)
         self._own_settings = resolved
         self._sparql_base_url = sparql_base_url
+        self._wikidata_unwrapper = WikidataUnwrapper()
         super().__init__(
             base_url=base_url or ACTION_API_BASE_URL,
             settings=resolved,
-            unwrapper=WikidataUnwrapper(),
+            unwrapper=self._wikidata_unwrapper,
             http_client=http_client,
             cache=cache,
         )
@@ -136,6 +143,37 @@ class WikidataSyncClient(BaseApiSyncClient):
     def _default_headers(self) -> dict[str, str]:
         """Headers sent with every request: the JSON representation."""
         return {"Accept": "application/json"}
+
+    @override
+    def _map_attempt(
+        self,
+        request: httpx.Request,
+        response: httpx.Response,
+        *,
+        streaming: bool,
+        refresh_auth: bool,
+    ) -> Generator[tuple[httpx.Response, bool]]:
+        """Raise :class:`RateLimitError` on HTTP 200 transient MediaWiki errors.
+
+        MediaWiki reports overload and pacing errors with HTTP 200 and names
+        the code in the ``MediaWiki-API-Error`` header. Raising inside the
+        attempt lets :meth:`request` retry with backoff and ``Retry-After``.
+        The check runs after the base mapping, so response listeners see the
+        error response too.
+        """
+        for item in super()._map_attempt(
+            request, response, streaming=streaming, refresh_auth=refresh_auth
+        ):
+            if _is_transient(response):
+                self._wikidata_unwrapper._raise_errors(
+                    response.json(), response=response
+                )
+            yield item
+
+    @override
+    def _is_retryable(self, response: httpx.Response) -> bool:
+        """Retry standard retryable statuses and HTTP 200 transient errors."""
+        return super()._is_retryable(response) or _is_transient(response)
 
     @cached_property
     def _query_client(self) -> _WikidataQueryClient:
