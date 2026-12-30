@@ -97,3 +97,55 @@ async def test_client_id_redaction_and_credential_id():
         assert isinstance(client_a_copy._auth, _RorClientIdAuth)
         assert client_a._auth.credential_id() == client_a_copy._auth.credential_id()
         assert client_a._auth.credential_id() != client_b._auth.credential_id()
+
+
+async def test_ror_settings_pacing_tiers(monkeypatch):
+    monkeypatch.delenv("ROR_CLIENT_ID", raising=False)
+    monkeypatch.delenv("ROR_MAX_REQUESTS_PER_SECOND", raising=False)
+    monkeypatch.delenv("ROR_MAX_CONCURRENCY", raising=False)
+
+    anon = RorSettings(_env_file=None)
+    assert anon.max_requests_per_second == 0.15
+    assert anon.max_concurrency == 1
+    assert anon.rate_limits == {"zenodo": 0.5}
+
+    blank = RorSettings(_env_file=None, client_id="   ")
+    assert blank.max_requests_per_second == 0.15
+    assert blank.max_concurrency == 1
+    assert blank.rate_limits == {"zenodo": 0.5}
+
+    keyed = RorSettings(_env_file=None, client_id="tok")
+    assert keyed.max_requests_per_second == 6.0
+    assert keyed.max_concurrency == 5
+    assert keyed.rate_limits == {"zenodo": 0.5}
+
+
+async def test_ror_client_constructor_re_evaluates_pacing_tier(monkeypatch):
+    monkeypatch.delenv("ROR_CLIENT_ID", raising=False)
+    monkeypatch.delenv("ROR_MAX_REQUESTS_PER_SECOND", raising=False)
+    monkeypatch.delenv("ROR_MAX_CONCURRENCY", raising=False)
+
+    async with RorClient(client_id="tok") as keyed:
+        assert keyed.settings.max_requests_per_second == 6.0
+        assert keyed.settings.max_concurrency == 5
+        assert keyed.settings.rate_limits == {"zenodo": 0.5}
+
+    monkeypatch.setenv("ROR_CLIENT_ID", "env-tok")
+    async with RorClient(client_id="") as anon:
+        assert anon.settings.max_requests_per_second == 0.15
+        assert anon.settings.max_concurrency == 1
+        assert anon.settings.rate_limits == {"zenodo": 0.5}
+
+    custom = RorSettings(
+        _env_file=None,
+        client_id=None,
+        max_requests_per_second=2.5,
+        max_concurrency=2,
+        rate_limits={"zenodo": 0.25},
+    )
+    async with RorClient(settings=custom, client_id="tok") as overridden:
+        assert isinstance(overridden.settings, RorSettings)
+        assert overridden.settings.client_id == "tok"
+        assert overridden.settings.max_requests_per_second == 2.5
+        assert overridden.settings.max_concurrency == 2
+        assert overridden.settings.rate_limits == {"zenodo": 0.25}

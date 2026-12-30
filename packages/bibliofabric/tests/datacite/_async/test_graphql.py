@@ -95,3 +95,12 @@ async def test_mixed_object_and_string_errors_are_summarized(client, httpx_mock)
         await client.graphql.query(QUERY)
     assert "field failed" in str(info.value)
     assert "as text" in str(info.value)
+
+
+async def test_graphql_property_and_query_emit_deprecation_warning(client, httpx_mock):
+    httpx_mock.add_response(json={"data": {"work": {"doi": "10.5438/0012"}}})
+    with pytest.warns(DeprecationWarning, match="July 2027"):
+        resource = client.graphql
+    with pytest.warns(DeprecationWarning, match="July 2027"):
+        data = await resource.query(QUERY)
+    assert data == {"work": {"doi": "10.5438/0012"}}

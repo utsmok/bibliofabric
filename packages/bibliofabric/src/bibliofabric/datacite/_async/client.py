@@ -1,6 +1,7 @@
 """Async DataCite REST API client; the single source of truth for the sync twin."""
 
 import logging
+import warnings
 from functools import cached_property
 
 import httpx
@@ -14,7 +15,7 @@ from ..config import DataCiteSettings
 from ..dialect import DATACITE_API_BASE_URL, DATACITE_HEARTBEAT_PATH
 from .dois import ActivitiesResource, DoisResource
 from .events import EventsResource
-from .graphql import GraphqlResource
+from .graphql import GRAPHQL_DEPRECATION_MESSAGE, GraphqlResource
 from .registry import (
     ClientPrefixesResource,
     ClientsResource,
@@ -57,7 +58,9 @@ class DataCiteClient(BaseApiClient):
             cache: Optional ``ResponseCache``; a passed cache stays caller-owned
                 (the client closes only caches it built itself).
         """
-        resolved = resolve_settings(settings, DataCiteSettings, mailto=mailto)
+        resolved = resolve_settings(settings, DataCiteSettings)
+        if mailto is not None and mailto != resolved.mailto:
+            resolved = DataCiteSettings.rebuilt_with(resolved, mailto=mailto)
         super().__init__(
             base_url=base_url or DATACITE_API_BASE_URL,
             settings=resolved,
@@ -119,7 +122,12 @@ class DataCiteClient(BaseApiClient):
 
     @cached_property
     def graphql(self) -> GraphqlResource:
-        """The public GraphQL API client."""
+        """The public GraphQL API client (deprecated; retires July 2027)."""
+        warnings.warn(
+            GRAPHQL_DEPRECATION_MESSAGE,
+            DeprecationWarning,
+            stacklevel=3,
+        )
         return GraphqlResource(self)
 
     async def heartbeat(self) -> bool:
