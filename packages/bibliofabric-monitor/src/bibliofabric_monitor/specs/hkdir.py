@@ -2,9 +2,9 @@
 
 The HK-dir kanalregister API (kanalregister.hkdir.no) takes POST requests
 to ``hentJSONTabellData`` whose JSON body names a table (``tabell_id``),
-``variabler`` (``["*"]`` for every column), and a ``filter`` list of flat
-clauses ``{"variabel": ..., "filter": <kind>, "values": [...],
-"exclude": [...]}`` where the kind is one of all/item/between/like/top/
+``variabler`` (``["*"]`` for every column), and a ``filter`` list of
+clauses ``{"variabel": ..., "selection": {"filter": <kind>, "values": [...],
+"exclude": [...]}}`` where the kind is one of all/item/between/like/top/
 greaterthan/lessthan and ``values`` travel as strings. It
 answers a bare JSON list of records and has no paging. A bad variable
 name or selection kind answers 400 with a text/plain echo of the request
@@ -47,6 +47,8 @@ DEFAULT_VARIABLE = "Original tittel"
 #: The item id the provider documentation and client docstrings use as
 #: their example.
 EXAMPLE_JOURNAL_ID = "478900"
+#: Elsevier in the publishers table; a filter on it returns one row.
+EXAMPLE_PUBLISHER_ID = "18173"
 
 #: HTTP status the battery treats as success.
 HTTP_OK = 200
@@ -93,12 +95,14 @@ def _has_next_link(response: RecordedResponse) -> bool:
 
 
 def _clause(variabel: str, kind: str = "item", values: list[str] | None = None) -> dict:
-    """One flat DBH filter clause; values travel as strings."""
+    """One DBH filter clause matching ``DbhFilter.model_dump(mode='json')``."""
     return {
         "variabel": variabel,
-        "filter": kind,
-        "values": values if values is not None else ["*"],
-        "exclude": [],
+        "selection": {
+            "filter": kind,
+            "values": values if values is not None else ["*"],
+            "exclude": [],
+        },
     }
 
 
@@ -210,9 +214,11 @@ BATTERY = ApiBattery(
                     "filter": [
                         {
                             "variabel": PUBLISHER_VARIABLE,
-                            "filter": "item",
-                            "values": ["478900"],
-                            "exlude": [],
+                            "selection": {
+                                "filter": "item",
+                                "values": [EXAMPLE_PUBLISHER_ID],
+                                "exlude": [],
+                            },
                         }
                     ],
                 },
@@ -231,7 +237,7 @@ BATTERY = ApiBattery(
                     method="POST",
                     json=_body(
                         PUBLISHERS_TABLE_ID,
-                        [_clause(PUBLISHER_VARIABLE, "item", ["478900"])],
+                        [_clause(PUBLISHER_VARIABLE, "item", [EXAMPLE_PUBLISHER_ID])],
                     ),
                 ),
             },

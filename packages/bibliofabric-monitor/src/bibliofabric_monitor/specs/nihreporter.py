@@ -39,6 +39,10 @@ PUBLICATIONS_SEARCH = f"{BASE_URL}/publications/search"
 #: offset + limit may not exceed 9,999.
 OFFSET_WINDOW = 10_000
 
+#: A project with 10 records. ``core_project_nums`` is not a projects
+#: criterion: the route ignores it and answers the whole database.
+SMALL_PROJECT = "5R01CA071672*"
+
 #: One answer carries at most 50 records through this client.
 DOCUMENTED_PAGE_SIZE_MAX = 50
 
@@ -134,7 +138,7 @@ async def _offset_wrap_raw(context: ProbeContext) -> Observation:
             url=PROJECTS_SEARCH,
             method="POST",
             json={
-                "criteria": {"core_project_nums": ["ZIKDE000726"]},
+                "criteria": {"project_nums": [SMALL_PROJECT]},
                 "offset": 0,
                 "limit": 1,
             },
@@ -153,7 +157,7 @@ async def _offset_wrap_raw(context: ProbeContext) -> Observation:
             url=PROJECTS_SEARCH,
             method="POST",
             json={
-                "criteria": {"core_project_nums": ["ZIKDE000726"]},
+                "criteria": {"project_nums": [SMALL_PROJECT]},
                 "offset": 9999,
                 "limit": 1,
             },
@@ -206,16 +210,29 @@ def reproduced_wrap(
     return bool(set(first_ids) & set(wrapped_ids))
 
 
-async def _offset_wrap_client(context: ProbeContext) -> ClientObservation:
+async def _p4_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         page = await client.projects.search(
-            filters={"core_project_nums": ["ZIKDE000726"]}, page=10000, page_size=1
+            filters={"fiscal_years": [FISCAL_YEAR]}, page=301, page_size=50
         )
     return ClientObservation(
         count=page.total,
         ids=[str(record.appl_id) for record in page.results[:5]],
-        note="projects.search(page=10000, page_size=1) computes offset 9999; "
-        "the page answers empty today, so the wrap is fixed upstream",
+        note="projects.search(page=301, page_size=50) computes offset 15000 "
+        "past PROJECTS_MAX_OFFSET (14,999); raises ConfigurationError locally",
+    )
+
+
+async def _offset_wrap_client(context: ProbeContext) -> ClientObservation:
+    async with _client(context.credentials) as client:
+        page = await client.projects.search(
+            filters={"project_nums": [SMALL_PROJECT]}, page=10000, page_size=1
+        )
+    return ClientObservation(
+        count=page.total,
+        ids=[str(record.appl_id) for record in page.results[:5]],
+        note="projects.search(page=10000, page_size=1) computes offset 9999 "
+        "past a 10-record total",
     )
 
 
@@ -509,12 +526,11 @@ BATTERY = ApiBattery(
                 ),
             },
             window=OFFSET_WINDOW,
-            client_call=_offset_wrap_client,
-            expected_client_outcome=ClientOutcome.CLIENT_RAISED,
-            notes="Offset 9980+20 stays inside the 9,999 window (answers "
-            "fast); offset 20000 passes the documented maximum and answers "
-            "400 'Maximum offset is 9,999.'; the client raises "
-            "ConfigurationError before sending.",
+            client_call=_p4_client,
+            expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
+            notes="Offset 9980 is inside the offset window; offset 20000 "
+            "passes PROJECTS_MAX_OFFSET (14,999), so the client raises "
+            "ConfigurationError locally before sending.",
         ),
         BatteryCase(
             probe=Probe.P5,
@@ -551,14 +567,10 @@ TARGETED = [
         item_ids=["nihreporter-03"],
         description=(
             "A deep offset on a small result set either wraps to the first "
-            "page or answers an empty page; the wrap repeats records a "
-            "consumer already stored. Today's check answered the empty page, "
-            "so the wrap did not reproduce."
+            "page, which repeats records a consumer already stored, or is "
+            "rejected. The 2026-12-30 live check answered 400."
         ),
-        expected_upstream_defect=(
-            "The deep offset silently repeats the first page, so a walker "
-            "stores duplicates and never sees an end signal."
-        ),
+        expected_upstream_defect=None,
         raw=_offset_wrap_raw,
         client=_offset_wrap_client,
         expected_client_outcome=ClientOutcome.CLIENT_RAISED,

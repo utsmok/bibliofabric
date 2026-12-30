@@ -235,8 +235,8 @@ BATTERY = ApiBattery(
                 "unfiltered": Req(url=RECORDS, params={"q": QUERY, "size": "1"})
             },
             client_call=_p1_client,
-            expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
-            notes="Invalid boolean value for the typed all_versions flag.",
+            expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+            notes="Invalid boolean value for the typed all_versions flag; upstream answers HTTP 400.",
         ),
         BatteryCase(
             probe=Probe.P2,
