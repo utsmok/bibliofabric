@@ -25,7 +25,7 @@ class PublisherSummary(_Record):
     country: SafeStr | None = None
     notes: SafeStr | None = None
     imprint_of_id: int | None = None
-    imprints_id: int | None = None
+    imprints_id: int | list[int] | None = None
     publication_count: int | None = None
     uri: SafeStr | None = None
 

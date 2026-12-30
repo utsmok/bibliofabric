@@ -2,7 +2,7 @@
 
 import pytest
 
-from bibliofabric import ValidationError
+from bibliofabric import APIError, NotFoundError, ValidationError
 
 from ..conftest import (
     by_id_page,
@@ -90,9 +90,36 @@ async def test_funder_model_reads_the_policy_sections(client, httpx_mock):
     }
 
 
-async def test_get_missing_record_raises_validation_error_on_empty_items(
+async def test_get_missing_record_raises_not_found_error_on_empty_items(
     client, httpx_mock
 ):
     httpx_mock.add_response(json=by_id_page([]))
-    with pytest.raises(ValidationError):
+    with pytest.raises(NotFoundError) as exc_info:
         await client.funders.get(99999999)
+    assert exc_info.value.response is not None
+    assert exc_info.value.request is not None
+
+
+async def test_get_missing_journal_raises_not_found_error_on_empty_items(
+    client, httpx_mock
+):
+    httpx_mock.add_response(json=by_id_page([]))
+    with pytest.raises(NotFoundError) as exc_info:
+        await client.journals.get("0000-0000")
+    assert exc_info.value.status_code == 200
+
+
+async def test_get_non_dict_item_raises_api_error_not_not_found(client, httpx_mock):
+    httpx_mock.add_response(json={"items": ["unexpected"]})
+    with pytest.raises(APIError) as exc_info:
+        await client.journals.get(6835)
+    assert not isinstance(exc_info.value, NotFoundError)
+    assert exc_info.value.response is not None
+
+
+async def test_search_empty_items_returns_empty_page(client, httpx_mock):
+    httpx_mock.add_response(json=retrieve_page([]))
+    page = await client.journals.search()
+    assert page.results == []
+    assert page.total == 0
+    assert page.next_cursor is None

@@ -57,3 +57,12 @@ def test_publisher_and_policy_accept_live_nested_shapes():
     )
     assert policy.publisher is not None
     assert isinstance(policy.publisher.name, list)
+
+
+def test_publisher_summary_accepts_a_list_of_imprint_ids():
+    """The live API sends ``imprints_id`` as a list (harvest of 2026-12)."""
+    pub = Publication.model_validate(
+        {"publishers": [{"publisher": {"id": 284, "imprints_id": [501, 502]}}]}
+    )
+    assert pub.publishers[0].publisher is not None
+    assert pub.publishers[0].publisher.imprints_id == [501, 502]

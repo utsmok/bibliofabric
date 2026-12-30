@@ -37,8 +37,8 @@ OpenPolicyFinderClient / OpenPolicyFinderSyncClient   # _async/client.py
   `publisher_policy`, `publication` (the journal records;
   `/retrieve_by_id` takes an ISSN for them).
 - The envelope always carries `items`; `/retrieve_by_id` has no
-  `totalHits`, so `get()` on a missing id sees an empty `items` and the
-  foreign-record guard raises `ValidationError`.
+  `totalHits`, and an empty `items` list raises `NotFoundError` from
+  `OpenPolicyFinderUnwrapper.item()`.
 - Position paging stops at record 10000 (`offset * limit < 10000` per the
   docs); deeper pages walk `search_after` tokens.
 - Filters: up to three `[field, operator, value]` arrays in one `filter`
