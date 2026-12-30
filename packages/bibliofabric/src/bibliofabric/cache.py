@@ -285,9 +285,9 @@ class ResponseCache(Protocol):
     """Storage contract for cached responses; all methods are synchronous.
 
     Async clients call :class:`MemoryCache` directly on the event loop thread
-    and offload :class:`SqliteCache` and custom implementations to worker
-    threads, keeping blocking I/O and compression off the event loop while
-    preserving the synchronous protocol.
+    and every other cache on a worker thread. A custom implementation must
+    therefore be thread-safe, and a ``sqlite3`` connection in it needs
+    ``check_same_thread=False``.
     """
 
     def get(self, key: str) -> CacheEntry | None:
@@ -390,13 +390,21 @@ class SqliteCache:
             )
         self._conn.commit()
         self._lock = threading.Lock()
+        self._closed = False
 
     def close(self) -> None:
-        """Close the database connection and checkpoint the WAL."""
+        """Close the database connection and checkpoint the WAL.
+
+        A closed cache drops writes and evictions, because a worker thread of
+        an async client can reach them after ``aclose()``.
+        """
         with self._lock:
+            self._closed = True
             self._conn.close()
 
     def _delete(self, key: str) -> None:
+        if self._closed:
+            return
         self._conn.execute("DELETE FROM responses WHERE key = ?", (key,))
         self._conn.commit()
 
@@ -430,6 +438,8 @@ class SqliteCache:
         compressed_body = zlib.compress(entry.body)
         vary_json = json.dumps([list(pair) for pair in entry.vary])
         with self._lock:
+            if self._closed:
+                return
             self._conn.execute(
                 "INSERT OR REPLACE INTO responses"
                 " (key, url, status, headers, body, etag, last_modified,"

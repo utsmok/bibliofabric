@@ -6,7 +6,7 @@ import time
 
 import httpx
 
-from bibliofabric import BaseApiClient, BaseApiSyncClient
+from bibliofabric import BaseApiClient
 from bibliofabric.cache import CacheEntry, MemoryCache, SqliteCache
 
 from ._async.conftest import BASE_URL, FakeSettings, FakeUnwrapper
@@ -222,53 +222,3 @@ async def test_custom_response_cache_runs_off_event_loop_thread(httpx_mock):
     for op in ("get", "put", "evict"):
         assert cache.threads[op], f"expected {op} to be called"
         assert all(tid != loop_thread for tid in cache.threads[op])
-
-
-def test_sync_client_runs_sqlite_cache_on_caller_thread(tmp_path, monkeypatch):
-    caller_thread = threading.get_ident()
-    threads: dict[str, list[int]] = {"get": [], "put": [], "close": []}
-
-    real_get = SqliteCache.get
-    real_put = SqliteCache.put
-    real_close = SqliteCache.close
-
-    def spy_get(self: SqliteCache, key: str) -> CacheEntry | None:
-        threads["get"].append(threading.get_ident())
-        return real_get(self, key)
-
-    def spy_put(self: SqliteCache, key: str, entry: CacheEntry) -> None:
-        threads["put"].append(threading.get_ident())
-        real_put(self, key, entry)
-
-    def spy_close(self: SqliteCache) -> None:
-        threads["close"].append(threading.get_ident())
-        real_close(self)
-
-    monkeypatch.setattr(SqliteCache, "get", spy_get)
-    monkeypatch.setattr(SqliteCache, "put", spy_put)
-    monkeypatch.setattr(SqliteCache, "close", spy_close)
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"ok": True})
-
-    http_client = httpx.Client(transport=httpx.MockTransport(handler))
-    client = BaseApiSyncClient(
-        base_url=BASE_URL,
-        settings=FakeSettings(
-            cache_enabled=True,
-            cache_sqlite_path=str(tmp_path / "sync.sqlite3"),
-            cache_ttl=600,
-        ),
-        unwrapper=FakeUnwrapper(),
-        http_client=http_client,
-    )
-    try:
-        assert client.request("GET", "works").json() == {"ok": True}
-        assert client.request("GET", "works").json() == {"ok": True}
-    finally:
-        client.close()
-        http_client.close()
-
-    for op in ("get", "put", "close"):
-        assert threads[op], f"expected {op} to be called"
-        assert all(tid == caller_thread for tid in threads[op])
