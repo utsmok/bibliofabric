@@ -60,9 +60,10 @@ def test_probe_binds_on_a_built_client(
     module: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The keyword arguments of each probe fit the method of a client that was built offline."""
-    # Wanfang refuses to build without a key and DSpace without an
-    # installation; no request is sent here.
+    # Wanfang and NASA ADS refuse to build without a key and DSpace without
+    # an installation; no request is sent here.
     monkeypatch.setenv("WANFANG_API_KEY", "offline-test-key")
+    monkeypatch.setenv("NASADS_API_TOKEN", "offline-test-token")
     monkeypatch.setenv("DSPACE_BASE_URL", "https://dspace.mit.edu")
     client = build_client(describe(module))
     resource, method, kwargs = PROBES[module]
