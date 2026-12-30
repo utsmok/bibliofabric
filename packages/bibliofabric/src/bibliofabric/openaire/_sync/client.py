@@ -19,7 +19,7 @@ from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import ConfigurationError
 
-from ..config import ANONYMOUS_MAX_REQUESTS_PER_HOUR, OpenAireSettings
+from ..config import OpenAireSettings
 from ..unwrapper import OpenAireUnwrapper, ScholixUnwrapper
 from .resources import (
     DataSourcesSyncResource,
@@ -112,11 +112,6 @@ class OpenAireSyncClient(BaseApiSyncClient):
         ``client_id``, ``client_secret``, ``refresh_token``, ``cache``) take
         precedence over ``settings``. Pass ``auth_strategy`` for a custom
         auth strategy.
-
-        Without credentials the Graph host is also capped at 60 requests per
-        hour: the 61st request waits until the hour is over. Setting
-        ``max_requests_per_second``, ``max_requests_per_window``,
-        ``window_seconds``, or ``window_limits`` replaces that cap.
         """
         resolved = resolve_settings(
             settings,
@@ -129,24 +124,9 @@ class OpenAireSyncClient(BaseApiSyncClient):
             refresh_token=refresh_token,
         )
         strategy = auth_strategy or _resolve_auth(resolved)
-        graph_settings = resolved
-        if isinstance(strategy, NoAuth) and not resolved.model_fields_set & {
-            "max_requests_per_second",
-            "max_requests_per_window",
-            "window_seconds",
-            "window_limits",
-        }:
-            # A window, not a slower pace: short scripts do not wait 60 s
-            # between requests. Scholexplorer has no such limit.
-            graph_settings = resolved.model_copy(
-                update={
-                    "max_requests_per_window": ANONYMOUS_MAX_REQUESTS_PER_HOUR,
-                    "window_seconds": 3600.0,
-                }
-            )
         super().__init__(
             base_url=resolved.base_url,
-            settings=graph_settings,
+            settings=resolved,
             unwrapper=OpenAireUnwrapper(),
             auth=strategy,
             http_client=http_client,

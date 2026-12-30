@@ -14,9 +14,6 @@ DEFAULT_TOKEN_URL = (
 ``https://aai.openaire.eu/oidc/token`` endpoint was retired on 2026-11-02 and
 returns 410 Gone."""
 
-ANONYMOUS_MAX_REQUESTS_PER_HOUR = 60
-"""Documented Graph API limit without a token (7,200 with one)."""
-
 
 class OpenAireSettings(BaseApiSettings):
     """Tunable client behavior for the OpenAIRE Graph and Scholexplorer APIs.
@@ -44,9 +41,8 @@ class OpenAireSettings(BaseApiSettings):
     refresh_token: SecretStr | None = Field(default=None, repr=False)
     token_url: str = DEFAULT_TOKEN_URL
 
-    # OpenAIRE allows 7200 requests per hour with a token and asks callers to
-    # send them one after another. Anonymous clients get an hourly cap on top,
-    # see ``OpenAireClient``.
+    # OpenAIRE allows about 7200 requests per rolling hour and asks callers to
+    # send them one after another.
     max_requests_per_second: float | None = 2.0
     max_concurrency: int = 1
 

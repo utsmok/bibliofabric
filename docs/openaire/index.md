@@ -144,13 +144,11 @@ inspect them afterwards.
 
 The core retries transient failures (429, 500, 502, 503, 504, and network
 errors) with exponential backoff and honors `Retry-After`. Client defaults
-follow the [OpenAIRE terms of use](https://graph.openaire.eu/docs/apis/terms):
-at most 2 requests per second, one at a time, on the Graph host, and 1 request
-per second on the Scholexplorer host. Without credentials the Graph host is
-also capped at 60 requests per hour: the 61st request waits until the hour is
-over. Change the defaults through `OpenAireSettings`
-(`max_requests_per_second`, `max_concurrency`, `max_requests_per_window`,
-`window_seconds`). Set `mailto` in the settings
+follow the [7,200 requests per hour allowance](https://graph.openaire.eu/docs/apis/terms):
+at most 2 requests per second, one at a time, on the Graph host,
+and 1 request per second on the Scholexplorer host (no rate-limit headers,
+so the client self-throttles). Change them through `OpenAireSettings`
+(`max_requests_per_second`, `max_concurrency`). Set `mailto` in the settings
 to attach your contact address to every V4 request for polite-pool admission;
 V3 routes and the Scholix host reject `mailto`, so the client attaches it to
 V4 requests only.

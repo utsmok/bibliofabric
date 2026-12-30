@@ -7,13 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- `bibliofabric.openaire` sends one Graph request at a time (concurrency 1,
-  was 4). Without credentials it also caps Graph requests at 60 per hour,
-  the documented limit: the 61st request waits until the hour is over.
-  Credentials, or an explicit `max_requests_per_second`, remove the cap.
-
 ## [0.27.0] - 2026-12-30
 
 ### Added
