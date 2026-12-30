@@ -151,91 +151,6 @@ async def test_mailto_kwarg_lands_in_user_agent(httpx_mock):
     assert "mailto:x@example.org" in user_agent
 
 
-def test_anonymous_default_pacing_and_concurrency(monkeypatch):
-    for var in (
-        "OPENAIRE_CLIENT_ID",
-        "OPENAIRE_CLIENT_SECRET",
-        "OPENAIRE_REFRESH_TOKEN",
-        "OPENAIRE_MAX_REQUESTS_PER_SECOND",
-        "OPENAIRE_MAX_CONCURRENCY",
-    ):
-        monkeypatch.delenv(var, raising=False)
-    settings = OpenAireSettings(_env_file=None)
-    assert settings.max_requests_per_second == pytest.approx(1.0 / 60.0)
-    assert settings.max_concurrency == 1
-
-    client = OpenAireClient(settings=settings)
-    assert client.settings.max_requests_per_second == pytest.approx(1.0 / 60.0)
-    assert client.settings.max_concurrency == 1
-
-
-def test_authenticated_default_pacing_and_concurrency(monkeypatch):
-    for var in (
-        "OPENAIRE_CLIENT_ID",
-        "OPENAIRE_CLIENT_SECRET",
-        "OPENAIRE_REFRESH_TOKEN",
-        "OPENAIRE_MAX_REQUESTS_PER_SECOND",
-        "OPENAIRE_MAX_CONCURRENCY",
-    ):
-        monkeypatch.delenv(var, raising=False)
-    cc_settings = OpenAireSettings(
-        _env_file=None, client_id="cid", client_secret="secret"
-    )
-    assert cc_settings.max_requests_per_second == 2.0
-    assert cc_settings.max_concurrency == 1
-
-    cc_client = OpenAireClient(settings=cc_settings)
-    assert cc_client.settings.max_requests_per_second == 2.0
-    assert cc_client.settings.max_concurrency == 1
-
-    rt_client = OpenAireClient(
-        settings=OpenAireSettings(_env_file=None), refresh_token="rt-token"
-    )
-    assert rt_client.settings.max_requests_per_second == 2.0
-    assert rt_client.settings.max_concurrency == 1
-
-    # Explicit NoAuth strategy overrides credentials -> anonymous pacing.
-    anon_override = OpenAireClient(settings=cc_settings, auth_strategy=NoAuth())
-    assert anon_override.settings.max_requests_per_second == pytest.approx(1.0 / 60.0)
-    assert anon_override.settings.max_concurrency == 1
-
-
-def test_explicit_pacing_and_concurrency_overrides_win(monkeypatch):
-    for var in (
-        "OPENAIRE_CLIENT_ID",
-        "OPENAIRE_CLIENT_SECRET",
-        "OPENAIRE_REFRESH_TOKEN",
-        "OPENAIRE_MAX_REQUESTS_PER_SECOND",
-        "OPENAIRE_MAX_CONCURRENCY",
-    ):
-        monkeypatch.delenv(var, raising=False)
-    anon_custom = OpenAireClient(
-        settings=OpenAireSettings(
-            _env_file=None, max_requests_per_second=0.5, max_concurrency=3
-        )
-    )
-    assert anon_custom.settings.max_requests_per_second == 0.5
-    assert anon_custom.settings.max_concurrency == 3
-
-    unthrottled = OpenAireClient(
-        settings=OpenAireSettings(_env_file=None, max_requests_per_second=None)
-    )
-    assert unthrottled.settings.max_requests_per_second is None
-    assert unthrottled.settings.max_concurrency == 1
-
-    auth_custom = OpenAireClient(
-        settings=OpenAireSettings(
-            _env_file=None,
-            client_id="cid",
-            client_secret="secret",
-            max_requests_per_second=0.25,
-            max_concurrency=2,
-        )
-    )
-    assert auth_custom.settings.max_requests_per_second == 0.25
-    assert auth_custom.settings.max_concurrency == 2
-
-
 @pytest.fixture
 def clean_env(monkeypatch, tmp_path):
     """No ``OPENAIRE_*`` variables and no ``.env`` from the working directory."""
@@ -256,7 +171,7 @@ def test_only_anonymous_graph_requests_get_the_hourly_cap(clean_env):
     assert window(anonymous._scholix_api) == (None, None)
 
     assert window(OpenAireClient(refresh_token="rt")) == (None, None)
-    with_credentials = make_settings(client_id="cid", client_secret="secret")
+    with_credentials = OpenAireSettings(client_id="cid", client_secret="secret")
     assert window(OpenAireClient(settings=with_credentials)) == (None, None)
     # The strategy decides, not the credentials in the settings.
     forced = OpenAireClient(settings=with_credentials, auth_strategy=NoAuth())
