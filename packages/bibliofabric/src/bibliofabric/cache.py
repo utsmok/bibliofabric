@@ -284,8 +284,10 @@ class CacheEntry:
 class ResponseCache(Protocol):
     """Storage contract for cached responses; all methods are synchronous.
 
-    SQLite operations are short, so async callers call a synchronous cache
-    directly on the event loop thread; no wrapper thread is needed.
+    Async clients call :class:`MemoryCache` directly on the event loop thread
+    and offload :class:`SqliteCache` and custom implementations to worker
+    threads, keeping blocking I/O and compression off the event loop while
+    preserving the synchronous protocol.
     """
 
     def get(self, key: str) -> CacheEntry | None:
@@ -424,6 +426,9 @@ class SqliteCache:
         )
 
     def put(self, key: str, entry: CacheEntry) -> None:
+        headers_json = json.dumps([list(pair) for pair in entry.headers])
+        compressed_body = zlib.compress(entry.body)
+        vary_json = json.dumps([list(pair) for pair in entry.vary])
         with self._lock:
             self._conn.execute(
                 "INSERT OR REPLACE INTO responses"
@@ -434,13 +439,13 @@ class SqliteCache:
                     key,
                     entry.url,
                     entry.status,
-                    json.dumps([list(pair) for pair in entry.headers]),
-                    zlib.compress(entry.body),
+                    headers_json,
+                    compressed_body,
                     entry.etag,
                     entry.last_modified,
                     entry.stored_at,
                     entry.expires_at,
-                    json.dumps([list(pair) for pair in entry.vary]),
+                    vary_json,
                 ),
             )
             self._conn.commit()
