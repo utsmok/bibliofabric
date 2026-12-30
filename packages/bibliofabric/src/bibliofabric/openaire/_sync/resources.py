@@ -22,16 +22,23 @@ from bibliofabric.paging import Page, QueryDialect
 
 from ..dialect import (
     GRAPH_DIALECT,
+    GRAPH_V3_DIALECT,
     LINKS_DIALECT,
     MAX_OR_VALUES,
     SCHOLIX_DIALECT,
 )
 from ..filters import (
+    DATA_SOURCES_V3_PARAMS,
+    ORGANIZATIONS_V3_PARAMS,
+    PERSONS_V3_PARAMS,
+    PROJECTS_V3_PARAMS,
+    RESEARCH_PRODUCTS_V3_PARAMS,
     GraphFilters,
     LinksFilters,
     ResearchProductsFilters,
     ScholixFilters,
     encode_filter_mapping,
+    encode_v3_filter_params,
 )
 from ..models import (
     DataSource,
@@ -102,28 +109,56 @@ def _sort_wire_field(field: str) -> str:
 
 
 class GraphSyncResource[E: BaseModel](SyncResource[E]):
-    """Base for the five V4 entity endpoints.
+    """Base for the five Graph entity endpoints (V4 filter-based or V3 parameter-based).
 
-    Sends all filter criteria as one V4 ``filter`` expression, validates sort
-    fields per entity, serves single-entity ``get()`` through the V3 by-id
-    route (V4 has none), enforces offset and OR-list limits client-side, and
-    exposes a typed ``facets`` helper.
+    In V4 mode (the default), sends all filter criteria as one ``filter``
+    expression and exposes a typed ``facets`` helper. In V3 mode
+    (``api_version="v3"``), routes search and iteration to ``v3/<entity>``
+    with individual V3 query parameters, ``pageSize``, and ``sortBy``.
+    Single-entity ``get()`` always uses the V3 by-id route.
     """
 
     dialect: ClassVar[QueryDialect] = GRAPH_DIALECT
     sort_fields: ClassVar[frozenset[str]] = frozenset({"relevance"})
+    v3_filter_map: ClassVar[Mapping[str, str]] = {}
+
+    def __init__(
+        self,
+        client: BaseApiSyncClient,
+        *,
+        path: str | None = None,
+        dialect: QueryDialect | None = None,
+    ) -> None:
+        self._api_version: str = getattr(client.settings, "api_version", "v4")
+        resolved_path = path
+        resolved_dialect = dialect
+        if self._api_version == "v3":
+            if resolved_path is None:
+                entity = self.path.partition("/")[2] or self.path
+                resolved_path = f"v3/{entity}"
+            if resolved_dialect is None:
+                resolved_dialect = GRAPH_V3_DIALECT
+        super().__init__(client, path=resolved_path, dialect=resolved_dialect)
+
+    @property
+    def _is_v3(self) -> bool:
+        return self._api_version == "v3"
 
     def _build_filter_params(
         self, filters: BaseModel | Mapping[str, Any] | None
-    ) -> dict[str, str]:
-        """Convert filter criteria into the single V4 ``filter`` parameter.
+    ) -> dict[str, Any]:
+        """Convert filter criteria into V4 ``filter=`` or V3 query parameters.
 
-        A ``GraphFilters`` model or a plain mapping both become ``field:value``
-        entries joined with commas; list values become pipe-separated ORs.
-        Empty filter models and empty list entries are omitted.
+        In V4 mode, a ``GraphFilters`` model or a plain mapping becomes
+        ``field:value`` entries joined with commas; list values become
+        pipe-separated ORs. In V3 mode, typed filter fields map onto individual
+        V3 query parameters with sequences repeated. Empty filter models and
+        empty list entries are omitted.
         """
         if filters is None:
             return {}
+        if self._is_v3:
+            return encode_v3_filter_params(filters, self.v3_filter_map)
         if isinstance(filters, Mapping):
             expression = encode_filter_mapping(filters)
             return {"filter": expression} if expression else {}
@@ -140,8 +175,8 @@ class GraphSyncResource[E: BaseModel](SyncResource[E]):
         Accepts ``"citation_count:desc"`` or a list of such entries; the
         direction is optional and defaults to the API default. Fields are
         Python snake_case names and go out in their camelCase wire form
-        (``citation_count`` becomes ``citationCount``), the form the V4 API
-        has required since its 2026-12-09 field rename.
+        (``citation_count`` becomes ``citationCount``). V4 sends
+        ``sort=citationCount:desc``; V3 sends ``sortBy=citationCount DESC``.
         """
         if self.dialect.sort_param is None:
             return {}
@@ -167,7 +202,10 @@ class GraphSyncResource[E: BaseModel](SyncResource[E]):
                         raise ConfigurationError(
                             f"Invalid sort direction {raw_direction!r}; use asc or desc."
                         )
-                    normalized.append(f"{wire_field}:{direction}")
+                    if self._is_v3:
+                        normalized.append(f"{wire_field} {direction.upper()}")
+                    else:
+                        normalized.append(f"{wire_field}:{direction}")
                 else:
                     normalized.append(wire_field)
         if not normalized:
@@ -175,7 +213,10 @@ class GraphSyncResource[E: BaseModel](SyncResource[E]):
         return {self.dialect.sort_param: ",".join(normalized)}
 
     def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
-        """Encode one batch chunk as a V4 OR expression: ``field:a|b|c``."""
+        """Encode one batch chunk as a V4 OR expression or V3 repeated params."""
+        if self._is_v3:
+            v3_field = self.v3_filter_map.get(field, field)
+            return {v3_field: list(values)}
         if len(values) > MAX_OR_VALUES:
             raise ConfigurationError(
                 f"Batch chunk for {field!r} has {len(values)} values; "
@@ -235,7 +276,13 @@ class GraphSyncResource[E: BaseModel](SyncResource[E]):
 
         Requests records plus aggregations, so pass ``page_size`` to bound
         the record part (the API default page size applies otherwise).
+        Supported on Graph API V4 only.
         """
+        if self._is_v3:
+            raise ConfigurationError(
+                "facets() is only supported on OpenAIRE Graph API v4; "
+                "configure api_version='v4' to request facets."
+            )
         cleaned = [field.strip() for field in fields if field and field.strip()]
         if not cleaned:
             raise ConfigurationError("facets() requires at least one field name.")
@@ -254,23 +301,25 @@ class GraphSyncResource[E: BaseModel](SyncResource[E]):
 
 
 class DataSourcesSyncResource(GraphSyncResource[DataSource]):
-    """V4 data sources endpoint: search, iterate, count, facets.
+    """Data sources endpoint: search, iterate, count, facets (V4).
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
     """
 
     path = "v4/datasources"
     model = DataSource
+    v3_filter_map = DATA_SOURCES_V3_PARAMS
 
 
 class OrganizationsSyncResource(GraphSyncResource[Organization]):
-    """V4 organizations endpoint: search, iterate, count, facets.
+    """Organizations endpoint: search, iterate, count, facets (V4).
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
     """
 
     path = "v4/organizations"
     model = Organization
+    v3_filter_map = ORGANIZATIONS_V3_PARAMS
 
     def find_variants(
         self,
@@ -297,14 +346,15 @@ class OrganizationsSyncResource(GraphSyncResource[Organization]):
 
 
 class PersonsSyncResource(GraphSyncResource[Person]):
-    """V4 persons endpoint: search, iterate, count, facets.
+    """Persons endpoint: search, iterate, count, facets (V4).
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
-    Batch lookups by ORCID use an OR expression over ``originalId``.
+    Batch lookups by ORCID use ``originalId``.
     """
 
     path = "v4/persons"
     model = Person
+    v3_filter_map = PERSONS_V3_PARAMS
 
     def get(
         self,
@@ -367,13 +417,14 @@ class PersonsSyncResource(GraphSyncResource[Person]):
 
 
 class ProjectsSyncResource(GraphSyncResource[Project]):
-    """V4 projects endpoint: search, iterate, count, facets.
+    """Projects endpoint: search, iterate, count, facets (V4).
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
     """
 
     path = "v4/projects"
     model = Project
+    v3_filter_map = PROJECTS_V3_PARAMS
     sort_fields = frozenset({"relevance", "start_date", "end_date"})
 
 
@@ -424,14 +475,15 @@ class LinksSyncResource(SyncResource[Relation]):
 
 
 class ResearchProductsSyncResource(GraphSyncResource[ResearchProduct]):
-    """V4 research products endpoint: search, iterate, count, facets.
+    """Research products endpoint: search, iterate, count, facets (V4).
 
     ``get(id)`` reads the V3 by-id route because V4 has no by-id endpoints.
-    Batch lookups use OR expressions over ``id`` and ``pids.value``.
+    Batch lookups use ``id`` and ``pids.value`` (``pid`` on V3).
     """
 
     path = "v4/research-products"
     model = ResearchProduct
+    v3_filter_map = RESEARCH_PRODUCTS_V3_PARAMS
     sort_fields = frozenset(
         {
             "relevance",

@@ -96,6 +96,298 @@ def encode_filter_mapping(items: Mapping[str, Any]) -> str:
     return ",".join(parts)
 
 
+def _encode_v3_scalar(value: Any) -> str:
+    """Serialize one scalar value for an OpenAIRE Graph V3 query parameter."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, date):
+        return value.isoformat()
+    return str(value)
+
+
+def encode_v3_filter_params(
+    filters: BaseModel | Mapping[str, Any] | None,
+    param_map: Mapping[str, str],
+) -> dict[str, Any]:
+    """Serialize a filter model or mapping into OpenAIRE V3 query parameters.
+
+    Known V4 wire names (and snake_case field names included in ``param_map``)
+    translate to their V3 query parameter names; unknown keys pass through
+    unchanged. ``None`` values and empty sequences are omitted, booleans
+    serialize as ``"true"``/``"false"``, dates serialize as ISO-8601 strings,
+    and sequences serialize as lists of strings so ``httpx`` repeats the
+    parameter (``key=a&key=b``).
+    """
+    if filters is None:
+        return {}
+    if isinstance(filters, BaseModel):
+        items: Mapping[str, Any] = filters.model_dump(exclude_none=True, by_alias=True)
+    else:
+        items = filters
+    params: dict[str, Any] = {}
+    for raw_key, value in items.items():
+        if value is None:
+            continue
+        target_key = param_map.get(raw_key, raw_key)
+        if isinstance(value, Sequence) and not isinstance(value, str | bytes):
+            encoded_list = [
+                _encode_v3_scalar(entry) for entry in value if entry is not None
+            ]
+            encoded_list = [item for item in encoded_list if item]
+            if not encoded_list:
+                continue
+            existing = params.get(target_key)
+            if existing is None:
+                params[target_key] = encoded_list
+            elif isinstance(existing, list):
+                existing.extend(encoded_list)
+            else:
+                params[target_key] = [existing, *encoded_list]
+        else:
+            encoded = _encode_v3_scalar(value)
+            if not encoded:
+                continue
+            # Prefer an explicit date over a year fallback mapping to the same key.
+            if target_key not in params:
+                params[target_key] = encoded
+    return params
+
+
+RESEARCH_PRODUCTS_V3_PARAMS: dict[str, str] = {
+    "id": "id",
+    "originalId": "originalId",
+    "original_id": "originalId",
+    "pids.value": "pid",
+    "pids_value": "pid",
+    "type": "type",
+    "instances.type": "instanceType",
+    "instances_type": "instanceType",
+    "subjects.subject.value": "subjects",
+    "subjects_subject_value": "subjects",
+    "sdg": "sdg",
+    "fos": "fos",
+    "fromPublicationDate": "fromPublicationDate",
+    "from_publication_date": "fromPublicationDate",
+    "toPublicationDate": "toPublicationDate",
+    "to_publication_date": "toPublicationDate",
+    "fromPublicationYear": "fromPublicationDate",
+    "from_publication_year": "fromPublicationDate",
+    "toPublicationYear": "toPublicationDate",
+    "to_publication_year": "toPublicationDate",
+    "dateOfCollection": "dateOfCollection",
+    "date_of_collection": "dateOfCollection",
+    "mainTitle": "mainTitle",
+    "main_title": "mainTitle",
+    "descriptions": "description",
+    "default": "search",
+    "default_search": "search",
+    "authors.fullName": "authorFullName",
+    "authors_full_name": "authorFullName",
+    "authors.pid.id.orcid": "authorOrcid",
+    "authors_pid_id_orcid": "authorOrcid",
+    "countries.code": "countryCode",
+    "countries_code": "countryCode",
+    "countryContinent": "countryContinent",
+    "country_continent": "countryContinent",
+    "isGlobalSouth": "isGlobalSouth",
+    "is_global_south": "isGlobalSouth",
+    "hasDoi": "hasDoi",
+    "has_doi": "hasDoi",
+    "hasPmid": "hasPmid",
+    "has_pmid": "hasPmid",
+    "hasPmcid": "hasPmcid",
+    "has_pmcid": "hasPmcid",
+    "hasArxiv": "hasArxiv",
+    "has_arxiv": "hasArxiv",
+    "hasHandle": "hasHandle",
+    "has_handle": "hasHandle",
+    "hasOrcid": "hasOrcid",
+    "has_orcid": "hasOrcid",
+    "hasAbstract": "hasAbstract",
+    "has_abstract": "hasAbstract",
+    "hasGrant": "hasGrant",
+    "has_grant": "hasGrant",
+    "hasLicence": "hasLicence",
+    "has_licence": "hasLicence",
+    "accessRight": "bestOpenAccessRightLabel",
+    "access_right": "bestOpenAccessRightLabel",
+    "accessRightId": "bestOpenAccessRightLabel",
+    "access_right_id": "bestOpenAccessRightLabel",
+    "openAccessColor": "openAccessColor",
+    "open_access_color": "openAccessColor",
+    "isGreen": "isGreen",
+    "is_green": "isGreen",
+    "isPeerReviewed": "isPeerReviewed",
+    "is_peer_reviewed": "isPeerReviewed",
+    "isInDiamondJournal": "isInDiamondJournal",
+    "is_in_diamond_journal": "isInDiamondJournal",
+    "isPubliclyFunded": "publiclyFunded",
+    "is_publicly_funded": "publiclyFunded",
+    "indicators.citationImpact.influenceClass": "influenceClass",
+    "indicators_citation_impact_influence_class": "influenceClass",
+    "indicators.citationImpact.popularityClass": "popularityClass",
+    "indicators_citation_impact_popularity_class": "popularityClass",
+    "indicators.citationImpact.impulseClass": "impulseClass",
+    "indicators_citation_impact_impulse_class": "impulseClass",
+    "indicators.citationImpact.citationClass": "citationCountClass",
+    "indicators_citation_impact_citation_class": "citationCountClass",
+    "indicators.citationImpact.citationCount": "citationCount",
+    "indicators_citation_impact_citation_count": "citationCount",
+    "publisher": "publisher",
+    "instances.hostedBy.key": "relHostingDataSourceId",
+    "instances_hosted_by_key": "relHostingDataSourceId",
+    "collectedFrom.key": "relCollectedFromDatasourceId",
+    "collected_from_key": "relCollectedFromDatasourceId",
+    "projects.id": "relProjectId",
+    "projects_id": "relProjectId",
+    "projects.code": "relProjectCode",
+    "projects_code": "relProjectCode",
+    "links.funding.funder.shortname": "relFunders",
+    "links_funding_funder_shortname": "relFunders",
+    "fundingStreamId": "relFundingStreamId",
+    "funding_stream_id": "relFundingStreamId",
+    "organizations.id": "relOrganizationId",
+    "organizations_id": "relOrganizationId",
+    "rorId": "rorId",
+    "ror_id": "rorId",
+    "communities.code": "relCommunityId",
+    "communities_code": "relCommunityId",
+    "language": "language",
+    "languageId": "language",
+    "language_id": "language",
+}
+
+PROJECTS_V3_PARAMS: dict[str, str] = {
+    "id": "id",
+    "code": "code",
+    "acronym": "acronym",
+    "pid": "pid",
+    "callIdentifier": "callIdentifier",
+    "call_identifier": "callIdentifier",
+    "projectStatus": "projectStatus",
+    "project_status": "projectStatus",
+    "title": "title",
+    "keywords": "keywords",
+    "default": "search",
+    "default_search": "search",
+    "funder": "funder",
+    "funding.funder.shortname": "funderShortName",
+    "funding_funder_shortname": "funderShortName",
+    "fundingStreamId": "fundingStreamId",
+    "funding_stream_id": "fundingStreamId",
+    "funding.level0.id": "fundingLevel0Id",
+    "funding_level0_id": "fundingLevel0Id",
+    "funding.level1.id": "fundingLevel1Id",
+    "funding_level1_id": "fundingLevel1Id",
+    "funding.level2.id": "fundingLevel2Id",
+    "funding_level2_id": "fundingLevel2Id",
+    "country": "country",
+    "countryContinent": "countryContinent",
+    "country_continent": "countryContinent",
+    "isGlobalSouth": "isGlobalSouth",
+    "is_global_south": "isGlobalSouth",
+    "openAccessMandateForPublications": "openAccessMandateForPublications",
+    "open_access_mandate_for_publications": "openAccessMandateForPublications",
+    "fromStartDate": "fromStartDate",
+    "from_start_date": "fromStartDate",
+    "toStartDate": "toStartDate",
+    "to_start_date": "toStartDate",
+    "fromEndDate": "fromEndDate",
+    "from_end_date": "fromEndDate",
+    "toEndDate": "toEndDate",
+    "to_end_date": "toEndDate",
+    "startYear": "startYear",
+    "start_year": "startYear",
+    "endYear": "endYear",
+    "end_year": "endYear",
+    "activeYear": "activeYear",
+    "active_year": "activeYear",
+    "organizationId": "relOrganizationId",
+    "organization_id": "relOrganizationId",
+    "organizationName": "relOrganizationName",
+    "organization_name": "relOrganizationName",
+    "organizationCountry": "relOrganizationCountryCode",
+    "organization_country": "relOrganizationCountryCode",
+    "communityId": "relCommunityId",
+    "community_id": "relCommunityId",
+    "collectedFromId": "relCollectedFromDatasourceId",
+    "collected_from_id": "relCollectedFromDatasourceId",
+}
+
+ORGANIZATIONS_V3_PARAMS: dict[str, str] = {
+    "id": "id",
+    "pids.value": "pid",
+    "pids_value": "pid",
+    "legalName": "legalName",
+    "legal_name": "legalName",
+    "legalShortName": "legalShortName",
+    "legal_short_name": "legalShortName",
+    "default": "search",
+    "default_search": "search",
+    "countryCode": "countryCode",
+    "country_code": "countryCode",
+    "countryContinent": "countryContinent",
+    "country_continent": "countryContinent",
+    "isGlobalSouth": "isGlobalSouth",
+    "is_global_south": "isGlobalSouth",
+    "communityId": "relCommunityId",
+    "community_id": "relCommunityId",
+    "collectedFrom.key": "relCollectedFromDatasourceId",
+    "collected_from_key": "relCollectedFromDatasourceId",
+}
+
+DATA_SOURCES_V3_PARAMS: dict[str, str] = {
+    "id": "id",
+    "pids.value": "pid",
+    "pids_value": "pid",
+    "officialName": "officialName",
+    "official_name": "officialName",
+    "englishName": "englishName",
+    "english_name": "englishName",
+    "default": "search",
+    "default_search": "search",
+    "type": "type",
+    "subjects": "subjects",
+    "contentTypes": "contentTypes",
+    "content_types": "contentTypes",
+    "eoscdatasourcetype.label": "eoscDatasourceType",
+    "eoscdatasourcetype_label": "eoscDatasourceType",
+    "jurisdiction.label": "jurisdiction",
+    "jurisdiction_label": "jurisdiction",
+    "thematic": "thematic",
+    "languages": "languages",
+    "country": "country",
+    "countryContinent": "countryContinent",
+    "country_continent": "countryContinent",
+    "isGlobalSouth": "isGlobalSouth",
+    "is_global_south": "isGlobalSouth",
+    "compatibilityId": "compatibilityId",
+    "compatibility_id": "compatibilityId",
+    "compatibilityName": "compatibilityName",
+    "compatibility_name": "compatibilityName",
+    "organizationId": "relOrganizationId",
+    "organization_id": "relOrganizationId",
+    "communityId": "relCommunityId",
+    "community_id": "relCommunityId",
+    "collectedFrom.key": "relCollectedFromDatasourceId",
+    "collected_from_key": "relCollectedFromDatasourceId",
+    "collectedFrom.value": "collectedFromName",
+    "collected_from_value": "collectedFromName",
+}
+
+PERSONS_V3_PARAMS: dict[str, str] = {
+    "id": "id",
+    "originalId": "originalId",
+    "original_id": "originalId",
+    "givenName": "givenName",
+    "given_name": "givenName",
+    "lastName": "lastName",
+    "last_name": "lastName",
+    "default": "search",
+    "default_search": "search",
+}
+
+
 class GraphFilters(BaseModel):
     """Base class for V4 entity filter models.
 
