@@ -26,25 +26,6 @@ GRAPH_DIALECT = QueryDialect(
 up to 100, offset paging is limited to ``max_offset=10_000``, ``iterate()``
 fetches 100 records per page by default, and cursor paging has no depth cap."""
 
-GRAPH_V3_DIALECT = QueryDialect(
-    page_size_param="pageSize",
-    max_page_size=100,
-    default_page_size=25,
-    iterate_page_size=100,
-    page_param="page",
-    page_start=1,
-    max_offset=MAX_OFFSET_WINDOW,
-    cursor_param="cursor",
-    cursor_start="*",
-    sort_param="sortBy",
-    query_param="search",
-    select_param=None,
-)
-"""V3 parameter-based entity endpoints: ``page`` is 1-indexed, ``pageSize`` goes
-up to 100, offset paging is limited to ``max_offset=10_000``, ``iterate()``
-fetches 100 records per page by default via ``cursor``, and ``sortBy`` carries
-sorting. V3 does not support sparse ``select`` fieldsets."""
-
 LINKS_DIALECT = QueryDialect(
     page_size_param="pageSize",
     max_page_size=99,

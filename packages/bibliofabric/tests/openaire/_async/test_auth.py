@@ -1,5 +1,7 @@
 """Credential wiring: Keycloak client-credentials, refresh token, and anonymous mode."""
 
+import os
+
 import httpx
 import pytest
 
@@ -232,3 +234,39 @@ def test_explicit_pacing_and_concurrency_overrides_win(monkeypatch):
     )
     assert auth_custom.settings.max_requests_per_second == 0.25
     assert auth_custom.settings.max_concurrency == 2
+
+
+@pytest.fixture
+def clean_env(monkeypatch, tmp_path):
+    """No ``OPENAIRE_*`` variables and no ``.env`` from the working directory."""
+    for name in list(os.environ):
+        if name.upper().startswith("OPENAIRE_"):
+            monkeypatch.delenv(name)
+    monkeypatch.chdir(tmp_path)
+
+
+def window(client):
+    return (client.settings.max_requests_per_window, client.settings.window_seconds)
+
+
+def test_only_anonymous_graph_requests_get_the_hourly_cap(clean_env):
+    anonymous = OpenAireClient()
+    assert window(anonymous) == (60, 3600.0)
+    assert anonymous.settings.max_concurrency == 1
+    assert window(anonymous._scholix_api) == (None, None)
+
+    assert window(OpenAireClient(refresh_token="rt")) == (None, None)
+    with_credentials = make_settings(client_id="cid", client_secret="secret")
+    assert window(OpenAireClient(settings=with_credentials)) == (None, None)
+    # The strategy decides, not the credentials in the settings.
+    forced = OpenAireClient(settings=with_credentials, auth_strategy=NoAuth())
+    assert window(forced) == (60, 3600.0)
+
+
+def test_explicit_pacing_replaces_the_anonymous_cap(clean_env):
+    paced = OpenAireClient(settings=OpenAireSettings(max_requests_per_second=2.0))
+    assert window(paced) == (None, None)
+    capped = OpenAireClient(
+        settings=OpenAireSettings(max_requests_per_window=10, window_seconds=60)
+    )
+    assert window(capped) == (10, 60.0)

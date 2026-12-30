@@ -18,13 +18,7 @@ from bibliofabric.cache import ResponseCache
 from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import ConfigurationError
 
-from ..config import (
-    DEFAULT_ANONYMOUS_RPS,
-    DEFAULT_AUTHENTICATED_RPS,
-    DEFAULT_MAX_CONCURRENCY,
-    OpenAireApiVersion,
-    OpenAireSettings,
-)
+from ..config import ANONYMOUS_MAX_REQUESTS_PER_HOUR, OpenAireSettings
 from ..unwrapper import OpenAireUnwrapper, ScholixUnwrapper
 from .resources import (
     DataSourcesResource,
@@ -37,8 +31,6 @@ from .resources import (
 
 logger = logging.getLogger(__name__)
 
-_V3_PREFIX = "v3/"
-"""V3 routes reject ``mailto``; any ``mailto`` parameter is stripped on them."""
 _V4_PREFIX = "v4/"
 """Routes under this prefix accept ``mailto``; V3 and Scholix routes reject it."""
 
@@ -108,7 +100,6 @@ class OpenAireClient(BaseApiClient):
         client_id: str | None = None,
         client_secret: str | None = None,
         refresh_token: str | None = None,
-        api_version: OpenAireApiVersion | None = None,
         http_client: httpx.AsyncClient | None = None,
         cache: ResponseCache | None = None,
     ) -> None:
@@ -117,9 +108,14 @@ class OpenAireClient(BaseApiClient):
         ``settings`` defaults to a fresh :class:`OpenAireSettings`, which
         reads ``OPENAIRE_*`` environment variables and ``.env``. Keyword
         overrides (``base_url``, ``scholix_base_url``, ``mailto``,
-        ``client_id``, ``client_secret``, ``refresh_token``, ``api_version``,
-        ``cache``) take precedence over ``settings``. Pass ``auth_strategy``
-        for a custom auth strategy.
+        ``client_id``, ``client_secret``, ``refresh_token``, ``cache``) take
+        precedence over ``settings``. Pass ``auth_strategy`` for a custom
+        auth strategy.
+
+        Without credentials the Graph host is also capped at 60 requests per
+        hour: the 61st request waits until the hour is over. Setting
+        ``max_requests_per_second``, ``max_requests_per_window``,
+        ``window_seconds``, or ``window_limits`` replaces that cap.
         """
         resolved = resolve_settings(
             settings,
@@ -130,23 +126,26 @@ class OpenAireClient(BaseApiClient):
             client_id=client_id,
             client_secret=client_secret,
             refresh_token=refresh_token,
-            api_version=api_version,
         )
         strategy = auth_strategy or _resolve_auth(resolved)
-        pacing_updates: dict[str, Any] = {}
-        if "max_requests_per_second" not in resolved.model_fields_set:
-            pacing_updates["max_requests_per_second"] = (
-                DEFAULT_ANONYMOUS_RPS
-                if isinstance(strategy, NoAuth)
-                else DEFAULT_AUTHENTICATED_RPS
+        graph_settings = resolved
+        if isinstance(strategy, NoAuth) and not resolved.model_fields_set & {
+            "max_requests_per_second",
+            "max_requests_per_window",
+            "window_seconds",
+            "window_limits",
+        }:
+            # A window, not a slower pace: short scripts do not wait 60 s
+            # between requests. Scholexplorer has no such limit.
+            graph_settings = resolved.model_copy(
+                update={
+                    "max_requests_per_window": ANONYMOUS_MAX_REQUESTS_PER_HOUR,
+                    "window_seconds": 3600.0,
+                }
             )
-        if "max_concurrency" not in resolved.model_fields_set:
-            pacing_updates["max_concurrency"] = DEFAULT_MAX_CONCURRENCY
-        if pacing_updates:
-            resolved = resolved.model_copy(update=pacing_updates)
         super().__init__(
             base_url=resolved.base_url,
-            settings=resolved,
+            settings=graph_settings,
             unwrapper=OpenAireUnwrapper(),
             auth=strategy,
             http_client=http_client,
@@ -185,34 +184,18 @@ class OpenAireClient(BaseApiClient):
         """Send a request through the core retry pipeline.
 
         V4 accepts ``mailto`` for polite-pool admission (V3 rejects it), so the
-        configured contact address is attached to ``v4/`` requests only and any
-        ``mailto`` parameter is stripped on ``v3/`` requests.
+        configured contact address is attached to ``v4/`` requests only.
         """
         effective_params: Mapping[str, Any] | None = params
-        if path.lstrip("/").startswith(_V3_PREFIX) and effective_params is not None:
-            if isinstance(effective_params, Mapping):
-                if "mailto" in effective_params:
-                    effective_params = {
-                        key: value
-                        for key, value in effective_params.items()
-                        if key != "mailto"
-                    }
-            else:
-                qp = httpx.QueryParams(effective_params)
-                if "mailto" in qp:
-                    effective_params = qp.remove("mailto")
         default = self._default_params(path)
         if default:
-            if effective_params is None:
+            if params is None:
                 effective_params = default
-            elif isinstance(effective_params, Mapping):
-                if "mailto" not in effective_params:
-                    effective_params = {
-                        "mailto": self._settings.mailto,
-                        **effective_params,
-                    }
+            elif isinstance(params, Mapping):
+                if "mailto" not in params:
+                    effective_params = {"mailto": self._settings.mailto, **params}
             else:
-                qp = httpx.QueryParams(effective_params)
+                qp = httpx.QueryParams(params)
                 if "mailto" not in qp:
                     effective_params = qp.set("mailto", self._settings.mailto)
         return await super().request(
