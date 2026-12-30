@@ -1,11 +1,27 @@
 """The full-text lookup: the redirect, the two misses, and the DOI-then-PMID retry."""
 
+import httpx
 import pytest
 
-from bibliofabric import APIError, ConfigurationError, NotFoundError
-from bibliofabric.internetarchivescholar import NoFulltextError, ReleaseNotFoundError
+from bibliofabric import APIError, ConfigurationError, NotFoundError, RateLimitError
+from bibliofabric.internetarchivescholar import (
+    InternetArchiveScholarClient,
+    NoFulltextError,
+    ReleaseNotFoundError,
+)
 
-from ..conftest import API, DOI, JSON, PMID, UPPER_DOI, WAYBACK, load_fixture, url
+from ..conftest import (
+    API,
+    BASE_URL,
+    DOI,
+    JSON,
+    PMID,
+    RAW_WAYBACK,
+    UPPER_DOI,
+    WAYBACK,
+    load_fixture,
+    url,
+)
 
 LOOKUP = f"{API}/release/lookup/fulltext"
 NO_COPY_DOI = "10.1016/j.cell.2024.01.001"
@@ -244,3 +260,93 @@ async def test_the_raw_lookup_is_case_sensitive_and_by_doi_is_not(client, httpx_
     assert got.doi == DOI and capture.capture_url == WAYBACK
     sent = requests(httpx_mock)
     assert [r.url.params["id_value"] for r in sent] == [UPPER_DOI, DOI, DOI]
+
+
+async def test_lookup_fulltext_retries_http_200_html_rate_limit_and_succeeds(
+    settings, httpx_mock
+):
+    retry_settings = settings.model_copy(
+        update={"max_retries": 2, "max_retry_wait": 0.001}
+    )
+    lookup_url = url(LOOKUP, id_type="doi", id_value=DOI)
+    httpx_mock.add_response(
+        url=lookup_url,
+        status_code=200,
+        headers={"content-type": "text/html; charset=utf-8"},
+        text="<html><body>Rate limit reached</body></html>",
+    )
+    httpx_mock.add_response(
+        url=lookup_url,
+        status_code=302,
+        headers={"Location": WAYBACK},
+    )
+    async with InternetArchiveScholarClient(
+        settings=retry_settings, base_url=BASE_URL
+    ) as retrying_client:
+        capture = await retrying_client.releases.lookup_fulltext("doi", DOI)
+    assert capture.capture_url == WAYBACK
+    assert len(requests(httpx_mock)) == 2
+
+
+async def test_lookup_fulltext_exhausts_retries_on_http_200_html_rate_limit(
+    settings, httpx_mock
+):
+    retry_settings = settings.model_copy(
+        update={"max_retries": 2, "max_retry_wait": 0.001}
+    )
+    lookup_url = url(LOOKUP, id_type="doi", id_value=DOI)
+    for _ in range(3):
+        httpx_mock.add_response(
+            url=lookup_url,
+            status_code=200,
+            headers={"content-type": "text/html; charset=utf-8"},
+            text="<html><body>Rate limit reached</body></html>",
+        )
+    async with InternetArchiveScholarClient(
+        settings=retry_settings, base_url=BASE_URL
+    ) as retrying_client:
+        with pytest.raises(RateLimitError, match="rate limit reached"):
+            await retrying_client.releases.lookup_fulltext("doi", DOI)
+    assert len(requests(httpx_mock)) == 3
+
+
+async def test_lookup_fulltext_raises_outage_api_error_on_archive_it_html_outage(
+    client, httpx_mock
+):
+    httpx_mock.add_response(
+        url=url(LOOKUP, id_type="doi", id_value=DOI),
+        status_code=200,
+        headers={"content-type": "text/html; charset=utf-8"},
+        text="<html><head><title>Archive-It Error</title></head></html>",
+    )
+    with pytest.raises(APIError, match="Archive-It outage"):
+        await client.releases.lookup_fulltext("doi", DOI)
+
+
+async def test_wayback_html_capture_download_is_unchanged(client, httpx_mock, tmp_path):
+    html_capture = (
+        b"<!DOCTYPE html><html><head><title>Archive-It Error</title></head>"
+        b"<body><p>Rate limit reached</p></body></html>"
+    )
+    httpx_mock.add_response(
+        url=RAW_WAYBACK,
+        status_code=200,
+        content=html_capture,
+        headers={"content-type": "text/html; charset=utf-8"},
+    )
+    target = await client.releases.download_capture(WAYBACK, tmp_path / "capture.html")
+    assert target.read_bytes() == html_capture
+
+
+async def test_unread_stream_response_is_not_consumed_by_the_proxy_check(client):
+    request = httpx.Request("GET", str(url(LOOKUP, id_type="doi", id_value=DOI)))
+    response = httpx.Response(
+        200,
+        headers={"content-type": "text/html; charset=utf-8"},
+        stream=httpx.ByteStream(b"<html><body>Rate limit reached</body></html>"),
+        request=request,
+    )
+    assert not response.is_stream_consumed
+    client._raise_proxy_page(response)
+    assert client._is_retryable(response) is False
+    assert not response.is_stream_consumed

@@ -77,7 +77,10 @@ class ReleasesResource(InternetArchiveScholarResource[Release]):
 
         Raises:
             ConfigurationError: ``id_type`` is not a release lookup type.
-            APIError: The route answered something other than a redirect.
+            RateLimitError: The Archive-It proxy answered HTTP 200 with an HTML
+                rate-limit page.
+            APIError: The route answered something other than a redirect (or an
+                Archive-It HTML outage page).
         """
         response = await self._client.request(
             "GET",

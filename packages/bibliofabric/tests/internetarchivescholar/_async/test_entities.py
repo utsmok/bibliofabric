@@ -2,11 +2,12 @@
 
 import pytest
 
-from bibliofabric import ConfigurationError, NotFoundError
+from bibliofabric import APIError, ConfigurationError, NotFoundError, RateLimitError
 from bibliofabric.internetarchivescholar import (
     Container,
     Creator,
     File,
+    InternetArchiveScholarClient,
     Release,
     ReleaseNotFoundError,
     Work,
@@ -14,6 +15,7 @@ from bibliofabric.internetarchivescholar import (
 
 from ..conftest import (
     API,
+    BASE_URL,
     CONTAINER_ID,
     CREATOR_ID,
     DOI,
@@ -293,3 +295,103 @@ async def test_health_returns_true_on_200(client, httpx_mock):
     httpx_mock.add_response(url=url(f"{API}/health"), status_code=200, text="")
     assert await client.health() is True
     assert path_of(requests(httpx_mock)[0]) == f"{API}/health"
+
+
+async def test_health_returns_false_on_archive_it_html_outage(client, httpx_mock):
+    httpx_mock.add_response(
+        url=url(f"{API}/health"),
+        status_code=200,
+        headers={"content-type": "text/html; charset=utf-8"},
+        text=(
+            "<!DOCTYPE html><html><head><title>Archive-It Error</title></head>"
+            "<body><h1>Archive-It is Currently Unavailable</h1></body></html>"
+        ),
+    )
+    assert await client.health() is False
+    assert len(requests(httpx_mock)) == 1
+
+
+async def test_health_accepts_the_empty_html_labelled_body(client, httpx_mock):
+    """The live healthy answer is an empty 200 labelled text/html."""
+    httpx_mock.add_response(
+        url=url(f"{API}/health"),
+        status_code=200,
+        headers={"content-type": "text/html; charset=utf-8"},
+        text="",
+    )
+    assert await client.health() is True
+
+
+async def test_health_returns_false_on_a_non_empty_200(client, httpx_mock):
+    httpx_mock.add_response(url=url(f"{API}/health"), status_code=200, text="ok")
+    assert await client.health() is False
+
+
+async def test_by_doi_retries_http_200_html_rate_limit_and_succeeds(
+    settings, httpx_mock
+):
+    retry_settings = settings.model_copy(
+        update={"max_retries": 2, "max_retry_wait": 0.001}
+    )
+    lookup_url = url(f"{API}/release/lookup", id_type="doi", id_value=DOI)
+    httpx_mock.add_response(
+        url=lookup_url,
+        status_code=200,
+        headers={"content-type": "text/html; charset=utf-8"},
+        text="<html><body><h1>Rate limit reached</h1></body></html>",
+    )
+    httpx_mock.add_response(url=lookup_url, json=RELEASE, headers=JSON)
+    seen: list[int] = []
+    async with InternetArchiveScholarClient(
+        settings=retry_settings, base_url=BASE_URL
+    ) as retrying_client:
+        retrying_client.add_response_listener(lambda r: seen.append(r.status_code))
+        release = await retrying_client.releases.by_doi(DOI)
+    assert seen == [200, 200]
+    assert release.id == RELEASE_ID
+    assert len(requests(httpx_mock)) == 2
+
+
+async def test_by_doi_exhausts_retries_on_http_200_html_rate_limit(
+    settings, httpx_mock
+):
+    retry_settings = settings.model_copy(
+        update={"max_retries": 2, "max_retry_wait": 0.001}
+    )
+    lookup_url = url(f"{API}/release/lookup", id_type="doi", id_value=DOI)
+    for _ in range(3):
+        httpx_mock.add_response(
+            url=lookup_url,
+            status_code=200,
+            headers={"content-type": "text/html; charset=utf-8"},
+            text="<html><body>Rate limit reached</body></html>",
+        )
+    async with InternetArchiveScholarClient(
+        settings=retry_settings, base_url=BASE_URL
+    ) as retrying_client:
+        with pytest.raises(RateLimitError, match="rate limit reached"):
+            await retrying_client.releases.by_doi(DOI)
+    assert len(requests(httpx_mock)) == 3
+
+
+async def test_by_doi_retries_and_raises_api_error_on_archive_it_html_outage(
+    settings, httpx_mock
+):
+    retry_settings = settings.model_copy(
+        update={"max_retries": 1, "max_retry_wait": 0.001}
+    )
+    lookup_url = url(f"{API}/release/lookup", id_type="doi", id_value=DOI)
+    for _ in range(2):
+        httpx_mock.add_response(
+            url=lookup_url,
+            status_code=200,
+            headers={"content-type": "text/html; charset=utf-8"},
+            text="<!DOCTYPE html><html><title>Archive-It is Currently Unavailable</title></html>",
+        )
+    async with InternetArchiveScholarClient(
+        settings=retry_settings, base_url=BASE_URL
+    ) as retrying_client:
+        with pytest.raises(APIError, match="Archive-It outage") as caught:
+            await retrying_client.releases.by_doi(DOI)
+    assert not isinstance(caught.value, RateLimitError)
+    assert len(requests(httpx_mock)) == 2
