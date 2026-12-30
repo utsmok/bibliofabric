@@ -37,10 +37,11 @@ _MARKER_PATTERN = "|".join(
 _HEADER_NAME_PATTERN = (
     rf"(?:(?:[A-Za-z0-9]+-)+[A-Za-z0-9]*(?:{_MARKER_PATTERN})[A-Za-z0-9-]*"
     rf"|[A-Za-z0-9]*(?:{_MARKER_PATTERN})[A-Za-z0-9]*-[A-Za-z0-9-]+"
-    rf"|{_MARKER_PATTERN}|apikey)"
+    r"|authorization|cookie|apikey)"
 )
+# The userinfo ends at the last "@" before the path, as in urlsplit.
 _URL_USERINFO_RE = re.compile(
-    r"([A-Za-z][A-Za-z0-9+.-]*://)[^\s/?#@'\"<>]+@(?=[^\s/?#'\"<>])"
+    r"([A-Za-z][A-Za-z0-9+.-]*://)[^\s/?#'\"<>]+@(?=[^\s/?#@'\"<>])"
 )
 _QUERY_SECRET_RE = re.compile(
     rf"(?<![A-Za-z0-9_.-])({_PARAM_PATTERN})=([^&\s'\"<>)\]}},;]+)",

@@ -170,6 +170,15 @@ def test_redact_text_scrubs_custom_headers_and_url_userinfo_without_false_positi
     assert "sort_key=title" in cleaned
 
 
+def test_redact_text_leaves_prose_and_scrubs_a_password_with_an_at_sign() -> None:
+    prose = "Key: findings. Primary token: word. The secret: none."
+    assert redact_text(prose) == prose
+    assert (
+        redact_text("see https://user:p@ss@api.example.test/v1")
+        == f"see https://{REDACTED}@api.example.test/v1"
+    )
+
+
 async def test_recording_client_redacts_custom_headers_and_url_userinfo(
     tmp_path: Path,
 ) -> None:
