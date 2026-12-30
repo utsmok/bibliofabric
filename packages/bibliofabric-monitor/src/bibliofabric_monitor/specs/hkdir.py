@@ -47,6 +47,8 @@ DEFAULT_VARIABLE = "Original tittel"
 #: The item id the provider documentation and client docstrings use as
 #: their example.
 EXAMPLE_JOURNAL_ID = "478900"
+#: Elsevier in the publishers table; a filter on it returns one row.
+EXAMPLE_PUBLISHER_ID = "18173"
 
 #: HTTP status the battery treats as success.
 HTTP_OK = 200
@@ -214,7 +216,7 @@ BATTERY = ApiBattery(
                             "variabel": PUBLISHER_VARIABLE,
                             "selection": {
                                 "filter": "item",
-                                "values": ["478900"],
+                                "values": [EXAMPLE_PUBLISHER_ID],
                                 "exlude": [],
                             },
                         }
@@ -235,7 +237,7 @@ BATTERY = ApiBattery(
                     method="POST",
                     json=_body(
                         PUBLISHERS_TABLE_ID,
-                        [_clause(PUBLISHER_VARIABLE, "item", ["478900"])],
+                        [_clause(PUBLISHER_VARIABLE, "item", [EXAMPLE_PUBLISHER_ID])],
                     ),
                 ),
             },

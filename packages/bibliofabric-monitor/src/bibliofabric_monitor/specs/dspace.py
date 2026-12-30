@@ -206,7 +206,8 @@ BATTERY = ApiBattery(
     echoed_page_size=_echoed_page_size,
     has_next_link=_has_next_link,
     auth=None,
-    # MIT sits behind AWS WAF; 1 req/s stays below the CAPTCHA trigger.
+    # MIT sits behind AWS WAF, which answers some networks with a CAPTCHA
+    # (HTTP 405) on every request; those runs are inconclusive.
     min_interval=1.0,
     license_allows_excerpt=False,
     follow_redirects=False,

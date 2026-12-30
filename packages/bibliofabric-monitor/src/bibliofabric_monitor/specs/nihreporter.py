@@ -524,9 +524,9 @@ BATTERY = ApiBattery(
             window=OFFSET_WINDOW,
             client_call=_p4_client,
             expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
-            notes="Offset 9980+20 stays inside the 9,999 window (answers "
-            "fast); offset 20000 passes PROJECTS_MAX_OFFSET (14,999), so "
-            "the client raises ConfigurationError locally before sending.",
+            notes="Offset 9980 is inside the offset window; offset 20000 "
+            "passes PROJECTS_MAX_OFFSET (14,999), so the client raises "
+            "ConfigurationError locally before sending.",
         ),
         BatteryCase(
             probe=Probe.P5,

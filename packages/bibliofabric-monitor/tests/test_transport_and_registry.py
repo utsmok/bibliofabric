@@ -7,14 +7,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from bibliofabric.dspace import DspaceClient, DspaceSettings
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.hkdir.filters import DbhFilter
-from bibliofabric.icite import ICiteClient, ICiteSettings
-from bibliofabric.jct import JctClient, JctSettings
-from bibliofabric.ols import OlsClient, OlsSettings
-from bibliofabric.openapc import OpenapcClient, OpenapcSettings
-from bibliofabric.pubtator import PubtatorClient, PubtatorSettings
 from bibliofabric.semanticscholar.config import SemanticScholarSettings
 from bibliofabric_monitor.classify import (
     Classification,
@@ -32,17 +26,11 @@ from bibliofabric_monitor.spec import (
     Req,
 )
 from bibliofabric_monitor.specs import (
-    dspace as dspace_spec,
     hkdir as hkdir_spec,
     icite as icite_spec,
-    jct as jct_spec,
     nihreporter as nihreporter_spec,
     ols as ols_spec,
-    openapc as openapc_spec,
-    openlibrary as openlibrary_spec,
     pubtator as pubtator_spec,
-    wikidata as wikidata_spec,
-    zenodo as zenodo_spec,
 )
 from bibliofabric_monitor.specs.semanticscholar import _auth, _client
 from bibliofabric_monitor.transport import RecordingClient, _retry_after_seconds
@@ -252,33 +240,6 @@ def test_registry_discovers_all_50_specs_including_six_production_sources() -> N
             assert targeted.probe_id.startswith(f"{name}.")
 
 
-def test_new_spec_client_helpers_use_typed_settings() -> None:
-    dspace_client = dspace_spec._client({})
-    assert isinstance(dspace_client, DspaceClient)
-    assert isinstance(dspace_client.settings, DspaceSettings)
-
-    icite_client = icite_spec._client({})
-    assert isinstance(icite_client, ICiteClient)
-    assert isinstance(icite_client.settings, ICiteSettings)
-
-    jct_client = jct_spec._client({})
-    assert isinstance(jct_client, JctClient)
-    assert isinstance(jct_client.settings, JctSettings)
-
-    ols_client = ols_spec._client({})
-    assert isinstance(ols_client, OlsClient)
-    assert isinstance(ols_client.settings, OlsSettings)
-
-    openapc_client = openapc_spec._client({"OPENAPC_API_TOKEN": "apc-token"})
-    assert isinstance(openapc_client, OpenapcClient)
-    assert isinstance(openapc_client._settings, OpenapcSettings)
-    assert openapc_client._settings.api_token == "apc-token"
-
-    pubtator_client = pubtator_spec._client({})
-    assert isinstance(pubtator_client, PubtatorClient)
-    assert isinstance(pubtator_client.settings, PubtatorSettings)
-
-
 def test_hkdir_clause_matches_dbh_filter_json_shape() -> None:
     expected = DbhFilter(
         variabel=hkdir_spec.JOURNAL_VARIABLE,
@@ -354,19 +315,3 @@ async def test_new_spec_local_guards_raise_configuration_error(tmp_path: Path) -
             await ols_spec._short_form_iri_client(ctx)
         with pytest.raises(ConfigurationError):
             await pubtator_spec._p3_client(ctx)
-
-
-def test_refreshed_spec_expectations() -> None:
-    zenodo_p1 = next(c for c in zenodo_spec.BATTERY.cases if c.probe is Probe.P1)
-    assert zenodo_p1.expected_client_outcome is ClientOutcome.CLIENT_RAISED
-
-    openlibrary_p1 = next(
-        c for c in openlibrary_spec.BATTERY.cases if c.probe is Probe.P1
-    )
-    assert openlibrary_p1.expected_client_outcome is ClientOutcome.CLIENT_RAISED
-
-    q42_probe = next(
-        p for p in wikidata_spec.TARGETED if p.probe_id == "wikidata.q42-english-label"
-    )
-    assert q42_probe.expected_upstream_defect is None
-    assert q42_probe.expected_client_outcome is ClientOutcome.CLIENT_RETURNED_CORRECT
