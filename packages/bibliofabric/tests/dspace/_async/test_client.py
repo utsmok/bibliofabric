@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from bibliofabric import APIError, ConfigurationError, NotFoundError
+from bibliofabric import APIError, BlockedError, ConfigurationError, NotFoundError
 from bibliofabric.dspace import DspaceClient, DspaceSettings
 
 from ..conftest import API, BASE_URL, load_json
@@ -70,6 +70,41 @@ async def test_a_waf_page_raises_api_error(client, httpx_mock):
         url=f"{API}/core/items/{UUID}",
     )
     with pytest.raises(APIError) as info:
+        await client.items.get(UUID)
+    assert info.value.response is not None
+    assert info.value.response.status_code == 405
+
+
+async def test_an_aws_waf_405_header_raises_blocked_error(client, httpx_mock):
+    """AWS WAF 405 with x-amzn-waf-action raises BlockedError."""
+    httpx_mock.add_response(
+        text="<!DOCTYPE html><html><head><title>Human Verification</title></head></html>",
+        status_code=405,
+        headers={
+            "content-type": "text/html; charset=UTF-8",
+            "x-amzn-waf-action": "captcha",
+        },
+        url=f"{API}/core/items/{UUID}",
+    )
+    with pytest.raises(BlockedError) as info:
+        await client.items.get(UUID)
+    assert info.value.response is not None
+    assert info.value.response.status_code == 405
+
+
+async def test_an_aws_waf_405_html_challenge_raises_blocked_error(client, httpx_mock):
+    """AWS WAF 405 with challenge script markers raises BlockedError."""
+    httpx_mock.add_response(
+        text=(
+            "<!DOCTYPE html><html><head><title>Human Verification</title>"
+            "<script>window.awsWafCookieDomainList=[];window.gokuProps={};</script>"
+            "</head></html>"
+        ),
+        status_code=405,
+        headers={"content-type": "text/html; charset=UTF-8"},
+        url=f"{API}/core/items/{UUID}",
+    )
+    with pytest.raises(BlockedError) as info:
         await client.items.get(UUID)
     assert info.value.response is not None
     assert info.value.response.status_code == 405

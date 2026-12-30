@@ -45,7 +45,7 @@ BibliofabricError
     │   └── WithheldError     # source holds the record but refuses to serve
     │                         # this representation; subclasses NotFoundError
     ├── RateLimitError        # 429
-    ├── BlockedError         # bot challenge page, or an empty 202 from a WAF
+    ├── BlockedError         # bot challenge instead of data
     └── OaiRequestError       # OAI-PMH error element, carries .code
         └── BadResumptionTokenError  # badResumptionToken: restartable
 ```
@@ -65,11 +65,13 @@ steps.
 - `WithheldError`, a `NotFoundError` subclass: the source answered a wrapper
   that says the record is withheld from this route. Europe PMC does so with
   an `isOpenAccess="N"` wrapper on its full-text routes.
-- `BlockedError`, an `APIError` subclass: the answer was a bot challenge
-  page served with HTTP 200, or the empty HTTP 202 that AWS WAF sends when
-  its challenge is armed (Harvard Dataverse does this). The body decoders
-  raise it in place of the invalid-JSON error. The client does not retry a
-  blocked answer.
+- `BlockedError`, an `APIError` subclass: the answer was a bot challenge. On
+  HTTP 200 the body decoders raise it in place of the invalid-JSON error, for
+  a challenge page or for the empty HTTP 202 that AWS WAF sends when its
+  challenge is armed (Harvard Dataverse does this). A 403 or 405 that carries
+  a challenge page or the `x-amzn-waf-action` header raises it instead of
+  `AuthError` or a plain `APIError`. The client does not retry a blocked
+  answer.
 
 Count both as a failed ask and never as an absence.
 

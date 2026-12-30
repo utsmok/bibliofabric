@@ -12,8 +12,8 @@ from .exceptions import APIError, BlockedError
 _MAX_BODY_CHARS = 120
 
 #: Markers of a bot challenge page, matched against the start of a body
-#: that was meant to be data. A challenge answers HTTP 200 or 202, so the
-#: status code cannot tell it from the record. The last six are AWS WAF's.
+#: that was meant to be data. A challenge can answer HTTP 200, so the status
+#: code cannot tell it from the record. The last six are AWS WAF's.
 #: Ported from fetchpdf fetchpdf/retrieval/blocked.py (MIT License,
 #: Copyright 2026 Dan Elton).
 _CHALLENGE_MARKERS = (
@@ -110,10 +110,14 @@ __all__ = ["decode_xml", "looks_like_challenge"]
 def looks_like_challenge(response: httpx.Response) -> bool:
     """Return whether ``response`` carries a bot challenge instead of data.
 
-    AWS WAF answers HTTP 202 with an empty body when its challenge is armed,
-    and a bot wall answers HTTP 200 with an HTML challenge page. Either
-    answer says nothing about the record that was asked for.
+    AWS WAF sets the ``x-amzn-waf-action`` header on challenge and captcha
+    responses (commonly HTTP 405 or 202) and answers HTTP 202 with an empty
+    body when its challenge is armed, while bot walls also answer HTTP 200,
+    403, or 405 with an HTML challenge page. Either answer says nothing about
+    the record that was asked for.
     """
+    if "x-amzn-waf-action" in response.headers:
+        return True
     body = response.content
     if response.status_code == HTTPStatus.ACCEPTED and not body.strip():
         return True
