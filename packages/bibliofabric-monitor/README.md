@@ -150,7 +150,9 @@ Each included API runs the same six probes.
 - **P1** sends an invalid value for a typed filter (date, year, number,
   boolean, or enum; never free text, where zero hits is a correct
   answer). Equal count to the unfiltered baseline within 0.1 percent is
-  SILENT ignored_filter; zero is SILENT false_empty.
+  SILENT ignored_filter; zero is SILENT false_empty. A count above the
+  baseline is INCONCLUSIVE, because a filter can only narrow and the two
+  answers came from copies of the index that disagree.
 - **P2** misspells a real filter key. Equal to unfiltered is SILENT
   ignored_filter; equal to the correctly filtered baseline is
   INCONCLUSIVE autocorrected.

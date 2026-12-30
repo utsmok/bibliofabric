@@ -45,11 +45,26 @@ def test_p1_zero_is_false_empty() -> None:
     assert result.silent_kind is SilentKind.FALSE_EMPTY
 
 
-def test_p1_differing_count_is_honored() -> None:
+def test_p1_smaller_count_is_honored() -> None:
     result = classify_raw(
         record(Probe.P1, status_code=200, count=17, unfiltered_count=1000)
     )
     assert result.outcome is RawOutcome.HONORED
+
+
+def test_p1_count_above_unfiltered_is_inconclusive() -> None:
+    """A filter can only narrow; DataCite answered 145.5 million against an
+    unfiltered 92.2 million on 2026-12-30 and read as honored."""
+    result = classify_raw(
+        record(
+            Probe.P1,
+            status_code=200,
+            count=145_504_070,
+            unfiltered_count=92_157_215,
+        )
+    )
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "p1_count_above_unfiltered"
 
 
 def test_p1_without_baseline_is_inconclusive() -> None:

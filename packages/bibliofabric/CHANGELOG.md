@@ -113,6 +113,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   credential (BASE, CORE, NASA ADS, Open Policy Finder). The docs deploy
   builds the report without secrets and dropped their pages and table rows
   since 2026-12-23, which failed the strict docs build every night.
+- Contract monitor: the bad-filter probe reads a count above the unfiltered
+  baseline as inconclusive. A filter can only narrow, and on 2026-12-30
+  DataCite reported 145 million DOIs in one answer and 92 million a minute
+  earlier, which read as an honored filter and failed the release gate
+  against the next run.
 
 ## [0.26.1] - 2026-12-20
 

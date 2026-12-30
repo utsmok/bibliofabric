@@ -346,6 +346,17 @@ def _classify_p1(record: RawRecord) -> Classification:
                 "unfiltered_count": record.unfiltered_count,
             },
         )
+    if record.count > record.unfiltered_count:
+        # A filter can only narrow; a larger total means the two answers
+        # came from copies of the index that disagree.
+        return Classification(
+            RawOutcome.INCONCLUSIVE,
+            reason="p1_count_above_unfiltered",
+            details={
+                "count": record.count,
+                "unfiltered_count": record.unfiltered_count,
+            },
+        )
     return Classification(
         RawOutcome.HONORED,
         details={"count": record.count, "unfiltered_count": record.unfiltered_count},
