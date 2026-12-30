@@ -10,7 +10,7 @@ result set is exhausted.
 import json
 from typing import Any
 
-from bibliofabric.exceptions import APIError
+from bibliofabric.exceptions import APIError, NotFoundError
 
 
 class OpenPolicyFinderUnwrapper:
@@ -30,9 +30,26 @@ class OpenPolicyFinderUnwrapper:
         return [item for item in self._items(body) if isinstance(item, dict)]
 
     def item(self, body: Any) -> dict[str, Any]:
-        """Return the first record of ``items``, or ``{}`` when empty."""
+        """Return the first record of ``items``.
+
+        Raises:
+            APIError: The body is not a JSON object with an ``items`` list,
+                or its first entry is not a JSON object.
+            NotFoundError: ``items`` is empty.
+        """
         items = self._items(body)
-        return items[0] if items and isinstance(items[0], dict) else {}
+        if not items:
+            raise NotFoundError(
+                "Open Policy Finder returned no record for the requested identifier.",
+                body=body,
+            )
+        if not isinstance(items[0], dict):
+            raise APIError(
+                "Expected a JSON object in Open Policy Finder items list, "
+                f"got {type(items[0]).__name__}.",
+                body=body,
+            )
+        return items[0]
 
     def total(self, body: Any) -> int | None:
         """Return ``totalHits`` when it is an integer."""
