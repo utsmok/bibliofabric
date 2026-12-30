@@ -46,6 +46,10 @@ settings = CrossrefSettings(
 A client that builds the cache itself from `cache_enabled` closes it again
 on `aclose()`.
 
+An async client calls `MemoryCache` on the event loop thread and every other
+cache, `SqliteCache` included, on a worker thread. A custom `ResponseCache`
+must be thread-safe.
+
 ## What is cached
 
 Only these responses are stored:

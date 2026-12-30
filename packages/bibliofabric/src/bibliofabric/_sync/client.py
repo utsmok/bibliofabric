@@ -811,6 +811,26 @@ class BaseApiSyncClient:
             vary=vary,
         )
 
+    def _run_cache[R](
+        self,
+        cache: ResponseCache,
+        fn: Callable[..., R],
+        /,
+        *args: Any,
+        **kwargs: Any,
+    ) -> R:
+        """Run a cache call directly for ``MemoryCache`` or in a worker thread.
+
+        ``MemoryCache`` is a short in-memory dictionary operation, so calling
+        it directly avoids thread-dispatch overhead. ``SqliteCache`` and custom
+        :class:`~bibliofabric.cache.ResponseCache` implementations may perform
+        compression, disk I/O, or lock waits, so they run via
+        :func:`run_in_thread`.
+        """
+        if isinstance(cache, MemoryCache):
+            return fn(*args, **kwargs)
+        return run_in_thread(fn, *args, **kwargs)
+
     def _cache_update(
         self,
         key: str,
@@ -832,20 +852,20 @@ class BaseApiSyncClient:
             return response
         if response.status_code == HTTPStatus.NOT_MODIFIED and stored is not None:
             if is_no_store(response.headers.get("Cache-Control")):
-                cache.evict(key)
+                self._run_cache(cache, cache.evict, key)
             else:
                 refreshed = self._cache_revalidated_entry(stored, request, response)
                 if refreshed is None:
-                    cache.evict(key)
+                    self._run_cache(cache, cache.evict, key)
                 else:
-                    cache.put(key, refreshed)
+                    self._run_cache(cache, cache.put, key, refreshed)
             return self._response_from_cache(stored, request)
         if response.status_code == HTTPStatus.OK and not is_no_store(
             response.headers.get("Cache-Control")
         ):
             entry = self._entry_from_response(request, response)
             if entry is not None:
-                cache.put(key, entry)
+                self._run_cache(cache, cache.put, key, entry)
         return response
 
     def _is_retryable(self, response: httpx.Response) -> bool:
@@ -1313,7 +1333,7 @@ class BaseApiSyncClient:
             cache_key_value = self._cache_key_for(
                 method, request, _accept_override(headers)
             )
-            entry = self._cache.get(cache_key_value)
+            entry = self._run_cache(self._cache, self._cache.get, cache_key_value)
             if entry is not None and vary_matches(entry.vary, request.headers):
                 if entry.expires_at > cache_module.epoch_now():
                     logger.debug(
@@ -1590,8 +1610,9 @@ class BaseApiSyncClient:
             self._response_listeners.clear()
             self._cache_hit_listeners.clear()
             if self._owns_cache and isinstance(self._cache, SqliteCache):
-                self._cache.close()
+                cache = self._cache
                 self._cache = None
+                run_in_thread(cache.close)
 
     def __enter__(self) -> Self:
         return self

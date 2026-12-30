@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric._async.sparql import run_sparql, send_sparql
+from bibliofabric.concurrency import run_chunks
 from bibliofabric.exceptions import APIError, ConfigurationError
 from bibliofabric.sparql import SparqlResult
 
@@ -402,6 +403,7 @@ class MetaResource:
         filters: str | Sequence[str] | None = None,
         sort: str | None = None,
         output_format: RowFormat = "json",
+        concurrency: int | None = None,
     ) -> list[MetadataRecord]:
         """Return the bibliographic metadata of one or more entities.
 
@@ -414,15 +416,25 @@ class MetaResource:
         long list travels as several requests, so the request URLs stay
         short; the rows come back in request order. ``sort=`` therefore
         orders the rows within each chunk only, not across the whole list.
+        ``concurrency`` caps the chunks in flight for this call; ``None``
+        uses the client's configured ``max_concurrency``.
         """
         params = _row_params(
             require=require, filters=filters, sort=sort, output_format=output_format
         )
-        rows: list[MetadataRecord] = []
-        for chunk in meta_id_chunks(ids):
+        chunks = list(meta_id_chunks(ids))
+
+        async def fetch_chunk(chunk: str) -> list[MetadataRecord]:
             path = f"{META_API_PATH}/metadata/{chunk}"
-            rows.extend(await _fetch_rows(self._client, MetadataRecord, path, params))
-        return rows
+            return await _fetch_rows(self._client, MetadataRecord, path, params)
+
+        chunk_rows = await run_chunks(
+            fetch_chunk,
+            chunks,
+            concurrency=concurrency,
+            default_concurrency=self._client.settings.max_concurrency,
+        )
+        return [row for group in chunk_rows for row in group]
 
     async def by_author(
         self,

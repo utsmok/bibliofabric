@@ -20,6 +20,7 @@ from bibliofabric import (
     unsupported_operation,
     validate_model,
 )
+from bibliofabric._sync.concurrency import run_chunks
 from bibliofabric.exceptions import (
     ConfigurationError,
     NotFoundError,
@@ -462,14 +463,21 @@ class ActivitiesSyncResource(OrcidSyncResource[ActivitiesSummary]):
             self._client, f"{self._base(orcid)}/work/{put_code}", Work
         )
 
-    def works_bulk(self, orcid: str, put_codes: Sequence[int]) -> list[Work]:
+    def works_bulk(
+        self,
+        orcid: str,
+        put_codes: Sequence[int],
+        *,
+        concurrency: int | None = None,
+    ) -> list[Work]:
         """Fetch full works by put code, up to 100 per request.
 
         Uses ``/{orcid}/works/{code},{code},...`` and splits longer lists
-        into requests of 100. ORCID answers an ``error`` entry for a put
-        code it does not know; those codes are absent from the result. A
-        ``work`` entry that is not an object raises ``ValidationError`` with
-        the response attached.
+        into requests of 100. ``concurrency`` caps the chunks in flight for
+        this call; ``None`` uses the client's configured ``max_concurrency``.
+        ORCID answers an ``error`` entry for a put code it does not know;
+        those codes are absent from the result. A ``work`` entry that is not
+        an object raises ``ValidationError`` with the response attached.
         """
         for code in put_codes:
             if isinstance(code, bool):
@@ -478,11 +486,13 @@ class ActivitiesSyncResource(OrcidSyncResource[ActivitiesSummary]):
                     f" got bool {code!r}."
                 )
         codes = list(dict.fromkeys(int(code) for code in put_codes))
-        works: list[Work] = []
-        for start in range(0, len(codes), WORKS_BULK_MAX):
-            chunk = ",".join(
-                str(code) for code in codes[start : start + WORKS_BULK_MAX]
-            )
+        chunks = [
+            codes[start : start + WORKS_BULK_MAX]
+            for start in range(0, len(codes), WORKS_BULK_MAX)
+        ]
+
+        def fetch_chunk(chunk_codes: list[int]) -> list[Work]:
+            chunk = ",".join(str(code) for code in chunk_codes)
             response = self._client.request("GET", f"{self._base(orcid)}/works/{chunk}")
             body = self._client._parse_body(response)
             entries = body.get("bulk") if isinstance(body, dict) else None
@@ -493,11 +503,12 @@ class ActivitiesSyncResource(OrcidSyncResource[ActivitiesSummary]):
                     response,
                     "works bulk",
                 )
+            chunk_works: list[Work] = []
             for entry in entries:
                 if isinstance(entry, dict) and "work" not in entry:
                     continue  # ORCID error envelope for a put code it does not know
                 payload = entry.get("work") if isinstance(entry, dict) else entry
-                works.append(
+                chunk_works.append(
                     validate_model(
                         Work,
                         payload,
@@ -505,7 +516,15 @@ class ActivitiesSyncResource(OrcidSyncResource[ActivitiesSummary]):
                         response=response,
                     )
                 )
-        return works
+            return chunk_works
+
+        chunk_results = run_chunks(
+            fetch_chunk,
+            chunks,
+            concurrency=concurrency,
+            default_concurrency=self._client.settings.max_concurrency,
+        )
+        return [work for group in chunk_results for work in group]
 
     def funding(self, orcid: str, put_code: int) -> Funding:
         """Fetch one full funding entry (``/{orcid}/funding/{put-code}``)."""

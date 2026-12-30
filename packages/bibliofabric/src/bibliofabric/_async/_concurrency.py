@@ -350,3 +350,26 @@ async def run_bounded[T, R](
                 task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         raise
+
+
+async def run_chunks[T, R](
+    fn: Callable[[T], Awaitable[R]],
+    chunks: Sequence[T],
+    *,
+    concurrency: int | None = None,
+    default_concurrency: int,
+) -> list[R]:
+    """Run ``fn`` over ``chunks`` with bounded concurrency, in input order.
+
+    ``concurrency`` of ``None`` means ``default_concurrency``; a
+    non-positive ``concurrency`` raises :class:`ConfigurationError`. A single
+    chunk or a bound of 1 runs as a plain loop, so no later chunk starts or
+    reserves a pacing slot after a failure. Larger bounds go through
+    :func:`run_bounded`.
+    """
+    if concurrency is not None and concurrency <= 0:
+        raise ConfigurationError(f"concurrency must be positive, got {concurrency}.")
+    bound = default_concurrency if concurrency is None else concurrency
+    if bound == 1 or len(chunks) <= 1:
+        return [await fn(chunk) for chunk in chunks]
+    return await run_bounded(fn, chunks, bound)

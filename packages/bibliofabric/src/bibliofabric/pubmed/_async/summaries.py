@@ -9,6 +9,7 @@ import httpx
 
 from bibliofabric import OnError, ValidationError, attached_request
 from bibliofabric._async.resources import _walk_pages
+from bibliofabric.concurrency import run_chunks
 from bibliofabric.exceptions import ConfigurationError, NotFoundError
 from bibliofabric.paging import Page
 
@@ -52,35 +53,47 @@ class SummariesResource:
         return summary
 
     async def by_ids(
-        self, ids: Sequence[str], *, params: dict[str, Any] | None = None
+        self,
+        ids: Sequence[str],
+        *,
+        params: dict[str, Any] | None = None,
+        concurrency: int | None = None,
     ) -> list[Summary]:
         """Return the summaries of ``ids``, one request per 200 uids.
 
         Upstream asks callers to switch to POST above 200 ids, so batches
-        stay at or below that size.
+        stay at or below that size. ``concurrency`` caps the chunks in flight
+        for this call; ``None`` uses the client's configured
+        ``max_concurrency``.
         """
         if isinstance(ids, str):
             raise ConfigurationError(
                 "ids must be a sequence of uids, not a bare string; pass [id] instead."
             )
-        if not ids:
-            return []
-        summaries: list[Summary] = []
-        for start in range(0, len(ids), ESUMMARY_DEFAULT_PAGE_SIZE):
-            chunk = ids[start : start + ESUMMARY_DEFAULT_PAGE_SIZE]
+        chunks = [
+            ids[start : start + ESUMMARY_DEFAULT_PAGE_SIZE]
+            for start in range(0, len(ids), ESUMMARY_DEFAULT_PAGE_SIZE)
+        ]
+
+        async def fetch_chunk(chunk: Sequence[str]) -> list[Summary]:
             response = await self._get({"id": ",".join(chunk), **(params or {})})
             body = self._client._parse_body(response)
-            summaries.extend(
-                validate_records(
-                    self._client._unwrapper.results(body),
-                    Summary,
-                    on_error="raise",
-                    failures=None,
-                    request=attached_request(response),
-                    response=response,
-                )
+            return validate_records(
+                self._client._unwrapper.results(body),
+                Summary,
+                on_error="raise",
+                failures=None,
+                request=attached_request(response),
+                response=response,
             )
-        return summaries
+
+        chunk_summaries = await run_chunks(
+            fetch_chunk,
+            chunks,
+            concurrency=concurrency,
+            default_concurrency=self._client.settings.max_concurrency,
+        )
+        return [summary for group in chunk_summaries for summary in group]
 
     async def search(
         self,

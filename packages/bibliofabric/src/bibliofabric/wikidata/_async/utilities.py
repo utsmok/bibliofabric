@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from typing import Any, cast
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
+from bibliofabric.concurrency import run_chunks
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import ACTION_PATH, MAX_IDS_PER_REQUEST
@@ -58,24 +59,44 @@ class UtilitiesResource:
         badges = body.get("badges") if isinstance(body, dict) else None
         return [str(badge) for badge in badges or []]
 
-    async def format_entities(self, ids: Sequence[str]) -> dict[str, str]:
+    async def format_entities(
+        self,
+        ids: Sequence[str],
+        *,
+        concurrency: int | None = None,
+    ) -> dict[str, str]:
         """Return HTML links per id (``wbformatentities``).
 
         Ids are normalized and sent in chunks of 50, the Action API's
-        multi-value limit. The module ignores ``props`` and ``languages``
-        with a warning, so they are not offered here.
+        multi-value limit. ``concurrency`` caps the chunks in flight for this
+        call; ``None`` uses the client's configured ``max_concurrency``. The
+        module ignores ``props`` and ``languages`` with a warning, so they are
+        not offered here.
         """
         if not ids:
             raise ConfigurationError("format_entities requires at least one id.")
         normalized = [normalize_wikidata_id(entity_id) for entity_id in ids]
-        links: dict[str, str] = {}
-        for start in range(0, len(normalized), MAX_IDS_PER_REQUEST):
-            chunk = normalized[start : start + MAX_IDS_PER_REQUEST]
+        chunks = [
+            normalized[start : start + MAX_IDS_PER_REQUEST]
+            for start in range(0, len(normalized), MAX_IDS_PER_REQUEST)
+        ]
+
+        async def fetch_chunk(chunk: list[str]) -> dict[str, str]:
             body, _response = await self._module(
                 "wbformatentities", {"ids": "|".join(chunk)}
             )
             table = body.get("wbformatentities") if isinstance(body, dict) else None
-            links.update((str(key), str(value)) for key, value in (table or {}).items())
+            return {str(key): str(value) for key, value in (table or {}).items()}
+
+        chunk_links = await run_chunks(
+            fetch_chunk,
+            chunks,
+            concurrency=concurrency,
+            default_concurrency=self._client.settings.max_concurrency,
+        )
+        links: dict[str, str] = {}
+        for chunk_link in chunk_links:
+            links.update(chunk_link)
         return links
 
     async def format_value(self, datavalue: dict[str, Any], datatype: str) -> str:
@@ -122,6 +143,7 @@ class UtilitiesResource:
         language: str | None = None,
         limit: int | None = None,
         continuation: str | None = None,
+        concurrency: int | None = None,
     ) -> list[PropertySuggestion]:
         """Return property suggestions (``wbsgetsuggestions``).
 
@@ -129,7 +151,9 @@ class UtilitiesResource:
         is given, so neither being set raises
         ``ConfigurationError`` before a request is sent. At most 50
         ``property_ids`` fit one request, so longer lists are sent in
-        chunks and the suggestions concatenate in order.
+        chunks and the suggestions concatenate in order. ``concurrency`` caps
+        the chunks in flight for this call; ``None`` uses the client's
+        configured ``max_concurrency``.
         """
         if entity is None and not property_ids:
             raise ConfigurationError(
@@ -148,7 +172,7 @@ class UtilitiesResource:
             params["limit"] = str(limit)
         if continuation is not None:
             params["continue"] = continuation
-        property_chunks: list[list[str]] | None = None
+        property_chunks: list[list[str]]
         if property_ids:
             property_chunks = [
                 list(property_ids[start : start + MAX_IDS_PER_REQUEST])
@@ -156,14 +180,14 @@ class UtilitiesResource:
             ]
         else:
             property_chunks = [[]]
-        suggestions: list[PropertySuggestion] = []
-        for chunk in property_chunks:
+
+        async def fetch_chunk(chunk: list[str]) -> list[PropertySuggestion]:
             request_params = dict(params)
             if chunk:
                 request_params["properties"] = "|".join(chunk)
             body, response = await self._module("wbsgetsuggestions", request_params)
             search = body.get("search") if isinstance(body, dict) else None
-            suggestions.extend(
+            return [
                 validate_model(
                     PropertySuggestion,
                     item,
@@ -171,8 +195,15 @@ class UtilitiesResource:
                     response=response,
                 )
                 for item in search or []
-            )
-        return suggestions
+            ]
+
+        chunk_suggestions = await run_chunks(
+            fetch_chunk,
+            property_chunks,
+            concurrency=concurrency,
+            default_concurrency=self._client.settings.max_concurrency,
+        )
+        return [item for group in chunk_suggestions for item in group]
 
     async def check_constraints(
         self,
@@ -181,6 +212,7 @@ class UtilitiesResource:
         claim_ids: Sequence[str] | None = None,
         constraint_ids: Sequence[str] | None = None,
         statuses: Sequence[str] | None = None,
+        concurrency: int | None = None,
     ) -> dict[str, ConstraintChecksByProperty]:
         """Check constraint compliance of entities (``wbcheckconstraints``).
 
@@ -188,7 +220,9 @@ class UtilitiesResource:
         ``entity`` or ``entityid`` answer the ``no-data`` error. Each
         result carries the claim id, the constraint, and the check status
         per claim. At most 50 ids fit one request, so longer lists are sent
-        in chunks and the reports merge.
+        in chunks and the reports merge. ``concurrency`` caps the chunks in
+        flight for this call; ``None`` uses the client's configured
+        ``max_concurrency``.
         """
         if not ids:
             raise ConfigurationError("check_constraints requires at least one id.")
@@ -200,19 +234,25 @@ class UtilitiesResource:
             extras["constraintid"] = "|".join(constraint_ids)
         if statuses:
             extras["status"] = "|".join(statuses)
-        report: dict[str, ConstraintChecksByProperty] = {}
-        for start in range(0, len(normalized), MAX_IDS_PER_REQUEST):
-            chunk = normalized[start : start + MAX_IDS_PER_REQUEST]
+        chunks = [
+            normalized[start : start + MAX_IDS_PER_REQUEST]
+            for start in range(0, len(normalized), MAX_IDS_PER_REQUEST)
+        ]
+
+        async def fetch_chunk(
+            chunk: list[str],
+        ) -> dict[str, ConstraintChecksByProperty]:
             params: dict[str, Any] = {"id": "|".join(chunk), **extras}
             body, response = await self._module("wbcheckconstraints", params)
             table = body.get("wbcheckconstraints") if isinstance(body, dict) else None
+            chunk_report: dict[str, ConstraintChecksByProperty] = {}
             for entity_id, entity_report in (table or {}).items():
                 claims = (
                     entity_report.get("claims", {})
                     if isinstance(entity_report, dict)
                     else {}
                 )
-                report[str(entity_id)] = {
+                chunk_report[str(entity_id)] = {
                     str(property_id): [
                         validate_model(
                             CheckedClaim,
@@ -224,6 +264,17 @@ class UtilitiesResource:
                     ]
                     for property_id, items in claims.items()
                 }
+            return chunk_report
+
+        chunk_reports = await run_chunks(
+            fetch_chunk,
+            chunks,
+            concurrency=concurrency,
+            default_concurrency=self._client.settings.max_concurrency,
+        )
+        report: dict[str, ConstraintChecksByProperty] = {}
+        for chunk_report in chunk_reports:
+            report.update(chunk_report)
         return report
 
 
