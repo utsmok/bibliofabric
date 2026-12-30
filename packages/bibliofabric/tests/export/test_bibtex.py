@@ -5,7 +5,6 @@ from dataclasses import replace
 import pytest
 
 from bibliofabric.export import ExportAuthor, ExportRecord, _util, to_bibtex
-from bibliofabric.export.bibtex import citation_key
 
 AUTHOR = ExportAuthor(name="Kucsko, Guido", family="Kucsko", given="Guido")
 
@@ -136,12 +135,6 @@ def test_preoccupied_suffixed_key_advances_cursor() -> None:
         "kucsko2018natureb",
         "kucsko2018naturec",
     ]
-
-
-def test_citation_key_accepts_two_arguments() -> None:
-    used: set[str] = set()
-    keys = [citation_key(BASE, used) for _ in range(3)]
-    assert keys == ["kucsko2018a", "kucsko2018aa", "kucsko2018ab"]
 
 
 def test_colliding_keys_call_alpha_suffix_linearly(

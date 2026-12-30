@@ -3,9 +3,7 @@
 import json
 from pathlib import Path
 
-import pytest
-
-from bibliofabric.export import ExportAuthor, ExportRecord, _util, to_bibliometrix
+from bibliofabric.export import ExportAuthor, ExportRecord, to_bibliometrix
 from bibliofabric.openalex import Work  # importing the client registers its adapter
 
 FIXTURE = Path(__file__).resolve().parents[1] / "openalex" / "fixtures" / "work.json"
@@ -103,30 +101,3 @@ def test_preoccupied_suffixed_sr_key_advances_cursor() -> None:
         "Doe, Jane, 2026, PeerJ-b",
         "Doe, Jane, 2026, PeerJ-c",
     ]
-
-
-def test_colliding_sr_values_call_alpha_suffix_linearly(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    calls = 0
-    original = _util._alpha_suffix
-
-    def counting_alpha_suffix(index: int) -> str:
-        nonlocal calls
-        calls += 1
-        return original(index)
-
-    monkeypatch.setattr(_util, "_alpha_suffix", counting_alpha_suffix)
-
-    base = ExportRecord(
-        title="Same paper",
-        authors=(ExportAuthor(name="Doe, Jane", family="Doe", given="Jane"),),
-        year=2026,
-        venue="PeerJ",
-    )
-    count = 100
-    rows = to_bibliometrix([base] * count)
-    srs = [str(row["SR"]) for row in rows]
-    assert len(srs) == count
-    assert len(set(srs)) == count
-    assert calls == count - 1

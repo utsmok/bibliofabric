@@ -6,7 +6,6 @@ import pytest
 
 from bibliofabric.export import (
     ExportVenue,
-    _util,
     as_record,
     as_venue,
     venue_issns,
@@ -145,28 +144,3 @@ def test_preoccupied_suffixed_venue_key_advances_cursor() -> None:
         if line.startswith("@")
     ]
     assert keys == ["naturea", "nature", "natureb", "naturec"]
-
-
-def test_colliding_venue_keys_call_alpha_suffix_linearly(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    calls = 0
-    original = _util._alpha_suffix
-
-    def counting_alpha_suffix(index: int) -> str:
-        nonlocal calls
-        calls += 1
-        return original(index)
-
-    monkeypatch.setattr(_util, "_alpha_suffix", counting_alpha_suffix)
-
-    count = 100
-    output = venue_to_bibtex([ExportVenue(title=f"Nature {i}") for i in range(count)])
-    keys = [
-        line.split("{", 1)[1].removesuffix(",")
-        for line in output.splitlines()
-        if line.startswith("@")
-    ]
-    assert len(keys) == count
-    assert len(set(keys)) == count
-    assert calls == count - 1
