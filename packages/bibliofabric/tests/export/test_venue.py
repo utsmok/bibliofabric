@@ -128,3 +128,19 @@ def test_more_than_27_colliding_venue_keys_use_bijective_base26_suffixes() -> No
     assert keys[52] == "natureaz"
     assert keys[53] == "natureba"
     assert all(key.islower() and key.isalpha() for key in keys)
+
+
+def test_preoccupied_suffixed_venue_key_advances_cursor() -> None:
+    venues = [
+        ExportVenue(title="Naturea"),
+        ExportVenue(title="Nature"),
+        ExportVenue(title="Nature Methods"),
+        ExportVenue(title="Nature Reviews"),
+    ]
+    output = venue_to_bibtex(venues)
+    keys = [
+        line.split("{", 1)[1].removesuffix(",")
+        for line in output.splitlines()
+        if line.startswith("@")
+    ]
+    assert keys == ["naturea", "nature", "natureb", "naturec"]
