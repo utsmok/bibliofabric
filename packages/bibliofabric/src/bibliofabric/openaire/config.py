@@ -41,9 +41,10 @@ class OpenAireSettings(BaseApiSettings):
     refresh_token: SecretStr | None = Field(default=None, repr=False)
     token_url: str = DEFAULT_TOKEN_URL
 
-    # OpenAIRE allows about 7200 requests per rolling hour.
+    # OpenAIRE allows about 7200 requests per rolling hour and asks callers to
+    # send them one after another.
     max_requests_per_second: float | None = 2.0
-    max_concurrency: int = 4
+    max_concurrency: int = 1
 
     # The Scholexplorer host sends no rate-limit headers, so self-throttle.
     scholix_max_requests_per_second: float | None = 1.0
