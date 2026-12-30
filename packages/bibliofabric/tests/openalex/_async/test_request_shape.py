@@ -538,20 +538,20 @@ def test_bogus_filters_removed_and_ranges_supported():
 
 async def test_batch_get_splits_at_100_and_keys_results(client, httpx_mock):
     ids = [f"W{i}" for i in range(103)]
-    chunk1 = [entity(f"W{i}") for i in range(100)]
-    chunk2 = [entity(f"W{i}") for i in range(100, 103)]
-    httpx_mock.add_response(json=envelope(chunk1, count=100))
-    httpx_mock.add_response(json=envelope(chunk2, count=3))
+    # Chunks run concurrently, so every answer carries every work.
+    for _ in range(2):
+        httpx_mock.add_response(json=envelope([entity(i) for i in ids], count=103))
     result = await client.works.batch_get(ids, field="openalex")
     assert len(result) == 103
     assert "W1" in result and "W102" in result
-    requests = httpx_mock.get_requests()
-    assert dict(requests[0].url.params)["filter"] == "openalex:" + "|".join(
-        f"W{i}" for i in range(100)
+    sent = sorted(
+        (dict(r.url.params)["filter"], dict(r.url.params)["per_page"])
+        for r in httpx_mock.get_requests()
     )
-    assert dict(requests[0].url.params)["per_page"] == "100"
-    assert dict(requests[1].url.params)["filter"] == "openalex:W100|W101|W102"
-    assert dict(requests[1].url.params)["per_page"] == "3"
+    assert sent == [
+        ("openalex:" + "|".join(f"W{i}" for i in range(100)), "100"),
+        ("openalex:W100|W101|W102", "3"),
+    ]
 
 
 async def test_batch_get_default_field_uses_openalex_filter(client, httpx_mock):

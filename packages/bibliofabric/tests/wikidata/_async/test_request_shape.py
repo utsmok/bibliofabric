@@ -220,16 +220,15 @@ async def test_error_body_ratelimited_raises_rate_limit_error(client, httpx_mock
 
 async def test_batch_get_chunks_at_50_ids(client, httpx_mock):
     ids = [f"Q{index}" for index in range(1, 61)]
-    for chunk_start in range(0, 60, 50):
-        chunk = ids[chunk_start : chunk_start + 50]
-        add_entities(client, httpx_mock, [entity(id) for id in chunk])
+    # Chunks run concurrently, so every answer carries every entity.
+    for _ in range(2):
+        add_entities(client, httpx_mock, [entity(id) for id in ids])
     result = await client.entities.batch_get(ids)
     assert len(result) == 60
-    requests = httpx_mock.get_requests()
-    assert len(requests) == 2
-    first_ids = requests[0].url.params["ids"].split("|")
-    assert len(first_ids) == 50
-    assert first_ids == ids[:50]
+    chunks = [
+        request.url.params["ids"].split("|") for request in httpx_mock.get_requests()
+    ]
+    assert sorted(chunks) == [ids[:50], ids[50:]]
 
 
 async def test_iterate_ids_yields_in_order(client, httpx_mock):

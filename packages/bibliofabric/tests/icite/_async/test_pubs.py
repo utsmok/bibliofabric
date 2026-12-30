@@ -78,8 +78,9 @@ async def test_batch_get_normalizes_and_deduplicates(client, httpx_mock):
 
 async def test_batch_get_chunks_and_drops_missing_ids(client, httpx_mock):
     records = BATCH["data"]
-    httpx_mock.add_response(json={"data": records[:2]})
-    httpx_mock.add_response(json={"data": [records[2]]})
+    # Chunks run concurrently, so every answer carries every record.
+    for _ in range(2):
+        httpx_mock.add_response(json={"data": records})
     result = await client.pubs.batch_get_by_pmid(
         [
             "22897185",
@@ -89,11 +90,9 @@ async def test_batch_get_chunks_and_drops_missing_ids(client, httpx_mock):
         ],
         batch_size=2,
     )
-    requests = httpx_mock.get_requests()
-    assert [dict(r.url.params)["pmids"] for r in requests] == [
-        f"22897185,{records[1]['pmid']}",
-        f"99999999,{records[2]['pmid']}",
-    ]
+    assert sorted(
+        dict(r.url.params)["pmids"] for r in httpx_mock.get_requests()
+    ) == sorted([f"22897185,{records[1]['pmid']}", f"99999999,{records[2]['pmid']}"])
     assert set(result) == {"22897185", str(records[1]["pmid"]), str(records[2]["pmid"])}
 
 
