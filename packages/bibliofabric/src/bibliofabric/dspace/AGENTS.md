@@ -28,7 +28,7 @@ DspaceClient / DspaceSyncClient        # _async/client.py -> _sync/client.py
 - One installation per client, named by `DSPACE_BASE_URL` (the root, for example `https://dspace.mit.edu`); the REST API sits under `/server/api`.
 - `pid/find` answers HTTP 302 with an absolute `Location`; the client follows it itself so the redirect stays testable.
 - Listings page through `_links.next.href`; the page size stays whatever the server chose (20 by default).
-- Errors raise; a 404 is `NotFoundError`, a non-JSON error status (such as the AWS WAF CAPTCHA page, HTTP 405 `text/html`) is `APIError`, a wrong payload is `ValidationError` with the payload attached.
+- Errors raise; a 404 is `NotFoundError`, a non-JSON error status is `APIError`, the AWS WAF CAPTCHA page (HTTP 405 `text/html`) is `BlockedError`, a wrong payload is `ValidationError` with the payload attached.
 - The download does not check the checksum unless asked (`verify=True`): the MIT file store served a file whose md5 differed from the registered one on 2026-12-29.
 - No sessions, no loguru: stdlib logging throughout.
 

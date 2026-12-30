@@ -12,8 +12,8 @@ from .exceptions import APIError, BlockedError
 _MAX_BODY_CHARS = 120
 
 #: Markers of a bot challenge page, matched against the start of a body
-#: that was meant to be data. A challenge answers HTTP 200 or 202, so the
-#: status code cannot tell it from the record. The last six are AWS WAF's.
+#: that was meant to be data. A challenge can answer HTTP 200, so the status
+#: code cannot tell it from the record. The last six are AWS WAF's.
 #: Ported from fetchpdf fetchpdf/retrieval/blocked.py (MIT License,
 #: Copyright 2026 Dan Elton).
 _CHALLENGE_MARKERS = (

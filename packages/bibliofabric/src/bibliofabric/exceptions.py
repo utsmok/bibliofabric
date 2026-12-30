@@ -236,8 +236,8 @@ class BlockedError(APIError):
     """The source answered with a bot challenge instead of the record.
 
     AWS WAF answers HTTP 202 with an empty body when its challenge is armed
-    (Harvard Dataverse does), and a bot wall answers HTTP 200 with an HTML
-    challenge page. The record is not missing and nothing is known about
+    (Harvard Dataverse does), and a bot wall answers HTTP 200, 403, or 405
+    with a challenge page. The record is not missing and nothing is known about
     it, so catch this error apart from :class:`NotFoundError`.
     """
 

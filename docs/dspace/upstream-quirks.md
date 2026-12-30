@@ -23,8 +23,8 @@ One of three identical `pid/find` requests about twenty seconds apart
 answered HTTP 405 with `text/html; charset=UTF-8`, 2107 bytes: an AWS WAF
 "Human Verification" page served by CloudFront, which asks for a JavaScript
 CAPTCHA. The other two answered 302. The same request sent with a browser
-`User-Agent` was not tried against MIT. The client maps any non-JSON error
-status to `APIError`, so a CAPTCHA page never reaches the models. The 405
+`User-Agent` was not tried against MIT. The client raises `BlockedError` for
+the CAPTCHA page, so it never reaches the models. The 405
 came in a run with 0.6 seconds between requests; three later runs with one
 second between requests saw none. The default pace is one per second.
 
