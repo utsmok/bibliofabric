@@ -58,7 +58,7 @@ async def test_works_bulk_splits_at_100_codes(client, httpx_mock):
         len(request.url.path.rsplit("/", 1)[1].split(","))
         for request in httpx_mock.get_requests()
     ]
-    assert sizes == [100, 100, 1]
+    assert sorted(sizes) == [1, 100, 100]
 
 
 async def test_works_bulk_rejects_bool_put_codes(client, httpx_mock):

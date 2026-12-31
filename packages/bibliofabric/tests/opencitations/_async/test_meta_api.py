@@ -151,7 +151,7 @@ async def test_metadata_chunks_a_long_id_list(client, httpx_mock):
     rows = await client.meta.metadata(ids)
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
-    first, second = requests[0].url.path, requests[1].url.path
+    first, second = sorted(request.url.path for request in requests)
     assert first.startswith("/meta/v1/metadata/pmid:1000000__")
     assert second.startswith("/meta/v1/metadata/pmid:")
     assert len(first) < 4096 and len(second) < 4096

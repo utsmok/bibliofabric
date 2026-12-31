@@ -206,8 +206,10 @@ async def test_known_splits_chunks_over_the_upstream_cap(client, httpx_mock):
     for _ in range(2):
         httpx_mock.add_response(json={})
     await client.known.check(swhids)
-    sizes = [len(json.loads(request.content)) for request in httpx_mock.get_requests()]
-    assert sizes == [1000, 1]
+    sizes = sorted(
+        len(json.loads(request.content)) for request in httpx_mock.get_requests()
+    )
+    assert sizes == [1, 1000]
 
 
 async def test_ping_reads_the_json_pong(client, httpx_mock):
