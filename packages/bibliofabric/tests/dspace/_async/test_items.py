@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from bibliofabric import ConfigurationError, NotFoundError
-from bibliofabric.dspace import DspaceItem
+from bibliofabric.dspace import DspaceClient, DspaceItem
 
 from ..conftest import API, BASE_URL, PID_FIND, load_json
 
@@ -211,3 +211,37 @@ async def test_bundles_and_files_accept_the_item_model(client, httpx_mock):
     assert len(await client.items.files(item)) == 2
     with pytest.raises(ConfigurationError, match="carries no uuid"):
         await client.items.files(DspaceItem.model_validate({}))
+
+
+async def test_items_percent_encode_traversal_and_query_injection(settings):
+    captured: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        return httpx.Response(404)
+
+    payload = "../collections?test=1#"
+    async with (
+        httpx.AsyncClient(transport=httpx.MockTransport(handler)) as hc,
+        DspaceClient(settings=settings, http_client=hc) as dspace,
+    ):
+        with pytest.raises(NotFoundError):
+            await dspace.items.get(payload)
+        with pytest.raises(NotFoundError):
+            await dspace.items.bundles(payload)
+
+    assert [req.url.raw_path for req in captured] == [
+        b"/server/api/core/items/..%2Fcollections%3Ftest%3D1%23",
+        b"/server/api/core/items/..%2Fcollections%3Ftest%3D1%23/bundles",
+    ]
+    assert all(req.url.query == b"" for req in captured)
+
+
+async def test_items_reject_empty_and_dot_segment_uuids(client):
+    for bad_uuid in ("", "   ", ".", ".."):
+        with pytest.raises(ConfigurationError):
+            await client.items.get(bad_uuid)
+        with pytest.raises(ConfigurationError):
+            await client.items.bundles(bad_uuid)
+    with pytest.raises(ConfigurationError, match="carries no uuid"):
+        await client.items.bundles(DspaceItem.model_validate({}))

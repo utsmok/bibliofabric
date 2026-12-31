@@ -19,15 +19,18 @@ def swhid_path(swhid: str) -> str:
 
 
 def object_hash(value: str) -> str:
-    """Return the raw hex hash of a SWHID, or the value when it is a bare hash.
+    """Return the raw hex hash of a SWHID, or a percent-encoded bare hash.
 
     Routes that take a ``sha1_git`` answer the hash form; ``swh:1:rev:<hex>``
     and qualified variants are reduced to ``<hex>`` here. The shape is
     validated by the core SWHID normalizer, so a malformed SWHID raises.
+    Non-SWHID values are percent-encoded to stay within a single path segment.
     """
     stripped = value.strip()
     if not stripped:
         raise ConfigurationError("The object id must be a non-empty string.")
+    if stripped in {".", ".."}:
+        raise ConfigurationError(f"Invalid object id: {stripped!r}.")
     if stripped.lower().startswith("swh:1:"):
         normalized = normalize_swhid(stripped)
         if not is_swhid(normalized):
@@ -35,7 +38,7 @@ def object_hash(value: str) -> str:
                 f"Not a core SWHID: {stripped!r}. Expected swh:1:<type>:<hash>."
             )
         return normalized.partition(";")[0].split(":")[3]
-    return stripped
+    return quote(stripped, safe="")
 
 
 __all__ = ["object_hash", "swhid_path"]

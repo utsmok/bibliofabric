@@ -106,8 +106,8 @@ async def test_by_ids_chunks_at_100(httpx_mock, client):
 
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
-    assert requests[0].url.params["pmids"].split(",") == ids[:100]
-    assert requests[1].url.params["pmids"].split(",") == ids[100:]
+    chunks = sorted(tuple(r.url.params["pmids"].split(",")) for r in requests)
+    assert chunks == [tuple(ids[:100]), tuple(ids[100:])]
     assert len(documents) == 2
 
 

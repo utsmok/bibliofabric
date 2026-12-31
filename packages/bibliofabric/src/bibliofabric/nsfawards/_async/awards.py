@@ -1,9 +1,15 @@
 """Client for the NSF v1 award routes."""
 
+from collections.abc import Sequence
 from typing import Any, override
 from urllib.parse import quote
 
-from bibliofabric import NotFoundError, attached_request, validate_model
+from bibliofabric import (
+    ConfigurationError,
+    NotFoundError,
+    attached_request,
+    validate_model,
+)
 
 from ..dialect import NSFAWARDS_DIALECT
 from ..models import Award, RefineBucket, RefineResponse
@@ -26,14 +32,26 @@ class AwardsResource(NsfAwardsResource[Award]):
     path = "v1/awards.json"
     model = Award
     dialect = NSFAWARDS_DIALECT
-    # The ``id`` filter takes one award number only; a comma list answers
-    # with just the first id, so there is no batch form of the search.
-    batch_size = 0
+    batch_size = 25
+
+    @override
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
+        """Join one chunk of award ids into a comma-separated ``id`` filter."""
+        if field != "id":
+            raise ConfigurationError(
+                f"{type(self).__name__} batches by 'id' only, got {field!r}."
+            )
+        return {"id": ",".join(values)}
 
     @override
     def _item_path(self, id: str | int) -> str:
         """Return the by-id route for ``id``."""
-        return f"v1/awards/{id}.json"
+        normalized = self._normalize_id(str(id))
+        if not normalized or normalized in {".", ".."}:
+            raise ConfigurationError(
+                f"{type(self).__name__}._item_path requires a valid non-empty id."
+            )
+        return f"v1/awards/{quote(normalized, safe='')}.json"
 
     @override
     async def exists(self, id: str | int) -> bool:
@@ -59,7 +77,12 @@ class AwardsResource(NsfAwardsResource[Award]):
         The route answers the same body as ``get()`` today, with the
         outcomes report carried in ``project_outcomes_report``.
         """
-        encoded_id = quote(str(id), safe="")
+        normalized = self._normalize_id(str(id))
+        if not normalized or normalized in {".", ".."}:
+            raise ConfigurationError(
+                f"{type(self).__name__}.project_outcomes requires a valid non-empty id."
+            )
+        encoded_id = quote(normalized, safe="")
         response = await self._client.request(
             "GET", f"v1/awards/{encoded_id}/projectoutcomes.json", params=params
         )
