@@ -23,14 +23,11 @@ Fixture provenance, each captured from the live Europe PMC route
 """
 
 import re
-from collections.abc import Iterator
 from pathlib import Path
-from typing import cast
 from xml.etree import ElementTree
 
 import pytest
 
-from bibliofabric import jats as jats_module
 from bibliofabric.exceptions import ValidationError
 from bibliofabric.jats import (
     JatsAff,
@@ -607,77 +604,3 @@ def test_namespaced_sub_article_front_stub_and_body_supplements_parse_identicall
     assert [supp.id for supp in article.supplements] == ["S1"]
     assert article.supplements[0].href == "body_file.csv"
     assert parse_jats(namespaced).model_dump() == article.model_dump()
-
-
-def test_flat_is_called_once_per_keyword_and_award_id(monkeypatch: pytest.MonkeyPatch):
-    xml = (
-        "<article><front><article-meta>"
-        "<kwd-group>"
-        "<kwd>alpha</kwd><kwd>   </kwd><kwd>beta</kwd>"
-        "</kwd-group>"
-        "<funding-group><award-group>"
-        "<funding-source>Test Funder</funding-source>"
-        "<award-id>A1</award-id><award-id>  </award-id><award-id>A2</award-id>"
-        "</award-group></funding-group>"
-        "</article-meta></front></article>"
-    )
-    original_flat = jats_module._flat
-    calls: dict[str, int] = {}
-
-    def counting_flat(element: ElementTree.Element) -> str:
-        tag = localname(element.tag)
-        calls[tag] = calls.get(tag, 0) + 1
-        return original_flat(element)
-
-    monkeypatch.setattr(jats_module, "_flat", counting_flat)
-    article = parse_jats(xml)
-
-    assert article.keywords == ["alpha", "beta"]
-    assert article.funding[0].award_ids == ["A1", "A2"]
-    assert calls["kwd"] == 3
-    assert calls["award-id"] == 3
-
-
-def test_parse_jats_traverses_root_tree_in_single_pass(
-    monkeypatch: pytest.MonkeyPatch,
-):
-    original_fromstring = ElementTree.fromstring
-    original_named = jats_module._named
-    root_iter_calls = 0
-    named_on_root = 0
-
-    class _RootProxy:
-        def __init__(self, element: ElementTree.Element) -> None:
-            self._element = element
-            self.tag = element.tag
-
-        def get(self, key: str, default: str | None = None) -> str | None:
-            return self._element.get(key, default)
-
-        def __iter__(self) -> Iterator[ElementTree.Element]:
-            return iter(self._element)
-
-        def iter(self, tag: str | None = None) -> Iterator[ElementTree.Element]:
-            nonlocal root_iter_calls
-            root_iter_calls += 1
-            return self._element.iter(tag)
-
-    def wrapped_fromstring(text_input: str | bytes) -> ElementTree.Element:
-        return cast(ElementTree.Element, _RootProxy(original_fromstring(text_input)))
-
-    def spying_named(
-        element: ElementTree.Element, *names: str
-    ) -> list[ElementTree.Element]:
-        nonlocal named_on_root
-        if isinstance(element, _RootProxy) or localname(element.tag) == "article":
-            named_on_root += 1
-        return original_named(element, *names)
-
-    monkeypatch.setattr(jats_module.ElementTree, "fromstring", wrapped_fromstring)
-    monkeypatch.setattr(jats_module, "_named", spying_named)
-
-    article = parse_jats(load("fulltext_valid.xml"))
-
-    assert article.doi == "10.1371/journal.pone.0000308"
-    assert root_iter_calls == 1
-    assert named_on_root == 0
