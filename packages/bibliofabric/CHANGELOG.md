@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as `content` and streams it in 64 KiB chunks; retries and 401 token
   refreshes replay a `Path` upload from byte zero.
 - `bibliofabric.concurrency` exports `run_in_thread`.
+- `bibliofabric-monitor`: specs for the 15 clients without one, so all 65
+  clients have a spec, including the OAI-PMH feeds of DOAB and OAPEN and
+  the credential-gated `base` and `wanfang`. A test fails by name when a
+  client ships without a spec.
 
 ### Changed
 
@@ -54,6 +58,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the event loop instead of holding `response.text` in memory. A failing
   page leaves the target untouched. Page fetches still go through
   `request()`, so they keep the retry policy.
+- ClinicalTrials `search()`, `iterate()`, `collect()`, and `download_csv()`
+  send `filter.ids` when every `query.*` parameter holds only NCT IDs and
+  other filters are present, because the API ignores filters next to such
+  a query. An existing `filter.ids` is intersected; a disjoint intersection
+  raises `ConfigurationError`.
+- NSF Awards `batch_get()` sends up to 25 ids per request as a comma-joined
+  `id` parameter, the documented page cap, instead of raising.
+- Fifteen paginated dialects declare an `iterate_page_size` near the
+  upstream maximum (Europe PMC and lobid 1000; Dataverse, HAL, and Open
+  Library 500; CORE, DOAB, and OAPEN 100; smaller sizes for NSSD, OpenStax,
+  Wanfang, and Yiigle), so `iterate()` and `collect()` send 2 to 50 times
+  fewer requests. `search()` keeps its default page size.
 
 ### Deprecated
 
@@ -77,6 +93,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PublisherSummary.imprints_id` accepts the list the API sends. Before, most
   publication records failed validation.
 - Sync bulk calls respect `disable_retries()` in their worker threads.
+- `BaseApiClient` attaches its credential only to requests for the
+  `base_url` origin and the origins in the new `auth_origins` setting
+  (OpenAlex: `content.openalex.org`; Pangaea: `download.pangaea.de`).
+  Before, `CrossrefClient.retraction_watch.iter_rows()` sent the Crossref
+  key to gitlab.com. A 401 from another origin no longer clears a cached
+  token.
+- Software Heritage, DSpace, and NSF Awards keep a caller-supplied id
+  inside one percent-encoded path segment, and an empty id or a dot segment
+  raises `ConfigurationError`. Before, an id with `/`, `?`, or `#` could
+  change the route or add a query parameter.
+- `bibliofabric-monitor`: 23 specs match what the clients return and the
+  APIs answer today. Twelve stale upstream defects are cleared, six probes
+  carry the count they need to classify a silent answer, and five probes
+  send the request shape the APIs accept now.
 
 ## [0.27.0] - 2026-12-30
 
