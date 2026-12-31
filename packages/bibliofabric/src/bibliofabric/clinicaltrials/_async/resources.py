@@ -1,5 +1,6 @@
 """Resource clients for the ClinicalTrials.gov studies and stats endpoints."""
 
+import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, override
@@ -31,6 +32,44 @@ _ID_PREFIXES = (
     "http://clinicaltrials.gov/study/",
     "study/",
 )
+_NCT_ID_SPLIT_PATTERN = re.compile(r"\s*[,|]\s*|\s+OR\s+|\s+", re.IGNORECASE)
+
+
+def _extract_nct_ids(value: Any) -> list[str] | None:
+    """Return normalized NCT ids if ``value`` holds only NCT ids, else ``None``.
+
+    Accepts a single NCT id or multiple ids separated by whitespace, commas,
+    pipes, or ``OR`` (case-insensitively). Any other token (free text or Essie
+    operators such as ``AREA[...]`` or ``AND``) returns ``None``.
+    """
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        tokens = _NCT_ID_SPLIT_PATTERN.split(text)
+    elif isinstance(value, Sequence) and not isinstance(value, (bytes, bytearray)):
+        tokens = []
+        for item in value:
+            if not isinstance(item, str):
+                return None
+            part = item.strip()
+            if not part:
+                return None
+            tokens.extend(_NCT_ID_SPLIT_PATTERN.split(part))
+    else:
+        return None
+    if not tokens:
+        return None
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for token in tokens:
+        if not NCT_ID_PATTERN.fullmatch(token):
+            return None
+        upper = token.upper()
+        if upper not in seen:
+            seen.add(upper)
+            normalized.append(upper)
+    return normalized
 
 
 class StudiesResource(Resource[Study]):
@@ -105,6 +144,86 @@ class StudiesResource(Resource[Study]):
     def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
         del field
         return {"filter.ids": "|".join(values)}
+
+    def _route_nct_id_queries(self, query_params: dict[str, Any]) -> dict[str, Any]:
+        """Move NCT-id-only ``query.*`` parameters into ``filter.ids`` when filtered.
+
+        ClinicalTrials.gov silently ignores ``filter.*``, ``postFilter.*``,
+        and ``aggFilters`` whenever every ``query.*`` parameter holds only
+        NCT ids. Routing those ids to ``filter.ids`` preserves the caller's
+        filters; if ``filter.ids`` is already set, the two normalized id sets
+        are intersected so routing never widens the caller filter.
+        """
+        query_keys = [key for key in query_params if key.startswith("query.")]
+        if not query_keys:
+            return query_params
+        has_non_id_filter = any(
+            (
+                (key.startswith("filter.") and key != "filter.ids")
+                or key.startswith("postFilter.")
+                or key == "aggFilters"
+            )
+            and query_params[key] is not None
+            and str(query_params[key]).strip() != ""
+            for key in query_params
+        )
+        if not has_non_id_filter:
+            return query_params
+
+        routed_ids: list[str] | None = None
+        for key in query_keys:
+            parsed = _extract_nct_ids(query_params[key])
+            if parsed is None:
+                return query_params
+            if routed_ids is None:
+                routed_ids = parsed
+            else:
+                parsed_set = set(parsed)
+                routed_ids = [nct_id for nct_id in routed_ids if nct_id in parsed_set]
+
+        assert routed_ids is not None
+        if "filter.ids" in query_params and query_params["filter.ids"] is not None:
+            existing = _extract_nct_ids(query_params["filter.ids"])
+            if existing is None:
+                return query_params
+            routed_set = set(routed_ids)
+            routed_ids = [nct_id for nct_id in existing if nct_id in routed_set]
+
+        if not routed_ids:
+            raise ConfigurationError(
+                "NCT ids in query.* and filter.ids have no ids in common."
+            )
+
+        updated = {
+            key: value for key, value in query_params.items() if key not in query_keys
+        }
+        updated["filter.ids"] = ",".join(routed_ids)
+        return updated
+
+    @override
+    def _search_params(
+        self,
+        *,
+        filters: BaseModel | Mapping[str, Any] | None,
+        query: str | None = None,
+        sort: str | Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        cursor: str | None = None,
+        params: Mapping[str, Any] | None,
+    ) -> dict[str, Any]:
+        query_params = super()._search_params(
+            filters=filters,
+            query=query,
+            sort=sort,
+            select=select,
+            page=page,
+            page_size=page_size,
+            cursor=cursor,
+            params=params,
+        )
+        return self._route_nct_id_queries(query_params)
 
     async def metadata(
         self,
@@ -193,6 +312,7 @@ class StudiesResource(Resource[Study]):
         query_params.update(self._build_filter_params(filters))
         if params is not None:
             query_params.update(params)
+        query_params = self._route_nct_id_queries(query_params)
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary = target.with_name(f"{target.name}.{uuid4().hex}.part")
         token: str | None = None

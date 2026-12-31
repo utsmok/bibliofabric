@@ -52,7 +52,7 @@ with NsfAwardsSyncClient() as client:
 
 | Attribute | Routes | Common methods | Client-specific methods |
 |---|---|---|---|
-| `client.awards` | `GET /v1/awards.json`, `GET /v1/awards/{id}.json`, `GET /v1/awards/{id}/projectoutcomes.json`, `GET /v2/refine` | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists`; `batch_get` raises `ConfigurationError` | `project_outcomes`, `refine` |
+| `client.awards` | `GET /v1/awards.json`, `GET /v1/awards/{id}.json`, `GET /v1/awards/{id}/projectoutcomes.json`, `GET /v2/refine` | `search`, `iterate`, `collect`, `first`, `count`, `get`, `exists`, `batch_get` | `project_outcomes`, `refine` |
 | `client.lookups` | `GET /v2/orgNames`, `/v2/states`, `/v2/countries`, `/v2/instruments`, `/v2/congDistCodeByState/{state}`, `/v2/piLookup/{q}/{limit}`, `/v2/institutionsLookup/{q}/{limit}`, `/v2/programsLookup/{q}/{limit}`, `/v2/pgmElesLookup/{q}/{includeAdmin}/{limit}`, `/v2/pgmRefsLookup/{q}/{limit}` | none of the common methods | `org_names`, `states`, `countries`, `instruments`, `congressional_districts`, `principal_investigators`, `institutions`, `programs`, `program_elements`, `program_references` |
 | `client.exports` | `GET /v2/s3/list-files`, presigned S3 download | none of the common methods | `list_files`, `download` |
 
