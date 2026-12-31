@@ -309,3 +309,13 @@ async def test_new_spec_local_guards_raise_configuration_error(tmp_path: Path) -
             await ols_spec._short_form_iri_client(ctx)
         with pytest.raises(ConfigurationError):
             await pubtator_spec._p3_client(ctx)
+
+
+def test_openalex_parent_works_subwork_expects_correct_client_outcome() -> None:
+    specs = discover(only=["openalex"])
+    probe = next(
+        p
+        for p in specs["openalex"].targeted
+        if p.probe_id == "openalex.parent-works-subwork"
+    )
+    assert probe.expected_client_outcome is ClientOutcome.CLIENT_RETURNED_CORRECT
