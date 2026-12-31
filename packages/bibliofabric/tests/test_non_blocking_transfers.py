@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import asyncio
+import gc
 import hashlib
+import sys
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from pathlib import Path
+from typing import cast
 
 import httpx
+import pytest
 
+from bibliofabric._async.client import _FileStream
 from bibliofabric.clinicaltrials import ClinicalTrialsClient, ClinicalTrialsSettings
 from bibliofabric.dspace import DspaceClient, DspaceFile, DspaceSettings
 from bibliofabric.pmc import PmcClient, PmcSettings
@@ -289,3 +294,44 @@ async def test_clinicaltrials_download_csv_streams_without_blocking_event_loop(
 
     assert dest.stat().st_size == len(page_chunk) * chunks_per_page * total_pages
     assert stall_ms < 50.0
+
+
+def _open_fd_count() -> int:
+    """Count this process's open descriptors via ``/proc/self/fd``."""
+    return len(list(Path("/proc/self/fd").iterdir()))
+
+
+async def test_file_stream_abandoned_mid_iteration_leaks_no_descriptor(
+    tmp_path: Path,
+) -> None:
+    """A consumer that stops early must not leave the file handle open.
+
+    httpx abandons request streams without closing them when a send fails
+    mid-body, so the handle must close both on an explicit ``aclose()`` and
+    when the generator is dropped for garbage collection.
+    """
+    if sys.platform != "linux":
+        pytest.skip("descriptor counting needs /proc/self/fd")
+    source = tmp_path / "abandoned.bin"
+    source.write_bytes(b"a" * 196_608)  # three 64 KiB chunks
+    baseline = _open_fd_count()
+
+    stream = _FileStream(source)
+    # ``__aiter__`` is declared ``AsyncIterator`` but is an async generator,
+    # so its instance also carries ``aclose`` for the explicit abandonment.
+    iterator = cast("AsyncGenerator[bytes, None]", stream.__aiter__())
+    assert len(await iterator.__anext__()) == 65_536
+    assert len(await iterator.__anext__()) == 65_536
+    await iterator.aclose()
+    assert _open_fd_count() == baseline
+
+    stream = _FileStream(source)
+    iterator = cast("AsyncGenerator[bytes, None]", stream.__aiter__())
+    assert len(await iterator.__anext__()) == 65_536
+    del iterator, stream
+    gc.collect()
+    for _ in range(200):
+        if _open_fd_count() == baseline:
+            break
+        await asyncio.sleep(0.01)
+    assert _open_fd_count() == baseline
