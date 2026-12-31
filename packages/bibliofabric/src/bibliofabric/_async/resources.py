@@ -632,9 +632,13 @@ class Resource[E: BaseModel]:
         or offset paging. Stops at ``limit``, on an empty page, or when the
         unwrapper reports no next cursor. ``on_page(page_number, next_cursor)``
         checkpoints progress; passing a saved cursor back via ``cursor=``
-        resumes a cursor-mode harvest. Records that fail validation raise
-        :class:`ValidationError`, or are dropped and recorded in ``failures``
-        with ``on_error="skip"``.
+        resumes a cursor-mode harvest. A bounded walk without an explicit
+        ``page_size`` fetches ``limit``-sized pages (up to the dialect's
+        ``iterate_page_size``) instead of full harvest pages. Records that
+        fail validation raise :class:`ValidationError`, or are dropped and
+        recorded in ``failures`` with ``on_error="skip"``; a dropped record is
+        topped up from the next page, so skipping costs extra requests but
+        never ends the walk early.
         """
         _check_on_error(on_error)
         if limit is not None and limit < 0:
