@@ -1270,6 +1270,32 @@ async def test_cross_origin_redirect_drops_auth_headers_and_params(
     assert "authorization" not in second.headers
 
 
+async def test_cross_origin_redirect_drops_query_parameter_auth(
+    httpx_mock, make_client
+):
+    # httpx drops Authorization on cross-origin redirects but keeps query
+    # parameters, so the rebuild from the pre-auth template is what must
+    # keep a query credential from reaching the second host.
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start?api_key=secret",
+        status_code=302,
+        headers={"Location": "https://other.example/landing"},
+    )
+    httpx_mock.add_response(url="https://other.example/landing", json={"ok": 1})
+    client = make_client(
+        auth=QueryParameterAuth("api_key", "secret"),
+        settings=FakeSettings(max_retries=0, follow_redirects=True),
+    )
+    try:
+        response = await client.request("GET", "start", follow_redirects=True)
+    finally:
+        await client.aclose()
+    assert response.json() == {"ok": 1}
+    first, second = httpx_mock.get_requests()
+    assert first.url.params["api_key"] == "secret"
+    assert "api_key" not in second.url.params
+
+
 async def test_same_origin_redirect_keeps_auth_headers(httpx_mock, make_client):
     httpx_mock.add_response(
         url=f"{BASE_URL}/start",
