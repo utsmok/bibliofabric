@@ -243,6 +243,7 @@ async def _multi_id_raw(context: ProbeContext) -> Observation:
     if single_a is None or single_b is None:
         details["problem"] = "unreadable_count_single"
         return Observation(reproduced=None, details=details)
+    details["count"] = multi_count
     return Observation(
         reproduced=multi_count == 0 and single_a > 0 and single_b > 0,
         details=details,
@@ -254,7 +255,11 @@ async def _multi_id_client(context: ProbeContext) -> ClientObservation:
         rows = await client.index.citations(
             "doi:10.1038/nature12373__doi:10.1108/jd-12-2013-0166"
         )
-    return ClientObservation(count=len(rows), note="index.citations(multi-id form)")
+    return ClientObservation(
+        count=len(rows),
+        returned_silent=len(rows) == 0,
+        note="index.citations(multi-id form)",
+    )
 
 
 TARGETED = [

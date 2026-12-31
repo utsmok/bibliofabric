@@ -1270,6 +1270,32 @@ async def test_cross_origin_redirect_drops_auth_headers_and_params(
     assert "authorization" not in second.headers
 
 
+async def test_cross_origin_redirect_drops_query_parameter_auth(
+    httpx_mock, make_client
+):
+    # httpx drops Authorization on cross-origin redirects but keeps query
+    # parameters, so the rebuild from the pre-auth template is what must
+    # keep a query credential from reaching the second host.
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start?api_key=secret",
+        status_code=302,
+        headers={"Location": "https://other.example/landing"},
+    )
+    httpx_mock.add_response(url="https://other.example/landing", json={"ok": 1})
+    client = make_client(
+        auth=QueryParameterAuth("api_key", "secret"),
+        settings=FakeSettings(max_retries=0, follow_redirects=True),
+    )
+    try:
+        response = await client.request("GET", "start", follow_redirects=True)
+    finally:
+        await client.aclose()
+    assert response.json() == {"ok": 1}
+    first, second = httpx_mock.get_requests()
+    assert first.url.params["api_key"] == "secret"
+    assert "api_key" not in second.url.params
+
+
 async def test_same_origin_redirect_keeps_auth_headers(httpx_mock, make_client):
     httpx_mock.add_response(
         url=f"{BASE_URL}/start",
@@ -1522,3 +1548,139 @@ def test_max_retry_timeout_validation():
         FakeSettings(max_retry_timeout=0)
     with pytest.raises(ValueError):
         FakeSettings(max_retry_timeout=float("inf"))
+
+
+async def test_cross_origin_initial_requests_omit_header_and_query_auth(
+    httpx_mock, make_client, tmp_path
+):
+    other_url = "https://other.example/resource"
+    same_abs = f"{BASE_URL}/same"
+    httpx_mock.add_response(url=f"{BASE_URL}/rel", json={"ok": 1})
+    httpx_mock.add_response(url=same_abs, json={"ok": 2})
+    httpx_mock.add_response(url=other_url, json={"ok": 3})
+    httpx_mock.add_response(url=other_url, content=b"stream-body")
+    httpx_mock.add_response(url=other_url, content=b"download-body")
+
+    header_client = make_client(
+        auth=HeaderAuth("X-Api-Key", "secret"),
+        settings=FakeSettings(max_retries=0),
+    )
+    try:
+        await header_client.request("GET", "rel")
+        await header_client.request("GET", same_abs)
+        await header_client.request("GET", other_url)
+        async with header_client.stream("GET", other_url) as response:
+            assert await response.aread() == b"stream-body"
+        dest = await header_client.download(other_url, tmp_path / "hdr.bin")
+        assert dest.read_bytes() == b"download-body"
+    finally:
+        await header_client.aclose()
+
+    rel_req, same_req, cross_req, stream_req, dl_req = httpx_mock.get_requests()
+    assert rel_req.headers["X-Api-Key"] == "secret"
+    assert same_req.headers["X-Api-Key"] == "secret"
+    for req in (cross_req, stream_req, dl_req):
+        assert "x-api-key" not in req.headers
+
+    httpx_mock.reset()
+    httpx_mock.add_response(url=f"{BASE_URL}/rel?api_key=secret", json={"ok": 1})
+    httpx_mock.add_response(url=f"{same_abs}?api_key=secret", json={"ok": 2})
+    httpx_mock.add_response(url=other_url, json={"ok": 3})
+    httpx_mock.add_response(url=other_url, content=b"stream-body")
+    httpx_mock.add_response(url=other_url, content=b"download-body")
+
+    query_client = make_client(
+        auth=QueryParameterAuth("api_key", "secret"),
+        settings=FakeSettings(max_retries=0),
+    )
+    try:
+        await query_client.request("GET", "rel")
+        await query_client.request("GET", same_abs)
+        await query_client.request("GET", other_url)
+        async with query_client.stream("GET", other_url) as response:
+            assert await response.aread() == b"stream-body"
+        dest = await query_client.download(other_url, tmp_path / "qry.bin")
+        assert dest.read_bytes() == b"download-body"
+    finally:
+        await query_client.aclose()
+
+    q_rel, q_same, q_cross, q_stream, q_dl = httpx_mock.get_requests()
+    assert q_rel.url.params.get("api_key") == "secret"
+    assert q_same.url.params.get("api_key") == "secret"
+    for req in (q_cross, q_stream, q_dl):
+        assert "api_key" not in req.url.params
+
+
+async def test_same_origin_auth_normalizes_default_ports_and_case(
+    httpx_mock, make_client
+):
+    explicit_port = "https://fake.test:443/default-port"
+    upper_host = "https://FAKE.TEST:443/upper"
+    downgraded = "http://fake.test/downgraded"
+    other_port = "https://fake.test:8443/other-port"
+    httpx_mock.add_response(url="https://fake.test/default-port", json={"ok": 1})
+    httpx_mock.add_response(url="https://fake.test/upper", json={"ok": 2})
+    httpx_mock.add_response(url=downgraded, json={"ok": 3})
+    httpx_mock.add_response(url=other_port, json={"ok": 4})
+
+    client = make_client(
+        auth=HeaderAuth("X-Api-Key", "secret"),
+        settings=FakeSettings(max_retries=0),
+    )
+    try:
+        assert client._should_authenticate(httpx.URL("HTTPS://FAKE.TEST:443/path"))
+        await client.request("GET", explicit_port)
+        await client.request("GET", upper_host)
+        await client.request("GET", downgraded)
+        await client.request("GET", other_port)
+    finally:
+        await client.aclose()
+
+    r_port, r_upper, r_http, r_other_port = httpx_mock.get_requests()
+    assert r_port.headers["X-Api-Key"] == "secret"
+    assert r_upper.headers["X-Api-Key"] == "secret"
+    assert "x-api-key" not in r_http.headers
+    assert "x-api-key" not in r_other_port.headers
+
+
+async def test_auth_origins_allows_explicit_secondary_origin(httpx_mock):
+    secondary = "https://files.test/archive.zip"
+    third_party = "https://third-party.test/public.csv"
+    httpx_mock.add_response(url=f"{BASE_URL}/meta", json={"ok": 1})
+    httpx_mock.add_response(url=secondary, content=b"zip")
+    httpx_mock.add_response(url=third_party, content=b"csv")
+
+    client = BaseApiClient(
+        base_url=BASE_URL,
+        settings=FakeSettings(max_retries=0),
+        unwrapper=FakeUnwrapper(),
+        auth=HeaderAuth("Authorization", "Bearer tok"),
+        auth_origins=("https://files.test:443",),
+    )
+    try:
+        await client.request("GET", "meta")
+        await client.request("GET", secondary)
+        await client.request("GET", third_party)
+    finally:
+        await client.aclose()
+
+    r_base, r_secondary, r_third = httpx_mock.get_requests()
+    assert r_base.headers["Authorization"] == "Bearer tok"
+    assert r_secondary.headers["Authorization"] == "Bearer tok"
+    assert "authorization" not in r_third.headers
+
+
+async def test_cross_origin_401_does_not_invalidate_cached_token(
+    httpx_mock, make_client
+):
+    httpx_mock.add_response(url="https://other.example/private", status_code=401)
+    auth = ClientCredentialsAuth("id", "sec", "https://auth.test/token")
+    auth._access_token = "cached-token"
+    client = make_client(auth=auth, settings=FakeSettings(max_retries=0))
+    try:
+        with pytest.raises(AuthError):
+            await client.request("GET", "https://other.example/private")
+    finally:
+        await client.aclose()
+    assert auth._access_token == "cached-token"
+    assert len(httpx_mock.get_requests()) == 1

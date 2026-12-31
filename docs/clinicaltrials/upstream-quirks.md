@@ -38,7 +38,7 @@ client. The OpenAPI 3.0 document the API publishes lives at
 - `query.*` parameters use the Essie expression syntax and affect ranking;
   `filter.*` and `postFilter.*` parameters do not. The two filter
   parameter families have the same effect when no aggregation runs.
-- If every query parameter holds only NCT ids, filters are ignored.
+- If every query parameter holds only NCT ids, filters are ignored upstream. When any non-ID filter (`filter.*`, `postFilter.*`, or `aggFilters`) is present, the client moves those normalized NCT ids into `filter.ids` (intersecting with an existing `filter.ids` if set) so filters take effect.
 - `sort` takes a comma- or pipe-separated list of `Field:asc` or
   `Field:desc` options.
 - `fields` accepts comma- or pipe-separated lists. Without it, studies come

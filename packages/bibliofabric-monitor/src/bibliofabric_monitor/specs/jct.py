@@ -2,12 +2,13 @@
 
 The JCT agreement index and per-agreement sheets are published CC0 CSV
 exports on Google Sheets (following a 307 redirect), while the public
-compliance API lives at ``https://api.journalcheckertool.org``. Because the
-published CSV exports have no filter, page-size, or paging parameters, P1
-through P4 are marked not applicable. P5 probes ``/tj/0000-0000`` (which
-answers HTTP 200 with plain-text ``TJ Not Found``), and P6 checks the
-ordinary 200 response of the published agreement index CSV. The data is
-licensed CC0, so body excerpts are allowed.
+compliance API lives at ``https://api.journalcheckertool.org``.
+Because the published CSV exports have no filter, page-size, or paging
+parameters, P1 through P4 are marked not applicable. P5 probes
+``/tj/0000-0000``, which answers HTTP 404 with plain-text ``TJ Not
+Found`` (live 2026-12-31; the coded 200 claim no longer reproduces), and
+P6 checks the ordinary 200 response of the published agreement index CSV.
+The data is licensed CC0, so body excerpts are allowed.
 """
 
 import csv
@@ -192,8 +193,8 @@ BATTERY = ApiBattery(
         BatteryCase(
             probe=Probe.P5,
             request=Req(url=f"{TJ_URL}/{MISSING_ISSN}"),
-            notes="Nonexistent ISSN on /tj/{issn}; upstream answers HTTP 200 "
-            "with plain-text 'TJ Not Found' instead of 404.",
+            notes="Nonexistent ISSN on /tj/{issn}; upstream answers HTTP 404 "
+            "with plain-text 'TJ Not Found'.",
         ),
         BatteryCase(
             probe=Probe.P6,
@@ -208,12 +209,11 @@ TARGETED = [
     TargetedProbe(
         probe_id="jct.tj-not-found-200",
         api="jct",
-        description="GET /tj/{issn} answers HTTP 200 with plain-text "
-        "'TJ Not Found' when an ISSN is not a transformative journal.",
-        expected_upstream_defect=(
-            "Absence is returned with HTTP 200 and plain text rather than a "
-            "404 status or JSON error body."
-        ),
+        description="GET /tj/{issn} answers HTTP 404 with plain-text "
+        "'TJ Not Found' when an ISSN is not a transformative journal "
+        "(live 2026-12-31; the coded HTTP 200 claim no longer "
+        "reproduces).",
+        expected_upstream_defect=None,
         raw=_tj_not_found_200_raw,
         client=None,
         expected_client_outcome=None,

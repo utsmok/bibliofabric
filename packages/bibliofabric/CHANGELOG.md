@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `mailto` is set and reaches the `User-Agent`.
 - Export keys that collide no longer rescan every earlier suffix. 3,000
   colliding records take 10 ms, down from 2 s.
+- Bounded `iterate()` and `collect()` calls without an explicit `page_size`
+  fetch `limit`-sized pages instead of full harvest pages: `collect(limit=10)`
+  on OpenAlex reads about 15 KB instead of about 150 KB. With
+  `on_error="skip"`, skipped records are topped up from the next page, so a
+  walk can issue extra requests; it still ends only at `limit` or the end of
+  the stream.
 
 ### Deprecated
 

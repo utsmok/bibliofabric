@@ -3,7 +3,6 @@
 
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any, override
-from urllib.parse import quote
 
 from bibliofabric import OnError, unsupported_operation
 from bibliofabric._sync.resources import _walk_pages
@@ -33,10 +32,7 @@ class SnapshotsSyncResource(SoftwareHeritageSyncResource[Snapshot]):
     @override
     def _item_path(self, id: str | int) -> str:
         """Return the snapshot path for a snapshot SWHID or raw id."""
-        value = str(id).strip()
-        if value.startswith("swh:1:"):
-            return f"snapshot/{object_hash(value)}/"
-        return f"snapshot/{quote(value, safe='')}/"
+        return f"snapshot/{object_hash(str(id))}/"
 
     @override
     def get(

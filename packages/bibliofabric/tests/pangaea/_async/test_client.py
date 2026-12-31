@@ -107,3 +107,34 @@ def test_a_caller_owned_http_client_is_reused(settings):
     client = PangaeaClient(settings=settings, http_client=owned)
     assert client._http_client is owned
     assert client._should_close_client is False
+
+
+async def test_token_is_sent_to_download_host_but_not_search_or_third_party(
+    httpx_mock, tmp_path
+):
+    download_url = "https://download.pangaea.de/dataset/995426/files/file.zip"
+    third_party_url = "https://other.example/file.zip"
+    httpx_mock.add_response(json=LEAF, url=LANDING)
+    httpx_mock.add_response(content=b"zip", url=download_url)
+    httpx_mock.add_response(json={"hits": {"total": 0, "hits": []}}, url=SEARCH)
+    httpx_mock.add_response(content=b"other", url=third_party_url)
+    token_settings = PangaeaSettings(
+        _env_file=None,
+        token="t0k",
+        mailto=None,
+        max_requests_per_second=1_000_000.0,
+        max_concurrency=5,
+        max_retries=0,
+        max_retry_wait=0.05,
+        timeout=5.0,
+    )
+    async with PangaeaClient(settings=token_settings) as client:
+        await client.datasets.get("962980")
+        await client.download(download_url, tmp_path / "dl.zip")
+        await client.metadata.search()
+        await client.request("GET", third_party_url)
+    r_landing, r_download, r_search, r_third = httpx_mock.get_requests()
+    assert r_landing.headers["authorization"] == "Bearer t0k"
+    assert r_download.headers["authorization"] == "Bearer t0k"
+    assert "authorization" not in r_search.headers
+    assert "authorization" not in r_third.headers
