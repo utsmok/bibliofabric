@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bound and returns the results in input order.
 - The bulk methods of PubMed, PubTator, OpenCitations, ORCID, Wikidata,
   Software Heritage, and the DOI agencies lookup accept `concurrency=`.
+- `BaseApiClient.download` takes `checksum`, `checksum_algorithm`, and
+  `checksum_error_message` and verifies the digest in the same worker
+  calls as the chunk writes, before the downloaded file replaces its
+  target. A mismatch removes the temporary file and leaves an existing
+  target untouched.
+- `BaseApiClient.request` accepts a `Path` or an `httpx.AsyncByteStream`
+  as `content` and streams it in 64 KiB chunks; retries and 401 token
+  refreshes replay a `Path` upload from byte zero.
+- `bibliofabric.concurrency` exports `run_in_thread`.
 
 ### Changed
 
@@ -34,6 +43,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `on_error="skip"`, skipped records are topped up from the next page, so a
   walk can issue extra requests; it still ends only at `limit` or the end of
   the stream.
+- PMC open-data files, ScienceDataBank dataset files, and DSpace
+  bitstreams verify their declared checksum during the download, without
+  reading the file back. DSpace raises a missing or unknown declared
+  checksum before sending the download request; before, the download
+  happened first.
+- Zenodo `upload_file` streams `Path` uploads in 64 KiB chunks instead of
+  reading the file into memory. A 307/308 redirect replays the full file.
+- ClinicalTrials `download_csv` writes each page to the temporary file off
+  the event loop instead of holding `response.text` in memory. A failing
+  page leaves the target untouched. Page fetches still go through
+  `request()`, so they keep the retry policy.
 
 ### Deprecated
 

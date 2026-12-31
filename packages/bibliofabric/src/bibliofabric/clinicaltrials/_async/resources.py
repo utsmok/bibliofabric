@@ -9,6 +9,7 @@ from uuid import uuid4
 from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, Resource, validate_model
+from bibliofabric.concurrency import run_in_thread
 from bibliofabric.exceptions import ConfigurationError
 
 from ..dialect import CTG_DIALECT, FIELD_STATS_TYPES, MAX_PAGE_SIZE, NCT_ID_PATTERN
@@ -317,22 +318,26 @@ class StudiesResource(Resource[Study]):
         temporary = target.with_name(f"{target.name}.{uuid4().hex}.part")
         token: str | None = None
         try:
-            with temporary.open("w", encoding="utf-8", newline="") as handle:
+            handle = await run_in_thread(temporary.open, "xb")
+            try:
                 while True:
                     page_params = dict(query_params)
                     if token is not None:
                         page_params["pageToken"] = token
+                    # request() keeps the retry policy; stream() has none.
                     response = await self._client.request(
                         "GET",
                         self.path,
                         params=page_params,
                         headers={"Accept": "text/csv"},
                     )
-                    handle.write(response.text)
+                    await run_in_thread(handle.write, response.content)
                     token = response.headers.get("x-next-page-token")
                     if not token:
                         break
-            temporary.replace(target)
+            finally:
+                await run_in_thread(handle.close)
+            await run_in_thread(temporary.replace, target)
         except BaseException:
             temporary.unlink(missing_ok=True)
             raise

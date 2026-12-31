@@ -4,6 +4,7 @@
 import functools
 import logging
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -156,7 +157,7 @@ class OpenAireSyncClient(BaseApiSyncClient):
         params: Mapping[str, Any] | None = None,
         json: Any | None = None,
         data: Mapping[str, Any] | None = None,
-        content: str | bytes | None = None,
+        content: str | bytes | Path | httpx.ByteStream | None = None,
         headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
         retry: bool | None = None,

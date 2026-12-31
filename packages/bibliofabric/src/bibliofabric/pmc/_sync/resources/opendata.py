@@ -7,7 +7,6 @@ allows. The same metadata lives as a manifest under ``metadata/``. Every
 request is anonymous.
 """
 
-import hashlib
 import re
 from pathlib import Path
 
@@ -135,18 +134,18 @@ class OpenDataSyncResource:
             key, md5 = source.key, source.md5
         else:
             key, md5 = self._split_source(source)
-        path = self._client.download(key, dest)
-        if md5 is None:
-            return path
-        with path.open("rb") as handle:
-            digest = hashlib.file_digest(handle, "md5").hexdigest()
-        if digest != md5:
-            path.unlink(missing_ok=True)
-            raise APIError(
-                f"Downloaded {key!r} does not match the md5 its source declares "
-                f"({md5}); the file has {digest}. It was removed."
-            )
-        return path
+        return self._client.download(
+            key,
+            dest,
+            checksum=md5,
+            checksum_algorithm="md5",
+            checksum_error_message=(
+                lambda digest: (
+                    f"Downloaded {key!r} does not match the md5 its source declares "
+                    f"({md5}); the file has {digest}. It was removed."
+                )
+            ),
+        )
 
     def _split_source(self, source: str) -> tuple[str, str | None]:
         """Return the key and the md5 of a URL or a key, as this bucket serves them."""
