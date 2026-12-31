@@ -75,12 +75,20 @@ def test_object_hash_reduces_swhids_and_passes_bare_hashes_through():
         == hash_value
     )
     assert object_hash(hash_value) == hash_value
+    assert (
+        object_hash("../stat/counters/?test=1#")
+        == "..%2Fstat%2Fcounters%2F%3Ftest%3D1%23"
+    )
     with pytest.raises(ConfigurationError):
         object_hash("swh:1:rev:not-a-hash")
     with pytest.raises(ConfigurationError):
         object_hash("swh:1:ori:" + "0" * 40)
     with pytest.raises(ConfigurationError):
         object_hash("")
+    with pytest.raises(ConfigurationError):
+        object_hash(".")
+    with pytest.raises(ConfigurationError):
+        object_hash("..")
     with pytest.raises(ConfigurationError):
         swhid_path("  ")
 

@@ -8,6 +8,7 @@ links: a page that is not the last one carries a ``next`` link.
 """
 
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 from pydantic import BaseModel
@@ -53,9 +54,11 @@ class ItemsResource:
         """Return one item by its UUID.
 
         Raises:
+            ConfigurationError: ``uuid`` is empty or invalid.
             NotFoundError: The installation holds no item with ``uuid``.
         """
-        response = await self._client.request("GET", f"core/items/{uuid}")
+        encoded = quote(_item_uuid(uuid), safe="")
+        response = await self._client.request("GET", f"core/items/{encoded}")
         return self._validate(DspaceItem, self._body(response), response)
 
     async def bundles(self, item: str | DspaceItem) -> list[DspaceBundle]:
@@ -64,10 +67,13 @@ class ItemsResource:
         ``item`` is an item UUID or a :class:`DspaceItem`.
 
         Raises:
+            ConfigurationError: ``item`` carries an empty or invalid UUID.
             NotFoundError: The installation holds no such item.
         """
         uuid = _item_uuid(item)
-        return await self._walk(f"core/items/{uuid}/bundles", "bundles", DspaceBundle)
+        return await self._walk(
+            f"core/items/{quote(uuid, safe='')}/bundles", "bundles", DspaceBundle
+        )
 
     async def files(
         self, item: str | DspaceItem, *, bundle: str = "ORIGINAL"
@@ -125,12 +131,18 @@ class ItemsResource:
 
 
 def _item_uuid(item: str | DspaceItem) -> str:
-    """Return the UUID of ``item``, which is a UUID or an item."""
+    """Return the stripped UUID of ``item``, rejecting empty or dot-segment values."""
     if isinstance(item, DspaceItem):
-        if item.uuid is None:
+        if item.uuid is None or not item.uuid.strip():
             raise ConfigurationError("The item carries no uuid.")
-        return item.uuid
-    return item
+        stripped = item.uuid.strip()
+    else:
+        stripped = item.strip()
+        if not stripped:
+            raise ConfigurationError("The item uuid must be a non-empty string.")
+    if stripped in {".", ".."}:
+        raise ConfigurationError(f"Invalid item uuid: {stripped!r}.")
+    return stripped
 
 
 __all__ = ["ItemsResource"]

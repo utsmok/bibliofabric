@@ -1,9 +1,14 @@
 """Route-specific behavior for the DAG, metadata, and lookup routes."""
 
+import httpx
 import pytest
 
-from bibliofabric import AuthError, NotFoundError
-from bibliofabric.softwareheritage import Extid, FiletypeTool
+from bibliofabric import AuthError, ConfigurationError, NotFoundError
+from bibliofabric.softwareheritage import (
+    Extid,
+    FiletypeTool,
+    SoftwareHeritageClient,
+)
 
 from ..conftest import load_fixture
 
@@ -180,3 +185,42 @@ async def test_whereare_requires_authentication(client, httpx_mock):
     request = httpx_mock.get_requests()[-1]
     assert request.method == "POST"
     assert request.url.path == "/api/1/provenance/whereare/"
+
+
+async def test_object_routes_percent_encode_traversal_and_query_injection(settings):
+    captured: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        return httpx.Response(404, json={"exception": "NotFoundExc", "reason": "miss"})
+
+    payload = "../stat/counters/?test=1#"
+    async with (
+        httpx.AsyncClient(transport=httpx.MockTransport(handler)) as hc,
+        SoftwareHeritageClient(settings=settings, http_client=hc) as swh,
+    ):
+        with pytest.raises(NotFoundError):
+            await swh.revisions.get(payload)
+        with pytest.raises(NotFoundError):
+            await swh.directories.entries(payload)
+        with pytest.raises(NotFoundError):
+            await swh.releases.get(payload)
+
+    assert [req.url.raw_path for req in captured] == [
+        b"/api/1/revision/..%2Fstat%2Fcounters%2F%3Ftest%3D1%23/",
+        b"/api/1/directory/..%2Fstat%2Fcounters%2F%3Ftest%3D1%23/",
+        b"/api/1/release/..%2Fstat%2Fcounters%2F%3Ftest%3D1%23/",
+    ]
+    assert all(req.url.query == b"" for req in captured)
+
+
+async def test_object_routes_reject_empty_and_dot_segment_ids(client):
+    for bad_id in ("", "   ", ".", ".."):
+        with pytest.raises(ConfigurationError):
+            await client.revisions.get(bad_id)
+        with pytest.raises(ConfigurationError):
+            await client.directories.entries(bad_id)
+        with pytest.raises(ConfigurationError):
+            await client.releases.get(bad_id)
+        with pytest.raises(ConfigurationError):
+            await client.snapshots.get(bad_id)
