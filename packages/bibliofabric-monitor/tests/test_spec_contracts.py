@@ -60,6 +60,7 @@ _ALL_CREDENTIALS = {
 }
 
 _RETIRED_UPSTREAM_DEFECT_PROBES = (
+    "openaire.graph-facet-mismatch",
     "jct.tj-not-found-200",
     "crossref.licenses-query-zero",
     "europepmc.cursor-repeat",
@@ -146,7 +147,9 @@ async def test_openaire_graph_facet_mismatch_parses_v4_top_level_facets(
     }
     assert row["details"]["attempt_0"]["facet_sum"] == 95
     assert row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_SILENT.value
-    assert row["matched_expectations"] is True
+    # The facet disagreement is real, so the retired-defect expectation
+    # flags it instead of matching it.
+    assert row["matched_expectations"] is False
 
 
 async def test_openaire_graph_facet_mismatch_reports_not_reproduced_when_counts_agree(
@@ -165,11 +168,11 @@ async def test_openaire_graph_facet_mismatch_reports_not_reproduced_when_counts_
         if request.url.params.get("filter") == "type:publication":
             return httpx.Response(
                 200,
-                json={"header": {"numFound": 95, "pageSize": 1}, "results": []},
+                json={"header": {"numFound": 1551812, "pageSize": 1}, "results": []},
             )
         return httpx.Response(
             200,
-            json={"header": {"numFound": 100, "pageSize": 1}, "results": []},
+            json={"header": {"numFound": 2127559, "pageSize": 1}, "results": []},
         )
 
     monkeypatch.setattr(
@@ -186,6 +189,7 @@ async def test_openaire_graph_facet_mismatch_reports_not_reproduced_when_counts_
 
     assert row["reproduced"] is False
     assert row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_CORRECT.value
+    assert row["matched_expectations"] is True
 
 
 async def test_crossref_funders_location_sends_filter_param_and_matches_silent(

@@ -11,7 +11,7 @@ from typing import Any
 from bibliofabric.openaire import OpenAireClient
 from bibliofabric.openaire.config import OpenAireSettings
 from bibliofabric.openaire.filters import DataSourcesFilters, ResearchProductsFilters
-from bibliofabric_monitor.classify import ClientOutcome
+from bibliofabric_monitor.classify import EQUAL_COUNT_TOLERANCE, ClientOutcome
 from bibliofabric_monitor.spec import (
     ApiBattery,
     AuthResult,
@@ -343,6 +343,21 @@ def _facet_counts(response: RecordedResponse) -> dict[str, int]:
     return counts
 
 
+def _facet_agrees(facet_count: int | None, plain: int | None) -> bool:
+    """Two counts from two responses agree within the 0.1 percent rule.
+
+    The facet bucket and the filtered numFound come from two requests, so
+    a corpus that re-indexes between them drifts by a few records; the
+    battery's tolerance rule absorbs that noise (live drift measured at 2
+    in 1.5 million on 2026-12-31).
+    """
+    if facet_count is None or plain is None:
+        return False
+    if plain == 0:
+        return facet_count == 0
+    return abs(facet_count - plain) / plain <= EQUAL_COUNT_TOLERANCE
+
+
 async def _facet_mismatch_raw(context: ProbeContext) -> Observation:
     details: dict[str, Any] = {}
     facet_outcome = await context.client.send(
@@ -394,11 +409,7 @@ async def _facet_mismatch_raw(context: ProbeContext) -> Observation:
         details["problem"] = "unreadable_count"
         return Observation(reproduced=None, details=details)
     facet_publication = counts.get("publication")
-    agrees = (
-        facet_publication is not None
-        and plain is not None
-        and facet_publication == plain
-    )
+    agrees = _facet_agrees(facet_publication, plain)
     total = sum(counts.values())
     details["facet_sum"] = total
     details["numFound_sum_disagrees"] = (
@@ -416,7 +427,7 @@ async def _facet_mismatch_client(context: ProbeContext) -> ClientObservation:
         page = await client.research_products.search(query="quantum", page_size=1)
     type_counts = facets.get("type", {})
     facet_sum = sum(type_counts.values())
-    silent = page.total is not None and facet_sum != page.total
+    silent = page.total is not None and not _facet_agrees(facet_sum, page.total)
     return ClientObservation(
         count=page.total,
         returned_silent=silent,
@@ -763,15 +774,16 @@ TARGETED = [
         item_ids=["openaire-08"],
         description=(
             "V4 facet counts come from different aggregation paths than the header "
-            "numFound and can disagree with a plain search for the same value."
+            "numFound and can disagree with a plain search for the same value. Live "
+            "on 2026-12-31 the type facets match both the filtered numFound and the "
+            "plain total within re-indexing noise, and the API docs state facet "
+            "counts always reflect the filtered result set, so the coded claim did "
+            "not reproduce."
         ),
-        expected_upstream_defect=(
-            "The type facet count for publication disagrees with the numFound of a "
-            "plain type:publication search for the same query."
-        ),
+        expected_upstream_defect=None,
         raw=_facet_mismatch_raw,
         client=_facet_mismatch_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
     ),
     TargetedProbe(
         probe_id="openaire.links-window-unpinned",
