@@ -6,7 +6,6 @@ resolution reads DataCite, because the repository's own dataset routes answer
 ``PERMISSION NO ACCESS`` without a login.
 """
 
-import hashlib
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -129,19 +128,19 @@ class DatasetsResource:
                 "(folders and links have no download)."
             )
         url = f"{self._download_base_url}?fileId={entry.id}"
-        path = await self._client.download(url, dest)
         md5 = entry.md5
-        if md5 is None:
-            return path
-        with path.open("rb") as handle:
-            digest = hashlib.file_digest(handle, "md5").hexdigest()
-        if digest != md5:
-            path.unlink(missing_ok=True)
-            raise APIError(
-                f"Downloaded {entry.path!r} does not match the md5 its listing "
-                f"declares ({md5}); the file has {digest}. It was removed."
-            )
-        return path
+        return await self._client.download(
+            url,
+            dest,
+            checksum=md5,
+            checksum_algorithm="md5",
+            checksum_error_message=(
+                lambda digest: (
+                    f"Downloaded {entry.path!r} does not match the md5 its listing "
+                    f"declares ({md5}); the file has {digest}. It was removed."
+                )
+            ),
+        )
 
     async def _resolve_version(
         self, dataset_id: str, version: str | None

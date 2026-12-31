@@ -140,12 +140,12 @@ class DepositionsSyncResource:
                 raise ConfigurationError(
                     "filename is required when uploading raw bytes."
                 )
-            content = file
+            content: bytes | Path = file
             target_name = filename.strip()
         else:
             path = Path(file)
             target_name = (filename or path.name).strip()
-            content = path.read_bytes()
+            content = path
         if not target_name or "/" in target_name or "\\" in target_name:
             raise ConfigurationError(
                 f"filename must be a plain file name, got {target_name!r}."

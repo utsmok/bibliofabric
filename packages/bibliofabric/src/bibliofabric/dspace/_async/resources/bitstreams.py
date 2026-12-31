@@ -9,7 +9,7 @@ import hashlib
 from pathlib import Path
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
-from bibliofabric.exceptions import APIError, ConfigurationError
+from bibliofabric.exceptions import ConfigurationError
 
 from ...models import DspaceFile
 
@@ -66,42 +66,48 @@ class BitstreamsResource:
         else:
             file = await self.get(source) if verify else None
             url = f"core/bitstreams/{source}/content"
+        expected_checksum: str | None = None
+        checksum_algorithm = "md5"
+        declared_algorithm = ""
+        declared_value = ""
+        if verify and file is not None:
+            checksum = file.checksum
+            if checksum is None or not checksum.value or not checksum.algorithm:
+                raise ConfigurationError(
+                    f"Bitstream {file.uuid} declares no checksum to verify against."
+                )
+            declared_algorithm = checksum.algorithm
+            declared_value = checksum.value
+            checksum_algorithm = declared_algorithm.strip().lower().replace("-", "")
+            try:
+                hashlib.new(checksum_algorithm)
+            except ValueError as error:
+                raise ConfigurationError(
+                    f"Bitstream {file.uuid} declares the checksum algorithm "
+                    f"{declared_algorithm!r}, which hashlib does not know."
+                ) from error
+            expected_checksum = declared_value
         # identity: the file store gzips on the fly otherwise, and the stored
         # bytes are what the checksum comparison needs.
-        path = await self._client.download(
-            url, dest, headers={"Accept-Encoding": "identity"}
+        file_name = file.name if file is not None else source
+        return await self._client.download(
+            url,
+            dest,
+            headers={"Accept-Encoding": "identity"},
+            checksum=expected_checksum,
+            checksum_algorithm=checksum_algorithm,
+            checksum_error_message=(
+                lambda digest: (
+                    f"Downloaded {file_name!r} does not match the declared "
+                    f"{declared_algorithm} {declared_value}; the file has {digest}. "
+                    "It was removed."
+                )
+            ),
         )
-        if verify and file is not None:
-            self._check(path, file)
-        return path
 
     def _content_url(self, file: DspaceFile) -> str:
         """Return the content route of ``file``: its link, else its UUID."""
         return file.content_url or f"core/bitstreams/{file.uuid}/content"
-
-    def _check(self, path: Path, file: DspaceFile) -> None:
-        """Compare the checksum of ``path`` with the one ``file`` declares."""
-        checksum = file.checksum
-        if checksum is None or not checksum.value or not checksum.algorithm:
-            raise ConfigurationError(
-                f"Bitstream {file.uuid} declares no checksum to verify against."
-            )
-        algorithm = checksum.algorithm.strip().lower().replace("-", "")
-        try:
-            with path.open("rb") as handle:
-                digest = hashlib.file_digest(handle, algorithm).hexdigest()
-        except ValueError as error:
-            raise ConfigurationError(
-                f"Bitstream {file.uuid} declares the checksum algorithm "
-                f"{checksum.algorithm!r}, which hashlib does not know."
-            ) from error
-        if digest != checksum.value.strip().lower():
-            path.unlink()
-            raise APIError(
-                f"Downloaded {file.name!r} does not match the declared "
-                f"{checksum.algorithm} {checksum.value}; the file has {digest}. "
-                "It was removed."
-            )
 
 
 __all__ = ["BitstreamsResource"]

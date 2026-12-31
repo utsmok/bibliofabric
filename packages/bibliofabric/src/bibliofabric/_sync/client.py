@@ -7,16 +7,24 @@ application, status-to-exception mapping, streaming responses, and credential
 redaction in debug logs. It never parses models.
 """
 
+import hashlib
 import logging
 import math
 import time
-from collections.abc import Callable, Collection, Generator, Iterable, Mapping
+from collections.abc import (
+    Callable,
+    Collection,
+    Generator,
+    Iterable,
+    Iterator,
+    Mapping,
+)
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from http import HTTPStatus
 from pathlib import Path
-from typing import Any, ClassVar, Self
+from typing import Any, BinaryIO, ClassVar, Self
 from uuid import uuid4
 from weakref import WeakValueDictionary
 
@@ -264,15 +272,61 @@ class _RetryAfterWait(tenacity.wait.wait_base):
         return delay
 
 
-def _write_body(response: httpx.Response, target: Path) -> None:
+_UPLOAD_CHUNK_SIZE = 65_536
+
+
+def _open_read_binary(path: Path) -> BinaryIO:
+    """Open ``path`` for binary reading with a narrowed ``BinaryIO`` return type."""
+    return path.open("rb")
+
+
+class _FileStream(httpx.ByteStream):
+    """File-backed byte stream that reads fixed-size chunks in a worker thread.
+
+    Each iteration opens the file from byte zero so retries and 401 token
+    refreshes replay the upload cleanly without buffering the file in memory.
+    """
+
+    def __init__(self, path: Path, *, chunk_size: int = _UPLOAD_CHUNK_SIZE) -> None:
+        self._path = path
+        self._chunk_size = chunk_size
+
+    def clone(self) -> Self:
+        """Return a fresh stream positioned at byte zero of the same file."""
+        return type(self)(self._path, chunk_size=self._chunk_size)
+
+    def __iter__(self) -> Iterator[bytes]:
+        handle = run_in_thread(_open_read_binary, self._path)
+        try:
+            while chunk := run_in_thread(handle.read, self._chunk_size):
+                yield chunk
+        finally:
+            run_in_thread(handle.close)
+
+
+def _write_body(
+    response: httpx.Response,
+    target: Path,
+    *,
+    hasher: Any | None = None,
+) -> None:
     """Write a streamed response body to a new file at ``target``.
 
-    Chunk writes run in a worker thread, so disk speed never blocks the
-    event loop.
+    Chunk writes and optional incremental checksum updates run in a worker
+    thread, so disk speed and hashing never block the event loop.
     """
-    with target.open("xb") as handle:
+
+    def _write_chunk(handle: BinaryIO, chunk: bytes) -> None:
+        handle.write(chunk)
+        if hasher is not None:
+            hasher.update(chunk)
+
+    handle = run_in_thread(target.open, "xb")
+    try:
         for chunk in response.iter_bytes():
-            run_in_thread(handle.write, chunk)
+            run_in_thread(_write_chunk, handle, chunk)
+    finally:
+        run_in_thread(handle.close)
 
 
 def _declared_length(response: httpx.Response) -> int | None:
@@ -941,11 +995,29 @@ class BaseApiSyncClient:
 
     def _clone_request(self, request: httpx.Request) -> httpx.Request:
         """Create a fresh ``httpx.Request`` copy so retries never mutate prior attempts."""
+        if isinstance(request.stream, _FileStream):
+            return httpx.Request(
+                request.method,
+                request.url,
+                headers=request.headers.copy(),
+                stream=request.stream.clone(),
+                extensions=dict(request.extensions),
+            )
+        try:
+            content = request.content
+        except httpx.RequestNotRead:
+            return httpx.Request(
+                request.method,
+                request.url,
+                headers=request.headers.copy(),
+                stream=request.stream,
+                extensions=dict(request.extensions),
+            )
         return httpx.Request(
             request.method,
             request.url,
             headers=request.headers.copy(),
-            content=request.content,
+            content=content,
             extensions=dict(request.extensions),
         )
 
@@ -1208,7 +1280,6 @@ class BaseApiSyncClient:
         cross_origin = not _same_origin(url, request.url)
         source = template if cross_origin else request
         headers = httpx.Headers(source.headers)
-        content = source.content
         if cross_origin:
             headers.pop("Authorization", None)
             headers.pop("Cookie", None)
@@ -1218,14 +1289,40 @@ class BaseApiSyncClient:
             headers.pop("Content-Length", None)
             headers.pop("Transfer-Encoding", None)
             headers.pop("Content-Type", None)
-            content = None
-        next_request = httpx.Request(
-            method,
-            url,
-            headers=headers,
-            content=content,
-            extensions=dict(source.extensions),
-        )
+            next_request = httpx.Request(
+                method,
+                url,
+                headers=headers,
+                content=None,
+                extensions=dict(source.extensions),
+            )
+        elif isinstance(source.stream, _FileStream):
+            next_request = httpx.Request(
+                method,
+                url,
+                headers=headers,
+                stream=source.stream.clone(),
+                extensions=dict(source.extensions),
+            )
+        else:
+            try:
+                content = source.content
+            except httpx.RequestNotRead:
+                next_request = httpx.Request(
+                    method,
+                    url,
+                    headers=headers,
+                    stream=source.stream,
+                    extensions=dict(source.extensions),
+                )
+            else:
+                next_request = httpx.Request(
+                    method,
+                    url,
+                    headers=headers,
+                    content=content,
+                    extensions=dict(source.extensions),
+                )
         self._http_client.cookies.set_cookie_header(next_request)
         return next_request
 
@@ -1286,7 +1383,7 @@ class BaseApiSyncClient:
         params: Mapping[str, Any] | None = None,
         json: Any | None = None,
         data: Mapping[str, Any] | None = None,
-        content: str | bytes | None = None,
+        content: str | bytes | Path | httpx.ByteStream | None = None,
         headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
         retry: bool | None = None,
@@ -1327,16 +1424,34 @@ class BaseApiSyncClient:
         the stored body. See :mod:`bibliofabric.cache` and the caching how-to
         guide.
         """
+        request_headers = self._effective_headers(headers)
+        stream_body: httpx.ByteStream | None = None
+        request_content: str | bytes | httpx.ByteStream | None
+        if isinstance(content, Path):
+            size = (run_in_thread(content.stat)).st_size
+            if request_headers is None:
+                request_headers = {"Content-Length": str(size)}
+            elif not any(key.lower() == "content-length" for key in request_headers):
+                request_headers = {**request_headers, "Content-Length": str(size)}
+            stream_body = _FileStream(content)
+            request_content = stream_body
+        elif isinstance(content, httpx.ByteStream):
+            stream_body = content
+            request_content = content
+        else:
+            request_content = content
         request = self._http_client.build_request(
             method,
             self._resolve_url(path),
             params=params,
             json=json,
             data=data,
-            content=content,
-            headers=self._effective_headers(headers),
+            content=request_content,
+            headers=request_headers,
             timeout=httpx.USE_CLIENT_DEFAULT if timeout is None else timeout,
         )
+        if stream_body is not None:
+            request.stream = stream_body
         cache_key_value: str | None = None
         revalidate: CacheEntry | None = None
         if self._cache is not None and method.upper() == "GET":
@@ -1483,6 +1598,9 @@ class BaseApiSyncClient:
         *,
         headers: Mapping[str, str] | None = None,
         follow_redirects: bool = True,
+        checksum: str | None = None,
+        checksum_algorithm: str = "md5",
+        checksum_error_message: Callable[[str], str] | None = None,
     ) -> Path:
         """Stream a response body to ``dest`` and return the path.
 
@@ -1496,7 +1614,16 @@ class BaseApiSyncClient:
         the server announces a ``Content-Length`` and fewer bytes arrive,
         the download raises :class:`NetworkError` and leaves no file: httpx
         does not treat a connection that closes early as an error.
+
+        When ``checksum`` is provided, the digest is computed incrementally
+        in the worker thread during chunk writes using ``checksum_algorithm``
+        (default ``"md5"``) and verified before replacing ``dest``. A
+        mismatch deletes the temporary file and raises :class:`APIError`.
         """
+        hasher: Any | None = None
+        if checksum is not None:
+            algorithm = checksum_algorithm.strip().lower().replace("-", "")
+            hasher = hashlib.new(algorithm)
         target = Path(dest)
         target.parent.mkdir(parents=True, exist_ok=True)
         temp = target.with_name(f"{target.name}.{uuid4().hex}.part")
@@ -1508,7 +1635,7 @@ class BaseApiSyncClient:
                 follow_redirects=follow_redirects,
             ) as response:
                 try:
-                    _write_body(response, temp)
+                    _write_body(response, temp, hasher=hasher)
                 except httpx.TimeoutException as error:
                     req = attached_request(response)
                     url_text = self._sanitize_url(req.url if req is not None else path)
@@ -1537,6 +1664,28 @@ class BaseApiSyncClient:
                         response=response,
                         redacted_query_params=self._redacted_query_params,
                     )
+                if hasher is not None and checksum is not None:
+                    expected = checksum.strip().lower()
+                    digest = hasher.hexdigest()
+                    if digest != expected:
+                        req = attached_request(response)
+                        url_text = self._sanitize_url(
+                            req.url if req is not None else path
+                        )
+                        message = (
+                            checksum_error_message(digest)
+                            if checksum_error_message is not None
+                            else (
+                                f"Downloaded {url_text} does not match the declared "
+                                f"{checksum_algorithm} {checksum}; the file has "
+                                f"{digest}. It was removed."
+                            )
+                        )
+                        raise APIError(
+                            message,
+                            response=response,
+                            redacted_query_params=self._redacted_query_params,
+                        )
                 temp.replace(target)
         except BaseException:
             temp.unlink(missing_ok=True)

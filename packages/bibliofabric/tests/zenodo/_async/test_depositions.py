@@ -142,3 +142,125 @@ async def test_oauth_client_credentials_strategy_configured(settings):
         assert client._auth._scope == "deposit:write deposit:actions"
         assert client._auth._token_auth_method == "post"
         assert client._dialect.max_page_size == 100
+
+
+async def test_upload_file_streams_without_read_bytes_and_sets_content_length(
+    httpx_mock, settings, tmp_path: Path, monkeypatch
+):
+    payload = b"0123456789abcdef" * 10_000  # 160 KiB (> 64 KiB upload chunk size)
+    file_path = tmp_path / "large.bin"
+    file_path.write_bytes(payload)
+
+    def forbid_read_bytes(self: Path) -> bytes:
+        raise AssertionError("upload_file must stream chunks, not call Path.read_bytes")
+
+    monkeypatch.setattr(Path, "read_bytes", forbid_read_bytes)
+    httpx_mock.add_response(
+        method="PUT",
+        json={
+            "id": "file-stream",
+            "filename": "large.bin",
+            "filesize": len(payload),
+            "checksum": "abc",
+        },
+    )
+
+    async with ZenodoClient(settings=settings, api_token="tok") as client:
+        entry = await client.depositions.upload_file(
+            12345,
+            file_path,
+            bucket_url="https://zenodo.org/api/files/bucket-abc",
+        )
+        assert entry.filename == "large.bin"
+
+    req = httpx_mock.get_requests()[0]
+    assert req.headers["content-length"] == str(len(payload))
+    assert req.content == payload
+
+
+async def test_upload_file_reopens_stream_on_503_retry(
+    httpx_mock, settings, tmp_path: Path
+):
+    payload = b"retry-payload-" * 8_000
+    file_path = tmp_path / "retry.bin"
+    file_path.write_bytes(payload)
+    retry_settings = settings.model_copy(
+        update={"max_retries": 1, "max_retry_wait": 0.01}
+    )
+    httpx_mock.add_response(method="PUT", status_code=503)
+    httpx_mock.add_response(
+        method="PUT",
+        json={
+            "id": "file-retry",
+            "filename": "retry.bin",
+            "filesize": len(payload),
+            "checksum": "abc",
+        },
+    )
+
+    async with ZenodoClient(settings=retry_settings, api_token="tok") as client:
+        entry = await client.depositions.upload_file(
+            12345,
+            file_path,
+            bucket_url="https://zenodo.org/api/files/bucket-abc",
+        )
+        assert entry.filename == "retry.bin"
+
+    reqs = httpx_mock.get_requests()
+    assert len(reqs) == 2
+    assert reqs[0].content == payload
+    assert reqs[1].content == payload
+    assert reqs[0].headers["content-length"] == str(len(payload))
+    assert reqs[1].headers["content-length"] == str(len(payload))
+
+
+async def test_upload_file_reopens_stream_on_401_token_refresh(
+    httpx_mock, settings, tmp_path: Path
+):
+    payload = b"oauth-payload-" * 8_000
+    file_path = tmp_path / "oauth.bin"
+    file_path.write_bytes(payload)
+    httpx_mock.add_response(
+        method="POST",
+        url="https://zenodo.org/oauth/token",
+        json={"access_token": "tok-1", "expires_in": 3600},
+    )
+    httpx_mock.add_response(
+        method="PUT",
+        url="https://zenodo.org/api/files/bucket-abc/oauth.bin",
+        status_code=401,
+    )
+    httpx_mock.add_response(
+        method="POST",
+        url="https://zenodo.org/oauth/token",
+        json={"access_token": "tok-2", "expires_in": 3600},
+    )
+    httpx_mock.add_response(
+        method="PUT",
+        url="https://zenodo.org/api/files/bucket-abc/oauth.bin",
+        json={
+            "id": "file-oauth",
+            "filename": "oauth.bin",
+            "filesize": len(payload),
+            "checksum": "abc",
+        },
+    )
+
+    async with ZenodoClient(
+        settings=settings,
+        oauth_client_id="cid",
+        oauth_client_secret="csec",
+    ) as client:
+        entry = await client.depositions.upload_file(
+            12345,
+            file_path,
+            bucket_url="https://zenodo.org/api/files/bucket-abc",
+        )
+        assert entry.filename == "oauth.bin"
+
+    puts = [req for req in httpx_mock.get_requests() if req.method == "PUT"]
+    assert len(puts) == 2
+    assert puts[0].headers["authorization"] == "Bearer tok-1"
+    assert puts[1].headers["authorization"] == "Bearer tok-2"
+    assert puts[0].content == payload
+    assert puts[1].content == payload

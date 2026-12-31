@@ -1,10 +1,11 @@
 """Atomic file downloads through ``BaseApiClient.download``."""
 
+import hashlib
 from pathlib import Path
 
 import pytest
 
-from bibliofabric import BaseApiClient, NotFoundError
+from bibliofabric import APIError, BaseApiClient, NotFoundError
 
 from .conftest import BASE_URL, FakeSettings, FakeUnwrapper
 
@@ -62,3 +63,58 @@ async def test_download_follows_redirects_by_default(httpx_mock, tmp_path: Path)
     finally:
         await client.aclose()
     assert (tmp_path / "dump.zip").read_bytes() == b"zip"
+
+
+async def test_download_verifies_checksum_in_single_pass(
+    httpx_mock, tmp_path: Path, monkeypatch
+):
+    body = b"verified download body"
+    expected_md5 = hashlib.md5(body).hexdigest()
+    httpx_mock.add_response(url=f"{BASE_URL}/verified.bin", content=body)
+
+    real_open = Path.open
+    read_opens: list[Path] = []
+
+    def tracking_open(self: Path, mode: str = "r", *args, **kwargs):
+        if "r" in mode and self.parent == tmp_path:
+            read_opens.append(self)
+        return real_open(self, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", tracking_open)
+    client = _client()
+    target = tmp_path / "verified.bin"
+    try:
+        assert (
+            await client.download(
+                "verified.bin",
+                target,
+                checksum=expected_md5,
+                checksum_algorithm="md5",
+            )
+            == target
+        )
+    finally:
+        await client.aclose()
+    assert read_opens == []
+    assert target.read_bytes() == body
+
+
+async def test_download_checksum_mismatch_keeps_existing_file_and_leaves_no_partial(
+    httpx_mock, tmp_path: Path
+):
+    httpx_mock.add_response(url=f"{BASE_URL}/verified.bin", content=b"corrupt")
+    client = _client()
+    target = tmp_path / "verified.bin"
+    target.write_bytes(b"original")
+    try:
+        with pytest.raises(APIError, match="does not match"):
+            await client.download(
+                "verified.bin",
+                target,
+                checksum="0" * 32,
+                checksum_algorithm="md5",
+            )
+    finally:
+        await client.aclose()
+    assert target.read_bytes() == b"original"
+    assert [entry.name for entry in tmp_path.iterdir()] == ["verified.bin"]

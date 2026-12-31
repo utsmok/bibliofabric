@@ -109,21 +109,23 @@ async def test_download_without_verify_ignores_the_checksum(
 async def test_verify_without_a_declared_checksum_is_a_configuration_error(
     client, httpx_mock, tmp_path
 ):
-    mock_content(httpx_mock)
     file = DspaceFile.model_validate(BITSTREAM | {"checkSum": None})
     with pytest.raises(ConfigurationError, match="declares no checksum"):
         await client.bitstreams.download(file, tmp_path / "c.pdf", verify=True)
+    assert not httpx_mock.get_requests()
+    assert list(tmp_path.iterdir()) == []
 
 
 async def test_verify_with_an_unknown_algorithm_is_a_configuration_error(
     client, httpx_mock, tmp_path
 ):
-    mock_content(httpx_mock)
     file = DspaceFile.model_validate(
         BITSTREAM | {"checkSum": {"checkSumAlgorithm": "CRC32", "value": "abc"}}
     )
     with pytest.raises(ConfigurationError, match="hashlib does not know"):
         await client.bitstreams.download(file, tmp_path / "c.pdf", verify=True)
+    assert not httpx_mock.get_requests()
+    assert list(tmp_path.iterdir()) == []
 
 
 async def test_download_of_a_missing_bitstream_raises_not_found(
