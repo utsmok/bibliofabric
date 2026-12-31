@@ -144,18 +144,17 @@ async def test_metadata_csv_parses_into_the_same_model(client, httpx_mock):
 
 
 async def test_metadata_chunks_a_long_id_list(client, httpx_mock):
-    """A list too long for one URL travels as several ordered requests."""
+    """A list too long for one URL travels as two requests."""
     ids = [f"pmid:{1000000 + i}" for i in range(400)]
     httpx_mock.add_response(json=load_fixture_json("empty.json"))
     httpx_mock.add_response(json=load_fixture_json("metadata.json"))
     rows = await client.meta.metadata(ids)
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
-    first, second = sorted(request.url.path for request in requests)
-    assert first.startswith("/meta/v1/metadata/pmid:1000000__")
-    assert second.startswith("/meta/v1/metadata/pmid:")
-    assert len(first) < 4096 and len(second) < 4096
-    assert "pmid:1000399" in second
+    paths = [request.url.path for request in requests]
+    assert all(len(path) < 4096 for path in paths)
+    assert any(path.startswith("/meta/v1/metadata/pmid:1000000__") for path in paths)
+    assert any("pmid:1000399" in path for path in paths)
     # The rows follow request order: the second chunk carries the row.
     assert len(rows) == 1
     assert rows[0].identifiers[0].value.startswith("10.1007")

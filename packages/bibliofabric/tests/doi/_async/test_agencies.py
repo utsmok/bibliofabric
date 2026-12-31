@@ -89,6 +89,7 @@ async def test_agencies_chunks_long_lists(client, httpx_mock):
     assert len(answers) == 2
     paths = [request.url.path for request in httpx_mock.get_requests()]
     assert len(paths) == 2
+    # Chunks run concurrently, so the request order is not fixed.
     assert sorted(path.count("10.1038/") for path in paths) == [1, 100]
 
 

@@ -3,7 +3,12 @@
 from typing import Any, override
 from urllib.parse import quote
 
-from bibliofabric import NotFoundError, attached_request, validate_model
+from bibliofabric import (
+    ConfigurationError,
+    NotFoundError,
+    attached_request,
+    validate_model,
+)
 
 from ..dialect import NSFAWARDS_DIALECT
 from ..models import Award, RefineBucket, RefineResponse
@@ -33,7 +38,12 @@ class AwardsResource(NsfAwardsResource[Award]):
     @override
     def _item_path(self, id: str | int) -> str:
         """Return the by-id route for ``id``."""
-        return f"v1/awards/{id}.json"
+        normalized = self._normalize_id(str(id))
+        if not normalized or normalized in {".", ".."}:
+            raise ConfigurationError(
+                f"{type(self).__name__}._item_path requires a valid non-empty id."
+            )
+        return f"v1/awards/{quote(normalized, safe='')}.json"
 
     @override
     async def exists(self, id: str | int) -> bool:
@@ -59,7 +69,12 @@ class AwardsResource(NsfAwardsResource[Award]):
         The route answers the same body as ``get()`` today, with the
         outcomes report carried in ``project_outcomes_report``.
         """
-        encoded_id = quote(str(id), safe="")
+        normalized = self._normalize_id(str(id))
+        if not normalized or normalized in {".", ".."}:
+            raise ConfigurationError(
+                f"{type(self).__name__}.project_outcomes requires a valid non-empty id."
+            )
+        encoded_id = quote(normalized, safe="")
         response = await self._client.request(
             "GET", f"v1/awards/{encoded_id}/projectoutcomes.json", params=params
         )

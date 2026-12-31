@@ -7,6 +7,7 @@ streams the bytes to the destination file.
 
 import hashlib
 from pathlib import Path
+from urllib.parse import quote
 
 from bibliofabric import BaseApiClient, attached_request, validate_model
 from bibliofabric.exceptions import APIError, ConfigurationError
@@ -27,9 +28,11 @@ class BitstreamsResource:
         checksum, metadata, and the ``content`` link.
 
         Raises:
+            ConfigurationError: ``uuid`` is empty or invalid.
             NotFoundError: The installation holds no bitstream with ``uuid``.
         """
-        response = await self._client.request("GET", f"core/bitstreams/{uuid}")
+        encoded = quote(_bitstream_uuid(uuid), safe="")
+        response = await self._client.request("GET", f"core/bitstreams/{encoded}")
         return validate_model(
             DspaceFile,
             self._client._parse_body(response),
@@ -64,8 +67,9 @@ class BitstreamsResource:
             file: DspaceFile | None = source
             url = self._content_url(source)
         else:
-            file = await self.get(source) if verify else None
-            url = f"core/bitstreams/{source}/content"
+            uuid = _bitstream_uuid(source)
+            file = await self.get(uuid) if verify else None
+            url = f"core/bitstreams/{quote(uuid, safe='')}/content"
         # identity: the file store gzips on the fly otherwise, and the stored
         # bytes are what the checksum comparison needs.
         path = await self._client.download(
@@ -77,7 +81,10 @@ class BitstreamsResource:
 
     def _content_url(self, file: DspaceFile) -> str:
         """Return the content route of ``file``: its link, else its UUID."""
-        return file.content_url or f"core/bitstreams/{file.uuid}/content"
+        if file.content_url:
+            return file.content_url
+        encoded = quote(_bitstream_uuid(file.uuid), safe="")
+        return f"core/bitstreams/{encoded}/content"
 
     def _check(self, path: Path, file: DspaceFile) -> None:
         """Compare the checksum of ``path`` with the one ``file`` declares."""
@@ -102,6 +109,18 @@ class BitstreamsResource:
                 f"{checksum.algorithm} {checksum.value}; the file has {digest}. "
                 "It was removed."
             )
+
+
+def _bitstream_uuid(uuid: str | None) -> str:
+    """Return a non-empty, stripped bitstream UUID or raise ConfigurationError."""
+    if uuid is None:
+        raise ConfigurationError("The bitstream carries no uuid.")
+    stripped = uuid.strip()
+    if not stripped:
+        raise ConfigurationError("The bitstream uuid must be a non-empty string.")
+    if stripped in {".", ".."}:
+        raise ConfigurationError(f"Invalid bitstream uuid: {stripped!r}.")
+    return stripped
 
 
 __all__ = ["BitstreamsResource"]

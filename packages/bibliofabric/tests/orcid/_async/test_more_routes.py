@@ -58,6 +58,7 @@ async def test_works_bulk_splits_at_100_codes(client, httpx_mock):
         len(request.url.path.rsplit("/", 1)[1].split(","))
         for request in httpx_mock.get_requests()
     ]
+    # Chunks run concurrently, so the request order is not fixed.
     assert sorted(sizes) == [1, 100, 100]
 
 

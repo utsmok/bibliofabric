@@ -1386,3 +1386,205 @@ async def test_iterate_stops_when_a_page_repeats_the_previous_page(
     warning = caplog.records[0].message
     assert "page 2" in warning
     assert "repeats the previous page" in warning
+
+
+async def test_iterate_cursor_clamps_default_page_size_to_limit(
+    httpx_mock, make_client
+):
+    large_cursor = QueryDialect(
+        page_size_param="rows",
+        max_page_size=1000,
+        default_page_size=25,
+        iterate_page_size=1000,
+        cursor_param="cursor",
+        cursor_start="*",
+    )
+    client = make_client()
+    works = CursorWidgets(client, dialect=large_cursor)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?rows=10&cursor=*",
+        json=_json_page(
+            [{"id": f"w{i}"} for i in range(10)], total=5000, next_cursor="c2"
+        ),
+    )
+    collected = await works.collect(limit=10)
+    assert [w.id for w in collected] == [f"w{i}" for i in range(10)]
+    assert len(httpx_mock.get_requests()) == 1
+
+    # Also clamps when iterate_page_size is None (falls back to default_page_size=25).
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=5&cursor=*",
+        json=_json_page(
+            [{"id": f"d{i}"} for i in range(5)], total=100, next_cursor="c2"
+        ),
+    )
+    collected_default = await CursorWidgets(client).collect(limit=5)
+    assert [w.id for w in collected_default] == [f"d{i}" for i in range(5)]
+
+
+async def test_iterate_pages_clamps_default_page_size_to_limit(httpx_mock, make_client):
+    large_page = QueryDialect(
+        page_size_param="pageSize",
+        max_page_size=500,
+        default_page_size=25,
+        iterate_page_size=500,
+        page_param="page",
+        page_start=1,
+    )
+    client = make_client()
+    works = PageWidgets(client, dialect=large_page)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=10&page=1",
+        json=_json_page([{"id": f"w{i}"} for i in range(10)], total=2000),
+    )
+    collected = await works.collect(limit=10)
+    assert [w.id for w in collected] == [f"w{i}" for i in range(10)]
+    assert len(httpx_mock.get_requests()) == 1
+
+    # Also clamps when iterate_page_size is None (falls back to default_page_size=25).
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=4&page=1",
+        json=_json_page([{"id": f"p{i}"} for i in range(4)], total=50),
+    )
+    collected_default = await PageWidgets(client).collect(limit=4)
+    assert [w.id for w in collected_default] == [f"p{i}" for i in range(4)]
+
+
+async def test_iterate_offset_clamps_default_page_size_to_limit(
+    httpx_mock, make_client
+):
+    large_offset = QueryDialect(
+        page_size_param="rows",
+        max_page_size=2500,
+        default_page_size=25,
+        iterate_page_size=2500,
+        page_param=None,
+        offset_param="offset",
+        page_start=1,
+    )
+    client = make_client()
+    works = OffsetWidgets(client, dialect=large_offset)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?rows=10&offset=0",
+        json=_json_page([{"id": f"w{i}"} for i in range(10)], total=5000),
+    )
+    collected = await works.collect(limit=10)
+    assert [w.id for w in collected] == [f"w{i}" for i in range(10)]
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_iterate_limit_above_iterate_page_size_keeps_constant_page_size(
+    httpx_mock, make_client
+):
+    capped_page = QueryDialect(
+        page_size_param="pageSize",
+        max_page_size=100,
+        default_page_size=25,
+        iterate_page_size=3,
+        page_param="page",
+        page_start=1,
+    )
+    client = make_client()
+    works = PageWidgets(client, dialect=capped_page)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=3&page=1",
+        json=_json_page([{"id": "w1"}, {"id": "w2"}, {"id": "w3"}], total=10),
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?pageSize=3&page=2",
+        json=_json_page([{"id": "w4"}, {"id": "w5"}, {"id": "w6"}], total=10),
+    )
+    collected = await works.collect(limit=5)
+    assert [w.id for w in collected] == ["w1", "w2", "w3", "w4", "w5"]
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_iterate_clamped_limit_respects_min_page_size(httpx_mock, make_client):
+    floored = QueryDialect(
+        page_size_param="s",
+        min_page_size=20,
+        max_page_size=100,
+        default_page_size=20,
+        iterate_page_size=100,
+        count_page_size=20,
+        page_param="p",
+        page_start=1,
+    )
+    client = make_client()
+    works = PageWidgets(client, dialect=floored)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?s=20&p=1",
+        json=_json_page([{"id": f"w{i}"} for i in range(20)], total=100),
+    )
+    collected = await works.collect(limit=5)
+    assert [w.id for w in collected] == [f"w{i}" for i in range(5)]
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_iterate_unpaged_dialect_with_limit_omits_page_size(
+    httpx_mock, make_client
+):
+    unpaged = QueryDialect(
+        page_size_param=None,
+        page_param=None,
+    )
+    client = make_client()
+    works = PageWidgets(client, dialect=unpaged)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works",
+        json=_json_page([{"id": f"w{i}"} for i in range(10)]),
+    )
+    collected = await works.collect(limit=3)
+    assert [w.id for w in collected] == ["w0", "w1", "w2"]
+    assert len(httpx_mock.get_requests()) == 1
+
+
+async def test_iterate_clamped_limit_with_on_error_skip_fetches_next_page(
+    httpx_mock, make_client
+):
+    large_cursor = QueryDialect(
+        page_size_param="rows",
+        max_page_size=1000,
+        default_page_size=25,
+        iterate_page_size=1000,
+        cursor_param="cursor",
+        cursor_start="*",
+    )
+    client = make_client()
+    works = CursorWidgets(client, dialect=large_cursor)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?rows=2&cursor=*",
+        json=_json_page([{"id": "w1"}, {"title": 123}], total=5, next_cursor="c2"),
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?rows=2&cursor=c2",
+        json=_json_page([{"id": "w2"}, {"id": "w3"}], total=5, next_cursor="c3"),
+    )
+    failures: list[ValidationError] = []
+    collected = await works.collect(limit=2, on_error="skip", failures=failures)
+    assert [w.id for w in collected] == ["w1", "w2"]
+    assert len(failures) == 1
+    assert failures[0].raw == {"title": 123}
+    assert len(httpx_mock.get_requests()) == 2
+
+
+async def test_iterate_explicit_page_size_not_clamped_to_limit(httpx_mock, make_client):
+    large_cursor = QueryDialect(
+        page_size_param="rows",
+        max_page_size=1000,
+        default_page_size=25,
+        iterate_page_size=1000,
+        cursor_param="cursor",
+        cursor_start="*",
+    )
+    client = make_client()
+    works = CursorWidgets(client, dialect=large_cursor)
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/works?rows=10&cursor=*",
+        json=_json_page(
+            [{"id": f"w{i}"} for i in range(10)], total=50, next_cursor="c2"
+        ),
+    )
+    collected = await works.collect(page_size=10, limit=3)
+    assert [w.id for w in collected] == ["w0", "w1", "w2"]
+    assert len(httpx_mock.get_requests()) == 1

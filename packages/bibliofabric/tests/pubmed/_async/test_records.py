@@ -49,10 +49,11 @@ async def test_by_ids_chunks_at_200(httpx_mock, client):
     records = await client.records.by_ids(ids)
 
     assert len(records) == 2
-    counts = sorted(
-        request.url.params["id"].count(",") for request in httpx_mock.get_requests()
+    comma_counts = sorted(
+        (request.url.params["id"].count(",") for request in httpx_mock.get_requests()),
+        reverse=True,
     )
-    assert counts == [49, 199]
+    assert comma_counts == [199, 49]
 
 
 async def test_by_ids_empty_input_makes_no_request(httpx_mock, client):
