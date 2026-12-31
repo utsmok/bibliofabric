@@ -22,11 +22,15 @@ Fixture provenance, each captured from the live Europe PMC route
   references with a DOI each.
 """
 
+import re
+from collections.abc import Iterator
 from pathlib import Path
+from typing import cast
 from xml.etree import ElementTree
 
 import pytest
 
+from bibliofabric import jats as jats_module
 from bibliofabric.exceptions import ValidationError
 from bibliofabric.jats import (
     JatsAff,
@@ -552,3 +556,128 @@ def test_collab_and_string_name_contributors():
     ]
     assert article.authors == [article.contributors[0]]
     assert isinstance(article.contributors[0], JatsContrib)
+
+
+def _uppercase_tags(xml: str) -> str:
+    """Return ``xml`` with every element tag name converted to mixed/upper case."""
+    return re.sub(
+        r"<(/?)([A-Za-z][A-Za-z0-9:_-]*)",
+        lambda match: f"<{match.group(1)}{match.group(2).upper()}",
+        xml,
+    )
+
+
+def test_mixed_case_tags_parse_identically():
+    baseline = parse_jats(WITH_ROR).model_dump()
+    mixed_case = _uppercase_tags(WITH_ROR)
+    assert parse_jats(mixed_case).model_dump() == baseline
+
+
+def test_namespaced_sub_article_front_stub_and_body_supplements_parse_identically():
+    xml = (
+        '<article xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en">'
+        "<front><article-meta>"
+        '<article-id pub-id-type="doi">10.1000/sub.1</article-id>'
+        '<aff id="aff1"><institution>Main University</institution></aff>'
+        '<trans-abstract xml:lang="fr"><p>Résumé.</p></trans-abstract>'
+        "<abstract><p>English abstract.</p></abstract>"
+        "<kwd-group><kwd>first</kwd><kwd>   </kwd><kwd>second</kwd></kwd-group>"
+        "</article-meta></front>"
+        "<body><p>Body prose.</p>"
+        '<supplementary-material id="S1" xlink:href="body_file.csv" mimetype="text" mime-subtype="csv">'
+        "<label>Table S1</label><p>Data inside body.</p></supplementary-material>"
+        "</body>"
+        "<sub-article><front-stub>"
+        '<aff id="aff2"><institution>Sub-article Institute</institution></aff>'
+        "<contrib-group><contrib>"
+        "<name><surname>Sub</surname><given-names>Author</given-names></name>"
+        '<xref ref-type="aff" rid="aff2">2</xref>'
+        "</contrib></contrib-group>"
+        "</front-stub></sub-article>"
+        "</article>"
+    )
+    namespaced = xml.replace(
+        "<article ", '<article xmlns="https://ncbi.nlm.nih.gov/pmc/jats" ', 1
+    )
+    article = parse_jats(xml)
+    assert article.has_body is True
+    assert [aff.id for aff in article.affiliations] == ["aff1", "aff2"]
+    assert [section.lang for section in article.abstract_sections] == ["fr", "en"]
+    assert article.keywords == ["first", "second"]
+    assert [supp.id for supp in article.supplements] == ["S1"]
+    assert article.supplements[0].href == "body_file.csv"
+    assert parse_jats(namespaced).model_dump() == article.model_dump()
+
+
+def test_flat_is_called_once_per_keyword_and_award_id(monkeypatch: pytest.MonkeyPatch):
+    xml = (
+        "<article><front><article-meta>"
+        "<kwd-group>"
+        "<kwd>alpha</kwd><kwd>   </kwd><kwd>beta</kwd>"
+        "</kwd-group>"
+        "<funding-group><award-group>"
+        "<funding-source>Test Funder</funding-source>"
+        "<award-id>A1</award-id><award-id>  </award-id><award-id>A2</award-id>"
+        "</award-group></funding-group>"
+        "</article-meta></front></article>"
+    )
+    original_flat = jats_module._flat
+    calls: dict[str, int] = {}
+
+    def counting_flat(element: ElementTree.Element) -> str:
+        tag = localname(element.tag)
+        calls[tag] = calls.get(tag, 0) + 1
+        return original_flat(element)
+
+    monkeypatch.setattr(jats_module, "_flat", counting_flat)
+    article = parse_jats(xml)
+
+    assert article.keywords == ["alpha", "beta"]
+    assert article.funding[0].award_ids == ["A1", "A2"]
+    assert calls["kwd"] == 3
+    assert calls["award-id"] == 3
+
+
+def test_parse_jats_traverses_root_tree_in_single_pass(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    original_fromstring = ElementTree.fromstring
+    original_named = jats_module._named
+    root_iter_calls = 0
+    named_on_root = 0
+
+    class _RootProxy:
+        def __init__(self, element: ElementTree.Element) -> None:
+            self._element = element
+            self.tag = element.tag
+
+        def get(self, key: str, default: str | None = None) -> str | None:
+            return self._element.get(key, default)
+
+        def __iter__(self) -> Iterator[ElementTree.Element]:
+            return iter(self._element)
+
+        def iter(self, tag: str | None = None) -> Iterator[ElementTree.Element]:
+            nonlocal root_iter_calls
+            root_iter_calls += 1
+            return self._element.iter(tag)
+
+    def wrapped_fromstring(text_input: str | bytes) -> ElementTree.Element:
+        return cast(ElementTree.Element, _RootProxy(original_fromstring(text_input)))
+
+    def spying_named(
+        element: ElementTree.Element, *names: str
+    ) -> list[ElementTree.Element]:
+        nonlocal named_on_root
+        if isinstance(element, _RootProxy) or localname(element.tag) == "article":
+            named_on_root += 1
+        return original_named(element, *names)
+
+    monkeypatch.setattr(jats_module.ElementTree, "fromstring", wrapped_fromstring)
+    monkeypatch.setattr(jats_module, "_named", spying_named)
+
+    article = parse_jats(load("fulltext_valid.xml"))
+
+    assert article.doi == "10.1371/journal.pone.0000308"
+    assert root_iter_calls == 1
+    assert named_on_root == 0
