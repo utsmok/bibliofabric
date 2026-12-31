@@ -23,6 +23,7 @@ OPENSTAX_DIALECT = QueryDialect(
     page_size_param="limit",
     max_page_size=200,
     default_page_size=50,
+    iterate_page_size=200,
     count_page_size=1,
     page_param=None,
     offset_param="offset",

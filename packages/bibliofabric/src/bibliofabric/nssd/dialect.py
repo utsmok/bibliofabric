@@ -27,6 +27,7 @@ NSSD_DIALECT = QueryDialect(
     page_start=1,
     page_size_param="pageSize",
     max_page_size=NSSD_MAX_PAGE_SIZE,
+    iterate_page_size=NSSD_MAX_PAGE_SIZE,
     query_param="search",
 )
 
