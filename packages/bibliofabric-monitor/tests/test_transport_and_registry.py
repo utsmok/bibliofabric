@@ -74,13 +74,26 @@ def test_registry_includes_the_reference_specs() -> None:
 
 def test_registry_excludes_the_uncredentialed_apis() -> None:
     excluded = excluded_apis()
-    assert set(excluded) == {"base", "core", "nasads", "openpolicyfinder"}
+    assert set(excluded) == {
+        "base",
+        "core",
+        "nasads",
+        "openpolicyfinder",
+        "wanfang",
+    }
+    assert excluded["base"] == "the BASE_API_KEY secret is not set"
     assert excluded["core"] == "the CORE_API_KEY secret is not set"
+    assert excluded["wanfang"] == "the WANFANG_API_KEY secret is not set"
 
 
 def test_discover_includes_credentialed_api_when_credential_present() -> None:
     assert "dblp" in discover(only=["dblp"], credentials={})
+    assert "base" not in discover(only=["base"], credentials={})
     assert "core" not in discover(only=["core"], credentials={})
+    assert "wanfang" not in discover(only=["wanfang"], credentials={})
+    assert "base" in discover(
+        only=["base"], credentials={"BASE_API_KEY": "test-base-key"}
+    )
     core_specs = discover(only=["core"], credentials={"CORE_API_KEY": "test-key"})
     assert "core" in core_specs
     assert "nasads" in discover(
@@ -89,6 +102,9 @@ def test_discover_includes_credentialed_api_when_credential_present() -> None:
     assert "openpolicyfinder" in discover(
         only=["openpolicyfinder"],
         credentials={"OPENPOLICYFINDER_API_KEY": "test-key"},
+    )
+    assert "wanfang" in discover(
+        only=["wanfang"], credentials={"WANFANG_API_KEY": "test-wanfang-key"}
     )
 
 
@@ -217,15 +233,16 @@ async def test_recording_client_skips_raw_body_unless_license_allows(
         assert (cc0_dir / f"{out_yes.response.sha256}.gz").is_file()
 
 
-def test_registry_discovers_all_50_specs_including_six_production_sources() -> None:
+def test_registry_discovers_all_65_specs_including_six_production_sources() -> None:
     all_credentials = {
         "BASE_API_KEY": "test-base",
         "CORE_API_KEY": "test-core",
         "NASADS_API_TOKEN": "test-nasads",
         "OPENPOLICYFINDER_API_KEY": "test-opf",
+        "WANFANG_API_KEY": "test-wanfang",
     }
     specs = discover(credentials=all_credentials)
-    assert len(specs) == 50
+    assert len(specs) == 65
     new_sources = {"dspace", "icite", "jct", "ols", "openapc", "pubtator"}
     assert new_sources <= set(specs)
     expected_probes = {probe.value for probe in Probe}
@@ -238,6 +255,40 @@ def test_registry_discovers_all_50_specs_including_six_production_sources() -> N
         for targeted in spec.targeted:
             assert targeted.api == name
             assert targeted.probe_id.startswith(f"{name}.")
+
+
+def test_every_bibliofabric_client_has_a_monitor_spec() -> None:
+    """CI coverage guard: every client defining _async/client.py has a monitor spec."""
+    repo_root = Path(__file__).resolve().parents[3]
+    clients_root = repo_root / "packages" / "bibliofabric" / "src" / "bibliofabric"
+    internal_packages = {"_async", "_sync", "export", "references"}
+    client_names = sorted(
+        entry.name
+        for entry in clients_root.iterdir()
+        if entry.is_dir()
+        and entry.name not in internal_packages
+        and (entry / "_async" / "client.py").is_file()
+    )
+    assert client_names, f"No client packages found under {clients_root}"
+
+    all_credentials = {
+        "BASE_API_KEY": "test-base",
+        "CORE_API_KEY": "test-core",
+        "NASADS_API_TOKEN": "test-nasads",
+        "OPENPOLICYFINDER_API_KEY": "test-opf",
+        "WANFANG_API_KEY": "test-wanfang",
+    }
+    specs = discover(credentials=all_credentials)
+    missing = sorted(set(client_names) - set(specs))
+    assert missing == [], (
+        f"Clients missing monitor specs under bibliofabric_monitor.specs: {missing}"
+    )
+    expected_probes = {probe.value for probe in Probe}
+    for name in client_names:
+        spec = specs[name]
+        assert spec.battery.api == name
+        assert len(spec.battery.cases) == 6
+        assert {case.probe.value for case in spec.battery.cases} == expected_probes
 
 
 def test_hkdir_clause_matches_dbh_filter_json_shape() -> None:

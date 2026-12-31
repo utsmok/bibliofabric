@@ -14,4 +14,5 @@ REQUIRED_CREDENTIALS: dict[str, list[str]] = {
     "core": ["CORE_API_KEY"],
     "nasads": ["NASADS_API_TOKEN"],
     "openpolicyfinder": ["OPENPOLICYFINDER_API_KEY"],
+    "wanfang": ["WANFANG_API_KEY"],
 }

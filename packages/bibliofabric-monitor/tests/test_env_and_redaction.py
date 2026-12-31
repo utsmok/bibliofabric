@@ -82,9 +82,11 @@ def test_excluded_apis_names_missing_credentials() -> None:
             "CORE_API_KEY": "y",
             "NASADS_API_TOKEN": "z",
             "OPENPOLICYFINDER_API_KEY": "w",
+            "WANFANG_API_KEY": "v",
         }
     )
     assert with_all == {}
     without = excluded_apis({})
-    assert set(without) == {"base", "core", "nasads", "openpolicyfinder"}
+    assert set(without) == {"base", "core", "nasads", "openpolicyfinder", "wanfang"}
     assert "BASE_API_KEY" in without["base"]
+    assert "WANFANG_API_KEY" in without["wanfang"]
