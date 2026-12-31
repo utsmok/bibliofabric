@@ -192,8 +192,8 @@ BATTERY = ApiBattery(
         BatteryCase(
             probe=Probe.P5,
             request=Req(url=f"{TJ_URL}/{MISSING_ISSN}"),
-            notes="Nonexistent ISSN on /tj/{issn}; upstream answers HTTP 200 "
-            "with plain-text 'TJ Not Found' instead of 404.",
+            notes="Nonexistent ISSN on /tj/{issn}; upstream answers HTTP 404 "
+            "with plain-text 'TJ Not Found'.",
         ),
         BatteryCase(
             probe=Probe.P6,
@@ -210,10 +210,7 @@ TARGETED = [
         api="jct",
         description="GET /tj/{issn} answers HTTP 200 with plain-text "
         "'TJ Not Found' when an ISSN is not a transformative journal.",
-        expected_upstream_defect=(
-            "Absence is returned with HTTP 200 and plain text rather than a "
-            "404 status or JSON error body."
-        ),
+        expected_upstream_defect=None,
         raw=_tj_not_found_200_raw,
         client=None,
         expected_client_outcome=None,

@@ -319,17 +319,27 @@ async def _pid_literal_client(context: ProbeContext) -> ClientObservation:
 
 
 def _facet_counts(response: RecordedResponse) -> dict[str, int]:
-    header = _header(response)
-    facets = header.get("facets")
+    try:
+        body = response.json()
+    except ValueError:
+        return {}
+    facets = body.get("facets") if isinstance(body, dict) else None
     counts: dict[str, int] = {}
-    if not isinstance(facets, list):
+    if not isinstance(facets, dict):
         return counts
-    for facet in facets:
-        if not isinstance(facet, dict):
+    for buckets in facets.values():
+        if not isinstance(buckets, dict):
             continue
-        for value in facet.get("values", []) or []:
-            if isinstance(value, dict) and "name" in value and "count" in value:
-                counts[str(value["name"])] = int(value["count"])
+        for name, count in buckets.items():
+            if isinstance(count, bool):
+                continue
+            if isinstance(count, int):
+                counts[str(name)] = count
+            elif isinstance(count, str):
+                try:
+                    counts[str(name)] = int(count)
+                except ValueError:
+                    continue
     return counts
 
 
@@ -508,7 +518,8 @@ async def _funder_filter_raw(context: ProbeContext) -> Observation:
         )
     reproduced = message is None and count == 0
     return Observation(
-        reproduced=reproduced, details={"status": status, "message": message}
+        reproduced=reproduced,
+        details={"status": status, "message": message, "count": count},
     )
 
 
@@ -518,7 +529,9 @@ async def _funder_filter_client(context: ProbeContext) -> ClientObservation:
             query="quantum", params={"filter": "projects.funder:EC"}, page_size=1
         )
     return ClientObservation(
-        count=page.total, note="search(params={'filter': 'projects.funder:EC'})"
+        count=page.total,
+        returned_silent=page.total == 0,
+        note="search(params={'filter': 'projects.funder:EC'})",
     )
 
 

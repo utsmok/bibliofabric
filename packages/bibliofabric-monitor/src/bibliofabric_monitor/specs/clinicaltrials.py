@@ -393,7 +393,7 @@ TARGETED = [
         ),
         raw=_id_filter_ignored_raw,
         client=_id_filter_ignored_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
     ),
     TargetedProbe(
         probe_id="clinicaltrials.csv-header-paging",

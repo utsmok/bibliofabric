@@ -135,7 +135,7 @@ async def _file_id_nesting_raw(context: ProbeContext) -> Observation:
     """Bare probe of the nested file id of dataverse-12."""
     found = await context.client.send(
         "dataverse.file-id-nesting.find",
-        Req(url=SEARCH, params={"q": QUERY, "type": "file", "per_page": "1"}),
+        Req(url=SEARCH, params={"q": QUERY, "type": "file", "per_page": "10"}),
     )
     if found.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
@@ -143,8 +143,16 @@ async def _file_id_nesting_raw(context: ProbeContext) -> Observation:
         return Observation(
             reproduced=None, details={"status_find": found.response.status_code}
         )
-    items = _data(found.response).get("items", [])
-    file_id = items[0].get("file_id") if items and isinstance(items[0], dict) else None
+    items = [
+        item
+        for item in _data(found.response).get("items", [])
+        if isinstance(item, dict) and item.get("file_id") is not None
+    ]
+    chosen = next(
+        (item for item in items if not item.get("restricted")),
+        items[0] if items else None,
+    )
+    file_id = chosen.get("file_id") if chosen is not None else None
     if file_id is None:
         return Observation(
             reproduced=None, details={"problem": "no file_id in search results"}
@@ -181,11 +189,27 @@ async def _file_id_nesting_raw(context: ProbeContext) -> Observation:
 async def _file_id_nesting_client(context: ProbeContext) -> ClientObservation:
     """The client reads the id from the nested dataFile object."""
     async with _client(context.credentials) as client:
-        record = await client.files.get("4212965")
+        page = await client.search.search(query=QUERY, type="file", page_size=10)
+        file_id = next(
+            (
+                item.file_id
+                for item in page.results
+                if item.file_id is not None and item.restricted is not True
+            ),
+            next(
+                (item.file_id for item in page.results if item.file_id is not None),
+                None,
+            ),
+        )
+        if file_id is None:
+            return ClientObservation(
+                count=0, note="search(type='file') returned no file_id"
+            )
+        record = await client.files.get(file_id)
     return ClientObservation(
         count=1,
         ids=[str(record.file_id)],
-        note="files.get(known); id read from dataFile",
+        note=f"files.get({file_id}); id read from dataFile",
     )
 
 

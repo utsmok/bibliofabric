@@ -563,8 +563,7 @@ TARGETED = [
         "numberOfRecords 0 without an error; live on 2026-12-06 the route "
         "answers a real SRU diagnostics element instead, which the coders "
         "flagged for conversion to a protocol-native item.",
-        expected_upstream_defect="numberOfRecords 0 with no SRU diagnostics "
-        "for an unknown index.",
+        expected_upstream_defect=None,
         raw=_unknown_index_raw,
         client=_unknown_index_client,
         expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
@@ -588,8 +587,7 @@ TARGETED = [
         item_ids=["viaf-08"],
         description="A quoted CQL phrase and the unquoted spelling of the "
         "same name reach different match sets with no signal.",
-        expected_upstream_defect="Quoted and unquoted spellings silently "
-        "answer different record sets.",
+        expected_upstream_defect=None,
         raw=_quoted_vs_bare_raw,
         client=None,
     ),
@@ -600,8 +598,7 @@ TARGETED = [
         description="AutoSuggest prefix-matches the leading words of a "
         "display form: 'Austen, Jane' matched the record live on "
         "2026-12-06, so the documented zero-hit claim did not reproduce.",
-        expected_upstream_defect="Inverted name forms answer zero hits "
-        "while the leading-word form matches.",
+        expected_upstream_defect=None,
         raw=_autosuggest_prefix_raw,
         client=None,
     ),

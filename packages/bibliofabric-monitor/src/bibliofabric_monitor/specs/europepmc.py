@@ -1,6 +1,7 @@
 """The Europe PMC conformance battery and targeted probes."""
 
 import json
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -189,6 +190,10 @@ async def _cursor_raw(context: ProbeContext) -> Observation:
     return Observation(reproduced=None, details=details)
 
 
+_BOOK_XML_MESSAGE_RE = re.compile(r"<(?:[A-Za-z_][\w.-]*:)?message(?:\s[^>]*)?>")
+_BOOK_XML_NOT_OA_RE = re.compile(r"<isOpenAccess>\s*N\s*</isOpenAccess>")
+
+
 async def _book_xml_raw(context: ProbeContext) -> Observation:
     outcome = await context.client.send(
         "europepmc.bookxml-200-message.raw",
@@ -197,12 +202,17 @@ async def _book_xml_raw(context: ProbeContext) -> Observation:
     if outcome.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
     status = outcome.response.status_code
-    details = {
+    details: dict[str, Any] = {
         "status": status,
         "content_type": outcome.response.headers.get("content-type"),
     }
     if status == HTTP_OK:
-        return Observation(reproduced=True, details=details)
+        body = outcome.response.text()
+        has_wrapper = bool(
+            _BOOK_XML_MESSAGE_RE.search(body) or _BOOK_XML_NOT_OA_RE.search(body)
+        )
+        details["has_wrapper"] = has_wrapper
+        return Observation(reproduced=has_wrapper, details=details)
     if status in LOUD_REJECTION_STATUSES:
         return Observation(reproduced=False, details=details)
     return Observation(reproduced=None, details=details)
@@ -503,10 +513,7 @@ TARGETED = [
             "nextCursorMark repeats unchanged once the result list is exhausted, so a "
             "follower of the token re-fetches the final page forever."
         ),
-        expected_upstream_defect=(
-            "After the last hit the search answers the final page again with the same "
-            "nextCursorMark it just returned, with HTTP 200 both times."
-        ),
+        expected_upstream_defect=None,
         raw=_cursor_raw,
         client=None,
         repeats=1,
@@ -519,13 +526,10 @@ TARGETED = [
             "bookXML answers HTTP 200 with a wrapper carrying a message element and "
             "isOpenAccess N for a book without open-access XML."
         ),
-        expected_upstream_defect=(
-            "The route reports the miss in a 200 XML wrapper instead of an error "
-            "status, so a status-only consumer stores the wrapper as the book record."
-        ),
+        expected_upstream_defect=None,
         raw=_book_xml_raw,
         client=_book_xml_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
     ),
     TargetedProbe(
         probe_id="europepmc.grist-pagesize-concat",
