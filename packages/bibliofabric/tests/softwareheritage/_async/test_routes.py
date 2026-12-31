@@ -205,11 +205,14 @@ async def test_object_routes_percent_encode_traversal_and_query_injection(settin
             await swh.directories.entries(payload)
         with pytest.raises(NotFoundError):
             await swh.releases.get(payload)
+        with pytest.raises(NotFoundError):
+            await swh.saves.get(payload)
 
     assert [req.url.raw_path for req in captured] == [
         b"/api/1/revision/..%2Fstat%2Fcounters%2F%3Ftest%3D1%23/",
         b"/api/1/directory/..%2Fstat%2Fcounters%2F%3Ftest%3D1%23/",
         b"/api/1/release/..%2Fstat%2Fcounters%2F%3Ftest%3D1%23/",
+        b"/api/1/origin/save/..%2Fstat%2Fcounters%2F%3Ftest%3D1%23/",
     ]
     assert all(req.url.query == b"" for req in captured)
 
@@ -224,3 +227,5 @@ async def test_object_routes_reject_empty_and_dot_segment_ids(client):
             await client.releases.get(bad_id)
         with pytest.raises(ConfigurationError):
             await client.snapshots.get(bad_id)
+        with pytest.raises(ConfigurationError):
+            await client.saves.get(bad_id)
