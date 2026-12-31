@@ -160,8 +160,8 @@ async def test_openaire_graph_facet_mismatch_reports_not_reproduced_when_counts_
             return httpx.Response(
                 200,
                 json={
-                    "header": {"numFound": 100, "pageSize": 1},
-                    "facets": {"type": {"publication": 95, "dataset": 5}},
+                    "header": {"numFound": 2127559, "pageSize": 1},
+                    "facets": {"type": {"publication": 1551810, "dataset": 575749}},
                     "results": [],
                 },
             )
