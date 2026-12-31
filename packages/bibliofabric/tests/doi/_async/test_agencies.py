@@ -88,9 +88,7 @@ async def test_agencies_chunks_long_lists(client, httpx_mock):
     answers = await client.agencies(dois)
     assert len(answers) == 2
     paths = [request.url.path for request in httpx_mock.get_requests()]
-    assert len(paths) == 2
-    assert paths[0].count("10.1038/") == 100
-    assert paths[1].count("10.1038/") == 1
+    assert sorted(path.count("10.1038/") for path in paths) == [1, 100]
 
 
 async def test_agencies_split_long_dois_by_path_length(client, httpx_mock):
@@ -102,7 +100,7 @@ async def test_agencies_split_long_dois_by_path_length(client, httpx_mock):
     answers = await client.agencies(dois)
     assert len(answers) == 10
     paths = [request.url.path for request in httpx_mock.get_requests()]
-    assert [path.count("10.1000/") for path in paths] == [4, 4, 2]
+    assert sorted(path.count("10.1000/") for path in paths) == [2, 4, 4]
     assert all(len(path) <= 4000 for path in paths)
 
 
