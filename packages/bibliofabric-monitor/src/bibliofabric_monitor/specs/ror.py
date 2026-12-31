@@ -285,7 +285,7 @@ async def _page_cap_raw(context: ProbeContext) -> Observation:
 
 async def _page_cap_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
-        page = await client.organizations.search(page=501, page_size=20)
+        page = await client.organizations.search(page=501)
     return await _page_observation("organizations.search(page=501)", page)
 
 
@@ -539,7 +539,7 @@ TARGETED = [
         ),
         raw=_errors_envelope_raw,
         client=_errors_envelope_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+        expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
     ),
     TargetedProbe(
         probe_id="ror.page-cap",
@@ -555,7 +555,7 @@ TARGETED = [
         ),
         raw=_page_cap_raw,
         client=_page_cap_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+        expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
     ),
     TargetedProbe(
         probe_id="ror.paged-repeat",
@@ -629,7 +629,7 @@ TARGETED = [
         ),
         raw=_parser_colon_raw,
         client=_parser_colon_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+        expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
     ),
     TargetedProbe(
         probe_id="ror.pipe-filter",

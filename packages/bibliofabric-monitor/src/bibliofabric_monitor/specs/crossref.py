@@ -218,7 +218,7 @@ async def _funders_location_raw(context: ProbeContext) -> Observation:
             params={
                 **_auth_params(context.credentials),
                 "query": FUNDER_QUERY,
-                "location": FUNDER_QUERY,
+                "filter": f"location:{FUNDER_QUERY}",
                 "rows": "1",
             },
         ),
@@ -242,7 +242,11 @@ async def _funders_location_client(context: ProbeContext) -> ClientObservation:
     filters = FunderFilters(location=FUNDER_QUERY)
     async with _client(context.credentials) as client:
         page = await client.funders.search(filters, query=FUNDER_QUERY, page_size=1)
-    return ClientObservation(count=page.total, note="funders.search(location=...)")
+    return ClientObservation(
+        count=page.total,
+        returned_silent=page.total == 0,
+        note="funders.search(location=...)",
+    )
 
 
 async def _licenses_query_raw(context: ProbeContext) -> Observation:
@@ -430,13 +434,12 @@ TARGETED = [
             "including Netherlands, while plain queries match."
         ),
         expected_upstream_defect=(
-            "/funders?query=Netherlands&location=Netherlands answers total-results 0 "
-            "with HTTP 200; at T0 it answers 400 unknown-parameter, so the coded "
-            "silent loss no longer reproduces."
+            "/funders?query=Netherlands&filter=location:Netherlands answers "
+            "total-results 0 with HTTP 200."
         ),
         raw=_funders_location_raw,
         client=_funders_location_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
     ),
     TargetedProbe(
         probe_id="crossref.licenses-query-zero",
@@ -446,10 +449,7 @@ TARGETED = [
             "The /licenses route ignores query and reports a total of 0 for every "
             "query, while the plain list serves about 30,000 entries."
         ),
-        expected_upstream_defect=(
-            "/licenses?query=creative commons answers total-results 0; at T0 the "
-            "query answers 473, so the coded zero no longer reproduces."
-        ),
+        expected_upstream_defect=None,
         raw=_licenses_query_raw,
         client=_licenses_query_client,
         expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,

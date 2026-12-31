@@ -29,7 +29,11 @@ from bibliofabric.config import resolve_settings
 from bibliofabric.exceptions import AuthError, ConfigurationError
 
 from ..config import AuthScheme, OpenAlexSettings
-from ..dialect import AUTOCOMPLETE_ENTITY_TYPES, OPENALEX_API_BASE_URL
+from ..dialect import (
+    AUTOCOMPLETE_ENTITY_TYPES,
+    OPENALEX_API_BASE_URL,
+    OPENALEX_CONTENT_BASE_URL,
+)
 from ..models import AutocompleteResult, RateLimitStatus, TextAboutness
 from ..unwrapper import OpenAlexUnwrapper
 from .authors import AuthorsSyncResource
@@ -120,6 +124,7 @@ class OpenAlexSyncClient(BaseApiSyncClient):
             settings=resolved_settings,
             unwrapper=OpenAlexUnwrapper(),
             auth=auth,
+            auth_origins=(OPENALEX_CONTENT_BASE_URL,),
             http_client=http_client,
             cache=cache,
         )

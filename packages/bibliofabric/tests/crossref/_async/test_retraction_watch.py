@@ -6,6 +6,7 @@ from bibliofabric import ValidationError
 from bibliofabric.crossref import (
     RETRACTION_WATCH_CSV_URL,
     RETRACTION_WATCH_LABS_URL,
+    CrossrefClient,
     RetractionWatchCsvReader,
     group_retractions_by_doi,
     iter_retraction_watch_rows,
@@ -270,35 +271,54 @@ async def test_incremental_reader_reports_records_as_they_complete():
 
 
 async def test_resource_streams_rows_through_the_client(httpx_mock, client):
-    # The client's mailto credential rides along as a query parameter,
-    # even on the file host.
-    url = f"{RETRACTION_WATCH_CSV_URL}?mailto=tester%40example.org"
-    httpx_mock.add_response(url=url, content=sample_csv().encode())
+    # Cross-origin requests omit the client's mailto auth query parameter.
+    httpx_mock.add_response(url=RETRACTION_WATCH_CSV_URL, content=sample_csv().encode())
     records = [record async for record in client.retraction_watch.iter_rows()]
-    assert str(httpx_mock.get_requests()[0].url) == url
+    request = httpx_mock.get_requests()[0]
+    assert str(request.url) == RETRACTION_WATCH_CSV_URL
+    assert "mailto" not in request.url.params
     assert len(records) == 12
     assert records[0].record_id == "75991"
     assert records[-1].record_id == "537"
 
 
 async def test_resource_downloads_to_a_path_for_reuse(httpx_mock, client, tmp_path):
-    url = f"{RETRACTION_WATCH_CSV_URL}?mailto=tester%40example.org"
-    httpx_mock.add_response(url=url, content=sample_csv().encode())
+    httpx_mock.add_response(url=RETRACTION_WATCH_CSV_URL, content=sample_csv().encode())
     dest = tmp_path / "data" / "retraction_watch.csv"
     landed = await client.retraction_watch.download(dest)
     assert landed == dest
+    assert "mailto" not in httpx_mock.get_requests()[0].url.params
     assert dest.read_text(encoding="utf-8") == sample_csv()
     assert len(list(parse_retraction_watch(dest))) == 12
 
 
 async def test_resource_accepts_an_alternate_url(httpx_mock, client):
-    url = f"{RETRACTION_WATCH_LABS_URL}?mailto=tester%40example.org"
-    httpx_mock.add_response(url=url, content=sample_csv().encode())
+    httpx_mock.add_response(
+        url=RETRACTION_WATCH_LABS_URL, content=sample_csv().encode()
+    )
     records = [
         record
         async for record in client.retraction_watch.iter_rows(
             url=RETRACTION_WATCH_LABS_URL
         )
     ]
-    assert str(httpx_mock.get_requests()[0].url) == url
+    assert str(httpx_mock.get_requests()[0].url) == RETRACTION_WATCH_LABS_URL
     assert len(records) == 12
+
+
+async def test_plus_token_is_not_sent_to_retraction_watch_host(
+    httpx_mock, settings, tmp_path
+):
+    httpx_mock.add_response(
+        url=RETRACTION_WATCH_CSV_URL,
+        content=sample_csv().encode(),
+        is_reusable=True,
+    )
+    async with CrossrefClient(settings=settings, plus_token="TEST-MARKER-TOKEN") as c:
+        records = [record async for record in c.retraction_watch.iter_rows()]
+        assert len(records) == 12
+        await c.retraction_watch.download(tmp_path / "rw.csv")
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 2
+    for req in requests:
+        assert "crossref-api-key" not in req.headers

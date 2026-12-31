@@ -340,9 +340,8 @@ TARGETED = [
             "The published field mixes DOI values with sentinel strings that a "
             "consumer stores as a DOI."
         ),
-        # Live check: the client's Preprint model raised ValidationError while
-        # parsing the details page, so the observed client outcome is a raise.
-        expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+        # Preprint.published_doi maps sentinel values (NA, n/a, empty) to None.
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
         raw=_published_sentinels_raw,
         client=_published_sentinels_client,
     ),

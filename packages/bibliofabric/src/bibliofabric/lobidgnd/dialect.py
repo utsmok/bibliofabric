@@ -32,6 +32,7 @@ LOBIDGND_DIALECT = QueryDialect(
     page_size_param="size",
     max_page_size=1000,
     default_page_size=100,
+    iterate_page_size=1000,
     page_param=None,
     page_start=0,
     offset_param="from",

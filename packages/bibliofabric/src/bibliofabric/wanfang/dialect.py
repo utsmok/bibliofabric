@@ -65,6 +65,7 @@ WANFANG_DIALECT = QueryDialect(
     offset_param="start",
     page_size_param="rows",
     max_page_size=WANFANG_MAX_PAGE_SIZE,
+    iterate_page_size=50,
     window_cap=WANFANG_MAX_WINDOW,
     query_param="query",
     sort_param="sort",
