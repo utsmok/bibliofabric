@@ -35,7 +35,7 @@ from bibliofabric_monitor.transport import RecordedResponse
 API_URL = f"{INTERNET_ARCHIVE_SCHOLAR_BASE_URL}/{API_PATH}"
 RELEASE_URL = f"{API_URL}/release"
 RELEASE_LOOKUP_URL = f"{RELEASE_URL}/lookup"
-RELEASE_FULLTEXT_URL = f"{RELEASE_URL}/fulltext"
+RELEASE_FULLTEXT_URL = f"{RELEASE_URL}/lookup/fulltext"
 HEALTH_URL = f"{API_URL}/health"
 
 #: Known PLOS ONE DOI indexed in fatcat.
@@ -120,7 +120,7 @@ async def _p5_client(context: ProbeContext) -> ClientObservation:
 
 
 async def _fulltext_redirect_raw(context: ProbeContext) -> Observation:
-    """Verify /release/fulltext answers HTTP 302 with a Wayback Location."""
+    """Verify /release/lookup/fulltext answers HTTP 302 with a Wayback Location."""
     outcome = await context.client.send(
         "internetarchivescholar.fulltext-redirect.raw",
         Req(
@@ -247,11 +247,11 @@ TARGETED = [
     TargetedProbe(
         probe_id="internetarchivescholar.fulltext-redirect",
         api="internetarchivescholar",
-        description="/release/fulltext answers HTTP 302 with a Wayback Machine Location "
-        "header rather than a JSON payload.",
+        description="/release/lookup/fulltext answers HTTP 302 with a Wayback Machine "
+        "Location header rather than a JSON payload.",
         expected_upstream_defect=(
-            "Callers expecting JSON from /release/fulltext receive a 302 redirect "
-            "to web.archive.org."
+            "Callers expecting JSON from /release/lookup/fulltext receive a 302 "
+            "redirect to web.archive.org."
         ),
         raw=_fulltext_redirect_raw,
         client=_fulltext_redirect_client,

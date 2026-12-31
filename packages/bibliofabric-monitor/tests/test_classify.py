@@ -12,6 +12,8 @@ from bibliofabric_monitor.classify import (
     detect_quota_headers,
 )
 from bibliofabric_monitor.spec import ClientOutcome, ErrorConvention, Probe
+from bibliofabric_monitor.specs.internetarchivescholar import BATTERY as IAS_BATTERY
+from bibliofabric_monitor.transport import RecordedResponse
 
 
 def record(probe: Probe, **kwargs: Any) -> RawRecord:
@@ -408,3 +410,43 @@ def test_client_returned_honors_explicit_client_silent_override() -> None:
         client_returned(raw, classification, 0, client_silent=False)
         is ClientOutcome.CLIENT_RETURNED_CORRECT
     )
+
+
+def test_internetarchivescholar_rate_limit_page_is_inconclusive() -> None:
+    """The Archive-It HTML rate-limit page is not an API answer.
+
+    The page carries no challenge marker, so the battery's extractors
+    yield no count and the probes stay inconclusive on a datacenter
+    anti-bot night instead of reporting a defect.
+    """
+    response = RecordedResponse(
+        status_code=200,
+        headers={"content-type": "text/html; charset=utf-8"},
+        body=b"<html><body>Rate limit reached</body></html>",
+        elapsed_ms=5,
+        sha256="0" * 64,
+        method="GET",
+        url="https://scholar.archive.org/api/fatcat/v2/release/lookup",
+        excerpt=None,
+    )
+    for case in IAS_BATTERY.cases:
+        if case.probe is Probe.P6:
+            continue  # descriptive only; it reads headers, not the body
+        result = classify_raw(
+            record(
+                case.probe,
+                error_convention=IAS_BATTERY.error_convention,
+                status_code=response.status_code,
+                content_type=response.headers["content-type"],
+                body_head=response.head()[:500],
+                body_error=IAS_BATTERY.native_error(response),
+                count=IAS_BATTERY.count(response),
+                ids=IAS_BATTERY.ids(response),
+                returned_count=0,
+                requested_size=case.requested_size,
+                documented_max=case.documented_max,
+                window=case.window,
+                expected_status=case.expected_status,
+            )
+        )
+        assert result.outcome is RawOutcome.INCONCLUSIVE, case.probe
