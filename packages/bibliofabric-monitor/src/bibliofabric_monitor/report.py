@@ -1135,10 +1135,14 @@ def _api_page(
             " crash for this API is missing from the run.",
             "",
         ]
+    quirks_page = (
+        f"[upstream quirks](../../{api}/upstream-quirks.md) and the "
+        if (docs_dir / api / "upstream-quirks.md").is_file()
+        else ""
+    )
     lines += [
-        f"This API's contract is documented on the"
-        f" [upstream quirks](../../{api}/upstream-quirks.md) and the"
-        f" [client pages](../../{api}/index.md).",
+        f"This API's contract is documented on the {quirks_page}"
+        f"[client pages](../../{api}/index.md).",
         "",
     ]
 

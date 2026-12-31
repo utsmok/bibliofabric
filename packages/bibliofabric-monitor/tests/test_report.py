@@ -570,6 +570,16 @@ def test_empty_evidence_says_so(tmp_path: Path) -> None:
     assert "No bare request was recorded for this probe" in page
 
 
+def test_api_page_links_no_missing_quirks_page(tmp_path: Path) -> None:
+    """A strict docs build fails on a link to a page that does not exist."""
+    store = _seed_store(tmp_path, raw_pool_body=False)
+    out = tmp_path / "docs" / "monitor"
+    build_report(store / "runs", out)
+    page = (out / "api" / "openalex.md").read_text(encoding="utf-8")
+    assert "upstream-quirks.md" not in page
+    assert "documented on the [client pages](../../openalex/index.md)." in page
+
+
 def test_quirk_anchor_and_body_link(tmp_path: Path) -> None:
     store = _seed_store(tmp_path, raw_pool_body=True)
     docs = tmp_path / "docs"
