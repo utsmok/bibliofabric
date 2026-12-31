@@ -81,6 +81,7 @@ class PangaeaSyncClient(BaseApiSyncClient):
             base_url=resolved.base_url,
             settings=resolved,
             auth=auth,
+            auth_origins=("https://download.pangaea.de",),
             http_client=http_client,
             cache=cache,
         )

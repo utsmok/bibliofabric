@@ -115,9 +115,17 @@ def _without_wire_headers(
     )
 
 
+#: Default ports omitted by normalized origins.
+_DEFAULT_PORTS: dict[str, int] = {"http": 80, "https": 443}
+
+
 def _origin(url: httpx.URL) -> tuple[str, str, int | None]:
-    """Return the scheme, host, and port that make an origin."""
-    return (url.scheme, url.host, url.port)
+    """Return the normalized scheme, host, and port that make an origin."""
+    scheme = url.scheme.lower()
+    port = url.port
+    if port is not None and port == _DEFAULT_PORTS.get(scheme):
+        port = None
+    return (scheme, url.host.lower(), port)
 
 
 def _same_origin(url: httpx.URL, other: httpx.URL) -> bool:
@@ -374,12 +382,22 @@ class BaseApiSyncClient:
         settings: BaseApiSettings,
         unwrapper: ResponseUnwrapper | None = None,
         auth: AuthStrategy | None = None,
+        auth_origins: Collection[str] | None = None,
         http_client: httpx.Client | None = None,
         cache: ResponseCache | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._settings = settings
         self._auth: AuthStrategy = auth if auth is not None else NoAuth()
+        base_origin = _origin(httpx.URL(self._base_url))
+        extra_origins = (
+            (_origin(httpx.URL(origin)) for origin in auth_origins)
+            if auth_origins is not None
+            else ()
+        )
+        self._auth_origins: frozenset[tuple[str, str, int | None]] = frozenset(
+            (base_origin, *extra_origins)
+        )
         self._unwrapper = unwrapper if unwrapper is not None else NullUnwrapper()
         rate_limits: dict[str, float | None] = {
             "default": settings.max_requests_per_second
@@ -488,6 +506,10 @@ class BaseApiSyncClient:
 
     def _sanitize_headers(self, headers: Mapping[str, str]) -> dict[str, str]:
         return sanitize_headers(headers, extra_headers=self._redacted_headers)
+
+    def _should_authenticate(self, url: httpx.URL) -> bool:
+        """Whether ``self._auth`` applies to ``url`` (base origin or allowlisted origins)."""
+        return _origin(url) in self._auth_origins
 
     def _invalidate_auth_token(self, request: httpx.Request) -> bool:
         """Ask the auth strategy to drop its cached token; ``True`` when it can.
@@ -960,13 +982,14 @@ class BaseApiSyncClient:
     ) -> Generator[tuple[httpx.Response, bool]]:
         """Authenticate, pace, send one attempt, and map the result.
 
-        Shared by :meth:`request` and :meth:`stream`: it clones and
-        authenticates ``template``, logs the sanitized send, applies the
-        limiter and then, for a ``shared_pacing`` client, the gate of the
-        request's origin, follows redirects (``streaming`` picks the streamed
-        send), maps the httpx exception families to typed errors, logs the
-        response, and invokes :meth:`_on_response`. A 401 whose token can be
-        invalidated yields ``(response, True)`` so the caller retries once
+        Shared by :meth:`request` and :meth:`stream`: it clones ``template``,
+        authenticates it when the request targets the client's base origin
+        (or an explicitly allowlisted auth origin), logs the sanitized send,
+        applies the limiter and then, for a ``shared_pacing`` client, the gate
+        of the request's origin, follows redirects (``streaming`` picks the
+        streamed send), maps the httpx exception families to typed errors, logs
+        the response, and invokes :meth:`_on_response`. A 401 whose token can
+        be invalidated yields ``(response, True)`` so the caller retries once
         with a fresh token; an error status raises the mapped
         :class:`BibliofabricError`; otherwise it yields ``(response,
         False)``. For ``streaming=True`` the response stays open while the
@@ -976,7 +999,9 @@ class BaseApiSyncClient:
             httpx.USE_CLIENT_DEFAULT if follow_redirects is None else follow_redirects
         )
         request = self._clone_request(template)
-        self._auth.authenticate(request)
+        authenticated = self._should_authenticate(request.url)
+        if authenticated:
+            self._auth.authenticate(request)
         logger.debug(
             "Sending request: %s %s",
             request.method,
@@ -994,13 +1019,19 @@ class BaseApiSyncClient:
                     request, template, follow, timeout
                 ) as response:
                     for item in self._map_attempt(
-                        request, response, streaming=True, refresh_auth=refresh_auth
+                        request,
+                        response,
+                        streaming=True,
+                        refresh_auth=refresh_auth and authenticated,
                     ):
                         yield item
             else:
                 response = self._send_following(request, template, follow)
                 for item in self._map_attempt(
-                    request, response, streaming=False, refresh_auth=refresh_auth
+                    request,
+                    response,
+                    streaming=False,
+                    refresh_auth=refresh_auth and authenticated,
                 ):
                     yield item
         except _ListenerFailure as failure:
