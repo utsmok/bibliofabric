@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from bibliofabric import APIError, ConfigurationError, NotFoundError
-from bibliofabric.dspace import DspaceFile
+from bibliofabric.dspace import DspaceClient, DspaceFile
 
 from ..conftest import API, CDN_ASSET, load_json
 
@@ -135,3 +135,41 @@ async def test_download_of_a_missing_bitstream_raises_not_found(
     with pytest.raises(NotFoundError):
         await client.bitstreams.download("x", tmp_path / "x.pdf")
     assert list(tmp_path.iterdir()) == []
+
+
+async def test_bitstreams_percent_encode_traversal_and_query_injection(
+    settings, tmp_path
+):
+    captured: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        return httpx.Response(404)
+
+    payload = "../collections?test=1#"
+    async with (
+        httpx.AsyncClient(transport=httpx.MockTransport(handler)) as hc,
+        DspaceClient(settings=settings, http_client=hc) as dspace,
+    ):
+        with pytest.raises(NotFoundError):
+            await dspace.bitstreams.get(payload)
+        with pytest.raises(NotFoundError):
+            await dspace.bitstreams.download(payload, tmp_path / "out.bin")
+
+    assert [req.url.raw_path for req in captured] == [
+        b"/server/api/core/bitstreams/..%2Fcollections%3Ftest%3D1%23",
+        b"/server/api/core/bitstreams/..%2Fcollections%3Ftest%3D1%23/content",
+    ]
+    assert all(req.url.query == b"" for req in captured)
+
+
+async def test_bitstreams_reject_empty_dot_segment_and_missing_uuids(client, tmp_path):
+    for bad_uuid in ("", "   ", ".", ".."):
+        with pytest.raises(ConfigurationError):
+            await client.bitstreams.get(bad_uuid)
+        with pytest.raises(ConfigurationError):
+            await client.bitstreams.download(bad_uuid, tmp_path / "out.bin")
+    with pytest.raises(ConfigurationError, match="carries no uuid"):
+        await client.bitstreams.download(
+            DspaceFile.model_validate({}), tmp_path / "out.bin"
+        )

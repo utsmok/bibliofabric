@@ -97,13 +97,14 @@ async def test_iterate_pages_until_total(client, httpx_mock):
     records = [record async for record in client.journals.iterate(query="*")]
     assert [record.id for record in records] == ["a", "b", "c"]
     assert [r.url.params["page"] for r in httpx_mock.get_requests()] == ["1", "2"]
+    assert [r.url.params["pageSize"] for r in httpx_mock.get_requests()] == ["50", "50"]
 
 
 async def test_iterate_limit_and_page_size(client, httpx_mock):
     httpx_mock.add_response(json=envelope([journal("a")], total=500))
     records = [record async for record in client.journals.iterate(query="*", limit=1)]
     assert len(records) == 1
-    assert last_params(httpx_mock) == {"page": "1", "pageSize": "50"}
+    assert last_params(httpx_mock) == {"page": "1", "pageSize": "1"}
 
 
 async def test_get_journal_by_issn(client, httpx_mock):
