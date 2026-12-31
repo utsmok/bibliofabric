@@ -22,6 +22,7 @@ Fixture provenance, each captured from the live Europe PMC route
   references with a DOI each.
 """
 
+import re
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -552,3 +553,54 @@ def test_collab_and_string_name_contributors():
     ]
     assert article.authors == [article.contributors[0]]
     assert isinstance(article.contributors[0], JatsContrib)
+
+
+def _uppercase_tags(xml: str) -> str:
+    """Return ``xml`` with every element tag name converted to mixed/upper case."""
+    return re.sub(
+        r"<(/?)([A-Za-z][A-Za-z0-9:_-]*)",
+        lambda match: f"<{match.group(1)}{match.group(2).upper()}",
+        xml,
+    )
+
+
+def test_mixed_case_tags_parse_identically():
+    baseline = parse_jats(WITH_ROR).model_dump()
+    mixed_case = _uppercase_tags(WITH_ROR)
+    assert parse_jats(mixed_case).model_dump() == baseline
+
+
+def test_namespaced_sub_article_front_stub_and_body_supplements_parse_identically():
+    xml = (
+        '<article xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en">'
+        "<front><article-meta>"
+        '<article-id pub-id-type="doi">10.1000/sub.1</article-id>'
+        '<aff id="aff1"><institution>Main University</institution></aff>'
+        '<trans-abstract xml:lang="fr"><p>Résumé.</p></trans-abstract>'
+        "<abstract><p>English abstract.</p></abstract>"
+        "<kwd-group><kwd>first</kwd><kwd>   </kwd><kwd>second</kwd></kwd-group>"
+        "</article-meta></front>"
+        "<body><p>Body prose.</p>"
+        '<supplementary-material id="S1" xlink:href="body_file.csv" mimetype="text" mime-subtype="csv">'
+        "<label>Table S1</label><p>Data inside body.</p></supplementary-material>"
+        "</body>"
+        "<sub-article><front-stub>"
+        '<aff id="aff2"><institution>Sub-article Institute</institution></aff>'
+        "<contrib-group><contrib>"
+        "<name><surname>Sub</surname><given-names>Author</given-names></name>"
+        '<xref ref-type="aff" rid="aff2">2</xref>'
+        "</contrib></contrib-group>"
+        "</front-stub></sub-article>"
+        "</article>"
+    )
+    namespaced = xml.replace(
+        "<article ", '<article xmlns="https://ncbi.nlm.nih.gov/pmc/jats" ', 1
+    )
+    article = parse_jats(xml)
+    assert article.has_body is True
+    assert [aff.id for aff in article.affiliations] == ["aff1", "aff2"]
+    assert [section.lang for section in article.abstract_sections] == ["fr", "en"]
+    assert article.keywords == ["first", "second"]
+    assert [supp.id for supp in article.supplements] == ["S1"]
+    assert article.supplements[0].href == "body_file.csv"
+    assert parse_jats(namespaced).model_dump() == article.model_dump()

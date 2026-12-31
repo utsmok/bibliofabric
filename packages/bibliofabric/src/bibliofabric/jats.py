@@ -24,6 +24,7 @@ from __future__ import annotations
 import html
 import re
 from collections.abc import Iterable
+from dataclasses import dataclass
 from xml.etree import ElementTree
 
 from pydantic import BaseModel
@@ -248,8 +249,9 @@ def parse_jats(xml: str | bytes) -> JatsArticle:
             error=ValueError(reason),
             model_name="JatsArticle",
         )
+    index = _index_document(root)
     meta = _first(_first(root, "front"), "article-meta")
-    affiliations = _affiliations(root)
+    affiliations = _affiliations(index.aff_containers)
     by_id = {aff.id: aff for aff in affiliations if aff.id}
     return JatsArticle(
         article_ids={
@@ -257,19 +259,88 @@ def parse_jats(xml: str | bytes) -> JatsArticle:
             for element in _children(meta, "article-id")
         },
         title=_heading(_first(_first(meta, "title-group"), "article-title")),
-        abstract_sections=_abstract_sections(root, root.get(_XML_LANG)),
-        keywords=[_flat(kwd) for kwd in _named(root, "kwd") if _flat(kwd)],
-        contributors=[_contrib(element, by_id) for element in _named(root, "contrib")],
+        abstract_sections=_abstract_sections(index.abstracts, root.get(_XML_LANG)),
+        keywords=[value for kwd in index.keywords if (value := _flat(kwd))],
+        contributors=[_contrib(element, by_id) for element in index.contribs],
         affiliations=affiliations,
-        references=_references(root),
-        funding=_funding(root),
-        supplements=_supplements(root),
+        references=_references(index.ref_lists),
+        funding=_funding(index.funding_groups),
+        supplements=_supplements(index.supplements),
         year=_article_year(meta),
-        has_body=bool(_named(root, "article-meta")) and bool(_named(root, "body")),
+        has_body=index.has_article_meta and index.has_body,
     )
 
 
 # -- element helpers ----------------------------------------------------------
+
+
+@dataclass(slots=True)
+class _DocumentIndex:
+    """Elements bucketed in document order by a single ``root.iter()`` pass."""
+
+    aff_containers: list[ElementTree.Element]
+    abstracts: list[ElementTree.Element]
+    keywords: list[ElementTree.Element]
+    contribs: list[ElementTree.Element]
+    ref_lists: list[ElementTree.Element]
+    funding_groups: list[ElementTree.Element]
+    supplements: list[ElementTree.Element]
+    has_article_meta: bool
+    has_body: bool
+
+
+def _index_document(root: ElementTree.Element) -> _DocumentIndex:
+    """Collect all required JATS elements in one document-order traversal."""
+    aff_containers: list[ElementTree.Element] = []
+    abstracts: list[ElementTree.Element] = []
+    keywords: list[ElementTree.Element] = []
+    contribs: list[ElementTree.Element] = []
+    ref_lists: list[ElementTree.Element] = []
+    funding_groups: list[ElementTree.Element] = []
+    supplements: list[ElementTree.Element] = []
+    has_article_meta = False
+    has_body = False
+
+    buckets: dict[str, list[ElementTree.Element]] = {
+        "article-meta": aff_containers,
+        "front-stub": aff_containers,
+        "abstract": abstracts,
+        "trans-abstract": abstracts,
+        "kwd": keywords,
+        "contrib": contribs,
+        "ref-list": ref_lists,
+        "funding-group": funding_groups,
+        "supplementary-material": supplements,
+    }
+    tag_cache: dict[str, str] = {}
+    tag_cache_get = tag_cache.get
+    buckets_get = buckets.get
+
+    for element in root.iter():
+        raw_tag = element.tag
+        tag = tag_cache_get(raw_tag)
+        if tag is None:
+            tag = localname(raw_tag)
+            tag_cache[raw_tag] = tag
+        bucket = buckets_get(tag)
+        if bucket is not None:
+            bucket.append(element)
+            if tag == "article-meta":
+                has_article_meta = True
+        elif tag == "body":
+            has_body = True
+
+    return _DocumentIndex(
+        aff_containers=aff_containers,
+        abstracts=abstracts,
+        keywords=keywords,
+        contribs=contribs,
+        ref_lists=ref_lists,
+        funding_groups=funding_groups,
+        supplements=supplements,
+        has_article_meta=has_article_meta,
+        has_body=has_body,
+    )
 
 
 def _named(root: ElementTree.Element, *names: str) -> list[ElementTree.Element]:
@@ -414,7 +485,7 @@ def _article_year(meta: ElementTree.Element | None) -> int | None:
 
 
 def _abstract_sections(
-    root: ElementTree.Element, default_lang: str | None
+    abstracts: Iterable[ElementTree.Element], default_lang: str | None
 ) -> list[JatsSection]:
     """Return one section per ``sec`` of every ``abstract`` and ``trans-abstract``.
 
@@ -426,16 +497,16 @@ def _abstract_sections(
             lang=sec.get(_XML_LANG) or abstract.get(_XML_LANG) or default_lang,
             text=_inline_text(sec, _TITLE_SKIP),
         )
-        for abstract in _named(root, "abstract", "trans-abstract")
+        for abstract in abstracts
         for sec in _children(abstract, "sec") or [abstract]
     ]
 
 
-def _affiliations(root: ElementTree.Element) -> list[JatsAff]:
+def _affiliations(containers: Iterable[ElementTree.Element]) -> list[JatsAff]:
     """Return every ``aff`` under an ``article-meta`` or ``front-stub``, in document order."""
     return [
         _aff(element)
-        for container in _named(root, "article-meta", "front-stub")
+        for container in containers
         for element in _aff_elements(container)
     ]
 
@@ -559,7 +630,7 @@ def _orcid(value: str) -> str | None:
 # -- funding and supplements --------------------------------------------------
 
 
-def _funding(root: ElementTree.Element) -> list[JatsFunding]:
+def _funding(groups: Iterable[ElementTree.Element]) -> list[JatsFunding]:
     """Return one entry per ``award-group`` of every ``funding-group``.
 
     A group without ``award-group`` that names a ``funding-source`` inside
@@ -567,7 +638,7 @@ def _funding(root: ElementTree.Element) -> list[JatsFunding]:
     statement that names no source yields nothing.
     """
     found: list[JatsFunding] = []
-    for group in _named(root, "funding-group"):
+    for group in groups:
         for award in _children(group, "award-group") or [group]:
             sources = _named(award, "funding-source")
             names = [_inline_text(source, _INSTITUTION_SKIP) for source in sources]
@@ -581,9 +652,9 @@ def _funding(root: ElementTree.Element) -> list[JatsFunding]:
                 JatsFunding(
                     funding_source=next(name for name in names if name),
                     award_ids=[
-                        _flat(element)
+                        value
                         for element in _named(award, "award-id")
-                        if _flat(element)
+                        if (value := _flat(element))
                     ],
                     institution_ids=ids,
                     country=_flat(country) if country is not None else None,
@@ -592,13 +663,13 @@ def _funding(root: ElementTree.Element) -> list[JatsFunding]:
     return found
 
 
-def _supplements(root: ElementTree.Element) -> list[JatsSupplement]:
+def _supplements(blocks: Iterable[ElementTree.Element]) -> list[JatsSupplement]:
     """Return one entry per ``supplementary-material`` block of the document.
 
     A count of zero is only trustworthy from a document with ``has_body``.
     """
     found: list[JatsSupplement] = []
-    for block in _named(root, "supplementary-material"):
+    for block in blocks:
         href: str | None = None
         mime_types: list[str] = []
         for element in block.iter():
@@ -626,7 +697,7 @@ def _supplements(root: ElementTree.Element) -> list[JatsSupplement]:
 # -- references ---------------------------------------------------------------
 
 
-def _references(root: ElementTree.Element) -> list[ReferenceInput]:
+def _references(ref_lists: Iterable[ElementTree.Element]) -> list[ReferenceInput]:
     """Return one :class:`ReferenceInput` per ``ref`` of every ``ref-list``.
 
     Each list contributes its direct ``ref`` children only, so a nested list
@@ -636,7 +707,7 @@ def _references(root: ElementTree.Element) -> list[ReferenceInput]:
     match it by.
     """
     found: list[ReferenceInput] = []
-    for container in _named(root, "ref-list"):
+    for container in ref_lists:
         for ref in _children(container, "ref"):
             reference = _reference(ref)
             if reference is not None:

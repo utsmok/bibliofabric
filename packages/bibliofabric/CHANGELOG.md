@@ -65,6 +65,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   raises `ConfigurationError`.
 - NSF Awards `batch_get()` sends up to 25 ids per request as a comma-joined
   `id` parameter, the documented page cap, instead of raising.
+- `bibliofabric.jats.parse_jats` walks the document once instead of nine times.
+  Three real full texts parse about 1.5 times faster, with the same result.
 - Fifteen paginated dialects declare an `iterate_page_size` near the
   upstream maximum (Europe PMC and lobid 1000; Dataverse, HAL, and Open
   Library 500; CORE, DOAB, and OAPEN 100; smaller sizes for NSSD, OpenStax,
