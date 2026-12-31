@@ -278,10 +278,10 @@ async def test_format_entities_chunks_at_50_ids(client, httpx_mock):
     await client.utilities.format_entities(ids)
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
-    first_ids = dict(requests[0].url.params)["ids"].split("|")
-    second_ids = dict(requests[1].url.params)["ids"].split("|")
-    assert len(first_ids) == 50
-    assert len(second_ids) == 1
+    ids_per_request = sorted(
+        (dict(r.url.params)["ids"].split("|") for r in requests), key=len
+    )
+    assert ids_per_request == [["Q51"], ids[:50]]
 
 
 async def test_check_constraints_chunks_and_merges(client, httpx_mock):
@@ -294,7 +294,8 @@ async def test_check_constraints_chunks_and_merges(client, httpx_mock):
     assert set(report) == {"Q1", "Q51"}
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
-    assert len(dict(requests[0].url.params)["id"].split("|")) == 50
+    sizes = sorted(len(dict(r.url.params)["id"].split("|")) for r in requests)
+    assert sizes == [1, 50]
 
 
 async def test_suggestions_chunks_properties(client, httpx_mock):
@@ -307,5 +308,7 @@ async def test_suggestions_chunks_properties(client, httpx_mock):
     assert [s.id for s in suggestions] == ["P17"]
     requests = httpx_mock.get_requests()
     assert len(requests) == 2
-    assert len(dict(requests[0].url.params)["properties"].split("|")) == 50
-    assert dict(requests[1].url.params)["properties"].split("|") == ["P51"]
+    per_request = sorted(
+        (dict(r.url.params)["properties"].split("|") for r in requests), key=len
+    )
+    assert per_request == [["P51"], properties[:50]]
