@@ -341,7 +341,7 @@ TARGETED = [
         ),
         raw=_subwork_raw,
         client=_subwork_client,
-        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
+        expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
     ),
     TargetedProbe(
         probe_id="openalex.spec-stale-fields",
