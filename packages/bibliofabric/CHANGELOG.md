@@ -50,10 +50,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   happened first.
 - Zenodo `upload_file` streams `Path` uploads in 64 KiB chunks instead of
   reading the file into memory. A 307/308 redirect replays the full file.
-- ClinicalTrials `download_csv` streams each page to the temporary file
-  instead of holding `response.text` in memory. A failing page leaves the
-  target untouched; page fetches follow the streamed `download()` path,
-  which does not retry transient statuses.
+- ClinicalTrials `download_csv` writes each page to the temporary file off
+  the event loop instead of holding `response.text` in memory. A failing
+  page leaves the target untouched. Page fetches still go through
+  `request()`, so they keep the retry policy.
 
 ### Deprecated
 

@@ -256,7 +256,7 @@ async def test_zenodo_upload_streams_without_blocking_event_loop(
     assert stall_ms < 50.0
 
 
-async def test_clinicaltrials_download_csv_streams_without_blocking_event_loop(
+async def test_clinicaltrials_download_csv_writes_pages_without_blocking_event_loop(
     tmp_path: Path,
 ) -> None:
     row = b"NCT00000001,Example Clinical Trial Study Title,Recruiting\n"

@@ -205,15 +205,15 @@ class StudiesSyncResource(SyncResource[Study]):
                     page_params = dict(query_params)
                     if token is not None:
                         page_params["pageToken"] = token
-                    with self._client.stream(
+                    # request() keeps the retry policy; stream() has none.
+                    response = self._client.request(
                         "GET",
                         self.path,
                         params=page_params,
                         headers={"Accept": "text/csv"},
-                    ) as response:
-                        for chunk in response.iter_bytes():
-                            run_in_thread(handle.write, chunk)
-                        token = response.headers.get("x-next-page-token")
+                    )
+                    run_in_thread(handle.write, response.content)
+                    token = response.headers.get("x-next-page-token")
                     if not token:
                         break
             finally:
