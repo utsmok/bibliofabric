@@ -8,6 +8,7 @@ from bibliofabric._async.resources import _walk_pages
 from bibliofabric.exceptions import ConfigurationError, ValidationError
 
 from ..dialect import VISIT_TYPES
+from ..ids import object_hash
 from ..models import BulkOriginStatus, BulkSaveRequest, SaveRequest
 from .resources import SoftwareHeritageResource
 
@@ -33,7 +34,7 @@ class SavesResource(SoftwareHeritageResource[SaveRequest]):
     ) -> SaveRequest:
         """Return one save request by its numeric id."""
         del select, params
-        return await self._get_one(f"origin/save/{id}/", SaveRequest)
+        return await self._get_one(f"origin/save/{object_hash(str(id))}/", SaveRequest)
 
     async def for_origin(self, visit_type: str, origin_url: str) -> list[SaveRequest]:
         """Return every save request submitted for an origin.

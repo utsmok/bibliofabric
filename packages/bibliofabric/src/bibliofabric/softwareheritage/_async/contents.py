@@ -23,7 +23,7 @@ def _content_query(id: str) -> str:
     if not stripped:
         raise ConfigurationError("The content id must be a non-empty string.")
     if stripped.startswith("swh:1:cnt:"):
-        return f"sha1_git:{quote(object_hash(stripped), safe='')}"
+        return f"sha1_git:{object_hash(stripped)}"
     hash_type, _, hash_value = stripped.partition(":")
     if not hash_value:
         return quote(stripped, safe="")
