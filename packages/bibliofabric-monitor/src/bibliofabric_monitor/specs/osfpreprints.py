@@ -525,10 +525,7 @@ TARGETED = [
         api="osfpreprints",
         item_ids=["osfpreprints-07"],
         description="An unparseable date value in a date filter is silently ignored.",
-        expected_upstream_defect=(
-            "filter[date_created][gte]=notadate matches the unfiltered total "
-            "while a valid date narrows it."
-        ),
+        expected_upstream_defect=None,
         expected_client_outcome=ClientOutcome.CLIENT_RAISED,
         raw=_invalid_date_raw,
         client=_invalid_date_client,

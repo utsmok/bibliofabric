@@ -547,10 +547,7 @@ TARGETED = [
             "the probe uses dateField=zzz (rpp=abc is silently ignored "
             "today)."
         ),
-        expected_upstream_defect=(
-            "An RPC-style error envelope inside a 200, so a status-only "
-            "consumer reads an empty result as the answer to the query."
-        ),
+        expected_upstream_defect=None,
         raw=_error_envelope_raw,
         client=None,
         expected_client_outcome=None,
@@ -616,10 +613,7 @@ TARGETED = [
             "of a comma list; today both ids come back, so the API now "
             "answers a two-id batch completely and the defect is fixed."
         ),
-        expected_upstream_defect=(
-            "A multi-id batch silently becomes a single-id query, so the "
-            "consumer stores the first id's records as the answer for all."
-        ),
+        expected_upstream_defect=None,
         raw=_id_list_raw,
         client=_id_list_client,
         expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,

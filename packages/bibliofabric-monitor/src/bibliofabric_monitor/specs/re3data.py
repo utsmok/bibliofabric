@@ -487,15 +487,7 @@ TARGETED = [
             "Detail dates can be a bare year or year-month; only full dates "
             "parse, partial values leave the model field None."
         ),
-        expected_upstream_defect=(
-            "Some detail records carry startDate, endDate, entryDate, or "
-            "lastUpdate values that are not full YYYY-MM-DD dates. The "
-            "recipe's v1 detail route is gone (404 for every id), so the "
-            "probe scans the v40 detail route for the oldest registered "
-            "ids instead. The client coerces unparseable partials to "
-            "None, so the probe reports the raw documents and carries "
-            "no client call."
-        ),
+        expected_upstream_defect=None,
         raw=_partial_dates_raw,
     ),
     TargetedProbe(

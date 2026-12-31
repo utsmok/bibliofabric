@@ -638,9 +638,7 @@ TARGETED = [
         "result to numFound 0 instead, a false empty answer with no "
         "error. The coded claim (identical numFound with and without the "
         "clause) did not reproduce.",
-        expected_upstream_defect="The unknown fq clause silently changes "
-        "the result set (documented as dropped, observed as a silent "
-        "zero).",
+        expected_upstream_defect=None,
         raw=_unknown_fq_raw,
         client=_unknown_fq_client,
         expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
@@ -700,8 +698,7 @@ TARGETED = [
         "narrows) did not reproduce on 2026-12-06: the old name now "
         "answers the 200 error envelope and the new name silently "
         "zeroes like any unknown field.",
-        expected_upstream_defect="Consumers filtering on the documented "
-        "older name silently lose the filter.",
+        expected_upstream_defect=None,
         raw=_filemain_rename_raw,
         client=None,
     ),
