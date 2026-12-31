@@ -76,6 +76,35 @@ def _effective_page_size(dialect: QueryDialect, page_size: int | None) -> int:
     return size
 
 
+def _iterate_page_size(
+    dialect: QueryDialect,
+    page_size: int | None,
+    limit: int | None,
+) -> int | None:
+    """Resolve the initial page size for ``iterate()``, clamping defaults to ``limit``.
+
+    Explicit caller-supplied sizes are left untouched. Unpaged dialects
+    (``page_size_param is None``) stay ``None`` so ``_search_params`` does not
+    raise ``ConfigurationError``. Otherwise, resolve from
+    ``dialect.iterate_page_size`` (falling back to ``dialect.default_page_size``)
+    and clamp to ``limit`` when ``limit`` is positive; dialect bounds
+    (``min_page_size`` and ``max_page_size``) are enforced by
+    ``_effective_page_size``.
+    """
+    if page_size is not None:
+        return page_size
+    if dialect.page_size_param is None:
+        return None
+    base = (
+        dialect.iterate_page_size
+        if dialect.iterate_page_size is not None
+        else dialect.default_page_size
+    )
+    if limit is not None and limit > 0:
+        return min(base, limit)
+    return base
+
+
 def _alias_keys(alias: object) -> tuple[str, ...]:
     """Field-name keys a pydantic alias can match in a raw record.
 
@@ -604,9 +633,13 @@ class SyncResource[E: BaseModel]:
         or offset paging. Stops at ``limit``, on an empty page, or when the
         unwrapper reports no next cursor. ``on_page(page_number, next_cursor)``
         checkpoints progress; passing a saved cursor back via ``cursor=``
-        resumes a cursor-mode harvest. Records that fail validation raise
-        :class:`ValidationError`, or are dropped and recorded in ``failures``
-        with ``on_error="skip"``.
+        resumes a cursor-mode harvest. A bounded walk without an explicit
+        ``page_size`` fetches ``limit``-sized pages (up to the dialect's
+        ``iterate_page_size``) instead of full harvest pages. Records that
+        fail validation raise :class:`ValidationError`, or are dropped and
+        recorded in ``failures`` with ``on_error="skip"``; a dropped record is
+        topped up from the next page, so skipping costs extra requests but
+        never ends the walk early.
         """
         _check_on_error(on_error)
         if limit is not None and limit < 0:
@@ -1214,13 +1247,7 @@ class SyncResource[E: BaseModel]:
         if limit == 0:
             return
         dialect = self.dialect
-        if page_size is None:
-            page_size = (
-                dialect.iterate_page_size
-                if dialect.page_size_param is not None
-                and dialect.iterate_page_size is not None
-                else None
-            )
+        page_size = _iterate_page_size(dialect, page_size, limit)
         current = cursor if cursor is not None else dialect.cursor_start
         page_number = 0
         fetched = 0
@@ -1276,13 +1303,7 @@ class SyncResource[E: BaseModel]:
     ) -> Iterator[E]:
         if limit == 0:
             return
-        if page_size is None:
-            page_size = (
-                self.dialect.iterate_page_size
-                if self.dialect.page_size_param is not None
-                and self.dialect.iterate_page_size is not None
-                else None
-            )
+        page_size = _iterate_page_size(self.dialect, page_size, limit)
         has_paging = (
             self.dialect.page_param is not None or self.dialect.offset_param is not None
         )
