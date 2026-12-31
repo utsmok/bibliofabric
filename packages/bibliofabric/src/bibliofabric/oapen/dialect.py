@@ -38,6 +38,7 @@ OAPEN_DIALECT = QueryDialect(
     offset_param="offset",
     max_page_size=OAPEN_MAX_PAGE_SIZE,
     default_page_size=25,
+    iterate_page_size=OAPEN_MAX_PAGE_SIZE,
 )
 
 

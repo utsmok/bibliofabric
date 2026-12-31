@@ -44,6 +44,7 @@ HAL_INSTANCE_DIALECT = QueryDialect(
     page_size_param="rows",
     max_page_size=10000,
     default_page_size=30,
+    iterate_page_size=500,
     count_page_size=0,
     page_param=None,
     offset_param="start",

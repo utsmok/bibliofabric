@@ -35,7 +35,8 @@ async def test_get_finds_an_instance_beyond_the_first_page(httpx_mock, client):
     instance = await client.instances.get("61")
     assert instance.code == "last"
     assert len(httpx_mock.get_requests()) == 3
-    assert httpx_mock.get_requests()[-1].url.params["start"] == "60"
+    assert httpx_mock.get_requests()[-1].url.params["rows"] == "500"
+    assert httpx_mock.get_requests()[-1].url.params["start"] == "1000"
 
 
 async def test_exists_finds_an_instance_beyond_the_first_page(httpx_mock, client):
