@@ -97,3 +97,50 @@ async def test_client_id_redaction_and_credential_id():
         assert isinstance(client_a_copy._auth, _RorClientIdAuth)
         assert client_a._auth.credential_id() == client_a_copy._auth.credential_id()
         assert client_a._auth.credential_id() != client_b._auth.credential_id()
+
+
+def test_tier_pacing_follows_client_id_and_preserves_zenodo_limit():
+    anon = RorSettings(_env_file=None, client_id=None)
+    assert anon.max_requests_per_second is not None
+    assert anon.max_requests_per_second <= 50 / 300
+    assert anon.max_concurrency == 1
+    assert anon.rate_limits["zenodo"] == 0.5
+
+    blank = RorSettings(_env_file=None, client_id="   ")
+    assert blank.max_requests_per_second == anon.max_requests_per_second
+    assert blank.max_concurrency == 1
+    assert blank.rate_limits["zenodo"] == 0.5
+
+    identified = RorSettings(_env_file=None, client_id="test-id")
+    assert identified.max_requests_per_second == 6.0
+    assert identified.max_concurrency == 5
+    assert identified.rate_limits["zenodo"] == 0.5
+
+    explicit = RorSettings(
+        _env_file=None,
+        client_id="test-id",
+        max_requests_per_second=2.0,
+        max_concurrency=2,
+    )
+    assert explicit.max_requests_per_second == 2.0
+    assert explicit.max_concurrency == 2
+    assert explicit.rate_limits == {}
+
+
+async def test_client_constructor_client_id_derives_pacing_tier():
+    async with RorClient(
+        settings=RorSettings(_env_file=None, client_id=None),
+        client_id="test-id",
+    ) as identified:
+        assert identified.settings.max_requests_per_second == 6.0
+        assert identified.settings.max_concurrency == 5
+        assert identified.settings.rate_limits["zenodo"] == 0.5
+
+    async with RorClient(
+        settings=RorSettings(_env_file=None, client_id="test-id"),
+        client_id="",
+    ) as suppressed:
+        assert suppressed.settings.max_requests_per_second is not None
+        assert suppressed.settings.max_requests_per_second <= 50 / 300
+        assert suppressed.settings.max_concurrency == 1
+        assert suppressed.settings.rate_limits["zenodo"] == 0.5

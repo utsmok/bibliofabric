@@ -22,7 +22,7 @@ RorClient / RorSyncClient     # _async/client.py -> _sync/client.py
 | `_sync/*.py` | Generated sync twins from `_async/*.py`; never edit by hand. |
 | `filters.py` | `OrganizationFilters` with dot-notation aliases and `extra="allow"`; `external_id_query()` builds the `query.advanced` clause for one external id. |
 | `unwrapper.py` | `RorUnwrapper`: `items`, `number_of_results`, facets into `Page.meta`, `ConfigurationError` on an `errors` envelope (a list or a string), and `APIError` on a body of another shape. |
-| `config.py` | `RorSettings(BaseApiSettings)`, env prefix `ROR_`, `.env` support. Defaults: 6 requests per second, concurrency 5, and the rate class `zenodo` at 0.5 requests per second. |
+| `config.py` | `RorSettings(BaseApiSettings)`, env prefix `ROR_`, `.env` support. Defaults: 0.15 requests per second and concurrency 1 anonymously (at most 50 per 5 minutes), rising to 6 requests per second and concurrency 5 when `client_id` (`ROR_CLIENT_ID`) is set, plus the rate class `zenodo` at 0.5 requests per second on both tiers. |
 | `dump.py` | Pure functions. `iter_dump_records(path)` reads the JSON member of a dump zip one record at a time (it prefers a `*_schema_v2.json` member and raises when the member is not a closed, comma-separated array); `index_external_ids(records, id_type)`; `compact_external_id(value)`. The v1 zips hold two JSON members, a schema v1 file listed first and the `*_schema_v2.json` file; v2 zips hold one `.json` file. |
 | `crosswalk.py` | `fundref_id_from_doi` and `fundref_doi_from_id` for the Crossref Funder Registry prefix `10.13039/`. |
 | `models/` | Pydantic v2 models (`Organization`, `AffiliationMatch`, `RorDump`, and their parts), `extra="allow"`, SafeList/SafeStr from bibliofabric. |

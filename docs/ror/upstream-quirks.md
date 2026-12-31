@@ -57,6 +57,6 @@ Three details of Zenodo matter for the dump helper:
 
 ## Rate limits and health check
 
-The client id page (updated 2026-09-03) documents 2,000 requests per 5 minutes for callers that send a `Client-Id` header and 50 requests per 5 minutes for callers without one. While client id registration is paused, ROR enforces neither limit ([client id page](https://ror.readme.io/docs/client-id)). bibliofabric.ror sends no `Client-Id` header and defaults to 6 requests per second. The API sends no rate-limit headers.
+The client id page (updated 2026-09-03) documents 2,000 requests per 5 minutes for callers that send a `Client-Id` header and 50 requests per 5 minutes for callers without one ([client id page](https://ror.readme.io/docs/client-id)). `bibliofabric.ror` defaults to 0.15 requests per second (concurrency 1) anonymously and raises the default to 6 requests per second (concurrency 5) when `client_id` (`ROR_CLIENT_ID`) is configured, sending `Client-Id` only to the ROR API host. The API sends no rate-limit headers.
 
 `GET https://api.ror.org/heartbeat` answers the text `OK` with content type `text/html`. The route lies outside `/v2`. `RorClient.heartbeat()` calls it and returns `True` for that answer.

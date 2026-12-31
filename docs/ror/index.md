@@ -13,10 +13,14 @@ client and a generated sync twin.
 
 ## Credentials
 
-The API needs no credentials. The client paces itself to 6 requests per
-second with 5 concurrent requests, and its Zenodo requests run at one every
-2 seconds because the anonymous Zenodo search accepts 30 per minute. Tune
-both with `ROR_MAX_REQUESTS_PER_SECOND`, `ROR_MAX_CONCURRENCY`, and
+The API needs no credentials. Without a `Client-Id`, the client defaults to
+0.15 requests per second (concurrency 1) to stay under ROR's documented 50
+requests per 5 minutes anonymous cap. When `ROR_CLIENT_ID` (or `client_id=`
+on `RorClient`) is set, the client sends `Client-Id` to the ROR API host only
+and raises its default pace to 6 requests per second with 5 concurrent requests
+(under the 2,000 requests per 5 minutes tier). Zenodo requests always run at
+one every 2 seconds because the anonymous Zenodo search accepts 30 per minute.
+Tune both with `ROR_MAX_REQUESTS_PER_SECOND`, `ROR_MAX_CONCURRENCY`, and
 `ROR_RATE_LIMITS`; see the [settings guide](../guide/settings.md). The
 constructor also takes a keyword-only `mailto=` contact address; it
 overrides `ROR_MAILTO` and appears in the `User-Agent` the client sends.
