@@ -1,5 +1,6 @@
 """Client for the NSF v1 award routes."""
 
+from collections.abc import Sequence
 from typing import Any, override
 from urllib.parse import quote
 
@@ -31,9 +32,16 @@ class AwardsResource(NsfAwardsResource[Award]):
     path = "v1/awards.json"
     model = Award
     dialect = NSFAWARDS_DIALECT
-    # The ``id`` filter takes one award number only; a comma list answers
-    # with just the first id, so there is no batch form of the search.
-    batch_size = 0
+    batch_size = 25
+
+    @override
+    def _build_batch_params(self, field: str, values: Sequence[str]) -> dict[str, Any]:
+        """Join one chunk of award ids into a comma-separated ``id`` filter."""
+        if field != "id":
+            raise ConfigurationError(
+                f"{type(self).__name__} batches by 'id' only, got {field!r}."
+            )
+        return {"id": ",".join(values)}
 
     @override
     def _item_path(self, id: str | int) -> str:

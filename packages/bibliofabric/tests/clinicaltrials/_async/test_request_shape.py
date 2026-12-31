@@ -250,3 +250,158 @@ async def test_client_uses_default_base_url(client, httpx_mock):
     httpx_mock.add_response(json=STUDY)
     await client.studies.get(NCT_ID)
     assert last_request(httpx_mock).url.host == "clinicaltrials.gov"
+
+
+async def test_search_routes_nct_id_query_with_filters_to_filter_ids(
+    client, httpx_mock
+):
+    httpx_mock.add_response(json=envelope([]))
+    await client.studies.search(
+        query="nct04280705",
+        filters={"filter.overallStatus": "RECRUITING"},
+    )
+    params = last_params(httpx_mock)
+    assert "query.term" not in params
+    assert params["filter.ids"] == "NCT04280705"
+    assert params["filter.overallStatus"] == "RECRUITING"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "NCT00841061 NCT04000165",
+        "nct00841061, NCT04000165",
+        "NCT00841061|nct04000165",
+        "NCT00841061 OR NCT04000165",
+        "nct00841061 or nct04000165",
+    ],
+)
+async def test_search_routes_multi_nct_id_queries_with_filters(
+    client, httpx_mock, query
+):
+    httpx_mock.add_response(json=envelope([]))
+    await client.studies.search(
+        query=query,
+        filters=StudyFilters(filter_overall_status="RECRUITING"),
+    )
+    params = last_params(httpx_mock)
+    assert "query.term" not in params
+    assert params["filter.ids"] == "NCT00841061,NCT04000165"
+    assert params["filter.overallStatus"] == "RECRUITING"
+
+
+async def test_search_keeps_unfiltered_nct_id_query_in_query_term(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([study()]))
+    await client.studies.search(query="NCT04280705")
+    params = last_params(httpx_mock)
+    assert params["query.term"] == "NCT04280705"
+    assert "filter.ids" not in params
+
+
+async def test_search_routes_study_filters_query_id_with_filters(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([]))
+    await client.studies.search(
+        StudyFilters(
+            query_id="nct04280705",
+            post_filter_overall_status="RECRUITING",
+        )
+    )
+    params = last_params(httpx_mock)
+    assert "query.id" not in params
+    assert params["filter.ids"] == "NCT04280705"
+    assert params["postFilter.overallStatus"] == "RECRUITING"
+
+
+async def test_search_routes_nct_id_query_with_agg_filters(client, httpx_mock):
+    httpx_mock.add_response(json=envelope([]))
+    await client.studies.search(
+        query="NCT04280705",
+        filters=StudyFilters(agg_filters="status:rec"),
+    )
+    params = last_params(httpx_mock)
+    assert "query.term" not in params
+    assert params["filter.ids"] == "NCT04280705"
+    assert params["aggFilters"] == "status:rec"
+
+
+async def test_search_intersects_routed_nct_ids_with_existing_filter_ids(
+    client, httpx_mock
+):
+    httpx_mock.add_response(json=envelope([]))
+    await client.studies.search(
+        query="NCT00841061, NCT04000165",
+        filters=StudyFilters(
+            filter_ids=["nct04000165", "NCT00587795"],
+            filter_overall_status="RECRUITING",
+        ),
+    )
+    params = last_params(httpx_mock)
+    assert "query.term" not in params
+    assert params["filter.ids"] == "NCT04000165"
+    assert params["filter.overallStatus"] == "RECRUITING"
+
+
+async def test_search_rejects_disjoint_nct_ids_between_query_and_filter_ids(client):
+    with pytest.raises(ConfigurationError, match="no ids in common"):
+        await client.studies.search(
+            query="NCT00841061",
+            filters=StudyFilters(
+                filter_ids=["NCT04000165"],
+                filter_overall_status="RECRUITING",
+            ),
+        )
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "cancer NCT04280705",
+        "NCT04280705 AND NCT00841061",
+        "AREA[NCTId]NCT04280705",
+    ],
+)
+async def test_search_preserves_mixed_text_and_essie_queries_with_filters(
+    client, httpx_mock, query
+):
+    httpx_mock.add_response(json=envelope([study()]))
+    await client.studies.search(
+        query=query,
+        filters=StudyFilters(filter_overall_status="RECRUITING"),
+    )
+    params = last_params(httpx_mock)
+    assert params["query.term"] == query
+    assert "filter.ids" not in params
+
+
+async def test_search_preserves_nct_query_when_another_query_param_is_text(
+    client, httpx_mock
+):
+    httpx_mock.add_response(json=envelope([study()]))
+    await client.studies.search(
+        query="NCT04280705",
+        filters=StudyFilters(
+            query_cond="lung cancer",
+            filter_overall_status="RECRUITING",
+        ),
+    )
+    params = last_params(httpx_mock)
+    assert params["query.term"] == "NCT04280705"
+    assert params["query.cond"] == "lung cancer"
+    assert "filter.ids" not in params
+
+
+async def test_download_csv_routes_nct_id_query_with_filters(
+    client, httpx_mock, tmp_path
+):
+    httpx_mock.add_response(text="NCT Number\n")
+    dest = tmp_path / "filtered.csv"
+    await client.studies.download_csv(
+        dest,
+        query="nct04280705",
+        filters=StudyFilters(filter_overall_status="RECRUITING"),
+    )
+    params = last_params(httpx_mock)
+    assert params["format"] == "csv"
+    assert "query.term" not in params
+    assert params["filter.ids"] == "NCT04280705"
+    assert params["filter.overallStatus"] == "RECRUITING"

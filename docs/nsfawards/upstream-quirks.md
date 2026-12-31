@@ -16,7 +16,7 @@ This page lists where the live NSF services behave differently from their docume
 - `metadata.totalCount` is display-capped: a broad query reports exactly 10,000 even when more records match. `count()` returns the cap for such queries.
 - `printFields` is documented as "no longer functional"; the client does not wrap field selection.
 - The `sortKey` values have fixed directions: `startDate` sorts descending, every other field ascending. A direction suffix such as `awardTitle:desc` is accepted and ignored.
-- The `id` filter accepts a comma list: `id=2535438,2535115` answered both awards (checked 2026-12-06). The client still disables `batch_get`.
+- The `id` filter accepts a comma list even though the v1 documentation describes `id` as a single identifier: a request with 25 comma-joined ids answered all 25 awards (checked 2026-12-31). `batch_get()` chunks at 25 ids, so `rpp` stays inside the documented cap of 25 and one page holds a whole chunk.
 - An unknown or malformed id in `/v1/awards/{id}.json` answers an empty award list with HTTP 200, not a 404. `get()` raises `NotFoundError`; `exists()` reads the same route because the gateway answers every `HEAD` with 200.
 - `/v1/awards/{id}/projectoutcomes.json` answers the same body as `/v1/awards/{id}.json` today. The outcomes report travels inside the record in `projectOutComesReport`.
 - The person lists (`pi`, `fundsObligated`, `primaryProgram`) arrive as JSON arrays; a scalar string would appear as a one-element list through the `SafeList` coercion.
