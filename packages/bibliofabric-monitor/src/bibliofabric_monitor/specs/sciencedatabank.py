@@ -92,6 +92,9 @@ def _listing_body(
 ) -> dict[str, Any]:
     return {
         "dataSetId": dataset_id,
+        # The listing rejects a body without "version" with code 10002
+        # (measured 2026-12-31); the path names the same version.
+        "version": "V1",
         "path": path,
         "lastIndex": last_index,
         "pageSize": page_size,
