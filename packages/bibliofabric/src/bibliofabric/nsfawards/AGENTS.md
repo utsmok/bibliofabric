@@ -23,7 +23,7 @@ NsfAwardsClient / NsfAwardsSyncClient
 | `config.py` | `NsfAwardsSettings(BaseApiSettings)`, env prefix `NSFAWARDS_`. Defaults: 2 requests per second, concurrency 2. The API publishes no rate limit; no credential field exists. |
 | `dialect.py` | `NSFAWARDS_DIALECT`: offset paging (`offset`, `rpp`), `max_page_size=3000` (live server clamp), `iterate_page_size=2500` (divides the 10,000-record window into whole pages), `max_offset=9999`, `query_param="keyword"`, `sort_param="sortKey"`, `select_param=None`. Also `SORT_FIELDS` and the window constant `NSFAWARDS_MAX_WINDOW=10000`. |
 | `_async/resources.py` | `NsfAwardsResource[E]`: overrides `_search_params` to enforce `offset + rpp <= 10000` (the framework checks the offset alone) and `_format_sort` to validate `sortKey` and strip a `:desc` suffix (the API fixes the direction per field). |
-| `_async/awards.py` | `AwardsResource`: `search`/`iterate`/`count`/`get`/`exists` plus `project_outcomes(id)` (same body as `get()` today) and `refine()` (v2 facet buckets, raw v2 field names). `_item_path` adds `.json`; `batch_size = 0` because the `id` filter takes one id (a comma list answers with only the first). `exists()` reads the by-id route because the gateway answers every `HEAD` with 200. |
+| `_async/awards.py` | `AwardsResource`: `search`/`iterate`/`count`/`get`/`exists`/`batch_get` plus `project_outcomes(id)` (same body as `get()` today) and `refine()` (v2 facet buckets, raw v2 field names). `_item_path` adds `.json`; `batch_size = 25` and `_build_batch_params` sends comma-separated `id` values (rejecting other fields with `ConfigurationError`). `exists()` reads the by-id route because the gateway answers every `HEAD` with 200. |
 | `_async/lookups.py` | `LookupsResource` (plain class, not `Resource[E]`): code-to-name maps and the `/{query}/{limit}` record searches. Validates lists through cached `TypeAdapter`s; maps through `CodeNameMap`/`CongressionalDistricts` root models. |
 | `_async/exports.py` | `ExportsResource` (plain class): `list_files()` validates `S3FileList`; `download(name, dest)` fetches the listing for the presigned URL and streams through `BaseApiClient.download`. |
 | `export_zip.py` | `iter_export_awards(path)`: reads a downloaded year zip entry by entry, yielding `ExportAward` records (flat memory use). |
@@ -37,8 +37,7 @@ Documented in `docs/nsfawards/upstream-quirks.md`. The ones that shape the
 code: HTTP 200 error bodies (`AwardAPI-00x` service notifications), the
 silent `rpp` clamp at 3000 versus the documented cap of 25, the
 `offset + rpp <= 10000` window, the `totalCount` display cap of 10,000,
-the one-id `id` filter, and missing ids answering an empty search envelope
-instead of 404.
+and missing ids answering an empty search envelope instead of 404.
 
 ## Conventions
 
