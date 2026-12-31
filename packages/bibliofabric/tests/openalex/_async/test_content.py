@@ -74,9 +74,15 @@ async def test_paid_pdf_availability_chunks_50_dois_and_leaves_unknown_out(
     )
     httpx_mock.add_response(json=envelope([], count=0))
     rows = await client.works.paid_pdf_availability(dois)
-    first, second = httpx_mock.get_requests()
-    assert len(first.url.params["filter"].removeprefix("doi:").split("|")) == 50
-    assert second.url.params["filter"] == "doi:10.1000/unknown50"
+    # Chunks run concurrently, so request arrival order is not guaranteed.
+    filters = sorted(
+        (r.url.params["filter"] for r in httpx_mock.get_requests()),
+        key=len,
+        reverse=True,
+    )
+    assert len(filters) == 2
+    assert len(filters[0].removeprefix("doi:").split("|")) == 50
+    assert filters[1] == "doi:10.1000/unknown50"
     assert [(row.doi, row.id) for row in rows] == [
         ("10.1000/unknown7", "https://openalex.org/W7")
     ]
