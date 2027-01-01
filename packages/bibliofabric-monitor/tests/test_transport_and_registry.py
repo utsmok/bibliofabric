@@ -369,4 +369,5 @@ def test_openalex_parent_works_subwork_expects_correct_client_outcome() -> None:
         for p in specs["openalex"].targeted
         if p.probe_id == "openalex.parent-works-subwork"
     )
+    assert probe.expected_upstream_defect is None
     assert probe.expected_client_outcome is ClientOutcome.CLIENT_RETURNED_CORRECT
