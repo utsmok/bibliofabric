@@ -111,8 +111,6 @@ contract deserves:
   2026-12-19), so every battery row reads transport errors, not the
   gate. The `api.dblp.org` v1 endpoint needs a challenge-safe approach
   before its battery means anything.
-- arxiv answers 500 on some burst patterns; every 5xx retry classifies
-  the row inconclusive, so the true rate is invisible.
 - crossref answers a deep-offset request with a cursor echo; the
   next-link check can misread the echo as a clamp signal
   (classify.py, the p4 next-link branch).

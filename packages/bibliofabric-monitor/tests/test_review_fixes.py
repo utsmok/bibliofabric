@@ -40,6 +40,7 @@ from bibliofabric_monitor.spec import (
     Req,
     TargetedProbe,
 )
+from bibliofabric_monitor.specs.arxiv import _max_results_zero_raw
 from bibliofabric_monitor.specs.lobidgnd import _deep_offset_raw
 from bibliofabric_monitor.specs.openlibrary import BATTERY as OPENLIBRARY_BATTERY
 from bibliofabric_monitor.specs.pubmed import _native_error
@@ -679,6 +680,118 @@ def test_deep_offset_repeating_ids_is_reproduced() -> None:
     observation = asyncio.run(_deep_offset_raw(_lobidgnd_context(first, deep)))
     assert observation.reproduced is True
     assert "problem" not in observation.details
+
+
+def test_deep_offset_person_non_wrapping_is_not_reproduced() -> None:
+    """lobidgnd.deep-offset-wrap: queries type:Person and classifies distinct pages."""
+    sent: dict[str, Req] = {}
+
+    class _RecordingStub(_StubClient):
+        async def send(self, ref: str, req: Req) -> TransportOutcome:
+            sent[ref] = req
+            return await super().send(ref, req)
+
+    first = _response(_member_body(["P1", "P2", "P3"], 6_715_586))
+    deep = _response(_member_body(["P10001", "P10002", "P10003"], 6_715_586))
+    context = ProbeContext(
+        client=cast(
+            RecordingClient,
+            _RecordingStub(
+                {
+                    "lobidgnd.deep-offset-wrap.first": first,
+                    "lobidgnd.deep-offset-wrap.deep": deep,
+                }
+            ),
+        ),
+        credentials={},
+        api="lobidgnd",
+    )
+    observation = asyncio.run(_deep_offset_raw(context))
+    assert observation.reproduced is False
+    assert "problem" not in observation.details
+    assert sent["lobidgnd.deep-offset-wrap.first"].params["q"] == "type:Person"
+    assert sent["lobidgnd.deep-offset-wrap.deep"].params["q"] == "type:Person"
+    assert sent["lobidgnd.deep-offset-wrap.deep"].params["from"] == "10000"
+
+
+def _arxiv_context(response: RecordedResponse) -> ProbeContext:
+    return ProbeContext(
+        client=cast(
+            RecordingClient,
+            _StubClient({"arxiv.max-results-zero.raw": response}),
+        ),
+        credentials={},
+        api="arxiv",
+    )
+
+
+def _arxiv_error_feed(scheme: str = "https") -> bytes:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<feed xmlns="http://www.w3.org/2005/Atom">'
+        "<entry>"
+        f"<id>{scheme}://arxiv.org/api/errors#invalid_max_results</id>"
+        "<summary>max_results must be greater than 0</summary>"
+        "</entry>"
+        "</feed>"
+    ).encode()
+
+
+def _arxiv_result_feed(entry_count: int) -> bytes:
+    entries = "".join(
+        f"<entry><id>http://arxiv.org/abs/2401.0000{i}</id></entry>"
+        for i in range(entry_count)
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<feed xmlns="http://www.w3.org/2005/Atom" '
+        'xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">'
+        "<opensearch:totalResults>42</opensearch:totalResults>"
+        f"{entries}"
+        "</feed>"
+    ).encode()
+
+
+def test_arxiv_max_results_zero_500_atom_error_feed_is_reproduced() -> None:
+    """arxiv.max-results-zero: HTTP 500 with an Atom error feed reproduces."""
+    for scheme in ("https", "http"):
+        response = _response(_arxiv_error_feed(scheme), status=500)
+        observation = asyncio.run(_max_results_zero_raw(_arxiv_context(response)))
+        assert observation.reproduced is True
+        assert observation.details["status"] == 500
+        assert observation.details["atom_error_feed"] is True
+
+
+def test_arxiv_max_results_zero_500_non_atom_is_inconclusive() -> None:
+    """arxiv.max-results-zero: a non-Atom HTTP 500 gateway error stays inconclusive."""
+    response = _response(
+        b"<html><body>500 Internal Server Error</body></html>", status=500
+    )
+    observation = asyncio.run(_max_results_zero_raw(_arxiv_context(response)))
+    assert observation.reproduced is None
+    assert observation.details["status"] == 500
+    assert observation.details["atom_error_feed"] is False
+
+
+def test_arxiv_max_results_zero_200_zero_or_one_entry() -> None:
+    """arxiv.max-results-zero: HTTP 200 classifies 0 entries as fixed, 1 as reproduced."""
+    zero = asyncio.run(
+        _max_results_zero_raw(
+            _arxiv_context(_response(_arxiv_result_feed(0), status=200))
+        )
+    )
+    assert zero.reproduced is False
+    assert zero.details["count"] == 0
+    assert zero.details["total_results"] == 42
+
+    one = asyncio.run(
+        _max_results_zero_raw(
+            _arxiv_context(_response(_arxiv_result_feed(1), status=200))
+        )
+    )
+    assert one.reproduced is True
+    assert one.details["count"] == 1
+    assert one.details["total_results"] == 42
 
 
 def test_json_repaired_flag_marks_only_lenient_parses() -> None:
