@@ -20,12 +20,12 @@ parameter (verified byte-identical responses with and without filters), and
 strings such as `205 Medicine`). bibliofabric.re3data targets v40 only; the
 legacy versions stay out of scope.
 
-## The list route answers 500 without a filter
+## Unfiltered list requests return the full catalog
 
-`/api/v40/repositories` with no parameter answers HTTP 500, not an index of
-all repositories. Every recognized filter prevents the error. The client
-checks the outgoing parameters and raises `ConfigurationError` before
-sending when none is present.
+`/api/v40/repositories` with no query parameters returns HTTP 200 with the
+full catalog of repositories in a single XML `<list>` response. Calling
+`client.repositories.search()`, `iterate()`, `collect()`, or `first()`
+without filters fetches every repository summary.
 
 ## There is no paging and no total
 
@@ -53,24 +53,22 @@ into repeated parameters automatically.
 (`1987`) or a year-month value. Only full dates parse; a partial value
 leaves the model field as `None`.
 
-## Unrecognized filter names crash differently
+## Unrecognized filter names are silently ignored
 
 A filter value the vocabulary does not know answers a clean empty
-`<list>`, while a lone parameter name the route does not know (no other
-parameter present) falls through to the unfiltered error path and answers
-HTTP 500. The client blocks that case: `search()` raises
-`ConfigurationError` before sending when no recognized parameter narrows
-the request. An unknown parameter sent alongside a valid `query` or filter
-is ignored and answers a normal 200 `<list>`; the client does not screen
-those.
+`<list>`, while an unknown parameter name (whether sent alone or alongside
+a valid `query` or filter) is silently ignored at HTTP 200. A lone
+misspelled filter key such as `country[]=NZL` returns the full unfiltered
+catalog rather than an error; the client keeps `Re3dataFilters` permissive
+and forwards raw `params=` verbatim so newly added upstream filters remain
+accessible without a client release.
 
 ## Error bodies are XML
 
 Every error answers with `text/xml`:
 `<response><title>An error occurred</title><status>404</status><detail>Not Found</detail></response>`.
 An unknown re3data id on the detail route answers 404 and maps to
-`NotFoundError`; any other error status (for example the unfiltered 500)
-maps to `APIError`.
+`NotFoundError`; any other error status maps to `APIError`.
 
 ## The schema comment names 4.0, the namespace 4-0
 

@@ -2,8 +2,9 @@
 
 The route takes ``query`` (free text) plus array filters that repeat one
 ``<name>[]`` parameter per value, for example ``countries[]=NZL``. Multiple
-values of one filter intersect (a repository must match every value); the
-route itself answers HTTP 500 without any filter at all.
+values of one filter intersect (a repository must match every value). Without
+any filter, the route returns the full catalog at HTTP 200 and silently
+ignores unknown filter keys.
 
 Values follow the re3data vocabularies: ``countries`` takes ISO 3166-1
 alpha-3 codes (``NZL``, ``DEU``), ``subjects`` takes the schema 4.0 DFG
