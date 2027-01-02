@@ -64,6 +64,7 @@ _ALL_CREDENTIALS = {
 
 _RETIRED_UPSTREAM_DEFECT_PROBES = (
     "openaire.graph-facet-mismatch",
+    "openalex.parent-works-subwork",
     "jct.tj-not-found-200",
     "crossref.licenses-query-zero",
     "europepmc.cursor-repeat",
@@ -520,6 +521,11 @@ async def test_rxiv_published_sentinels_and_clinicaltrials_id_filter_align_expec
     assert rxiv_row["matched_expectations"] is True
 
     def ct_handler(request: httpx.Request) -> httpx.Response:
+        if (
+            "filter.ids" in request.url.params
+            and "filter.overallStatus" in request.url.params
+        ):
+            return httpx.Response(200, json={"totalCount": 0, "studies": []})
         return httpx.Response(
             200,
             json={
@@ -551,7 +557,7 @@ async def test_rxiv_published_sentinels_and_clinicaltrials_id_filter_align_expec
         )
 
     assert ct_row["reproduced"] is True
-    assert ct_row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_SILENT.value
+    assert ct_row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_CORRECT.value
     assert ct_row["matched_expectations"] is True
 
 
