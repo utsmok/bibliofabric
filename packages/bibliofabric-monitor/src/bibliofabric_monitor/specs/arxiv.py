@@ -43,6 +43,14 @@ _OPENSEARCH = "http://a9.com/-/spec/opensearch/1.1/"
 
 #: Ordinary-success status for descriptive checks.
 HTTP_OK = 200
+#: Status returned by arXiv's deterministic Atom error feed on max_results=0.
+HTTP_INTERNAL_SERVER_ERROR = 500
+
+#: Entry ID prefixes that identify an arXiv Atom API error feed.
+_ERROR_ID_PREFIXES = (
+    "http://arxiv.org/api/errors",
+    "https://arxiv.org/api/errors",
+)
 
 #: Well-formed new-style arXiv id that does not exist (confirmed live before
 #: the run: the id_list answer carries totalResults 0).
@@ -56,6 +64,25 @@ def _entries(response: RecordedResponse) -> list[ET.Element]:
     except ET.ParseError:
         return []
     return root.findall(f"{{{_ATOM}}}entry")
+
+
+def _is_atom_error_feed(response: RecordedResponse) -> bool:
+    """Return True when the body is an Atom feed carrying an arXiv error entry."""
+    try:
+        root = ET.fromstring(response.text())
+    except ET.ParseError:
+        return False
+    if root.tag != f"{{{_ATOM}}}feed":
+        return False
+    for entry in root.findall(f"{{{_ATOM}}}entry"):
+        element = entry.find(f"{{{_ATOM}}}id")
+        if (
+            element is not None
+            and element.text
+            and element.text.strip().startswith(_ERROR_ID_PREFIXES)
+        ):
+            return True
+    return False
 
 
 def _int_text(root: ET.Element, tag: str) -> int | None:
@@ -147,7 +174,7 @@ async def _p5_client(context: ProbeContext) -> ClientObservation:
 
 
 async def _max_results_zero_raw(context: ProbeContext) -> Observation:
-    """Bare probe of max_results=0 answering one entry (arxiv-06)."""
+    """Bare probe of max_results=0 failing with an Atom error feed or one entry (arxiv-06)."""
     outcome = await context.client.send(
         "arxiv.max-results-zero.raw",
         Req(
@@ -157,6 +184,16 @@ async def _max_results_zero_raw(context: ProbeContext) -> Observation:
     if outcome.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
     status = outcome.response.status_code
+    if status == HTTP_INTERNAL_SERVER_ERROR:
+        if _is_atom_error_feed(outcome.response):
+            return Observation(
+                reproduced=True,
+                details={"status": status, "atom_error_feed": True},
+            )
+        return Observation(
+            reproduced=None,
+            details={"status": status, "atom_error_feed": False},
+        )
     if status != HTTP_OK:
         return Observation(reproduced=None, details={"status": status})
     entries = len(_entries(outcome.response))
@@ -308,10 +345,14 @@ TARGETED = [
         probe_id="arxiv.max-results-zero",
         api="arxiv",
         item_ids=["arxiv-06"],
-        description="max_results=0 answers one entry rather than an empty slice.",
+        description=(
+            "max_results=0 answers HTTP 500 with an Atom error feed "
+            "(or HTTP 200 with one entry) rather than an empty slice."
+        ),
         expected_upstream_defect=(
-            "An empty slice request returns HTTP 200 with one Atom entry, so a "
-            "consumer counting the page stores one wrong record."
+            "An empty slice request answers HTTP 500 with an Atom error feed "
+            "(https://arxiv.org/api/errors) or HTTP 200 with one Atom entry "
+            "instead of returning zero entries."
         ),
         expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
         raw=_max_results_zero_raw,

@@ -132,11 +132,11 @@ async def _p5_client(context: ProbeContext) -> ClientObservation:
 async def _deep_offset_raw(context: ProbeContext) -> Observation:
     first = await context.client.send(
         "lobidgnd.deep-offset-wrap.first",
-        Req(url=SEARCH_URL, params={"q": "type:Country", "from": "0", "size": "3"}),
+        Req(url=SEARCH_URL, params={"q": "type:Person", "from": "0", "size": "3"}),
     )
     deep = await context.client.send(
         "lobidgnd.deep-offset-wrap.deep",
-        Req(url=SEARCH_URL, params={"q": "type:Country", "from": "10000", "size": "3"}),
+        Req(url=SEARCH_URL, params={"q": "type:Person", "from": "10000", "size": "3"}),
     )
     first_response, deep_response = first.response, deep.response
     if first_response is None or deep_response is None:
@@ -175,7 +175,7 @@ async def _deep_offset_client(context: ProbeContext) -> ClientObservation:
     """The client rejects offsets past 9999 before sending."""
     async with _client(context.credentials) as client:
         page = await client.authorities.search(
-            query="type:Country", page=3335, page_size=3
+            query="type:Person", page=3335, page_size=3
         )
     return ClientObservation(count=len(page), note="authorities.search(offset=10002)")
 
@@ -354,14 +354,12 @@ TARGETED = [
         probe_id="lobidgnd.deep-offset-wrap",
         api="lobidgnd",
         item_ids=["lobidgnd-01"],
-        description="At from=10000 the documented wrap claim did not "
-        "reproduce live on 2026-12-06: type:Country holds only about 300 "
-        "records, so the deep offset lies past the end of the result and "
-        "the route correctly answers an empty member list. The probe then "
-        "reports reproduced=None with problem deep_offset_past_end, "
-        "because an empty page can neither show nor refute a wrap; it "
-        "compares pages only when the first page reports a total past "
-        "the 10000 window.",
+        description="Queries type:Person at from=0 and from=10000 to test "
+        "whether a deep offset silently wraps back to the first page. "
+        "Live on 2026-12-31 type:Person holds millions of records and "
+        "from=10000 returns distinct IDs (not reproduced); if first_total "
+        "ever drops to or below the 10000 window, the probe reports "
+        "reproduced=None with problem deep_offset_past_end.",
         expected_upstream_defect="A deep page silently repeats the first "
         "page instead of erroring or emptying.",
         raw=_deep_offset_raw,

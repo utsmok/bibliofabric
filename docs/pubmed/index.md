@@ -14,11 +14,13 @@ as an async class plus a generated sync twin.
 
 The API works without credentials. Without an API key NCBI allows 3
 requests per second; the default settings pace the client accordingly. With
-`PUBMED_API_KEY` set the upstream ceiling rises to 10 requests per second;
-set `PUBMED_MAX_REQUESTS_PER_SECOND=10` to use it. NCBI asks every caller
-to send `tool` and `email` contact parameters; the client sends them from
-`PUBMED_TOOL` (default `bibliofabric`) and `PUBMED_EMAIL`. PubMed records
-come from NLM and are in the public domain in the United States.
+`PUBMED_API_KEY` (or `api_key=`) set the default pace rises automatically to
+10 requests per second unless `PUBMED_MAX_REQUESTS_PER_SECOND` is set
+explicitly. NCBI asks every caller to send `tool` and `email` contact
+parameters; the client sends them from `PUBMED_TOOL` (default `bibliofabric`)
+and `PUBMED_EMAIL`, falling back to `PUBMED_MAILTO` (`mailto=`) when no email
+is set. PubMed records come from NLM and are in the public domain in the
+United States.
 
 ## Quick start
 

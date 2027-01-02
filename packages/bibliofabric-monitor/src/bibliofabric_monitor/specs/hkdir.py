@@ -52,16 +52,19 @@ EXAMPLE_PUBLISHER_ID = "18173"
 
 #: HTTP status the battery treats as success.
 HTTP_OK = 200
+#: HTTP status the API returns for a valid query with zero matching rows.
+HTTP_NO_CONTENT = 204
 #: Two or more Nivå year columns show the dynamic-column shape.
 MIN_NIVA_COLUMNS = 2
 
-#: A well-formed item id that is not registered; the 502 gateway outage
-#: prevented a live check, so P5 remains to verify once the endpoint
-#: recovers.
+#: A well-formed item id that is not registered; live runs answer HTTP 204
+#: with an empty body.
 MISSING_ITEM_ID = "99999999"
 
 
 def _records(response: RecordedResponse) -> list:
+    if response.status_code == HTTP_NO_CONTENT or not response.body.strip():
+        return []
     body = response.json()
     return body if isinstance(body, list) else []
 
@@ -213,11 +216,11 @@ BATTERY = ApiBattery(
                     "sortBy": [],
                     "filter": [
                         {
-                            "variabel": PUBLISHER_VARIABLE,
+                            "variabl": PUBLISHER_VARIABLE,
                             "selection": {
                                 "filter": "item",
                                 "values": [EXAMPLE_PUBLISHER_ID],
-                                "exlude": [],
+                                "exclude": [],
                             },
                         }
                     ],
@@ -241,9 +244,8 @@ BATTERY = ApiBattery(
                     ),
                 ),
             },
-            notes="Typo of the exclude key inside a filter clause; the "
-            "documentation spells it exclude. The 2026-12-06 live check "
-            "answered 502 (gateway outage).",
+            notes="Typo of the active narrowing key inside a filter clause "
+            "(variabl instead of variabel), with valid exclude: [].",
         ),
         BatteryCase(
             probe=Probe.P3,
@@ -271,11 +273,8 @@ BATTERY = ApiBattery(
             client_call=_p5_client,
             notes="Well-formed item id that is not registered, filtered on "
             "the id column of table 850; the client maps an empty answer to "
-            "NotFoundError. Every stored run answers 400, which the "
-            "classifier records as a loud rejection of the missing id. The "
-            "502 gateway outage prevented the live existence check, so "
-            "verify the id really is unregistered once the endpoint "
-            "recovers.",
+            "NotFoundError. Live runs return HTTP 204 with an empty body "
+            "instead of HTTP 400, which classifies as a silent empty lookup.",
         ),
         BatteryCase(
             probe=Probe.P6,

@@ -4,15 +4,20 @@ Loaded from environment variables prefixed with ``PUBMED_`` and a ``.env``
 file in the working directory.
 """
 
-from pydantic import Field, SecretStr
+from typing import Self
+
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import SettingsConfigDict
 
 from bibliofabric.config import BaseApiSettings
 from bibliofabric.exceptions import ConfigurationError
 
-#: NCBI allows 3 requests per second without an API key (10 with one).
-#: The default paces the client at the keyless limit.
+#: NCBI allows 3 requests per second without an API key and 10 with one.
+#: Keyless callers pace at 3 req/s; configuring ``api_key`` raises the
+#: default automatically to 10 req/s unless ``max_requests_per_second`` is
+#: set explicitly.
 DEFAULT_MAX_REQUESTS_PER_SECOND = 3.0
+KEYED_MAX_REQUESTS_PER_SECOND = 10.0
 DEFAULT_MAX_CONCURRENCY = 2
 
 
@@ -22,9 +27,10 @@ class PubmedSettings(BaseApiSettings):
     Inherits ``timeout``, ``max_retries``, ``max_retry_wait``,
     ``max_requests_per_second``, ``max_concurrency``, ``user_agent`` and
     ``mailto`` from :class:`bibliofabric.config.BaseApiSettings` and sets the
-    keyless defaults (3 req/s, concurrency 2). ``api_key`` raises the
-    upstream ceiling to 10 req/s; pass
-    ``PUBMED_MAX_REQUESTS_PER_SECOND=10`` to use it.
+    keyless defaults (3 req/s, concurrency 2). Setting ``api_key`` raises the
+    default pace to 10 req/s automatically unless ``max_requests_per_second``
+    is set explicitly. ``tool`` and ``email`` identify the application to
+    NCBI; ``email`` falls back to ``mailto`` when unset or blank.
     """
 
     model_config = SettingsConfigDict(
@@ -47,16 +53,39 @@ class PubmedSettings(BaseApiSettings):
     """Value of the ``tool`` query parameter NCBI asks every caller to send."""
 
     email: str | None = None
-    """Value of the ``email`` query parameter NCBI asks every caller to send."""
+    """Value of the ``email`` query parameter NCBI asks every caller to send;
+    falls back to ``mailto`` when unset or blank."""
+
+    @model_validator(mode="after")
+    def _raise_pace_when_keyed(self) -> Self:
+        """Use the keyed pace when an NCBI API key is configured."""
+        if (
+            "max_requests_per_second" not in self.model_fields_set
+            and self.api_key is not None
+            and self.api_key.get_secret_value().strip()
+        ):
+            # object.__setattr__ keeps the field "unset", so a constructor
+            # override of ``api_key`` derives the pace again.
+            object.__setattr__(
+                self, "max_requests_per_second", KEYED_MAX_REQUESTS_PER_SECOND
+            )
+        return self
 
 
 def common_params(settings: PubmedSettings) -> dict[str, str]:
-    """Return the ``tool``/``email`` contact parameters of ``settings``."""
-    return {
-        key: value
-        for key, value in (("tool", settings.tool), ("email", settings.email))
-        if value
-    }
+    """Return the ``tool``/``email`` contact parameters of ``settings``.
+
+    ``email`` falls back to ``mailto`` when unset or blank, and is omitted
+    when both are unset or contain only whitespace.
+    """
+    params: dict[str, str] = {}
+    if settings.tool:
+        params["tool"] = settings.tool
+    if settings.email and settings.email.strip():
+        params["email"] = settings.email
+    elif settings.mailto and settings.mailto.strip():
+        params["email"] = settings.mailto.strip()
+    return params
 
 
 def pubmed_settings_of(client: object) -> PubmedSettings:

@@ -2,10 +2,10 @@
 
 The re3data API serves schema 4.0 under ``/api/v40``; the list route
 answers XML (``<list><repository>``) with every match at once, has no
-paging parameters and no total, and answers HTTP 500 without any
-recognized filter. Errors travel by status with a small XML body, so
-the convention is HTTP_STATUS. re3data publishes its metadata under
-CC0, so the run may keep short body excerpts.
+paging parameters and no total, returns the full catalog when unfiltered,
+and silently ignores unknown filter keys at HTTP 200. Errors travel by
+status with a small XML body, so the convention is HTTP_STATUS. re3data
+publishes its metadata under CC0, so the run may keep short body excerpts.
 """
 
 import xml.etree.ElementTree as ET
@@ -114,6 +114,16 @@ def _has_next_link(response: RecordedResponse) -> bool:
     return False
 
 
+async def _p2_client(context: ProbeContext) -> ClientObservation:
+    async with _client(context.credentials) as client:
+        page = await client.repositories.search(params={"country[]": "NZL"})
+    return ClientObservation(
+        count=len(page),
+        ids=[str(record.id) for record in page.results[:10]],
+        note="repositories.search(params={'country[]': 'NZL'})",
+    )
+
+
 async def _p5_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
         await client.repository.get(MISSING_REPOSITORY)
@@ -150,18 +160,23 @@ BATTERY = ApiBattery(
         BatteryCase(
             probe=Probe.P1,
             request=Req(url=LIST_ROUTE, params={"countries[]": "ZZZ"}),
+            baselines={"unfiltered": Req(url=LIST_ROUTE)},
             notes="Invalid value for a typed filter (countries[] takes ISO "
             "3166-1 alpha-3 codes); a value outside the vocabulary answers a "
-            "clean empty list. The unfiltered baseline answers 500, so the "
-            "case declares none.",
+            "clean empty list compared against the full unfiltered catalog.",
         ),
         BatteryCase(
             probe=Probe.P2,
             request=Req(url=LIST_ROUTE, params={"country[]": "NZL"}),
+            baselines={
+                "unfiltered": Req(url=LIST_ROUTE),
+                "filtered": Req(url=LIST_ROUTE, params={"countries[]": "NZL"}),
+            },
+            client_call=_p2_client,
+            expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
             notes="Typo of a real filter key (country[] instead of "
-            "countries[]); a lone unrecognized parameter falls through to "
-            "the unfiltered error path and answers 500, which classifies as "
-            "inconclusive rather than as a verdict.",
+            "countries[]); upstream silently ignores the unknown key at HTTP "
+            "200 and returns the full unfiltered catalog.",
         ),
         BatteryCase(
             probe=Probe.P3,

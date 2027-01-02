@@ -12,6 +12,8 @@ from bibliofabric.clinicaltrials import ClinicalTrialsClient
 from bibliofabric.clinicaltrials.config import ClinicalTrialsSettings
 from bibliofabric.crossref import CrossrefClient
 from bibliofabric.crossref.config import CrossrefSettings
+from bibliofabric.datacite import DataCiteClient
+from bibliofabric.datacite.config import DataCiteSettings
 from bibliofabric.dataverse import DataverseClient
 from bibliofabric.dataverse.config import DataverseSettings
 from bibliofabric.europepmc import EuropePmcClient
@@ -20,6 +22,8 @@ from bibliofabric.openaire import OpenAireClient
 from bibliofabric.openaire.config import OpenAireSettings
 from bibliofabric.opencitations import OpenCitationsClient
 from bibliofabric.opencitations.config import OpenCitationsSettings
+from bibliofabric.re3data import Re3dataClient
+from bibliofabric.re3data.config import Re3dataSettings
 from bibliofabric.ror import RorClient
 from bibliofabric.ror.config import RorSettings
 from bibliofabric.rxiv import RxivClient
@@ -29,6 +33,8 @@ from bibliofabric_monitor.classify import (
     ClientOutcome,
     RawOutcome,
     RawRecord,
+    SilentKind,
+    classify_raw,
 )
 from bibliofabric_monitor.registry import discover
 from bibliofabric_monitor.runner import _observe_client, _run_targeted
@@ -43,10 +49,12 @@ from bibliofabric_monitor.spec import (
 from bibliofabric_monitor.specs import (
     clinicaltrials as clinicaltrials_spec,
     crossref as crossref_spec,
+    datacite as datacite_spec,
     dataverse as dataverse_spec,
     europepmc as europepmc_spec,
     openaire as openaire_spec,
     opencitations as opencitations_spec,
+    re3data as re3data_spec,
     ror as ror_spec,
     rxiv as rxiv_spec,
 )
@@ -61,6 +69,7 @@ _ALL_CREDENTIALS = {
 
 _RETIRED_UPSTREAM_DEFECT_PROBES = (
     "openaire.graph-facet-mismatch",
+    "openalex.parent-works-subwork",
     "jct.tj-not-found-200",
     "crossref.licenses-query-zero",
     "europepmc.cursor-repeat",
@@ -517,6 +526,11 @@ async def test_rxiv_published_sentinels_and_clinicaltrials_id_filter_align_expec
     assert rxiv_row["matched_expectations"] is True
 
     def ct_handler(request: httpx.Request) -> httpx.Response:
+        if (
+            "filter.ids" in request.url.params
+            and "filter.overallStatus" in request.url.params
+        ):
+            return httpx.Response(200, json={"totalCount": 0, "studies": []})
         return httpx.Response(
             200,
             json={
@@ -548,7 +562,7 @@ async def test_rxiv_published_sentinels_and_clinicaltrials_id_filter_align_expec
         )
 
     assert ct_row["reproduced"] is True
-    assert ct_row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_SILENT.value
+    assert ct_row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_CORRECT.value
     assert ct_row["matched_expectations"] is True
 
 
@@ -638,3 +652,164 @@ async def test_client_returned_silent_requires_silent_signal_or_raw_count(
     assert outcome_missing is ClientOutcome.CLIENT_RETURNED_CORRECT
     assert outcome_flag is ClientOutcome.CLIENT_RETURNED_SILENT
     assert outcome_count is ClientOutcome.CLIENT_RETURNED_SILENT
+
+
+def _datacite_events_handler(
+    date_key: str,
+    seen_params: list[dict[str, str]],
+) -> Callable[[httpx.Request], httpx.Response]:
+    def handler(request: httpx.Request) -> httpx.Response:
+        params = dict(request.url.params)
+        seen_params.append(params)
+        assert params.get("doi") == datacite_spec.EVENTS_PROBE_DOI
+        assert params.get("page[size]") == "5"
+        assert params.get("sort") == "created"
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "id": "event-1",
+                        "type": "events",
+                        "attributes": {
+                            "subj-id": "https://doi.org/10.5438/0012",
+                            "obj-id": "https://doi.org/10.5438/0013",
+                            "source-id": "datacite-resolution",
+                            "relation-type-id": "total-resolutions-regular",
+                            date_key: "2019-06-01T00:00:00.000Z",
+                        },
+                    }
+                ],
+                "meta": {"total": 1, "total-pages": 1},
+            },
+        )
+
+    return handler
+
+
+async def test_datacite_events_typo_date_sends_doi_filter_and_detects_typo(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen_params: list[dict[str, str]] = []
+    handler = _datacite_events_handler("occured-at", seen_params)
+    monkeypatch.setattr(
+        datacite_spec,
+        "_client",
+        lambda _creds: DataCiteClient(
+            DataCiteSettings(_env_file=None, mailto=None),
+            http_client=_mock_http_client(handler),
+        ),
+    )
+    probe = _find_probe(datacite_spec, "datacite.events-typo-date")
+    async with _mock_http_client(handler) as raw_http:
+        row = await _run_targeted(probe, _make_context(tmp_path, "datacite", raw_http))
+
+    assert len(seen_params) == 2
+    assert row["reproduced"] is True
+    assert row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_SILENT.value
+    assert row["matched_expectations"] is True
+    assert "occured-at" in row["details"]["attempt_0"]["attribute_keys_sample"]
+
+
+async def test_datacite_events_typo_date_sends_doi_filter_and_handles_normalized_key(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen_params: list[dict[str, str]] = []
+    handler = _datacite_events_handler("occurred-at", seen_params)
+    monkeypatch.setattr(
+        datacite_spec,
+        "_client",
+        lambda _creds: DataCiteClient(
+            DataCiteSettings(_env_file=None, mailto=None),
+            http_client=_mock_http_client(handler),
+        ),
+    )
+    probe = _find_probe(datacite_spec, "datacite.events-typo-date")
+    async with _mock_http_client(handler) as raw_http:
+        row = await _run_targeted(probe, _make_context(tmp_path, "datacite", raw_http))
+
+    assert len(seen_params) == 2
+    assert row["reproduced"] is False
+    assert row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_CORRECT.value
+    assert row["matched_expectations"] is False
+    assert "occurred-at" in row["details"]["attempt_0"]["attribute_keys_sample"]
+async def test_re3data_p1_and_p2_baselines_and_silent_classification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cases = {case.probe: case for case in re3data_spec.BATTERY.cases}
+    p1 = cases[Probe.P1]
+    p2 = cases[Probe.P2]
+
+    assert list(p1.baselines) == ["unfiltered"]
+    assert p1.baselines["unfiltered"].url == re3data_spec.LIST_ROUTE
+    assert p1.baselines["unfiltered"].params == {}
+
+    assert set(p2.baselines) == {"unfiltered", "filtered"}
+    assert p2.baselines["unfiltered"].url == re3data_spec.LIST_ROUTE
+    assert p2.baselines["unfiltered"].params == {}
+    assert p2.baselines["filtered"].url == re3data_spec.LIST_ROUTE
+    assert p2.baselines["filtered"].params == {"countries[]": "NZL"}
+    assert p2.client_call is not None
+    assert p2.expected_client_outcome is ClientOutcome.CLIENT_RETURNED_SILENT
+
+    p2_record = RawRecord(
+        probe=Probe.P2,
+        error_convention=re3data_spec.BATTERY.error_convention,
+        status_code=200,
+        count=3553,
+        unfiltered_count=3553,
+        filtered_count=15,
+    )
+    classification = classify_raw(p2_record)
+    assert classification.outcome is RawOutcome.SILENT
+    assert classification.silent_kind is SilentKind.IGNORED_FILTER
+
+    full_catalog_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        "<list>"
+        "<repository><id>r3d100010299</id><name>Repo A</name></repository>"
+        "<repository><id>r3d100014169</id><name>Repo B</name></repository>"
+        "</list>"
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params.get("country[]") == "NZL"
+        return httpx.Response(
+            200,
+            text=full_catalog_xml,
+            headers={"content-type": "application/xml"},
+        )
+
+    monkeypatch.setattr(
+        re3data_spec,
+        "_client",
+        lambda _creds: Re3dataClient(
+            Re3dataSettings(_env_file=None),
+            http_client=_mock_http_client(handler),
+        ),
+    )
+    small_record = RawRecord(
+        probe=Probe.P2,
+        error_convention=re3data_spec.BATTERY.error_convention,
+        status_code=200,
+        count=2,
+        unfiltered_count=2,
+        filtered_count=1,
+    )
+    small_class = classify_raw(small_record)
+    assert small_class.outcome is RawOutcome.SILENT
+    assert small_class.silent_kind is SilentKind.IGNORED_FILTER
+
+    async with _mock_http_client(handler) as raw_http:
+        outcome, obs, _ = await _observe_client(
+            p2.client_call,
+            _make_context(tmp_path, "re3data", raw_http),
+            small_record,
+            small_class,
+        )
+
+    assert outcome is ClientOutcome.CLIENT_RETURNED_SILENT
+    assert obs is not None
+    assert obs.count == 2
