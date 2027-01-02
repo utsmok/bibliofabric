@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `WikidataClient.entities.iterate_ids()` takes `concurrency=` and runs its
+  chunks in windows of that size. With `on_error="skip"`, a chunk that holds
+  a second unknown id is split in halves, which takes fewer requests than one
+  retry per unknown id.
+- `PubmedClient(mailto=...)`. The `email` parameter falls back to `mailto`
+  when `email` is unset or blank.
+- `bibliofabric-monitor`: `DATAVERSE_BASE_URL` picks the Dataverse host, and
+  the raw probes send `DATAVERSE_API_KEY`.
+
+### Changed
+
+- PubMed paces at 10 requests per second when `api_key` is set and
+  `max_requests_per_second` is not. The pace was 3.
+- re3data `search()`, `iterate()`, `collect()`, and `first()` return the full
+  catalog when called without a filter, because the route now answers such a
+  request. They raised `ConfigurationError` before.
+- Open Library accepts a `page_size` of at most 1,000, the documented
+  maximum. The client allowed 10,000, which the server answers with an error.
+
+### Fixed
+
+- A same-origin redirect keeps a credential that travels as a query
+  parameter, such as the OpenAlex `api_key`.
+- A 401 from another host at the end of a redirect no longer discards the
+  cached access token.
+- `bibliofabric-monitor`: the probes for HKDir, ClinicalTrials, OpenAlex,
+  lobid-gnd, arXiv, re3data, and DataCite match what those APIs answer now.
+
 ## [0.28.0] - 2026-12-31
 
 ### Added

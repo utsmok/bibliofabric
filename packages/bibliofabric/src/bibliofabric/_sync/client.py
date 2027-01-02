@@ -1175,6 +1175,11 @@ class BaseApiSyncClient:
         if (
             response.status_code == HTTPStatus.UNAUTHORIZED
             and refresh_auth
+            # After a hop to another origin the 401 is not about our token.
+            and all(
+                _same_origin(hop.request.url, request.url)
+                for hop in (*response.history, response)
+            )
             and self._invalidate_auth_token(request)
         ):
             logger.debug(
@@ -1286,8 +1291,8 @@ class BaseApiSyncClient:
         """Build the next request of a redirect chain, or ``None`` to stop.
 
         A same-origin hop (scheme, host, and port unchanged) keeps the
-        authenticated request. A hop that changes the origin is rebuilt from
-        ``template``, which carries only caller-owned headers and parameters,
+        authenticated request, a query-parameter credential included. A hop
+        that changes the origin is rebuilt from ``template``, which carries only caller-owned headers and parameters,
         so no header or query parameter an auth strategy added crosses to
         another host. httpx by itself strips only ``Authorization``,
         ``Cookie``, and ``Proxy-Authorization`` from cross-origin redirects,
@@ -1309,6 +1314,22 @@ class BaseApiSyncClient:
         url = url.copy_with(fragment=None)
         method = _redirect_method(request.method, response.status_code)
         cross_origin = not _same_origin(url, request.url)
+        if not cross_origin:
+            # Location seldom repeats a credential the auth strategy put in
+            # the query, and the request headers alone do not carry it.
+            credential = httpx.QueryParams(
+                {
+                    name: request.url.params[name]
+                    for name in self._redacted_query_params
+                    if name in request.url.params
+                    and name not in template.url.params
+                    and name not in url.params
+                }
+            )
+            if credential:
+                # Appended, so the encoding of the Location query survives.
+                query = b"&".join(filter(None, (url.query, str(credential).encode())))
+                url = url.copy_with(query=query)
         source = template if cross_origin else request
         headers = httpx.Headers(source.headers)
         if cross_origin:

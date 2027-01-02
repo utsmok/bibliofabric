@@ -4,6 +4,7 @@ pytest-httpx answers are registered without URLs, because the ``api_key``
 auth parameter breaks URL matchers; the tests read the outgoing requests.
 """
 
+import httpx
 import pytest
 
 from bibliofabric import APIError, ConfigurationError, RateLimitError
@@ -69,12 +70,17 @@ async def test_paid_pdf_availability_chunks_50_dois_and_leaves_unknown_out(
     client, httpx_mock
 ):
     dois = [f"10.1000/unknown{i}" for i in range(51)]
-    httpx_mock.add_response(
-        json=envelope([content_record("10.1000/unknown7", "W7")], count=1)
+    # Chunks run concurrently, so each answer depends on its request.
+    httpx_mock.add_callback(
+        lambda request: httpx.Response(
+            200,
+            json=envelope([content_record("10.1000/unknown7", "W7")], count=1)
+            if "unknown7|" in request.url.params["filter"]
+            else envelope([], count=0),
+        ),
+        is_reusable=True,
     )
-    httpx_mock.add_response(json=envelope([], count=0))
     rows = await client.works.paid_pdf_availability(dois)
-    # Chunks run concurrently, so request arrival order is not guaranteed.
     filters = sorted(
         (r.url.params["filter"] for r in httpx_mock.get_requests()),
         key=len,

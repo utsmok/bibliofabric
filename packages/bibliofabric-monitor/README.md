@@ -51,8 +51,10 @@ secrets: `DATAVERSE_BASE_URL` overrides the Dataverse monitor host
 requests from cloud IPs with HTTP 429 or HTTP 403, so CI can set the
 `DATAVERSE_BASE_URL` repository variable to another public Dataverse
 installation (such as `https://dataverse.nl/api/v1` or
-`https://borealisdata.ca/api/v1`) and/or set the `DATAVERSE_API_KEY`
-secret (sent as `X-Dataverse-key`). Because `DATAVERSE_BASE_URL` is
+`https://borealisdata.ca/api/v1`), or keep Harvard and set the
+`DATAVERSE_API_KEY` secret (sent as `X-Dataverse-key`). The monitor sends
+the key to whichever host is configured, so a key must belong to that
+host: when you change `DATAVERSE_BASE_URL`, replace or remove the key. Because `DATAVERSE_BASE_URL` is
 public configuration, it is not loaded into `credentials` and is not
 passed to the secret guard step.
 

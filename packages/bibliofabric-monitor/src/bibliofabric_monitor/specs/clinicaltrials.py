@@ -385,7 +385,8 @@ TARGETED = [
             "When every query parameter holds only NCT ids, filter.* "
             "parameters are silently ignored: the id-only query and the same "
             "query with filter.overallStatus=rec answer the identical result "
-            "set."
+            "set. The client avoids this: it sends the ids as filter.ids when "
+            "the request also has filters."
         ),
         expected_upstream_defect=(
             "An id-only lookup silently drops its filters and answers the "

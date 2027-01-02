@@ -17,10 +17,10 @@ COVERS_BASE_URL = "https://covers.openlibrary.org"
 #: Host of the covers service; its requests get the ``covers`` rate class.
 COVERS_HOST = "covers.openlibrary.org"
 
-#: Search answers at most this many records per page; a larger ``limit``
-#: raises :class:`bibliofabric.ConfigurationError` in the client instead of
-#: a server error upstream.
-SEARCH_MAX_PAGE_SIZE = 10000
+#: The documented maximum of ``limit``; a larger one raises
+#: :class:`bibliofabric.ConfigurationError` in the client instead of a
+#: server error upstream.
+SEARCH_MAX_PAGE_SIZE = 1000
 
 #: Default records per search page. The API default is 100; bibliofabric
 #: stays lower because every search request counts against a one-request
@@ -30,7 +30,7 @@ SEARCH_DEFAULT_PAGE_SIZE = 100
 #: Records per page of the ``entries`` list routes (work editions, author
 #: works). The API defaults to 10 and answers ``limit`` up to the same
 #: search cap.
-ENTRIES_MAX_PAGE_SIZE = 10000
+ENTRIES_MAX_PAGE_SIZE = 1000
 
 #: Cover sizes the covers service accepts.
 COVER_SIZES = ("S", "M", "L")

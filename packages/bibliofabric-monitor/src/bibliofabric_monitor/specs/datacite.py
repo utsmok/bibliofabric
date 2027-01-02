@@ -21,7 +21,7 @@ from bibliofabric.datacite import (
 )
 from bibliofabric.datacite.config import DataCiteSettings
 from bibliofabric.exceptions import ConfigurationError
-from bibliofabric_monitor.classify import EQUAL_COUNT_TOLERANCE, ClientOutcome
+from bibliofabric_monitor.classify import ClientOutcome
 from bibliofabric_monitor.spec import (
     ApiBattery,
     BatteryCase,
@@ -319,7 +319,9 @@ async def _ignored_filter_raw(context: ProbeContext) -> Observation:
             and total_correct is not None
             and total_typo is not None
             and total_correct < total_plain
-            and abs(total_typo - total_plain) / total_plain <= EQUAL_COUNT_TOLERANCE
+            # The totals move by 10% while DataCite reindexes, so ask which
+            # of the two the typo total is nearer to, not whether it is equal.
+            and total_typo > (total_plain + total_correct) / 2
         )
     return Observation(
         reproduced=reproduced,

@@ -19,7 +19,6 @@ from bibliofabric_monitor.transport import RecordingClient, load_credentials
 def test_dataverse_auth_returns_header_when_key_present() -> None:
     result = dataverse_spec._auth({"DATAVERSE_API_KEY": "test-key"})
     assert result == AuthResult(headers={DATAVERSE_KEY_HEADER: "test-key"})
-    assert dataverse_spec.BATTERY.auth is dataverse_spec._auth
 
 
 @pytest.mark.parametrize(

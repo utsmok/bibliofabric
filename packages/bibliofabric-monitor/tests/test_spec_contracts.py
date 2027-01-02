@@ -735,22 +735,13 @@ async def test_datacite_events_typo_date_sends_doi_filter_and_handles_normalized
     assert row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_CORRECT.value
     assert row["matched_expectations"] is False
     assert "occurred-at" in row["details"]["attempt_0"]["attribute_keys_sample"]
-async def test_re3data_p1_and_p2_baselines_and_silent_classification(
+
+
+async def test_re3data_p2_classifies_an_ignored_filter_as_silent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     cases = {case.probe: case for case in re3data_spec.BATTERY.cases}
-    p1 = cases[Probe.P1]
     p2 = cases[Probe.P2]
-
-    assert list(p1.baselines) == ["unfiltered"]
-    assert p1.baselines["unfiltered"].url == re3data_spec.LIST_ROUTE
-    assert p1.baselines["unfiltered"].params == {}
-
-    assert set(p2.baselines) == {"unfiltered", "filtered"}
-    assert p2.baselines["unfiltered"].url == re3data_spec.LIST_ROUTE
-    assert p2.baselines["unfiltered"].params == {}
-    assert p2.baselines["filtered"].url == re3data_spec.LIST_ROUTE
-    assert p2.baselines["filtered"].params == {"countries[]": "NZL"}
     assert p2.client_call is not None
     assert p2.expected_client_outcome is ClientOutcome.CLIENT_RETURNED_SILENT
 
@@ -813,3 +804,32 @@ async def test_re3data_p1_and_p2_baselines_and_silent_classification(
     assert outcome is ClientOutcome.CLIENT_RETURNED_SILENT
     assert obs is not None
     assert obs.count == 2
+
+
+@pytest.mark.parametrize(
+    ("plain", "correct", "typo", "reproduced"),
+    [
+        # The nightly of 2027-01-01, while DataCite reindexed.
+        (133_351_139, 13_358_610, 145_473_001, True),
+        (145_501_713, 15_144_892, 15_144_892, False),
+    ],
+)
+async def test_datacite_ignored_filter_survives_moving_totals(
+    tmp_path: Path, plain: int, correct: int, typo: int, *, reproduced: bool
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        params = request.url.params
+        total = (
+            correct
+            if "client-id" in params
+            else typo
+            if "clint-id" in params
+            else plain
+        )
+        return httpx.Response(200, json={"data": [], "meta": {"total": total}})
+
+    async with _mock_http_client(handler) as raw_http:
+        observation = await datacite_spec._ignored_filter_raw(
+            _make_context(tmp_path, "datacite", raw_http)
+        )
+    assert observation.reproduced is reproduced

@@ -1316,6 +1316,33 @@ async def test_same_origin_redirect_keeps_auth_headers(httpx_mock, make_client):
     assert second.headers["X-Api-Key"] == "secret"
 
 
+async def test_same_origin_redirects_keep_query_parameter_auth(httpx_mock, make_client):
+    """Location seldom repeats the credential; every same-origin hop needs it."""
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start?q=x&api_key=secret",
+        status_code=302,
+        headers={"Location": f"{BASE_URL}/middle?a=b%20c"},
+    )
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/middle?a=b%20c&api_key=secret",
+        status_code=302,
+        headers={"Location": "https://other.example/end"},
+    )
+    httpx_mock.add_response(url="https://other.example/end", json={"ok": 1})
+    client = make_client(
+        auth=QueryParameterAuth("api_key", "secret"),
+        settings=FakeSettings(max_retries=0),
+    )
+    try:
+        response = await client.request(
+            "GET", "start", params={"q": "x"}, follow_redirects=True
+        )
+    finally:
+        await client.aclose()
+    assert response.json() == {"ok": 1}
+    assert httpx_mock.get_requests()[1].url.query == b"a=b%20c&api_key=secret"
+
+
 async def test_redirect_hops_carry_the_client_cookie_jar(httpx_mock, make_client):
     # Following hop by hop must keep what httpx does on a redirect: the cookie
     # jar fills the Cookie header with the cookies stored for the next host.
@@ -1668,6 +1695,27 @@ async def test_auth_origins_allows_explicit_secondary_origin(httpx_mock):
     assert r_base.headers["Authorization"] == "Bearer tok"
     assert r_secondary.headers["Authorization"] == "Bearer tok"
     assert "authorization" not in r_third.headers
+
+
+async def test_401_after_a_cross_origin_redirect_keeps_the_cached_token(
+    httpx_mock, make_client
+):
+    httpx_mock.add_response(
+        url=f"{BASE_URL}/start",
+        status_code=302,
+        headers={"Location": "https://other.example/private"},
+    )
+    httpx_mock.add_response(url="https://other.example/private", status_code=401)
+    auth = ClientCredentialsAuth("id", "sec", "https://auth.test/token")
+    auth._access_token = "cached-token"
+    client = make_client(auth=auth, settings=FakeSettings(max_retries=0))
+    try:
+        with pytest.raises(AuthError):
+            await client.request("GET", "start", follow_redirects=True)
+    finally:
+        await client.aclose()
+    assert auth._access_token == "cached-token"
+    assert len(httpx_mock.get_requests()) == 2
 
 
 async def test_cross_origin_401_does_not_invalidate_cached_token(
