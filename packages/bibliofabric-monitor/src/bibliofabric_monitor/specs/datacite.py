@@ -13,7 +13,12 @@ so the run may keep short body excerpts.
 from collections.abc import Mapping
 from typing import Any
 
-from bibliofabric.datacite import DataCiteClient, DoiFilters, RepositoryFilters
+from bibliofabric.datacite import (
+    DataCiteClient,
+    DoiFilters,
+    EventFilters,
+    RepositoryFilters,
+)
 from bibliofabric.datacite.config import DataCiteSettings
 from bibliofabric.exceptions import ConfigurationError
 from bibliofabric_monitor.classify import EQUAL_COUNT_TOLERANCE, ClientOutcome
@@ -44,6 +49,9 @@ DOCUMENTED_WINDOW = 10_000
 #: A DataCite client account with a large DOI corpus (Zenodo), so the
 #: filtered baselines differ from the unfiltered ones.
 CLIENT_ID = "cern.zenodo"
+#: A DataCite DOI with historical events; unfiltered /events queries stall
+#: past the 60-second read timeout, so the events probe scopes to this DOI.
+EVENTS_PROBE_DOI = "10.5438/0012"
 
 HTTP_OK = 200
 #: The P4 window search asks for page 10; a served page of 10 means the
@@ -532,11 +540,18 @@ async def _client_prefix_fields_client(context: ProbeContext) -> ClientObservati
 
 
 async def _events_typo_date_raw(context: ProbeContext) -> Observation:
-    """Bare probe of /events records carrying the occured-at typo spelling."""
+    """Bare probe of filtered /events records for the occured-at typo spelling."""
     response = await _send(
         context,
         "datacite.events-typo-date.raw",
-        Req(url=EVENTS, params={"page[size]": "5", "sort": "created"}),
+        Req(
+            url=EVENTS,
+            params={
+                "doi": EVENTS_PROBE_DOI,
+                "page[size]": "5",
+                "sort": "created",
+            },
+        ),
     )
     keys: set[str] = set()
     for record in _data(response):
@@ -556,12 +571,18 @@ async def _events_typo_date_raw(context: ProbeContext) -> Observation:
 
 async def _events_typo_date_client(context: ProbeContext) -> ClientObservation:
     async with _client(context.credentials) as client:
-        page = await client.events.search(page_size=5, sort="created")
+        page = await client.events.search(
+            EventFilters(doi=EVENTS_PROBE_DOI),
+            page_size=5,
+            sort="created",
+        )
     silent = bool(page.results) and any(
         getattr(record, "occurred_at", None) is None for record in page.results
     )
     return await _page_observation(
-        "events.search(page_size=5, sort='created')", page, returned_silent=silent
+        f"events.search(EventFilters(doi={EVENTS_PROBE_DOI!r}), page_size=5, sort='created')",
+        page,
+        returned_silent=silent,
     )
 
 
@@ -685,12 +706,13 @@ TARGETED = [
         api="datacite",
         item_ids=["datacite-16"],
         description=(
-            "/events records use hyphenated attribute names and the spec "
-            "spells the date occured-at; old records carry that spelling."
+            f"/events records (filtered to doi={EVENTS_PROBE_DOI}) use "
+            "hyphenated attribute names and the spec spells the date "
+            "occured-at; old records carry that spelling."
         ),
         expected_upstream_defect=(
-            "Records on the created-sorted first page carry an occured-at "
-            "attribute key that no reader of occurred-at finds."
+            f"Records on the created-sorted first page for doi={EVENTS_PROBE_DOI} "
+            "carry an occured-at attribute key that no reader of occurred-at finds."
         ),
         raw=_events_typo_date_raw,
         client=_events_typo_date_client,

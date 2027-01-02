@@ -217,6 +217,25 @@ def test_p5_2xx_record_without_count_is_inconclusive() -> None:
     assert result.reason == "lookup_found_record"
 
 
+def test_p5_204_without_count_is_empty_lookup() -> None:
+    result = classify_raw(record(Probe.P5, status_code=204, count=None, ids=[]))
+    assert result.outcome is RawOutcome.SILENT
+    assert result.silent_kind is SilentKind.EMPTY_LOOKUP
+
+
+def test_p5_204_with_zero_count_is_empty_lookup() -> None:
+    result = classify_raw(record(Probe.P5, status_code=204, count=0, ids=[]))
+    assert result.outcome is RawOutcome.SILENT
+    assert result.silent_kind is SilentKind.EMPTY_LOOKUP
+
+
+def test_p5_200_without_count_or_ids_is_inconclusive_no_count() -> None:
+    result = classify_raw(record(Probe.P5, status_code=200, count=None, ids=[]))
+    assert result.outcome is RawOutcome.INCONCLUSIVE
+    assert result.reason == "p5_no_count"
+    assert result.details == {"status_code": 200, "count": None, "ids": 0}
+
+
 def test_p6_quota_headers_are_listed() -> None:
     result = classify_raw(
         record(
