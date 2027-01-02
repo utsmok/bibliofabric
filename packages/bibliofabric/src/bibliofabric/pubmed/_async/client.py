@@ -30,11 +30,13 @@ class PubmedClient(BaseApiClient):
     The client answers JSON everywhere except ``efetch.fcgi``, whose
     PubmedArticleSet XML it parses into :class:`bibliofabric.pubmed.PubmedArticle`
     models. Without an API key the upstream allows 3 requests per second,
-    which the default settings pace; with ``api_key`` the ceiling rises to
-    10 per second and ``PUBMED_MAX_REQUESTS_PER_SECOND=10`` uses it.
-    ``api_key`` rides every request as the ``api_key`` query parameter and
-    is redacted from logs; ``tool`` and ``email`` ride as plain contact
-    parameters, as NCBI asks every caller to send them.
+    which the default settings pace; setting ``api_key`` raises the default
+    pace to 10 requests per second automatically unless
+    ``max_requests_per_second`` is set explicitly. ``api_key`` rides every
+    request as the ``api_key`` query parameter and is redacted from logs;
+    ``tool`` and ``email`` ride as plain contact parameters, as NCBI asks
+    every caller to send them (``email`` falls back to ``mailto``, which also
+    lands in the ``User-Agent``).
     """
 
     def __init__(
@@ -47,6 +49,7 @@ class PubmedClient(BaseApiClient):
         api_key: str | None = None,
         tool: str | None = None,
         email: str | None = None,
+        mailto: str | None = None,
     ) -> None:
         """Build the client.
 
@@ -57,14 +60,24 @@ class PubmedClient(BaseApiClient):
                 retains ownership and is responsible for closing it).
             cache: Optional ``ResponseCache``; a passed cache stays caller-owned
                 (the client closes only caches it built itself).
-            api_key: NCBI API key; overrides ``PUBMED_API_KEY``.
+            api_key: NCBI API key; overrides ``PUBMED_API_KEY`` and raises the
+                default pace to 10 req/s when ``max_requests_per_second`` is
+                unset.
             tool: Value of the ``tool`` contact parameter; overrides
                 ``PUBMED_TOOL``.
             email: Value of the ``email`` contact parameter; overrides
                 ``PUBMED_EMAIL``.
+            mailto: Contact address; overrides ``PUBMED_MAILTO``, lands in
+                the ``User-Agent``, and serves as ``email`` when no email is
+                set.
         """
         resolved = resolve_settings(
-            settings, PubmedSettings, api_key=api_key, tool=tool, email=email
+            settings,
+            PubmedSettings,
+            api_key=api_key,
+            tool=tool,
+            email=email,
+            mailto=mailto,
         )
         key = (
             resolved.api_key.get_secret_value().strip()
