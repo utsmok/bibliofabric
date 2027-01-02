@@ -54,10 +54,37 @@ async def test_search_forwards_raw_params(client, httpx_mock):
     assert ("pidSystems[]", "DOI") in params
 
 
-async def test_search_without_a_filter_is_rejected_before_sending(client, httpx_mock):
-    with pytest.raises(ConfigurationError, match="at least one filter"):
-        await client.repositories.search()
-    assert httpx_mock.get_requests() == []
+async def test_search_without_a_filter_sends_unfiltered_request(client, httpx_mock):
+    httpx_mock.add_response(content=LIST_XML.encode())
+    page = await client.repositories.search()
+    assert last_request(httpx_mock).method == "GET"
+    assert last_path(httpx_mock).endswith("/repositories")
+    assert last_params(httpx_mock) == []
+    assert len(page.results) == 2
+    assert page.total is None
+    assert page.next_cursor is None
+    assert [summary.id for summary in page.results] == [
+        "r3d100010299",
+        "r3d100014169",
+    ]
+
+
+async def test_iterate_collect_and_first_work_without_filters(client, httpx_mock):
+    httpx_mock.add_response(content=LIST_XML.encode())
+    iterated = [summary.id async for summary in client.repositories.iterate()]
+    assert iterated == ["r3d100010299", "r3d100014169"]
+    assert last_params(httpx_mock) == []
+
+    httpx_mock.add_response(content=LIST_XML.encode())
+    collected = await client.repositories.collect()
+    assert [summary.id for summary in collected] == ["r3d100010299", "r3d100014169"]
+    assert last_params(httpx_mock) == []
+
+    httpx_mock.add_response(content=LIST_XML.encode())
+    first = await client.repositories.first()
+    assert first is not None
+    assert first.id == "r3d100010299"
+    assert last_params(httpx_mock) == []
 
 
 async def test_search_returns_summaries_without_a_total(client, httpx_mock):

@@ -82,14 +82,13 @@ event loop; see [async and sync clients](../guide/async-sync.md).
 
 The list route serves every matching repository in one response and takes
 no paging parameters, so `search()` returns the full result set and `count`
-and `batch_get` raise `ConfigurationError`. The route answers HTTP 500
-without a filter, so `search()` raises `ConfigurationError` before sending
-when neither `query`, a `Re3dataFilters` model, nor raw `params` narrow the
-request. The `Re3dataFilters` model carries the three most used array
-filters (`countries`, `subjects`, `types`); the other thirty-odd filters of
-the route (`dataUploads[]`, `pidSystems[]`, and so on) travel through the
-raw `params=` mapping. `select=` raises `ConfigurationError` everywhere
-because the API has no field selection.
+and `batch_get` raise `ConfigurationError`. Calling `search()` without
+filters returns the full catalog at HTTP 200; unknown filter keys are
+silently ignored by the API. The `Re3dataFilters` model carries the three
+most used array filters (`countries`, `subjects`, `types`); the other
+thirty-odd filters of the route (`dataUploads[]`, `pidSystems[]`, and so
+on) travel through the raw `params=` mapping. `select=` raises
+`ConfigurationError` everywhere because the API has no field selection.
 
 ## Examples
 
