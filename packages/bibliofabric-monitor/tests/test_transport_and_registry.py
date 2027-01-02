@@ -33,7 +33,11 @@ from bibliofabric_monitor.specs import (
     pubtator as pubtator_spec,
 )
 from bibliofabric_monitor.specs.semanticscholar import _auth, _client
-from bibliofabric_monitor.transport import RecordingClient, _retry_after_seconds
+from bibliofabric_monitor.transport import (
+    RecordedResponse,
+    RecordingClient,
+    _retry_after_seconds,
+)
 
 
 def test_retry_after_seconds_parses_delay_seconds() -> None:
@@ -306,12 +310,29 @@ def test_hkdir_clause_matches_dbh_filter_json_shape() -> None:
     p2_case = next(c for c in hkdir_spec.BATTERY.cases if c.probe is Probe.P2)
     assert isinstance(p2_case.request.json, dict)
     p2_filter = p2_case.request.json["filter"][0]
+    assert "variabl" in p2_filter
+    assert "variabel" not in p2_filter
     assert "selection" in p2_filter
-    assert "exlude" in p2_filter["selection"]
+    assert "exclude" in p2_filter["selection"]
 
     p6_case = next(c for c in hkdir_spec.BATTERY.cases if c.probe is Probe.P6)
     assert isinstance(p6_case.request.json, dict)
     assert p6_case.request.json["filter"] == [expected]
+
+
+def test_hkdir_count_returns_zero_on_empty_204_response() -> None:
+    response = RecordedResponse(
+        status_code=204,
+        headers={},
+        body=b"",
+        elapsed_ms=5,
+        sha256="0" * 64,
+        method="POST",
+        url=hkdir_spec.QUERY_URL,
+        excerpt=None,
+    )
+    assert hkdir_spec._count(response) == 0
+    assert hkdir_spec._ids(response) == []
 
 
 async def test_nihreporter_p4_client_guards_locally_without_network(
