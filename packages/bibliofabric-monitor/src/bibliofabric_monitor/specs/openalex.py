@@ -335,10 +335,7 @@ TARGETED = [
             " 2026-12-19. This probe reports the defect when the filter"
             " returns zero results again."
         ),
-        expected_upstream_defect=(
-            "The filter answers HTTP 200 with zero results, the API's silent"
-            " answer for a filter value it does not know."
-        ),
+        expected_upstream_defect=None,
         raw=_subwork_raw,
         client=_subwork_client,
         expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
