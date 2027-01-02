@@ -7,7 +7,6 @@ from typing import Any, override
 import httpx
 
 from bibliofabric import Resource, unsupported_operation
-from bibliofabric.exceptions import ConfigurationError
 from bibliofabric.filters import serialize_filter_params
 
 from ..dialect import RE3DATA_DIALECT
@@ -38,31 +37,13 @@ def _query_pairs(query_params: Mapping[str, Any]) -> dict[str, Any]:
     return expanded
 
 
-def _has_filter(query_params: Mapping[str, Any]) -> bool:
-    """Return whether any parameter carries a non-empty filter value."""
-    for value in query_params.values():
-        if value is None:
-            continue
-        if isinstance(value, str):
-            if value.strip():
-                return True
-        elif isinstance(value, (list, tuple, set)):
-            if any(str(item).strip() for item in value if item is not None):
-                return True
-        else:
-            return True
-    return False
-
-
 class RepositoriesResource(Resource[RepositorySummary]):
     """Client for the schema 4.0 list route (``/repositories``).
 
     The route serves every matching repository in one response and accepts
     no paging parameters, so ``search()`` and ``iterate()`` always cover the
-    full result set. It answers HTTP 500 without a filter, so ``search()``
-    raises :class:`ConfigurationError` when neither ``query``, a filter
-    model, nor raw ``params`` narrow the request. Single-record lookups live
-    on ``client.repository``.
+    full result set. Calling ``search()`` without filters returns the full
+    re3data catalog. Single-record lookups live on ``client.repository``.
     """
 
     path = "repositories"
@@ -93,12 +74,6 @@ class RepositoriesResource(Resource[RepositorySummary]):
         """Send one list request with repeated array parameters."""
         del query, cursor  # the query sits in query_params; the route has no cursor
         expanded = _query_pairs(query_params)
-        if not _has_filter(expanded):
-            raise ConfigurationError(
-                f"{type(self).__name__}.search() needs at least one filter: "
-                "the v40 list route answers HTTP 500 without one. Pass "
-                "query=, a Re3dataFilters model, or raw params."
-            )
         return await self._client.request("GET", self.path, params=expanded)
 
     get = unsupported_operation("get", use="client.repository.get(id)")

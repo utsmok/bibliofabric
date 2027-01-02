@@ -16,11 +16,11 @@ bibliofabric.lobidgnd, the behavior of the client is noted.
 - There are no cursors. Search pages with `from` and `size`, and the
   response carries no `Link` header. Iteration walks offset pages of
   `size` records.
-- `from` past roughly 10000 answers HTTP 500 (the Elasticsearch result
-  window); at `from=10000` upstream ignores the offset and returns the
-  first page again. The dialect therefore caps the offset at 9999 and
-  raises `ConfigurationError` past it. For complete result sets, use
-  `download_jsonl()` or a narrower query.
+- `from` past roughly 10000 historically hit the Elasticsearch result
+  window; live checks now show `from=10000` serves distinct records rather
+  than repeating the first page. The client dialect still keeps
+  `max_offset=9999` and raises `ConfigurationError` past it. For complete
+  result sets, use `download_jsonl()` or a narrower query.
 - `size=0` is not honored: the answer carries a default page of records.
   `count()` sends `size=1` and reads `totalItems`.
 - A bogus `filter` value does not raise an error; the answer is a normal
