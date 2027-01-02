@@ -250,9 +250,6 @@ _REPRODUCED_WINDOW = 8
 #: Likely causes for probes that stay inconclusive, from the package
 #: README's "Classifier gaps" list. Keep the two lists in step.
 _STUCK_CAUSES: dict[str, str] = {
-    "arxiv.max-results-zero": (
-        "answers a burst of server errors, so the retries end inconclusive"
-    ),
     "dblp.unknown-param-ignored": "answers an anti-bot page instead of the API",
     "hkdir.dynamic-columns": (
         "answers 204 with no body, so the count has nothing to read"
