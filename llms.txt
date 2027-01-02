@@ -1,0 +1,124 @@
+# bibliofabric
+
+> Typed async and sync Python clients for scholarly metadata APIs: OpenAlex, Crossref, OpenAIRE, ROR, Zenodo, DataCite, ORCID, Europe PMC, arXiv, and more.
+
+## Start here
+
+- [Overview](https://utsmok.github.io/bibliofabric/): `bibliofabric` is one Python package with sixty-five clients for scholarly metadata APIs.
+- [Quick start](https://utsmok.github.io/bibliofabric/quickstart/): This tutorial takes you from an empty project to your first Crossref records.
+- [What every client gives you](https://utsmok.github.io/bibliofabric/guide/): Every client stands on one core, so they work the same way.
+- [Install and set up](https://utsmok.github.io/bibliofabric/guide/setup/): bibliofabric is one Python package with one client per scholarly metadata API, among them OpenAlex, Crossref, DataCite, ORCID, and Zenodo.
+- [Settings and credentials](https://utsmok.github.io/bibliofabric/guide/settings/): Every client reads its settings from a pydantic-settings class.
+- [Async and sync clients](https://utsmok.github.io/bibliofabric/guide/async-sync/): Every client ships two variants.
+- [Page through results](https://utsmok.github.io/bibliofabric/guide/paging/): Every resource exposes the same paging tools: `search()` returns one typed `Page`, `iterate()` walks every match, and `collect()`, `first()`, and `count()` build on `iterate()`.
+- [Search and filter](https://utsmok.github.io/bibliofabric/guide/search/): A resource's `search()` takes a free-text query, typed filters, and the common knobs `select=`, `sort=`, and `page_size=`.
+- [Identifiers](https://utsmok.github.io/bibliofabric/guide/identifiers/): Every client accepts the identifier spellings that people actually paste: `get()` calls take resolver URLs, prefixed forms, and bare identifiers.
+- [Errors, retries, and rate limits](https://utsmok.github.io/bibliofabric/guide/errors/): Every client raises the same exception hierarchy.
+- [Results and models](https://utsmok.github.io/bibliofabric/guide/results/): Every call returns a Pydantic model, not a dictionary.
+- [Use several clients together](https://utsmok.github.io/bibliofabric/guide/combine/): The clients share one idiom, so a record that one API returns becomes the identifier that the next API takes.
+- [Check references](https://utsmok.github.io/bibliofabric/bibliofabric/references/): The `references` package checks a list of references against Crossref, OpenAlex, and the DOI proxy, and tells you for each one whether it verified, which fields disagree with the source records, and how serious each disagreement is.
+- [Read JATS full text](https://utsmok.github.io/bibliofabric/bibliofabric/jats/): Europe PMC serves the full text of an open access article as JATS, an XML vocabulary for journal articles.
+- [Export works to other tools](https://utsmok.github.io/bibliofabric/bibliofabric/export/): The export writers turn works from any client into the four file formats that bibliography and science-mapping tools read: BibTeX, RIS, Web of Science tagged plaintext, and the bibliometrix data frame layout.
+- [Example scripts](https://utsmok.github.io/bibliofabric/guide/examples/): Every client ships runnable scripts under `packages/bibliofabric/examples/<client>/`.
+- [Migrating](https://utsmok.github.io/bibliofabric/migration/): bibliofabric 0.9.0 replaces the packages `aireloom`, `aletheca`, and `stavrophora`.
+- [Contributing guide](https://utsmok.github.io/bibliofabric/contributing/): The `bibliofabric` repository hosts one distribution: the `bibliofabric` core and one client subpackage per API (`bibliofabric.openalex`, `bibliofabric.openaire`, `bibliofabric.crossref`, and more) under `packages/bibliofabric/`.
+- [Writing a client with sync support](https://utsmok.github.io/bibliofabric/bibliofabric/authoring-sync/): This page is the recipe for every client in `bibliofabric`: move the I/O code into `_async/`, use the `_concurrency` primitives, and let `scripts/unasync.py` generate the sync twins.
+
+## Core
+
+- [How the core works](https://utsmok.github.io/bibliofabric/bibliofabric/): Every client stands on one core, and this section describes that core.
+- [The HTTP client](https://utsmok.github.io/bibliofabric/bibliofabric/client/): `BaseApiClient` owns the HTTP lifecycle for every client in the package: it builds requests against a base URL, applies an auth strategy, throttles concurrency and request rate, retries transient failures, supports streaming downloads, and maps error statuses to the bibliofabric exception hierarchy.
+- [Caching responses](https://utsmok.github.io/bibliofabric/bibliofabric/caching/): Every client can cache successful `GET` responses and serve them again without sending a request.
+- [The OAI-PMH harvester](https://utsmok.github.io/bibliofabric/bibliofabric/oai/): Several scholarly repositories expose their oldest and most complete metadata through OAI-PMH 2.0, an XML protocol with six verbs.
+- [Sync twins](https://utsmok.github.io/bibliofabric/bibliofabric/sync/): Every bibliofabric-based client ships two variants.
+- [Errors and limits](https://utsmok.github.io/bibliofabric/bibliofabric/errors/): `request()` and `stream()` raise on any status >= 400
+- [Resources](https://utsmok.github.io/bibliofabric/bibliofabric/resources/): `Resource[E]` is a generic client for one API endpoint.
+- [Paging](https://utsmok.github.io/bibliofabric/bibliofabric/paging/): Paging behavior is declared once per API in a frozen `QueryDialect` and shared by all resource clients of that API (or overridden per instance via `Resource(..., dialect=...)`).
+- [Unwrapping](https://utsmok.github.io/bibliofabric/bibliofabric/unwrap/): `ResponseUnwrapper` is the protocol that makes bibliofabric API-agnostic.
+- [Configuration](https://utsmok.github.io/bibliofabric/bibliofabric/config/): `BaseApiSettings` is a pydantic-settings model holding the client's tunables.
+- [Authentication](https://utsmok.github.io/bibliofabric/bibliofabric/auth/): Auth strategies implement the `AuthStrategy` protocol: `async_authenticate()` / `authenticate()` mutate the outgoing `httpx.Request`, and `async_close()` / `close()` release resources idempotently so that a single strategy instance works with both async and sync clients.
+- [Doctor](https://utsmok.github.io/bibliofabric/bibliofabric/doctor/): `python -m bibliofabric.doctor` reports which credentials every client in the package has.
+- [Identifiers](https://utsmok.github.io/bibliofabric/bibliofabric/ids/): `bibliofabric.ids` holds the canonical identifier normalizers shared by all clients.
+- [Types](https://utsmok.github.io/bibliofabric/bibliofabric/types/): `bibliofabric.types` provides annotated pydantic types for tolerant field validation.
+- [Building a client](https://utsmok.github.io/bibliofabric/bibliofabric/writing-a-client/): This guide walks through adding a new client to `bibliofabric`: the subpackage layout, settings, authentication, paging, unwrapping, resource hooks, sync-twin generation, tests, and the registration steps.
+
+## Clients
+
+- [OpenAlex](https://utsmok.github.io/bibliofabric/openalex/): Import `bibliofabric.openalex` for works, authors, sources, institutions, topics, funders, and the citation graph. Key: free key recommended, `OPENALEX_API_KEY`.
+- [OpenAIRE](https://utsmok.github.io/bibliofabric/openaire/): Import `bibliofabric.openaire` for research products, projects, organizations, data sources, persons, and links between publications and data. Key: none, `OPENAIRE_CLIENT_ID` and `OPENAIRE_CLIENT_SECRET` for a larger quota.
+- [Crossref](https://utsmok.github.io/bibliofabric/crossref/): Import `bibliofabric.crossref` for works, journals, funders, members, prefixes, licenses, and the beta data citation index. Key: none, `CROSSREF_MAILTO` for the faster pool.
+- [ROR](https://utsmok.github.io/bibliofabric/ror/): Import `bibliofabric.ror` for research organizations and funders, with search and bulk data dumps. Key: none.
+- [Zenodo](https://utsmok.github.io/bibliofabric/zenodo/): Import `bibliofabric.zenodo` for records, files, communities, vocabularies, and OAI-PMH harvesting. Key: none, `ZENODO_API_TOKEN` for private records.
+- [DataCite](https://utsmok.github.io/bibliofabric/datacite/): Import `bibliofabric.datacite` for DOIs, clients, providers, repositories, prefixes, events, and GraphQL. Key: none.
+- [OpenCitations](https://utsmok.github.io/bibliofabric/opencitations/): Import `bibliofabric.opencitations` for citation links between DOI-identified publications, and their metadata. Key: none.
+- [DOI](https://utsmok.github.io/bibliofabric/doi/): Import `bibliofabric.doi` for the registration agency of a DOI, metadata as CSL, DataCite, or Schema.org, and Handle records. Key: none.
+- [Semantic Scholar](https://utsmok.github.io/bibliofabric/semanticscholar/): Import `bibliofabric.semanticscholar` for papers, authors, citations, references, recommendations, datasets, snippets, and patents. Key: key recommended, `SEMANTICSCHOLAR_API_KEY`.
+- [ORCID](https://utsmok.github.io/bibliofabric/orcid/): Import `bibliofabric.orcid` for researcher records with works, employment, education, and peer reviews. Key: none, `ORCID_ACCESS_TOKEN` for a larger quota.
+- [Europe PMC](https://utsmok.github.io/bibliofabric/europepmc/): Import `bibliofabric.europepmc` for articles, full text, citations, references, annotations, grants, and preprints. Key: none.
+- [Wikidata](https://utsmok.github.io/bibliofabric/wikidata/): Import `bibliofabric.wikidata` for entities, claims, search, site links, lexemes, and SPARQL. Key: none.
+- [DOAJ](https://utsmok.github.io/bibliofabric/doaj/): Import `bibliofabric.doaj` for open access journals and articles. Key: none.
+- [ISSN Portal](https://utsmok.github.io/bibliofabric/issn/): Import `bibliofabric.issn` for ISSN records and title word abbreviations. Key: none.
+- [arXiv](https://utsmok.github.io/bibliofabric/arxiv/): Import `bibliofabric.arxiv` for preprints by query with paging, plus OAI-PMH harvesting via `client.oai`. Key: none.
+- [bioRxiv and medRxiv](https://utsmok.github.io/bibliofabric/rxiv/): Import `bibliofabric.rxiv` for preprints, their versions, the articles they became, funders, and usage statistics. Key: none.
+- [ClinicalTrials.gov](https://utsmok.github.io/bibliofabric/clinicaltrials/): Import `bibliofabric.clinicaltrials` for clinical studies with protocol and results data, metadata, search areas, and stats. Key: none.
+- [INSPIRE-HEP](https://utsmok.github.io/bibliofabric/inspirehep/): Import `bibliofabric.inspirehep` for high-energy physics literature, authors, institutions, journals, jobs, seminars, conferences, experiments, and data, with DOI, arXiv, and ORCID lookups, citation formats, and citing records. Key: none.
+- [HAL](https://utsmok.github.io/bibliofabric/hal/): Import `bibliofabric.hal` for documents by query or identifier, portal-scoped searches, and the structures, journals, authors, domains, instances, projects, metadata, and document type tables. Key: none.
+- [DBLP](https://utsmok.github.io/bibliofabric/dblp/): Import `bibliofabric.dblp` for publication, author, and venue search plus per-record XML pages. Key: none.
+- [GLEIF](https://utsmok.github.io/bibliofabric/gleif/): Import `bibliofabric.gleif` for LEI records, parent and child relations, ISIN mappings, issuers, code lists, and CSV export. Key: none.
+- [Dryad](https://utsmok.github.io/bibliofabric/dryad/): Import `bibliofabric.dryad` for datasets, versions, files, digest lookup, reports, and downloads. Key: none, `DRYAD_CLIENT_ID` and `DRYAD_CLIENT_SECRET` for downloads.
+- [Figshare](https://utsmok.github.io/bibliofabric/figshare/): Import `bibliofabric.figshare` for articles, collections, projects, categories, licenses, item types, and downloads. Key: none, `FIGSHARE_API_TOKEN` for private records.
+- [NIH RePORTER](https://utsmok.github.io/bibliofabric/nihreporter/): Import `bibliofabric.nihreporter` for NIH-funded projects with principal investigators, organizations, and award amounts, and the publications linked to them. Key: none.
+- [Dataverse](https://utsmok.github.io/bibliofabric/dataverse/): Import `bibliofabric.dataverse` for search, collections, datasets with versions and files, downloads, metadata blocks, server info, and metrics, against every Dataverse installation through `base_url`. Key: optional `DATAVERSE_API_KEY`.
+- [Software Heritage](https://utsmok.github.io/bibliofabric/softwareheritage/): Import `bibliofabric.softwareheritage` for origins, visits, snapshots, the revision and directory graph, contents, the known and resolve lookups, vault and save request reads, provenance, and origin metadata. Key: none.
+- [Open Policy Finder](https://utsmok.github.io/bibliofabric/openpolicyfinder/): Import `bibliofabric.openpolicyfinder` for funder, funder group, publisher, policy, journal, and OpenDOAR repository records, plus the CSV id directory. Key: key required, `OPENPOLICYFINDER_API_KEY`.
+- [OSF Preprints](https://utsmok.github.io/bibliofabric/osfpreprints/): Import `bibliofabric.osfpreprints` for preprints, files, citations, versions, contributors, subjects, and the provider network with licenses, styles, and taxonomies. Key: none, `OSFPREPRINTS_API_KEY` for private reads.
+- [UKRI Gateway to Research](https://utsmok.github.io/bibliofabric/ukrigtr/): Import `bibliofabric.ukrigtr` for awards, people, organisations, and outcomes of UKRI-funded research (GTR-3). Key: none.
+- [CORE](https://utsmok.github.io/bibliofabric/core/): Import `bibliofabric.core` for works, outputs, journals, data providers, search (GET and POST), aggregates, discovery, recommendations, and full text downloads. Key: none, `CORE_API_KEY` raises the quota.
+- [RAiD](https://utsmok.github.io/bibliofabric/raid/): Import `bibliofabric.raid` for open-access research project identifiers: search, lookup, prefix listings, and the service point directory. Key: none.
+- [NSF Award Search](https://utsmok.github.io/bibliofabric/nsfawards/): Import `bibliofabric.nsfawards` for award search with filters, award records by id, project outcomes, facet buckets, the v2 lookup vocabularies, and the fiscal-year export files. Key: none.
+- [Mir@bel](https://utsmok.github.io/bibliofabric/mirabel/): Import `bibliofabric.mirabel` for journal titles and histories, publishers, online-access declarations, the subject taxonomy, and the partner routes under `mes/`. Key: partner key, `MIRABEL_PARTNER_KEY`, for the `mes/` routes.
+- [MeSH](https://utsmok.github.io/bibliofabric/mesh/): Import `bibliofabric.mesh` for descriptor, qualifier, term, and pair lookups, JSON-LD records by id, and SPARQL. Key: none.
+- [Lobid-GND](https://utsmok.github.io/bibliofabric/lobidgnd/): Import `bibliofabric.lobidgnd` for GND authority records: search, record lookup, suggest, JSONL bulk download, and reconciliation. Key: none.
+- [Identifiers.org](https://utsmok.github.io/bibliofabric/identifiersdotorg/): Import `bibliofabric.identifiersdotorg` for compact identifier resolution, reverse resolution, and the namespace registry. Key: none.
+- [HK-dir kanalregister](https://utsmok.github.io/bibliofabric/hkdir/): Import `bibliofabric.hkdir` for publication-channel publishers, journals, and their levels per year (DBH tables 850 to 853). Key: none.
+- [Signposting](https://utsmok.github.io/bibliofabric/signposting/): Import `bibliofabric.signposting` for the FAIR signposting of a landing page or DOI: cite-as, author, describedby, license, item, and type links, plus RFC 9264 link set documents. Key: none.
+- [JUFO](https://utsmok.github.io/bibliofabric/jufo/): Import `bibliofabric.jufo` for Publication Forum channels: journals and series, book publishers by ISBN prefix, and conferences, with lookups by ISSN, ISBN prefix, name, abbreviation, and JUFO id, plus the nightly full-corpus dump through `iter_dump_records()` and the paged full-record v2 search under `client.v2`. Key: none.
+- [PubMed](https://utsmok.github.io/bibliofabric/pubmed/): Import `bibliofabric.pubmed` for PubMed uid search, document summaries, full records, cross-database links, and database metadata through the NCBI E-utilities. Key: none; optional `PUBMED_API_KEY`.
+- [re3data](https://utsmok.github.io/bibliofabric/re3data/): Import `bibliofabric.re3data` for filtered repository search (schema 4.0) and full repository descriptions. Key: none.
+- [VIAF](https://utsmok.github.io/bibliofabric/viaf/): Import `bibliofabric.viaf` for authority clusters by id, LCCN, or source id, CQL search in full and BriefVIAF schemas, and AutoSuggest. Key: none.
+- [NASA ADS](https://utsmok.github.io/bibliofabric/nasads/): Import `bibliofabric.nasads` for Solr search over the astronomy and physics literature with bibcode bigquery, query tokenization, and BibTeX, AASTeX, RIS, and XML exports. Key: token required, `NASADS_API_TOKEN`.
+- [BASE](https://utsmok.github.io/bibliofabric/base/): Import `bibliofabric.base` for documents by SOLR query with facets, field projection, and offset paging, plus the repository directory and per-repository profiles. Key: IP whitelist or `BASE_API_KEY`.
+- [Open Library](https://utsmok.github.io/bibliofabric/openlibrary/): Import `bibliofabric.openlibrary` for works, editions, authors, and subjects with search, ISBN lookups, subject pages, and cover URLs and downloads. Key: none, `OPENLIBRARY_MAILTO` for the faster tier.
+- [OpenAPC](https://utsmok.github.io/bibliofabric/openapc/): Import `bibliofabric.openapc` for versioned release archive on Zenodo: release list, pins, downloads, and the five harvest CSVs. Key: none.
+- [JCT](https://utsmok.github.io/bibliofabric/jct/): Import `bibliofabric.jct` for the Journal Checker Tool's CC0 transformative agreements: the agreement index and the per-agreement journal and institution sheets, with verbatim typed rows and raw bytes for landing. Key: none.
+- [Open Textbook Library](https://utsmok.github.io/bibliofabric/opentextbooklibrary/): Import `bibliofabric.opentextbooklibrary` for openly licensed textbooks with instructor reviews, subjects, filters, and per-title MARC records. Key: none.
+- [iCite](https://utsmok.github.io/bibliofabric/icite/): Import `bibliofabric.icite` for PubMed biomedicine records with citation metrics (Relative Citation Ratio, APT, NIH percentile, citing and cited PMIDs). Key: none.
+- [OLS](https://utsmok.github.io/bibliofabric/ols/): Import `bibliofabric.ols` for EBI Ontology Lookup Service 4 term search, autocomplete select, and single-term reads with synonyms across 200+ life-science ontologies. Key: none.
+- [DOAB](https://utsmok.github.io/bibliofabric/doab/): Import `bibliofabric.doab` for OA books and chapters: REST search, reads by handle, and OAI-PMH harvesting. Key: none, `DOAB_APIKEY` for callers the REST gate allows.
+- [OAPEN Library](https://utsmok.github.io/bibliofabric/oapen/): Import `bibliofabric.oapen` for OA books and chapters (also Big Ten Open Books): REST search, reads by handle, and OAI-PMH harvesting. Key: none.
+- [OpenStax](https://utsmok.github.io/bibliofabric/openstax/): Import `bibliofabric.openstax` for the public CMS book catalog: about 130 open textbooks with search, filters, field selection, and records by id and slug. Key: none.
+- [PubTator 3](https://utsmok.github.io/bibliofabric/pubtator/): Import `bibliofabric.pubtator` for NCBI text-mined entity annotations by PMID with BioC JSON, PubTator-plaintext, and BioC XML exports, publication search over the annotated corpus, entity autocomplete, and typed entity relations. Key: none.
+- [NSSD](https://utsmok.github.io/bibliofabric/nssd/): Import `bibliofabric.nssd` for Chinese social sciences and humanities articles with coded search expressions, abstracts, keywords, and subject terms. Key: none.
+- [Yiigle](https://utsmok.github.io/bibliofabric/yiigle/): Import `bibliofabric.yiigle` for Chinese Medical Association journals: search with facets, article metadata, DOIs, and citation counts. Key: none, subscription for full text.
+- [Wanfang](https://utsmok.github.io/bibliofabric/wanfang/): Import `bibliofabric.wanfang` for Wanfang Data journal articles, theses, and conference papers: PQ search, document details, citation counts, and funding. Key: key required, `WANFANG_API_KEY`.
+- [OA Forward](https://utsmok.github.io/bibliofabric/oaforward/): Import `bibliofabric.oaforward` for the Registry of Open Publishing Agreements: typed rows of the public CSV export, raw bytes, and downloads. Key: none.
+- [Thoth](https://utsmok.github.io/bibliofabric/thoth/): Import `bibliofabric.thoth` for open-access book metadata: work, book, and publisher searches, DOI and UUID lookups, and raw GraphQL queries. Key: none.
+- [PubMed Central (PMC)](https://utsmok.github.io/bibliofabric/pmc/): Import `bibliofabric.pmc` for the PMC ID Converter (200 ids a request) and the per-record routes of the Open Access Subset Open Data bucket: versions, objects, manifests, downloads with an md5 check. Key: none.
+- [Mendeley Data](https://utsmok.github.io/bibliofabric/mendeleydata/): Import `bibliofabric.mendeleydata` for datasets by id or DOI, versions, files, folders, snapshots, metrics, and the OAI-PMH list route of the public API. Key: none.
+- [Internet Archive Scholar](https://utsmok.github.io/bibliofabric/internetarchivescholar/): Import `bibliofabric.internetarchivescholar` for releases, works, containers, creators, and files of the fatcat catalog by DOI, PMID, or id, the archived copy of a paper in the Wayback Machine, and a paced download of that copy. Key: none.
+- [PANGAEA](https://utsmok.github.io/bibliofabric/pangaea/): Import `bibliofabric.pangaea` for the DOI landing of every dataset (a schema.org JSON-LD record, text, BibTeX, and RIS citations, textfile and zip downloads), the search index behind the PANGAEA search engine, and the OAI-PMH provider. Key: none; optional `PANGAEA_TOKEN`.
+- [Science Data Bank](https://utsmok.github.io/bibliofabric/sciencedatabank/): Import `bibliofabric.sciencedatabank` for DOI resolution through DataCite, file tree listings with md5 and size, and verified single-file downloads. Key: none.
+- [DSpace 7](https://utsmok.github.io/bibliofabric/dspace/): Import `bibliofabric.dspace` for items of a DSpace 7 installation by handle, DOI, or UUID, the bitstreams of the ORIGINAL bundle over every page, and streamed downloads with an optional checksum check. Key: none; `DSPACE_BASE_URL` names the installation.
+
+## Roadmap and monitor
+
+- [Overview](https://utsmok.github.io/bibliofabric/roadmap/): `bibliofabric` is one distribution.
+- [Works, data and OA APIs](https://utsmok.github.io/bibliofabric/roadmap/api-landscape-works/): This catalog evaluates scholarly literature, citation graph, preprint, research data, software, open-access, and research-integrity APIs against their 2025 to 2026 platform status and the capabilities of the shipped `bibliofabric` clients.
+- [Authority registries and PIDs](https://utsmok.github.io/bibliofabric/roadmap/api-landscape-registries/): This catalog covers the canonical authority registries, persistent-identifier routers, and controlled vocabularies needed to anchor authors, institutions, journals, books, publishers, funders, grants, and subjects across scholarly graphs.
+- [Wave 1 client specs and core enablers](https://utsmok.github.io/bibliofabric/roadmap/wave-1-clients/): This guide provides the starter specifications that the 11 Wave 1 client libraries were built from, the 6 targeted `bibliofabric` core additions, and the 2 extensions to existing clients that were planned with them.
+- [Client roster](https://utsmok.github.io/bibliofabric/roadmap/wave-1-libraries/): `bibliofabric` ships sixty-five clients, one subpackage per source.
+- [Deferred work](https://utsmok.github.io/bibliofabric/roadmap/deferred/): This page lists everything that the clients left out, with the reason and the condition that unblocks it.
+- [Latest run](https://utsmok.github.io/bibliofabric/monitor/): Latest run `nightly-20270102T030138Z`, started 2027-01-02 03:01 UTC, finished 2027-01-02 03:18 UTC. bibliofabric 0.28.0 at commit `0737632`, monitor 0.1.0. 849 requests against 65 APIs.
+- [Glossary](https://utsmok.github.io/bibliofabric/monitor/glossary/): Every label the report prints, in one place.
+- [Not covered](https://utsmok.github.io/bibliofabric/monitor/open-coverage/): The monitor sends each API six standard bad requests and a set of probes for documented quirks, and compares every run with the previous one.
+- [Changelog](https://utsmok.github.io/bibliofabric/changelog/): The release notes live in `packages/bibliofabric/CHANGELOG.md` and are rendered here in full.
