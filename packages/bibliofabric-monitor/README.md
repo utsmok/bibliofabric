@@ -44,6 +44,18 @@ credential is absent is excluded from the run with a reason instead of
 failing; `list` shows the exclusions. The guard scans for every value
 whose name matches the credential pattern in `transport.py`.
 
+Non-secret host overrides are passed via repository variables rather than
+secrets: `DATAVERSE_BASE_URL` overrides the Dataverse monitor host
+(default `https://dataverse.harvard.edu/api/v1`) for both raw probes and
+`DataverseClient` calls. Harvard Dataverse throttles or blocks anonymous
+requests from cloud IPs with HTTP 429 or HTTP 403, so CI can set the
+`DATAVERSE_BASE_URL` repository variable to another public Dataverse
+installation (such as `https://dataverse.nl/api/v1` or
+`https://borealisdata.ca/api/v1`) and/or set the `DATAVERSE_API_KEY`
+secret (sent as `X-Dataverse-key`). Because `DATAVERSE_BASE_URL` is
+public configuration, it is not loaded into `credentials` and is not
+passed to the secret guard step.
+
 Commands:
 
 - `list` prints each included API with its battery size, and the excluded
@@ -111,8 +123,6 @@ contract deserves:
   2026-12-19), so every battery row reads transport errors, not the
   gate. The `api.dblp.org` v1 endpoint needs a challenge-safe approach
   before its battery means anything.
-- arxiv answers 500 on some burst patterns; every 5xx retry classifies
-  the row inconclusive, so the true rate is invisible.
 - crossref answers a deep-offset request with a cursor echo; the
   next-link check can misread the echo as a clamp signal
   (classify.py, the p4 next-link branch).

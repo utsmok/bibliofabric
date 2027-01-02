@@ -12,6 +12,8 @@ from bibliofabric.clinicaltrials import ClinicalTrialsClient
 from bibliofabric.clinicaltrials.config import ClinicalTrialsSettings
 from bibliofabric.crossref import CrossrefClient
 from bibliofabric.crossref.config import CrossrefSettings
+from bibliofabric.datacite import DataCiteClient
+from bibliofabric.datacite.config import DataCiteSettings
 from bibliofabric.dataverse import DataverseClient
 from bibliofabric.dataverse.config import DataverseSettings
 from bibliofabric.europepmc import EuropePmcClient
@@ -47,6 +49,7 @@ from bibliofabric_monitor.spec import (
 from bibliofabric_monitor.specs import (
     clinicaltrials as clinicaltrials_spec,
     crossref as crossref_spec,
+    datacite as datacite_spec,
     dataverse as dataverse_spec,
     europepmc as europepmc_spec,
     openaire as openaire_spec,
@@ -66,6 +69,7 @@ _ALL_CREDENTIALS = {
 
 _RETIRED_UPSTREAM_DEFECT_PROBES = (
     "openaire.graph-facet-mismatch",
+    "openalex.parent-works-subwork",
     "jct.tj-not-found-200",
     "crossref.licenses-query-zero",
     "europepmc.cursor-repeat",
@@ -522,6 +526,11 @@ async def test_rxiv_published_sentinels_and_clinicaltrials_id_filter_align_expec
     assert rxiv_row["matched_expectations"] is True
 
     def ct_handler(request: httpx.Request) -> httpx.Response:
+        if (
+            "filter.ids" in request.url.params
+            and "filter.overallStatus" in request.url.params
+        ):
+            return httpx.Response(200, json={"totalCount": 0, "studies": []})
         return httpx.Response(
             200,
             json={
@@ -553,7 +562,7 @@ async def test_rxiv_published_sentinels_and_clinicaltrials_id_filter_align_expec
         )
 
     assert ct_row["reproduced"] is True
-    assert ct_row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_SILENT.value
+    assert ct_row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_CORRECT.value
     assert ct_row["matched_expectations"] is True
 
 
@@ -645,6 +654,87 @@ async def test_client_returned_silent_requires_silent_signal_or_raw_count(
     assert outcome_count is ClientOutcome.CLIENT_RETURNED_SILENT
 
 
+def _datacite_events_handler(
+    date_key: str,
+    seen_params: list[dict[str, str]],
+) -> Callable[[httpx.Request], httpx.Response]:
+    def handler(request: httpx.Request) -> httpx.Response:
+        params = dict(request.url.params)
+        seen_params.append(params)
+        assert params.get("doi") == datacite_spec.EVENTS_PROBE_DOI
+        assert params.get("page[size]") == "5"
+        assert params.get("sort") == "created"
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "id": "event-1",
+                        "type": "events",
+                        "attributes": {
+                            "subj-id": "https://doi.org/10.5438/0012",
+                            "obj-id": "https://doi.org/10.5438/0013",
+                            "source-id": "datacite-resolution",
+                            "relation-type-id": "total-resolutions-regular",
+                            date_key: "2019-06-01T00:00:00.000Z",
+                        },
+                    }
+                ],
+                "meta": {"total": 1, "total-pages": 1},
+            },
+        )
+
+    return handler
+
+
+async def test_datacite_events_typo_date_sends_doi_filter_and_detects_typo(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen_params: list[dict[str, str]] = []
+    handler = _datacite_events_handler("occured-at", seen_params)
+    monkeypatch.setattr(
+        datacite_spec,
+        "_client",
+        lambda _creds: DataCiteClient(
+            DataCiteSettings(_env_file=None, mailto=None),
+            http_client=_mock_http_client(handler),
+        ),
+    )
+    probe = _find_probe(datacite_spec, "datacite.events-typo-date")
+    async with _mock_http_client(handler) as raw_http:
+        row = await _run_targeted(probe, _make_context(tmp_path, "datacite", raw_http))
+
+    assert len(seen_params) == 2
+    assert row["reproduced"] is True
+    assert row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_SILENT.value
+    assert row["matched_expectations"] is True
+    assert "occured-at" in row["details"]["attempt_0"]["attribute_keys_sample"]
+
+
+async def test_datacite_events_typo_date_sends_doi_filter_and_handles_normalized_key(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen_params: list[dict[str, str]] = []
+    handler = _datacite_events_handler("occurred-at", seen_params)
+    monkeypatch.setattr(
+        datacite_spec,
+        "_client",
+        lambda _creds: DataCiteClient(
+            DataCiteSettings(_env_file=None, mailto=None),
+            http_client=_mock_http_client(handler),
+        ),
+    )
+    probe = _find_probe(datacite_spec, "datacite.events-typo-date")
+    async with _mock_http_client(handler) as raw_http:
+        row = await _run_targeted(probe, _make_context(tmp_path, "datacite", raw_http))
+
+    assert len(seen_params) == 2
+    assert row["reproduced"] is False
+    assert row["client_outcome"] == ClientOutcome.CLIENT_RETURNED_CORRECT.value
+    assert row["matched_expectations"] is False
+    assert "occurred-at" in row["details"]["attempt_0"]["attribute_keys_sample"]
 async def test_re3data_p1_and_p2_baselines_and_silent_classification(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

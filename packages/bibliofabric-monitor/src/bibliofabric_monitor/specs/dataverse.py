@@ -1,19 +1,29 @@
 """The Dataverse conformance battery and targeted probes.
 
-The battery runs on the Harvard Dataverse search route
-(``dataverse.harvard.edu/api/v1/search``), the route a harvest uses. The
-native API reports errors by HTTP status, so the battery uses HTTP_STATUS.
-The host needs no credential for these reads.
+The battery runs on the Dataverse search route (``/api/v1/search``), the route
+a harvest uses. The target installation defaults to Harvard Dataverse
+(``https://dataverse.harvard.edu/api/v1``) and can be overridden with the
+``DATAVERSE_BASE_URL`` environment variable when Harvard throttles cloud IPs.
+The native API reports errors by HTTP status, so the battery uses HTTP_STATUS.
+``DATAVERSE_API_KEY`` is optional; when configured it is sent in the
+``X-Dataverse-key`` header on all raw probes and client calls.
 """
 
+import os
 from collections.abc import Mapping
 from urllib.parse import quote
 
-from bibliofabric.dataverse import DataverseClient, DataverseSettings, SearchResult
+from bibliofabric.dataverse import (
+    DATAVERSE_KEY_HEADER,
+    DataverseClient,
+    DataverseSettings,
+    SearchResult,
+)
 from bibliofabric.paging import Page
 from bibliofabric_monitor.classify import ClientOutcome
 from bibliofabric_monitor.spec import (
     ApiBattery,
+    AuthResult,
     BatteryCase,
     ClientObservation,
     ErrorConvention,
@@ -25,7 +35,16 @@ from bibliofabric_monitor.spec import (
 )
 from bibliofabric_monitor.transport import RecordedResponse
 
-BASE_URL = "https://dataverse.harvard.edu/api/v1"
+DEFAULT_BASE_URL = "https://dataverse.harvard.edu/api/v1"
+
+
+def _base_url() -> str:
+    """Resolve the Dataverse monitor base URL without a trailing slash."""
+    raw = os.environ.get("DATAVERSE_BASE_URL", "").strip().rstrip("/")
+    return raw or DEFAULT_BASE_URL
+
+
+BASE_URL = _base_url()
 SEARCH = f"{BASE_URL}/search"
 
 #: The search route documents per_page up to 1000.
@@ -77,11 +96,18 @@ def _has_next_link(response: RecordedResponse) -> bool:
     return False
 
 
+def _auth(credentials: Mapping[str, str]) -> AuthResult | None:
+    """Use ``DATAVERSE_API_KEY`` when configured; otherwise run keyless."""
+    key = (credentials.get("DATAVERSE_API_KEY") or "").strip()
+    return AuthResult(headers={DATAVERSE_KEY_HEADER: key}) if key else None
+
+
 def _client(credentials: Mapping[str, str]) -> DataverseClient:
-    """Build a DataverseClient forwarding ``DATAVERSE_API_KEY`` when present."""
+    """Build a DataverseClient forwarding ``DATAVERSE_API_KEY`` and base URL."""
     return DataverseClient(
         DataverseSettings(_env_file=None),
         api_key=credentials.get("DATAVERSE_API_KEY") or None,
+        base_url=f"{_base_url()}/",
     )
 
 
@@ -133,9 +159,16 @@ async def _p5_client(context: ProbeContext) -> ClientObservation:
 
 async def _file_id_nesting_raw(context: ProbeContext) -> Observation:
     """Bare probe of the nested file id of dataverse-12."""
+    auth = _auth(context.credentials)
+    headers = dict(auth.headers) if auth else {}
+    base_url = _base_url()
     found = await context.client.send(
         "dataverse.file-id-nesting.find",
-        Req(url=SEARCH, params={"q": QUERY, "type": "file", "per_page": "10"}),
+        Req(
+            url=f"{base_url}/search",
+            params={"q": QUERY, "type": "file", "per_page": "10"},
+            headers=dict(headers),
+        ),
     )
     if found.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
@@ -159,7 +192,10 @@ async def _file_id_nesting_raw(context: ProbeContext) -> Observation:
         )
     record = await context.client.send(
         "dataverse.file-id-nesting.record",
-        Req(url=f"{BASE_URL}/files/{quote(str(file_id), safe='')}"),
+        Req(
+            url=f"{base_url}/files/{quote(str(file_id), safe='')}",
+            headers=dict(headers),
+        ),
     )
     if record.response is None:
         return Observation(reproduced=None, details={"problem": "transport_error"})
@@ -213,74 +249,88 @@ async def _file_id_nesting_client(context: ProbeContext) -> ClientObservation:
     )
 
 
-BATTERY = ApiBattery(
-    api="dataverse",
-    error_convention=ErrorConvention.HTTP_STATUS,
-    count=_count,
-    ids=_ids,
-    native_error=_native_error,
-    echoed_page_size=_echoed_page_size,
-    has_next_link=_has_next_link,
-    auth=None,
-    min_interval=1.0,
-    # Harvard metadata terms vary per dataset; not CC0.
-    license_allows_excerpt=False,
-    cases=[
-        BatteryCase(
-            probe=Probe.P1,
-            request=Req(
-                url=SEARCH, params={"q": QUERY, "type": "bogus", "per_page": "1"}
-            ),
-            baselines={
-                "unfiltered": Req(url=SEARCH, params={"q": QUERY, "per_page": "1"})
-            },
-            client_call=_p1_client,
-            expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
-            notes="Invalid enum value for the typed type filter.",
-        ),
-        BatteryCase(
-            probe=Probe.P2,
-            request=Req(
-                url=SEARCH, params={"q": QUERY, "typ": "dataset", "per_page": "1"}
-            ),
-            baselines={
-                "unfiltered": Req(url=SEARCH, params={"q": QUERY, "per_page": "1"}),
-                "filtered": Req(
-                    url=SEARCH, params={"q": QUERY, "type": "dataset", "per_page": "1"}
+def _build_battery(base_url: str | None = None) -> ApiBattery:
+    """Build the Dataverse conformance battery for ``base_url``."""
+    resolved = (base_url if base_url is not None else _base_url()).rstrip("/")
+    search_url = f"{resolved}/search"
+    return ApiBattery(
+        api="dataverse",
+        error_convention=ErrorConvention.HTTP_STATUS,
+        count=_count,
+        ids=_ids,
+        native_error=_native_error,
+        echoed_page_size=_echoed_page_size,
+        has_next_link=_has_next_link,
+        auth=_auth,
+        min_interval=1.0,
+        # Dataverse metadata terms vary per dataset; not CC0.
+        license_allows_excerpt=False,
+        cases=[
+            BatteryCase(
+                probe=Probe.P1,
+                request=Req(
+                    url=search_url,
+                    params={"q": QUERY, "type": "bogus", "per_page": "1"},
                 ),
-            },
-            client_call=_p2_client,
-            expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
-            notes="Misspelled type key passed through the client's extra params.",
-        ),
-        BatteryCase(
-            probe=Probe.P3,
-            request=Req(url=SEARCH, params={"q": QUERY, "per_page": "10000"}),
-            requested_size=10000,
-            documented_max=DOCUMENTED_PER_PAGE_MAX,
-            client_call=_p3_client,
-            expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
-            notes="per_page=10000 is 10x the documented cap of 1000.",
-        ),
-        BatteryCase(
-            probe=Probe.P4,
-            request=Req(url=SEARCH),
-            na_reason="No documented offset window on the search route.",
-        ),
-        BatteryCase(
-            probe=Probe.P5,
-            request=Req(url=f"{BASE_URL}/files/{MISSING_FILE_ID}"),
-            client_call=_p5_client,
-            expected_client_outcome=ClientOutcome.CLIENT_RAISED,
-            notes="Numeric file id that does not exist on the host (checked live).",
-        ),
-        BatteryCase(
-            probe=Probe.P6,
-            request=Req(url=SEARCH, params={"q": QUERY, "per_page": "1"}),
-            notes="Descriptive: quota headers on an ordinary 200.",
-        ),
-    ],
-)
+                baselines={
+                    "unfiltered": Req(
+                        url=search_url, params={"q": QUERY, "per_page": "1"}
+                    )
+                },
+                client_call=_p1_client,
+                expected_client_outcome=ClientOutcome.CLIENT_GUARDED,
+                notes="Invalid enum value for the typed type filter.",
+            ),
+            BatteryCase(
+                probe=Probe.P2,
+                request=Req(
+                    url=search_url,
+                    params={"q": QUERY, "typ": "dataset", "per_page": "1"},
+                ),
+                baselines={
+                    "unfiltered": Req(
+                        url=search_url, params={"q": QUERY, "per_page": "1"}
+                    ),
+                    "filtered": Req(
+                        url=search_url,
+                        params={"q": QUERY, "type": "dataset", "per_page": "1"},
+                    ),
+                },
+                client_call=_p2_client,
+                expected_client_outcome=ClientOutcome.CLIENT_RETURNED_SILENT,
+                notes="Misspelled type key passed through the client's extra params.",
+            ),
+            BatteryCase(
+                probe=Probe.P3,
+                request=Req(url=search_url, params={"q": QUERY, "per_page": "10000"}),
+                requested_size=10000,
+                documented_max=DOCUMENTED_PER_PAGE_MAX,
+                client_call=_p3_client,
+                expected_client_outcome=ClientOutcome.CLIENT_RETURNED_CORRECT,
+                notes="per_page=10000 is 10x the documented cap of 1000.",
+            ),
+            BatteryCase(
+                probe=Probe.P4,
+                request=Req(url=search_url),
+                na_reason="No documented offset window on the search route.",
+            ),
+            BatteryCase(
+                probe=Probe.P5,
+                request=Req(url=f"{resolved}/files/{MISSING_FILE_ID}"),
+                client_call=_p5_client,
+                expected_client_outcome=ClientOutcome.CLIENT_RAISED,
+                notes="Numeric file id that does not exist on the host (checked live).",
+            ),
+            BatteryCase(
+                probe=Probe.P6,
+                request=Req(url=search_url, params={"q": QUERY, "per_page": "1"}),
+                notes="Descriptive: quota headers on an ordinary 200.",
+            ),
+        ],
+    )
+
+
+BATTERY = _build_battery(BASE_URL)
 
 
 TARGETED = [

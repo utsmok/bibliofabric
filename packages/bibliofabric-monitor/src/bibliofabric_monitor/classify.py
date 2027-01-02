@@ -61,6 +61,7 @@ _CHALLENGE_MARKERS = (
 )
 
 _HTTP_OK = 200
+_HTTP_NO_CONTENT = 204
 _SUCCESS_MIN = 200
 _SUCCESS_MAX = 299
 _CLIENT_ERROR_MIN = 400
@@ -588,8 +589,22 @@ def _classify_p5(record: RawRecord) -> Classification:
     A 2xx that returns a real record means the test ID exists, which is a
     spec problem, not an API verdict, so it classifies as inconclusive.
     """
-    if record.count == 0:
+    if record.count == 0 or (
+        record.status_code == _HTTP_NO_CONTENT
+        and record.count is None
+        and not record.ids
+    ):
         return Classification(RawOutcome.SILENT, SilentKind.EMPTY_LOOKUP)
+    if record.count is None and not record.ids:
+        return Classification(
+            RawOutcome.INCONCLUSIVE,
+            reason="p5_no_count",
+            details={
+                "status_code": record.status_code,
+                "count": record.count,
+                "ids": len(record.ids),
+            },
+        )
     return Classification(
         RawOutcome.INCONCLUSIVE,
         reason="lookup_found_record",
