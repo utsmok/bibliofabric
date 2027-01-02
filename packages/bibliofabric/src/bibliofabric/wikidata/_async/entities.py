@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from bibliofabric import BaseApiClient, OnError, attached_request
 from bibliofabric._async.resources import _check_on_error
+from bibliofabric.concurrency import run_chunks
 from bibliofabric.exceptions import ConfigurationError, NotFoundError, ValidationError
 from bibliofabric.paging import Page, QueryDialect
 
@@ -437,6 +438,188 @@ class _EntityGetView(WikidataResource[Entity]):
             key: self._strip_redirect_marker(entity) for key, entity in result.items()
         }
 
+    @staticmethod
+    def _missing_validation_error(
+        stub: dict[str, Any], response: httpx.Response
+    ) -> ValidationError:
+        """Build the ``ValidationError`` recorded for a skipped missing entity."""
+        entity_id = str(stub["id"])
+        return ValidationError(
+            f'Wikidata has no entity with the ID "{entity_id}".',
+            raw=stub,
+            error=not_found_error(entity_id),
+            request=attached_request(response),
+            response=response,
+        )
+
+    async def _fetch_ids_once(
+        self,
+        chunk: list[str],
+        *,
+        extra_params: Mapping[str, Any],
+        on_error: OnError,
+        collect_failures: bool,
+    ) -> tuple[list[Entity], list[ValidationError], str | None]:
+        """Request one id chunk once, returning entities, failures, and any rejected id."""
+        body, response = await self._request_ids(chunk, extra_params)
+        rejected = rejected_id(body) if on_error == "skip" else None
+        if rejected is not None and rejected in chunk:
+            chunk_failures = (
+                [self._missing_validation_error({"id": rejected}, response)]
+                if collect_failures
+                else []
+            )
+            return [], chunk_failures, rejected
+
+        unwrapper = cast(WikidataUnwrapper, self._client._unwrapper)
+        unwrapper.results(
+            body, request=attached_request(response), response=response
+        )  # raises on soft errors
+        records, stubs, omitted = split_entities(body, chunk)
+        unknown: list[dict[str, Any]] = [
+            *stubs,
+            *({"id": entity_id} for entity_id in omitted),
+        ]
+        if unknown and on_error != "skip":
+            raise not_found_error(
+                str(unknown[0]["id"]),
+                request=attached_request(response),
+                response=response,
+            )
+        chunk_failures = (
+            [self._missing_validation_error(stub, response) for stub in unknown]
+            if unknown and collect_failures
+            else []
+        )
+        validated = self._validate_records(
+            records,
+            on_error=on_error,
+            failures=chunk_failures if collect_failures else None,
+            request=attached_request(response),
+            response=response,
+        )
+        return validated, chunk_failures, None
+
+    async def _bisect_ids(
+        self,
+        ids: list[str],
+        *,
+        extra_params: Mapping[str, Any],
+        on_error: OnError,
+        collect_failures: bool,
+        effective_concurrency: int,
+    ) -> tuple[list[Entity], list[ValidationError]]:
+        """Resolve ``ids`` by bisecting failing sub-chunks through ``run_chunks``."""
+        mid = len(ids) // 2
+        slots: list[list[str] | tuple[list[Entity], list[ValidationError]]] = [
+            part for part in (ids[:mid], ids[mid:]) if part
+        ]
+
+        async def probe(
+            subchunk: list[str],
+        ) -> tuple[list[Entity], list[ValidationError], str | None]:
+            return await self._fetch_ids_once(
+                subchunk,
+                extra_params=extra_params,
+                on_error=on_error,
+                collect_failures=collect_failures,
+            )
+
+        while True:
+            pending_indices: list[int] = []
+            pending_chunks: list[list[str]] = []
+            for idx, slot in enumerate(slots):
+                if isinstance(slot, list):
+                    pending_indices.append(idx)
+                    pending_chunks.append(slot)
+            if not pending_chunks:
+                break
+            outcomes = await run_chunks(
+                probe,
+                pending_chunks,
+                concurrency=effective_concurrency,
+                default_concurrency=self._client.settings.max_concurrency,
+            )
+            outcome_by_index = dict(zip(pending_indices, outcomes, strict=True))
+            next_slots: list[
+                list[str] | tuple[list[Entity], list[ValidationError]]
+            ] = []
+            for idx, slot in enumerate(slots):
+                if not isinstance(slot, list):
+                    next_slots.append(slot)
+                    continue
+                entities, sub_failures, rejected = outcome_by_index[idx]
+                if rejected is None:
+                    next_slots.append((entities, sub_failures))
+                    continue
+                if sub_failures:
+                    next_slots.append(([], sub_failures))
+                remaining = [entity_id for entity_id in slot if entity_id != rejected]
+                if remaining:
+                    split = len(remaining) // 2
+                    next_slots.extend(
+                        part for part in (remaining[:split], remaining[split:]) if part
+                    )
+            slots = next_slots
+
+        all_entities: list[Entity] = []
+        all_failures: list[ValidationError] = []
+        for slot in slots:
+            if not isinstance(slot, list):
+                entities, sub_failures = slot
+                all_entities.extend(entities)
+                all_failures.extend(sub_failures)
+        return all_entities, all_failures
+
+    async def _fetch_chunk(
+        self,
+        chunk: list[str],
+        *,
+        extra_params: Mapping[str, Any],
+        on_error: OnError,
+        collect_failures: bool,
+        effective_concurrency: int,
+    ) -> tuple[list[Entity], list[ValidationError]]:
+        """Fetch one chunk, retrying once on a single unknown id and bisecting after."""
+        entities, chunk_failures, rejected = await self._fetch_ids_once(
+            chunk,
+            extra_params=extra_params,
+            on_error=on_error,
+            collect_failures=collect_failures,
+        )
+        if rejected is None:
+            return entities, chunk_failures
+
+        remaining = [entity_id for entity_id in chunk if entity_id != rejected]
+        if not remaining:
+            return [], chunk_failures
+
+        # First no-such-entity: strip the single rejected id and retry once.
+        entities, retry_failures, rejected = await self._fetch_ids_once(
+            remaining,
+            extra_params=extra_params,
+            on_error=on_error,
+            collect_failures=collect_failures,
+        )
+        chunk_failures.extend(retry_failures)
+        if rejected is None:
+            return entities, chunk_failures
+
+        remaining = [entity_id for entity_id in remaining if entity_id != rejected]
+        if not remaining:
+            return [], chunk_failures
+
+        # Second no-such-entity in the same chunk: bisect remaining ids.
+        bisected_entities, bisected_failures = await self._bisect_ids(
+            remaining,
+            extra_params=extra_params,
+            on_error=on_error,
+            collect_failures=collect_failures,
+            effective_concurrency=effective_concurrency,
+        )
+        chunk_failures.extend(bisected_failures)
+        return bisected_entities, chunk_failures
+
     async def _iterate_ids(
         self,
         ids: Sequence[str],
@@ -444,6 +627,7 @@ class _EntityGetView(WikidataResource[Entity]):
         select: Sequence[str] | None,
         languages: Sequence[str] | str | None,
         sitefilter: Sequence[str] | str | None,
+        concurrency: int | None,
         on_error: OnError,
         failures: list[ValidationError] | None,
     ) -> AsyncIterator[Entity]:
@@ -455,55 +639,41 @@ class _EntityGetView(WikidataResource[Entity]):
             extra_params["languages"] = join_values(languages)
         if sitefilter is not None:
             extra_params["sitefilter"] = join_values(sitefilter)
-        for start in range(0, len(unique), MAX_IDS_PER_REQUEST):
-            unknown: list[dict[str, Any]] = []
-            remaining = unique[start : start + MAX_IDS_PER_REQUEST]
-            while True:
-                body, response = await self._request_ids(remaining, extra_params)
-                rejected = rejected_id(body) if on_error == "skip" else None
-                if rejected is None or rejected not in remaining:
-                    break
-                # The API rejects the whole request over one unknown id.
-                unknown.append({"id": rejected})
-                remaining = [id for id in remaining if id != rejected]
-                if not remaining:
-                    break
-            if remaining:
-                unwrapper = cast(WikidataUnwrapper, self._client._unwrapper)
-                unwrapper.results(
-                    body, request=attached_request(response), response=response
-                )  # raises on soft errors
-                records, stubs, omitted = split_entities(body, remaining)
-                unknown.extend(stubs)
-                unknown.extend({"id": id} for id in omitted)
-            else:
-                records = []
-            if unknown and on_error != "skip":
-                raise not_found_error(
-                    str(unknown[0]["id"]),
-                    request=attached_request(response),
-                    response=response,
-                )
-            if unknown and failures is not None:
-                failures.extend(
-                    ValidationError(
-                        f'Wikidata has no entity with the ID "{stub["id"]}".',
-                        raw=stub,
-                        error=not_found_error(str(stub["id"])),
-                        request=attached_request(response),
-                        response=response,
-                    )
-                    for stub in unknown
-                )
-            validated = self._validate_records(
-                records,
+        effective_concurrency = (
+            self._client.settings.max_concurrency
+            if concurrency is None
+            else concurrency
+        )
+        chunks = [
+            unique[start : start + MAX_IDS_PER_REQUEST]
+            for start in range(0, len(unique), MAX_IDS_PER_REQUEST)
+        ]
+        collect_failures = failures is not None
+
+        async def fetch_chunk(
+            chunk: list[str],
+        ) -> tuple[list[Entity], list[ValidationError]]:
+            return await self._fetch_chunk(
+                chunk,
+                extra_params=extra_params,
                 on_error=on_error,
-                failures=failures,
-                request=attached_request(response),
-                response=response,
+                collect_failures=collect_failures,
+                effective_concurrency=effective_concurrency,
             )
-            for index in range(len(validated)):
-                yield self._strip_redirect_marker(validated[index])
+
+        for window_start in range(0, len(chunks), effective_concurrency):
+            window = chunks[window_start : window_start + effective_concurrency]
+            window_outputs = await run_chunks(
+                fetch_chunk,
+                window,
+                concurrency=effective_concurrency,
+                default_concurrency=self._client.settings.max_concurrency,
+            )
+            for validated, chunk_failures in window_outputs:
+                if failures is not None and chunk_failures:
+                    failures.extend(chunk_failures)
+                for index in range(len(validated)):
+                    yield self._strip_redirect_marker(validated[index])
 
 
 class EntitiesResource:
@@ -747,25 +917,36 @@ class EntitiesResource:
         select: Sequence[str] | None = None,
         languages: Sequence[str] | str | None = None,
         sitefilter: Sequence[str] | str | None = None,
+        concurrency: int | None = None,
         on_error: OnError = "raise",
         failures: list[ValidationError] | None = None,
     ) -> AsyncIterator[Entity]:
         """Iterate over many ids, fetching up to 50 per request, in order.
 
-        Ids are normalized and deduplicated first. An id the API does not
+        Ids are normalized and deduplicated first. Chunks run in bounded
+        windows of ``concurrency`` (or ``settings.max_concurrency`` when
+        ``None``), yielding entities in input order and stopping before
+        later windows if iteration breaks early. An id the API does not
         know raises ``NotFoundError``; this covers ids the API answers with
         a ``missing`` stub and ids a successful response omits. With
         ``on_error="skip"`` such an id is dropped and recorded in
-        ``failures`` instead. ``select``, ``languages``, and
-        ``sitefilter`` pass through to ``wbgetentities``. A redirect id
-        yields the entity of its target.
+        ``failures`` instead; if a chunk hits a second ``no-such-entity``
+        error, the remaining ids are bisected concurrently until each
+        sub-chunk resolves. ``select``, ``languages``, and ``sitefilter``
+        pass through to ``wbgetentities``. A redirect id yields the entity
+        of its target.
         """
         _check_on_error(on_error)
+        if concurrency is not None and concurrency <= 0:
+            raise ConfigurationError(
+                f"concurrency must be positive, got {concurrency}."
+            )
         return self._get_view._iterate_ids(
             ids,
             select=select,
             languages=languages,
             sitefilter=sitefilter,
+            concurrency=concurrency,
             on_error=on_error,
             failures=failures,
         )
